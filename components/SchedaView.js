@@ -19,7 +19,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
 
   const campo = (label, valore, unita) =>
     valore !== '' && valore != null ? (
-      <div><span className="etichetta">{label}: </span><strong>{valore}{unita ? ` ${unita}` : ''}</strong></div>
+      <div><span className="etichetta">{label}: </span><strong style={{ whiteSpace: 'nowrap' }}>{valore}{unita ? ` ${unita}` : ''}</strong></div>
     ) : null;
 
   const righeAttive = (righe) => (righe || []).filter(
