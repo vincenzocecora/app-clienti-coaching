@@ -18,6 +18,7 @@ export default function Coach() {
   const [ricerca, setRicerca] = useState('');
   const [nuovaPassword, setNuovaPassword] = useState({});
   const [confermaElimina, setConfermaElimina] = useState(null);
+  const [confermaEliminaCliente, setConfermaEliminaCliente] = useState(null);
   const [disattivatiAperti, setDisattivatiAperti] = useState(false);
 
   const carica = async () => {
@@ -87,6 +88,20 @@ export default function Coach() {
     else { setMessaggio('Scheda eliminata.'); setConfermaElimina(null); carica(); }
   };
 
+  const eliminaCliente = async (cliente) => {
+    if (!cliente || cliente.ruolo === 'coach') return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { setMessaggio('Sessione scaduta: accedi di nuovo.'); return; }
+    const res = await fetch('/api/coach/elimina-cliente', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify({ userId: cliente.id }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) setMessaggio(`Errore: ${body.errore || 'impossibile eliminare il cliente'}`);
+    else { setMessaggio(`Cliente ${cliente.nome || cliente.email} eliminato.`); setConfermaEliminaCliente(null); carica(); }
+  };
+
   const segnaLetto = async (id) => {
     await supabase.from('checks').update({ letto: true }).eq('id', id);
     carica();
@@ -120,6 +135,14 @@ export default function Coach() {
               {cliente.stato === 'approved' && <button className="btn secondario" onClick={() => impostaStato(cliente.id, 'disabled')}>Disattiva</button>}
               {cliente.stato === 'disabled' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Riattiva</button>}
               <button className="btn secondario" onClick={() => nuovaScheda(cliente)}>+ Nuova scheda</button>
+              {cliente.ruolo !== 'coach' && (confermaEliminaCliente === cliente.id ? (
+                <span>
+                  <button type="button" className="btn pericolo" onClick={() => eliminaCliente(cliente)}>Conferma elimina</button>{' '}
+                  <button type="button" className="btn secondario" onClick={() => setConfermaEliminaCliente(null)}>Annulla</button>
+                </span>
+              ) : (
+                <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaCliente(cliente.id)}>Elimina cliente</button>
+              ))}
             </div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
               <input
