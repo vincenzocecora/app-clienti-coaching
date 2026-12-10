@@ -1,0 +1,70 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { supabase } from '../../../../lib/supabase';
+import { sessioneCorrente } from '../../../../lib/auth';
+import { nuovaSchedaVuota, pulisciScheda } from '../../../../lib/scheda';
+import SchedaEditor from '../../../../components/SchedaEditor';
+import SchedaView from '../../../../components/SchedaView';
+
+export default function EditorScheda() {
+  const params = useParams();
+  const router = useRouter();
+  const [dati, setDati] = useState(null);
+  const [salvataggio, setSalvataggio] = useState('');
+  const [errore, setErrore] = useState('');
+  const [modificato, setModificato] = useState(false);
+
+  useEffect(() => {
+    sessioneCorrente().then(async ({ profile }) => {
+      if (!profile || profile.ruolo !== 'coach') { router.replace('/login'); return; }
+      const { data } = await supabase.from('schede').select('*').eq('id', params.id).maybeSingle();
+      if (!data) { setErrore('Scheda non trovata.'); return; }
+      setDati(data.dati || nuovaSchedaVuota());
+    });
+  }, [params.id, router]);
+
+  const salva = async () => {
+    setSalvataggio('Salvataggio…');
+    const pulita = pulisciScheda(dati);
+    const { error } = await supabase
+      .from('schede')
+      .update({ dati: pulita, updated_at: new Date().toISOString() })
+      .eq('id', params.id);
+    if (error) { setErrore(`Errore nel salvataggio: ${error.message}`); setSalvataggio(''); }
+    else { setDati(pulita); setSalvataggio('Salvata.'); setModificato(false); }
+  };
+
+  // Salvataggio automatico dopo 2 secondi dall'ultima modifica.
+  useEffect(() => {
+    if (!modificato || !dati) return;
+    const t = setTimeout(salva, 2000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modificato]);
+
+  if (errore) return <div className="errore">{errore}</div>;
+  if (!dati) return <p>Caricamento…</p>;
+
+  return (
+    <div>
+      <div className="no-stampa" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button className="btn" onClick={salva}>Salva</button>
+        <button className="btn secondario" onClick={() => router.push('/coach')}>← Torna al pannello</button>
+        <button className="btn secondario" onClick={() => window.print()}>Esporta / stampa PDF</button>
+        <span className="etichetta">{salvataggio}</span>
+      </div>
+      <p className="messaggio no-stampa">
+        Esportazione PDF: dal PC usa Stampa → Salva come PDF. Su iPhone usa Condividi dal foglio di stampa e scegli “Salva su File” o WhatsApp.
+        Il link “Apri il PDF” resta in pagina anche se chiudi la condivisione senza scegliere nulla.
+        Limite onesto: il PDF è fedele alla schermata ma una copia identica al 100%, pixel per pixel, non è garantibile da una pagina web.
+      </p>
+      <SchedaEditor dati={dati} onChange={(nuovi) => { setDati(nuovi); setModificato(true); }} />
+      <div className="no-stampa" style={{ marginTop: 16 }}>
+        <h3>Anteprima come la vede il cliente</h3>
+        <SchedaView dati={dati} />
+      </div>
+    </div>
+  );
+}
