@@ -79,6 +79,7 @@ export default function Coach() {
       const copia = (v) => JSON.parse(JSON.stringify(v));
       if (precedente.dati.sesso) dati.sesso = precedente.dati.sesso;
       if (precedente.dati.anagrafica?.dataNascita) dati.anagrafica.dataNascita = precedente.dati.anagrafica.dataNascita;
+      if (precedente.dati.anagrafica?.altezza) dati.anagrafica.altezza = precedente.dati.anagrafica.altezza;
       if (Array.isArray(precedente.dati.kcal) && precedente.dati.kcal.length > 0) dati.kcal = copia(precedente.dati.kcal);
       if (Array.isArray(precedente.dati.programmi) && precedente.dati.programmi.length > 0) dati.programmi = copia(precedente.dati.programmi);
     }
