@@ -71,8 +71,8 @@ export default function SchedaEditor({ dati, onChange }) {
         <div className="corpo">
           <h3>Anagrafica</h3>
           <div className="griglia">
-            <div><label>Data di nascita</label>
-              <input type="date" value={dati.anagrafica?.dataNascita || ''} onChange={(e) => setSotto('anagrafica', { dataNascita: e.target.value })} />
+            <div style={{ gridColumn: 'span 2' }}><label>Data di nascita</label>
+              <input type="date" style={{ width: '100%' }} value={dati.anagrafica?.dataNascita || ''} onChange={(e) => setSotto('anagrafica', { dataNascita: e.target.value })} />
             </div>
             <div><label>Età (anni, calcolata)</label>
               <input value={eta === '' ? '' : eta} readOnly placeholder="—" />
