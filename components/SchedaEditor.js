@@ -295,18 +295,6 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                       <select value={r.attrezzo || ''} onChange={(e) => aggiornaRiga(sezione, i, { attrezzo: e.target.value })}>
                         {ATTREZZI_CARDIO.map((a) => <option key={a} value={a}>{a}</option>)}
                       </select>
-                      <select value={r.tempo || ''} onChange={(e) => aggiornaRiga(sezione, i, { tempo: e.target.value })} aria-label="Tempo">
-                        <option value="">Tempo -</option>
-                        {TEMPI_CARDIO.filter(Boolean).map((t) => <option key={t} value={t}>{t}</option>)}
-                      </select>
-                      <select value={r.penRes || ''} onChange={(e) => aggiornaRiga(sezione, i, { penRes: e.target.value })} aria-label="Pen/Res">
-                        <option value="">Pen/Res -</option>
-                        {PEN_RES.filter(Boolean).map((v) => <option key={v} value={v}>{v}</option>)}
-                      </select>
-                      <select value={r.velocita || ''} onChange={(e) => aggiornaRiga(sezione, i, { velocita: e.target.value })} aria-label="Velocità">
-                        <option value="">Velocità -</option>
-                        {VELOCITA.filter(Boolean).map((v) => <option key={v} value={v}>{v}</option>)}
-                      </select>
                     </div>
                   ) : (
                     <input value={r.nome || ''} onChange={(e) => aggiornaRiga(sezione, i, { nome: e.target.value })} placeholder="•" />
@@ -318,7 +306,20 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                   )}
                 </td>
                 {r.tipo === 'cardio' ? (
-                  <><td colSpan={3} className="etichetta">Cardio</td></>
+                  <>
+                    <td><select value={r.tempo || ''} onChange={(e) => aggiornaRiga(sezione, i, { tempo: e.target.value })} aria-label="Tempo">
+                      <option value="">Tempo -</option>
+                      {TEMPI_CARDIO.filter(Boolean).map((t) => <option key={t} value={t}>{t}</option>)}
+                    </select></td>
+                    <td><select value={r.penRes || ''} onChange={(e) => aggiornaRiga(sezione, i, { penRes: e.target.value })} aria-label="Pen/Res">
+                      <option value="">Pen/Res -</option>
+                      {PEN_RES.filter(Boolean).map((v) => <option key={v} value={v}>{v}</option>)}
+                    </select></td>
+                    <td><select value={r.velocita || ''} onChange={(e) => aggiornaRiga(sezione, i, { velocita: e.target.value })} aria-label="Velocità">
+                      <option value="">Velocità -</option>
+                      {VELOCITA.filter(Boolean).map((v) => <option key={v} value={v}>{v}</option>)}
+                    </select></td>
+                  </>
                 ) : (
                   <>
                     <td><input value={r.set || ''} onChange={(e) => aggiornaRiga(sezione, i, { set: e.target.value })} placeholder="•" /></td>

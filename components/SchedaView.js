@@ -110,10 +110,10 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
               <tbody>
                 {righe.map((r, i) => (
                   <tr key={i}>
-                    <td>{r.tipo === 'cardio' ? `${r.attrezzo}${r.tempo ? ` — ${r.tempo}` : ''}${r.penRes ? `, Pen/Res ${r.penRes}` : ''}${r.velocita ? `, Vel. ${r.velocita}` : ''}` : r.nome}</td>
-                    <td>{r.tipo === 'cardio' ? '—' : r.set || '—'}</td>
-                    <td>{r.tipo === 'cardio' ? '—' : r.rep || '—'}</td>
-                    <td>{r.tipo === 'cardio' ? '—' : r.rec || '—'}</td>
+                    <td>{r.tipo === 'cardio' ? (r.attrezzo || '—') : r.nome}</td>
+                    <td>{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</td>
+                    <td>{r.tipo === 'cardio' ? (r.penRes || '—') : r.rep || '—'}</td>
+                    <td>{r.tipo === 'cardio' ? (r.velocita || '—') : r.rec || '—'}</td>
                     <td>{r.nota || ''}</td>
                   </tr>
                 ))}
