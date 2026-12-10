@@ -70,6 +70,18 @@ export default function Coach() {
   const nuovaScheda = async (cliente) => {
     const dati = nuovaSchedaVuota();
     dati.clienteNome = cliente.nome || cliente.email;
+    // Precompila dalla programmazione più recente del cliente: solo sesso,
+    // data di nascita (l'età si calcola da sola), righe kcal/macro e programmi.
+    // Tutto il resto della raccolta dati resta vuoto: niente peso, altezza,
+    // circonferenze, pliche o BIA. La data scheda resta quella di oggi.
+    const precedente = schede.find((s) => s.cliente_id === cliente.id);
+    if (precedente?.dati) {
+      const copia = (v) => JSON.parse(JSON.stringify(v));
+      if (precedente.dati.sesso) dati.sesso = precedente.dati.sesso;
+      if (precedente.dati.anagrafica?.dataNascita) dati.anagrafica.dataNascita = precedente.dati.anagrafica.dataNascita;
+      if (Array.isArray(precedente.dati.kcal) && precedente.dati.kcal.length > 0) dati.kcal = copia(precedente.dati.kcal);
+      if (Array.isArray(precedente.dati.programmi) && precedente.dati.programmi.length > 0) dati.programmi = copia(precedente.dati.programmi);
+    }
     const { data, error } = await supabase.from('schede').insert({ cliente_id: cliente.id, dati }).select().single();
     if (error) setMessaggio(`Errore: ${error.message}`);
     else router.push(`/coach/scheda/${data.id}`);
@@ -119,7 +131,7 @@ export default function Coach() {
   const sezioneCliente = (cliente) => {
     const mieSchede = schede.filter((s) => s.cliente_id === cliente.id);
     const mieiCheck = checks.filter((k) => k.cliente_id === cliente.id);
-    const aperta = sezioniAperte[cliente.id] !== false;
+    const aperta = sezioniAperte[cliente.id] === true;
     return (
       <div key={cliente.id} className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
