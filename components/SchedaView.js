@@ -44,10 +44,14 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
         <div className="corpo">
           <h3>Anagrafica</h3>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 36px' }}>
-            {campo('Data di nascita', formattaData(dati.anagrafica?.dataNascita), undefined, { whiteSpace: 'nowrap', flex: '0 1 270px' })}
-            {campo('Età', eta, 'anni', { whiteSpace: 'nowrap', flex: '1 1 100px' })}
-            {campo('Altezza', dati.anagrafica?.altezza, 'cm', { whiteSpace: 'nowrap', flex: '1 1 100px' })}
-            {campo('Peso', dati.anagrafica?.peso, 'kg', { whiteSpace: 'nowrap', flex: '1 1 100px' })}
+            <div style={{ display: 'flex', gap: '12px 24px', whiteSpace: 'nowrap' }}>
+              {campo('Data di nascita', formattaData(dati.anagrafica?.dataNascita), undefined, { whiteSpace: 'nowrap' })}
+              {campo('Età', eta, 'anni', { whiteSpace: 'nowrap' })}
+            </div>
+            <div style={{ display: 'flex', gap: '12px 36px', whiteSpace: 'nowrap' }}>
+              {campo('Altezza', dati.anagrafica?.altezza, 'cm', { whiteSpace: 'nowrap' })}
+              {campo('Peso', dati.anagrafica?.peso, 'kg', { whiteSpace: 'nowrap' })}
+            </div>
           </div>
           <h3>Plicometria — Jackson &amp; Pollock 7 pliche ({dati.sesso})</h3>
           <div className="griglia">
