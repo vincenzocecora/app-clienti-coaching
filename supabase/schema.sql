@@ -69,6 +69,12 @@ drop policy if exists "coach gestisce schede" on public.schede;
 create policy "coach gestisce schede" on public.schede
   for all using (public.is_coach()) with check (public.is_coach());
 
+-- Il cliente può aggiornare SOLO le proprie schede (per segnare i Kg del
+-- programma): using e with check sono uguali, cliente_id = auth.uid().
+drop policy if exists "cliente aggiorna kg proprie schede" on public.schede;
+create policy "cliente aggiorna kg proprie schede" on public.schede
+  for update using (cliente_id = auth.uid()) with check (cliente_id = auth.uid());
+
 -- checks
 drop policy if exists "cliente legge propri check" on public.checks;
 create policy "cliente legge propri check" on public.checks
