@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
@@ -10,8 +10,37 @@ function ModuloLogin() {
   const [password, setPassword] = useState('');
   const [errore, setErrore] = useState('');
   const [caricamento, setCaricamento] = useState(false);
+  const [verificaSessione, setVerificaSessione] = useState(true);
   const params = useSearchParams();
   const inAttesa = params.get('attesa') === '1';
+
+  // Se c'è già una sessione valida, non mostrare mai il modulo di login:
+  // chi riapre l'app va diretto alla sua area.
+  useEffect(() => {
+    let attivo = true;
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      const user = data?.session?.user;
+      if (!user) {
+        if (attivo) setVerificaSessione(false);
+        return;
+      }
+      const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+      if (!attivo) return;
+      if (!profile) {
+        setVerificaSessione(false);
+        return;
+      }
+      if (profile.ruolo === 'coach') window.location.href = '/coach';
+      else if (profile.stato === 'approved') window.location.href = '/cliente';
+      else if (!inAttesa) window.location.href = '/login?attesa=1';
+      else setVerificaSessione(false);
+    })();
+    return () => { attivo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (verificaSessione) return <p>Caricamento…</p>;
 
   const accedi = async (e) => {
     e.preventDefault();
