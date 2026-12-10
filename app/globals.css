@@ -52,6 +52,10 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
   .tabella-scroll .tabella { min-width: 440px; }
   .tabella input, .tabella select { min-height: 40px; padding: 4px 6px; }
   .risultato-jp strong { font-size: 14px; }
+  .pannello-coach .btn { min-height: 32px; padding: 4px 8px; }
+  .pannello-coach input { padding: 5px 7px; min-height: 32px; }
+  .pannello-coach .dettaglio-cliente .btn { min-height: 26px; }
+  .pannello-coach .dettaglio-cliente input { min-height: 26px; }
 }
 .tabella th, .tabella td { border-bottom: 1px solid var(--bordo); padding: 4px; text-align: left; vertical-align: top; }
 .tabella th { font-size: 10px; text-transform: uppercase; color: #666; }
@@ -66,6 +70,23 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .scheda-intestazione { background: #fff; border-bottom: 3px solid var(--bordeaux); padding: 9px 0; margin-bottom: 12px; }
 .scheda-intestazione .riga { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .scheda-intestazione img { height: 40px; }
+/* Pannello coach compatto: solo questa pagina, scheda e resto invariati. */
+.pannello-coach { font-size: 11.5px; line-height: 1.35; }
+.pannello-coach h1 { font-size: 15px; margin: 4px 0 8px; }
+.pannello-coach h3 { font-size: 12.5px; margin: 6px 0; }
+.pannello-coach h4 { font-size: 12px; margin: 8px 0 4px; }
+.pannello-coach .card { padding: 7px 9px; margin-bottom: 7px; }
+.pannello-coach .btn { padding: 4px 8px; font-size: 11.5px; }
+.pannello-coach .etichetta { font-size: 10px; }
+.pannello-coach label { font-size: 10.5px; margin-bottom: 2px; }
+.pannello-coach input { padding: 5px 7px; }
+.pannello-coach .ok { padding: 6px 8px; margin-bottom: 8px; }
+/* Contenuto espanso delle tendine cliente: ancora più piccolo e compatto. */
+.pannello-coach .dettaglio-cliente { font-size: 10px; line-height: 1.3; }
+.pannello-coach .dettaglio-cliente h4 { font-size: 11px; margin: 6px 0 3px; }
+.pannello-coach .dettaglio-cliente .btn { font-size: 10px; padding: 3px 6px; }
+.pannello-coach .dettaglio-cliente input { padding: 4px 6px; }
+.pannello-coach .dettaglio-cliente .etichetta { font-size: 9.5px; }
 @media print {
   body { background: #fff; }
   .no-stampa { display: none !important; }
