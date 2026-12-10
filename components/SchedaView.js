@@ -3,7 +3,7 @@
 import {
   BIA_CAMPI, BIA_LABEL, CIRCONFERENZE, CIRCONFERENZE_LABEL,
   PLICHE, PLICHE_LABEL, TECNICHE_SPIEGAZIONE,
-  calcolaEta, jacksonPollock, kcalDaMacro, tecnicheSelezionate,
+  calcolaEta, jacksonPollock, kcalDaMacro, tecnicheSelezionate, formattaData,
 } from '../lib/scheda';
 
 // Vista in sola lettura della scheda (cliente) + stampa PDF via window.print().
@@ -35,7 +35,7 @@ export default function SchedaView({ dati, onKgChange }) {
             <div className="etichetta">Dott. Vincenzo Cecora — Dottore in Scienze Motorie, Personal Trainer F.I.PE. CONI · Via Adriano 3, Pozzuoli · Tel. 346 82 72 627 · Instagram @vincech_92</div>
           </div>
         </div>
-        <p><strong>Cliente:</strong> {dati.clienteNome || '—'} · <strong>Data scheda:</strong> {dati.dataScheda || '—'}</p>
+        <p><strong>Cliente:</strong> {dati.clienteNome || '—'} · <strong>Data scheda:</strong> {formattaData(dati.dataScheda) || '—'}</p>
       </div>
 
       <section className="sezione">
@@ -43,7 +43,7 @@ export default function SchedaView({ dati, onKgChange }) {
         <div className="corpo">
           <h3>Anagrafica</h3>
           <div className="griglia">
-            {campo('Data di nascita', dati.anagrafica?.dataNascita)}
+            {campo('Data di nascita', formattaData(dati.anagrafica?.dataNascita))}
             {campo('Età', eta, 'anni')}
             {campo('Altezza', dati.anagrafica?.altezza, 'cm')}
             {campo('Peso', dati.anagrafica?.peso, 'kg')}
@@ -160,7 +160,7 @@ export default function SchedaView({ dati, onKgChange }) {
         <section className="sezione">
           <h2>8. Prossimo check</h2>
           <div className="corpo">
-            <p><strong>Data:</strong> {dati.prossimoCheck?.data || '—'} · <strong>Ora:</strong> {dati.prossimoCheck?.ora || '—'}</p>
+            <p><strong>Data:</strong> {formattaData(dati.prossimoCheck?.data) || '—'} · <strong>Ora:</strong> {dati.prossimoCheck?.ora || '—'}</p>
           </div>
         </section>
       )}
