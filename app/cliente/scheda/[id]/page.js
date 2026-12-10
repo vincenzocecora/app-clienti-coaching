@@ -53,7 +53,7 @@ export default function SchedaCliente() {
       .eq('cliente_id', userId);
     if (error) { setSalvataggio(`Errore nel salvataggio: ${error.message}`); }
     else {
-      setSalvataggio('Kg salvati.');
+      setSalvataggio('Kg e rep chiuse salvati.');
       // Non fare setDati(pulita): lo stato locale resta com'è.
       // Se i dati sono cambiati durante il salvataggio, resta
       // modificato così parte un altro autosave con i dati nuovi.
@@ -83,23 +83,35 @@ export default function SchedaCliente() {
     setModificato(true);
   };
 
+  // Come i Kg: aggiorna dati.programmi[pi].esercizi[ei].repChiuse
+  // nello stato locale, con lo stesso autosave a 2 secondi.
+  const aggiornaRepChiuse = (pi, ei, nuoveRep) => {
+    const base = datiRef.current || dati;
+    if (!base) return;
+    const programmi = (base.programmi || []).map((pr, k) =>
+      k === pi ? { ...pr, esercizi: (pr.esercizi || []).map((e, j) => (j === ei ? { ...e, repChiuse: nuoveRep } : e)) } : pr,
+    );
+    setDati({ ...base, programmi });
+    setModificato(true);
+  };
+
   if (errore) return <div className="errore">{errore}</div>;
   if (!dati) return <p>Caricamento…</p>;
 
   return (
     <div>
       <div className="no-stampa" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button className="btn" onClick={salva}>Salva kg</button>
+        <button className="btn" onClick={salva}>Salva kg e rep chiuse</button>
         <button className="btn secondario" onClick={() => router.push('/cliente')}>← Torna alle mie schede</button>
         <button className="btn secondario" onClick={() => window.print()}>Scarica / stampa PDF</button>
         <span className="etichetta">{salvataggio}</span>
       </div>
       <p className="messaggio no-stampa">
-        Puoi segnare i carichi nella colonna Kg del programma: si salvano da soli.
+        Puoi segnare i carichi nella colonna Kg e le ripetizioni chiuse nella colonna Rep chiuse del programma: si salvano da soli.
         Per salvare il PDF: dal PC usa Stampa → Salva come PDF. Su iPhone usa Condividi e scegli “Salva su File” o WhatsApp.
         Se chiudi la condivisione senza scegliere nulla, il pulsante per stampare resta qui in pagina.
       </p>
-      <SchedaView dati={dati} onKgChange={aggiornaKg} />
+      <SchedaView dati={dati} onKgChange={aggiornaKg} onRepChiuseChange={aggiornaRepChiuse} />
     </div>
   );
 }
