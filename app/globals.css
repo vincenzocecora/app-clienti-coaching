@@ -1,0 +1,51 @@
+/* App Clienti Coaching — Natural Bodybuilding & Fitness
+   Bordeaux scuro vincolante: #4d0000. Logo nero su fondo chiaro. */
+:root {
+  --bordeaux: #4d0000;
+  --bordeaux-chiaro: #6b0f0f;
+  --sfondo: #f6f2f2;
+  --testo: #1c1c1c;
+  --bordo: #d8c9c9;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--sfondo); color: var(--testo); }
+a { color: var(--bordeaux); }
+button { font: inherit; cursor: pointer; }
+input, select, textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--bordo); border-radius: 6px; width: 100%; background: #fff; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--bordeaux); outline-offset: 0; }
+label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; }
+.container { max-width: 960px; margin: 0 auto; padding: 16px; }
+.header { background: #fff; border-bottom: 3px solid var(--bordeaux); padding: 12px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.header img { height: 44px; }
+.header .titolo { font-weight: 800; letter-spacing: 1px; color: var(--bordeaux); }
+.btn { background: var(--bordeaux); color: #fff; border: none; border-radius: 6px; padding: 10px 16px; font-weight: 700; }
+.btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
+.btn.pericolo { background: #8a1a1a; }
+.btn:disabled { opacity: .55; cursor: default; }
+.card { background: #fff; border: 1px solid var(--bordo); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.sezione { border: 2px solid var(--bordeaux); border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
+.sezione > h2 { margin: 0; background: var(--bordeaux); color: #fff; padding: 10px 14px; font-size: 17px; }
+.sezione .corpo { padding: 14px; }
+.griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.griglia2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 600px) { .griglia2 { grid-template-columns: 1fr; } }
+.tabella { width: 100%; border-collapse: collapse; }
+.tabella th, .tabella td { border-bottom: 1px solid var(--bordo); padding: 6px 4px; text-align: left; vertical-align: top; }
+.tabella th { font-size: 12px; text-transform: uppercase; color: #666; }
+.messaggio { background: #fff3cd; border: 1px solid #d9a400; padding: 12px; border-radius: 6px; margin-bottom: 16px; }
+.errore { background: #fde8e8; border: 1px solid #b91c1c; padding: 12px; border-radius: 6px; margin-bottom: 16px; }
+.ok { background: #e6f4ea; border: 1px solid #2e7d32; padding: 12px; border-radius: 6px; margin-bottom: 16px; }
+.risultato-jp { background: var(--bordeaux); color: #fff; border-radius: 8px; padding: 12px 14px; margin-top: 12px; }
+.risultato-jp strong { font-size: 20px; }
+.x { background: none; border: none; color: #b91c1c; font-size: 18px; line-height: 1; padding: 4px 8px; }
+.nota-btn { background: none; border: 1px dashed var(--bordeaux); color: var(--bordeaux); border-radius: 6px; padding: 4px 8px; font-size: 13px; }
+.etichetta { font-size: 12px; color: #666; }
+.scheda-intestazione { background: #fff; border-bottom: 3px solid var(--bordeaux); padding: 12px 0; margin-bottom: 16px; }
+.scheda-intestazione .riga { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.scheda-intestazione img { height: 52px; }
+@media print {
+  body { background: #fff; }
+  .no-stampa { display: none !important; }
+  .container { max-width: none; padding: 0; }
+  .sezione { break-inside: avoid; }
+}
