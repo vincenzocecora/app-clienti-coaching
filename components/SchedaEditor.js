@@ -285,7 +285,7 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
       <h2>{titolo}</h2>
       <div className="corpo">
         <div className="tabella-scroll"><table className="tabella">
-          <thead><tr><th>Esercizio / Cardio</th><th>Set</th><th>Rep</th><th>Rec</th>{haNote && <th>Note</th>}<th /></tr></thead>
+          <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th>{haNote && <th>Note</th>}<th /></tr></thead>
           <tbody>
             {righe.map((r, i) => (
               <tr key={i}>
@@ -322,9 +322,9 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                   </>
                 ) : (
                   <>
-                    <td><input value={r.set || ''} onChange={(e) => aggiornaRiga(sezione, i, { set: e.target.value })} placeholder="•" /></td>
-                    <td><input value={r.rep || ''} onChange={(e) => aggiornaRiga(sezione, i, { rep: e.target.value })} placeholder="•" /></td>
-                    <td><input value={r.rec || ''} onChange={(e) => aggiornaRiga(sezione, i, { rec: e.target.value })} placeholder="•" /></td>
+                    <td style={{ whiteSpace: 'nowrap', minWidth: 64 }}><input value={r.set || ''} onChange={(e) => aggiornaRiga(sezione, i, { set: e.target.value })} placeholder="•" /></td>
+                    <td style={{ whiteSpace: 'nowrap', minWidth: 64 }}><input value={r.rep || ''} onChange={(e) => aggiornaRiga(sezione, i, { rep: e.target.value })} placeholder="•" /></td>
+                    <td style={{ whiteSpace: 'nowrap', minWidth: 64 }}><input value={r.rec || ''} onChange={(e) => aggiornaRiga(sezione, i, { rec: e.target.value })} placeholder="•" /></td>
                   </>
                 )}
                 {haNote && <td>{r.nota || ''}</td>}

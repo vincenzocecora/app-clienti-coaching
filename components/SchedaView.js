@@ -111,9 +111,9 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
                 {righe.map((r, i) => (
                   <tr key={i}>
                     <td>{r.tipo === 'cardio' ? (r.attrezzo || '—') : r.nome}</td>
-                    <td>{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</td>
-                    <td>{r.tipo === 'cardio' ? (r.penRes ? (String(r.penRes).startsWith('P') ? r.penRes : `P${r.penRes}`) : '—') : r.rep || '—'}</td>
-                    <td>{r.tipo === 'cardio' ? (r.velocita ? (String(r.velocita).startsWith('V') ? r.velocita : `V${r.velocita}`) : '—') : r.rec || '—'}</td>
+                    <td style={{ whiteSpace: 'nowrap', minWidth: 56 }}>{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</td>
+                    <td style={{ whiteSpace: 'nowrap', minWidth: 56 }}>{r.tipo === 'cardio' ? (r.penRes ? (String(r.penRes).startsWith('P') ? r.penRes : `P${r.penRes}`) : '—') : r.rep || '—'}</td>
+                    <td style={{ whiteSpace: 'nowrap', minWidth: 56 }}>{r.tipo === 'cardio' ? (r.velocita ? (String(r.velocita).startsWith('V') ? r.velocita : `V${r.velocita}`) : '—') : r.rec || '—'}</td>
                     <td>{r.nota || ''}</td>
                   </tr>
                 ))}
