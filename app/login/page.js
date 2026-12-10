@@ -1,0 +1,64 @@
+'use client';
+
+import { Suspense, useState } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { supabase } from '../../lib/supabase';
+
+function ModuloLogin() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errore, setErrore] = useState('');
+  const [caricamento, setCaricamento] = useState(false);
+  const params = useSearchParams();
+  const inAttesa = params.get('attesa') === '1';
+
+  const accedi = async (e) => {
+    e.preventDefault();
+    setErrore('');
+    setCaricamento(true);
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      setErrore('Accesso non riuscito: controlla email e password. Se hai dimenticato la password, chiedi al coach di reimpostarla.');
+      setCaricamento(false);
+      return;
+    }
+    const user = data.user;
+    const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+    if (!profile) {
+      setErrore('Account senza profilo: contatta il coach.');
+      setCaricamento(false);
+      return;
+    }
+    if (profile.ruolo === 'coach') window.location.href = '/coach';
+    else if (profile.stato === 'approved') window.location.href = '/cliente';
+    else window.location.href = '/login?attesa=1';
+  };
+
+  return (
+    <div className="card" style={{ maxWidth: 480, margin: '40px auto' }}>
+      <h1>Accedi</h1>
+      {inAttesa && <div className="messaggio">Registrazione ricevuta. Il tuo account è in attesa di approvazione da parte del coach: appena ti approva potrai accedere.</div>}
+      <p>Se non hai un account, <Link href="/registrati">registrati qui</Link>.</p>
+      {errore && <div className="errore">{errore}</div>}
+      <form onSubmit={accedi}>
+        <div style={{ marginBottom: 12 }}><label>Email</label>
+          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <div style={{ marginBottom: 12 }}><label>Password</label>
+          <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+        <button className="btn" disabled={caricamento}>{caricamento ? 'Accesso…' : 'Accedi'}</button>
+      </form>
+      <p className="etichetta" style={{ marginTop: 16 }}>Password dimenticata? In questa versione non c’è recupero via email: chiedi al coach di reimpostarla.</p>
+    </div>
+  );
+}
+
+export default function Login() {
+  return (
+    <Suspense fallback={<p>Caricamento…</p>}>
+      <ModuloLogin />
+    </Suspense>
+  );
+}
