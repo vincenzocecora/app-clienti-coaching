@@ -13,7 +13,7 @@ export default function RootLayout({ children }) {
     <html lang="it">
       <body>
         <header className="header no-stampa">
-          <img src="/logo.svg" alt="Natural Bodybuilding &amp; Fitness" />
+          <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
           <div>
             <div className="titolo">NATURAL BODYBUILDING &amp; FITNESS</div>
             <div className="etichetta">App Clienti Coaching — Dott. Vincenzo Cecora · Via Adriano 3, Pozzuoli · Tel. 346 82 72 627 · Instagram @vincech_92</div>
