@@ -18,6 +18,7 @@ export default function Coach() {
   const [ricerca, setRicerca] = useState('');
   const [nuovaPassword, setNuovaPassword] = useState({});
   const [confermaElimina, setConfermaElimina] = useState(null);
+  const [disattivatiAperti, setDisattivatiAperti] = useState(false);
 
   const carica = async () => {
     const { profile } = await sessioneCorrente();
@@ -98,7 +99,6 @@ export default function Coach() {
     .filter((c) => (c.nome || c.email || '').toLowerCase().includes(ricerca.toLowerCase()));
   const clientiAttivi = clientiFiltrati.filter((c) => c.stato !== 'disabled');
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
-  const [disattivatiAperti, setDisattivatiAperti] = useState(false);
   const schedeSenzaCliente = schede.filter((s) => !s.cliente_id);
 
   const sezioneCliente = (cliente) => {
