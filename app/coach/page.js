@@ -96,6 +96,9 @@ export default function Coach() {
   const clientiFiltrati = clienti
     .filter((c) => c.ruolo === 'cliente')
     .filter((c) => (c.nome || c.email || '').toLowerCase().includes(ricerca.toLowerCase()));
+  const clientiAttivi = clientiFiltrati.filter((c) => c.stato !== 'disabled');
+  const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
+  const [disattivatiAperti, setDisattivatiAperti] = useState(false);
   const schedeSenzaCliente = schede.filter((s) => !s.cliente_id);
 
   const sezioneCliente = (cliente) => {
@@ -169,7 +172,15 @@ export default function Coach() {
         <input value={ricerca} onChange={(e) => setRicerca(e.target.value)} placeholder="Nome cliente" />
       </div>
       <p className="etichetta">{clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'pending').length} clienti in attesa di approvazione.</p>
-      {clientiFiltrati.map(sezioneCliente)}
+      {clientiAttivi.map(sezioneCliente)}
+      {clientiDisattivati.length > 0 && (
+        <div className="card">
+          <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 18, fontWeight: 700, textAlign: 'left', padding: 0 }}>
+            {disattivatiAperti ? '▾' : '▸'} Clienti disattivati ({clientiDisattivati.length})
+          </button>
+          {disattivatiAperti && <div style={{ marginTop: 12 }}>{clientiDisattivati.map(sezioneCliente)}</div>}
+        </div>
+      )}
       {schedeSenzaCliente.length > 0 && (
         <div className="card">
           <h3>Senza nome</h3>
