@@ -135,14 +135,14 @@ export default function Coach() {
     return (
       <div key={cliente.id} className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" onClick={() => setSezioniAperte({ ...sezioniAperte, [cliente.id]: !aperta })} style={{ background: 'none', border: 'none', fontSize: 18, fontWeight: 700, textAlign: 'left', padding: 0 }}>
+          <button type="button" onClick={() => setSezioniAperte({ ...sezioniAperte, [cliente.id]: !aperta })} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0 }}>
             {aperta ? '▾' : '▸'} {cliente.nome || cliente.email} ({mieSchede.length} schede)
           </button>
           <span className="etichetta">Stato: {cliente.stato === 'approved' ? 'Approvato' : cliente.stato === 'pending' ? 'In attesa' : cliente.stato}</span>
         </div>
         {aperta && (
-          <div style={{ marginTop: 12 }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+          <div className="dettaglio-cliente" style={{ marginTop: 8 }}>
+            <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 6 }}>
               {cliente.stato !== 'approved' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Approva</button>}
               {cliente.stato === 'approved' && <button className="btn secondario" onClick={() => impostaStato(cliente.id, 'disabled')}>Disattiva</button>}
               {cliente.stato === 'disabled' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Riattiva</button>}
@@ -156,7 +156,7 @@ export default function Coach() {
                 <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaCliente(cliente.id)}>Elimina cliente</button>
               ))}
             </div>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
+            <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
               <input
                 type="password"
                 style={{ maxWidth: 260 }}
@@ -169,7 +169,7 @@ export default function Coach() {
             <h4>Schede</h4>
             {mieSchede.length === 0 && <p className="etichetta">Nessuna scheda.</p>}
             {mieSchede.map((s) => (
-              <div key={s.id} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
+              <div key={s.id} style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
                 <span>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</span>
                 <Link href={`/coach/scheda/${s.id}`}>Apri</Link>
                 <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
@@ -184,9 +184,9 @@ export default function Coach() {
             <h4>Check ricevuti</h4>
             {mieiCheck.length === 0 && <p className="etichetta">Nessun check.</p>}
             {mieiCheck.map((k) => (
-              <div key={k.id} style={{ marginBottom: 8, background: k.letto ? 'transparent' : '#fff8e1', padding: 8, borderRadius: 6 }}>
+              <div key={k.id} style={{ marginBottom: 4, background: k.letto ? 'transparent' : '#fff8e1', padding: 4, borderRadius: 6 }}>
                 <strong>{new Date(k.created_at).toLocaleString('it-IT')}</strong> — Peso: {k.peso ? `${k.peso} kg` : '—'}{k.note ? ` — ${k.note}` : ''}
-                {!k.letto && <button type="button" className="btn secondario" style={{ marginLeft: 8 }} onClick={() => segnaLetto(k.id)}>Segna letto</button>}
+                {!k.letto && <button type="button" className="btn secondario" style={{ marginLeft: 5 }} onClick={() => segnaLetto(k.id)}>Segna letto</button>}
               </div>
             ))}
           </div>
@@ -196,13 +196,13 @@ export default function Coach() {
   };
 
   return (
-    <div>
+    <div className="pannello-coach">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
         <h1>Pannello coach</h1>
         <button className="btn secondario" onClick={esci}>Esci</button>
       </div>
       {messaggio && <div className="ok">{messaggio}</div>}
-      <div style={{ marginBottom: 16 }}>
+      <div style={{ marginBottom: 10 }}>
         <label>Cerca cliente</label>
         <input value={ricerca} onChange={(e) => setRicerca(e.target.value)} placeholder="Nome cliente" />
       </div>
@@ -210,17 +210,17 @@ export default function Coach() {
       {clientiAttivi.map(sezioneCliente)}
       {clientiDisattivati.length > 0 && (
         <div className="card">
-          <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 18, fontWeight: 700, textAlign: 'left', padding: 0 }}>
+          <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0 }}>
             {disattivatiAperti ? '▾' : '▸'} Clienti disattivati ({clientiDisattivati.length})
           </button>
-          {disattivatiAperti && <div style={{ marginTop: 12 }}>{clientiDisattivati.map(sezioneCliente)}</div>}
+          {disattivatiAperti && <div style={{ marginTop: 8 }}>{clientiDisattivati.map(sezioneCliente)}</div>}
         </div>
       )}
       {schedeSenzaCliente.length > 0 && (
         <div className="card">
           <h3>Senza nome</h3>
           {schedeSenzaCliente.map((s) => (
-            <div key={s.id} style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div key={s.id} style={{ display: 'flex', gap: 6, marginBottom: 6, flexWrap: 'wrap', alignItems: 'center' }}>
               <span>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</span>
               <Link href={`/coach/scheda/${s.id}`}>Apri</Link>
               <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
