@@ -6,7 +6,7 @@ export const metadata = {
   manifest: '/manifest.webmanifest',
 };
 
-export const viewport = { themeColor: '#4d0000' };
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#4d0000' };
 
 export default function RootLayout({ children }) {
   return (
