@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
 
+import { formattaData } from '../../lib/scheda';
+
 export default function Cliente() {
   const router = useRouter();
   const [caricamento, setCaricamento] = useState(true);
@@ -59,8 +61,8 @@ export default function Cliente() {
       {schede.length === 0 && <p>Nessuna scheda ancora: il coach la preparerà per te.</p>}
       {schede.map((s) => (
         <div key={s.id} className="card">
-          <strong>{s.dati?.clienteNome || 'Programmazione'}</strong> — {s.dati?.dataScheda || ''}
-          {s.dati?.prossimoCheck?.data && <span> · Prossimo check: {s.dati.prossimoCheck.data}{s.dati.prossimoCheck.ora ? ` ore ${s.dati.prossimoCheck.ora}` : ''}</span>}
+          <strong>{s.dati?.clienteNome || 'Programmazione'}</strong> — {formattaData(s.dati?.dataScheda)}
+          {s.dati?.prossimoCheck?.data && <span> · Prossimo check: {formattaData(s.dati.prossimoCheck.data)}{s.dati.prossimoCheck.ora ? ` ore ${s.dati.prossimoCheck.ora}` : ''}</span>}
           <div style={{ marginTop: 8 }}><Link href={`/cliente/scheda/${s.id}`}>Apri la scheda</Link></div>
         </div>
       ))}
