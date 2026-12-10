@@ -8,7 +8,9 @@ import {
 
 // Vista in sola lettura della scheda (cliente) + stampa PDF via window.print().
 // Le parti vuote non compaiono (regola Fase 0, punto 6).
-export default function SchedaView({ dati }) {
+// Con la prop opzionale onKgChange(pi, ei, nuovoKg) solo la colonna Kg
+// della sezione 6 diventa un input modificabile; tutto il resto resta in sola lettura.
+export default function SchedaView({ dati, onKgChange }) {
   const eta = calcolaEta(dati.anagrafica?.dataNascita);
   const jp = jacksonPollock(dati.pliche || {}, dati.sesso, eta, dati.anagrafica?.peso);
   const tecniche = tecnicheSelezionate(dati);
@@ -73,10 +75,10 @@ export default function SchedaView({ dati }) {
           <h2>2. Kcal e macronutrienti</h2>
           <div className="corpo">
             <div className="tabella-scroll"><table className="tabella">
-              <thead><tr><th>Nome</th><th>Kcal target</th><th>Proteine (g)</th><th>Carboidrati (g)</th><th>Grassi (g)</th><th>Kcal da macro</th></tr></thead>
+              <thead><tr><th>Nome</th><th>Kcal target</th><th>Proteine (g)</th><th>Carboidrati (g)</th><th>Grassi (g)</th></tr></thead>
               <tbody>
                 {(dati.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).map((r, i) => (
-                  <tr key={i}><td>{r.nome || '—'}</td><td>{r.target || '—'}</td><td>{r.proteine || '—'}</td><td>{r.carboidrati || '—'}</td><td>{r.grassi || '—'}</td><td>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || '—'}</td></tr>
+                  <tr key={i}><td>{r.nome || '—'}</td><td>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}</td><td>{r.proteine || '—'}</td><td>{r.carboidrati || '—'}</td><td>{r.grassi || '—'}</td></tr>
                 ))}
               </tbody>
             </table></div>
@@ -124,14 +126,16 @@ export default function SchedaView({ dati }) {
         <section className="sezione">
           <h2>6. Programma di allenamento</h2>
           <div className="corpo">
-            {(dati.programmi || []).filter((pr) => (pr.esercizi || []).length > 0).map((pr) => (
-              <div key={pr.nome} style={{ marginBottom: 16 }}>
+            {(dati.programmi || []).map((pr, pi) => (pr.esercizi || []).length === 0 ? null : (
+              <div key={pi} style={{ marginBottom: 16 }}>
                 <h3>Programma {pr.nome}</h3>
                 <div className="tabella-scroll"><table className="tabella">
                   <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Tecnica</th></tr></thead>
                   <tbody>
                     {pr.esercizi.map((e, i) => (
-                      <tr key={i}><td>{e.nome}</td><td>{e.set || '—'}</td><td>{e.rep || '—'}</td><td>{e.rec || '—'}</td><td>{e.kg || '—'}</td><td>{e.tecnica || '—'}</td></tr>
+                      <tr key={i}><td>{e.nome}</td><td>{e.set || '—'}</td><td>{e.rep || '—'}</td><td>{e.rec || '—'}</td><td>{onKgChange ? (
+                        <input inputMode="decimal" value={e.kg || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Kg ${e.nome || ''}`} />
+                      ) : (e.kg || '—')}</td><td>{e.tecnica || '—'}</td></tr>
                     ))}
                   </tbody>
                 </table></div>

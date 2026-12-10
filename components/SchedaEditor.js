@@ -140,21 +140,17 @@ export default function SchedaEditor({ dati, onChange }) {
         <h2>2. Kcal e macronutrienti</h2>
         <div className="corpo">
           <div className="tabella-scroll"><table className="tabella">
-            <thead><tr><th>Nome</th><th>Kcal target</th><th>Proteine (g)</th><th>Carboidrati (g)</th><th>Grassi (g)</th><th>Controllo</th><th /></tr></thead>
+            <thead><tr><th>Nome</th><th>Kcal target</th><th>Proteine (g)</th><th>Carboidrati (g)</th><th>Grassi (g)</th><th /></tr></thead>
             <tbody>
               {(dati.kcal || []).map((r, i) => {
                 const calc = kcalDaMacro(r.proteine, r.carboidrati, r.grassi);
-                const diff = (parseFloat(r.target) || 0) - calc;
                 return (
                   <tr key={i}>
                     <td><input value={r.nome || ''} onChange={(e) => aggiornaRiga('kcal', i, { nome: e.target.value })} placeholder="•" /></td>
-                    <td><input inputMode="decimal" value={r.target || ''} onChange={(e) => aggiornaRiga('kcal', i, { target: e.target.value })} placeholder="•" /></td>
+                    <td><input inputMode="decimal" value={calc || ''} readOnly placeholder="—" aria-label="Kcal target calcolate dai macro" /></td>
                     <td><input inputMode="decimal" value={r.proteine || ''} onChange={(e) => aggiornaRiga('kcal', i, { proteine: e.target.value })} placeholder="•" /></td>
                     <td><input inputMode="decimal" value={r.carboidrati || ''} onChange={(e) => aggiornaRiga('kcal', i, { carboidrati: e.target.value })} placeholder="•" /></td>
                     <td><input inputMode="decimal" value={r.grassi || ''} onChange={(e) => aggiornaRiga('kcal', i, { grassi: e.target.value })} placeholder="•" /></td>
-                    <td style={{ whiteSpace: 'nowrap', fontSize: 13 }}>
-                      {calc ? `${calc} kcal da macro` : '—'}{r.target && calc ? <><br />Diff. target: {diff >= 0 ? '+' : ''}{diff} kcal</> : null}
-                    </td>
                     <td>{dati.kcal.length > 1 && <button type="button" className="x" onClick={() => rimuoviRiga('kcal', i)} aria-label="Rimuovi riga">×</button>}</td>
                   </tr>
                 );
