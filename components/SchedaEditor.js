@@ -213,7 +213,7 @@ export default function SchedaEditor({ dati, onChange }) {
                 )}
               </div>
               <div className="tabella-scroll"><table className="tabella">
-                <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Tecnica</th><th /></tr></thead>
+                <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th><th /></tr></thead>
                 <tbody>
                   {(pr.esercizi || []).map((e, ei) => (
                     <tr key={ei}>
@@ -222,6 +222,7 @@ export default function SchedaEditor({ dati, onChange }) {
                       <td><input value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
                       <td><input value={e.rec || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rec: ev.target.value })} placeholder="•" /></td>
                       <td><input value={e.kg || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { kg: ev.target.value })} placeholder="•" /></td>
+                      <td><input inputMode="decimal" value={e.repChiuse || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { repChiuse: ev.target.value })} placeholder="•" aria-label={`Rep chiuse ${e.nome || ''}`} /></td>
                       <td>
                         <select value={e.tecnica || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { tecnica: ev.target.value })}>
                           <option value="">—</option>
@@ -233,7 +234,7 @@ export default function SchedaEditor({ dati, onChange }) {
                   ))}
                 </tbody>
               </table></div>
-              <button type="button" className="btn secondario" style={{ marginTop: 8 }} onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
+              <button type="button" className="btn secondario" style={{ marginTop: 8 }} onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
             </div>
           ))}
           <button type="button" className="btn secondario" onClick={() => {

@@ -8,9 +8,10 @@ import {
 
 // Vista in sola lettura della scheda (cliente) + stampa PDF via window.print().
 // Le parti vuote non compaiono (regola Fase 0, punto 6).
-// Con la prop opzionale onKgChange(pi, ei, nuovoKg) solo la colonna Kg
-// della sezione 6 diventa un input modificabile; tutto il resto resta in sola lettura.
-export default function SchedaView({ dati, onKgChange }) {
+// Con le prop opzionali onKgChange(pi, ei, nuovoKg) e onRepChiuseChange(pi, ei, nuoveRep)
+// le colonne Kg e Rep chiuse della sezione 6 diventano input modificabili;
+// tutto il resto resta in sola lettura.
+export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
   const eta = calcolaEta(dati.anagrafica?.dataNascita);
   const jp = jacksonPollock(dati.pliche || {}, dati.sesso, eta, dati.anagrafica?.peso);
   const tecniche = tecnicheSelezionate(dati);
@@ -130,12 +131,14 @@ export default function SchedaView({ dati, onKgChange }) {
               <div key={pi} style={{ marginBottom: 16 }}>
                 <h3>Programma {pr.nome}</h3>
                 <div className="tabella-scroll"><table className="tabella">
-                  <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Tecnica</th></tr></thead>
+                  <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th></tr></thead>
                   <tbody>
                     {pr.esercizi.map((e, i) => (
                       <tr key={i}><td>{e.nome}</td><td>{e.set || '—'}</td><td>{e.rep || '—'}</td><td>{e.rec || '—'}</td><td>{onKgChange ? (
                         <input inputMode="decimal" value={e.kg || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Kg ${e.nome || ''}`} />
-                      ) : (e.kg || '—')}</td><td>{e.tecnica || '—'}</td></tr>
+                      ) : (e.kg || '—')}</td><td>{onRepChiuseChange ? (
+                        <input inputMode="decimal" value={e.repChiuse || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Rep chiuse ${e.nome || ''}`} />
+                      ) : (e.repChiuse || '—')}</td><td>{e.tecnica || '—'}</td></tr>
                     ))}
                   </tbody>
                 </table></div>
