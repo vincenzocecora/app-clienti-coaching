@@ -72,13 +72,15 @@ export default function EditorScheda() {
         <span className="etichetta">{salvataggio}</span>
       </div>
       <p className="messaggio no-stampa">
-        Esportazione PDF: dal PC usa Stampa → Salva come PDF. Su iPhone usa Condividi dal foglio di stampa e scegli “Salva su File” o WhatsApp.
-        Il link “Apri il PDF” resta in pagina anche se chiudi la condivisione senza scegliere nulla.
+        Esportazione PDF: dal PC usa Stampa → Salva come PDF. Nel PDF va l'anteprima come la vede il cliente, pulita e senza i riquadri di modifica.
+        Su iPhone usa Condividi dal foglio di stampa e scegli “Salva su File” o WhatsApp.
         Limite onesto: il PDF è fedele alla schermata ma una copia identica al 100%, pixel per pixel, non è garantibile da una pagina web.
       </p>
-      <SchedaEditor dati={dati} onChange={(nuovi) => { setDati(nuovi); setModificato(true); }} />
-      <div className="no-stampa" style={{ marginTop: 16 }}>
-        <h3>Anteprima come la vede il cliente</h3>
+      <div className="no-stampa">
+        <SchedaEditor dati={dati} onChange={(nuovi) => { setDati(nuovi); setModificato(true); }} />
+      </div>
+      <div style={{ marginTop: 16 }}>
+        <h3 className="no-stampa">Anteprima come la vede il cliente</h3>
         <SchedaView dati={dati} />
       </div>
     </div>
