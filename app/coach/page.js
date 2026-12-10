@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
-import { nuovaSchedaVuota } from '../../lib/scheda';
+import { nuovaSchedaVuota, formattaData } from '../../lib/scheda';
 
 export default function Coach() {
   const router = useRouter();
@@ -158,7 +158,7 @@ export default function Coach() {
             {mieSchede.length === 0 && <p className="etichetta">Nessuna scheda.</p>}
             {mieSchede.map((s) => (
               <div key={s.id} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
-                <span>{s.dati?.clienteNome || 'Scheda'} — {s.dati?.dataScheda || ''}</span>
+                <span>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</span>
                 <Link href={`/coach/scheda/${s.id}`}>Apri</Link>
                 <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
                 {confermaElimina === s.id ? (
@@ -209,7 +209,7 @@ export default function Coach() {
           <h3>Senza nome</h3>
           {schedeSenzaCliente.map((s) => (
             <div key={s.id} style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-              <span>{s.dati?.clienteNome || 'Scheda'} — {s.dati?.dataScheda || ''}</span>
+              <span>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</span>
               <Link href={`/coach/scheda/${s.id}`}>Apri</Link>
               <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
             </div>
