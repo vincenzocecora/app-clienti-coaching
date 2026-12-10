@@ -43,7 +43,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
         <h2>1. Dati</h2>
         <div className="corpo">
           <h3>Anagrafica</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: 24, rowGap: 8, justifyContent: 'start' }}>
+          <div className="anagrafica">
             {campo('Data di nascita', formattaData(dati.anagrafica?.dataNascita), undefined, { whiteSpace: 'nowrap' })}
             {campo('Età', eta, 'anni', { whiteSpace: 'nowrap' })}
             {campo('Altezza', dati.anagrafica?.altezza, 'cm', { whiteSpace: 'nowrap' })}
@@ -106,7 +106,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
           <h2>{titolo}</h2>
           <div className="corpo">
             <div className="tabella-scroll"><table className="tabella">
-              <thead><tr><th>Esercizio / Cardio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th></tr></thead>
+              <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th></tr></thead>
               <tbody>
                 {righe.map((r, i) => (
                   <tr key={i}>
