@@ -174,7 +174,7 @@ export default function Coach() {
         <div className="card">
           <h3>Senza nome</h3>
           {schedeSenzaCliente.map((s) => (
-            <div key={s.id} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+            <div key={s.id} style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <span>{s.dati?.clienteNome || 'Scheda'} — {s.dati?.dataScheda || ''}</span>
               <Link href={`/coach/scheda/${s.id}`}>Apri</Link>
               <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
