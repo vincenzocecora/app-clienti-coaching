@@ -29,7 +29,7 @@ export default function SchedaView({ dati }) {
         <div className="riga">
           <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
           <div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: '#4d0000', letterSpacing: 1 }}>PROGRAMMAZIONE</div>
+            <div className="scheda-titolo">PROGRAMMAZIONE</div>
             <div className="etichetta">Dott. Vincenzo Cecora — Dottore in Scienze Motorie, Personal Trainer F.I.PE. CONI · Via Adriano 3, Pozzuoli · Tel. 346 82 72 627 · Instagram @vincech_92</div>
           </div>
         </div>
@@ -72,14 +72,14 @@ export default function SchedaView({ dati }) {
         <section className="sezione">
           <h2>2. Kcal e macronutrienti</h2>
           <div className="corpo">
-            <table className="tabella">
+            <div className="tabella-scroll"><table className="tabella">
               <thead><tr><th>Nome</th><th>Kcal target</th><th>Proteine (g)</th><th>Carboidrati (g)</th><th>Grassi (g)</th><th>Kcal da macro</th></tr></thead>
               <tbody>
                 {(dati.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).map((r, i) => (
                   <tr key={i}><td>{r.nome || '—'}</td><td>{r.target || '—'}</td><td>{r.proteine || '—'}</td><td>{r.carboidrati || '—'}</td><td>{r.grassi || '—'}</td><td>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || '—'}</td></tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
         </section>
       )}
@@ -102,7 +102,7 @@ export default function SchedaView({ dati }) {
         <section className="sezione" key={titolo}>
           <h2>{titolo}</h2>
           <div className="corpo">
-            <table className="tabella">
+            <div className="tabella-scroll"><table className="tabella">
               <thead><tr><th>Esercizio / Cardio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th></tr></thead>
               <tbody>
                 {righe.map((r, i) => (
@@ -115,7 +115,7 @@ export default function SchedaView({ dati }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
         </section>
       ))}
@@ -127,14 +127,14 @@ export default function SchedaView({ dati }) {
             {(dati.programmi || []).filter((pr) => (pr.esercizi || []).length > 0).map((pr) => (
               <div key={pr.nome} style={{ marginBottom: 16 }}>
                 <h3>Programma {pr.nome}</h3>
-                <table className="tabella">
+                <div className="tabella-scroll"><table className="tabella">
                   <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Tecnica</th></tr></thead>
                   <tbody>
                     {pr.esercizi.map((e, i) => (
                       <tr key={i}><td>{e.nome}</td><td>{e.set || '—'}</td><td>{e.rep || '—'}</td><td>{e.rec || '—'}</td><td>{e.kg || '—'}</td><td>{e.tecnica || '—'}</td></tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               </div>
             ))}
           </div>

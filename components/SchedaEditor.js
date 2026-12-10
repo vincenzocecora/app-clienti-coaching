@@ -48,7 +48,7 @@ export default function SchedaEditor({ dati, onChange }) {
         <div className="riga">
           <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
           <div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: '#4d0000', letterSpacing: 1 }}>PROGRAMMAZIONE</div>
+            <div className="scheda-titolo">PROGRAMMAZIONE</div>
             <div className="etichetta">Dott. Vincenzo Cecora — Dottore in Scienze Motorie, Personal Trainer F.I.PE. CONI · Via Adriano 3, Pozzuoli · Tel. 346 82 72 627 · Instagram @vincech_92</div>
           </div>
         </div>
@@ -139,7 +139,7 @@ export default function SchedaEditor({ dati, onChange }) {
       <section className="sezione">
         <h2>2. Kcal e macronutrienti</h2>
         <div className="corpo">
-          <table className="tabella">
+          <div className="tabella-scroll"><table className="tabella">
             <thead><tr><th>Nome</th><th>Kcal target</th><th>Proteine (g)</th><th>Carboidrati (g)</th><th>Grassi (g)</th><th>Controllo</th><th /></tr></thead>
             <tbody>
               {(dati.kcal || []).map((r, i) => {
@@ -160,7 +160,7 @@ export default function SchedaEditor({ dati, onChange }) {
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
           <button type="button" className="btn secondario" style={{ marginTop: 10 }} onClick={() => aggiungiRiga('kcal', { nome: '', target: '', proteine: '', carboidrati: '', grassi: '' })}>+ Aggiungi riga</button>
         </div>
       </section>
@@ -216,7 +216,7 @@ export default function SchedaEditor({ dati, onChange }) {
                   <button type="button" className="btn secondario" onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi) })}>Rimuovi programma {pr.nome}</button>
                 )}
               </div>
-              <table className="tabella">
+              <div className="tabella-scroll"><table className="tabella">
                 <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Tecnica</th><th /></tr></thead>
                 <tbody>
                   {(pr.esercizi || []).map((e, ei) => (
@@ -236,7 +236,7 @@ export default function SchedaEditor({ dati, onChange }) {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
               <button type="button" className="btn secondario" style={{ marginTop: 8 }} onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
             </div>
           ))}
@@ -287,7 +287,7 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
     <section className="sezione">
       <h2>{titolo}</h2>
       <div className="corpo">
-        <table className="tabella">
+        <div className="tabella-scroll"><table className="tabella">
           <thead><tr><th>Esercizio / Cardio</th><th>Set</th><th>Rep</th><th>Rec</th>{haNote && <th>Note</th>}<th /></tr></thead>
           <tbody>
             {righe.map((r, i) => (
@@ -334,7 +334,7 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
         <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
           <button type="button" className="btn secondario" onClick={() => aggiungiRiga(sezione, { tipo: 'esercizio', nome: '', set: '', rep: '', rec: '', nota: '', notaAperta: false })}>+ Aggiungi riga</button>
           <button type="button" className="btn secondario" onClick={() => aggiungiRiga(sezione, { tipo: 'cardio', attrezzo: 'Tapis roulant', tempo: '', penRes: '', velocita: '', nota: '', notaAperta: false })}>+ Aggiungi cardio</button>
