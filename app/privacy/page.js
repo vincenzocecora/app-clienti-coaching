@@ -1,0 +1,19 @@
+export default function Privacy() {
+  return (
+    <div className="card">
+      <h1>Informativa privacy — bozza da far revisionare</h1>
+      <p><strong>Questa è una bozza tecnica, non un testo legale.</strong> Prima del lancio i testi devono essere revisionati da un professionista, come previsto dalla specifica Fase 0.</p>
+      <p><strong>Titolare del trattamento:</strong> Vincenzo Cecora — Natural Bodybuilding &amp; Fitness, Via Adriano 3, Pozzuoli. Tel./WhatsApp 346 82 72 627.</p>
+      <h2>Quali dati trattiamo</h2>
+      <p>Nome, email, password (solo in forma protetta, mai in chiaro), peso, altezza, data di nascita, circonferenze, pliche, valori BIA, kcal e macronutrienti, programmi di allenamento e check inviati (peso e note). Peso, misure, pliche e BIA sono dati relativi alla salute (art. 9 GDPR).</p>
+      <h2>Perché li trattiamo</h2>
+      <p>Solo per fornirti il servizio di coaching online: preparare la tua programmazione, seguirne i progressi con i check e comunicarti con te. Base giuridica: contratto di consulenza e consenso esplicito separato per i dati sanitari.</p>
+      <h2>Dove stanno i dati</h2>
+      <p>Su Supabase (database PostgreSQL in Unione Europea, Francoforte) e su Vercel (hosting). I dati non vengono venduti né ceduti a terzi per pubblicità.</p>
+      <h2>I tuoi diritti</h2>
+      <p>Puoi chiedere in qualsiasi momento accesso, rettifica, cancellazione e portabilità dei tuoi dati, e revocare il consenso, scrivendo al coach. La cancellazione dell’account è possibile su richiesta.</p>
+      <h2>Conservazione</h2>
+      <p>I dati sono conservati solo per la durata del rapporto di coaching e cancellati su richiesta o alla fine del rapporto, salvo obblighi di legge.</p>
+    </div>
+  );
+}
