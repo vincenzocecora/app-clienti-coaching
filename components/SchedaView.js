@@ -27,7 +27,7 @@ export default function SchedaView({ dati }) {
     <div>
       <div className="scheda-intestazione">
         <div className="riga">
-          <img src="/logo.svg" alt="Natural Bodybuilding &amp; Fitness" />
+          <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
           <div>
             <div style={{ fontSize: 22, fontWeight: 800, color: '#4d0000', letterSpacing: 1 }}>PROGRAMMAZIONE</div>
             <div className="etichetta">Dott. Vincenzo Cecora — Dottore in Scienze Motorie, Personal Trainer F.I.PE. CONI · Via Adriano 3, Pozzuoli · Tel. 346 82 72 627 · Instagram @vincech_92</div>
