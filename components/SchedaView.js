@@ -49,7 +49,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
             {campo('Altezza', dati.anagrafica?.altezza, 'cm', { whiteSpace: 'nowrap' })}
             {campo('Peso', dati.anagrafica?.peso, 'kg', { whiteSpace: 'nowrap' })}
           </div>
-          <h3>Plicometria — Jackson &amp; Pollock 7 pliche ({dati.sesso})</h3>
+          <h3>Plicometria (mm)</h3>
           <div className="griglia">
             {PLICHE.map((k) => campo(PLICHE_LABEL[k], dati.pliche?.[k], 'mm'))}
           </div>

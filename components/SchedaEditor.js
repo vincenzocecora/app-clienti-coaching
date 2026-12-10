@@ -85,7 +85,7 @@ export default function SchedaEditor({ dati, onChange }) {
             </div>
           </div>
 
-          <h3>Plicometria — Jackson &amp; Pollock 7 pliche</h3>
+          <h3>Plicometria (mm)</h3>
           <div style={{ marginBottom: 12 }}>
             <label>Sesso</label>
             <div style={{ display: 'flex', gap: 16 }}>
