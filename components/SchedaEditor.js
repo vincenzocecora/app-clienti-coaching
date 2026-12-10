@@ -1,0 +1,345 @@
+'use client';
+
+import {
+  ATTREZZI_CARDIO, BIA_CAMPI, BIA_LABEL, CIRCONFERENZE, CIRCONFERENZE_LABEL,
+  INTEGRATORI, PEN_RES, PLICHE, PLICHE_LABEL, TECNICHE, TECNICHE_SPIEGAZIONE,
+  TEMPI_CARDIO, VELOCITA, calcolaEta, jacksonPollock, kcalDaMacro, tecnicheSelezionate,
+} from '../lib/scheda';
+
+// Editor completo della scheda. `dati` è l'oggetto JSON, `onChange(nuoviDati)` lo aggiorna.
+// Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
+export default function SchedaEditor({ dati, onChange }) {
+  const set = (patch) => onChange({ ...dati, ...patch });
+  const setSotto = (chiave, patch) => set({ [chiave]: { ...dati[chiave], ...patch } });
+
+  const eta = calcolaEta(dati.anagrafica?.dataNascita);
+  const jp = jacksonPollock(dati.pliche || {}, dati.sesso, eta, dati.anagrafica?.peso);
+  const tecniche = tecnicheSelezionate(dati);
+
+  const aggiornaRiga = (sezione, i, patch) => {
+    const righe = [...dati[sezione]];
+    righe[i] = { ...righe[i], ...patch };
+    set({ [sezione]: righe });
+  };
+  const aggiungiRiga = (sezione, riga) => set({ [sezione]: [...dati[sezione], riga] });
+  const rimuoviRiga = (sezione, i) => set({ [sezione]: dati[sezione].filter((_, k) => k !== i) });
+
+  const aggiornaEsercizio = (pi, ei, patch) => {
+    const programmi = dati.programmi.map((pr, k) =>
+      k === pi ? { ...pr, esercizi: pr.esercizi.map((e, j) => (j === ei ? { ...e, ...patch } : e)) } : pr,
+    );
+    set({ programmi });
+  };
+
+  const toggleIntegratore = (nome, selezionato) => {
+    const dose = (INTEGRATORI.find((x) => x.nome === nome) || {}).dose || '';
+    const integrazione = (dati.integrazione || []).map((r) => {
+      if (r.nome !== nome) return r;
+      if (selezionato) return { ...r, selezionato: true, note: r.note || dose };
+      return { ...r, selezionato: false, note: r.note === dose ? '' : r.note };
+    });
+    set({ integrazione });
+  };
+
+  return (
+    <div>
+      {/* Intestazione scheda */}
+      <div className="scheda-intestazione">
+        <div className="riga">
+          <img src="/logo.svg" alt="Natural Bodybuilding &amp; Fitness" />
+          <div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: '#4d0000', letterSpacing: 1 }}>PROGRAMMAZIONE</div>
+            <div className="etichetta">Dott. Vincenzo Cecora — Dottore in Scienze Motorie, Personal Trainer F.I.PE. CONI · Via Adriano 3, Pozzuoli · Tel. 346 82 72 627 · Instagram @vincech_92</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="griglia2" style={{ marginBottom: 16 }}>
+        <div>
+          <label>Cliente</label>
+          <input value={dati.clienteNome || ''} onChange={(e) => set({ clienteNome: e.target.value })} placeholder="•" />
+        </div>
+        <div>
+          <label>Data scheda</label>
+          <input type="date" value={dati.dataScheda || ''} onChange={(e) => set({ dataScheda: e.target.value })} />
+        </div>
+      </div>
+
+      {/* 1. Dati */}
+      <section className="sezione">
+        <h2>1. Dati</h2>
+        <div className="corpo">
+          <h3>Anagrafica</h3>
+          <div className="griglia">
+            <div><label>Data di nascita</label>
+              <input type="date" value={dati.anagrafica?.dataNascita || ''} onChange={(e) => setSotto('anagrafica', { dataNascita: e.target.value })} />
+            </div>
+            <div><label>Età (anni, calcolata)</label>
+              <input value={eta === '' ? '' : eta} readOnly placeholder="—" />
+            </div>
+            <div><label>Altezza (cm)</label>
+              <input inputMode="decimal" value={dati.anagrafica?.altezza || ''} onChange={(e) => setSotto('anagrafica', { altezza: e.target.value })} placeholder="•" />
+            </div>
+            <div><label>Peso (kg)</label>
+              <input inputMode="decimal" value={dati.anagrafica?.peso || ''} onChange={(e) => setSotto('anagrafica', { peso: e.target.value })} placeholder="•" />
+            </div>
+          </div>
+
+          <h3>Plicometria — Jackson &amp; Pollock 7 pliche</h3>
+          <div style={{ marginBottom: 12 }}>
+            <label>Sesso</label>
+            <div style={{ display: 'flex', gap: 16 }}>
+              {['Uomo', 'Donna'].map((s) => (
+                <label key={s} style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 400 }}>
+                  <input type="radio" style={{ width: 'auto' }} checked={dati.sesso === s} onChange={() => set({ sesso: s })} /> {s}
+                </label>
+              ))}
+            </div>
+          </div>
+          <div className="griglia">
+            {PLICHE.map((k) => (
+              <div key={k}><label>{PLICHE_LABEL[k]} (mm)</label>
+                <input inputMode="decimal" value={dati.pliche?.[k] || ''} onChange={(e) => setSotto('pliche', { [k]: e.target.value })} placeholder="•" />
+              </div>
+            ))}
+          </div>
+          {jp ? (
+            <div className="risultato-jp">
+              <div>Somma 7 pliche: <strong>{jp.somma.toFixed(1)} mm</strong></div>
+              <div>% massa grassa: <strong>{jp.perc.toFixed(1)} %</strong></div>
+              {jp.fm != null && (
+                <div>Massa grassa: <strong>{jp.fm.toFixed(1)} kg</strong> · Massa magra: <strong>{jp.ffm.toFixed(1)} kg</strong></div>
+              )}
+            </div>
+          ) : (
+            <p className="etichetta">Il calcolo compare quando sono compilate le 7 pliche e l’età (dalla data di nascita).</p>
+          )}
+
+          <h3>Circonferenze (cm)</h3>
+          <div className="griglia">
+            {CIRCONFERENZE.map((k) => (
+              <div key={k}><label>{CIRCONFERENZE_LABEL[k]}</label>
+                <input inputMode="decimal" value={dati.circonferenze?.[k] || ''} onChange={(e) => setSotto('circonferenze', { [k]: e.target.value })} placeholder="•" />
+              </div>
+            ))}
+          </div>
+
+          <h3>BIA (bioimpedenza) — si fa sempre nella valutazione</h3>
+          <div className="griglia">
+            {BIA_CAMPI.map((k) => (
+              <div key={k}><label>{BIA_LABEL[k]}</label>
+                <input inputMode="decimal" value={dati.bia?.[k] || ''} onChange={(e) => setSotto('bia', { [k]: e.target.value })} placeholder="•" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Kcal e macro */}
+      <section className="sezione">
+        <h2>2. Kcal e macronutrienti</h2>
+        <div className="corpo">
+          <table className="tabella">
+            <thead><tr><th>Nome</th><th>Kcal target</th><th>Proteine (g)</th><th>Carboidrati (g)</th><th>Grassi (g)</th><th>Controllo</th><th /></tr></thead>
+            <tbody>
+              {(dati.kcal || []).map((r, i) => {
+                const calc = kcalDaMacro(r.proteine, r.carboidrati, r.grassi);
+                const diff = (parseFloat(r.target) || 0) - calc;
+                return (
+                  <tr key={i}>
+                    <td><input value={r.nome || ''} onChange={(e) => aggiornaRiga('kcal', i, { nome: e.target.value })} placeholder="•" /></td>
+                    <td><input inputMode="decimal" value={r.target || ''} onChange={(e) => aggiornaRiga('kcal', i, { target: e.target.value })} placeholder="•" /></td>
+                    <td><input inputMode="decimal" value={r.proteine || ''} onChange={(e) => aggiornaRiga('kcal', i, { proteine: e.target.value })} placeholder="•" /></td>
+                    <td><input inputMode="decimal" value={r.carboidrati || ''} onChange={(e) => aggiornaRiga('kcal', i, { carboidrati: e.target.value })} placeholder="•" /></td>
+                    <td><input inputMode="decimal" value={r.grassi || ''} onChange={(e) => aggiornaRiga('kcal', i, { grassi: e.target.value })} placeholder="•" /></td>
+                    <td style={{ whiteSpace: 'nowrap', fontSize: 13 }}>
+                      {calc ? `${calc} kcal da macro` : '—'}{r.target && calc ? <><br />Diff. target: {diff >= 0 ? '+' : ''}{diff} kcal</> : null}
+                    </td>
+                    <td>{dati.kcal.length > 1 && <button type="button" className="x" onClick={() => rimuoviRiga('kcal', i)} aria-label="Rimuovi riga">×</button>}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <button type="button" className="btn secondario" style={{ marginTop: 10 }} onClick={() => aggiungiRiga('kcal', { nome: '', target: '', proteine: '', carboidrati: '', grassi: '' })}>+ Aggiungi riga</button>
+        </div>
+      </section>
+
+      {/* 3. Integrazione */}
+      <section className="sezione">
+        <h2>3. Integrazione</h2>
+        <div className="corpo">
+          {INTEGRATORI.map((supp) => {
+            const riga = (dati.integrazione || []).find((r) => r.nome === supp.nome) || { selezionato: false, note: '' };
+            return (
+              <div key={supp.nome} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginBottom: 10 }}>
+                <label style={{ display: 'flex', gap: 8, minWidth: 220, fontWeight: 400, cursor: 'pointer' }}>
+                  <input type="checkbox" style={{ width: 'auto' }} checked={!!riga.selezionato} onChange={(e) => toggleIntegratore(supp.nome, e.target.checked)} />
+                  <span>{supp.nome}{supp.dose ? <><br /><span className="etichetta">{supp.dose}</span></> : null}</span>
+                </label>
+                {riga.selezionato && (
+                  <input value={riga.note || ''} onChange={(e) => set({ integrazione: (dati.integrazione || []).map((r) => (r.nome === supp.nome ? { ...r, note: e.target.value } : r)) })} placeholder="Quantità e modalità" />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. Attivazione / Defaticamento */}
+      <AttivazioneBlocco
+        titolo="4. Attivazione / mobilità"
+        sezione="attivazione"
+        righe={dati.attivazione || []}
+        aggiornaRiga={aggiornaRiga}
+        aggiungiRiga={aggiungiRiga}
+        rimuoviRiga={rimuoviRiga}
+      />
+      <AttivazioneBlocco
+        titolo="5. Defaticamento"
+        sezione="defaticamento"
+        righe={dati.defaticamento || []}
+        aggiornaRiga={aggiornaRiga}
+        aggiungiRiga={aggiungiRiga}
+        rimuoviRiga={rimuoviRiga}
+      />
+
+      {/* 6. Programmi */}
+      <section className="sezione">
+        <h2>6. Programma di allenamento</h2>
+        <div className="corpo">
+          {(dati.programmi || []).map((pr, pi) => (
+            <div key={pi} style={{ marginBottom: 20 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <h3 style={{ margin: 0 }}>Programma {pr.nome}</h3>
+                {dati.programmi.length > 1 && (
+                  <button type="button" className="btn secondario" onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi) })}>Rimuovi programma {pr.nome}</button>
+                )}
+              </div>
+              <table className="tabella">
+                <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Tecnica</th><th /></tr></thead>
+                <tbody>
+                  {(pr.esercizi || []).map((e, ei) => (
+                    <tr key={ei}>
+                      <td><input value={e.nome || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { nome: ev.target.value })} placeholder="•" /></td>
+                      <td><input value={e.set || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { set: ev.target.value })} placeholder="•" /></td>
+                      <td><input value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
+                      <td><input value={e.rec || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rec: ev.target.value })} placeholder="•" /></td>
+                      <td><input value={e.kg || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { kg: ev.target.value })} placeholder="•" /></td>
+                      <td>
+                        <select value={e.tecnica || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { tecnica: ev.target.value })}>
+                          <option value="">—</option>
+                          {TECNICHE.map((t) => <option key={t} value={t}>{t}</option>)}
+                        </select>
+                      </td>
+                      <td><button type="button" className="x" onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: p.esercizi.filter((_, j) => j !== ei) } : p)) })}>×</button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <button type="button" className="btn secondario" style={{ marginTop: 8 }} onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
+            </div>
+          ))}
+          <button type="button" className="btn secondario" onClick={() => {
+            const lettere = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const prossimo = lettere[(dati.programmi || []).length] || `P${(dati.programmi || []).length + 1}`;
+            set({ programmi: [...(dati.programmi || []), { nome: prossimo, esercizi: [] }] });
+          }}>+ Aggiungi programma</button>
+        </div>
+      </section>
+
+      {/* 7. Tecniche selezionate */}
+      <section className="sezione">
+        <h2>7. Tecniche di intensità</h2>
+        <div className="corpo">
+          {tecniche.length === 0 ? (
+            <p>Nessuna tecnica selezionata negli esercizi.</p>
+          ) : tecniche.map((t) => (
+            <div key={t} style={{ marginBottom: 12 }}>
+              <strong>{t}</strong>
+              <div>{TECNICHE_SPIEGAZIONE[t] || ''}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 8. Prossimo check */}
+      <section className="sezione">
+        <h2>8. Prossimo check</h2>
+        <div className="corpo">
+          <div className="griglia2">
+            <div><label>Data prossimo check</label>
+              <input type="date" value={dati.prossimoCheck?.data || ''} onChange={(e) => setSotto('prossimoCheck', { data: e.target.value })} />
+            </div>
+            <div><label>Orario del check</label>
+              <input type="time" value={dati.prossimoCheck?.ora || ''} onChange={(e) => setSotto('prossimoCheck', { ora: e.target.value })} />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga, rimuoviRiga }) {
+  const haNote = righe.some((r) => r.nota);
+  return (
+    <section className="sezione">
+      <h2>{titolo}</h2>
+      <div className="corpo">
+        <table className="tabella">
+          <thead><tr><th>Esercizio / Cardio</th><th>Set</th><th>Rep</th><th>Rec</th>{haNote && <th>Note</th>}<th /></tr></thead>
+          <tbody>
+            {righe.map((r, i) => (
+              <tr key={i}>
+                <td>
+                  {r.tipo === 'cardio' ? (
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <select value={r.attrezzo || ''} onChange={(e) => aggiornaRiga(sezione, i, { attrezzo: e.target.value })}>
+                        {ATTREZZI_CARDIO.map((a) => <option key={a} value={a}>{a}</option>)}
+                      </select>
+                      <select value={r.tempo || ''} onChange={(e) => aggiornaRiga(sezione, i, { tempo: e.target.value })} aria-label="Tempo">
+                        <option value="">Tempo -</option>
+                        {TEMPI_CARDIO.filter(Boolean).map((t) => <option key={t} value={t}>{t}</option>)}
+                      </select>
+                      <select value={r.penRes || ''} onChange={(e) => aggiornaRiga(sezione, i, { penRes: e.target.value })} aria-label="Pen/Res">
+                        <option value="">Pen/Res -</option>
+                        {PEN_RES.filter(Boolean).map((v) => <option key={v} value={v}>{v}</option>)}
+                      </select>
+                      <select value={r.velocita || ''} onChange={(e) => aggiornaRiga(sezione, i, { velocita: e.target.value })} aria-label="Velocità">
+                        <option value="">Velocità -</option>
+                        {VELOCITA.filter(Boolean).map((v) => <option key={v} value={v}>{v}</option>)}
+                      </select>
+                    </div>
+                  ) : (
+                    <input value={r.nome || ''} onChange={(e) => aggiornaRiga(sezione, i, { nome: e.target.value })} placeholder="•" />
+                  )}
+                  {!r.nota && !r.notaAperta ? (
+                    <button type="button" className="nota-btn" style={{ marginTop: 6 }} onClick={() => aggiornaRiga(sezione, i, { notaAperta: true })}>+ Nota</button>
+                  ) : (
+                    <textarea rows={2} value={r.nota || ''} onChange={(e) => aggiornaRiga(sezione, i, { nota: e.target.value, notaAperta: true })} placeholder="Nota" style={{ marginTop: 6 }} />
+                  )}
+                </td>
+                {r.tipo === 'cardio' ? (
+                  <><td colSpan={3} className="etichetta">Cardio</td></>
+                ) : (
+                  <>
+                    <td><input value={r.set || ''} onChange={(e) => aggiornaRiga(sezione, i, { set: e.target.value })} placeholder="•" /></td>
+                    <td><input value={r.rep || ''} onChange={(e) => aggiornaRiga(sezione, i, { rep: e.target.value })} placeholder="•" /></td>
+                    <td><input value={r.rec || ''} onChange={(e) => aggiornaRiga(sezione, i, { rec: e.target.value })} placeholder="•" /></td>
+                  </>
+                )}
+                {haNote && <td>{r.nota || ''}</td>}
+                <td><button type="button" className="x" onClick={() => rimuoviRiga(sezione, i)}>×</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+          <button type="button" className="btn secondario" onClick={() => aggiungiRiga(sezione, { tipo: 'esercizio', nome: '', set: '', rep: '', rec: '', nota: '', notaAperta: false })}>+ Aggiungi riga</button>
+          <button type="button" className="btn secondario" onClick={() => aggiungiRiga(sezione, { tipo: 'cardio', attrezzo: 'Tapis roulant', tempo: '', penRes: '', velocita: '', nota: '', notaAperta: false })}>+ Aggiungi cardio</button>
+        </div>
+      </div>
+    </section>
+  );
+}
