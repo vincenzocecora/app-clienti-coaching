@@ -313,11 +313,11 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                     </select></td>
                     <td><select value={r.penRes || ''} onChange={(e) => aggiornaRiga(sezione, i, { penRes: e.target.value })} aria-label="Pen/Res">
                       <option value="">Pen/Res -</option>
-                      {PEN_RES.filter(Boolean).map((v) => <option key={v} value={v}>{v}</option>)}
+                      {PEN_RES.filter(Boolean).map((v) => <option key={v} value={v}>P{v}</option>)}
                     </select></td>
                     <td><select value={r.velocita || ''} onChange={(e) => aggiornaRiga(sezione, i, { velocita: e.target.value })} aria-label="Velocità">
                       <option value="">Velocità -</option>
-                      {VELOCITA.filter(Boolean).map((v) => <option key={v} value={v}>{v}</option>)}
+                      {VELOCITA.filter(Boolean).map((v) => <option key={v} value={v}>V{v}</option>)}
                     </select></td>
                   </>
                 ) : (
