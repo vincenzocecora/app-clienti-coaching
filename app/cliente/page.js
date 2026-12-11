@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
@@ -66,6 +66,14 @@ export default function Cliente() {
   const [vista, setVista] = useState('menu');
   const [progAperto, setProgAperto] = useState(false);
   const [chatAperta, setChatAperta] = useState(false);
+  const threadRef = useRef(null);
+
+  // La chat mostra solo gli ultimi 4 messaggi: il riquadro scorre e si
+  // posiziona in fondo (ultimi messaggi) quando si apre e quando arriva
+  // un nuovo messaggio.
+  useEffect(() => {
+    if (chatAperta && threadRef.current) threadRef.current.scrollTop = threadRef.current.scrollHeight;
+  }, [chatAperta, messaggi, checks]);
 
   useEffect(() => {
     sessioneCorrente().then(async ({ user, profile }) => {
@@ -238,7 +246,7 @@ export default function Cliente() {
               <div style={{ marginTop: 8 }}>
                 {thread.length === 0 && <div style={{ fontSize: 12, color: '#666', marginBottom: 8 }}>Nessun messaggio ancora. Scrivi qui sotto.</div>}
                 {thread.length > 0 && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
+                  <div ref={threadRef} style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10, maxHeight: 260, overflowY: 'auto' }}>
                     {thread.map((msg) => (
                       <div key={msg.id} style={{ alignSelf: msg.lato === 'cliente' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'cliente' ? '#4d0000' : '#f6f0f0', color: msg.lato === 'cliente' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
                         <div>{msg.testo}</div>
