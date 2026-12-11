@@ -3,7 +3,7 @@
 import {
   ATTREZZI_CARDIO, BIA_CAMPI, BIA_LABEL, CIRCONFERENZE, CIRCONFERENZE_LABEL,
   INTEGRATORI, PEN_RES, PLICHE, PLICHE_LABEL, TECNICHE, TECNICHE_SPIEGAZIONE,
-  TEMPI_CARDIO, VELOCITA, calcolaEta, jacksonPollock, kcalDaMacro, tecnicheSelezionate,
+  TEMPI_CARDIO, VELOCITA, calcolaEta, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate,
 } from '../lib/scheda';
 
 // Editor completo della scheda. `dati` è l'oggetto JSON, `onChange(nuoviDati)` lo aggiorna.
@@ -222,7 +222,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                 <tbody>
                   {(pr.esercizi || []).map((e, ei) => (
                     <tr key={ei}>
-                      <td><input value={e.nome || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { nome: ev.target.value })} placeholder="•" /></td>
+                      <td><input value={e.nome || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { nome: maiuscolaIniziale(ev.target.value) })} placeholder="•" /></td>
                       <td><input value={e.set || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { set: ev.target.value })} placeholder="•" /></td>
                       <td><input value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
                       <td><input value={e.rec || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rec: ev.target.value })} placeholder="•" /></td>
