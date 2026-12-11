@@ -16,6 +16,7 @@ export default function Coach() {
   const [messaggi, setMessaggi] = useState([]);
   const [chatDraft, setChatDraft] = useState({});
   const [chatAperte, setChatAperte] = useState({});
+  const [confermaEliminaMsg, setConfermaEliminaMsg] = useState(null);
   const threadRefs = useRef({});
   const threadLen = useRef({});
   const chatApertePrec = useRef({});
@@ -247,6 +248,16 @@ export default function Coach() {
     else { setChatDraft({ ...chatDraft, [clienteId]: '' }); carica(); }
   };
 
+  // Solo il coach può eliminare i messaggi della chat (i suoi e quelli del
+  // cliente): il cliente non ha il bottone e la policy RLS non gli permette
+  // la cancellazione. I vecchi feedback (check con nota) non si eliminano
+  // da qui perché sono nella cronologia dei check.
+  const eliminaMessaggio = async (id) => {
+    const { error } = await supabase.from('messaggi').delete().eq('id', id);
+    if (error) setMessaggio(`Errore: ${error.message}`);
+    else { setConfermaEliminaMsg(null); carica(); }
+  };
+
   // Aprire la tendina di un cliente segna letta la sua chat (messaggi del
   // cliente e vecchi feedback con nota); i pesi restano con "Segna letto".
   const apriChiudiSezione = async (cliente) => {
@@ -343,6 +354,18 @@ export default function Coach() {
                       <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? '#4d0000' : '#f6f0f0', color: msg.lato === 'coach' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 11 }}>
                         <div>{msg.testo}</div>
                         <div style={{ fontSize: 9, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+                        {msg.id.startsWith('m-') && (
+                          <div style={{ marginTop: 2, textAlign: 'right' }}>
+                            {confermaEliminaMsg === msg.id ? (
+                              <span>
+                                <button type="button" onClick={() => eliminaMessaggio(msg.id.slice(2))} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, fontWeight: 700, textDecoration: 'underline' }}>Elimina</button>{' '}
+                                <button type="button" onClick={() => setConfermaEliminaMsg(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, opacity: 0.7 }}>Annulla</button>
+                              </span>
+                            ) : (
+                              <button type="button" onClick={() => setConfermaEliminaMsg(msg.id)} aria-label="Elimina messaggio" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, opacity: 0.7 }}>✕</button>
+                            )}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
