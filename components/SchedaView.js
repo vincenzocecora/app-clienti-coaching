@@ -137,9 +137,9 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
                   <tbody>
                     {pr.esercizi.map((e, i) => (
                       <tr key={i}><td>{maiuscolaIniziale(e.nome)}</td><td>{e.set || '—'}</td><td>{e.rep || '—'}</td><td>{e.rec || '—'}</td><td>{onKgChange ? (
-                        <input value={e.kg || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Kg ${e.nome || ''}`} />
+                        <input className="input-kg-rep" value={e.kg || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Kg ${e.nome || ''}`} />
                       ) : (e.kg || '—')}</td><td>{onRepChiuseChange ? (
-                        <input value={e.repChiuse || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Rep chiuse ${e.nome || ''}`} />
+                        <input className="input-kg-rep" value={e.repChiuse || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Rep chiuse ${e.nome || ''}`} />
                       ) : (e.repChiuse || '—')}</td><td>{e.tecnica || '—'}</td></tr>
                     ))}
                   </tbody>
