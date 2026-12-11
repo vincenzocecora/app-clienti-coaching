@@ -16,8 +16,11 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--bordeaux); 
 label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .container { max-width: 960px; margin: 0 auto; padding: 12px; }
 .header { background: #fff; border-bottom: 3px solid var(--bordeaux); padding: 9px 12px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-/* Barra con Salva / Annulla operazione: resta fissa in alto mentre si scorre. */
-.barra-fissa { position: sticky; top: 0; z-index: 50; background: var(--sfondo); padding: 8px 0; }
+/* Barra con Salva / Annulla operazione: resta fissa in alto mentre si scorre.
+   position: sticky si blocca se un antenato ha overflow nascosto: su telefono
+   serve overflow-x: clip (non crea un contenitore di scorrimento), con hidden
+   solo come ripiego per i browser vecchi. */
+.barra-fissa { position: sticky; top: 0; z-index: 50; background: var(--sfondo); padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
 .header img { height: 34px; }
 .header .titolo { font-weight: 800; letter-spacing: 1px; color: var(--bordeaux); }
 .btn { background: var(--bordeaux); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
@@ -35,7 +38,7 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .scheda-titolo { font-size: 17px; font-weight: 800; color: #4d0000; letter-spacing: 1px; }
 @media (max-width: 600px) {
   .griglia2 { grid-template-columns: 1fr; }
-  html, body { overflow-x: hidden; }
+  html, body { overflow-x: hidden; overflow-x: clip; }
   .container { padding: 9px 8px; }
   .header { padding: 8px 9px; gap: 6px; }
   .header img { height: 26px; }
