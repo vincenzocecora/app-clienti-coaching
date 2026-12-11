@@ -13,6 +13,8 @@ export default function Coach() {
   const [clienti, setClienti] = useState([]);
   const [schede, setSchede] = useState([]);
   const [checks, setChecks] = useState([]);
+  const [messaggi, setMessaggi] = useState([]);
+  const [chatDraft, setChatDraft] = useState({});
   const [messaggio, setMessaggio] = useState('');
   const [sezioniAperte, setSezioniAperte] = useState({});
   const [ricerca, setRicerca] = useState('');
@@ -20,7 +22,6 @@ export default function Coach() {
   const [confermaElimina, setConfermaElimina] = useState(null);
   const [confermaEliminaCliente, setConfermaEliminaCliente] = useState(null);
   const [confermaEliminaDefinitiva, setConfermaEliminaDefinitiva] = useState(null);
-  const [risposteDraft, setRisposteDraft] = useState({});
   const [cestinoAperto, setCestinoAperto] = useState(false);
   const [disattivatiAperti, setDisattivatiAperti] = useState(false);
   const [resetAperto, setResetAperto] = useState(false);
@@ -37,14 +38,16 @@ export default function Coach() {
       router.replace('/login');
       return;
     }
-    const [c, s, k] = await Promise.all([
+    const [c, s, k, m] = await Promise.all([
       supabase.from('profiles').select('*').order('created_at', { ascending: false }),
       supabase.from('schede').select('*').order('updated_at', { ascending: false }),
       supabase.from('checks').select('*').order('created_at', { ascending: false }),
+      supabase.from('messaggi').select('*').order('created_at', { ascending: false }),
     ]);
     setClienti(c.data || []);
     setSchede(s.data || []);
     setChecks(k.data || []);
+    setMessaggi(m.data || []);
     setCaricamento(false);
   };
 
@@ -212,12 +215,24 @@ export default function Coach() {
     carica();
   };
 
-  const rispondiCheck = async (id) => {
-    const testo = (risposteDraft[id] || '').trim();
+  const inviaChat = async (clienteId) => {
+    const testo = (chatDraft[clienteId] || '').trim();
     if (!testo) return;
-    const { error } = await supabase.from('checks').update({ risposta: testo, risposta_at: new Date().toISOString() }).eq('id', id);
+    const { error } = await supabase.from('messaggi').insert({ cliente_id: clienteId, autore: 'coach', testo });
     if (error) setMessaggio(`Errore: ${error.message}`);
-    else { setRisposteDraft({ ...risposteDraft, [id]: '' }); carica(); }
+    else { setChatDraft({ ...chatDraft, [clienteId]: '' }); carica(); }
+  };
+
+  // Aprire la tendina di un cliente segna letta la sua chat (messaggi del
+  // cliente e vecchi feedback con nota); i pesi restano con "Segna letto".
+  const apriChiudiSezione = async (cliente) => {
+    const aprendo = !sezioniAperte[cliente.id];
+    setSezioniAperte({ ...sezioniAperte, [cliente.id]: aprendo });
+    if (aprendo) {
+      await supabase.from('messaggi').update({ letto: true }).eq('cliente_id', cliente.id).eq('autore', 'cliente').eq('letto', false);
+      await supabase.from('checks').update({ letto: true }).eq('cliente_id', cliente.id).not('note', 'is', null).eq('letto', false);
+      carica();
+    }
   };
 
   if (caricamento) return <p>Caricamento…</p>;
@@ -229,7 +244,7 @@ export default function Coach() {
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
   const schedeSenzaCliente = schede.filter((s) => !s.cliente_id && !s.dati?.cestinata);
   const schedeCestinate = schede.filter((s) => s.dati?.cestinata);
-  const checkNonLetti = checks.filter((k) => !k.letto);
+  const checkNonLetti = [...checks.filter((k) => !k.letto), ...messaggi.filter((m) => m.autore === 'cliente' && !m.letto)];
 
   // Pallino verde: cliente attivo negli ultimi 5 minuti (l'app del
   // cliente segnala la presenza ogni 2 minuti mentre è aperta).
@@ -241,12 +256,21 @@ export default function Coach() {
   const sezioneCliente = (cliente) => {
     const mieSchede = schede.filter((s) => s.cliente_id === cliente.id && !s.dati?.cestinata);
     const mieiCheck = checks.filter((k) => k.cliente_id === cliente.id);
-    const nuoviCheck = mieiCheck.filter((k) => !k.letto).length;
+    const mieiMessaggi = messaggi.filter((m) => m.cliente_id === cliente.id);
+    const nuoviCheck = mieiCheck.filter((k) => !k.letto).length + mieiMessaggi.filter((m) => m.autore === 'cliente' && !m.letto).length;
+    // Chat: vecchi feedback (check con nota + eventuale risposta) e nuovi
+    // messaggi, in ordine di tempo, senza divisione per check.
+    const mieiThread = [
+      ...mieiCheck.filter((k) => k.note).map((k) => ({ id: `c-${k.id}`, lato: 'cliente', testo: k.note, data: k.created_at })),
+      ...mieiCheck.filter((k) => k.note && k.risposta).map((k) => ({ id: `r-${k.id}`, lato: 'coach', testo: k.risposta, data: k.risposta_at || k.created_at })),
+      ...mieiMessaggi.map((m) => ({ id: `m-${m.id}`, lato: m.autore, testo: m.testo, data: m.created_at })),
+    ].sort((a, b) => new Date(a.data) - new Date(b.data));
+    const mieiPesi = mieiCheck.filter((k) => k.peso != null);
     const aperta = sezioniAperte[cliente.id] === true;
     return (
       <div key={cliente.id} className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" onClick={() => setSezioniAperte({ ...sezioniAperte, [cliente.id]: !aperta })} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#000' }}>
+          <button type="button" onClick={() => apriChiudiSezione(cliente)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#000' }}>
             {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <span title="Online adesso" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: '#22c55e', marginRight: 5, verticalAlign: 'middle' }} />} {cliente.nome || cliente.email} ({mieSchede.length} schede){nuoviCheck > 0 && <span style={{ display: 'inline-block', background: 'var(--bordeaux)', color: '#fff', borderRadius: 10, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviCheck} {nuoviCheck === 1 ? 'nuovo' : 'nuovi'}</span>}
           </button>
           <span className="etichetta">Stato: {cliente.stato === 'approved' ? 'Approvato' : cliente.stato === 'pending' ? 'In attesa' : cliente.stato}</span>
@@ -282,20 +306,28 @@ export default function Coach() {
                 )}
               </div>
             ))}
-            <h4>Check ricevuti</h4>
-            {mieiCheck.length === 0 && <p className="etichetta">Nessun check.</p>}
-            {mieiCheck.map((k) => (
-              <div key={k.id} style={{ marginBottom: 4, background: k.letto ? 'transparent' : '#fff8e1', padding: 4, borderRadius: 6 }}>
-                <strong>{new Date(k.created_at).toLocaleString('it-IT')}</strong> — Peso: {k.peso ? `${k.peso} kg` : '—'}{k.note ? ` — ${k.note}` : ''}
-                {!k.letto && <button type="button" className="btn secondario" style={{ marginLeft: 5 }} onClick={() => segnaLetto(k.id)}>Segna letto</button>}
-                {k.note && (k.risposta ? (
-                  <div style={{ marginTop: 4, background: '#f6f0f0', borderRadius: 6, padding: '5px 7px', fontSize: 11 }}><strong style={{ color: '#4d0000' }}>Tua risposta:</strong> {k.risposta}</div>
-                ) : (
-                  <div style={{ display: 'flex', gap: 5, alignItems: 'flex-end', marginTop: 4 }}>
-                    <textarea rows={2} value={risposteDraft[k.id] || ''} onChange={(e) => setRisposteDraft({ ...risposteDraft, [k.id]: e.target.value })} placeholder="Rispondi alla domanda..." style={{ flex: 1, padding: 6, fontSize: 12, minHeight: 30, background: '#fff' }} />
-                    <button type="button" className="btn secondario" onClick={() => rispondiCheck(k.id)}>Rispondi</button>
+            <h4>Chat</h4>
+            {mieiThread.length === 0 && <p className="etichetta">Nessun messaggio.</p>}
+            {mieiThread.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6 }}>
+                {mieiThread.map((msg) => (
+                  <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? '#4d0000' : '#f6f0f0', color: msg.lato === 'coach' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 11 }}>
+                    <div>{msg.testo}</div>
+                    <div style={{ fontSize: 9, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
                   </div>
                 ))}
+              </div>
+            )}
+            <div style={{ display: 'flex', gap: 5, alignItems: 'flex-end', marginBottom: 6 }}>
+              <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} placeholder="Scrivi un messaggio..." style={{ flex: 1, padding: 6, fontSize: 12, minHeight: 30, background: '#fff' }} />
+              <button type="button" className="btn" onClick={() => inviaChat(cliente.id)}>Invia</button>
+            </div>
+            <h4>Pesi inviati</h4>
+            {mieiPesi.length === 0 && <p className="etichetta">Nessun peso inviato.</p>}
+            {mieiPesi.map((k) => (
+              <div key={k.id} style={{ marginBottom: 4, background: k.letto ? 'transparent' : '#fff8e1', padding: 4, borderRadius: 6 }}>
+                <strong>{new Date(k.created_at).toLocaleString('it-IT')}</strong> — Peso: {k.peso} kg
+                {!k.letto && <button type="button" className="btn secondario" style={{ marginLeft: 5 }} onClick={() => segnaLetto(k.id)}>Segna letto</button>}
               </div>
             ))}
           </div>
