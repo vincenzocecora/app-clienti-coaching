@@ -62,8 +62,12 @@ export async function POST(req) {
   const { error: profileError } = await admin.from('profiles').delete().eq('id', userId);
   if (profileError) return NextResponse.json({ errore: profileError.message }, { status: 500 });
 
+  // Se l'account Auth non esiste più (ad esempio era già stato rimosso),
+  // la cancellazione è comunque riuscita: non far fallire tutto.
   const { error: authError } = await admin.auth.admin.deleteUser(userId);
-  if (authError) return NextResponse.json({ errore: authError.message }, { status: 500 });
+  if (authError && !/not found|non trovato|user not found/i.test(authError.message)) {
+    return NextResponse.json({ errore: authError.message }, { status: 500 });
+  }
 
   return NextResponse.json({ ok: true });
 }
