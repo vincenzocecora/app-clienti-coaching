@@ -46,7 +46,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
 
       {mostra(1) && (
       <section className="sezione">
-        <h2>1. Dati</h2>
+        <h2>Dati</h2>
         <div className="corpo">
           <h3 className="sottotitolo-dati">Anagrafica</h3>
           <div className="anagrafica">
@@ -80,7 +80,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
 
       {mostra(2) && (dati.kcal || []).some((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi) && (
         <section className="sezione">
-          <h2>2. Kcal e macronutrienti</h2>
+          <h2>Kcal e macronutrienti</h2>
           <div className="corpo">
             <div className="tabella-scroll"><table className="tabella">
               <thead><tr><th>Nome</th><th>Kcal target</th><th>Proteine (g)</th><th>Carboidrati (g)</th><th>Grassi (g)</th></tr></thead>
@@ -96,7 +96,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
 
       {mostra(3) && integrazione.length > 0 && (
         <section className="sezione">
-          <h2>3. Integrazione</h2>
+          <h2>Integrazione</h2>
           <div className="corpo">
             {integrazione.map((r) => (
               <div key={r.nome} style={{ marginBottom: 8 }}><strong>{r.nome}</strong>{r.note ? ` — ${r.note}` : ''}</div>
@@ -106,8 +106,8 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
       )}
 
       {[
-        [4, '4. Attivazione / mobilità', righeAttive(dati.attivazione)],
-        [5, '5. Defaticamento', righeAttive(dati.defaticamento)],
+        [4, 'Attivazione / mobilità', righeAttive(dati.attivazione)],
+        [5, 'Defaticamento', righeAttive(dati.defaticamento)],
       ].map(([n, titolo, righe]) => mostra(n) && righe.length > 0 && (
         <section className="sezione" key={titolo}>
           <h2>{titolo}</h2>
@@ -132,7 +132,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
 
       {mostra(6) && (dati.programmi || []).some((pr) => (pr.esercizi || []).length > 0) && (
         <section className="sezione">
-          <h2>6. Programma di allenamento</h2>
+          <h2>Programma di allenamento</h2>
           <div className="corpo">
             {(dati.programmi || []).map((pr, pi) => (pr.esercizi || []).length === 0 ? null : (
               <div key={pi} style={{ marginBottom: 16 }}>
@@ -157,7 +157,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
 
       {mostra(7) && tecniche.length > 0 && (
         <section className="sezione">
-          <h2>7. Tecniche di intensità</h2>
+          <h2>Tecniche di intensità</h2>
           <div className="corpo">
             {tecniche.map((t) => (
               <div key={t} className="testo-tecniche" style={{ marginBottom: 12 }}><strong>{t}</strong><div>{TECNICHE_SPIEGAZIONE[t] || ''}</div></div>
@@ -168,7 +168,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
 
       {mostra(8) && (dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
         <section className="sezione">
-          <h2>8. Prossimo check</h2>
+          <h2>Prossimo check</h2>
           <div className="corpo">
             <p><strong>Data:</strong> {formattaData(dati.prossimoCheck?.data) || '—'} · <strong>Ora:</strong> {dati.prossimoCheck?.ora || '—'}</p>
           </div>

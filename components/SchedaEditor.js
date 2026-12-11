@@ -69,7 +69,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
 
       {/* 1. Dati */}
       <section className="sezione">
-        <h2>1. Dati</h2>
+        <h2>Dati</h2>
         <div className="corpo">
           <h3 className="sottotitolo-dati">Anagrafica</h3>
           <div className="griglia">
@@ -139,7 +139,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
 
       {/* 2. Kcal e macro */}
       <section className="sezione">
-        <h2>2. Kcal e macronutrienti</h2>
+        <h2>Kcal e macronutrienti</h2>
         <div className="corpo">
           <div className="tabella-scroll"><table className="tabella">
             <thead><tr><th>Nome</th><th>Kcal target</th><th>Proteine (g)</th><th>Carboidrati (g)</th><th>Grassi (g)</th><th /></tr></thead>
@@ -165,7 +165,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
 
       {/* 3. Integrazione */}
       <section className="sezione">
-        <h2>3. Integrazione</h2>
+        <h2>Integrazione</h2>
         <div className="corpo">
           {INTEGRATORI.map((supp) => {
             const riga = (dati.integrazione || []).find((r) => r.nome === supp.nome) || { selezionato: false, note: '' };
@@ -186,7 +186,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
 
       {/* 4. Attivazione / Defaticamento */}
       <AttivazioneBlocco
-        titolo="4. Attivazione / mobilità"
+        titolo="Attivazione / mobilità"
         sezione="attivazione"
         righe={dati.attivazione || []}
         aggiornaRiga={aggiornaRiga}
@@ -194,7 +194,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
         rimuoviRiga={rimuoviRiga}
       />
       <AttivazioneBlocco
-        titolo="5. Defaticamento"
+        titolo="Defaticamento"
         sezione="defaticamento"
         righe={dati.defaticamento || []}
         aggiornaRiga={aggiornaRiga}
@@ -204,7 +204,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
 
       {/* 6. Programmi */}
       <section className="sezione">
-        <h2>6. Programma di allenamento</h2>
+        <h2>Programma di allenamento</h2>
         <div className="corpo">
           {programmiCopiati && (
             <p className="etichetta" style={{ marginTop: 0 }}>Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi) — a fondo pagina premi “Incolla programma” per metterlo in questa scheda. La copia resta su questo dispositivo.</p>
@@ -252,7 +252,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
 
       {/* 7. Tecniche selezionate */}
       <section className="sezione">
-        <h2>7. Tecniche di intensità</h2>
+        <h2>Tecniche di intensità</h2>
         <div className="corpo">
           {tecniche.length === 0 ? (
             <p>Nessuna tecnica selezionata negli esercizi.</p>
@@ -267,7 +267,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
 
       {/* 8. Prossimo check */}
       <section className="sezione">
-        <h2>8. Prossimo check</h2>
+        <h2>Prossimo check</h2>
         <div className="corpo">
           <div className="griglia2">
             <div><label>Data prossimo check</label>
