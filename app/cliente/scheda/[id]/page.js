@@ -111,8 +111,6 @@ export default function SchedaCliente() {
       </div>
       <p className="messaggio no-stampa" style={{ background: '#f0f0f0', borderColor: '#ccc' }}>
         Segna i carichi e le ripetizioni chiuse nelle sezioni apposite, situate nelle due colonne a destra degli esercizi (Kg; Rep chiuse). Una volta segnati si salvano da soli.
-        Per salvare il PDF: dal PC usa Stampa → Salva come PDF. Su iPhone usa Condividi e scegli “Salva su File” o WhatsApp.
-        Se chiudi la condivisione senza scegliere nulla, il pulsante per stampare resta qui in pagina.
       </p>
       <SchedaView dati={dati} onKgChange={aggiornaKg} onRepChiuseChange={aggiornaRepChiuse} />
     </div>
