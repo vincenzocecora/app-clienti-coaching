@@ -12,8 +12,10 @@ body { margin: 0; font-size: 12.5px; font-family: system-ui, -apple-system, "Seg
 a { color: var(--bordeaux); }
 button { font: inherit; cursor: pointer; }
 input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 6px; width: 100%; background: #fff; }
-/* Riquadri Kg e Rep chiuse (programma): compatti, carattere piccolo. */
-.input-kg-rep { font-size: 11px; min-height: 26px; padding: 2px 4px; width: 58px; }
+/* Riquadri Kg e Rep chiuse (programma): compatti, carattere piccolo.
+   Il selettore include .tabella input così batte la regola verticale
+   (.tabella input { min-height: 40px }) che altrimenti li terrebbe grossi. */
+.tabella input.input-kg-rep { font-size: 11px; min-height: 26px; padding: 2px 4px; width: 58px; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--bordeaux); outline-offset: 0; }
 label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .container { max-width: 960px; margin: 0 auto; padding: 12px; }
