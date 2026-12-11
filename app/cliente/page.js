@@ -65,6 +65,7 @@ export default function Cliente() {
   const [userId, setUserId] = useState(null);
   const [vista, setVista] = useState('menu');
   const [progAperto, setProgAperto] = useState(false);
+  const [chatAperta, setChatAperta] = useState(false);
 
   useEffect(() => {
     sessioneCorrente().then(async ({ user, profile }) => {
@@ -229,23 +230,29 @@ export default function Cliente() {
             <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Storico dei pesi e grafico dell'andamento</div>
           </button>
           <div style={{ background: '#fff', borderRadius: 10, padding: 14 }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Feedback e domande</div>
-            <div style={{ fontSize: 12, color: '#555', margin: '2px 0 8px' }}>Scrivi un feedback o fai una domanda, ti rispondo qui</div>
-            {thread.length === 0 && <div style={{ fontSize: 12, color: '#666', marginBottom: 8 }}>Nessun messaggio ancora. Scrivi qui sotto.</div>}
-            {thread.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
-                {thread.map((msg) => (
-                  <div key={msg.id} style={{ alignSelf: msg.lato === 'cliente' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'cliente' ? '#4d0000' : '#f6f0f0', color: msg.lato === 'cliente' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
-                    <div>{msg.testo}</div>
-                    <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+            <button type="button" onClick={() => setChatAperta(!chatAperta)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{chatAperta ? '▾' : '▸'} Feedback e domande</div>
+              <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Scrivi un feedback o fai una domanda, ti rispondo qui</div>
+            </button>
+            {chatAperta && (
+              <div style={{ marginTop: 8 }}>
+                {thread.length === 0 && <div style={{ fontSize: 12, color: '#666', marginBottom: 8 }}>Nessun messaggio ancora. Scrivi qui sotto.</div>}
+                {thread.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
+                    {thread.map((msg) => (
+                      <div key={msg.id} style={{ alignSelf: msg.lato === 'cliente' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'cliente' ? '#4d0000' : '#f6f0f0', color: msg.lato === 'cliente' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
+                        <div>{msg.testo}</div>
+                        <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
+                <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end' }}>
+                  <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, background: '#fff' }} />
+                  <button type="button" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: '#4d0000', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
+                </div>
               </div>
             )}
-            <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end' }}>
-              <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, background: '#fff' }} />
-              <button type="button" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: '#4d0000', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
-            </div>
           </div>
         </div>
       </div>
