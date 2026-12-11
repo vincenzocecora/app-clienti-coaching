@@ -243,7 +243,7 @@ export default function Cliente() {
               </div>
             )}
             <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end' }}>
-              <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." style={{ flex: 1, padding: 6, fontSize: 13, minHeight: 30, background: '#fff' }} />
+              <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 13, minHeight: 30, background: '#fff' }} />
               <button type="button" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: '#4d0000', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
             </div>
           </div>
