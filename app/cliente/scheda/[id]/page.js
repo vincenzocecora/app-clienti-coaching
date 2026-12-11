@@ -135,7 +135,6 @@ export default function SchedaCliente() {
       <div className="no-stampa">
         <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
           <button className="btn secondario" onClick={() => router.push('/cliente')}>← Torna alle mie schede</button>
-          <button className="btn secondario" onClick={() => window.print()}>Scarica / stampa PDF</button>
         </div>
         <div style={{ fontSize: 17, fontWeight: 800, color: '#4d0000', marginBottom: 12 }}>Programma {formattaData(dati.dataScheda)}</div>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -146,10 +145,6 @@ export default function SchedaCliente() {
         <div style={{ marginTop: 16 }}>
           <SchedaView dati={dati} sezioni={[8]} />
         </div>
-      </div>
-      {/* Stampa PDF: la scheda intera, visibile solo in stampa. */}
-      <div className="solo-stampa">
-        <SchedaView dati={dati} onKgChange={aggiornaKg} onRepChiuseChange={aggiornaRepChiuse} />
       </div>
     </div>
   );
