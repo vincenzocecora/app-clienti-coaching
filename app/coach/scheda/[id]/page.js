@@ -24,6 +24,29 @@ export default function EditorScheda() {
   // torna sempre indietro.
   const [storia, setStoria] = useState([]);
   const ultimoPushRef = useRef(0);
+
+  // Copia/incolla del programma di allenamento (solo sezione 6): la copia
+  // resta salvata su questo dispositivo, così si apre la scheda di un
+  // altro cliente e la si incolla lì. I due tasti stanno a fondo pagina.
+  const CHIAVE_COPIA = 'app-clienti-coaching-programma-copiato';
+  const [programmiCopiati, setProgrammiCopiati] = useState(null);
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(CHIAVE_COPIA);
+      if (raw) setProgrammiCopiati(JSON.parse(raw));
+    } catch { /* clipboard illeggibile: si ignora */ }
+  }, []);
+  const copiaProgrammi = () => {
+    const copia = { programmi: JSON.parse(JSON.stringify((datiRef.current || {}).programmi || [])) };
+    try { window.localStorage.setItem(CHIAVE_COPIA, JSON.stringify(copia)); } catch { /* spazio non disponibile */ }
+    setProgrammiCopiati(copia);
+  };
+  const incollaProgrammi = () => {
+    if (!programmiCopiati) return;
+    const programmi = JSON.parse(JSON.stringify(programmiCopiati.programmi || []));
+    // Passa da cambiaDati così l'incolla si può annullare con ↩.
+    cambiaDati({ ...(datiRef.current || {}), programmi });
+  };
   // Dati più recenti, sempre aggiornati: salva() deve leggere da qui,
   // mai da una closure di un timer creato con dati vecchi.
   const datiRef = useRef(null);
@@ -116,9 +139,9 @@ export default function EditorScheda() {
 
   return (
     <div>
-      <div className="no-stampa" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+      <div className="no-stampa barra-fissa" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
         <button className="btn" onClick={salva}>Salva</button>
-        <button className="btn secondario" onClick={annullaUltima} disabled={storia.length === 0} title={storia.length ? 'Annulla ultima modifica' : 'Niente da annullare'}>↩ Annulla operazione</button>
+        <button className="btn secondario" onClick={annullaUltima} disabled={storia.length === 0} title="Annulla operazione">↩</button>
         <button className="btn secondario" onClick={() => router.push('/coach')}>← Torna al pannello</button>
         <button className="btn secondario" onClick={() => window.print()}>Esporta / stampa PDF</button>
         <span className="etichetta">{salvataggio}</span>
@@ -129,11 +152,16 @@ export default function EditorScheda() {
         Limite onesto: il PDF è fedele alla schermata ma una copia identica al 100%, pixel per pixel, non è garantibile da una pagina web.
       </p>
       <div className="no-stampa">
-        <SchedaEditor dati={dati} onChange={cambiaDati} />
+        <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} />
       </div>
       <div style={{ marginTop: 16 }}>
         <h3 className="no-stampa">Anteprima come la vede il cliente</h3>
         <SchedaView dati={dati} />
+      </div>
+      <div className="no-stampa" style={{ display: 'flex', gap: 8, marginTop: 24, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button className="btn" onClick={copiaProgrammi}>Copia programma</button>
+        <button className="btn" onClick={incollaProgrammi} disabled={!programmiCopiati} title={programmiCopiati ? `Incolla i programmi ${(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')}` : 'Prima copia un programma da un\'altra scheda'}>Incolla programma</button>
+        {programmiCopiati && <span className="etichetta">Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi)</span>}
       </div>
     </div>
   );
