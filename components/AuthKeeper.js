@@ -12,6 +12,20 @@ import { supabase } from '../lib/supabase';
 export default function AuthKeeper() {
   const inCorso = useRef(false);
 
+  // Segnala la presenza: aggiorna ultimo_accesso del proprio profilo, così
+  // il coach vede il pallino verde accanto al nome. Ogni 2 minuti mentre
+  // l'app è aperta, più quando torna visibile, torna online o riprende il
+  // focus. La funzione SQL aggiorna solo la riga dell'utente corrente;
+  // se fallisce (es. rete assente) il pallino resta semplicemente spento.
+  const segnaPresenza = async () => {
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (data?.session) await supabase.rpc('segna_presenza');
+    } catch {
+      // Presenza non segnalata: nessun effetto sull'app.
+    }
+  };
+
   useEffect(() => {
     const rinnovaSeServe = async () => {
       if (inCorso.current) return;
@@ -28,24 +42,28 @@ export default function AuthKeeper() {
     };
 
     const suVisibile = () => {
-      if (document.visibilityState === 'visible') rinnovaSeServe();
+      if (document.visibilityState === 'visible') { rinnovaSeServe(); segnaPresenza(); }
     };
-    const suFocus = () => rinnovaSeServe();
+    const suFocus = () => { rinnovaSeServe(); segnaPresenza(); };
+    const suOnline = () => { rinnovaSeServe(); segnaPresenza(); };
 
     // Iscrizione agli eventi di autenticazione: tiene attivo il meccanismo
     // di refresh del client e permette di reagire ai cambi di sessione.
     const { data: listener } = supabase.auth.onAuthStateChange(() => {});
 
     document.addEventListener('visibilitychange', suVisibile);
-    window.addEventListener('online', rinnovaSeServe);
+    window.addEventListener('online', suOnline);
     window.addEventListener('focus', suFocus);
     const timer = setInterval(rinnovaSeServe, 30 * 60 * 1000);
+    segnaPresenza();
+    const timerPresenza = setInterval(segnaPresenza, 2 * 60 * 1000);
 
     return () => {
       document.removeEventListener('visibilitychange', suVisibile);
-      window.removeEventListener('online', rinnovaSeServe);
+      window.removeEventListener('online', suOnline);
       window.removeEventListener('focus', suFocus);
       clearInterval(timer);
+      clearInterval(timerPresenza);
       listener?.subscription?.unsubscribe();
     };
   }, []);
