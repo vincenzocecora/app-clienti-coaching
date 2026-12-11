@@ -257,7 +257,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
           {tecniche.length === 0 ? (
             <p>Nessuna tecnica selezionata negli esercizi.</p>
           ) : tecniche.map((t) => (
-            <div key={t} style={{ marginBottom: 12 }}>
+            <div key={t} className="testo-tecniche" style={{ marginBottom: 12 }}>
               <strong>{t}</strong>
               <div>{TECNICHE_SPIEGAZIONE[t] || ''}</div>
             </div>

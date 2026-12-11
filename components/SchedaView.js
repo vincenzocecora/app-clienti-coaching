@@ -155,7 +155,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
           <h2>7. Tecniche di intensità</h2>
           <div className="corpo">
             {tecniche.map((t) => (
-              <div key={t} style={{ marginBottom: 12 }}><strong>{t}</strong><div>{TECNICHE_SPIEGAZIONE[t] || ''}</div></div>
+              <div key={t} className="testo-tecniche" style={{ marginBottom: 12 }}><strong>{t}</strong><div>{TECNICHE_SPIEGAZIONE[t] || ''}</div></div>
             ))}
           </div>
         </section>

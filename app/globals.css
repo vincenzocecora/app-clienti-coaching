@@ -77,6 +77,10 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .nota-btn { background: none; border: 1px dashed var(--bordeaux); color: var(--bordeaux); border-radius: 6px; padding: 4px 6px; font-size: 11px; }
 .etichetta { font-size: 10px; color: #666; }
 .sottotitolo-dati { color: var(--bordeaux); }
+/* Testi delle tecniche d'intensità: stessa dimensione in verticale e in
+   orizzontale. Su iPhone Safari ingrandisce da solo il testo quando si
+   ruota in landscape: text-size-adjust: 100% lo impedisce. */
+.testo-tecniche { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font-size: 12.5px; }
 .titolo-programma { color: var(--bordeaux); }
 .anagrafica { display: grid; grid-template-columns: auto auto; column-gap: 24px; row-gap: 8px; justify-content: start; }
 @media (min-width: 600px) {
