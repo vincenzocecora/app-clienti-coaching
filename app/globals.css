@@ -16,6 +16,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--bordeaux); 
 label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .container { max-width: 960px; margin: 0 auto; padding: 12px; }
 .header { background: #fff; border-bottom: 3px solid var(--bordeaux); padding: 9px 12px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+/* Barra con Salva / Annulla operazione: resta fissa in alto mentre si scorre. */
+.barra-fissa { position: sticky; top: 0; z-index: 50; background: var(--sfondo); padding: 8px 0; }
 .header img { height: 34px; }
 .header .titolo { font-weight: 800; letter-spacing: 1px; color: var(--bordeaux); }
 .btn { background: var(--bordeaux); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
