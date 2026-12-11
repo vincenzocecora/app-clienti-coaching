@@ -20,6 +20,10 @@ input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var
    zoom quando si tocca il riquadro (sotto i 16px Safari ingrandisce da
    solo). Il riquadro resta piccolo (58x26), cresce solo il testo dentro. */
 .tabella input.input-kg-rep:focus { font-size: 16px; }
+/* Caselle di scrittura della chat (cliente e coach): stesso principio, il
+   carattere diventa 16px mentre si scrive così l'iPhone non fa zoom.
+   Serve !important perché queste textarea hanno il font-size inline. */
+.no-zoom:focus { font-size: 16px !important; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--bordeaux); outline-offset: 0; }
 label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .container { max-width: 960px; margin: 0 auto; padding: 12px; }
