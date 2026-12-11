@@ -40,7 +40,7 @@ function ModuloLogin() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (verificaSessione) return <p>Caricamento…</p>;
+  if (verificaSessione) return <p className="login-attesa">Caricamento…</p>;
 
   const accedi = async (e) => {
     e.preventDefault();
@@ -65,29 +65,40 @@ function ModuloLogin() {
   };
 
   return (
-    <div className="card" style={{ maxWidth: 480, margin: '40px auto' }}>
-      <h1>Accedi</h1>
-      {inAttesa && <div className="messaggio">Registrazione ricevuta. Il tuo account è in attesa di approvazione da parte del coach: appena ti approva potrai accedere.</div>}
-      <p>Se non hai un account, <Link href="/registrati">registrati qui</Link>.</p>
-      {errore && <div className="errore">{errore}</div>}
-      <form onSubmit={accedi}>
-        <div style={{ marginBottom: 12 }}><label>Email</label>
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        </div>
-        <div style={{ marginBottom: 12 }}><label>Password</label>
-          <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        </div>
-        <button className="btn" disabled={caricamento}>{caricamento ? 'Accesso…' : 'Accedi'}</button>
-      </form>
-      <p className="etichetta" style={{ marginTop: 16 }}>Password dimenticata? In questa versione non c’è recupero via email: chiedi al coach di reimpostarla.</p>
-    </div>
+    <>
+      <div style={{ textAlign: 'center' }}>
+        <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" className="login-logo" />
+        <div className="login-titolo">NATURAL BODYBUILDING<br />&amp; FITNESS</div>
+        <div className="login-sottotitolo">App Clienti Coaching</div>
+        <div className="login-dettagli">Dott. Vincenzo Cecora · Via Adriano 3, Pozzuoli</div>
+      </div>
+      <div className="login-card">
+        <h1>Accedi</h1>
+        {inAttesa && <div className="messaggio">Registrazione ricevuta. Il tuo account è in attesa di approvazione da parte del coach: appena ti approva potrai accedere.</div>}
+        {errore && <div className="errore">{errore}</div>}
+        <form onSubmit={accedi}>
+          <div style={{ marginBottom: 12 }}><label>Email</label>
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div style={{ marginBottom: 12 }}><label>Password</label>
+            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          </div>
+          <button className="btn" disabled={caricamento}>{caricamento ? 'Accesso…' : 'Accedi'}</button>
+        </form>
+        <p style={{ margin: '14px 0 0' }}>Se non hai un account, <Link href="/registrati">registrati qui</Link>.</p>
+        <p className="etichetta" style={{ marginTop: 12 }}>Password dimenticata? In questa versione non c’è recupero via email: chiedi al coach di reimpostarla.</p>
+      </div>
+      <div className="login-piede">Natural Bodybuilding &amp; Fitness — App Clienti Coaching</div>
+    </>
   );
 }
 
 export default function Login() {
   return (
-    <Suspense fallback={<p>Caricamento…</p>}>
-      <ModuloLogin />
-    </Suspense>
+    <div className="pagina-login">
+      <Suspense fallback={<p className="login-attesa">Caricamento…</p>}>
+        <ModuloLogin />
+      </Suspense>
+    </div>
   );
 }
