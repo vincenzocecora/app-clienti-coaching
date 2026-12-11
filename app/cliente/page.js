@@ -153,14 +153,14 @@ export default function Cliente() {
             <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Aggiornamento peso</h2>
             <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start' }}>
               <div style={{ width: 84 }}>
-                <select value={pesoKg} onChange={(e) => setPesoKg(e.target.value)} style={{ width: '100%', padding: 5, fontSize: 12, minHeight: 30 }} aria-label="Chilogrammi">
+                <select value={pesoKg} onChange={(e) => setPesoKg(e.target.value)} style={{ width: '100%', padding: 5, fontSize: 16, minHeight: 30 }} aria-label="Chilogrammi">
                   <option value="">—</option>
                   {kgOpzioni.map((k) => <option key={k} value={k}>{k}</option>)}
                 </select>
                 <div style={{ fontSize: 8, color: '#666', marginTop: 2 }}>kg</div>
               </div>
               <div style={{ width: 84 }}>
-                <select value={pesoGr} onChange={(e) => setPesoGr(e.target.value)} style={{ width: '100%', padding: 5, fontSize: 12, minHeight: 30 }} aria-label="Grammi">
+                <select value={pesoGr} onChange={(e) => setPesoGr(e.target.value)} style={{ width: '100%', padding: 5, fontSize: 16, minHeight: 30 }} aria-label="Grammi">
                   {grammiOpzioni.map((g) => <option key={g} value={g}>.{g}</option>)}
                 </select>
                 <div style={{ fontSize: 8, color: '#666', marginTop: 2 }}>grammi</div>
@@ -243,7 +243,7 @@ export default function Cliente() {
               </div>
             )}
             <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end' }}>
-              <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 13, minHeight: 30, background: '#fff' }} />
+              <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, background: '#fff' }} />
               <button type="button" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: '#4d0000', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
             </div>
           </div>
