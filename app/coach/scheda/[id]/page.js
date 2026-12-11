@@ -143,7 +143,7 @@ export default function EditorScheda() {
         <button className="btn" onClick={salva}>Salva</button>
         <button className="btn secondario" onClick={annullaUltima} disabled={storia.length === 0} title="Annulla operazione">↩</button>
         <button className="btn secondario" onClick={() => router.push('/coach')}>← Torna al pannello</button>
-        <button className="btn secondario" onClick={() => window.print()}>Esporta / stampa PDF</button>
+        <button className="btn secondario" onClick={() => window.print()}>exp</button>
         <span className="etichetta">{salvataggio}</span>
       </div>
       <div className="no-stampa">
