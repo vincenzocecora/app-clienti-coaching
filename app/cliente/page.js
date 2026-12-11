@@ -19,6 +19,39 @@ function Spunta() {
   );
 }
 
+// Grafico dell'andamento del peso (SVG): punti ordinati per data crescente.
+function GraficoPeso({ punti }) {
+  const W = 320, H = 160, PL = 36, PR = 10, PT = 12, PB = 24;
+  const valori = punti.map((p) => p.peso);
+  let min = Math.min(...valori);
+  let max = Math.max(...valori);
+  if (min === max) { min -= 1; max += 1; }
+  const pad = (max - min) * 0.15;
+  min -= pad;
+  max += pad;
+  const x = (i) => PL + (i * (W - PL - PR)) / Math.max(punti.length - 1, 1);
+  const y = (v) => PT + (1 - (v - min) / (max - min)) * (H - PT - PB);
+  const linea = punti.map((p, i) => `${x(i).toFixed(1)},${y(p.peso).toFixed(1)}`).join(' ');
+  const fmtNum = (v) => v.toLocaleString('it-IT', { maximumFractionDigits: 1 });
+  const fmtData = (d) => { const dt = new Date(d); return `${String(dt.getDate()).padStart(2, '0')}-${String(dt.getMonth() + 1).padStart(2, '0')}`; };
+  const mid = (min + max) / 2;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%' }} role="img" aria-label="Grafico andamento peso">
+      {[max, mid, min].map((v) => (
+        <g key={v}>
+          <line x1={PL} y1={y(v)} x2={W - PR} y2={y(v)} stroke="#eee" strokeWidth="1" />
+          <text x={4} y={y(v) + 3} fontSize="9" fill="#666">{fmtNum(v)}</text>
+        </g>
+      ))}
+      <polyline points={linea} fill="none" stroke="#4d0000" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+      {punti.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.peso)} r="3.5" fill="#4d0000" />)}
+      <text x={x(0)} y={H - 8} fontSize="9" fill="#666" textAnchor="middle">{fmtData(punti[0].data)}</text>
+      {punti.length >= 5 && <text x={x(Math.floor((punti.length - 1) / 2))} y={H - 8} fontSize="9" fill="#666" textAnchor="middle">{fmtData(punti[Math.floor((punti.length - 1) / 2)].data)}</text>}
+      <text x={x(punti.length - 1)} y={H - 8} fontSize="9" fill="#666" textAnchor="middle">{fmtData(punti[punti.length - 1].data)}</text>
+    </svg>
+  );
+}
+
 export default function Cliente() {
   const router = useRouter();
   const [caricamento, setCaricamento] = useState(true);
@@ -29,6 +62,8 @@ export default function Cliente() {
   const [feedback, setFeedback] = useState('');
   const [messaggio, setMessaggio] = useState('');
   const [userId, setUserId] = useState(null);
+  const [vista, setVista] = useState('menu');
+  const [progAperto, setProgAperto] = useState(false);
 
   useEffect(() => {
     sessioneCorrente().then(async ({ user, profile }) => {
@@ -80,65 +115,129 @@ export default function Cliente() {
 
   const nomeGrezzo = schede[0]?.dati?.clienteNome || '';
   const nomeCliente = nomeGrezzo.includes('@') ? '' : nomeGrezzo.split(' ')[0];
+  const schedeOrdinate = [...schede].sort((a, b) => String(b.dati?.dataScheda || '').localeCompare(String(a.dati?.dataScheda || '')));
+  const primaScheda = schedeOrdinate[0];
+  const prossimo = primaScheda?.dati?.prossimoCheck;
+  const domande = checks.filter((k) => k.note);
+  const pesi = checks.filter((k) => k.peso != null).slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).map((k) => ({ data: k.created_at, peso: Number(k.peso) }));
 
+  // Pagina Andamento peso (pagina nuova a tutto schermo).
+  if (vista === 'peso') {
+    const attuale = pesi.length ? pesi[pesi.length - 1].peso : null;
+    const variazione = pesi.length >= 2 ? attuale - pesi[0].peso : null;
+    const fmtVar = (v) => `${v > 0 ? '+' : ''}${v.toLocaleString('it-IT', { maximumFractionDigits: 1 })}`;
+    return (
+      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: '#fff' }}>
+        <div style={{ background: '#4d0000', padding: '10px 12px' }}>
+          <button type="button" onClick={() => setVista('menu')} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+        </div>
+        <div style={{ maxWidth: 400, margin: '0 auto', padding: '12px 12px 24px' }}>
+          <div style={{ fontSize: 17, fontWeight: 800, color: '#4d0000', margin: '6px 0 10px' }}>Andamento peso</div>
+          {messaggio && <div className="ok">{messaggio}</div>}
+          <div className="card" style={{ padding: 8 }}>
+            <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Aggiornamento peso</h2>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start' }}>
+              <div style={{ width: 84 }}>
+                <select value={pesoKg} onChange={(e) => setPesoKg(e.target.value)} style={{ width: '100%', padding: 5, fontSize: 12, minHeight: 30 }} aria-label="Chilogrammi">
+                  <option value="">—</option>
+                  {kgOpzioni.map((k) => <option key={k} value={k}>{k}</option>)}
+                </select>
+                <div style={{ fontSize: 8, color: '#666', marginTop: 2 }}>kg</div>
+              </div>
+              <div style={{ width: 84 }}>
+                <select value={pesoGr} onChange={(e) => setPesoGr(e.target.value)} style={{ width: '100%', padding: 5, fontSize: 12, minHeight: 30 }} aria-label="Grammi">
+                  {grammiOpzioni.map((g) => <option key={g} value={g}>.{g}</option>)}
+                </select>
+                <div style={{ fontSize: 8, color: '#666', marginTop: 2 }}>grammi</div>
+              </div>
+              <button type="button" onClick={inviaPeso} aria-label="Invia solo il peso" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: '#4d0000', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
+            </div>
+          </div>
+          {pesi.length === 0 && <p className="etichetta">Nessun peso registrato ancora. Invia il primo peso qui sopra.</p>}
+          {pesi.length >= 2 && (
+            <>
+              <GraficoPeso punti={pesi} />
+              <div style={{ fontSize: 13 }}>Peso attuale: <strong>{attuale.toLocaleString('it-IT')} kg</strong> · Variazione: <strong>{fmtVar(variazione)} kg</strong></div>
+            </>
+          )}
+          {pesi.length === 1 && <div style={{ fontSize: 13 }}>Peso attuale: <strong>{attuale.toLocaleString('it-IT')} kg</strong></div>}
+          {pesi.length > 0 && (
+            <div className="card" style={{ padding: 8, marginTop: 10 }}>
+              <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Storico</h2>
+              {pesi.slice().reverse().map((p, i) => (
+                <div key={i} style={{ fontSize: 12, marginBottom: 3 }}>{new Date(p.data).toLocaleDateString('it-IT')} — <strong>{p.peso.toLocaleString('it-IT')} kg</strong></div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Menu principale: pagina bordeaux con logo grande e tre sezioni.
   return (
-    <div style={{ maxWidth: 400, margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
-        <div>
-          <div style={{ fontSize: 14, fontWeight: 800, color: '#4d0000' }}>Ciao{nomeCliente ? `, ${nomeCliente}` : '!'}</div>
-          <div style={{ fontSize: 10, color: '#666', marginTop: 1 }}>Ecco le tue programmazioni</div>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', padding: '18px 14px 24px' }}>
+      <div style={{ maxWidth: 400, margin: '0 auto' }}>
+        <div style={{ textAlign: 'right' }}>
+          <button type="button" onClick={esci} style={{ background: 'none', border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, padding: '4px 10px', fontSize: 11, cursor: 'pointer' }}>Esci</button>
         </div>
-        <button className="btn secondario" onClick={esci} style={{ minHeight: 'auto', padding: '4px 8px', fontSize: 10 }}>Esci</button>
-      </div>
-      {messaggio && <div className="ok">{messaggio}</div>}
-      {schede.length === 0 && <p>Nessuna scheda ancora: il coach la preparerà per te.</p>}
-      {schede.map((s) => (
-        <div key={s.id} className="card" style={{ borderLeft: '4px solid #4d0000', padding: 8 }}>
-          <div style={{ fontSize: 12, fontWeight: 800 }}>{s.dati?.clienteNome || 'Programmazione'}</div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '3px 7px', marginTop: 2 }}>
-            <span style={{ fontSize: 10, color: '#666' }}>{formattaData(s.dati?.dataScheda)}</span>
-            {s.dati?.prossimoCheck?.data && <span style={{ background: '#f6e8e8', color: '#4d0000', fontSize: 9, fontWeight: 600, borderRadius: 5, padding: '2px 5px' }}>Prossimo check: {formattaData(s.dati.prossimoCheck.data)}{s.dati.prossimoCheck.ora ? ` ore ${s.dati.prossimoCheck.ora}` : ''}</span>}
-          </div>
-          <div style={{ marginTop: 7 }}><Link href={`/cliente/scheda/${s.id}`} style={{ display: 'inline-block', background: '#4d0000', color: '#fff', borderRadius: 5, padding: '4px 12px', fontWeight: 700, fontSize: 11, textDecoration: 'none' }}>Apri la scheda</Link></div>
+        <div style={{ textAlign: 'center', marginTop: 8 }}>
+          <img src="/logo-black.png" alt="Natural Bodybuilding & Fitness" style={{ width: 170, maxWidth: '65%', height: 'auto', display: 'block', margin: '0 auto 8px' }} />
+          <div style={{ color: '#fff', fontWeight: 700, letterSpacing: '2.5px', fontSize: 11 }}>NATURAL BODYBUILDING &amp; FITNESS</div>
         </div>
-      ))}
-
-      <div className="card" style={{ padding: 8 }}>
-        <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Aggiornamento peso</h2>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start' }}>
-          <div style={{ width: 84 }}>
-            <select value={pesoKg} onChange={(e) => setPesoKg(e.target.value)} style={{ width: '100%', padding: 5, fontSize: 12, minHeight: 30 }} aria-label="Chilogrammi">
-              <option value="">—</option>
-              {kgOpzioni.map((k) => <option key={k} value={k}>{k}</option>)}
-            </select>
-            <div style={{ fontSize: 8, color: '#666', marginTop: 2 }}>kg</div>
-          </div>
-          <div style={{ width: 84 }}>
-            <select value={pesoGr} onChange={(e) => setPesoGr(e.target.value)} style={{ width: '100%', padding: 5, fontSize: 12, minHeight: 30 }} aria-label="Grammi">
-              {grammiOpzioni.map((g) => <option key={g} value={g}>.{g}</option>)}
-            </select>
-            <div style={{ fontSize: 8, color: '#666', marginTop: 2 }}>grammi</div>
-          </div>
-          <button type="button" onClick={inviaPeso} aria-label="Invia solo il peso" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: '#4d0000', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
+        <div style={{ textAlign: 'center', fontSize: 21, fontWeight: 800, color: '#fff', margin: '18px 0 2px' }}>Ciao{nomeCliente ? `, ${nomeCliente}` : '!'}</div>
+        <div style={{ textAlign: 'center', fontSize: 13, color: '#f0d9d9' }}>
+          {primaScheda ? `Scheda del ${formattaData(primaScheda.dati?.dataScheda)}` : 'Nessuna scheda ancora'}
+          {prossimo?.data ? ` · Prossimo check: ${formattaData(prossimo.data)}${prossimo.ora ? ` ore ${prossimo.ora}` : ''}` : ''}
         </div>
-      </div>
-
-      <div className="card" style={{ padding: 8 }}>
-        <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Feedback programmazione</h2>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end' }}>
-          <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} style={{ flex: 1, padding: 6, fontSize: 13, minHeight: 30 }} />
-          <button type="button" onClick={inviaFeedback} aria-label="Invia solo il feedback" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: '#4d0000', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
-        </div>
-      </div>
-
-      <div className="card" style={{ padding: 8 }}>
-        <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>I miei check inviati</h2>
-        {checks.length === 0 && <p className="etichetta">Nessun check inviato.</p>}
-        {checks.map((k) => (
-          <div key={k.id} style={{ marginBottom: 3, fontSize: 10 }}>
-            <strong>{new Date(k.created_at).toLocaleString('it-IT')}</strong> — {[k.peso ? `Peso: ${k.peso} kg` : null, k.note].filter(Boolean).join(' — ') || '—'}
+        {messaggio && <div style={{ background: 'rgba(255,255,255,.15)', color: '#fff', borderRadius: 6, padding: '8px 10px', fontSize: 12, marginTop: 12 }}>{messaggio}</div>}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
+          <div style={{ background: '#fff', borderRadius: 10, overflow: 'hidden' }}>
+            <button type="button" onClick={() => setProgAperto(!progAperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
+              <span style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{progAperto ? '▾' : '▸'} Programmazioni</span>
+              <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Tutte le schede, in ordine di data</div>
+            </button>
+            {progAperto && (
+              <div style={{ borderTop: '1px solid #eee', padding: '10px 14px 14px' }}>
+                {schedeOrdinate.length === 0 && <p className="etichetta">Nessuna scheda ancora: il coach la preparerà per te.</p>}
+                {schedeOrdinate.map((s) => (
+                  <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: schedeOrdinate.length > 1 ? 8 : 0 }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: '#1a1a1a' }}>Programma {formattaData(s.dati?.dataScheda)}</span>
+                    <Link href={`/cliente/scheda/${s.id}`} style={{ display: 'inline-block', background: '#4d0000', color: '#fff', borderRadius: 6, padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}>Apri la scheda</Link>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        ))}
+          <button type="button" onClick={() => setVista('peso')} style={{ background: '#fff', border: 'none', borderRadius: 10, padding: 14, textAlign: 'left', cursor: 'pointer' }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Andamento peso</div>
+            <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Storico dei pesi e grafico dell'andamento</div>
+          </button>
+          <div style={{ background: '#fff', borderRadius: 10, padding: 14 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Feedback e domande</div>
+            <div style={{ fontSize: 12, color: '#555', margin: '2px 0 8px' }}>Scrivi un feedback o fai una domanda, ti rispondo qui</div>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end' }}>
+              <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." style={{ flex: 1, padding: 6, fontSize: 13, minHeight: 30, background: '#fff' }} />
+              <button type="button" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: '#4d0000', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
+            </div>
+            {domande.length > 0 && (
+              <div style={{ marginTop: 12, borderTop: '1px solid #eee', paddingTop: 10 }}>
+                <div style={{ fontSize: 12, color: '#666' }}>Le tue domande</div>
+                {domande.map((k) => (
+                  <div key={k.id} style={{ fontSize: 13, color: '#1a1a1a', marginTop: 8 }}>
+                    <div style={{ fontSize: 11, color: '#666' }}>{new Date(k.created_at).toLocaleString('it-IT')}</div>
+                    <div><strong>Tu:</strong> {k.note}</div>
+                    {k.risposta ? (
+                      <div style={{ marginTop: 4, background: '#f6f0f0', borderRadius: 6, padding: '6px 8px' }}><strong style={{ color: '#4d0000' }}>Coach:</strong> {k.risposta}</div>
+                    ) : (
+                      <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>In attesa di risposta.</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
