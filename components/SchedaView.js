@@ -3,7 +3,7 @@
 import {
   BIA_CAMPI, BIA_LABEL, CIRCONFERENZE, CIRCONFERENZE_LABEL,
   PLICHE, PLICHE_LABEL, TECNICHE_SPIEGAZIONE,
-  calcolaEta, jacksonPollock, kcalDaMacro, tecnicheSelezionate, formattaData,
+  calcolaEta, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
 } from '../lib/scheda';
 
 // Vista in sola lettura della scheda (cliente) + stampa PDF via window.print().
@@ -136,7 +136,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
                   <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th></tr></thead>
                   <tbody>
                     {pr.esercizi.map((e, i) => (
-                      <tr key={i}><td>{e.nome}</td><td>{e.set || '—'}</td><td>{e.rep || '—'}</td><td>{e.rec || '—'}</td><td>{onKgChange ? (
+                      <tr key={i}><td>{maiuscolaIniziale(e.nome)}</td><td>{e.set || '—'}</td><td>{e.rep || '—'}</td><td>{e.rec || '—'}</td><td>{onKgChange ? (
                         <input value={e.kg || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Kg ${e.nome || ''}`} />
                       ) : (e.kg || '—')}</td><td>{onRepChiuseChange ? (
                         <input value={e.repChiuse || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Rep chiuse ${e.nome || ''}`} />
