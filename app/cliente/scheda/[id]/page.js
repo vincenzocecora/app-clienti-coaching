@@ -37,6 +37,9 @@ export default function SchedaCliente() {
         .eq('cliente_id', user.id)
         .maybeSingle();
       if (!data) { setErrore('Scheda non trovata.'); return; }
+      // Una scheda nel Cestino non è visibile al cliente, nemmeno
+      // aprendo il link diretto.
+      if (data.dati?.cestinata) { setErrore('Scheda non trovata.'); return; }
       setDati(data.dati);
     });
   }, [params.id, router]);
