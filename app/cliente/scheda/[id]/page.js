@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente } from '../../../../lib/auth';
-import { pulisciScheda } from '../../../../lib/scheda';
+import { pulisciScheda, formattaData } from '../../../../lib/scheda';
 import SchedaView from '../../../../components/SchedaView';
 
 export default function SchedaCliente() {
@@ -15,6 +15,8 @@ export default function SchedaCliente() {
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState('');
   const [modificato, setModificato] = useState(false);
+  // Sezione aperta: null = menu della scheda, altrimenti 'dati' | 'macro' | 'allenamento'.
+  const [sezione, setSezione] = useState(null);
   // Dati più recenti, sempre aggiornati: salva() deve leggere da qui,
   // mai da una closure di un timer creato con dati vecchi (stesso
   // meccanismo della pagina coach).
@@ -101,18 +103,54 @@ export default function SchedaCliente() {
   if (errore) return <div className="errore">{errore}</div>;
   if (!dati) return <p>Caricamento…</p>;
 
+  // Vista di una sezione: pagina nuova a tutto schermo, stessa grafica.
+  if (sezione) {
+    const numeri = { dati: [1], macro: [2, 3], allenamento: [4, 5, 6, 7] };
+    return (
+      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: '#fff' }}>
+        <div className="no-stampa" style={{ background: '#4d0000', padding: '10px 12px' }}>
+          <button type="button" onClick={() => setSezione(null)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+        </div>
+        <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
+          {sezione === 'allenamento' && (
+            <>
+              <div className="no-stampa" style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+                <button className="btn" onClick={salva}>Salva kg e rep chiuse</button>
+                <span className="etichetta">{salvataggio}</span>
+              </div>
+              <p className="messaggio no-stampa" style={{ background: '#f0f0f0', borderColor: '#ccc' }}>
+                Segna i carichi e le ripetizioni chiuse nelle sezioni apposite, situate nelle due colonne a destra degli esercizi (Kg; Rep chiuse). Una volta segnati si salvano da soli.
+              </p>
+            </>
+          )}
+          <SchedaView dati={dati} onKgChange={sezione === 'allenamento' ? aggiornaKg : undefined} onRepChiuseChange={sezione === 'allenamento' ? aggiornaRepChiuse : undefined} sezioni={numeri[sezione]} />
+        </div>
+      </div>
+    );
+  }
+
+  // Menu della scheda: tre bottoni affiancati + prossimo check sotto.
   return (
     <div>
-      <div className="no-stampa" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button className="btn" onClick={salva}>Salva kg e rep chiuse</button>
-        <button className="btn secondario" onClick={() => router.push('/cliente')}>← Torna alle mie schede</button>
-        <button className="btn secondario" onClick={() => window.print()}>Scarica / stampa PDF</button>
-        <span className="etichetta">{salvataggio}</span>
+      <div className="no-stampa">
+        <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button className="btn secondario" onClick={() => router.push('/cliente')}>← Torna alle mie schede</button>
+          <button className="btn secondario" onClick={() => window.print()}>Scarica / stampa PDF</button>
+        </div>
+        <div style={{ fontSize: 17, fontWeight: 800, color: '#4d0000', marginBottom: 12 }}>Programma {formattaData(dati.dataScheda)}</div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button type="button" onClick={() => setSezione('dati')} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Dati</button>
+          <button type="button" onClick={() => setSezione('macro')} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Macro &amp; Integrazione</button>
+          <button type="button" onClick={() => setSezione('allenamento')} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Allenamento</button>
+        </div>
+        <div style={{ marginTop: 16 }}>
+          <SchedaView dati={dati} sezioni={[8]} />
+        </div>
       </div>
-      <p className="messaggio no-stampa" style={{ background: '#f0f0f0', borderColor: '#ccc' }}>
-        Segna i carichi e le ripetizioni chiuse nelle sezioni apposite, situate nelle due colonne a destra degli esercizi (Kg; Rep chiuse). Una volta segnati si salvano da soli.
-      </p>
-      <SchedaView dati={dati} onKgChange={aggiornaKg} onRepChiuseChange={aggiornaRepChiuse} />
+      {/* Stampa PDF: la scheda intera, visibile solo in stampa. */}
+      <div className="solo-stampa">
+        <SchedaView dati={dati} onKgChange={aggiornaKg} onRepChiuseChange={aggiornaRepChiuse} />
+      </div>
     </div>
   );
 }
