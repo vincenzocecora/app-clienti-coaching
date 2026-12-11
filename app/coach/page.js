@@ -220,6 +220,7 @@ export default function Coach() {
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
   const schedeSenzaCliente = schede.filter((s) => !s.cliente_id && !s.dati?.cestinata);
   const schedeCestinate = schede.filter((s) => s.dati?.cestinata);
+  const checkNonLetti = checks.filter((k) => !k.letto);
 
   // Pallino verde: cliente attivo negli ultimi 5 minuti (l'app del
   // cliente segnala la presenza ogni 2 minuti mentre è aperta).
@@ -231,12 +232,13 @@ export default function Coach() {
   const sezioneCliente = (cliente) => {
     const mieSchede = schede.filter((s) => s.cliente_id === cliente.id && !s.dati?.cestinata);
     const mieiCheck = checks.filter((k) => k.cliente_id === cliente.id);
+    const nuoviCheck = mieiCheck.filter((k) => !k.letto).length;
     const aperta = sezioniAperte[cliente.id] === true;
     return (
       <div key={cliente.id} className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" onClick={() => setSezioniAperte({ ...sezioniAperte, [cliente.id]: !aperta })} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#000' }}>
-            {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <span title="Online adesso" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: '#22c55e', marginRight: 5, verticalAlign: 'middle' }} />} {cliente.nome || cliente.email} ({mieSchede.length} schede)
+            {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <span title="Online adesso" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: '#22c55e', marginRight: 5, verticalAlign: 'middle' }} />} {cliente.nome || cliente.email} ({mieSchede.length} schede){nuoviCheck > 0 && <span style={{ display: 'inline-block', background: 'var(--bordeaux)', color: '#fff', borderRadius: 10, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviCheck} {nuoviCheck === 1 ? 'nuovo' : 'nuovi'}</span>}
           </button>
           <span className="etichetta">Stato: {cliente.stato === 'approved' ? 'Approvato' : cliente.stato === 'pending' ? 'In attesa' : cliente.stato}</span>
         </div>
@@ -295,6 +297,11 @@ export default function Coach() {
         </div>
       </div>
       {messaggio && <div className="ok">{messaggio}</div>}
+      {checkNonLetti.length > 0 && (
+        <div style={{ background: 'var(--bordeaux)', color: '#fff', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
+          {checkNonLetti.length} {checkNonLetti.length === 1 ? 'check nuovo da leggere' : 'check nuovi da leggere'}
+        </div>
+      )}
       <div style={{ marginBottom: 10 }}>
         <label>Cerca cliente</label>
         <input value={ricerca} onChange={(e) => setRicerca(e.target.value)} placeholder="Nome cliente" />
