@@ -71,7 +71,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
       <section className="sezione">
         <h2>1. Dati</h2>
         <div className="corpo">
-          <h3>Anagrafica</h3>
+          <h3 className="sottotitolo-dati">Anagrafica</h3>
           <div className="griglia">
             <div style={{ gridColumn: 'span 2' }}><label>Data di nascita</label>
               <input type="date" style={{ width: '100%' }} value={dati.anagrafica?.dataNascita || ''} onChange={(e) => setSotto('anagrafica', { dataNascita: e.target.value })} />
@@ -87,7 +87,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
             </div>
           </div>
 
-          <h3>Plicometria (mm)</h3>
+          <h3 className="sottotitolo-dati">Plicometria (mm)</h3>
           <div style={{ marginBottom: 12 }}>
             <label>Sesso</label>
             <div style={{ display: 'flex', gap: 16 }}>
@@ -117,7 +117,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
             <p className="etichetta">Il calcolo compare quando sono compilate le 7 pliche e l’età (dalla data di nascita).</p>
           )}
 
-          <h3>Circonferenze (cm)</h3>
+          <h3 className="sottotitolo-dati">Circonferenze (cm)</h3>
           <div className="griglia">
             {CIRCONFERENZE.map((k) => (
               <div key={k}><label>{CIRCONFERENZE_LABEL[k]}</label>
@@ -126,7 +126,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
             ))}
           </div>
 
-          <h3>BIA (bioimpedenza) — si fa sempre nella valutazione</h3>
+          <h3 className="sottotitolo-dati">BIA (bioimpedenza) — si fa sempre nella valutazione</h3>
           <div className="griglia">
             {BIA_CAMPI.map((k) => (
               <div key={k}><label>{BIA_LABEL[k]}</label>

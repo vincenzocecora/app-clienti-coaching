@@ -44,14 +44,14 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
       <section className="sezione">
         <h2>1. Dati</h2>
         <div className="corpo">
-          <h3>Anagrafica</h3>
+          <h3 className="sottotitolo-dati">Anagrafica</h3>
           <div className="anagrafica">
             {campo('Data di nascita', formattaData(dati.anagrafica?.dataNascita), undefined, { whiteSpace: 'nowrap' })}
             {campo('Età', eta, 'anni', { whiteSpace: 'nowrap' })}
             {campo('Altezza', dati.anagrafica?.altezza, 'cm', { whiteSpace: 'nowrap' })}
             {campo('Peso', dati.anagrafica?.peso, 'kg', { whiteSpace: 'nowrap' })}
           </div>
-          <h3>Plicometria (mm)</h3>
+          <h3 className="sottotitolo-dati">Plicometria (mm)</h3>
           <div className="griglia">
             {PLICHE.map((k) => campo(PLICHE_LABEL[k], dati.pliche?.[k], 'mm'))}
           </div>
@@ -62,11 +62,11 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
               {jp.fm != null && <div>Massa grassa: <strong>{jp.fm.toFixed(1)} kg</strong> · Massa magra: <strong>{jp.ffm.toFixed(1)} kg</strong></div>}
             </div>
           )}
-          <h3>Circonferenze (cm)</h3>
+          <h3 className="sottotitolo-dati">Circonferenze (cm)</h3>
           <div className="griglia">
             {CIRCONFERENZE.map((k) => campo(CIRCONFERENZE_LABEL[k], dati.circonferenze?.[k], 'cm'))}
           </div>
-          <h3>BIA (bioimpedenza)</h3>
+          <h3 className="sottotitolo-dati">BIA (bioimpedenza)</h3>
           <div className="griglia">
             {BIA_CAMPI.map((k) => campo(BIA_LABEL[k], dati.bia?.[k]))}
           </div>
