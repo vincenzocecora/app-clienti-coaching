@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
@@ -16,6 +16,9 @@ export default function Coach() {
   const [messaggi, setMessaggi] = useState([]);
   const [chatDraft, setChatDraft] = useState({});
   const [chatAperte, setChatAperte] = useState({});
+  const threadRefs = useRef({});
+  const threadLen = useRef({});
+  const chatApertePrec = useRef({});
   const [messaggio, setMessaggio] = useState('');
   const [sezioniAperte, setSezioniAperte] = useState({});
   const [ricerca, setRicerca] = useState('');
@@ -32,6 +35,26 @@ export default function Coach() {
   // errore, in particolare dopo aver cestinato una scheda per sbaglio.
   const [cronologia, setCronologia] = useState([]);
   const registraAzione = (azione) => setCronologia((c) => [azione, ...c].slice(0, 10));
+
+  // La chat mostra solo gli ultimi 4 messaggi: il riquadro scorre e si
+  // posiziona in fondo (ultimi messaggi) quando si apre la chat o quando
+  // arriva un nuovo messaggio. Se il coach sta leggendo i messaggi vecchi
+  // non viene riportato in fondo.
+  useEffect(() => {
+    Object.keys(chatAperte).forEach((id) => {
+      const el = threadRefs.current[id];
+      if (!el) return;
+      const n = messaggi.filter((m) => m.cliente_id === id).length
+        + checks.filter((k) => k.cliente_id === id && k.note).length
+        + checks.filter((k) => k.cliente_id === id && k.note && k.risposta).length;
+      const appenaAperta = chatAperte[id] && !chatApertePrec.current[id];
+      if (chatAperte[id] && (appenaAperta || n > (threadLen.current[id] || 0))) {
+        el.scrollTop = el.scrollHeight;
+      }
+      threadLen.current[id] = n;
+    });
+    chatApertePrec.current = chatAperte;
+  }, [messaggi, checks, chatAperte]);
 
   const carica = async () => {
     const { profile } = await sessioneCorrente();
@@ -308,14 +331,14 @@ export default function Coach() {
                 )}
               </div>
             ))}
-            <button type="button" onClick={() => setChatAperte({ ...chatAperte, [cliente.id]: !chatAperte[cliente.id] })} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px' }}>
+            <button type="button" onClick={() => setChatAperte({ ...chatAperte, [cliente.id]: !chatAperte[cliente.id] })} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
               <span style={{ fontSize: 13, fontWeight: 700 }}>{chatAperte[cliente.id] ? '▾' : '▸'} Chat</span>
             </button>
             {chatAperte[cliente.id] && (
               <>
                 {mieiThread.length === 0 && <p className="etichetta">Nessun messaggio.</p>}
                 {mieiThread.length > 0 && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6 }}>
+                  <div ref={(el) => { threadRefs.current[cliente.id] = el; }} style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6, maxHeight: 220, overflowY: 'auto' }}>
                     {mieiThread.map((msg) => (
                       <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? '#4d0000' : '#f6f0f0', color: msg.lato === 'coach' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 11 }}>
                         <div>{msg.testo}</div>
