@@ -208,7 +208,7 @@ export default function Cliente() {
         <div style={{ textAlign: 'center', marginTop: 8 }}>
           <img src="/logo-black.png" alt="Natural Bodybuilding & Fitness" style={{ width: 170, maxWidth: '65%', height: 'auto', display: 'block', margin: '0 auto 8px' }} />
           <div style={{ color: '#fff', fontWeight: 800, letterSpacing: '2px', fontSize: 15, marginTop: 2 }}>VINCENZO CECORA</div>
-          <div style={{ color: '#fff', fontWeight: 700, letterSpacing: '2.5px', fontSize: 11, marginTop: 2 }}>NATURAL BODYBUILDING &amp; FITNESS</div>
+          <div style={{ color: '#fff', fontWeight: 700, letterSpacing: '2.5px', fontSize: 11, marginTop: 2, whiteSpace: 'nowrap' }}>NATURAL BODYBUILDING &amp; FITNESS</div>
         </div>
         <div style={{ textAlign: 'center', fontSize: 21, fontWeight: 800, color: '#fff', margin: '18px 0 2px' }}>Ciao{nomeCliente ? `, ${nomeCliente}` : '!'}</div>
         <div style={{ textAlign: 'center', fontSize: 13, color: '#f0d9d9' }}>
