@@ -20,6 +20,7 @@ export default function Coach() {
   const [confermaElimina, setConfermaElimina] = useState(null);
   const [confermaEliminaCliente, setConfermaEliminaCliente] = useState(null);
   const [confermaEliminaDefinitiva, setConfermaEliminaDefinitiva] = useState(null);
+  const [risposteDraft, setRisposteDraft] = useState({});
   const [cestinoAperto, setCestinoAperto] = useState(false);
   const [disattivatiAperti, setDisattivatiAperti] = useState(false);
   const [resetAperto, setResetAperto] = useState(false);
@@ -211,6 +212,14 @@ export default function Coach() {
     carica();
   };
 
+  const rispondiCheck = async (id) => {
+    const testo = (risposteDraft[id] || '').trim();
+    if (!testo) return;
+    const { error } = await supabase.from('checks').update({ risposta: testo, risposta_at: new Date().toISOString() }).eq('id', id);
+    if (error) setMessaggio(`Errore: ${error.message}`);
+    else { setRisposteDraft({ ...risposteDraft, [id]: '' }); carica(); }
+  };
+
   if (caricamento) return <p>Caricamento…</p>;
 
   const clientiFiltrati = clienti
@@ -279,6 +288,14 @@ export default function Coach() {
               <div key={k.id} style={{ marginBottom: 4, background: k.letto ? 'transparent' : '#fff8e1', padding: 4, borderRadius: 6 }}>
                 <strong>{new Date(k.created_at).toLocaleString('it-IT')}</strong> — Peso: {k.peso ? `${k.peso} kg` : '—'}{k.note ? ` — ${k.note}` : ''}
                 {!k.letto && <button type="button" className="btn secondario" style={{ marginLeft: 5 }} onClick={() => segnaLetto(k.id)}>Segna letto</button>}
+                {k.note && (k.risposta ? (
+                  <div style={{ marginTop: 4, background: '#f6f0f0', borderRadius: 6, padding: '5px 7px', fontSize: 11 }}><strong style={{ color: '#4d0000' }}>Tua risposta:</strong> {k.risposta}</div>
+                ) : (
+                  <div style={{ display: 'flex', gap: 5, alignItems: 'flex-end', marginTop: 4 }}>
+                    <textarea rows={2} value={risposteDraft[k.id] || ''} onChange={(e) => setRisposteDraft({ ...risposteDraft, [k.id]: e.target.value })} placeholder="Rispondi alla domanda..." style={{ flex: 1, padding: 6, fontSize: 12, minHeight: 30, background: '#fff' }} />
+                    <button type="button" className="btn secondario" onClick={() => rispondiCheck(k.id)}>Rispondi</button>
+                  </div>
+                ))}
               </div>
             ))}
           </div>
