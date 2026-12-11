@@ -116,7 +116,7 @@ export default function Coach() {
     if (error) setMessaggio(`Errore: ${error.message}`);
     else {
       if (registra) registraAzione({ tipo: 'cestina', etichetta: `cancellazione di ${scheda.dati?.clienteNome || 'scheda'}`, scheda });
-      setMessaggio('Scheda spostata nel Cestino. Puoi annullare con ↩ Annulla operazione o ripristinarla dal Cestino.'); setConfermaElimina(null); carica();
+      setMessaggio('Scheda spostata nel Cestino. Puoi annullare con ↩ o ripristinarla dal Cestino.'); setConfermaElimina(null); carica();
     }
   };
 
@@ -276,10 +276,10 @@ export default function Coach() {
 
   return (
     <div className="pannello-coach">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
+      <div className="barra-fissa" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
         <h1>Pannello coach</h1>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla: ${cronologia[0].etichetta}` : 'Niente da annullare'}>↩ Annulla operazione</button>
+          <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'}>↩</button>
           <button className="btn secondario" onClick={esci}>Esci</button>
         </div>
       </div>
