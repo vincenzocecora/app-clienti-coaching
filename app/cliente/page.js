@@ -57,6 +57,7 @@ export default function Cliente() {
   const [caricamento, setCaricamento] = useState(true);
   const [schede, setSchede] = useState([]);
   const [checks, setChecks] = useState([]);
+  const [messaggi, setMessaggi] = useState([]);
   const [pesoKg, setPesoKg] = useState('');
   const [pesoGr, setPesoGr] = useState('0');
   const [feedback, setFeedback] = useState('');
@@ -72,12 +73,14 @@ export default function Cliente() {
         return;
       }
       setUserId(user.id);
-      const [s, k] = await Promise.all([
+      const [s, k, m] = await Promise.all([
         supabase.from('schede').select('*').eq('cliente_id', user.id).order('updated_at', { ascending: false }),
         supabase.from('checks').select('*').eq('cliente_id', user.id).order('created_at', { ascending: false }),
+        supabase.from('messaggi').select('*').eq('cliente_id', user.id).order('created_at', { ascending: true }),
       ]);
       setSchede((s.data || []).filter((x) => !x.dati?.cestinata));
       setChecks(k.data || []);
+      setMessaggi(m.data || []);
       setCaricamento(false);
     });
   }, [router]);
@@ -100,14 +103,19 @@ export default function Cliente() {
     }
   };
 
+  const ricaricaChat = async () => {
+    const { data } = await supabase.from('messaggi').select('*').eq('cliente_id', userId).order('created_at', { ascending: true });
+    setMessaggi(data || []);
+  };
+
   const inviaFeedback = async () => {
     if (!feedback.trim()) { setMessaggio('Scrivi un feedback da inviare.'); return; }
-    const { error } = await supabase.from('checks').insert({ cliente_id: userId, peso: null, note: feedback.trim() });
+    const { error } = await supabase.from('messaggi').insert({ cliente_id: userId, autore: 'cliente', testo: feedback.trim() });
     if (error) setMessaggio(`Errore: ${error.message}`);
     else {
-      setMessaggio('Feedback inviato al coach.');
+      setMessaggio('Messaggio inviato al coach.');
       setFeedback('');
-      ricaricaChecks();
+      ricaricaChat();
     }
   };
 
@@ -119,6 +127,13 @@ export default function Cliente() {
   const primaScheda = schedeOrdinate[0];
   const prossimo = primaScheda?.dati?.prossimoCheck;
   const domande = checks.filter((k) => k.note);
+  // Chat: vecchi feedback (check con nota + eventuale risposta) e nuovi
+  // messaggi, in ordine di tempo, senza divisione per check.
+  const thread = [
+    ...checks.filter((k) => k.note).map((k) => ({ id: `c-${k.id}`, lato: 'cliente', testo: k.note, data: k.created_at })),
+    ...checks.filter((k) => k.note && k.risposta).map((k) => ({ id: `r-${k.id}`, lato: 'coach', testo: k.risposta, data: k.risposta_at || k.created_at })),
+    ...messaggi.map((m) => ({ id: `m-${m.id}`, lato: m.autore, testo: m.testo, data: m.created_at })),
+  ].sort((a, b) => new Date(a.data) - new Date(b.data));
   const pesi = checks.filter((k) => k.peso != null).slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).map((k) => ({ data: k.created_at, peso: Number(k.peso) }));
 
   // Pagina Andamento peso (pagina nuova a tutto schermo).
@@ -216,26 +231,21 @@ export default function Cliente() {
           <div style={{ background: '#fff', borderRadius: 10, padding: 14 }}>
             <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Feedback e domande</div>
             <div style={{ fontSize: 12, color: '#555', margin: '2px 0 8px' }}>Scrivi un feedback o fai una domanda, ti rispondo qui</div>
-            <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end' }}>
-              <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." style={{ flex: 1, padding: 6, fontSize: 13, minHeight: 30, background: '#fff' }} />
-              <button type="button" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: '#4d0000', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
-            </div>
-            {domande.length > 0 && (
-              <div style={{ marginTop: 12, borderTop: '1px solid #eee', paddingTop: 10 }}>
-                <div style={{ fontSize: 12, color: '#666' }}>Le tue domande</div>
-                {domande.map((k) => (
-                  <div key={k.id} style={{ fontSize: 13, color: '#1a1a1a', marginTop: 8 }}>
-                    <div style={{ fontSize: 11, color: '#666' }}>{new Date(k.created_at).toLocaleString('it-IT')}</div>
-                    <div><strong>Tu:</strong> {k.note}</div>
-                    {k.risposta ? (
-                      <div style={{ marginTop: 4, background: '#f6f0f0', borderRadius: 6, padding: '6px 8px' }}><strong style={{ color: '#4d0000' }}>Coach:</strong> {k.risposta}</div>
-                    ) : (
-                      <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>In attesa di risposta.</div>
-                    )}
+            {thread.length === 0 && <div style={{ fontSize: 12, color: '#666', marginBottom: 8 }}>Nessun messaggio ancora. Scrivi qui sotto.</div>}
+            {thread.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
+                {thread.map((msg) => (
+                  <div key={msg.id} style={{ alignSelf: msg.lato === 'cliente' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'cliente' ? '#4d0000' : '#f6f0f0', color: msg.lato === 'cliente' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
+                    <div>{msg.testo}</div>
+                    <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
                   </div>
                 ))}
               </div>
             )}
+            <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end' }}>
+              <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." style={{ flex: 1, padding: 6, fontSize: 13, minHeight: 30, background: '#fff' }} />
+              <button type="button" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: '#4d0000', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
+            </div>
           </div>
         </div>
       </div>
