@@ -146,11 +146,6 @@ export default function EditorScheda() {
         <button className="btn secondario" onClick={() => window.print()}>Esporta / stampa PDF</button>
         <span className="etichetta">{salvataggio}</span>
       </div>
-      <p className="messaggio no-stampa">
-        Esportazione PDF: dal PC usa Stampa → Salva come PDF. Nel PDF va l'anteprima come la vede il cliente, pulita e senza i riquadri di modifica.
-        Su iPhone usa Condividi dal foglio di stampa e scegli “Salva su File” o WhatsApp.
-        Limite onesto: il PDF è fedele alla schermata ma una copia identica al 100%, pixel per pixel, non è garantibile da una pagina web.
-      </p>
       <div className="no-stampa">
         <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} />
       </div>
