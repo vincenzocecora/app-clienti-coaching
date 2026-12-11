@@ -183,12 +183,12 @@ export default function Cliente() {
         </div>
         <div style={{ textAlign: 'center', marginTop: 8 }}>
           <img src="/logo-black.png" alt="Natural Bodybuilding & Fitness" style={{ width: 170, maxWidth: '65%', height: 'auto', display: 'block', margin: '0 auto 8px' }} />
-          <div style={{ color: '#fff', fontWeight: 700, letterSpacing: '2.5px', fontSize: 11 }}>NATURAL BODYBUILDING &amp; FITNESS</div>
+          <div style={{ color: '#fff', fontWeight: 800, letterSpacing: '2px', fontSize: 15, marginTop: 2 }}>VINCENZO CECORA</div>
+          <div style={{ color: '#fff', fontWeight: 700, letterSpacing: '2.5px', fontSize: 11, marginTop: 2 }}>NATURAL BODYBUILDING &amp; FITNESS</div>
         </div>
         <div style={{ textAlign: 'center', fontSize: 21, fontWeight: 800, color: '#fff', margin: '18px 0 2px' }}>Ciao{nomeCliente ? `, ${nomeCliente}` : '!'}</div>
         <div style={{ textAlign: 'center', fontSize: 13, color: '#f0d9d9' }}>
-          {primaScheda ? `Scheda del ${formattaData(primaScheda.dati?.dataScheda)}` : 'Nessuna scheda ancora'}
-          {prossimo?.data ? ` · Prossimo check: ${formattaData(prossimo.data)}${prossimo.ora ? ` ore ${prossimo.ora}` : ''}` : ''}
+          {prossimo?.data ? `Prossimo check: ${formattaData(prossimo.data)}${prossimo.ora ? ` ore ${prossimo.ora}` : ''}` : (primaScheda ? '' : 'Nessuna scheda ancora')}
         </div>
         {messaggio && <div style={{ background: 'rgba(255,255,255,.15)', color: '#fff', borderRadius: 6, padding: '8px 10px', fontSize: 12, marginTop: 12 }}>{messaggio}</div>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
