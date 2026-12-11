@@ -22,6 +22,8 @@ export default function Coach() {
   const [confermaEliminaDefinitiva, setConfermaEliminaDefinitiva] = useState(null);
   const [cestinoAperto, setCestinoAperto] = useState(false);
   const [disattivatiAperti, setDisattivatiAperti] = useState(false);
+  const [resetAperto, setResetAperto] = useState(false);
+  const [clienteResetId, setClienteResetId] = useState('');
   // Pila delle ultime operazioni annullabili (solo in memoria, si azzera
   // ricaricando la pagina): serve da scorciatoia immediata dopo un
   // errore, in particolare dopo aver cestinato una scheda per sbaglio.
@@ -76,6 +78,12 @@ export default function Coach() {
       setMessaggio(`Password di ${cliente.nome || cliente.email} reimpostata. Comunicala al cliente in privato (non via email automatica).`);
       setNuovaPassword({ ...nuovaPassword, [cliente.id]: '' });
     }
+  };
+
+  const reimpostaPasswordSelezionato = () => {
+    const cliente = clienti.find((c) => c.id === clienteResetId);
+    if (!cliente) { setMessaggio('Scegli il cliente.'); return; }
+    reimpostaPassword(cliente);
   };
 
   const nuovaScheda = async (cliente) => {
@@ -235,16 +243,6 @@ export default function Coach() {
                 <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaCliente(cliente.id)}>Elimina cliente</button>
               ))}
             </div>
-            <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
-              <input
-                type="password"
-                style={{ maxWidth: 260 }}
-                placeholder="Nuova password cliente"
-                value={nuovaPassword[cliente.id] || ''}
-                onChange={(e) => setNuovaPassword({ ...nuovaPassword, [cliente.id]: e.target.value })}
-              />
-              <button className="btn secondario" onClick={() => reimpostaPassword(cliente)}>Reimposta password</button>
-            </div>
             <h4>Schede</h4>
             {mieSchede.length === 0 && <p className="etichetta">Nessuna scheda.</p>}
             {mieSchede.map((s) => (
@@ -334,6 +332,32 @@ export default function Coach() {
           ))}
         </div>
       )}
+      <div className="card">
+        <button type="button" onClick={() => setResetAperto(!resetAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0 }}>
+          {resetAperto ? '▾' : '▸'} Reimposta password
+        </button>
+        {resetAperto && (
+          <div style={{ marginTop: 8 }}>
+            <p className="etichetta">Scegli il cliente e inserisci la nuova password (almeno 8 caratteri). Comunicala al cliente in privato.</p>
+            <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap' }}>
+              <select value={clienteResetId} onChange={(e) => setClienteResetId(e.target.value)} style={{ maxWidth: 260 }}>
+                <option value="">Scegli il cliente</option>
+                {clienti.filter((c) => c.ruolo === 'cliente').map((c) => (
+                  <option key={c.id} value={c.id}>{c.nome || c.email}</option>
+                ))}
+              </select>
+              <input
+                type="password"
+                style={{ maxWidth: 260 }}
+                placeholder="Nuova password cliente"
+                value={nuovaPassword[clienteResetId] || ''}
+                onChange={(e) => setNuovaPassword({ ...nuovaPassword, [clienteResetId]: e.target.value })}
+              />
+              <button className="btn secondario" onClick={reimpostaPasswordSelezionato}>Reimposta password</button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
