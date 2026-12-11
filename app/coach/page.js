@@ -19,7 +19,14 @@ export default function Coach() {
   const [nuovaPassword, setNuovaPassword] = useState({});
   const [confermaElimina, setConfermaElimina] = useState(null);
   const [confermaEliminaCliente, setConfermaEliminaCliente] = useState(null);
+  const [confermaEliminaDefinitiva, setConfermaEliminaDefinitiva] = useState(null);
+  const [cestinoAperto, setCestinoAperto] = useState(false);
   const [disattivatiAperti, setDisattivatiAperti] = useState(false);
+  // Pila delle ultime operazioni annullabili (solo in memoria, si azzera
+  // ricaricando la pagina): serve da scorciatoia immediata dopo un
+  // errore, in particolare dopo aver cestinato una scheda per sbaglio.
+  const [cronologia, setCronologia] = useState([]);
+  const registraAzione = (azione) => setCronologia((c) => [azione, ...c].slice(0, 10));
 
   const carica = async () => {
     const { profile } = await sessioneCorrente();
@@ -40,10 +47,14 @@ export default function Coach() {
 
   useEffect(() => { carica(); }, []);
 
-  const impostaStato = async (id, stato) => {
+  const impostaStato = async (id, stato, registra = true) => {
+    const cliente = clienti.find((c) => c.id === id);
     const { error } = await supabase.from('profiles').update({ stato }).eq('id', id);
     if (error) setMessaggio(`Errore: ${error.message}`);
-    else { setMessaggio(`Cliente ${stato === 'approved' ? 'approvato' : 'disattivato'}.`); carica(); }
+    else {
+      if (registra && cliente) registraAzione({ tipo: 'stato-cliente', etichetta: `stato di ${cliente.nome || cliente.email}`, clienteId: id, statoPrecedente: cliente.stato });
+      setMessaggio(`Cliente ${stato === 'approved' ? 'approvato' : 'disattivato'}.`); carica();
+    }
   };
 
   const reimpostaPassword = async (cliente) => {
@@ -74,7 +85,7 @@ export default function Coach() {
     // data di nascita (l'età si calcola da sola), righe kcal/macro e programmi.
     // Tutto il resto della raccolta dati resta vuoto: niente peso, altezza,
     // circonferenze, pliche o BIA. La data scheda resta quella di oggi.
-    const precedente = schede.find((s) => s.cliente_id === cliente.id);
+    const precedente = schede.find((s) => s.cliente_id === cliente.id && !s.dati?.cestinata);
     if (precedente?.dati) {
       const copia = (v) => JSON.parse(JSON.stringify(v));
       if (precedente.dati.sesso) dati.sesso = precedente.dati.sesso;
@@ -89,16 +100,82 @@ export default function Coach() {
   };
 
   const duplicaScheda = async (scheda) => {
-    const dati = { ...scheda.dati, clienteNome: `${scheda.dati?.clienteNome || ''} (copia)` };
+    const datiBase = { ...(scheda.dati || {}) };
+    delete datiBase.cestinata;
+    const dati = { ...datiBase, clienteNome: `${scheda.dati?.clienteNome || ''} (copia)` };
     const { data, error } = await supabase.from('schede').insert({ cliente_id: scheda.cliente_id, dati }).select().single();
     if (error) setMessaggio(`Errore: ${error.message}`);
-    else { setMessaggio('Scheda duplicata.'); carica(); }
+    else { registraAzione({ tipo: 'duplica', etichetta: `duplicazione di ${scheda.dati?.clienteNome || 'scheda'}`, schedaId: data.id }); setMessaggio('Scheda duplicata.'); carica(); }
   };
 
-  const eliminaScheda = async (id) => {
+  // "Elimina" non cancella subito: sposta la scheda nel Cestino,
+  // da dove si può ripristinare. Solo dal Cestino si elimina
+  // definitivamente. Le schede cestinate non sono visibili al cliente.
+  const eliminaScheda = async (scheda, registra = true) => {
+    const { error } = await supabase.from('schede').update({ dati: { ...(scheda.dati || {}), cestinata: true }, updated_at: new Date().toISOString() }).eq('id', scheda.id);
+    if (error) setMessaggio(`Errore: ${error.message}`);
+    else {
+      if (registra) registraAzione({ tipo: 'cestina', etichetta: `cancellazione di ${scheda.dati?.clienteNome || 'scheda'}`, scheda });
+      setMessaggio('Scheda spostata nel Cestino. Puoi annullare con ↩ Annulla operazione o ripristinarla dal Cestino.'); setConfermaElimina(null); carica();
+    }
+  };
+
+  const ripristinaScheda = async (scheda, registra = true) => {
+    const dati = { ...(scheda.dati || {}) };
+    delete dati.cestinata;
+    const { error } = await supabase.from('schede').update({ dati, updated_at: new Date().toISOString() }).eq('id', scheda.id);
+    if (error) setMessaggio(`Errore: ${error.message}`);
+    else {
+      if (registra) registraAzione({ tipo: 'ripristina', etichetta: `ripristino di ${scheda.dati?.clienteNome || 'scheda'}`, scheda });
+      setMessaggio('Scheda ripristinata.'); carica();
+    }
+  };
+
+  const eliminaDefinitivamente = async (id, registra = true) => {
+    const scheda = schede.find((s) => s.id === id);
     const { error } = await supabase.from('schede').delete().eq('id', id);
     if (error) setMessaggio(`Errore: ${error.message}`);
-    else { setMessaggio('Scheda eliminata.'); setConfermaElimina(null); carica(); }
+    else {
+      if (registra && scheda) registraAzione({ tipo: 'elimina-definitiva', etichetta: `eliminazione definitiva di ${scheda.dati?.clienteNome || 'scheda'}`, scheda });
+      setMessaggio('Scheda eliminata definitivamente.'); setConfermaEliminaDefinitiva(null); carica();
+    }
+  };
+
+  // Annulla l'ultima operazione registrata (cestina, ripristina,
+  // elimina definitiva, duplica, cambio stato cliente). Non registra
+  // a sua volta nulla: un secondo tocco annulla l'operazione prima.
+  const annullaUltima = async () => {
+    const ultima = cronologia[0];
+    if (!ultima) return;
+    setCronologia((c) => c.slice(1));
+    try {
+      if (ultima.tipo === 'cestina') {
+        const dati = { ...(ultima.scheda.dati || {}) };
+        delete dati.cestinata;
+        const { error } = await supabase.from('schede').update({ dati, updated_at: new Date().toISOString() }).eq('id', ultima.scheda.id);
+        if (error) throw error;
+        setMessaggio('Operazione annullata: scheda tornata dov\'era.');
+      } else if (ultima.tipo === 'ripristina') {
+        const { error } = await supabase.from('schede').update({ dati: { ...(ultima.scheda.dati || {}), cestinata: true }, updated_at: new Date().toISOString() }).eq('id', ultima.scheda.id);
+        if (error) throw error;
+        setMessaggio('Operazione annullata: scheda rimessa nel Cestino.');
+      } else if (ultima.tipo === 'elimina-definitiva') {
+        const { error } = await supabase.from('schede').insert({ id: ultima.scheda.id, cliente_id: ultima.scheda.cliente_id, dati: ultima.scheda.dati });
+        if (error) throw error;
+        setMessaggio('Operazione annullata: scheda ripristinata dal Cestino.');
+      } else if (ultima.tipo === 'duplica') {
+        const { error } = await supabase.from('schede').delete().eq('id', ultima.schedaId);
+        if (error) throw error;
+        setMessaggio('Operazione annullata: copia eliminata.');
+      } else if (ultima.tipo === 'stato-cliente') {
+        const { error } = await supabase.from('profiles').update({ stato: ultima.statoPrecedente }).eq('id', ultima.clienteId);
+        if (error) throw error;
+        setMessaggio('Operazione annullata.');
+      }
+      carica();
+    } catch (e) {
+      setMessaggio(`Errore nell'annullamento: ${e.message}`);
+    }
   };
 
   const eliminaCliente = async (cliente) => {
@@ -127,10 +204,11 @@ export default function Coach() {
     .filter((c) => (c.nome || c.email || '').toLowerCase().includes(ricerca.toLowerCase()));
   const clientiAttivi = clientiFiltrati.filter((c) => c.stato !== 'disabled');
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
-  const schedeSenzaCliente = schede.filter((s) => !s.cliente_id);
+  const schedeSenzaCliente = schede.filter((s) => !s.cliente_id && !s.dati?.cestinata);
+  const schedeCestinate = schede.filter((s) => s.dati?.cestinata);
 
   const sezioneCliente = (cliente) => {
-    const mieSchede = schede.filter((s) => s.cliente_id === cliente.id);
+    const mieSchede = schede.filter((s) => s.cliente_id === cliente.id && !s.dati?.cestinata);
     const mieiCheck = checks.filter((k) => k.cliente_id === cliente.id);
     const aperta = sezioniAperte[cliente.id] === true;
     return (
@@ -175,7 +253,7 @@ export default function Coach() {
                 <Link href={`/coach/scheda/${s.id}`}>Apri</Link>
                 <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
                 {confermaElimina === s.id ? (
-                  <span><button type="button" className="btn pericolo" onClick={() => eliminaScheda(s.id)}>Conferma elimina</button>{' '}
+                  <span><button type="button" className="btn pericolo" onClick={() => eliminaScheda(s)}>Sposta nel Cestino</button>{' '}
                   <button type="button" className="btn secondario" onClick={() => setConfermaElimina(null)}>Annulla</button></span>
                 ) : (
                   <button type="button" className="btn pericolo" onClick={() => setConfermaElimina(s.id)}>Elimina</button>
@@ -200,7 +278,10 @@ export default function Coach() {
     <div className="pannello-coach">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
         <h1>Pannello coach</h1>
-        <button className="btn secondario" onClick={esci}>Esci</button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla: ${cronologia[0].etichetta}` : 'Niente da annullare'}>↩ Annulla operazione</button>
+          <button className="btn secondario" onClick={esci}>Esci</button>
+        </div>
       </div>
       {messaggio && <div className="ok">{messaggio}</div>}
       <div style={{ marginBottom: 10 }}>
@@ -215,6 +296,30 @@ export default function Coach() {
             {disattivatiAperti ? '▾' : '▸'} Clienti disattivati ({clientiDisattivati.length})
           </button>
           {disattivatiAperti && <div style={{ marginTop: 8 }}>{clientiDisattivati.map(sezioneCliente)}</div>}
+        </div>
+      )}
+      {schedeCestinate.length > 0 && (
+        <div className="card">
+          <button type="button" onClick={() => setCestinoAperto(!cestinoAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0 }}>
+            {cestinoAperto ? '▾' : '▸'} Cestino ({schedeCestinate.length})
+          </button>
+          {cestinoAperto && (
+            <div style={{ marginTop: 8 }}>
+              <p className="etichetta">Le schede nel Cestino non sono visibili al cliente. Da qui puoi ripristinarle o eliminarle definitivamente.</p>
+              {schedeCestinate.map((s) => (
+                <div key={s.id} style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
+                  <span>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</span>
+                  <button type="button" className="btn secondario" onClick={() => ripristinaScheda(s)}>Ripristina</button>
+                  {confermaEliminaDefinitiva === s.id ? (
+                    <span><button type="button" className="btn pericolo" onClick={() => eliminaDefinitivamente(s.id)}>Conferma elimina definitiva</button>{' '}
+                    <button type="button" className="btn secondario" onClick={() => setConfermaEliminaDefinitiva(null)}>Annulla</button></span>
+                  ) : (
+                    <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaDefinitiva(s.id)}>Elimina definitivamente</button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
       {schedeSenzaCliente.length > 0 && (

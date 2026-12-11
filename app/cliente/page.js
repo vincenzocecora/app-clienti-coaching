@@ -29,7 +29,7 @@ export default function Cliente() {
         supabase.from('schede').select('*').eq('cliente_id', user.id).order('updated_at', { ascending: false }),
         supabase.from('checks').select('*').eq('cliente_id', user.id).order('created_at', { ascending: false }),
       ]);
-      setSchede(s.data || []);
+      setSchede((s.data || []).filter((x) => !x.dati?.cestinata));
       setChecks(k.data || []);
       setCaricamento(false);
     });

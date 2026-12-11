@@ -15,6 +15,15 @@ export default function EditorScheda() {
   const [salvataggio, setSalvataggio] = useState('');
   const [errore, setErrore] = useState('');
   const [modificato, setModificato] = useState(false);
+  // Cronologia delle versioni precedenti della scheda (solo in memoria,
+  // si azzera uscendo dall'editor): il tasto ↩ Annulla operazione
+  // riporta la scheda alla versione precedente, ad esempio dopo aver
+  // cancellato una riga, un esercizio o una sezione per sbaglio.
+  // Lo snapshot viene preso al massimo una volta ogni 2 secondi, così
+  // digitare non crea un passo per ogni lettera ma una riga cancellata
+  // torna sempre indietro.
+  const [storia, setStoria] = useState([]);
+  const ultimoPushRef = useRef(0);
   // Dati più recenti, sempre aggiornati: salva() deve leggere da qui,
   // mai da una closure di un timer creato con dati vecchi.
   const datiRef = useRef(null);
@@ -60,13 +69,56 @@ export default function EditorScheda() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dati, modificato]);
 
+  // Ogni modifica dell'editor passa da qui: prima di applicarla, salva
+  // la versione precedente nella cronologia (al massimo ogni 2 secondi).
+  const cambiaDati = (nuovi) => {
+    const ora = Date.now();
+    if (ora - ultimoPushRef.current > 2000) {
+      ultimoPushRef.current = ora;
+      const precedente = datiRef.current;
+      if (precedente) setStoria((s) => [...s.slice(-19), precedente]);
+    }
+    setDati(nuovi);
+    setModificato(true);
+  };
+
+  // Riporta la scheda alla versione precedente e la salva in automatico
+  // dopo 2 secondi. Un secondo tocco torna alla versione ancora prima.
+  const annullaUltima = () => {
+    if (!storia.length) return;
+    const precedente = storia[storia.length - 1];
+    setStoria(storia.slice(0, -1));
+    setDati(precedente);
+    setModificato(true);
+  };
+
   if (errore) return <div className="errore">{errore}</div>;
   if (!dati) return <p>Caricamento…</p>;
+
+  // Una scheda cestinata non si modifica dall'editor: si ripristina
+  // prima dal Cestino nel pannello coach.
+  if (dati.cestinata) {
+    return (
+      <div>
+        <div className="errore">Questa scheda è nel Cestino e non è visibile al cliente.</div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+          <button className="btn" onClick={async () => {
+            const rest = { ...dati };
+            delete rest.cestinata;
+            await supabase.from('schede').update({ dati: rest, updated_at: new Date().toISOString() }).eq('id', params.id);
+            setDati(rest);
+          }}>Ripristina scheda</button>
+          <button className="btn secondario" onClick={() => router.push('/coach')}>← Torna al pannello</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
       <div className="no-stampa" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
         <button className="btn" onClick={salva}>Salva</button>
+        <button className="btn secondario" onClick={annullaUltima} disabled={storia.length === 0} title={storia.length ? 'Annulla ultima modifica' : 'Niente da annullare'}>↩ Annulla operazione</button>
         <button className="btn secondario" onClick={() => router.push('/coach')}>← Torna al pannello</button>
         <button className="btn secondario" onClick={() => window.print()}>Esporta / stampa PDF</button>
         <span className="etichetta">{salvataggio}</span>
@@ -77,7 +129,7 @@ export default function EditorScheda() {
         Limite onesto: il PDF è fedele alla schermata ma una copia identica al 100%, pixel per pixel, non è garantibile da una pagina web.
       </p>
       <div className="no-stampa">
-        <SchedaEditor dati={dati} onChange={(nuovi) => { setDati(nuovi); setModificato(true); }} />
+        <SchedaEditor dati={dati} onChange={cambiaDati} />
       </div>
       <div style={{ marginTop: 16 }}>
         <h3 className="no-stampa">Anteprima come la vede il cliente</h3>
