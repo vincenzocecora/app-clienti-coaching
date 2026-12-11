@@ -109,8 +109,8 @@ export default function SchedaCliente() {
         <button className="btn secondario" onClick={() => window.print()}>Scarica / stampa PDF</button>
         <span className="etichetta">{salvataggio}</span>
       </div>
-      <p className="messaggio no-stampa">
-        Puoi segnare i carichi nella colonna Kg e le ripetizioni chiuse nella colonna Rep chiuse del programma: si salvano da soli.
+      <p className="messaggio no-stampa" style={{ background: '#f0f0f0', borderColor: '#ccc' }}>
+        Segna i carichi e le ripetizioni chiuse nelle sezioni apposite, situate nelle due colonne a destra degli esercizi (Kg; Rep chiuse). Una volta segnati si salvano da soli.
         Per salvare il PDF: dal PC usa Stampa → Salva come PDF. Su iPhone usa Condividi e scegli “Salva su File” o WhatsApp.
         Se chiudi la condivisione senza scegliere nulla, il pulsante per stampare resta qui in pagina.
       </p>
