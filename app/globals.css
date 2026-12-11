@@ -110,9 +110,12 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .pannello-coach .dettaglio-cliente .btn { font-size: 10px; padding: 3px 6px; }
 .pannello-coach .dettaglio-cliente input { padding: 4px 6px; }
 .pannello-coach .dettaglio-cliente .etichetta { font-size: 9.5px; }
+/* Solo in stampa: la scheda intera quando la pagina mostra solo il menu. */
+.solo-stampa { display: none; }
 @media print {
   body { background: #fff; }
   .no-stampa { display: none !important; }
+  .solo-stampa { display: block !important; }
   .container { max-width: none; padding: 0; }
   .sezione { break-inside: avoid; }
 }

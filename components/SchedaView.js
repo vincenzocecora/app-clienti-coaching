@@ -13,7 +13,10 @@ import {
 // tutto il resto resta in sola lettura.
 // Gli input Kg e Rep chiuse NON hanno inputMode="decimal": la tastiera
 // numerica non ha il trattino, e serve poter scrivere anche 140-120 o 10-8.
-export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
+// Con la prop opzionale sezioni (es. [1] o [2, 3]) mostra solo quelle
+// sezioni, con la stessa grafica; senza, mostra la scheda intera.
+export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezioni }) {
+  const mostra = (n) => !sezioni || sezioni.includes(n);
   const eta = calcolaEta(dati.anagrafica?.dataNascita);
   const jp = jacksonPollock(dati.pliche || {}, dati.sesso, eta, dati.anagrafica?.peso);
   const tecniche = tecnicheSelezionate(dati);
@@ -41,6 +44,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
         <p><strong>Cliente:</strong> {dati.clienteNome || '—'} · <strong>Data scheda:</strong> {formattaData(dati.dataScheda) || '—'}</p>
       </div>
 
+      {mostra(1) && (
       <section className="sezione">
         <h2>1. Dati</h2>
         <div className="corpo">
@@ -72,8 +76,9 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
           </div>
         </div>
       </section>
+      )}
 
-      {(dati.kcal || []).some((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi) && (
+      {mostra(2) && (dati.kcal || []).some((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi) && (
         <section className="sezione">
           <h2>2. Kcal e macronutrienti</h2>
           <div className="corpo">
@@ -89,7 +94,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
         </section>
       )}
 
-      {integrazione.length > 0 && (
+      {mostra(3) && integrazione.length > 0 && (
         <section className="sezione">
           <h2>3. Integrazione</h2>
           <div className="corpo">
@@ -101,9 +106,9 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
       )}
 
       {[
-        ['4. Attivazione / mobilità', righeAttive(dati.attivazione)],
-        ['5. Defaticamento', righeAttive(dati.defaticamento)],
-      ].map(([titolo, righe]) => righe.length > 0 && (
+        [4, '4. Attivazione / mobilità', righeAttive(dati.attivazione)],
+        [5, '5. Defaticamento', righeAttive(dati.defaticamento)],
+      ].map(([n, titolo, righe]) => mostra(n) && righe.length > 0 && (
         <section className="sezione" key={titolo}>
           <h2>{titolo}</h2>
           <div className="corpo">
@@ -125,7 +130,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
         </section>
       ))}
 
-      {(dati.programmi || []).some((pr) => (pr.esercizi || []).length > 0) && (
+      {mostra(6) && (dati.programmi || []).some((pr) => (pr.esercizi || []).length > 0) && (
         <section className="sezione">
           <h2>6. Programma di allenamento</h2>
           <div className="corpo">
@@ -150,7 +155,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
         </section>
       )}
 
-      {tecniche.length > 0 && (
+      {mostra(7) && tecniche.length > 0 && (
         <section className="sezione">
           <h2>7. Tecniche di intensità</h2>
           <div className="corpo">
@@ -161,7 +166,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
         </section>
       )}
 
-      {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
+      {mostra(8) && (dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
         <section className="sezione">
           <h2>8. Prossimo check</h2>
           <div className="corpo">
