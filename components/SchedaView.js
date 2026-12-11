@@ -11,6 +11,8 @@ import {
 // Con le prop opzionali onKgChange(pi, ei, nuovoKg) e onRepChiuseChange(pi, ei, nuoveRep)
 // le colonne Kg e Rep chiuse della sezione 6 diventano input modificabili;
 // tutto il resto resta in sola lettura.
+// Gli input Kg e Rep chiuse NON hanno inputMode="decimal": la tastiera
+// numerica non ha il trattino, e serve poter scrivere anche 140-120 o 10-8.
 export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
   const eta = calcolaEta(dati.anagrafica?.dataNascita);
   const jp = jacksonPollock(dati.pliche || {}, dati.sesso, eta, dati.anagrafica?.peso);
@@ -135,9 +137,9 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
                   <tbody>
                     {pr.esercizi.map((e, i) => (
                       <tr key={i}><td>{e.nome}</td><td>{e.set || '—'}</td><td>{e.rep || '—'}</td><td>{e.rec || '—'}</td><td>{onKgChange ? (
-                        <input inputMode="decimal" value={e.kg || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Kg ${e.nome || ''}`} />
+                        <input value={e.kg || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Kg ${e.nome || ''}`} />
                       ) : (e.kg || '—')}</td><td>{onRepChiuseChange ? (
-                        <input inputMode="decimal" value={e.repChiuse || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Rep chiuse ${e.nome || ''}`} />
+                        <input value={e.repChiuse || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Rep chiuse ${e.nome || ''}`} />
                       ) : (e.repChiuse || '—')}</td><td>{e.tecnica || '—'}</td></tr>
                     ))}
                   </tbody>

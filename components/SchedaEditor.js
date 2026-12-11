@@ -227,7 +227,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                       <td><input value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
                       <td><input value={e.rec || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rec: ev.target.value })} placeholder="•" /></td>
                       <td><input value={e.kg || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { kg: ev.target.value })} placeholder="•" /></td>
-                      <td><input inputMode="decimal" value={e.repChiuse || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { repChiuse: ev.target.value })} placeholder="•" aria-label={`Rep chiuse ${e.nome || ''}`} /></td>
+                      <td><input value={e.repChiuse || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { repChiuse: ev.target.value })} placeholder="•" aria-label={`Rep chiuse ${e.nome || ''}`} /></td>
                       <td>
                         <select value={e.tecnica || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { tecnica: ev.target.value })}>
                           <option value="">—</option>
