@@ -8,7 +8,9 @@ import {
 
 // Editor completo della scheda. `dati` è l'oggetto JSON, `onChange(nuoviDati)` lo aggiorna.
 // Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
-export default function SchedaEditor({ dati, onChange }) {
+// `programmiCopiati` è il programma copiato da un'altra scheda (solo sezione 6),
+// mostrato come promemoria: i tasti Copia/Incolla stanno a fondo pagina.
+export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
   const set = (patch) => onChange({ ...dati, ...patch });
   const setSotto = (chiave, patch) => set({ [chiave]: { ...dati[chiave], ...patch } });
 
@@ -204,6 +206,9 @@ export default function SchedaEditor({ dati, onChange }) {
       <section className="sezione">
         <h2>6. Programma di allenamento</h2>
         <div className="corpo">
+          {programmiCopiati && (
+            <p className="etichetta" style={{ marginTop: 0 }}>Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi) — a fondo pagina premi “Incolla programma” per metterlo in questa scheda. La copia resta su questo dispositivo.</p>
+          )}
           {(dati.programmi || []).map((pr, pi) => (
             <div key={pi} style={{ marginBottom: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
