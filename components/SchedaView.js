@@ -81,7 +81,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
               <thead><tr><th>Nome</th><th>Kcal target</th><th>Proteine (g)</th><th>Carboidrati (g)</th><th>Grassi (g)</th></tr></thead>
               <tbody>
                 {(dati.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).map((r, i) => (
-                  <tr key={i}><td>{r.nome || '—'}</td><td>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}</td><td>{r.proteine || '—'}</td><td>{r.carboidrati || '—'}</td><td>{r.grassi || '—'}</td></tr>
+                  <tr key={i}><td><strong>{r.nome || '—'}</strong></td><td><strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}</strong></td><td>{r.proteine || '—'}</td><td>{r.carboidrati || '—'}</td><td>{r.grassi || '—'}</td></tr>
                 ))}
               </tbody>
             </table></div>
@@ -112,7 +112,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
               <tbody>
                 {righe.map((r, i) => (
                   <tr key={i}>
-                    <td>{r.tipo === 'cardio' ? (r.attrezzo || '—') : r.nome}</td>
+                    <td><strong>{r.tipo === 'cardio' ? (r.attrezzo || '—') : r.nome}</strong></td>
                     <td style={{ whiteSpace: 'nowrap', minWidth: 56 }}>{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</td>
                     <td style={{ whiteSpace: 'nowrap', minWidth: 56 }}>{r.tipo === 'cardio' ? (r.penRes ? (String(r.penRes).startsWith('P') ? r.penRes : `P${r.penRes}`) : '—') : r.rep || '—'}</td>
                     <td style={{ whiteSpace: 'nowrap', minWidth: 56 }}>{r.tipo === 'cardio' ? (r.velocita ? (String(r.velocita).startsWith('V') ? r.velocita : `V${r.velocita}`) : '—') : r.rec || '—'}</td>
@@ -136,7 +136,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
                   <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th></tr></thead>
                   <tbody>
                     {pr.esercizi.map((e, i) => (
-                      <tr key={i}><td>{maiuscolaIniziale(e.nome)}</td><td>{e.set || '—'}</td><td>{e.rep || '—'}</td><td>{e.rec || '—'}</td><td>{onKgChange ? (
+                      <tr key={i}><td><strong>{maiuscolaIniziale(e.nome)}</strong></td><td>{e.set || '—'}</td><td>{e.rep || '—'}</td><td>{e.rec || '—'}</td><td>{onKgChange ? (
                         <input className="input-kg-rep" value={e.kg || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Kg ${e.nome || ''}`} />
                       ) : (e.kg || '—')}</td><td>{onRepChiuseChange ? (
                         <input className="input-kg-rep" value={e.repChiuse || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Rep chiuse ${e.nome || ''}`} />

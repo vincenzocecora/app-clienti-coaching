@@ -148,8 +148,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                 const calc = kcalDaMacro(r.proteine, r.carboidrati, r.grassi);
                 return (
                   <tr key={i}>
-                    <td><input value={r.nome || ''} onChange={(e) => aggiornaRiga('kcal', i, { nome: e.target.value })} placeholder="•" /></td>
-                    <td><input inputMode="decimal" value={calc || ''} readOnly placeholder="—" aria-label="Kcal target calcolate dai macro" /></td>
+                    <td><input style={{ fontWeight: 700 }} value={r.nome || ''} onChange={(e) => aggiornaRiga('kcal', i, { nome: e.target.value })} placeholder="•" /></td>
+                    <td><input style={{ fontWeight: 700 }} inputMode="decimal" value={calc || ''} readOnly placeholder="—" aria-label="Kcal target calcolate dai macro" /></td>
                     <td><input inputMode="decimal" value={r.proteine || ''} onChange={(e) => aggiornaRiga('kcal', i, { proteine: e.target.value })} placeholder="•" /></td>
                     <td><input inputMode="decimal" value={r.carboidrati || ''} onChange={(e) => aggiornaRiga('kcal', i, { carboidrati: e.target.value })} placeholder="•" /></td>
                     <td><input inputMode="decimal" value={r.grassi || ''} onChange={(e) => aggiornaRiga('kcal', i, { grassi: e.target.value })} placeholder="•" /></td>
@@ -222,7 +222,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                 <tbody>
                   {(pr.esercizi || []).map((e, ei) => (
                     <tr key={ei}>
-                      <td><input value={e.nome || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { nome: maiuscolaIniziale(ev.target.value) })} placeholder="•" /></td>
+                      <td><input style={{ fontWeight: 700 }} value={e.nome || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { nome: maiuscolaIniziale(ev.target.value) })} placeholder="•" /></td>
                       <td><input value={e.set || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { set: ev.target.value })} placeholder="•" /></td>
                       <td><input value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
                       <td><input value={e.rec || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rec: ev.target.value })} placeholder="•" /></td>
@@ -297,12 +297,12 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                 <td>
                   {r.tipo === 'cardio' ? (
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      <select value={r.attrezzo || ''} onChange={(e) => aggiornaRiga(sezione, i, { attrezzo: e.target.value })}>
+                      <select style={{ fontWeight: 700 }} value={r.attrezzo || ''} onChange={(e) => aggiornaRiga(sezione, i, { attrezzo: e.target.value })}>
                         {ATTREZZI_CARDIO.map((a) => <option key={a} value={a}>{a}</option>)}
                       </select>
                     </div>
                   ) : (
-                    <input value={r.nome || ''} onChange={(e) => aggiornaRiga(sezione, i, { nome: e.target.value })} placeholder="•" />
+                    <input style={{ fontWeight: 700 }} value={r.nome || ''} onChange={(e) => aggiornaRiga(sezione, i, { nome: e.target.value })} placeholder="•" />
                   )}
                   {!r.nota && !r.notaAperta ? (
                     <button type="button" className="nota-btn" style={{ marginTop: 6 }} onClick={() => aggiornaRiga(sezione, i, { notaAperta: true })}>+ Nota</button>
