@@ -81,7 +81,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
               <thead><tr><th>Nome</th><th>Kcal target</th><th>Proteine (g)</th><th>Carboidrati (g)</th><th>Grassi (g)</th></tr></thead>
               <tbody>
                 {(dati.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).map((r, i) => (
-                  <tr key={i}><td><strong>{r.nome || '—'}</strong></td><td><strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}</strong></td><td>{r.proteine || '—'}</td><td>{r.carboidrati || '—'}</td><td>{r.grassi || '—'}</td></tr>
+                  <tr key={i}><td><strong style={{ color: '#4d0000' }}>{r.nome || '—'}</strong></td><td><strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}</strong></td><td>{r.proteine || '—'}</td><td>{r.carboidrati || '—'}</td><td>{r.grassi || '—'}</td></tr>
                 ))}
               </tbody>
             </table></div>
@@ -131,7 +131,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange }) {
           <div className="corpo">
             {(dati.programmi || []).map((pr, pi) => (pr.esercizi || []).length === 0 ? null : (
               <div key={pi} style={{ marginBottom: 16 }}>
-                <h3>Programma {pr.nome}</h3>
+                <h3 className="titolo-programma">Programma {pr.nome}</h3>
                 <div className="tabella-scroll"><table className="tabella">
                   <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th></tr></thead>
                   <tbody>

@@ -148,7 +148,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                 const calc = kcalDaMacro(r.proteine, r.carboidrati, r.grassi);
                 return (
                   <tr key={i}>
-                    <td><input style={{ fontWeight: 700 }} value={r.nome || ''} onChange={(e) => aggiornaRiga('kcal', i, { nome: e.target.value })} placeholder="•" /></td>
+                    <td><input style={{ fontWeight: 700, color: '#4d0000' }} value={r.nome || ''} onChange={(e) => aggiornaRiga('kcal', i, { nome: e.target.value })} placeholder="•" /></td>
                     <td><input style={{ fontWeight: 700 }} inputMode="decimal" value={calc || ''} readOnly placeholder="—" aria-label="Kcal target calcolate dai macro" /></td>
                     <td><input inputMode="decimal" value={r.proteine || ''} onChange={(e) => aggiornaRiga('kcal', i, { proteine: e.target.value })} placeholder="•" /></td>
                     <td><input inputMode="decimal" value={r.carboidrati || ''} onChange={(e) => aggiornaRiga('kcal', i, { carboidrati: e.target.value })} placeholder="•" /></td>
@@ -212,7 +212,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
           {(dati.programmi || []).map((pr, pi) => (
             <div key={pi} style={{ marginBottom: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <h3 style={{ margin: 0 }}>Programma {pr.nome}</h3>
+                <h3 className="titolo-programma" style={{ margin: 0 }}>Programma {pr.nome}</h3>
                 {dati.programmi.length > 1 && (
                   <button type="button" className="btn secondario" onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi) })}>Rimuovi programma {pr.nome}</button>
                 )}
