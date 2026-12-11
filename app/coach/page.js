@@ -303,7 +303,7 @@ export default function Coach() {
       {clientiAttivi.map(sezioneCliente)}
       {clientiDisattivati.length > 0 && (
         <div className="card">
-          <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0 }}>
+          <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
             {disattivatiAperti ? '▾' : '▸'} Clienti disattivati ({clientiDisattivati.length})
           </button>
           {disattivatiAperti && <div style={{ marginTop: 8 }}>{clientiDisattivati.map(sezioneCliente)}</div>}
@@ -311,7 +311,7 @@ export default function Coach() {
       )}
       {schedeCestinate.length > 0 && (
         <div className="card">
-          <button type="button" onClick={() => setCestinoAperto(!cestinoAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0 }}>
+          <button type="button" onClick={() => setCestinoAperto(!cestinoAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
             {cestinoAperto ? '▾' : '▸'} Cestino ({schedeCestinate.length})
           </button>
           {cestinoAperto && (
@@ -346,7 +346,7 @@ export default function Coach() {
         </div>
       )}
       <div className="card">
-        <button type="button" onClick={() => setResetAperto(!resetAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0 }}>
+        <button type="button" onClick={() => setResetAperto(!resetAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
           {resetAperto ? '▾' : '▸'} Reimposta password
         </button>
         {resetAperto && (
