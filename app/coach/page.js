@@ -15,6 +15,7 @@ export default function Coach() {
   const [checks, setChecks] = useState([]);
   const [messaggi, setMessaggi] = useState([]);
   const [chatDraft, setChatDraft] = useState({});
+  const [chatAperte, setChatAperte] = useState({});
   const [messaggio, setMessaggio] = useState('');
   const [sezioniAperte, setSezioniAperte] = useState({});
   const [ricerca, setRicerca] = useState('');
@@ -228,6 +229,7 @@ export default function Coach() {
   const apriChiudiSezione = async (cliente) => {
     const aprendo = !sezioniAperte[cliente.id];
     setSezioniAperte({ ...sezioniAperte, [cliente.id]: aprendo });
+    if (!aprendo) setChatAperte({ ...chatAperte, [cliente.id]: false });
     if (aprendo) {
       await supabase.from('messaggi').update({ letto: true }).eq('cliente_id', cliente.id).eq('autore', 'cliente').eq('letto', false);
       await supabase.from('checks').update({ letto: true }).eq('cliente_id', cliente.id).not('note', 'is', null).eq('letto', false);
@@ -306,22 +308,28 @@ export default function Coach() {
                 )}
               </div>
             ))}
-            <h4>Chat</h4>
-            {mieiThread.length === 0 && <p className="etichetta">Nessun messaggio.</p>}
-            {mieiThread.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6 }}>
-                {mieiThread.map((msg) => (
-                  <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? '#4d0000' : '#f6f0f0', color: msg.lato === 'coach' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 11 }}>
-                    <div>{msg.testo}</div>
-                    <div style={{ fontSize: 9, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+            <button type="button" onClick={() => setChatAperte({ ...chatAperte, [cliente.id]: !chatAperte[cliente.id] })} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px' }}>
+              <span style={{ fontSize: 13, fontWeight: 700 }}>{chatAperte[cliente.id] ? '▾' : '▸'} Chat</span>
+            </button>
+            {chatAperte[cliente.id] && (
+              <>
+                {mieiThread.length === 0 && <p className="etichetta">Nessun messaggio.</p>}
+                {mieiThread.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6 }}>
+                    {mieiThread.map((msg) => (
+                      <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? '#4d0000' : '#f6f0f0', color: msg.lato === 'coach' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 11 }}>
+                        <div>{msg.testo}</div>
+                        <div style={{ fontSize: 9, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                )}
+                <div style={{ display: 'flex', gap: 5, alignItems: 'flex-end', marginBottom: 6 }}>
+                  <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, background: '#fff' }} />
+                  <button type="button" className="btn" onClick={() => inviaChat(cliente.id)}>Invia</button>
+                </div>
+              </>
             )}
-            <div style={{ display: 'flex', gap: 5, alignItems: 'flex-end', marginBottom: 6 }}>
-              <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, background: '#fff' }} />
-              <button type="button" className="btn" onClick={() => inviaChat(cliente.id)}>Invia</button>
-            </div>
             <h4>Pesi inviati</h4>
             {mieiPesi.length === 0 && <p className="etichetta">Nessun peso inviato.</p>}
             {mieiPesi.map((k) => (
