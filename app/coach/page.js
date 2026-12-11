@@ -47,7 +47,13 @@ export default function Coach() {
     setCaricamento(false);
   };
 
-  useEffect(() => { carica(); }, []);
+  useEffect(() => {
+    carica();
+    // Aggiorna l'elenco ogni 60 secondi, così il pallino verde dei clienti
+    // online si accende e si spegne senza ricaricare la pagina.
+    const timer = setInterval(carica, 60 * 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const impostaStato = async (id, stato, registra = true) => {
     const cliente = clienti.find((c) => c.id === id);
@@ -215,6 +221,13 @@ export default function Coach() {
   const schedeSenzaCliente = schede.filter((s) => !s.cliente_id && !s.dati?.cestinata);
   const schedeCestinate = schede.filter((s) => s.dati?.cestinata);
 
+  // Pallino verde: cliente attivo negli ultimi 5 minuti (l'app del
+  // cliente segnala la presenza ogni 2 minuti mentre è aperta).
+  const clienteOnline = (cliente) => {
+    if (!cliente.ultimo_accesso) return false;
+    return Date.now() - new Date(cliente.ultimo_accesso).getTime() < 5 * 60 * 1000;
+  };
+
   const sezioneCliente = (cliente) => {
     const mieSchede = schede.filter((s) => s.cliente_id === cliente.id && !s.dati?.cestinata);
     const mieiCheck = checks.filter((k) => k.cliente_id === cliente.id);
@@ -223,7 +236,7 @@ export default function Coach() {
       <div key={cliente.id} className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" onClick={() => setSezioniAperte({ ...sezioniAperte, [cliente.id]: !aperta })} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0 }}>
-            {aperta ? '▾' : '▸'} {cliente.nome || cliente.email} ({mieSchede.length} schede)
+            {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <span title="Online adesso" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: '#22c55e', marginRight: 5, verticalAlign: 'middle' }} />} {cliente.nome || cliente.email} ({mieSchede.length} schede)
           </button>
           <span className="etichetta">Stato: {cliente.stato === 'approved' ? 'Approvato' : cliente.stato === 'pending' ? 'In attesa' : cliente.stato}</span>
         </div>
