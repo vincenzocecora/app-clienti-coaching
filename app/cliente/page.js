@@ -153,8 +153,9 @@ export default function Cliente() {
     const fmtVar = (v) => `${v > 0 ? '+' : ''}${v.toLocaleString('it-IT', { maximumFractionDigits: 1 })}`;
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: '#fff' }}>
-        <div style={{ background: '#4d0000', padding: '10px 12px' }}>
+        <div style={{ background: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <button type="button" onClick={() => setVista('menu')} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+          <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}>⟳</button>
         </div>
         <div style={{ maxWidth: 400, margin: '0 auto', padding: '12px 12px 24px' }}>
           <div style={{ fontSize: 17, fontWeight: 800, color: '#4d0000', margin: '6px 0 10px' }}>Andamento peso</div>
@@ -204,6 +205,7 @@ export default function Cliente() {
     <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', padding: '18px 14px 24px' }}>
       <div style={{ maxWidth: 400, margin: '0 auto' }}>
         <div style={{ textAlign: 'right' }}>
+          <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, padding: '4px 10px', fontSize: 11, cursor: 'pointer', marginRight: 6 }}>⟳</button>
           <button type="button" onClick={esci} style={{ background: 'none', border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, padding: '4px 10px', fontSize: 11, cursor: 'pointer' }}>Esci</button>
         </div>
         <div style={{ textAlign: 'center', marginTop: 8 }}>
