@@ -64,6 +64,18 @@ export default function Cliente() {
   const [messaggio, setMessaggio] = useState('');
   const [userId, setUserId] = useState(null);
   const [vista, setVista] = useState('menu');
+  // La vista aperta sta anche nell'indirizzo (?vista=peso), così
+  // ricaricando la pagina si resta nella vista aperta.
+  const apriVista = (nome) => {
+    setVista(nome);
+    const url = new URL(window.location.href);
+    if (nome === 'peso') url.searchParams.set('vista', nome);
+    else url.searchParams.delete('vista');
+    window.history.replaceState(null, '', url);
+  };
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('vista') === 'peso') setVista('peso');
+  }, []);
   const [progAperto, setProgAperto] = useState(false);
   const [chatAperta, setChatAperta] = useState(false);
   const threadRef = useRef(null);
@@ -154,7 +166,7 @@ export default function Cliente() {
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: '#fff' }}>
         <div style={{ background: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <button type="button" onClick={() => setVista('menu')} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+          <button type="button" onClick={() => apriVista('menu')} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
         </div>
         <div style={{ maxWidth: 400, margin: '0 auto', padding: '12px 12px 24px' }}>
@@ -236,7 +248,7 @@ export default function Cliente() {
               </div>
             )}
           </div>
-          <button type="button" onClick={() => setVista('peso')} style={{ background: '#fff', border: 'none', borderRadius: 10, padding: 14, textAlign: 'left', cursor: 'pointer' }}>
+          <button type="button" onClick={() => apriVista('peso')} style={{ background: '#fff', border: 'none', borderRadius: 10, padding: 14, textAlign: 'left', cursor: 'pointer' }}>
             <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Andamento peso</div>
             <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Storico dei pesi e grafico dell'andamento</div>
           </button>
