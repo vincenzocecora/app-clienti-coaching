@@ -142,6 +142,7 @@ export default function EditorScheda() {
       <div className="no-stampa barra-fissa" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
         <button className="btn" onClick={salva}>Salva</button>
         <button className="btn secondario" onClick={annullaUltima} disabled={storia.length === 0} title="Annulla operazione">↩</button>
+        <button className="btn secondario" onClick={() => window.location.reload()} title="Ricarica pagina">⟳</button>
         <button className="btn secondario" onClick={() => router.push('/coach')}>← Torna al pannello</button>
         <button className="btn secondario" onClick={() => window.print()}>exp</button>
         <span className="etichetta">{salvataggio}</span>

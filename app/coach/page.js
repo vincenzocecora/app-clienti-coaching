@@ -412,6 +412,7 @@ export default function Coach() {
         <h1>Pannello coach</h1>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'}>↩</button>
+          <button className="btn secondario" onClick={() => window.location.reload()} title="Ricarica pagina">⟳</button>
           <button className="btn secondario" onClick={esci}>Esci</button>
         </div>
       </div>
