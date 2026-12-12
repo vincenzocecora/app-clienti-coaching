@@ -285,7 +285,11 @@ export default function Coach() {
   const clientiFiltrati = clienti
     .filter((c) => c.ruolo === 'cliente')
     .filter((c) => (c.nome || c.email || '').toLowerCase().includes(ricerca.toLowerCase()));
-  const clientiAttivi = clientiFiltrati.filter((c) => c.stato !== 'disabled');
+  // In attesa di approvazione in fondo alla lista; una volta approvati
+  // tornano al loro posto cronologico (l'ordine della query è per data).
+  const clientiAttivi = clientiFiltrati
+    .filter((c) => c.stato !== 'disabled')
+    .sort((a, b) => (a.stato === 'pending' ? 1 : 0) - (b.stato === 'pending' ? 1 : 0));
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
   const schedeSenzaCliente = schede.filter((s) => !s.cliente_id && !s.dati?.cestinata);
   const schedeCestinate = schede.filter((s) => s.dati?.cestinata);
