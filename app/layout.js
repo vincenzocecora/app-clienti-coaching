@@ -1,5 +1,6 @@
 import './globals.css';
 import AuthKeeper from '../components/AuthKeeper';
+import PullRefresh from '../components/PullRefresh';
 
 export const metadata = {
   title: 'App Clienti Coaching — Natural Bodybuilding & Fitness',
@@ -14,6 +15,7 @@ export default function RootLayout({ children }) {
     <html lang="it">
       <body>
         <AuthKeeper />
+        <PullRefresh />
         <header className="header no-stampa">
           <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
           <div>
