@@ -17,6 +17,19 @@ export default function SchedaCliente() {
   const [modificato, setModificato] = useState(false);
   // Sezione aperta: null = menu della scheda, altrimenti 'dati' | 'macro' | 'allenamento'.
   const [sezione, setSezione] = useState(null);
+  // La sezione aperta sta anche nell'indirizzo (?sezione=...), così
+  // ricaricando la pagina si resta nella sezione aperta.
+  const apriSezione = (nome) => {
+    setSezione(nome);
+    const url = new URL(window.location.href);
+    if (nome) url.searchParams.set('sezione', nome);
+    else url.searchParams.delete('sezione');
+    window.history.replaceState(null, '', url);
+  };
+  useEffect(() => {
+    const nome = new URLSearchParams(window.location.search).get('sezione');
+    if (['dati', 'macro', 'allenamento', 'consigli'].includes(nome)) setSezione(nome);
+  }, []);
   // Dati più recenti, sempre aggiornati: salva() deve leggere da qui,
   // mai da una closure di un timer creato con dati vecchi (stesso
   // meccanismo della pagina coach).
@@ -109,7 +122,7 @@ export default function SchedaCliente() {
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: '#fff' }}>
         <div className="no-stampa" style={{ background: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <button type="button" onClick={() => setSezione(null)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+          <button type="button" onClick={() => apriSezione(null)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
         </div>
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
@@ -142,14 +155,14 @@ export default function SchedaCliente() {
           <button className="btn secondario" onClick={() => router.push('/cliente')}>← Torna alle mie schede</button>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
-            <button type="button" onClick={() => setSezione('consigli')} style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 10px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Consigli &amp; Elenchi</button>
+            <button type="button" onClick={() => apriSezione('consigli')} style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 10px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Consigli &amp; Elenchi</button>
           </div>
         </div>
         <div style={{ fontSize: 17, fontWeight: 800, color: '#4d0000', marginBottom: 12 }}>Programma {formattaData(dati.dataScheda)}</div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" onClick={() => setSezione('dati')} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Dati</button>
-          <button type="button" onClick={() => setSezione('macro')} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Macro &amp; Integrazione</button>
-          <button type="button" onClick={() => setSezione('allenamento')} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Allenamento</button>
+          <button type="button" onClick={() => apriSezione('dati')} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Dati</button>
+          <button type="button" onClick={() => apriSezione('macro')} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Macro &amp; Integrazione</button>
+          <button type="button" onClick={() => apriSezione('allenamento')} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Allenamento</button>
         </div>
         <div style={{ marginTop: 16 }}>
           <SchedaView dati={dati} sezioni={[8]} />
