@@ -155,7 +155,7 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
   from { opacity: 0; }
   to { opacity: 1; }
 }
-main { animation: dissolvenza-schermata .45s ease both; }
+main:not(:has(.pagina-login)) { animation: dissolvenza-schermata .45s ease both; }
 
 /* Animazione tendine: il contenuto appare morbido all'apertura. */
 @keyframes apertura-tendina {
