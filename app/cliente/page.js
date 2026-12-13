@@ -20,6 +20,40 @@ function Spunta() {
   );
 }
 
+// Rotella di scroll per il peso: tieni premuto e scrolla per selezionare
+// il numero, rilasciando resta selezionato quello al centro.
+function Rotella({ opzioni, valore, onChange, ariaLabel }) {
+  const ref = useRef(null);
+  const ALTEZZA = 36;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const idx = Math.max(0, opzioni.indexOf(Number(valore)));
+    if (Math.abs(el.scrollTop - idx * ALTEZZA) > 2) el.scrollTop = idx * ALTEZZA;
+  }, [valore, opzioni]);
+  return (
+    <div style={{ position: 'relative', width: 92 }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: '50%', marginTop: -18, height: 36, borderTop: '2px solid #4d0000', borderBottom: '2px solid #4d0000', borderRadius: 6, pointerEvents: 'none', zIndex: 2 }} />
+      <div
+        ref={ref}
+        role="listbox"
+        aria-label={ariaLabel}
+        onScroll={(e) => {
+          const idx = Math.min(opzioni.length - 1, Math.max(0, Math.round(e.currentTarget.scrollTop / ALTEZZA)));
+          if (String(opzioni[idx]) !== String(valore)) onChange(String(opzioni[idx]));
+        }}
+        style={{ height: 180, overflowY: 'auto', scrollSnapType: 'y mandatory', scrollbarWidth: 'none', border: '1px solid #d8c9c9', borderRadius: 8, background: 'rgba(255,255,255,.85)', textAlign: 'center', WebkitOverflowScrolling: 'touch' }}
+      >
+        <div style={{ height: 72 }} />
+        {opzioni.map((o) => (
+          <div key={o} style={{ height: ALTEZZA, lineHeight: `${ALTEZZA}px`, scrollSnapAlign: 'center', fontSize: String(o) === String(valore) ? 20 : 17, fontWeight: String(o) === String(valore) ? 800 : 400, color: String(o) === String(valore) ? '#4d0000' : '#999' }}>{o}</div>
+        ))}
+        <div style={{ height: 72 }} />
+      </div>
+    </div>
+  );
+}
+
 // Grafico dell'andamento del peso (SVG): punti ordinati per data crescente.
 function GraficoPeso({ punti }) {
   const W = 320, H = 160, PL = 36, PR = 10, PT = 12, PB = 24;
@@ -113,8 +147,7 @@ export default function Cliente() {
   };
 
   const inviaPeso = async () => {
-    if (!pesoKg) { setMessaggio('Seleziona il peso da inviare.'); return; }
-    const peso = parseFloat(`${pesoKg}.${pesoGr}`);
+    const peso = parseFloat(`${pesoKg || '70'}.${pesoGr}`);
     const { error } = await supabase.from('checks').insert({ cliente_id: userId, peso, note: null });
     if (error) setMessaggio(`Errore: ${error.message}`);
     else {
@@ -177,22 +210,15 @@ export default function Cliente() {
           {messaggio && <div className="ok">{messaggio}</div>}
           <div className="card" style={{ padding: 8, background: 'rgba(255,255,255,.55)' }}>
             <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Aggiornamento peso</h2>
-            <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start' }}>
-              <div style={{ width: 84 }}>
-                <select value={pesoKg} onChange={(e) => setPesoKg(e.target.value)} style={{ width: '100%', padding: 5, fontSize: 16, minHeight: 30 }} aria-label="Chilogrammi">
-                  <option value="">—</option>
-                  {kgOpzioni.map((k) => <option key={k} value={k}>{k}</option>)}
-                </select>
-                <div style={{ fontSize: 8, color: '#666', marginTop: 2 }}>kg</div>
-              </div>
-              <div style={{ width: 84 }}>
-                <select value={pesoGr} onChange={(e) => setPesoGr(e.target.value)} style={{ width: '100%', padding: 5, fontSize: 16, minHeight: 30 }} aria-label="Grammi">
-                  {grammiOpzioni.map((g) => <option key={g} value={g}>.{g}</option>)}
-                </select>
-                <div style={{ fontSize: 8, color: '#666', marginTop: 2 }}>grammi</div>
-              </div>
-              <button type="button" onClick={inviaPeso} aria-label="Invia solo il peso" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
+            <div style={{ fontSize: 12, color: '#555', textAlign: 'center', margin: '4px 0 10px' }}>Tieni premuto e scrolla per selezionare il peso</div>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'center' }}>
+              <Rotella opzioni={kgOpzioni} valore={pesoKg || '70'} onChange={setPesoKg} ariaLabel="Chilogrammi" />
+              <div style={{ fontSize: 22, fontWeight: 800, color: '#4d0000' }}>,</div>
+              <Rotella opzioni={grammiOpzioni} valore={pesoGr} onChange={setPesoGr} ariaLabel="Grammi" />
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#555' }}>kg</div>
             </div>
+            <div style={{ textAlign: 'center', fontSize: 15, fontWeight: 800, color: '#4d0000', margin: '12px 0' }}>Peso selezionato: {pesoKg || '70'},{pesoGr} kg</div>
+            <button type="button" onClick={inviaPeso} style={{ display: 'flex', margin: '0 auto', alignItems: 'center', gap: 8, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '10px 22px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>Invia peso <Spunta /></button>
           </div>
           {pesi.length === 0 && <p className="etichetta">Nessun peso registrato ancora. Invia il primo peso qui sopra.</p>}
           {pesi.length >= 2 && (
