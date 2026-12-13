@@ -191,6 +191,7 @@ export default function Cliente() {
     ...checks.filter((k) => k.note && k.risposta).map((k) => ({ id: `r-${k.id}`, lato: 'coach', testo: k.risposta, data: k.risposta_at || k.created_at })),
     ...messaggi.map((m) => ({ id: `m-${m.id}`, lato: m.autore, testo: m.testo, data: m.created_at })),
   ].sort((a, b) => new Date(a.data) - new Date(b.data));
+  const nuoviCoach = messaggi.filter((m) => m.autore === 'coach' && !m.letto);
   const pesi = checks.filter((k) => k.peso != null).slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).map((k) => ({ data: k.created_at, peso: Number(k.peso) }));
 
   // Pagina Andamento peso (pagina nuova a tutto schermo).
@@ -283,10 +284,20 @@ export default function Cliente() {
             <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Storico dei pesi e grafico dell'andamento</div>
           </button>
           <div style={{ background: '#fff', borderRadius: 10, padding: 14 }}>
-            <button type="button" onClick={() => setChatAperta(!chatAperta)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
+            <button type="button" onClick={async () => { const aprendo = !chatAperta; setChatAperta(aprendo); if (aprendo && nuoviCoach.length > 0) { await supabase.from('messaggi').update({ letto: true }).eq('cliente_id', userId).eq('autore', 'coach').eq('letto', false); ricaricaChat(); } }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
               <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{chatAperta ? '▾' : '▸'} Feedback e domande</div>
               <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Scrivi un feedback o fai una domanda, ti rispondo qui</div>
             </button>
+            {!chatAperta && nuoviCoach.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+                {nuoviCoach.map((m) => (
+                  <div key={m.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#f6f0f0', border: '1px solid #4d0000', color: '#1a1a1a', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
+                    <div>{m.testo}</div>
+                    <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(m.created_at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+                  </div>
+                ))}
+              </div>
+            )}
             {chatAperta && (
               <div style={{ marginTop: 8 }}>
                 {thread.length === 0 && <div style={{ fontSize: 12, color: '#666' }}>Nessun messaggio ancora. Scrivi qui sotto.</div>}
