@@ -326,6 +326,11 @@ export default function Coach() {
       ...mieiMessaggi.map((m) => ({ id: `m-${m.id}`, lato: m.autore, testo: m.testo, data: m.created_at })),
     ].sort((a, b) => new Date(a.data) - new Date(b.data));
     const mieiPesi = mieiCheck.filter((k) => k.peso != null);
+    const novita = [
+      ...mieiCheck.filter((k) => !k.letto && k.peso != null).map((k) => ({ id: `p-${k.id}`, testo: `Peso aggiornato: ${k.peso} kg`, data: k.created_at })),
+      ...mieiCheck.filter((k) => !k.letto && k.note).map((k) => ({ id: `n-${k.id}`, testo: k.note, data: k.created_at })),
+      ...mieiMessaggi.filter((m) => m.autore === 'cliente' && !m.letto).map((m) => ({ id: `m-${m.id}`, testo: m.testo, data: m.created_at })),
+    ].sort((a, b) => new Date(a.data) - new Date(b.data));
     const aperta = sezioniAperte[cliente.id] === true;
     return (
       <div key={cliente.id} className="card">
@@ -338,6 +343,16 @@ export default function Coach() {
           </div>
           <span className="etichetta">Stato: {cliente.stato === 'approved' ? 'Approvato' : cliente.stato === 'pending' ? 'In attesa' : cliente.stato}</span>
         </div>
+        {!aperta && novita.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 8 }}>
+            {novita.map((n) => (
+              <div key={n.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#f6f0f0', border: '1px solid #4d0000', color: '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 12 }}>
+                <div>{n.testo}</div>
+                <div style={{ fontSize: 9, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(n.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+              </div>
+            ))}
+          </div>
+        )}
         {aperta && (
           <div className="dettaglio-cliente" style={{ marginTop: 8 }}>
             <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 6 }}>
