@@ -36,13 +36,14 @@ function Rotella({ opzioni, valore, onChange, ariaLabel }) {
       <div style={{ position: 'absolute', left: 0, right: 0, top: '50%', marginTop: -18, height: 36, borderTop: '2px solid #4d0000', borderBottom: '2px solid #4d0000', borderRadius: 6, pointerEvents: 'none', zIndex: 2 }} />
       <div
         ref={ref}
+        data-rotella-peso="1"
         role="listbox"
         aria-label={ariaLabel}
         onScroll={(e) => {
           const idx = Math.min(opzioni.length - 1, Math.max(0, Math.round(e.currentTarget.scrollTop / ALTEZZA)));
           if (String(opzioni[idx]) !== String(valore)) onChange(String(opzioni[idx]));
         }}
-        style={{ height: 180, overflowY: 'auto', scrollSnapType: 'y mandatory', scrollbarWidth: 'none', border: '1px solid #d8c9c9', borderRadius: 8, background: 'rgba(255,255,255,.85)', textAlign: 'center', WebkitOverflowScrolling: 'touch' }}
+        style={{ height: 180, overflowY: 'auto', scrollSnapType: 'y mandatory', scrollbarWidth: 'none', border: '1px solid #d8c9c9', borderRadius: 8, background: 'transparent', textAlign: 'center', WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain', touchAction: 'pan-y' }}
       >
         <div style={{ height: 72 }} />
         {opzioni.map((o) => (
