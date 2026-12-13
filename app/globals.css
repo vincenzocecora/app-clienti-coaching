@@ -149,3 +149,10 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .pagina-login .login-card .btn { width: 100%; padding: 12px; font-size: 15px; }
 .pagina-login .login-piede { text-align: center; color: rgba(255,255,255,.55); font-size: 10.5px; margin-top: 18px; }
 .pagina-login .login-attesa { color: #fff; text-align: center; margin-top: 40px; }
+
+/* Dissolvenza morbida al cambio schermata e all'aggiornamento pagina. */
+@keyframes dissolvenza-schermata {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+main { animation: dissolvenza-schermata .45s ease both; }
