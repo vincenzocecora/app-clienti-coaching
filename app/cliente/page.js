@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
 import Contatti from '../../components/Contatti';
-import BarraProgresso from '../../components/BarraProgresso';
 
 import { formattaData } from '../../lib/scheda';
 
@@ -265,7 +264,6 @@ export default function Cliente() {
         <div style={{ textAlign: 'center', fontSize: 13, color: '#f0d9d9' }}>
           {prossimo?.data ? `Prossimo check: ${formattaData(prossimo.data)}${prossimo.ora ? ` ore ${prossimo.ora}` : ''}` : (primaScheda ? '' : 'Nessuna scheda ancora')}
         </div>
-        <BarraProgresso inizio={primaScheda?.dati?.dataScheda} fine={prossimo?.data} scuro />
         {messaggio && <div style={{ background: 'rgba(255,255,255,.15)', color: '#fff', borderRadius: 6, padding: '8px 10px', fontSize: 12, marginTop: 12 }}>{messaggio}</div>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
           <div style={{ background: '#fff', borderRadius: 10, overflow: 'hidden' }}>
