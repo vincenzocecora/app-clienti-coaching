@@ -7,6 +7,7 @@ export const metadata = {
   title: 'App Clienti Coaching — Natural Bodybuilding & Fitness',
   description: 'Programmazioni, check e schede dei clienti di Vincenzo Cecora.',
   manifest: '/manifest.webmanifest',
+  icons: { icon: '/icon-512.png', apple: '/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'Vincenzo Cecora app coaching', statusBarStyle: 'default' },
 };
 
