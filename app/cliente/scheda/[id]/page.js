@@ -152,7 +152,8 @@ export default function SchedaCliente() {
   // Menu della scheda: tre bottoni affiancati + prossimo check sotto.
   return (
     <div>
-      <div className="no-stampa">
+      <Filigrana />
+      <div className="no-stampa" style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <button className="btn secondario" onClick={() => router.push('/cliente')}>← Torna alle mie schede</button>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
