@@ -148,11 +148,15 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
         <section className="sezione">
           <h2>Programma di allenamento</h2>
           <div className="corpo">
-            {(dati.programmi || []).map((pr, pi) => (pr.esercizi || []).length === 0 ? null : (
+            {(dati.programmi || []).map((pr, pi) => {
+              if ((pr.esercizi || []).length === 0) return null;
+              // Colonna Tecnica allungata in base ai caratteri: testo sempre completo.
+              const tecnicaPx = Math.max(64, ...pr.esercizi.map((e) => Math.ceil(((e.tecnica || '—').length) * 7.6) + 18));
+              return (
               <div key={pi} style={{ marginBottom: 16 }}>
                 <h3 className="titolo-programma">Programma {pr.nome}</h3>
-                <div className="tabella-scroll"><table className="tabella centrata-verticale" style={{ tableLayout: 'fixed' }}>
-                  <colgroup><col style={{ width: '28%' }} /><col style={{ width: '12%' }} /><col style={{ width: '12%' }} /><col style={{ width: '10%' }} /><col style={{ width: '12%' }} /><col style={{ width: '14%' }} /><col style={{ width: '12%' }} /></colgroup>
+                <div className="tabella-scroll"><table className="tabella centrata-verticale" style={{ tableLayout: 'fixed', minWidth: 387 + tecnicaPx }}>
+                  <colgroup><col style={{ width: 123 }} /><col style={{ width: 53 }} /><col style={{ width: 53 }} /><col style={{ width: 44 }} /><col style={{ width: 53 }} /><col style={{ width: 62 }} /><col style={{ width: tecnicaPx }} /></colgroup>
                   <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th></tr></thead>
                   <tbody>
                     {pr.esercizi.map((e, i) => (
@@ -165,7 +169,8 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
                   </tbody>
                 </table></div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
