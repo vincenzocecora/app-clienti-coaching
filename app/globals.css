@@ -79,6 +79,8 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
   .pannello-coach .dettaglio-cliente input { min-height: 26px; }
 }
 .tabella th, .tabella td { border-bottom: 1px solid var(--bordo); padding: 4px; text-align: left; vertical-align: top; }
+/* Attivazione, defaticamento e programmi: caratteri a sinistra e centrati in verticale nella riga */
+.tabella.centrata-verticale th, .tabella.centrata-verticale td { text-align: left; vertical-align: middle; }
 .tabella th { font-size: 10px; text-transform: uppercase; color: #666; }
 .messaggio { background: #fff3cd; border: 1px solid #d9a400; padding: 9px; border-radius: 6px; margin-bottom: 12px; }
 .errore { background: #fde8e8; border: 1px solid #b91c1c; padding: 9px; border-radius: 6px; margin-bottom: 12px; }
