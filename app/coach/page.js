@@ -17,6 +17,7 @@ export default function Coach() {
   const [chatDraft, setChatDraft] = useState({});
   const [chatAperte, setChatAperte] = useState({});
   const [pesiAperti, setPesiAperti] = useState({});
+  const [novitaViste, setNovitaViste] = useState({});
   const [confermaEliminaMsg, setConfermaEliminaMsg] = useState(null);
   const [confermaEliminaPesata, setConfermaEliminaPesata] = useState(null);
   const threadRefs = useRef({});
@@ -283,6 +284,7 @@ export default function Coach() {
   // cliente e vecchi feedback con nota); i pesi restano con "Segna letto".
   const apriChiudiSezione = async (cliente) => {
     const aprendo = !sezioniAperte[cliente.id];
+    if (aprendo) setNovitaViste({ ...novitaViste, [cliente.id]: true });
     setSezioniAperte({ ...sezioniAperte, [cliente.id]: aprendo });
     if (!aprendo) { setChatAperte({ ...chatAperte, [cliente.id]: false }); setPesiAperti({ ...pesiAperti, [cliente.id]: false }); }
     if (aprendo) {
@@ -344,7 +346,7 @@ export default function Coach() {
           </div>
           <span className="etichetta">Stato: {cliente.stato === 'approved' ? 'Approvato' : cliente.stato === 'pending' ? 'In attesa' : cliente.stato}</span>
         </div>
-        {!aperta && novita.length > 0 && (
+        {!aperta && !novitaViste[cliente.id] && novita.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 8 }}>
             {novita.map((n) => (
               <div key={n.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#f6f0f0', border: '1px solid #4d0000', color: '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 12 }}>
