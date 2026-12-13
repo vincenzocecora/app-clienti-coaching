@@ -28,7 +28,7 @@ export default function PullRefresh() {
     const inizio = (e) => {
       if (e.touches.length !== 1) return;
       const bersaglio = e.target;
-      if (bersaglio.closest && bersaglio.closest('input, textarea, select')) return;
+      if (bersaglio.closest && bersaglio.closest('input, textarea, select, [data-rotella-peso]')) return;
       const s = statoRef.current;
       s.inizioY = e.touches[0].clientY;
       s.inizioX = e.touches[0].clientX;
