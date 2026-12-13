@@ -274,7 +274,7 @@ export default function Cliente() {
               <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Tutte le schede, in ordine di data</div>
             </button>
             {progAperto && (
-              <div style={{ borderTop: '1px solid #eee', padding: '10px 14px 14px' }}>
+              <div className="tendina-corpo" style={{ borderTop: '1px solid #eee', padding: '10px 14px 14px' }}>
                 {schedeOrdinate.length === 0 && <p className="etichetta">Nessuna scheda ancora: il coach la preparerà per te.</p>}
                 {schedeOrdinate.map((s) => (
                   <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: schedeOrdinate.length > 1 ? 8 : 0 }}>
@@ -306,7 +306,7 @@ export default function Cliente() {
               </div>
             )}
             {chatAperta && (
-              <div style={{ marginTop: 8 }}>
+              <div className="tendina-corpo" style={{ marginTop: 8 }}>
                 {thread.length === 0 && <div style={{ fontSize: 12, color: '#666' }}>Nessun messaggio ancora. Scrivi qui sotto.</div>}
                 {thread.length > 0 && (
                   <div ref={threadRef} style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 260, overflowY: 'auto' }}>
