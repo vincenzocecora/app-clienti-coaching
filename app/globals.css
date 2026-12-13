@@ -19,11 +19,11 @@ input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var
 /* Riquadri Kg e Rep chiuse (programma): compatti, carattere piccolo.
    Il selettore include .tabella input così batte la regola verticale
    (.tabella input { min-height: 40px }) che altrimenti li terrebbe grossi. */
-.tabella input.input-kg-rep { font-size: 11px; min-height: 26px; padding: 2px 4px; width: 100%; min-width: 0; box-sizing: border-box; }
+.tabella input.input-kg-rep, .tabella textarea.input-kg-rep { font-size: 11px; min-height: 26px; padding: 2px 4px; width: 100%; min-width: 0; box-sizing: border-box; }
 /* Mentre si scrive Kg / Rep chiuse: carattere 16px, così l'iPhone non fa
    zoom quando si tocca il riquadro (sotto i 16px Safari ingrandisce da
    solo). Il riquadro resta piccolo (58x26), cresce solo il testo dentro. */
-.tabella input.input-kg-rep:focus { font-size: 16px; }
+.tabella input.input-kg-rep:focus, .tabella textarea.input-kg-rep:focus { font-size: 16px; }
 /* Caselle di scrittura della chat (cliente e coach): stesso principio, il
    carattere diventa 16px mentre si scrive così l'iPhone non fa zoom.
    Serve !important perché queste textarea hanno il font-size inline. */
@@ -81,6 +81,9 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .tabella th, .tabella td { border-bottom: 1px solid var(--bordo); padding: 4px; text-align: left; vertical-align: top; }
 /* Attivazione, defaticamento e programmi: caratteri a sinistra e centrati in verticale nella riga */
 .tabella.centrata-verticale th, .tabella.centrata-verticale td { text-align: left; vertical-align: middle; }
+/* Tecnica di intensità: una riga sola, si scorre col dito per vedere il resto del nome */
+.tecnica-scorrevole { display: block; overflow-x: auto; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tecnica-scorrevole::-webkit-scrollbar { display: none; }
 .tabella th { font-size: 10px; text-transform: uppercase; color: #666; }
 .messaggio { background: #fff3cd; border: 1px solid #d9a400; padding: 9px; border-radius: 6px; margin-bottom: 12px; }
 .errore { background: #fde8e8; border: 1px solid #b91c1c; padding: 9px; border-radius: 6px; margin-bottom: 12px; }
