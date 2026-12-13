@@ -117,7 +117,7 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .pannello-coach h1 { font-size: 15px; margin: 4px 0 8px; }
 .pannello-coach h3 { font-size: 12.5px; margin: 6px 0; }
 .pannello-coach h4 { font-size: 12px; margin: 8px 0 4px; }
-.pannello-coach .card { padding: 7px 9px; margin-bottom: 7px; background: rgba(255,255,255,.82); }
+.pannello-coach .card { padding: 7px 9px; margin-bottom: 7px; background: transparent; }
 .pannello-coach .btn { padding: 4px 8px; font-size: 11.5px; }
 .pannello-coach .etichetta { font-size: 10px; }
 .pannello-coach label { font-size: 10.5px; margin-bottom: 2px; }
