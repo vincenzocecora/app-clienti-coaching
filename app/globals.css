@@ -157,3 +157,10 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
   to { opacity: 1; max-height: 1600px; }
 }
 .tendina-corpo { overflow: hidden; animation: apertura-tendina .45s ease both; }
+
+
+@keyframes zoom-schermata {
+  from { transform: scale(.92); }
+  to { transform: scale(1); }
+}
+main:not(:has(.pagina-login)) { animation: zoom-schermata .9s ease both; }
