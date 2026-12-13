@@ -124,7 +124,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
         <section className="sezione" key={titolo}>
           <h2>{titolo}</h2>
           <div className="corpo">
-            <div className="tabella-scroll"><table className="tabella">
+            <div className="tabella-scroll"><table className="tabella centrata-verticale">
               <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th></tr></thead>
               <tbody>
                 {righe.map((r, i) => (
@@ -149,7 +149,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
             {(dati.programmi || []).map((pr, pi) => (pr.esercizi || []).length === 0 ? null : (
               <div key={pi} style={{ marginBottom: 16 }}>
                 <h3 className="titolo-programma">Programma {pr.nome}</h3>
-                <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed' }}>
+                <div className="tabella-scroll"><table className="tabella centrata-verticale" style={{ tableLayout: 'fixed' }}>
                   <colgroup><col style={{ width: '28%' }} /><col style={{ width: '8%' }} /><col style={{ width: '16%' }} /><col style={{ width: '10%' }} /><col style={{ width: '12%' }} /><col style={{ width: '14%' }} /><col style={{ width: '12%' }} /></colgroup>
                   <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th></tr></thead>
                   <tbody>
