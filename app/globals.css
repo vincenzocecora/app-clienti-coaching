@@ -72,6 +72,12 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
   input, select, textarea { font-size: 16px; min-height: 44px; padding: 8px; }
   .tabella-scroll .tabella { min-width: 440px; }
   .tabella input, .tabella select { min-height: 40px; padding: 4px 6px; }
+  /* Nelle tabelle i riquadri restano col carattere della tabella, non ingrandito:
+     vale anche per le note di attivazione e defaticamento */
+  .tabella input, .tabella select, .tabella textarea { font-size: 12.5px; }
+  .tabella textarea { min-height: 0; padding: 5px 6px; }
+  .tabella textarea.input-kg-rep { font-size: 11px; }
+  .tabella textarea.input-kg-rep:focus { font-size: 16px; }
   .risultato-jp strong { font-size: 14px; }
   .pannello-coach .btn { min-height: 32px; padding: 4px 8px; }
   .pannello-coach input { padding: 5px 7px; min-height: 32px; }
