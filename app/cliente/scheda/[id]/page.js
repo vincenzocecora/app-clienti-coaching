@@ -6,7 +6,6 @@ import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente } from '../../../../lib/auth';
 import { pulisciScheda, formattaData } from '../../../../lib/scheda';
 import SchedaView from '../../../../components/SchedaView';
-import BarraProgresso from '../../../../components/BarraProgresso';
 
 export default function SchedaCliente() {
   const params = useParams();
@@ -189,7 +188,6 @@ function NomeData({ dati }) {
     <div style={{ marginBottom: 12 }}>
       {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
       {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
-      <BarraProgresso inizio={dati.dataScheda} fine={dati.prossimoCheck?.data} />
     </div>
   );
 }
