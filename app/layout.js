@@ -18,10 +18,6 @@ export default function RootLayout({ children }) {
         <PullRefresh />
         <header className="header no-stampa">
           <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
-          <div>
-            <div className="titolo">NATURAL BODYBUILDING &amp; FITNESS</div>
-            <div className="etichetta">App Clienti Coaching — Dott. Vincenzo Cecora · Via Adriano 3, Pozzuoli · Tel. 346 82 72 627 · Instagram @vincech_92</div>
-          </div>
         </header>
         <main className="container">{children}</main>
         <footer className="container no-stampa" style={{ fontSize: 12, color: '#666' }}>
