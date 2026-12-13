@@ -380,7 +380,7 @@ export default function Coach() {
             {mieSchede.map((s) => (
               <div key={s.id} style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
                 <span>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</span>
-                <Link href={`/coach/scheda/${s.id}`} className="btn secondario">Apri</Link>
+                <Link href={`/coach/scheda/${s.id}`} className="btn secondario" style={{ textDecoration: 'none' }}>Apri</Link>
                 <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
                 {confermaElimina === s.id ? (
                   <span><button type="button" className="btn pericolo" onClick={() => eliminaScheda(s)}>Sposta nel Cestino</button>{' '}
@@ -513,7 +513,7 @@ export default function Coach() {
           {schedeSenzaCliente.map((s) => (
             <div key={s.id} style={{ display: 'flex', gap: 6, marginBottom: 6, flexWrap: 'wrap', alignItems: 'center' }}>
               <span>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</span>
-              <Link href={`/coach/scheda/${s.id}`} className="btn secondario">Apri</Link>
+              <Link href={`/coach/scheda/${s.id}`} className="btn secondario" style={{ textDecoration: 'none' }}>Apri</Link>
               <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
             </div>
           ))}
