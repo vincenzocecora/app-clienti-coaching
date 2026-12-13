@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
+import Contatti from '../../components/Contatti';
 
 import { formattaData } from '../../lib/scheda';
 
@@ -280,6 +281,7 @@ export default function Cliente() {
             </div>
           </div>
         </div>
+        <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
       </div>
     </div>
   );
