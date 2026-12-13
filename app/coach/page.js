@@ -408,6 +408,7 @@ export default function Coach() {
 
   return (
     <div className="pannello-coach">
+      <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.09, pointerEvents: 'none', zIndex: 0 }} />
       <div className="barra-fissa" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
         <h1>Pannello coach</h1>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -416,6 +417,7 @@ export default function Coach() {
           <button className="btn secondario" onClick={esci}>Esci</button>
         </div>
       </div>
+      <div style={{ position: 'relative', zIndex: 1 }}>
       {messaggio && <div className="ok">{messaggio}</div>}
       {checkNonLetti.length > 0 && (
         <div style={{ background: 'var(--bordeaux)', color: '#fff', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
@@ -497,6 +499,7 @@ export default function Coach() {
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );
