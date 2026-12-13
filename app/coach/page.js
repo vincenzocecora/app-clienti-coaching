@@ -17,6 +17,7 @@ export default function Coach() {
   const [chatDraft, setChatDraft] = useState({});
   const [chatAperte, setChatAperte] = useState({});
   const [confermaEliminaMsg, setConfermaEliminaMsg] = useState(null);
+  const [confermaEliminaPesata, setConfermaEliminaPesata] = useState(null);
   const threadRefs = useRef({});
   const threadLen = useRef({});
   const chatApertePrec = useRef({});
@@ -270,6 +271,13 @@ export default function Coach() {
     else { setConfermaEliminaMsg(null); carica(); }
   };
 
+  // Solo il coach può eliminare una pesata inviata dal cliente.
+  const eliminaPesata = async (id) => {
+    const { error } = await supabase.from('checks').delete().eq('id', id);
+    if (error) setMessaggio(`Errore: ${error.message}`);
+    else { setConfermaEliminaPesata(null); carica(); }
+  };
+
   // Aprire la tendina di un cliente segna letta la sua chat (messaggi del
   // cliente e vecchi feedback con nota); i pesi restano con "Segna letto".
   const apriChiudiSezione = async (cliente) => {
@@ -401,6 +409,12 @@ export default function Coach() {
               <div key={k.id} style={{ marginBottom: 4, background: k.letto ? 'transparent' : '#fff8e1', padding: 4, borderRadius: 6 }}>
                 <strong>{new Date(k.created_at).toLocaleString('it-IT')}</strong> — Peso: {k.peso} kg
                 {!k.letto && <button type="button" className="btn secondario" style={{ marginLeft: 5 }} onClick={() => segnaLetto(k.id)}>Segna letto</button>}
+                {confermaEliminaPesata === k.id ? (
+                  <span style={{ marginLeft: 5 }}><button type="button" className="btn secondario" onClick={() => eliminaPesata(k.id)}>Conferma elimina</button>{' '}
+                  <button type="button" className="btn secondario" onClick={() => setConfermaEliminaPesata(null)}>Annulla</button></span>
+                ) : (
+                  <button type="button" className="btn secondario" style={{ marginLeft: 5 }} onClick={() => setConfermaEliminaPesata(k.id)}>Elimina pesata</button>
+                )}
               </div>
             ))}
           </div>
