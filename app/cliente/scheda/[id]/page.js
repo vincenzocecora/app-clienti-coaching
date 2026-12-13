@@ -137,7 +137,7 @@ export default function SchedaCliente() {
                     <span className="etichetta">{salvataggio}</span>
                   </div>
                   <p className="messaggio no-stampa" style={{ background: '#f0f0f0', borderColor: '#ccc' }}>
-                    Segna i carichi e le ripetizioni chiuse nelle sezioni apposite, situate nelle due colonne a destra degli esercizi (Kg; Rep chiuse). Una volta segnati si salvano da soli.
+                    Segna i carichi e le ripetizioni chiuse nelle sezioni apposite, situate nelle due colonne a destra degli esercizi (Kg; Rep chiuse). Una volta segnati si salvano da soli. Per visualizzare il restante del testo dei riquadri scorri con il dito su di essi.
                   </p>
                 </>
               )}
