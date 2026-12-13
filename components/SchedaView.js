@@ -131,7 +131,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
               <tbody>
                 {righe.map((r, i) => (
                   <tr key={i}>
-                    <td style={{ whiteSpace: 'pre-wrap' }}><strong>{r.tipo === 'cardio' ? (r.attrezzo || '—') : r.nome}</strong></td>
+                    <td><span className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{r.tipo === 'cardio' ? (r.attrezzo || '—') : r.nome}</span></td>
                     <td style={{ minWidth: 56 }}><span className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</span></td>
                     <td style={{ minWidth: 56 }}><span className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.penRes ? (String(r.penRes).startsWith('P') ? r.penRes : `P${r.penRes}`) : '—') : r.rep || '—'}</span></td>
                     <td style={{ minWidth: 56 }}><span className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.velocita ? (String(r.velocita).startsWith('V') ? r.velocita : `V${r.velocita}`) : '—') : r.rec || '—'}</span></td>
@@ -156,7 +156,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
                   <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th></tr></thead>
                   <tbody>
                     {pr.esercizi.map((e, i) => (
-                      <tr key={i}><td style={{ whiteSpace: 'pre-wrap' }}><strong>{maiuscolaIniziale(e.nome)}</strong></td><td><span className="tecnica-scorrevole">{e.set || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rep || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rec || '—'}</span></td><td>{onKgChange ? (
+                      <tr key={i}><td><span className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{maiuscolaIniziale(e.nome)}</span></td><td><span className="tecnica-scorrevole">{e.set || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rep || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rec || '—'}</span></td><td>{onKgChange ? (
                         <CampoMultiriga scorrevole className="input-kg-rep" value={e.kg || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value)} placeholder="—" ariaLabel={`Kg ${e.nome || ''}`} />
                       ) : (<span className="tecnica-scorrevole">{e.kg || '—'}</span>)}</td><td>{onRepChiuseChange ? (
                         <CampoMultiriga scorrevole className="input-kg-rep" value={e.repChiuse || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value)} placeholder="—" ariaLabel={`Rep chiuse ${e.nome || ''}`} />
