@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
+import Contatti from '../../components/Contatti';
 
 function ModuloLogin() {
   const [email, setEmail] = useState('');
@@ -89,7 +90,7 @@ function ModuloLogin() {
         <p style={{ margin: '14px 0 0' }}>Se non hai un account, <Link href="/registrati">registrati qui</Link>.</p>
         <p className="etichetta" style={{ marginTop: 12 }}>Password dimenticata? In questa versione non c’è recupero via email: chiedi al coach di reimpostarla.</p>
       </div>
-      <div className="login-piede">Natural Bodybuilding &amp; Fitness — App Clienti Coaching</div>
+      <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
     </>
   );
 }
