@@ -124,8 +124,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
         <section className="sezione" key={titolo}>
           <h2>{titolo}</h2>
           <div className="corpo">
-            <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed' }}>
-              <colgroup><col style={{ width: '34%' }} /><col style={{ width: '13%' }} /><col style={{ width: '19%' }} /><col style={{ width: '13%' }} /><col style={{ width: '21%' }} /></colgroup>
+            <div className="tabella-scroll"><table className="tabella">
               <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th></tr></thead>
               <tbody>
                 {righe.map((r, i) => (
