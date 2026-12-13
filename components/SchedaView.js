@@ -125,7 +125,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
         <section className="sezione" key={titolo}>
           <h2>{titolo}</h2>
           <div className="corpo">
-            <table className="tabella centrata-verticale" style={{ tableLayout: 'fixed' }}>
+            <div className="tabella-scroll"><table className="tabella centrata-verticale" style={{ tableLayout: 'fixed' }}>
               <colgroup><col style={{ width: '28%' }} /><col style={{ width: '12%' }} /><col style={{ width: '12%' }} /><col style={{ width: '10%' }} /><col style={{ width: '38%' }} /></colgroup>
               <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th></tr></thead>
               <tbody>
@@ -139,7 +139,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
         </section>
       ))}
