@@ -15,7 +15,7 @@ import {
 // numerica non ha il trattino, e serve poter scrivere anche 140-120 o 10-8.
 // Con la prop opzionale sezioni (es. [1] o [2, 3]) mostra solo quelle
 // sezioni, con la stessa grafica; senza, mostra la scheda intera.
-export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezioni }) {
+export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezioni, senzaIntestazione }) {
   const mostra = (n) => !sezioni || sezioni.includes(n);
   const eta = calcolaEta(dati.anagrafica?.dataNascita);
   const jp = jacksonPollock(dati.pliche || {}, dati.sesso, eta, dati.anagrafica?.peso);
@@ -33,6 +33,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
 
   return (
     <div>
+      {!senzaIntestazione && (
       <div className="scheda-intestazione">
         <div className="riga">
           <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
@@ -43,6 +44,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
         </div>
         <p><strong>Cliente:</strong> {dati.clienteNome || '—'} · <strong>Data scheda:</strong> {formattaData(dati.dataScheda) || '—'}</p>
       </div>
+      )}
 
       {mostra(1) && (
       <section className="sezione">
