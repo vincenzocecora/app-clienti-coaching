@@ -27,6 +27,7 @@ export default function Coach() {
   const [confermaElimina, setConfermaElimina] = useState(null);
   const [confermaEliminaCliente, setConfermaEliminaCliente] = useState(null);
   const [confermaEliminaDefinitiva, setConfermaEliminaDefinitiva] = useState(null);
+  const [attiviAperti, setAttiviAperti] = useState(true);
   const [cestinoAperto, setCestinoAperto] = useState(false);
   const [disattivatiAperti, setDisattivatiAperti] = useState(false);
   const [resetAperto, setResetAperto] = useState(false);
@@ -429,7 +430,12 @@ export default function Coach() {
         <input value={ricerca} onChange={(e) => setRicerca(e.target.value)} placeholder="Nome cliente" />
       </div>
       <p className="etichetta">{clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'pending').length} clienti in attesa di approvazione.</p>
-      {clientiAttivi.map(sezioneCliente)}
+      <div className="card">
+        <button type="button" onClick={() => setAttiviAperti(!attiviAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
+          {attiviAperti ? '▾' : '▸'} Clienti attivi ({clientiAttivi.length})
+        </button>
+        {attiviAperti && <div style={{ marginTop: 8 }}>{clientiAttivi.map(sezioneCliente)}</div>}
+      </div>
       {clientiDisattivati.length > 0 && (
         <div className="card">
           <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
