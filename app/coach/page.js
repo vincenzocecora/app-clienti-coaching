@@ -360,7 +360,7 @@ export default function Coach() {
           </div>
         )}
         {aperta && (
-          <div className="dettaglio-cliente" style={{ marginTop: 8 }}>
+          <div className="dettaglio-cliente tendina-corpo" style={{ marginTop: 8 }}>
             <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 6 }}>
               {cliente.stato !== 'approved' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Approva</button>}
               {cliente.stato === 'approved' && <button className="btn secondario" onClick={() => impostaStato(cliente.id, 'disabled')}>Disattiva</button>}
@@ -473,14 +473,14 @@ export default function Coach() {
         <button type="button" onClick={() => setAttiviAperti(!attiviAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
           {attiviAperti ? '▾' : '▸'} Clienti attivi ({clientiAttivi.length})
         </button>
-        {attiviAperti && <div style={{ marginTop: 8 }}>{clientiAttivi.map(sezioneCliente)}</div>}
+        {attiviAperti && <div className="tendina-corpo" style={{ marginTop: 8 }}>{clientiAttivi.map(sezioneCliente)}</div>}
       </div>
       {clientiDisattivati.length > 0 && (
         <div className="card">
           <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
             {disattivatiAperti ? '▾' : '▸'} Clienti disattivati ({clientiDisattivati.length})
           </button>
-          {disattivatiAperti && <div style={{ marginTop: 8 }}>{clientiDisattivati.map(sezioneCliente)}</div>}
+          {disattivatiAperti && <div className="tendina-corpo" style={{ marginTop: 8 }}>{clientiDisattivati.map(sezioneCliente)}</div>}
         </div>
       )}
       {schedeCestinate.length > 0 && (
@@ -489,7 +489,7 @@ export default function Coach() {
             {cestinoAperto ? '▾' : '▸'} Cestino ({schedeCestinate.length})
           </button>
           {cestinoAperto && (
-            <div style={{ marginTop: 8 }}>
+            <div className="tendina-corpo" style={{ marginTop: 8 }}>
               <p className="etichetta">Le schede nel Cestino non sono visibili al cliente. Da qui puoi ripristinarle o eliminarle definitivamente.</p>
               {schedeCestinate.map((s) => (
                 <div key={s.id} style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
