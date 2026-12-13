@@ -1,6 +1,7 @@
 import './globals.css';
 import AuthKeeper from '../components/AuthKeeper';
 import PullRefresh from '../components/PullRefresh';
+import Contatti from '../components/Contatti';
 
 export const metadata = {
   title: 'App Clienti Coaching — Natural Bodybuilding & Fitness',
@@ -20,8 +21,8 @@ export default function RootLayout({ children }) {
           <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
         </header>
         <main className="container">{children}</main>
-        <footer className="container no-stampa" style={{ fontSize: 12, color: '#666' }}>
-          Natural Bodybuilding &amp; Fitness — App Clienti Coaching. I dati di peso, misure e BIA sono dati sanitari: non condividerli con altri.
+        <footer className="container no-stampa">
+          <Contatti />
         </footer>
       </body>
     </html>
