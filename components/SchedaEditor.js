@@ -219,7 +219,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                   <button type="button" className="btn secondario" onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi) })}>Rimuovi programma {pr.nome}</button>
                 )}
               </div>
-              <div className="tabella-scroll"><table className="tabella">
+              <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed', minWidth: 560 }}>
+                <colgroup><col style={{ width: '44%' }} /><col style={{ width: '9%' }} /><col style={{ width: '9%' }} /><col style={{ width: '8%' }} /><col style={{ width: '9%' }} /><col style={{ width: '10%' }} /><col style={{ width: '9%' }} /><col style={{ width: '2%' }} /></colgroup>
                 <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th><th /></tr></thead>
                 <tbody>
                   {(pr.esercizi || []).map((e, ei) => (
@@ -291,7 +292,8 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
     <section className="sezione">
       <h2>{titolo}</h2>
       <div className="corpo">
-        <div className="tabella-scroll"><table className="tabella">
+        <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed', minWidth: 520 }}>
+          <colgroup><col style={{ width: '44%' }} /><col style={{ width: '11%' }} /><col style={{ width: '11%' }} /><col style={{ width: '10%' }} />{haNote && <col style={{ width: '22%' }} />}<col style={{ width: '2%' }} /></colgroup>
           <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th>{haNote && <th>Note</th>}<th /></tr></thead>
           <tbody>
             {righe.map((r, i) => (
