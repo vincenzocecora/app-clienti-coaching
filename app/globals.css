@@ -23,7 +23,6 @@ input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var
 /* Mentre si scrive Kg / Rep chiuse: carattere 16px, così l'iPhone non fa
    zoom quando si tocca il riquadro (sotto i 16px Safari ingrandisce da
    solo). Il riquadro resta piccolo (58x26), cresce solo il testo dentro. */
-.tabella input.input-kg-rep:focus, .tabella textarea.input-kg-rep:focus { font-size: 16px; }
 /* Caselle di scrittura della chat (cliente e coach): stesso principio, il
    carattere diventa 16px mentre si scrive così l'iPhone non fa zoom.
    Serve !important perché queste textarea hanno il font-size inline. */
@@ -77,7 +76,6 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
   .tabella input, .tabella select, .tabella textarea { font-size: 12.5px; }
   .tabella textarea { min-height: 0; padding: 5px 6px; }
   .tabella textarea.input-kg-rep { font-size: 11px; }
-  .tabella textarea.input-kg-rep:focus { font-size: 16px; }
   .risultato-jp strong { font-size: 14px; }
   .pannello-coach .btn { min-height: 32px; padding: 4px 8px; }
   .pannello-coach input { padding: 5px 7px; min-height: 32px; }
