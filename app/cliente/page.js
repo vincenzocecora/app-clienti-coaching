@@ -174,7 +174,7 @@ export default function Cliente() {
           {nomeGrezzo && !nomeGrezzo.includes('@') && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000', marginBottom: 2 }}>{nomeGrezzo}</div>}
           <div style={{ fontSize: 17, fontWeight: 800, color: '#4d0000', margin: '6px 0 10px' }}>Andamento peso</div>
           {messaggio && <div className="ok">{messaggio}</div>}
-          <div className="card" style={{ padding: 8 }}>
+          <div className="card" style={{ padding: 8, background: 'rgba(255,255,255,.55)' }}>
             <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Aggiornamento peso</h2>
             <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start' }}>
               <div style={{ width: 84 }}>
@@ -202,7 +202,7 @@ export default function Cliente() {
           )}
           {pesi.length === 1 && <div style={{ fontSize: 13 }}>Peso attuale: <strong>{attuale.toLocaleString('it-IT')} kg</strong></div>}
           {pesi.length > 0 && (
-            <div className="card" style={{ padding: 8, marginTop: 10 }}>
+            <div className="card" style={{ padding: 8, marginTop: 10, background: 'rgba(255,255,255,.55)' }}>
               <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Storico</h2>
               {pesi.slice().reverse().map((p, i) => (
                 <div key={i} style={{ fontSize: 12, marginBottom: 3 }}>{new Date(p.data).toLocaleDateString('it-IT')} — <strong>{p.peso.toLocaleString('it-IT')} kg</strong></div>
