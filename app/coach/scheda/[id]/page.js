@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente } from '../../../../lib/auth';
-import { nuovaSchedaVuota, pulisciScheda } from '../../../../lib/scheda';
+import { nuovaSchedaVuota, pulisciScheda, formattaData } from '../../../../lib/scheda';
 import SchedaEditor from '../../../../components/SchedaEditor';
 import SchedaView from '../../../../components/SchedaView';
 
@@ -150,9 +150,16 @@ export default function EditorScheda() {
       <div className="no-stampa">
         <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} />
       </div>
-      <div style={{ marginTop: 16 }}>
+      <div style={{ marginTop: 16, position: 'relative' }}>
         <h3 className="no-stampa">Anteprima come la vede il cliente</h3>
-        <SchedaView dati={dati} />
+        <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.09, pointerEvents: 'none', zIndex: 0 }} />
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <div style={{ marginBottom: 12 }}>
+            {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
+            {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
+          </div>
+          <SchedaView dati={dati} senzaIntestazione />
+        </div>
       </div>
       <div className="no-stampa" style={{ display: 'flex', gap: 8, marginTop: 24, flexWrap: 'wrap', alignItems: 'center' }}>
         <button className="btn" onClick={copiaProgrammi}>Copia programma</button>
