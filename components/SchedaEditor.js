@@ -232,7 +232,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                 <tbody>
                   {(pr.esercizi || []).map((e, ei) => (
                     <tr key={ei}>
-                      <td><CampoMultiriga style={{ fontWeight: 700 }} value={e.nome || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { nome: maiuscolaIniziale(ev.target.value) })} placeholder="•" /></td>
+                      <td><CampoMultiriga scorrevole style={{ fontWeight: 700 }} value={e.nome || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { nome: maiuscolaIniziale(ev.target.value) })} placeholder="•" /></td>
                       <td><CampoMultiriga scorrevole value={e.set || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { set: ev.target.value })} placeholder="•" /></td>
                       <td><CampoMultiriga scorrevole value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
                       <td><CampoMultiriga scorrevole value={e.rec || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rec: ev.target.value })} placeholder="•" /></td>
@@ -312,7 +312,7 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                       </select>
                     </div>
                   ) : (
-                    <CampoMultiriga style={{ fontWeight: 700 }} value={r.nome || ''} onChange={(e) => aggiornaRiga(sezione, i, { nome: e.target.value })} placeholder="•" />
+                    <CampoMultiriga scorrevole style={{ fontWeight: 700 }} value={r.nome || ''} onChange={(e) => aggiornaRiga(sezione, i, { nome: e.target.value })} placeholder="•" />
                   )}
                   {!r.nota && !r.notaAperta ? (
                     <button type="button" className="nota-btn" style={{ marginTop: 6 }} onClick={() => aggiornaRiga(sezione, i, { notaAperta: true })}>+ Nota</button>
