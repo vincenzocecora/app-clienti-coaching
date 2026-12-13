@@ -122,7 +122,7 @@ export default function SchedaCliente() {
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: '#fff' }}>
         <Filigrana />
-        <div className="no-stampa" style={{ background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
+        <div className="no-stampa" style={{ background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <button type="button" onClick={() => apriSezione(null)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
         </div>
@@ -195,14 +195,16 @@ function NomeData({ dati }) {
 // Pagina "Consigli & Elenchi": note generali e alimenti consigliati,
 // uguali per tutti i clienti (testi del coach).
 function ConsigliElenchi() {
-  const titolo = { background: '#f0f0f0', color: '#4d0000', fontWeight: 800, fontSize: 15, textAlign: 'center', padding: '8px 10px' };
-  const voce = { background: '#f5f5f5', fontWeight: 800, fontSize: 13, padding: '5px 10px', marginTop: 6 };
-  const testo = { fontSize: 12.5, lineHeight: 1.45, padding: '6px 10px' };
-  const riquadro = { border: '1px solid #ccc', marginBottom: 16, paddingBottom: 8 };
+  const titolo = { margin: 0, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 13.5, padding: '8px 11px' };
+  const voce = { fontWeight: 800, fontSize: 12.5, color: '#4d0000', margin: '10px 0 4px' };
+  const testo = { fontSize: 12.5, lineHeight: 1.45 };
+  const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 12, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
+  const corpo = { padding: 11 };
   return (
     <div>
       <div style={riquadro}>
-        <div style={titolo}>NOTE GENERALI E CONSIGLI</div>
+        <h2 style={titolo}>NOTE GENERALI E CONSIGLI</h2>
+        <div style={corpo}>
         <div style={voce}>CONTEGGIO / SELEZIONE / COTTURA / CONDIMENTO DEGLI ALIMENTI</div>
         <div style={testo}>
           Bisogna bere almeno 3 litri d'acqua al giorno (salvo indicazioni specifiche). Bisogna usare un quantitativo dai 3g ai 5g di sale al giorno (salvo indicazioni specifiche). Quando si selezionano alimenti ricchi di sale limitare maggiormente o eliminare il sale aggiuntivo. Eliminare le fritture e prediligere cotture a vapore, al forno, alla griglia, bollitura. Selezionare e prediligere sempre alimenti ad alta digeribilità. I condimenti come olio, burro o altre fonti di grassi, non vanno mai cotti ma vanno sempre aggiunti a crudo a fine cottura. Evitare prodotti con alte fonti di grassi saturi. Prediligere carni e pesci magri a basso contenuto di grassi animali. Prediligere alimenti con basso indice glicemico.<br />
@@ -216,9 +218,11 @@ function ConsigliElenchi() {
         <div style={testo}>
           <strong>Fat Secret - Macros - Yazio - Lifesum - MyFitnessPal</strong> <em>(iOS, iPadOS, Android)</em>
         </div>
+        </div>
       </div>
       <div style={riquadro}>
-        <div style={titolo}>MIGLIORI ALIMENTI CONSIGLIATI PER IL RAGGIUNGIMENTO DEI MACRO E DELLE KCAL</div>
+        <h2 style={titolo}>MIGLIORI ALIMENTI CONSIGLIATI PER IL RAGGIUNGIMENTO DEI MACRO E DELLE KCAL</h2>
+        <div style={corpo}>
         <div style={voce}>FARINACEI / CEREALI / ORTAGGI / LEGUMI</div>
         <div style={testo}>
           Pasta, riso, patate, pane, gallette, farro, quinoa, avena, couscous, cereali, fette biscottate, biscotti, biscotti dell'infanzia, muesli, lenticchie, fagioli, ceci, piselli. <em>Evitare il consumo di zuccheri il più possibile. Selezionare maggiormente fonti di alta digeribilità.</em>
@@ -242,6 +246,7 @@ function ConsigliElenchi() {
         <div style={voce}>OLIO / FRUTTA SECCA</div>
         <div style={testo}>
           Olio d'oliva, olio extravergine d'oliva, olio di semi di lino, mandorle, noci, anacardi, arachidi, pistacchi, nocciole, burro di arachidi/mandole e simili. <em>Inserire come fonte di grassi obbligatoriamente almeno 10g di olio al giorno. Selezionare frutta secca senza aggiunta di sale.</em>
+        </div>
         </div>
       </div>
     </div>
