@@ -121,11 +121,13 @@ export default function SchedaCliente() {
     const numeri = { dati: [1], macro: [2, 3], allenamento: [4, 5, 6, 7] };
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: '#fff' }}>
-        <div className="no-stampa" style={{ background: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Filigrana />
+        <div className="no-stampa" style={{ background: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
           <button type="button" onClick={() => apriSezione(null)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
         </div>
-        <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
+        <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative', zIndex: 1 }}>
+          <NomeData dati={dati} />
           {sezione === 'consigli' ? <ConsigliElenchi /> : (
             <>
               {sezione === 'allenamento' && (
@@ -139,7 +141,7 @@ export default function SchedaCliente() {
                   </p>
                 </>
               )}
-              <SchedaView dati={dati} onKgChange={sezione === 'allenamento' ? aggiornaKg : undefined} onRepChiuseChange={sezione === 'allenamento' ? aggiornaRepChiuse : undefined} sezioni={numeri[sezione]} />
+              <SchedaView dati={dati} onKgChange={sezione === 'allenamento' ? aggiornaKg : undefined} onRepChiuseChange={sezione === 'allenamento' ? aggiornaRepChiuse : undefined} sezioni={numeri[sezione]} senzaIntestazione />
             </>
           )}
         </div>
@@ -158,16 +160,33 @@ export default function SchedaCliente() {
             <button type="button" onClick={() => apriSezione('consigli')} style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 10px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Consigli &amp; Elenchi</button>
           </div>
         </div>
-        <div style={{ fontSize: 17, fontWeight: 800, color: '#4d0000', marginBottom: 12 }}>Programma {formattaData(dati.dataScheda)}</div>
+        <NomeData dati={dati} />
         <div style={{ display: 'flex', gap: 8 }}>
           <button type="button" onClick={() => apriSezione('dati')} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Dati</button>
           <button type="button" onClick={() => apriSezione('macro')} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Macro &amp; Integrazione</button>
           <button type="button" onClick={() => apriSezione('allenamento')} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Allenamento</button>
         </div>
         <div style={{ marginTop: 16 }}>
-          <SchedaView dati={dati} sezioni={[8]} />
+          <SchedaView dati={dati} sezioni={[8]} senzaIntestazione />
         </div>
       </div>
+    </div>
+  );
+}
+
+// Logo grande al centro in filigrana sullo sfondo, dietro al contenuto.
+function Filigrana() {
+  return (
+    <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.09, pointerEvents: 'none', zIndex: 0 }} />
+  );
+}
+
+// Nome e cognome del cliente e data della programmazione, sempre in alto.
+function NomeData({ dati }) {
+  return (
+    <div style={{ marginBottom: 12 }}>
+      {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
+      {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
     </div>
   );
 }
