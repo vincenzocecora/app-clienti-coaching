@@ -293,7 +293,7 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
       <h2>{titolo}</h2>
       <div className="corpo">
         <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed', minWidth: 520 }}>
-          <colgroup><col style={{ width: '44%' }} /><col style={{ width: '11%' }} /><col style={{ width: '11%' }} /><col style={{ width: '10%' }} />{haNote && <col style={{ width: '22%' }} />}<col style={{ width: '2%' }} /></colgroup>
+          <colgroup><col style={{ width: '42%' }} /><col style={{ width: '11%' }} /><col style={{ width: '11%' }} /><col style={{ width: '10%' }} />{haNote && <col style={{ width: '22%' }} />}<col style={{ width: '4%' }} /></colgroup>
           <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th>{haNote && <th>Note</th>}<th /></tr></thead>
           <tbody>
             {righe.map((r, i) => (
