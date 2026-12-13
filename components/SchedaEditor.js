@@ -220,7 +220,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                 )}
               </div>
               <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed', minWidth: 560 }}>
-                <colgroup><col style={{ width: '44%' }} /><col style={{ width: '9%' }} /><col style={{ width: '9%' }} /><col style={{ width: '8%' }} /><col style={{ width: '9%' }} /><col style={{ width: '10%' }} /><col style={{ width: '9%' }} /><col style={{ width: '2%' }} /></colgroup>
+                <colgroup><col style={{ width: '42%' }} /><col style={{ width: '9%' }} /><col style={{ width: '9%' }} /><col style={{ width: '8%' }} /><col style={{ width: '9%' }} /><col style={{ width: '10%' }} /><col style={{ width: '9%' }} /><col style={{ width: '4%' }} /></colgroup>
                 <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th><th /></tr></thead>
                 <tbody>
                   {(pr.esercizi || []).map((e, ei) => (
