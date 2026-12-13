@@ -84,14 +84,24 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
         <section className="sezione">
           <h2>Kcal e macronutrienti</h2>
           <div className="corpo">
-            <div className="tabella-scroll"><table className="tabella">
-              <thead><tr><th>Nome</th><th>Kcal target</th><th>Proteine (g)</th><th>Carboidrati (g)</th><th>Grassi (g)</th></tr></thead>
+            <table className="tabella" style={{ tableLayout: 'fixed' }}>
+              <colgroup><col style={{ width: '10%' }} /><col style={{ width: '16%' }} /><col style={{ width: '24.6%' }} /><col style={{ width: '24.6%' }} /><col style={{ width: '24.8%' }} /></colgroup>
+              <thead><tr><th /><th>Kcal</th><th>Carboidrati</th><th>Proteine</th><th>Grassi</th></tr></thead>
               <tbody>
                 {(dati.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).map((r, i) => (
-                  <tr key={i}><td><strong style={{ color: '#4d0000' }}>{r.nome || '—'}</strong></td><td><strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}</strong></td><td>{r.proteine || '—'}</td><td>{r.carboidrati || '—'}</td><td>{r.grassi || '—'}</td></tr>
+                  <tr key={i}><td style={{ paddingLeft: 2, paddingRight: 2 }}><strong style={{ color: '#4d0000' }}>{r.nome || '—'}</strong></td><td><strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}</strong></td><td>{r.carboidrati || '—'}</td><td>{r.proteine || '—'}</td><td>{r.grassi || '—'}</td></tr>
                 ))}
               </tbody>
-            </table></div>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {mostra(2) && dati.noteMacro && dati.noteMacro.trim() && (
+        <section className="sezione">
+          <h2>Note</h2>
+          <div className="corpo">
+            <div style={{ fontSize: 12.5, lineHeight: 1.45, whiteSpace: 'pre-wrap' }}>{dati.noteMacro}</div>
           </div>
         </section>
       )}
@@ -114,7 +124,8 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
         <section className="sezione" key={titolo}>
           <h2>{titolo}</h2>
           <div className="corpo">
-            <div className="tabella-scroll"><table className="tabella">
+            <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed' }}>
+              <colgroup><col style={{ width: '34%' }} /><col style={{ width: '13%' }} /><col style={{ width: '19%' }} /><col style={{ width: '13%' }} /><col style={{ width: '21%' }} /></colgroup>
               <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th></tr></thead>
               <tbody>
                 {righe.map((r, i) => (
@@ -139,7 +150,8 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
             {(dati.programmi || []).map((pr, pi) => (pr.esercizi || []).length === 0 ? null : (
               <div key={pi} style={{ marginBottom: 16 }}>
                 <h3 className="titolo-programma">Programma {pr.nome}</h3>
-                <div className="tabella-scroll"><table className="tabella">
+                <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed' }}>
+                  <colgroup><col style={{ width: '28%' }} /><col style={{ width: '8%' }} /><col style={{ width: '16%' }} /><col style={{ width: '10%' }} /><col style={{ width: '12%' }} /><col style={{ width: '14%' }} /><col style={{ width: '12%' }} /></colgroup>
                   <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th></tr></thead>
                   <tbody>
                     {pr.esercizi.map((e, i) => (
