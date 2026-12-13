@@ -132,9 +132,9 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
                 {righe.map((r, i) => (
                   <tr key={i}>
                     <td><span className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{r.tipo === 'cardio' ? (r.attrezzo || '—') : r.nome}</span></td>
-                    <td style={{ minWidth: 56 }}><span className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</span></td>
-                    <td style={{ minWidth: 56 }}><span className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.penRes ? (String(r.penRes).startsWith('P') ? r.penRes : `P${r.penRes}`) : '—') : r.rep || '—'}</span></td>
-                    <td style={{ minWidth: 56 }}><span className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.velocita ? (String(r.velocita).startsWith('V') ? r.velocita : `V${r.velocita}`) : '—') : r.rec || '—'}</span></td>
+                    <td><span className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</span></td>
+                    <td><span className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.penRes ? (String(r.penRes).startsWith('P') ? r.penRes : `P${r.penRes}`) : '—') : r.rep || '—'}</span></td>
+                    <td><span className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.velocita ? (String(r.velocita).startsWith('V') ? r.velocita : `V${r.velocita}`) : '—') : r.rec || '—'}</span></td>
                     <td><span className="tecnica-scorrevole">{r.nota || ''}</span></td>
                   </tr>
                 ))}
