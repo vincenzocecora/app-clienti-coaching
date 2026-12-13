@@ -5,6 +5,7 @@ import {
   INTEGRATORI, PEN_RES, PLICHE, PLICHE_LABEL, TECNICHE, TECNICHE_SPIEGAZIONE,
   TEMPI_CARDIO, VELOCITA, calcolaEta, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate,
 } from '../lib/scheda';
+import CampoMultiriga from './CampoMultiriga';
 
 // Editor completo della scheda. `dati` è l'oggetto JSON, `onChange(nuoviDati)` lo aggiorna.
 // Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
@@ -59,7 +60,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
       <div className="griglia2" style={{ marginBottom: 16 }}>
         <div>
           <label>Cliente</label>
-          <input value={dati.clienteNome || ''} onChange={(e) => set({ clienteNome: e.target.value })} placeholder="•" />
+          <CampoMultiriga value={dati.clienteNome || ''} onChange={(e) => set({ clienteNome: e.target.value })} placeholder="•" />
         </div>
         <div>
           <label>Data scheda</label>
@@ -149,7 +150,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                 const calc = kcalDaMacro(r.proteine, r.carboidrati, r.grassi);
                 return (
                   <tr key={i}>
-                    <td style={{ paddingLeft: 2, paddingRight: 2 }}><input style={{ fontWeight: 700, color: '#4d0000', paddingLeft: 2, paddingRight: 2 }} value={r.nome || ''} onChange={(e) => aggiornaRiga('kcal', i, { nome: e.target.value })} placeholder="•" /></td>
+                    <td style={{ paddingLeft: 2, paddingRight: 2 }}><CampoMultiriga style={{ fontWeight: 700, color: '#4d0000', paddingLeft: 2, paddingRight: 2 }} value={r.nome || ''} onChange={(e) => aggiornaRiga('kcal', i, { nome: e.target.value })} placeholder="•" /></td>
                     <td><input style={{ fontWeight: 700 }} inputMode="decimal" value={calc || ''} readOnly placeholder="—" aria-label="Kcal calcolate dai macro" /></td>
                     <td><input inputMode="decimal" value={r.carboidrati || ''} onChange={(e) => aggiornaRiga('kcal', i, { carboidrati: e.target.value })} placeholder="•" /></td>
                     <td><input inputMode="decimal" value={r.proteine || ''} onChange={(e) => aggiornaRiga('kcal', i, { proteine: e.target.value })} placeholder="•" /></td>
@@ -185,7 +186,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                   <span>{supp.nome}{supp.dose ? <><br /><span className="etichetta">{supp.dose}</span></> : null}</span>
                 </label>
                 {riga.selezionato && (
-                  <input value={riga.note || ''} onChange={(e) => set({ integrazione: (dati.integrazione || []).map((r) => (r.nome === supp.nome ? { ...r, note: e.target.value } : r)) })} placeholder="Quantità e modalità" />
+                  <CampoMultiriga value={riga.note || ''} onChange={(e) => set({ integrazione: (dati.integrazione || []).map((r) => (r.nome === supp.nome ? { ...r, note: e.target.value } : r)) })} placeholder="Quantità e modalità" />
                 )}
               </div>
             );
@@ -231,12 +232,12 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                 <tbody>
                   {(pr.esercizi || []).map((e, ei) => (
                     <tr key={ei}>
-                      <td><input style={{ fontWeight: 700 }} value={e.nome || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { nome: maiuscolaIniziale(ev.target.value) })} placeholder="•" /></td>
-                      <td><input value={e.set || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { set: ev.target.value })} placeholder="•" /></td>
-                      <td><input value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
-                      <td><input value={e.rec || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rec: ev.target.value })} placeholder="•" /></td>
-                      <td><input className="input-kg-rep" value={e.kg || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { kg: ev.target.value })} placeholder="•" /></td>
-                      <td><input className="input-kg-rep" value={e.repChiuse || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { repChiuse: ev.target.value })} placeholder="•" aria-label={`Rep chiuse ${e.nome || ''}`} /></td>
+                      <td><CampoMultiriga style={{ fontWeight: 700 }} value={e.nome || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { nome: maiuscolaIniziale(ev.target.value) })} placeholder="•" /></td>
+                      <td><CampoMultiriga value={e.set || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { set: ev.target.value })} placeholder="•" /></td>
+                      <td><CampoMultiriga value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
+                      <td><CampoMultiriga value={e.rec || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rec: ev.target.value })} placeholder="•" /></td>
+                      <td><CampoMultiriga className="input-kg-rep" value={e.kg || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { kg: ev.target.value })} placeholder="•" /></td>
+                      <td><CampoMultiriga className="input-kg-rep" value={e.repChiuse || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { repChiuse: ev.target.value })} placeholder="•" ariaLabel={`Rep chiuse ${e.nome || ''}`} /></td>
                       <td>
                         <select value={e.tecnica || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { tecnica: ev.target.value })}>
                           <option value="">—</option>
@@ -311,7 +312,7 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                       </select>
                     </div>
                   ) : (
-                    <input style={{ fontWeight: 700 }} value={r.nome || ''} onChange={(e) => aggiornaRiga(sezione, i, { nome: e.target.value })} placeholder="•" />
+                    <CampoMultiriga style={{ fontWeight: 700 }} value={r.nome || ''} onChange={(e) => aggiornaRiga(sezione, i, { nome: e.target.value })} placeholder="•" />
                   )}
                   {!r.nota && !r.notaAperta ? (
                     <button type="button" className="nota-btn" style={{ marginTop: 6 }} onClick={() => aggiornaRiga(sezione, i, { notaAperta: true })}>+ Nota</button>
@@ -336,9 +337,9 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                   </>
                 ) : (
                   <>
-                    <td style={{ whiteSpace: 'nowrap', minWidth: 64 }}><input value={r.set || ''} onChange={(e) => aggiornaRiga(sezione, i, { set: e.target.value })} placeholder="•" /></td>
-                    <td style={{ whiteSpace: 'nowrap', minWidth: 64 }}><input value={r.rep || ''} onChange={(e) => aggiornaRiga(sezione, i, { rep: e.target.value })} placeholder="•" /></td>
-                    <td style={{ whiteSpace: 'nowrap', minWidth: 64 }}><input value={r.rec || ''} onChange={(e) => aggiornaRiga(sezione, i, { rec: e.target.value })} placeholder="•" /></td>
+                    <td style={{ minWidth: 64 }}><CampoMultiriga value={r.set || ''} onChange={(e) => aggiornaRiga(sezione, i, { set: e.target.value })} placeholder="•" /></td>
+                    <td style={{ minWidth: 64 }}><CampoMultiriga value={r.rep || ''} onChange={(e) => aggiornaRiga(sezione, i, { rep: e.target.value })} placeholder="•" /></td>
+                    <td style={{ minWidth: 64 }}><CampoMultiriga value={r.rec || ''} onChange={(e) => aggiornaRiga(sezione, i, { rec: e.target.value })} placeholder="•" /></td>
                   </>
                 )}
                 {haNote && <td>{r.nota || ''}</td>}

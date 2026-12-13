@@ -5,6 +5,7 @@ import {
   PLICHE, PLICHE_LABEL, TECNICHE_SPIEGAZIONE,
   calcolaEta, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
 } from '../lib/scheda';
+import CampoMultiriga from './CampoMultiriga';
 
 // Vista in sola lettura della scheda (cliente) + stampa PDF via window.print().
 // Le parti vuote non compaiono (regola Fase 0, punto 6).
@@ -89,7 +90,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
               <thead><tr><th /><th>Kcal</th><th>Carboidrati</th><th>Proteine</th><th>Grassi</th></tr></thead>
               <tbody>
                 {(dati.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).map((r, i) => (
-                  <tr key={i}><td style={{ paddingLeft: 2, paddingRight: 2 }}><strong style={{ color: '#4d0000' }}>{r.nome || '—'}</strong></td><td><strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}</strong></td><td>{r.carboidrati || '—'}</td><td>{r.proteine || '—'}</td><td>{r.grassi || '—'}</td></tr>
+                  <tr key={i}><td style={{ paddingLeft: 2, paddingRight: 2 }}><strong style={{ color: '#4d0000', whiteSpace: 'pre-wrap' }}>{r.nome || '—'}</strong></td><td><strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}</strong></td><td>{r.carboidrati || '—'}</td><td>{r.proteine || '—'}</td><td>{r.grassi || '—'}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -129,11 +130,11 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
               <tbody>
                 {righe.map((r, i) => (
                   <tr key={i}>
-                    <td><strong>{r.tipo === 'cardio' ? (r.attrezzo || '—') : r.nome}</strong></td>
+                    <td style={{ whiteSpace: 'pre-wrap' }}><strong>{r.tipo === 'cardio' ? (r.attrezzo || '—') : r.nome}</strong></td>
                     <td style={{ whiteSpace: 'nowrap', minWidth: 56 }}>{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</td>
                     <td style={{ whiteSpace: 'nowrap', minWidth: 56 }}>{r.tipo === 'cardio' ? (r.penRes ? (String(r.penRes).startsWith('P') ? r.penRes : `P${r.penRes}`) : '—') : r.rep || '—'}</td>
                     <td style={{ whiteSpace: 'nowrap', minWidth: 56 }}>{r.tipo === 'cardio' ? (r.velocita ? (String(r.velocita).startsWith('V') ? r.velocita : `V${r.velocita}`) : '—') : r.rec || '—'}</td>
-                    <td>{r.nota || ''}</td>
+                    <td style={{ whiteSpace: 'pre-wrap' }}>{r.nota || ''}</td>
                   </tr>
                 ))}
               </tbody>
@@ -154,11 +155,11 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
                   <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th></tr></thead>
                   <tbody>
                     {pr.esercizi.map((e, i) => (
-                      <tr key={i}><td><strong>{maiuscolaIniziale(e.nome)}</strong></td><td>{e.set || '—'}</td><td>{e.rep || '—'}</td><td>{e.rec || '—'}</td><td>{onKgChange ? (
-                        <input className="input-kg-rep" value={e.kg || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Kg ${e.nome || ''}`} />
-                      ) : (e.kg || '—')}</td><td>{onRepChiuseChange ? (
-                        <input className="input-kg-rep" value={e.repChiuse || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value)} placeholder="—" aria-label={`Rep chiuse ${e.nome || ''}`} />
-                      ) : (e.repChiuse || '—')}</td><td>{e.tecnica || '—'}</td></tr>
+                      <tr key={i}><td style={{ whiteSpace: 'pre-wrap' }}><strong>{maiuscolaIniziale(e.nome)}</strong></td><td style={{ whiteSpace: 'pre-wrap' }}>{e.set || '—'}</td><td style={{ whiteSpace: 'pre-wrap' }}>{e.rep || '—'}</td><td style={{ whiteSpace: 'pre-wrap' }}>{e.rec || '—'}</td><td>{onKgChange ? (
+                        <CampoMultiriga className="input-kg-rep" value={e.kg || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value)} placeholder="—" ariaLabel={`Kg ${e.nome || ''}`} />
+                      ) : (<span style={{ whiteSpace: 'pre-wrap' }}>{e.kg || '—'}</span>)}</td><td>{onRepChiuseChange ? (
+                        <CampoMultiriga className="input-kg-rep" value={e.repChiuse || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value)} placeholder="—" ariaLabel={`Rep chiuse ${e.nome || ''}`} />
+                      ) : (<span style={{ whiteSpace: 'pre-wrap' }}>{e.repChiuse || '—'}</span>)}</td><td><span className="tecnica-scorrevole">{e.tecnica || '—'}</span></td></tr>
                     ))}
                   </tbody>
                 </table></div>
