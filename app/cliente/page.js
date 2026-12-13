@@ -196,7 +196,7 @@ export default function Cliente() {
   // Pagina Andamento peso (pagina nuova a tutto schermo).
   if (vista === 'peso') {
     const attuale = pesi.length ? pesi[pesi.length - 1].peso : null;
-    const variazione = pesi.length >= 2 ? attuale - pesi[0].peso : null;
+    const variazione = pesi.length >= 2 ? attuale - pesi[pesi.length - 2].peso : null;
     const fmtVar = (v) => `${v > 0 ? '+' : ''}${v.toLocaleString('it-IT', { maximumFractionDigits: 1 })}`;
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: '#fff' }}>
@@ -225,7 +225,7 @@ export default function Cliente() {
           {pesi.length >= 2 && (
             <>
               <GraficoPeso punti={pesi} />
-              <div style={{ fontSize: 13 }}>Peso attuale: <strong>{attuale.toLocaleString('it-IT')} kg</strong> · Variazione: <strong>{fmtVar(variazione)} kg</strong></div>
+              <div style={{ fontSize: 13 }}>Peso attuale: <strong>{attuale.toLocaleString('it-IT')} kg</strong> · Variazione ultimo peso: <strong>{fmtVar(variazione)} kg</strong></div>
             </>
           )}
           {pesi.length === 1 && <div style={{ fontSize: 13 }}>Peso attuale: <strong>{attuale.toLocaleString('it-IT')} kg</strong></div>}
