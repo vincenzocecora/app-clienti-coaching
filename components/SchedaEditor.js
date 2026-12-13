@@ -141,25 +141,34 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
       <section className="sezione">
         <h2>Kcal e macronutrienti</h2>
         <div className="corpo">
-          <div className="tabella-scroll"><table className="tabella">
-            <thead><tr><th>Nome</th><th>Kcal target</th><th>Proteine (g)</th><th>Carboidrati (g)</th><th>Grassi (g)</th><th /></tr></thead>
+          <table className="tabella" style={{ tableLayout: 'fixed' }}>
+            <colgroup><col style={{ width: '10%' }} /><col style={{ width: '16%' }} /><col style={{ width: '22%' }} /><col style={{ width: '22%' }} /><col style={{ width: '22%' }} /><col style={{ width: '8%' }} /></colgroup>
+            <thead><tr><th /><th>Kcal</th><th>Carboidrati</th><th>Proteine</th><th>Grassi</th><th /></tr></thead>
             <tbody>
               {(dati.kcal || []).map((r, i) => {
                 const calc = kcalDaMacro(r.proteine, r.carboidrati, r.grassi);
                 return (
                   <tr key={i}>
-                    <td><input style={{ fontWeight: 700, color: '#4d0000' }} value={r.nome || ''} onChange={(e) => aggiornaRiga('kcal', i, { nome: e.target.value })} placeholder="•" /></td>
-                    <td><input style={{ fontWeight: 700 }} inputMode="decimal" value={calc || ''} readOnly placeholder="—" aria-label="Kcal target calcolate dai macro" /></td>
-                    <td><input inputMode="decimal" value={r.proteine || ''} onChange={(e) => aggiornaRiga('kcal', i, { proteine: e.target.value })} placeholder="•" /></td>
+                    <td style={{ paddingLeft: 2, paddingRight: 2 }}><input style={{ fontWeight: 700, color: '#4d0000', paddingLeft: 2, paddingRight: 2 }} value={r.nome || ''} onChange={(e) => aggiornaRiga('kcal', i, { nome: e.target.value })} placeholder="•" /></td>
+                    <td><input style={{ fontWeight: 700 }} inputMode="decimal" value={calc || ''} readOnly placeholder="—" aria-label="Kcal calcolate dai macro" /></td>
                     <td><input inputMode="decimal" value={r.carboidrati || ''} onChange={(e) => aggiornaRiga('kcal', i, { carboidrati: e.target.value })} placeholder="•" /></td>
+                    <td><input inputMode="decimal" value={r.proteine || ''} onChange={(e) => aggiornaRiga('kcal', i, { proteine: e.target.value })} placeholder="•" /></td>
                     <td><input inputMode="decimal" value={r.grassi || ''} onChange={(e) => aggiornaRiga('kcal', i, { grassi: e.target.value })} placeholder="•" /></td>
                     <td>{dati.kcal.length > 1 && <button type="button" className="x" onClick={() => rimuoviRiga('kcal', i)} aria-label="Rimuovi riga">×</button>}</td>
                   </tr>
                 );
               })}
             </tbody>
-          </table></div>
+          </table>
           <button type="button" className="btn secondario" style={{ marginTop: 10 }} onClick={() => aggiungiRiga('kcal', { nome: '', target: '', proteine: '', carboidrati: '', grassi: '' })}>+ Aggiungi riga</button>
+        </div>
+      </section>
+
+      {/* Note sotto i macro: compare al cliente solo se compilata */}
+      <section className="sezione">
+        <h2>Note</h2>
+        <div className="corpo">
+          <textarea value={dati.noteMacro || ''} onChange={(e) => set({ noteMacro: e.target.value })} placeholder="Scrivi qui le note sui macro…" rows={3} style={{ width: '100%', fontSize: 16 }} />
         </div>
       </section>
 
