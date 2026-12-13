@@ -112,7 +112,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
           <h2>Integrazione</h2>
           <div className="corpo">
             {integrazione.map((r) => (
-              <div key={r.nome} style={{ marginBottom: 8 }}><strong>{r.nome}</strong>{r.note ? ` — ${r.note}` : ''}</div>
+              <div key={r.nome} style={{ marginBottom: 8, whiteSpace: 'pre-wrap' }}><strong>{r.nome}</strong>{r.note ? ` — ${r.note}` : ''}</div>
             ))}
           </div>
         </section>

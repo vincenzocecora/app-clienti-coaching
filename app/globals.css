@@ -88,7 +88,7 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 /* Attivazione, defaticamento e programmi: caratteri a sinistra e centrati in verticale nella riga */
 .tabella.centrata-verticale th, .tabella.centrata-verticale td { text-align: left; vertical-align: middle; }
 /* Tecnica di intensità: una riga sola, si scorre col dito per vedere il resto del nome */
-.tecnica-scorrevole { display: block; overflow-x: auto; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tecnica-scorrevole { display: block; overflow-x: auto; white-space: pre; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .tecnica-scorrevole::-webkit-scrollbar { display: none; }
 .tabella th { font-size: 10px; text-transform: uppercase; color: #666; }
 .messaggio { background: #fff3cd; border: 1px solid #d9a400; padding: 9px; border-radius: 6px; margin-bottom: 12px; }
