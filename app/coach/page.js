@@ -18,6 +18,9 @@ export default function Coach() {
   const [chatAperte, setChatAperte] = useState({});
   const [pesiAperti, setPesiAperti] = useState({});
   const [novitaViste, setNovitaViste] = useState({});
+  useEffect(() => {
+    try { setNovitaViste(JSON.parse(window.localStorage.getItem('novita-clienti-viste') || '{}')); } catch (e) {}
+  }, []);
   const [confermaEliminaMsg, setConfermaEliminaMsg] = useState(null);
   const [confermaEliminaPesata, setConfermaEliminaPesata] = useState(null);
   const threadRefs = useRef({});
@@ -284,7 +287,7 @@ export default function Coach() {
   // cliente e vecchi feedback con nota); i pesi restano con "Segna letto".
   const apriChiudiSezione = async (cliente) => {
     const aprendo = !sezioniAperte[cliente.id];
-    if (aprendo) setNovitaViste({ ...novitaViste, [cliente.id]: true });
+    if (aprendo) { const viste = { ...novitaViste, [cliente.id]: new Date().toISOString() }; setNovitaViste(viste); try { window.localStorage.setItem('novita-clienti-viste', JSON.stringify(viste)); } catch (e) {} }
     setSezioniAperte({ ...sezioniAperte, [cliente.id]: aprendo });
     if (!aprendo) { setChatAperte({ ...chatAperte, [cliente.id]: false }); setPesiAperti({ ...pesiAperti, [cliente.id]: false }); }
     if (aprendo) {
@@ -327,7 +330,7 @@ export default function Coach() {
       ...mieiCheck.filter((k) => k.note).map((k) => ({ id: `c-${k.id}`, lato: 'cliente', testo: k.note, data: k.created_at })),
       ...mieiCheck.filter((k) => k.note && k.risposta).map((k) => ({ id: `r-${k.id}`, lato: 'coach', testo: k.risposta, data: k.risposta_at || k.created_at })),
       ...mieiMessaggi.map((m) => ({ id: `m-${m.id}`, lato: m.autore, testo: m.testo, data: m.created_at })),
-    ].sort((a, b) => new Date(a.data) - new Date(b.data));
+    ].filter((n) => !novitaViste[cliente.id] || new Date(n.data) > new Date(novitaViste[cliente.id])).sort((a, b) => new Date(a.data) - new Date(b.data));
     const mieiPesi = mieiCheck.filter((k) => k.peso != null);
     const novita = [
       ...mieiCheck.filter((k) => !k.letto && k.peso != null).map((k) => ({ id: `p-${k.id}`, testo: `Peso aggiornato: ${k.peso} kg`, data: k.created_at })),
@@ -346,7 +349,7 @@ export default function Coach() {
           </div>
           <span className="etichetta">Stato: {cliente.stato === 'approved' ? 'Approvato' : cliente.stato === 'pending' ? 'In attesa' : cliente.stato}</span>
         </div>
-        {!aperta && !novitaViste[cliente.id] && novita.length > 0 && (
+        {!aperta && novita.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 8 }}>
             {novita.map((n) => (
               <div key={n.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#f6f0f0', border: '1px solid #4d0000', color: '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 12 }}>
