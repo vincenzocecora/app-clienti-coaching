@@ -134,7 +134,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
                     <td style={{ whiteSpace: 'nowrap', minWidth: 56 }}>{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</td>
                     <td style={{ whiteSpace: 'nowrap', minWidth: 56 }}>{r.tipo === 'cardio' ? (r.penRes ? (String(r.penRes).startsWith('P') ? r.penRes : `P${r.penRes}`) : '—') : r.rep || '—'}</td>
                     <td style={{ whiteSpace: 'nowrap', minWidth: 56 }}>{r.tipo === 'cardio' ? (r.velocita ? (String(r.velocita).startsWith('V') ? r.velocita : `V${r.velocita}`) : '—') : r.rec || '—'}</td>
-                    <td style={{ whiteSpace: 'pre-wrap' }}>{r.nota || ''}</td>
+                    <td><span className="tecnica-scorrevole">{r.nota || ''}</span></td>
                   </tr>
                 ))}
               </tbody>
