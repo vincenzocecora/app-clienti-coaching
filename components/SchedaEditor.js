@@ -46,16 +46,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
 
   return (
     <div>
-      {/* Intestazione scheda */}
-      <div className="scheda-intestazione">
-        <div className="riga">
-          <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
-          <div>
-            <div className="scheda-titolo">PROGRAMMAZIONE</div>
-            <div className="etichetta">Dott. Vincenzo Cecora — Dottore in Scienze Motorie, Personal Trainer F.I.PE. CONI · Via Adriano 3, Pozzuoli · Tel. 346 82 72 627 · Instagram @vincech_92</div>
-          </div>
-        </div>
-      </div>
+      {/* Solo la striscia di separazione bordeaux, niente intestazione */}
+      <div style={{ height: 3, background: '#4d0000', borderRadius: 2, margin: '4px 0 14px' }} />
 
       <div className="griglia2" style={{ marginBottom: 16 }}>
         <div>
