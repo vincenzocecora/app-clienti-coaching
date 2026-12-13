@@ -233,11 +233,11 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                   {(pr.esercizi || []).map((e, ei) => (
                     <tr key={ei}>
                       <td><CampoMultiriga style={{ fontWeight: 700 }} value={e.nome || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { nome: maiuscolaIniziale(ev.target.value) })} placeholder="•" /></td>
-                      <td><CampoMultiriga value={e.set || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { set: ev.target.value })} placeholder="•" /></td>
-                      <td><CampoMultiriga value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
-                      <td><CampoMultiriga value={e.rec || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rec: ev.target.value })} placeholder="•" /></td>
-                      <td><CampoMultiriga className="input-kg-rep" value={e.kg || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { kg: ev.target.value })} placeholder="•" /></td>
-                      <td><CampoMultiriga className="input-kg-rep" value={e.repChiuse || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { repChiuse: ev.target.value })} placeholder="•" ariaLabel={`Rep chiuse ${e.nome || ''}`} /></td>
+                      <td><CampoMultiriga scorrevole value={e.set || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { set: ev.target.value })} placeholder="•" /></td>
+                      <td><CampoMultiriga scorrevole value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
+                      <td><CampoMultiriga scorrevole value={e.rec || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rec: ev.target.value })} placeholder="•" /></td>
+                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={e.kg || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { kg: ev.target.value })} placeholder="•" /></td>
+                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={e.repChiuse || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { repChiuse: ev.target.value })} placeholder="•" ariaLabel={`Rep chiuse ${e.nome || ''}`} /></td>
                       <td>
                         <select value={e.tecnica || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { tecnica: ev.target.value })}>
                           <option value="">—</option>
@@ -337,9 +337,9 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                   </>
                 ) : (
                   <>
-                    <td style={{ minWidth: 64 }}><CampoMultiriga value={r.set || ''} onChange={(e) => aggiornaRiga(sezione, i, { set: e.target.value })} placeholder="•" /></td>
-                    <td style={{ minWidth: 64 }}><CampoMultiriga value={r.rep || ''} onChange={(e) => aggiornaRiga(sezione, i, { rep: e.target.value })} placeholder="•" /></td>
-                    <td style={{ minWidth: 64 }}><CampoMultiriga value={r.rec || ''} onChange={(e) => aggiornaRiga(sezione, i, { rec: e.target.value })} placeholder="•" /></td>
+                    <td style={{ minWidth: 64 }}><CampoMultiriga scorrevole value={r.set || ''} onChange={(e) => aggiornaRiga(sezione, i, { set: e.target.value })} placeholder="•" /></td>
+                    <td style={{ minWidth: 64 }}><CampoMultiriga scorrevole value={r.rep || ''} onChange={(e) => aggiornaRiga(sezione, i, { rep: e.target.value })} placeholder="•" /></td>
+                    <td style={{ minWidth: 64 }}><CampoMultiriga scorrevole value={r.rec || ''} onChange={(e) => aggiornaRiga(sezione, i, { rec: e.target.value })} placeholder="•" /></td>
                   </>
                 )}
                 {haNote && <td>{r.nota || ''}</td>}
