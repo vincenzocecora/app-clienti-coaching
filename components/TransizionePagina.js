@@ -1,6 +1,6 @@
 'use client';
 import { useEffect } from 'react';
-const TESTI = ['apri la scheda','torna al menù','torna al menu','consigli & elenchi','consigli&elenchi','dati','macro & integrazione','macro&integrazione','allenamento','andamento peso','invia peso','generatore alimentare','generatorealimentare','consiglielenchi','genera giornata'];
+const TESTI = ['apri la scheda','torna al menù','torna al menu','consigli & elenchi','consigli&elenchi','dati','macro & integrazione','macro&integrazione','allenamento','andamento peso','invia peso','generatore alimentare','generatorealimentare','consiglielenchi','consigli elenchi','genera giornata'];
 export default function TransizionePagina() {
   useEffect(() => {
     const chiave = 'posizione-scroll:' + window.location.pathname + window.location.search;
@@ -22,7 +22,7 @@ export default function TransizionePagina() {
       if (inCorso) return;
       const el = e.target.closest && e.target.closest('button, a[href]');
       if (!el) return;
-      const testo = (el.textContent || '').trim().toLowerCase();
+      const testo = (el.textContent || '').trim().toLowerCase().replace(/\s+/g, ' ');
       const aria = (el.getAttribute('aria-label') || '').toLowerCase();
       const titolo = (el.getAttribute('title') || '').toLowerCase();
       const match = TESTI.some((t) => testo === t || testo.startsWith(t)) || aria.includes('invia feedback') || titolo.includes('ricarica');

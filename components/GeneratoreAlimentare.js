@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { kcalDaMacro } from '../lib/scheda';
 import Tendina from './Tendina';
 
@@ -93,6 +93,7 @@ function genera(alimenti, target) {
 
 export default function GeneratoreAlimentare({ dati, onSalva, onElimina }) {
   const [salvateAperte, setSalvateAperte] = useState(false);
+  const risultatoRef = useRef(null);
   const righe = useMemo(() => (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi), [dati]);
   const [rigaIdx, setRigaIdx] = useState(0);
   const [scelti, setScelti] = useState({ Colazione: [], Spuntino: [], Pranzo: [], Cena: [] });
@@ -139,6 +140,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina }) {
       g: t.g + a.g * a.grammi / 100,
     }), { kcal: 0, c: 0, p: 0, g: 0 });
     setRisultato({ generati, totali });
+    setTimeout(() => { if (risultatoRef.current) risultatoRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
   };
 
   const titolo = { margin: 0, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
@@ -200,11 +202,10 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina }) {
             }}>Aggiungi</button>
           </div>
           <button type="button" className="btn" onClick={calcola} style={{ marginTop: 14, width: '100%' }}>Genera giornata</button>
-          <div style={{ fontSize: 11.5, color: '#666', marginTop: 6 }}>Olio e ingredienti sono conteggiati nei macro, grammo per grammo.</div>
         </div>
       </div>
       {risultato && (
-        <div style={riquadro}>
+        <div ref={risultatoRef} style={riquadro}>
           <h2 style={titolo}>GIORNATA GENERATA — {riga.nome || 'Riga macro'}</h2>
           <div style={corpo}>
             {PASTI.map((pasto) => {
