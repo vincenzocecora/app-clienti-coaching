@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
 import { nuovaSchedaVuota, formattaData } from '../../lib/scheda';
+import Tendina from '../../components/Tendina';
 
 export default function Coach() {
   const router = useRouter();
@@ -359,8 +360,8 @@ export default function Coach() {
             ))}
           </div>
         )}
-        {aperta && (
-          <div className="dettaglio-cliente tendina-corpo" style={{ marginTop: 8 }}>
+        <Tendina aperto={aperta}>
+          <div className="dettaglio-cliente" style={{ marginTop: 8 }}>
             <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 6 }}>
               {cliente.stato !== 'approved' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Approva</button>}
               {cliente.stato === 'approved' && <button className="btn secondario" onClick={() => impostaStato(cliente.id, 'disabled')}>Disattiva</button>}
@@ -393,7 +394,7 @@ export default function Coach() {
             <button type="button" onClick={() => setChatAperte({ ...chatAperte, [cliente.id]: !chatAperte[cliente.id] })} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
               <span style={{ fontSize: 13, fontWeight: 700 }}>{chatAperte[cliente.id] ? '▾' : '▸'} Chat</span>
             </button>
-            {chatAperte[cliente.id] && (
+            <Tendina aperto={!!chatAperte[cliente.id]}>
               <>
                 {mieiThread.length === 0 && <p className="etichetta">Nessun messaggio.</p>}
                 {mieiThread.length > 0 && (
@@ -423,12 +424,13 @@ export default function Coach() {
                   <button type="button" className="btn" onClick={() => inviaChat(cliente.id)}>Invia</button>
                 </div>
               </>
-            )}
+            </Tendina>
             <button type="button" onClick={() => setPesiAperti({ ...pesiAperti, [cliente.id]: !pesiAperti[cliente.id] })} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
               <span style={{ fontSize: 13, fontWeight: 700 }}>{pesiAperti[cliente.id] ? '▾' : '▸'} Pesi inviati</span>
             </button>
-            {pesiAperti[cliente.id] && mieiPesi.length === 0 && <p className="etichetta">Nessun peso inviato.</p>}
-            {pesiAperti[cliente.id] && mieiPesi.map((k) => (
+            <Tendina aperto={!!pesiAperti[cliente.id]}>
+            {mieiPesi.length === 0 && <p className="etichetta">Nessun peso inviato.</p>}
+            {mieiPesi.map((k) => (
               <div key={k.id} style={{ marginBottom: 4, background: k.letto ? 'transparent' : '#fff8e1', padding: 4, borderRadius: 6 }}>
                 <strong>{new Date(k.created_at).toLocaleString('it-IT')}</strong> — Peso: {k.peso} kg
                 {!k.letto && <button type="button" className="btn secondario" style={{ marginLeft: 5 }} onClick={() => segnaLetto(k.id)}>Segna letto</button>}
@@ -440,8 +442,9 @@ export default function Coach() {
                 )}
               </div>
             ))}
+            </Tendina>
           </div>
-        )}
+        </Tendina>
       </div>
     );
   };
@@ -473,14 +476,14 @@ export default function Coach() {
         <button type="button" onClick={() => setAttiviAperti(!attiviAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
           {attiviAperti ? '▾' : '▸'} Clienti attivi ({clientiAttivi.length})
         </button>
-        {attiviAperti && <div className="tendina-corpo" style={{ marginTop: 8 }}>{clientiAttivi.map(sezioneCliente)}</div>}
+        <Tendina aperto={attiviAperti}><div style={{ marginTop: 8 }}>{clientiAttivi.map(sezioneCliente)}</div></Tendina>
       </div>
       {clientiDisattivati.length > 0 && (
         <div className="card">
           <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
             {disattivatiAperti ? '▾' : '▸'} Clienti disattivati ({clientiDisattivati.length})
           </button>
-          {disattivatiAperti && <div className="tendina-corpo" style={{ marginTop: 8 }}>{clientiDisattivati.map(sezioneCliente)}</div>}
+          <Tendina aperto={disattivatiAperti}><div style={{ marginTop: 8 }}>{clientiDisattivati.map(sezioneCliente)}</div></Tendina>
         </div>
       )}
       {schedeCestinate.length > 0 && (
@@ -488,8 +491,8 @@ export default function Coach() {
           <button type="button" onClick={() => setCestinoAperto(!cestinoAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
             {cestinoAperto ? '▾' : '▸'} Cestino ({schedeCestinate.length})
           </button>
-          {cestinoAperto && (
-            <div className="tendina-corpo" style={{ marginTop: 8 }}>
+          <Tendina aperto={cestinoAperto}>
+            <div style={{ marginTop: 8 }}>
               <p className="etichetta">Le schede nel Cestino non sono visibili al cliente. Da qui puoi ripristinarle o eliminarle definitivamente.</p>
               {schedeCestinate.map((s) => (
                 <div key={s.id} style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
@@ -504,7 +507,7 @@ export default function Coach() {
                 </div>
               ))}
             </div>
-          )}
+          </Tendina>
         </div>
       )}
       {schedeSenzaCliente.length > 0 && (
@@ -523,7 +526,7 @@ export default function Coach() {
         <button type="button" onClick={() => setResetAperto(!resetAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
           {resetAperto ? '▾' : '▸'} Reimposta password
         </button>
-        {resetAperto && (
+        <Tendina aperto={resetAperto}>
           <div style={{ marginTop: 8 }}>
             <p className="etichetta">Scegli il cliente e inserisci la nuova password (almeno 8 caratteri). Comunicala al cliente in privato.</p>
             <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -543,7 +546,7 @@ export default function Coach() {
               <button className="btn secondario" onClick={reimpostaPasswordSelezionato}>Reimposta password</button>
             </div>
           </div>
-        )}
+        </Tendina>
       </div>
       </div>
     </div>
