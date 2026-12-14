@@ -91,7 +91,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
       <section className="sezione">
         <h2>Dati</h2>
         <div className="corpo">
-          <h3 className="sottotitolo-dati">Anagrafica</h3>
+          <h3 className="sottotitolo-dati">ANAGRAFICA</h3>
           <div className="griglia">
             <div style={{ gridColumn: 'span 2' }}><label>Data di nascita</label>
               <input type="date" style={{ width: '100%' }} value={dati.anagrafica?.dataNascita || ''} onChange={(e) => setSotto('anagrafica', { dataNascita: e.target.value })} />
@@ -107,7 +107,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
             </div>
           </div>
 
-          <h3 className="sottotitolo-dati">Plicometria (mm)</h3>
+          <h3 className="sottotitolo-dati">PLICOMETRIA (mm)</h3>
           <div style={{ marginBottom: 12 }}>
             <label>Sesso</label>
             <div style={{ display: 'flex', gap: 16 }}>
@@ -137,7 +137,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
             <p className="etichetta">Il calcolo compare quando sono compilate le 7 pliche e l’età (dalla data di nascita).</p>
           )}
 
-          <h3 className="sottotitolo-dati">Circonferenze (cm)</h3>
+          <h3 className="sottotitolo-dati">CIRCONFERENZE (cm)</h3>
           <div className="griglia">
             {CIRCONFERENZE.map((k) => (
               <div key={k}><label>{CIRCONFERENZE_LABEL[k]}</label>
@@ -244,7 +244,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
           {(dati.programmi || []).map((pr, pi) => (
             <div key={pi} style={{ marginBottom: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <h3 className="titolo-programma" style={{ margin: 0 }}>Programma {pr.nome}</h3>
+                <h3 className="titolo-programma" style={{ margin: 0 }}>PROGRAMMA {pr.nome}</h3>
                 <select aria-label={`Settimana Programma ${pr.nome}`} value={settimane[pi] || settimanaCorrente} onChange={(ev) => setSettimane((v) => ({ ...v, [pi]: Number(ev.target.value) }))} style={{ fontSize: 11, padding: '1px 4px', width: 92, border: '1px solid #4d0000', borderRadius: 6, color: '#4d0000', background: '#fff', fontWeight: 700 }}>
                   {Array.from({ length: numeroSettimane }, (_, n) => <option key={n + 1} value={n + 1}>Settimana {n + 1}</option>)}
                 </select>
