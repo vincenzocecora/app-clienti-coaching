@@ -146,7 +146,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
             ))}
           </div>
 
-          <h3 className="sottotitolo-dati">BIA (bioimpedenza) — si fa sempre nella valutazione</h3>
+          <h3 className="sottotitolo-dati">BIA (bioimpedenza)</h3>
           <div className="griglia">
             {BIA_CAMPI.map((k) => (
               <div key={k}><label>{BIA_LABEL[k]}</label>
