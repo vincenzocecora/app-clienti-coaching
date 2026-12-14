@@ -160,6 +160,6 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 
 
 
-button, .btn, a.btn { transition: background .6s ease, background-color .6s ease, color .6s ease, border-color .6s ease; }
-.tasto-invertito { background: #fff !important; background-image: none !important; color: #4d0000 !important; border: 2px solid #4d0000 !important; }
-.tasto-invertito * { color: #4d0000 !important; }
+
+@keyframes bounce-tasto { 0% { transform: scale(1); } 30% { transform: scale(.86); } 55% { transform: scale(1.05); } 75% { transform: scale(.97); } 100% { transform: scale(1); } }
+.tasto-bounce { animation: bounce-tasto .65s cubic-bezier(.34,1.56,.64,1) both; }
