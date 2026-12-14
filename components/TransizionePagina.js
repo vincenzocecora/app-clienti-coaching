@@ -3,6 +3,20 @@ import { useEffect } from 'react';
 const TESTI = ['apri la scheda','torna al menù','torna al menu','consigli & elenchi','consigli&elenchi','dati','macro & integrazione','macro&integrazione','allenamento','andamento peso','invia peso'];
 export default function TransizionePagina() {
   useEffect(() => {
+    const chiave = 'posizione-scroll:' + window.location.pathname + window.location.search;
+    try {
+      const salvata = sessionStorage.getItem(chiave);
+      if (salvata) {
+        const y = Number(salvata);
+        [100, 400, 900, 1600].forEach((ms) => setTimeout(() => window.scrollTo(0, y), ms));
+      }
+    } catch (e) {}
+    const salvaScroll = () => { try { sessionStorage.setItem(chiave, String(window.scrollY)); } catch (e) {} };
+    window.addEventListener('scroll', salvaScroll, { passive: true });
+    window.addEventListener('beforeunload', salvaScroll);
+    return () => { window.removeEventListener('scroll', salvaScroll); window.removeEventListener('beforeunload', salvaScroll); };
+  }, []);
+  useEffect(() => {
     let inCorso = false;
     const gestisci = (e) => {
       if (inCorso) return;
