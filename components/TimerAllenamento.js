@@ -17,7 +17,7 @@ function RotellaTimer({ valore, valori, onChange, etichetta }) {
 }
 export default function TimerAllenamento() {
   const [minuti, setMinuti] = useState(1);
-  const [secondi, setSecondi] = useState(30);
+  const [secondi, setSecondi] = useState(0);
   const [rimasti, setRimasti] = useState(null);
   const intervallo = useRef(null);
   const totale = minuti * 60 + secondi;
@@ -39,7 +39,7 @@ export default function TimerAllenamento() {
   const btn = { background: '#fff', color: '#4d0000', border: 'none', borderRadius: 5, width: 30, height: 28, fontWeight: 800, cursor: 'pointer', padding: 0 };
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-      <RotellaTimer valore={minuti} valori={[1,2,3,4,5,6,7,8,9,10]} etichetta="Minuti timer" onChange={(v) => { setMinuti(v); setRimasti(null); }} />
+      <RotellaTimer valore={minuti} valori={[0,1,2,3,4,5,6,7,8,9,10]} etichetta="Minuti timer" onChange={(v) => { setMinuti(v); setRimasti(null); }} />
       <span style={{ color: '#fff', fontWeight: 800 }}>:</span>
       <RotellaTimer valore={secondi} valori={[0,15,30,45]} etichetta="Secondi timer" onChange={(v) => { setSecondi(v); setRimasti(null); }} />
       <span style={{ color: '#fff', fontWeight: 800, fontSize: 13, minWidth: 42, textAlign: 'center' }}>{String(Math.floor(mostra / 60)).padStart(2, '0')}:{String(mostra % 60).padStart(2, '0')}</span>
