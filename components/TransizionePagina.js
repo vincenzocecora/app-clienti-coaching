@@ -23,7 +23,7 @@ export default function TransizionePagina() {
         if (href && !href.startsWith('#') && !href.startsWith('http')) window.location.href = href;
         else el.click();
         inCorso = false;
-      }, 600);
+      }, 320);
     };
     document.addEventListener('click', gestisci, true);
     return () => document.removeEventListener('click', gestisci, true);
