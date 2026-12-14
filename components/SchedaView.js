@@ -22,6 +22,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
   const inizio = dati.dataScheda ? new Date(dati.dataScheda) : null;
   const fine = dati.prossimoCheck?.data ? new Date(dati.prossimoCheck.data) : null;
   const numeroSettimane = inizio && fine && fine > inizio ? Math.max(1, Math.ceil((fine - inizio) / (7 * 24 * 60 * 60 * 1000))) : 6;
+  const settimanaCorrente = inizio ? Math.min(numeroSettimane, Math.max(1, Math.floor((new Date() - inizio) / (7 * 24 * 60 * 60 * 1000)) + 1)) : 1;
   const mostra = (n) => !sezioni || sezioni.includes(n);
   const eta = calcolaEta(dati.anagrafica?.dataNascita);
   const jp = jacksonPollock(dati.pliche || {}, dati.sesso, eta, dati.anagrafica?.peso);
@@ -161,7 +162,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
               <div key={pi} style={{ marginBottom: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                   <h3 className="titolo-programma" style={{ margin: 0 }}>Programma {pr.nome}</h3>
-                  <select aria-label={`Settimana Programma ${pr.nome}`} value={settimane[pi] || 1} onChange={(ev) => setSettimane((v) => ({ ...v, [pi]: Number(ev.target.value) }))} style={{ fontSize: 12.5, padding: '3px 6px', border: '1px solid #4d0000', borderRadius: 6, color: '#4d0000', background: '#fff', fontWeight: 700 }}>
+                  <select aria-label={`Settimana Programma ${pr.nome}`} value={settimane[pi] || settimanaCorrente} onChange={(ev) => setSettimane((v) => ({ ...v, [pi]: Number(ev.target.value) }))} style={{ fontSize: 12.5, padding: '3px 6px', border: '1px solid #4d0000', borderRadius: 6, color: '#4d0000', background: '#fff', fontWeight: 700 }}>
                     {Array.from({ length: numeroSettimane }, (_, n) => <option key={n + 1} value={n + 1}>Settimana {n + 1}</option>)}
                   </select>
                 </div>
@@ -171,10 +172,10 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
                   <tbody>
                     {pr.esercizi.map((e, i) => (
                       <tr key={i}><td><span className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{maiuscolaIniziale(e.nome)}</span></td><td><span className="tecnica-scorrevole">{e.set || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rep || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rec || '—'}</span></td><td>{onKgChange ? (
-                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || 1]?.kg ?? ((settimane[pi] || 1) === 1 ? e.kg : '')) || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value, settimane[pi] || 1)} placeholder="—" ariaLabel={`Kg ${e.nome || ''}`} />
-                      ) : (<span className="tecnica-scorrevole">{(e.settimane?.[settimane[pi] || 1]?.kg ?? ((settimane[pi] || 1) === 1 ? e.kg : '')) || '—'}</span>)}</td><td>{onRepChiuseChange ? (
-                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || 1]?.repChiuse ?? ((settimane[pi] || 1) === 1 ? e.repChiuse : '')) || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value, settimane[pi] || 1)} placeholder="—" ariaLabel={`Rep chiuse ${e.nome || ''}`} />
-                      ) : (<span className="tecnica-scorrevole">{(e.settimane?.[settimane[pi] || 1]?.repChiuse ?? ((settimane[pi] || 1) === 1 ? e.repChiuse : '')) || '—'}</span>)}</td><td><span className="tecnica-scorrevole">{e.tecnica || '—'}</span></td></tr>
+                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value, settimane[pi] || settimanaCorrente)} placeholder="—" ariaLabel={`Kg ${e.nome || ''}`} />
+                      ) : (<span className="tecnica-scorrevole">{(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || '—'}</span>)}</td><td>{onRepChiuseChange ? (
+                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value, settimane[pi] || settimanaCorrente)} placeholder="—" ariaLabel={`Rep chiuse ${e.nome || ''}`} />
+                      ) : (<span className="tecnica-scorrevole">{(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || '—'}</span>)}</td><td><span className="tecnica-scorrevole">{e.tecnica || '—'}</span></td></tr>
                     ))}
                   </tbody>
                 </table></div>
