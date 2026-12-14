@@ -249,7 +249,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                   {Array.from({ length: numeroSettimane }, (_, n) => <option key={n + 1} value={n + 1}>Settimana {n + 1}</option>)}
                 </select>
                 {dati.programmi.length > 1 && (
-                  <button type="button" className="btn secondario" onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi) })}>Rimuovi programma {pr.nome}</button>
+                  <button type="button" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi) })} style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 20, fontWeight: 800, lineHeight: 1, padding: 2, cursor: 'pointer', marginLeft: 'auto' }}>×</button>
                 )}
               </div>
               <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed', minWidth: 560 }}>
