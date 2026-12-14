@@ -23,6 +23,25 @@ const ALIMENTI = [
   ['Insalata', 15, 2.9, 1.4, 0.2], ['Legumi cotti', 116, 20, 9, 0.5], ['Ceci cotti', 164, 27, 9, 2.6],
   ['Fagioli cotti', 127, 23, 9, 0.5], ['Lenticchie cotte', 116, 20, 9, 0.4], ['Cioccolato fondente', 546, 61, 5, 31],
   ['Gallette di riso', 387, 82, 7, 2.8], ['Wasa / cracker', 360, 65, 10, 7], ['Tortilla / piadina', 300, 50, 8, 8],
+  ['Agnello', 294, 0, 25, 21], ['Ananas', 50, 13, 0.5, 0.1], ['Arancia', 47, 12, 0.9, 0.1],
+  ['Asparagi', 20, 3.9, 2.2, 0.1], ['Barbabietola', 43, 10, 1.6, 0.2], ['Broccoli', 34, 6.6, 2.8, 0.4],
+  ['Carote', 41, 10, 0.9, 0.2], ['Cavolfiore', 25, 5, 1.9, 0.3], ['Cetriolo', 15, 3.6, 0.7, 0.1],
+  ['Cipolla', 40, 9, 1.1, 0.1], ['Cornetto', 406, 45, 8, 21], ['Cozze', 86, 3.7, 12, 2.2],
+  ['Crema di riso (polvere)', 380, 85, 7, 1], ['Datteri', 282, 75, 2.5, 0.4], ['Farina di avena', 389, 66, 17, 7],
+  ['Farro (crudo)', 335, 67, 15, 2.1], ['Fesa di tacchino (affettato)', 105, 1, 22, 1.5], ['Fichi', 74, 19, 0.8, 0.3],
+  ['Fragole', 32, 7.7, 0.7, 0.3], ['Funghi', 22, 3.3, 3.1, 0.3], ['Gnocchi di patate', 160, 34, 3.5, 0.5],
+  ['Grana Padano', 398, 0, 33, 29], ['Kiwi', 61, 15, 1.1, 0.5], ['Latte di soia', 43, 3, 3.3, 1.8],
+  ['Lattuga', 15, 2.9, 1.4, 0.2], ['Mais dolce', 96, 21, 3.4, 1.5], ['Melanzane', 25, 6, 1, 0.2],
+  ['Mirtilli', 57, 14, 0.7, 0.3], ['Nocciole', 628, 17, 15, 61], ['Olio di cocco', 862, 0, 0, 100],
+  ['Olive', 115, 6, 0.8, 11], ['Orzo (crudo)', 354, 73, 12, 2.3], ['Pancetta', 458, 1.4, 12, 45],
+  ['Peperoni', 31, 6, 1, 0.3], ['Pera', 57, 15, 0.4, 0.1], ['Pesca', 39, 10, 0.9, 0.3],
+  ['Piselli', 81, 14, 5.4, 0.4], ['Pizza margherita', 266, 33, 11, 10], ['Polenta (cruda)', 362, 79, 8, 1.5],
+  ['Polpo', 82, 2.2, 15, 1], ['Pomodori secchi', 258, 56, 14, 3], ['Prosciutto crudo', 241, 0.5, 27, 14],
+  ['Rucola', 25, 3.7, 2.6, 0.7], ['Salsiccia', 301, 1.4, 12, 27], ['Sardine', 208, 0, 25, 11],
+  ['Sciroppo d\'acero', 260, 67, 0, 0.1], ['Semi di chia', 486, 42, 17, 31], ['Semi di lino', 534, 29, 18, 42],
+  ['Skyr', 63, 4, 11, 0.2], ['Spaghetti (crudi)', 371, 75, 13, 1.5], ['Spinaci', 23, 3.6, 2.9, 0.4],
+  ['Tofu', 76, 1.9, 8, 4.8], ['Uva', 69, 18, 0.7, 0.2], ['Wurstel', 290, 2, 12, 26],
+  ['Zucchine', 17, 3.1, 1.2, 0.3], ['Zucca', 26, 6.5, 1, 0.1], ['Zucchero', 387, 100, 0, 0],
 ].map(([nome, kcal, c, p, g]) => ({ nome, kcal, c, p, g }));
 
 const PASTI = ['Colazione', 'Spuntino', 'Pranzo', 'Cena'];
@@ -60,6 +79,7 @@ export default function GeneratoreAlimentare({ dati, onSalva }) {
   const [risultato, setRisultato] = useState(null);
   const [personalizzato, setPersonalizzato] = useState({ nome: '', c: '', p: '', g: '' });
   const [extra, setExtra] = useState([]);
+  const [ricerca, setRicerca] = useState({});
 
   const riga = righe[Math.min(rigaIdx, Math.max(0, righe.length - 1))] || {};
   const target = {
@@ -122,9 +142,17 @@ export default function GeneratoreAlimentare({ dati, onSalva }) {
                   </span>
                 ))}
               </div>
-              <select value="" onChange={(e) => aggiungi(pasto, e.target.value)} style={select} aria-label={`Aggiungi alimento ${pasto}`}>
+              <input placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ fontSize: 16, padding: '6px 8px', width: '100%', boxSizing: 'border-box', background: '#fff' }} aria-label={`Cerca alimento ${pasto}`} />
+              {(ricerca[pasto] || '').trim() && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
+                  {[...tutti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).filter((a) => a.nome.toLowerCase().includes((ricerca[pasto] || '').trim().toLowerCase())).slice(0, 12).map((a) => (
+                    <button key={a.nome} type="button" onClick={() => { aggiungi(pasto, a.nome); setRicerca({ ...ricerca, [pasto]: '' }); }} style={{ textAlign: 'left', background: '#fff', border: '1px solid #ddd', borderRadius: 6, padding: '7px 9px', fontSize: 13, cursor: 'pointer' }}>{a.nome}</button>
+                  ))}
+                </div>
+              )}
+              <select value="" onChange={(e) => aggiungi(pasto, e.target.value)} style={{ ...select, marginTop: 5 }} aria-label={`Aggiungi alimento ${pasto}`}>
                 <option value="">+ Aggiungi alimento…</option>
-                {tutti.map((a) => <option key={a.nome} value={a.nome}>{a.nome} (K{a.kcal} C{a.c}/P{a.p}/G{a.g} /100g)</option>)}
+                {[...tutti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => <option key={a.nome} value={a.nome}>{a.nome}</option>)}
               </select>
             </div>
           ))}
