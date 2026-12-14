@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
-import { nuovaSchedaVuota, formattaData } from '../../lib/scheda';
+import { nuovaSchedaVuota, formattaData, kcalDaMacro } from '../../lib/scheda';
 import Tendina from '../../components/Tendina';
 
 export default function Coach() {
@@ -18,9 +18,12 @@ export default function Coach() {
   const [chatDraft, setChatDraft] = useState({});
   const [chatAperte, setChatAperte] = useState({});
   const [pesiAperti, setPesiAperti] = useState({});
+  const [macroAperti, setMacroAperti] = useState({});
+  const [macroVisti, setMacroVisti] = useState({});
   const [novitaViste, setNovitaViste] = useState({});
   useEffect(() => {
     try { setNovitaViste(JSON.parse(window.localStorage.getItem('novita-clienti-viste') || '{}')); } catch (e) {}
+    try { setMacroVisti(JSON.parse(window.localStorage.getItem('macro-feedback-visti') || '{}')); } catch (e) {}
   }, []);
   const [confermaEliminaMsg, setConfermaEliminaMsg] = useState(null);
   const [confermaEliminaPesata, setConfermaEliminaPesata] = useState(null);
@@ -290,7 +293,7 @@ export default function Coach() {
     const aprendo = !sezioniAperte[cliente.id];
     if (aprendo) { const viste = { ...novitaViste, [cliente.id]: new Date().toISOString() }; setNovitaViste(viste); try { window.localStorage.setItem('novita-clienti-viste', JSON.stringify(viste)); } catch (e) {} }
     setSezioniAperte({ ...sezioniAperte, [cliente.id]: aprendo });
-    if (!aprendo) { setChatAperte({ ...chatAperte, [cliente.id]: false }); setPesiAperti({ ...pesiAperti, [cliente.id]: false }); }
+    if (!aprendo) { setChatAperte({ ...chatAperte, [cliente.id]: false }); setPesiAperti({ ...pesiAperti, [cliente.id]: false }); setMacroAperti({ ...macroAperti, [cliente.id]: false }); }
     if (aprendo) {
       await supabase.from('messaggi').update({ letto: true }).eq('cliente_id', cliente.id).eq('autore', 'cliente').eq('letto', false);
       await supabase.from('checks').update({ letto: true }).eq('cliente_id', cliente.id).not('note', 'is', null).eq('letto', false);
@@ -333,10 +336,13 @@ export default function Coach() {
       ...mieiMessaggi.map((m) => ({ id: `m-${m.id}`, lato: m.autore, testo: m.testo, data: m.created_at })),
     ].sort((a, b) => new Date(a.data) - new Date(b.data));
     const mieiPesi = mieiCheck.filter((k) => k.peso != null);
+    const mieiMacro = mieSchede.flatMap((sch) => (sch.dati?.feedbackMacro || []).map((f) => ({ ...f, scheda: sch })));
+    const nuoviMacro = Math.max(0, mieiMacro.length - (macroVisti[cliente.id] || 0));
     const novita = [
       ...mieiCheck.filter((k) => !k.letto && k.peso != null).map((k) => ({ id: `p-${k.id}`, testo: `Peso aggiornato: ${k.peso} kg`, data: k.created_at })),
       ...mieiCheck.filter((k) => !k.letto && k.note).map((k) => ({ id: `n-${k.id}`, testo: k.note, data: k.created_at })),
       ...mieiMessaggi.filter((m) => m.autore === 'cliente' && !m.letto).map((m) => ({ id: `m-${m.id}`, testo: m.testo, data: m.created_at })),
+      ...(nuoviMacro > 0 ? mieiMacro.slice(-nuoviMacro).map((f, i) => ({ id: `mf-${i}-${f.testo}`, testo: `Macro feedback: ${f.testo}`, data: new Date().toISOString() })) : []),
     ].filter((n) => !novitaViste[cliente.id] || new Date(n.data) > new Date(novitaViste[cliente.id])).sort((a, b) => new Date(a.data) - new Date(b.data));
     const aperta = sezioniAperte[cliente.id] === true;
     return (
@@ -442,6 +448,20 @@ export default function Coach() {
                 )}
               </div>
             ))}
+            </Tendina>
+            <button type="button" onClick={() => { const aprendo = !macroAperti[cliente.id]; setMacroAperti({ ...macroAperti, [cliente.id]: aprendo }); if (aprendo) { const visti = { ...macroVisti, [cliente.id]: mieiMacro.length }; setMacroVisti(visti); try { window.localStorage.setItem('macro-feedback-visti', JSON.stringify(visti)); } catch (e) {} } }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
+              <span style={{ fontSize: 13, fontWeight: 700 }}>{macroAperti[cliente.id] ? '▾' : '▸'} Macro feedback{nuoviMacro > 0 && <span style={{ display: 'inline-block', background: 'var(--bordeaux)', color: '#fff', borderRadius: 10, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviMacro} {nuoviMacro === 1 ? 'nuovo' : 'nuovi'}</span>}</span>
+            </button>
+            <Tendina aperto={!!macroAperti[cliente.id]}>
+              {mieiMacro.length === 0 && <p className="etichetta">Nessun macro feedback.</p>}
+              {mieiMacro.map((f, i) => (
+                <div key={i} style={{ marginBottom: 8 }}>
+                  {(f.scheda.dati?.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).map((r, j) => (
+                    <div key={j} style={{ fontWeight: 700, color: '#4d0000', fontSize: 13 }}>{r.nome ? `${r.nome}  ` : ''}K{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}  C{r.carboidrati || '—'}/P{r.proteine || '—'}/G{r.grassi || '—'}</div>
+                  ))}
+                  <div style={{ fontSize: 13 }}>{f.testo}</div>
+                </div>
+              ))}
             </Tendina>
           </div>
         </Tendina>
