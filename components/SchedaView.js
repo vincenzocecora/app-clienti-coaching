@@ -161,7 +161,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
               <div key={pi} style={{ marginBottom: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                   <h3 className="titolo-programma" style={{ margin: 0 }}>Programma {pr.nome}</h3>
-                  <select aria-label={`Settimana Programma ${pr.nome}`} value={settimane[pi] || 1} onChange={(ev) => setSettimane((v) => ({ ...v, [pi]: Number(ev.target.value) }))} style={{ fontSize: 16, padding: '4px 8px', border: '1px solid #4d0000', borderRadius: 6, color: '#4d0000', background: '#fff', fontWeight: 700 }}>
+                  <select aria-label={`Settimana Programma ${pr.nome}`} value={settimane[pi] || 1} onChange={(ev) => setSettimane((v) => ({ ...v, [pi]: Number(ev.target.value) }))} style={{ fontSize: 12.5, padding: '3px 6px', border: '1px solid #4d0000', borderRadius: 6, color: '#4d0000', background: '#fff', fontWeight: 700 }}>
                     {Array.from({ length: numeroSettimane }, (_, n) => <option key={n + 1} value={n + 1}>Settimana {n + 1}</option>)}
                   </select>
                 </div>
