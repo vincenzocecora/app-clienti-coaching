@@ -130,6 +130,19 @@ export default function SchedaCliente() {
     setModificato(true);
   };
 
+  const aggiornaFeedbackMacro = (testo, settimana) => {
+    const base = datiRef.current || dati;
+    if (!base) return;
+    setDati({ ...base, feedbackMacro: [...(base.feedbackMacro || []), { settimana, testo }] });
+    setModificato(true);
+  };
+  const eliminaFeedbackMacro = (i) => {
+    const base = datiRef.current || dati;
+    if (!base) return;
+    setDati({ ...base, feedbackMacro: (base.feedbackMacro || []).filter((_, j) => j !== i) });
+    setModificato(true);
+  };
+
   if (errore) return <div className="errore">{errore}</div>;
   if (!dati) return <p>Caricamento…</p>;
 
@@ -159,7 +172,7 @@ export default function SchedaCliente() {
                   </p>
                 </>
               )}
-              <SchedaView dati={dati} onKgChange={sezione === 'allenamento' ? aggiornaKg : undefined} onRepChiuseChange={sezione === 'allenamento' ? aggiornaRepChiuse : undefined} onNotaChange={sezione === 'allenamento' ? aggiornaNota : undefined} onEliminaNota={sezione === 'allenamento' ? eliminaNota : undefined} sezioni={numeri[sezione]} senzaIntestazione />
+              <SchedaView dati={dati} onKgChange={sezione === 'allenamento' ? aggiornaKg : undefined} onRepChiuseChange={sezione === 'allenamento' ? aggiornaRepChiuse : undefined} onNotaChange={sezione === 'allenamento' ? aggiornaNota : undefined} onEliminaNota={sezione === 'allenamento' ? eliminaNota : undefined} onFeedbackMacro={sezione === 'macro' ? aggiornaFeedbackMacro : undefined} onEliminaFeedbackMacro={sezione === 'macro' ? eliminaFeedbackMacro : undefined} sezioni={numeri[sezione]} senzaIntestazione />
             </>
           )}
         </div>
