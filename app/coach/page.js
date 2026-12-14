@@ -20,10 +20,12 @@ export default function Coach() {
   const [pesiAperti, setPesiAperti] = useState({});
   const [macroAperti, setMacroAperti] = useState({});
   const [macroVisti, setMacroVisti] = useState({});
+  const [macroAnteprimaVisti, setMacroAnteprimaVisti] = useState({});
   const [novitaViste, setNovitaViste] = useState({});
   useEffect(() => {
     try { setNovitaViste(JSON.parse(window.localStorage.getItem('novita-clienti-viste') || '{}')); } catch (e) {}
     try { setMacroVisti(JSON.parse(window.localStorage.getItem('macro-feedback-visti') || '{}')); } catch (e) {}
+    try { setMacroAnteprimaVisti(JSON.parse(window.localStorage.getItem('macro-anteprima-visti') || '{}')); } catch (e) {}
   }, []);
   const [confermaEliminaMsg, setConfermaEliminaMsg] = useState(null);
   const [confermaEliminaPesata, setConfermaEliminaPesata] = useState(null);
@@ -301,7 +303,9 @@ export default function Coach() {
   // cliente e vecchi feedback con nota); i pesi restano con "Segna letto".
   const apriChiudiSezione = async (cliente) => {
     const aprendo = !sezioniAperte[cliente.id];
-    if (aprendo) { const viste = { ...novitaViste, [cliente.id]: new Date().toISOString() }; setNovitaViste(viste); try { window.localStorage.setItem('novita-clienti-viste', JSON.stringify(viste)); } catch (e) {} }
+    if (aprendo) { const viste = { ...novitaViste, [cliente.id]: new Date().toISOString() }; setNovitaViste(viste); try { window.localStorage.setItem('novita-clienti-viste', JSON.stringify(viste)); } catch (e) {}
+      const totaleMacro = schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata).reduce((n, sch) => n + (sch.dati?.feedbackMacro || []).length, 0);
+      const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: totaleMacro }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {} }
     setSezioniAperte({ ...sezioniAperte, [cliente.id]: aprendo });
     if (!aprendo) { setChatAperte({ ...chatAperte, [cliente.id]: false }); setPesiAperti({ ...pesiAperti, [cliente.id]: false }); setMacroAperti({ ...macroAperti, [cliente.id]: false }); }
     if (aprendo) {
@@ -348,11 +352,12 @@ export default function Coach() {
     const mieiPesi = mieiCheck.filter((k) => k.peso != null);
     const mieiMacro = mieSchede.flatMap((sch) => (sch.dati?.feedbackMacro || []).map((f) => ({ ...f, scheda: sch })));
     const nuoviMacro = Math.max(0, mieiMacro.length - (macroVisti[cliente.id] || 0));
+    const nuoviMacroAnteprima = Math.max(0, mieiMacro.length - (macroAnteprimaVisti[cliente.id] || 0));
     const novita = [
       ...mieiCheck.filter((k) => !k.letto && k.peso != null).map((k) => ({ id: `p-${k.id}`, testo: `Peso aggiornato: ${k.peso} kg`, data: k.created_at })),
       ...mieiCheck.filter((k) => !k.letto && k.note).map((k) => ({ id: `n-${k.id}`, testo: k.note, data: k.created_at })),
       ...mieiMessaggi.filter((m) => m.autore === 'cliente' && !m.letto).map((m) => ({ id: `m-${m.id}`, testo: m.testo, data: m.created_at })),
-      ...(nuoviMacro > 0 ? mieiMacro.slice(-nuoviMacro).map((f, i) => ({ id: `mf-${i}-${f.testo}`, testo: `Macro feedback: ${f.testo}`, data: new Date().toISOString() })) : []),
+      ...(nuoviMacroAnteprima > 0 ? mieiMacro.slice(-nuoviMacroAnteprima).map((f, i) => ({ id: `mf-${i}-${f.testo}`, testo: `Macro feedback: ${f.testo}`, data: new Date().toISOString() })) : []),
     ].filter((n) => !novitaViste[cliente.id] || new Date(n.data) > new Date(novitaViste[cliente.id])).sort((a, b) => new Date(a.data) - new Date(b.data));
     const aperta = sezioniAperte[cliente.id] === true;
     return (
