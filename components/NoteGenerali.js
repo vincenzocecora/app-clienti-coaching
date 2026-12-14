@@ -1,13 +1,29 @@
 'use client';
-import { useState } from 'react';
-export default function NoteGenerali({ note, settimana, onInvia, onElimina }) {
+import { useEffect, useRef, useState } from 'react';
+function RotellaFame({ valore, onChange }) {
+  const ref = useRef(null);
+  useEffect(() => { if (ref.current) ref.current.scrollTop = (valore - 1) * 24; }, []);
+  return (
+    <span data-rotella-timer="1" ref={ref} aria-label="Sensazione di fame"
+      onScroll={(e) => { const v = Math.max(1, Math.min(10, Math.round(e.currentTarget.scrollTop / 24) + 1)); if (v !== valore) onChange(v); }}
+      style={{ display: 'inline-block', width: 42, height: 48, overflowY: 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain', touchAction: 'pan-y', background: '#fff', border: '1px solid #ddd', borderRadius: 6, scrollbarWidth: 'none', verticalAlign: 'middle' }}>
+      <span style={{ display: 'block', height: 12 }} />
+      {[1,2,3,4,5,6,7,8,9,10].map((n) => (
+        <span key={n} style={{ display: 'block', height: 24, lineHeight: '24px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: 14, fontWeight: 800, color: n === valore ? '#4d0000' : '#bbb' }}>{n}</span>
+      ))}
+      <span style={{ display: 'block', height: 12 }} />
+    </span>
+  );
+}
+export default function NoteGenerali({ note, settimana, onInvia, onElimina, titolo, conFame }) {
   const [aperto, setAperto] = useState(false);
   const [testo, setTesto] = useState('');
-  const invia = () => { const t = testo.trim(); if (!t || !onInvia) return; onInvia(t, settimana); setTesto(''); };
+  const [fame, setFame] = useState(5);
+  const invia = () => { const t = testo.trim(); if (!onInvia) return; if (!conFame && !t) return; onInvia(conFame ? `Fame ${fame}/10${t ? ` — ${t}` : ''}` : t, settimana); setTesto(''); };
   return (
     <div style={{ marginTop: 10 }}>
       <button type="button" onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '5px 10px', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-        {aperto ? '▾' : '▸'} Note generali
+        {aperto ? '▾' : '▸'} {titolo || 'Note generali'}
       </button>
       {aperto && (
         <div style={{ border: '1px solid #e3d5d5', borderTop: 'none', borderRadius: '0 0 6px 6px', padding: 7, background: '#fff' }}>
@@ -18,6 +34,13 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina }) {
               {onElimina && <button type="button" aria-label="Elimina nota" onClick={() => onElimina(i)} style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, lineHeight: 1, padding: 0, width: 16, height: 16, cursor: 'pointer', flex: '0 0 auto' }}>×</button>}
             </div>
           ))}
+          {onInvia && conFame && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
+              <span style={{ fontSize: 13 }}>Sensazione di fame</span>
+              <RotellaFame valore={fame} onChange={setFame} />
+              <span style={{ fontSize: 12, color: '#888' }}>1 pienezza estrema — 10 fame estrema</span>
+            </div>
+          )}
           {onInvia && (
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
               <textarea value={testo} onChange={(e) => setTesto(e.target.value)} placeholder="Scrivi una nota…" rows={1} style={{ flex: 1, fontSize: 16, padding: '5px 8px', border: '1px solid #ccc', borderRadius: 6, resize: 'none' }} />

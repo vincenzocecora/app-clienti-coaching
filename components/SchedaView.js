@@ -18,7 +18,7 @@ import { useState } from 'react';
 // numerica non ha il trattino, e serve poter scrivere anche 140-120 o 10-8.
 // Con la prop opzionale sezioni (es. [1] o [2, 3]) mostra solo quelle
 // sezioni, con la stessa grafica; senza, mostra la scheda intera.
-export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNotaChange, onEliminaNota, sezioni, senzaIntestazione }) {
+export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNotaChange, onEliminaNota, onFeedbackMacro, onEliminaFeedbackMacro, sezioni, senzaIntestazione }) {
   const [settimane, setSettimane] = useState({});
   const inizio = dati.dataScheda ? new Date(dati.dataScheda) : null;
   const fine = dati.prossimoCheck?.data ? new Date(dati.prossimoCheck.data) : null;
@@ -112,6 +112,10 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNota
             <div style={{ fontSize: 12.5, lineHeight: 1.45, whiteSpace: 'pre-wrap' }}>{dati.noteMacro}</div>
           </div>
         </section>
+      )}
+
+      {mostra(2) && (
+        <NoteGenerali titolo="Feedback su macro e kcal" conFame note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={onFeedbackMacro} onElimina={onEliminaFeedbackMacro} />
       )}
 
       {mostra(3) && integrazione.length > 0 && (

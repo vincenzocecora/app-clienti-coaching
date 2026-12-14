@@ -189,6 +189,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
         <h2>Note</h2>
         <div className="corpo">
           <textarea value={dati.noteMacro || ''} onChange={(e) => set({ noteMacro: e.target.value })} placeholder="Scrivi qui le note sui macro…" rows={3} style={{ width: '100%', fontSize: 16 }} />
+          <NoteGenerali titolo="Feedback su macro e kcal" conFame note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={(testo, settimana) => set({ feedbackMacro: [...(dati.feedbackMacro || []), { settimana, testo }] })} onElimina={(i) => set({ feedbackMacro: (dati.feedbackMacro || []).filter((_, j) => j !== i) })} />
         </div>
       </section>
 
