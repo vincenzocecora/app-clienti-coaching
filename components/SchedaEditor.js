@@ -6,12 +6,18 @@ import {
   TEMPI_CARDIO, VELOCITA, calcolaEta, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate,
 } from '../lib/scheda';
 import CampoMultiriga from './CampoMultiriga';
+import { useState } from 'react';
 
 // Editor completo della scheda. `dati` è l'oggetto JSON, `onChange(nuoviDati)` lo aggiorna.
 // Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
 // `programmiCopiati` è il programma copiato da un'altra scheda (solo sezione 6),
 // mostrato come promemoria: i tasti Copia/Incolla stanno a fondo pagina.
 export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
+  const [settimane, setSettimane] = useState({});
+  const inizioSett = dati.dataScheda ? new Date(dati.dataScheda) : null;
+  const fineSett = dati.prossimoCheck?.data ? new Date(dati.prossimoCheck.data) : null;
+  const numeroSettimane = inizioSett && fineSett && fineSett > inizioSett ? Math.max(1, Math.ceil((fineSett - inizioSett) / (7 * 24 * 60 * 60 * 1000))) : 6;
+  const settimanaCorrente = inizioSett ? Math.min(numeroSettimane, Math.max(1, Math.floor((new Date() - inizioSett) / (7 * 24 * 60 * 60 * 1000)) + 1)) : 1;
   const set = (patch) => onChange({ ...dati, ...patch });
   const setSotto = (chiave, patch) => set({ [chiave]: { ...dati[chiave], ...patch } });
 
@@ -215,6 +221,9 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
             <div key={pi} style={{ marginBottom: 20 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <h3 className="titolo-programma" style={{ margin: 0 }}>Programma {pr.nome}</h3>
+                <select aria-label={`Settimana Programma ${pr.nome}`} value={settimane[pi] || settimanaCorrente} onChange={(ev) => setSettimane((v) => ({ ...v, [pi]: Number(ev.target.value) }))} style={{ fontSize: 12.5, padding: '3px 6px', border: '1px solid #4d0000', borderRadius: 6, color: '#4d0000', background: '#fff', fontWeight: 700 }}>
+                  {Array.from({ length: numeroSettimane }, (_, n) => <option key={n + 1} value={n + 1}>Settimana {n + 1}</option>)}
+                </select>
                 {dati.programmi.length > 1 && (
                   <button type="button" className="btn secondario" onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi) })}>Rimuovi programma {pr.nome}</button>
                 )}
@@ -229,8 +238,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                       <td><CampoMultiriga scorrevole value={e.set || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { set: ev.target.value })} placeholder="•" /></td>
                       <td><CampoMultiriga scorrevole value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
                       <td><CampoMultiriga scorrevole value={e.rec || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rec: ev.target.value })} placeholder="•" /></td>
-                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={e.kg || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { kg: ev.target.value })} placeholder="•" /></td>
-                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={e.repChiuse || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { repChiuse: ev.target.value })} placeholder="•" ariaLabel={`Rep chiuse ${e.nome || ''}`} /></td>
+                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || ''} onChange={(ev) => { const w = settimane[pi] || settimanaCorrente; aggiornaEsercizio(pi, ei, { ...(w === 1 ? { kg: ev.target.value } : {}), settimane: { ...(e.settimane || {}), [w]: { ...(e.settimane?.[w] || {}), kg: ev.target.value } } }); }} placeholder="•" /></td>
+                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || ''} onChange={(ev) => { const w = settimane[pi] || settimanaCorrente; aggiornaEsercizio(pi, ei, { ...(w === 1 ? { repChiuse: ev.target.value } : {}), settimane: { ...(e.settimane || {}), [w]: { ...(e.settimane?.[w] || {}), repChiuse: ev.target.value } } }); }} placeholder="•" ariaLabel={`Rep chiuse ${e.nome || ''}`} /></td>
                       <td>
                         <select value={e.tecnica || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { tecnica: ev.target.value })}>
                           <option value="">—</option>
