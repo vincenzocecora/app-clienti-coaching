@@ -6,6 +6,7 @@ import {
   calcolaEta, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
 } from '../lib/scheda';
 import CampoMultiriga from './CampoMultiriga';
+import NoteGenerali from './NoteGenerali';
 import { useState } from 'react';
 
 // Vista in sola lettura della scheda (cliente) + stampa PDF via window.print().
@@ -17,7 +18,7 @@ import { useState } from 'react';
 // numerica non ha il trattino, e serve poter scrivere anche 140-120 o 10-8.
 // Con la prop opzionale sezioni (es. [1] o [2, 3]) mostra solo quelle
 // sezioni, con la stessa grafica; senza, mostra la scheda intera.
-export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezioni, senzaIntestazione }) {
+export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNotaChange, sezioni, senzaIntestazione }) {
   const [settimane, setSettimane] = useState({});
   const inizio = dati.dataScheda ? new Date(dati.dataScheda) : null;
   const fine = dati.prossimoCheck?.data ? new Date(dati.prossimoCheck.data) : null;
@@ -179,6 +180,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
                     ))}
                   </tbody>
                 </table></div>
+                <NoteGenerali note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={onNotaChange ? (testo, settimana) => onNotaChange(pi, testo, settimana) : undefined} />
               </div>
               );
             })}

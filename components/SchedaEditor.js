@@ -6,6 +6,7 @@ import {
   TEMPI_CARDIO, VELOCITA, calcolaEta, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate,
 } from '../lib/scheda';
 import CampoMultiriga from './CampoMultiriga';
+import NoteGenerali from './NoteGenerali';
 import { useState } from 'react';
 
 // Editor completo della scheda. `dati` è l'oggetto JSON, `onChange(nuoviDati)` lo aggiorna.
@@ -269,6 +270,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                 </tbody>
               </table></div>
               <button type="button" className="btn secondario" style={{ marginTop: 8 }} onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
+              <NoteGenerali note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={(testo, settimana) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), { settimana, testo }] } : p)) })} />
             </div>
           ))}
           <button type="button" className="btn secondario" onClick={() => {
