@@ -6,6 +6,7 @@ import {
   calcolaEta, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
 } from '../lib/scheda';
 import CampoMultiriga from './CampoMultiriga';
+import { useState } from 'react';
 
 // Vista in sola lettura della scheda (cliente) + stampa PDF via window.print().
 // Le parti vuote non compaiono (regola Fase 0, punto 6).
@@ -17,6 +18,7 @@ import CampoMultiriga from './CampoMultiriga';
 // Con la prop opzionale sezioni (es. [1] o [2, 3]) mostra solo quelle
 // sezioni, con la stessa grafica; senza, mostra la scheda intera.
 export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezioni, senzaIntestazione }) {
+  const [settimane, setSettimane] = useState({});
   const mostra = (n) => !sezioni || sezioni.includes(n);
   const eta = calcolaEta(dati.anagrafica?.dataNascita);
   const jp = jacksonPollock(dati.pliche || {}, dati.sesso, eta, dati.anagrafica?.peso);
@@ -154,17 +156,22 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
               const tecnicaPx = Math.max(64, ...pr.esercizi.map((e) => Math.ceil(((e.tecnica || '—').length) * 7.6) + 18));
               return (
               <div key={pi} style={{ marginBottom: 16 }}>
-                <h3 className="titolo-programma">Programma {pr.nome}</h3>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <h3 className="titolo-programma" style={{ margin: 0 }}>Programma {pr.nome}</h3>
+                  <select aria-label={`Settimana Programma ${pr.nome}`} value={settimane[pi] || 1} onChange={(ev) => setSettimane((v) => ({ ...v, [pi]: Number(ev.target.value) }))} style={{ fontSize: 16, padding: '4px 8px', border: '1px solid #4d0000', borderRadius: 6, color: '#4d0000', background: '#fff', fontWeight: 700 }}>
+                    {Array.from({ length: 18 }, (_, n) => <option key={n + 1} value={n + 1}>Settimana {n + 1}</option>)}
+                  </select>
+                </div>
                 <div className="tabella-scroll"><table className="tabella centrata-verticale" style={{ tableLayout: 'fixed', minWidth: 403 + tecnicaPx }}>
                   <colgroup><col style={{ width: 123 }} /><col style={{ width: 53 }} /><col style={{ width: 53 }} /><col style={{ width: 44 }} /><col style={{ width: 53 }} /><col style={{ width: 78 }} /><col style={{ width: tecnicaPx }} /></colgroup>
                   <thead><tr style={{ whiteSpace: 'nowrap' }}><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th></tr></thead>
                   <tbody>
                     {pr.esercizi.map((e, i) => (
                       <tr key={i}><td><span className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{maiuscolaIniziale(e.nome)}</span></td><td><span className="tecnica-scorrevole">{e.set || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rep || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rec || '—'}</span></td><td>{onKgChange ? (
-                        <CampoMultiriga scorrevole className="input-kg-rep" value={e.kg || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value)} placeholder="—" ariaLabel={`Kg ${e.nome || ''}`} />
-                      ) : (<span className="tecnica-scorrevole">{e.kg || '—'}</span>)}</td><td>{onRepChiuseChange ? (
-                        <CampoMultiriga scorrevole className="input-kg-rep" value={e.repChiuse || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value)} placeholder="—" ariaLabel={`Rep chiuse ${e.nome || ''}`} />
-                      ) : (<span className="tecnica-scorrevole">{e.repChiuse || '—'}</span>)}</td><td><span className="tecnica-scorrevole">{e.tecnica || '—'}</span></td></tr>
+                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || 1]?.kg ?? ((settimane[pi] || 1) === 1 ? e.kg : '')) || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value, settimane[pi] || 1)} placeholder="—" ariaLabel={`Kg ${e.nome || ''}`} />
+                      ) : (<span className="tecnica-scorrevole">{(e.settimane?.[settimane[pi] || 1]?.kg ?? ((settimane[pi] || 1) === 1 ? e.kg : '')) || '—'}</span>)}</td><td>{onRepChiuseChange ? (
+                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || 1]?.repChiuse ?? ((settimane[pi] || 1) === 1 ? e.repChiuse : '')) || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value, settimane[pi] || 1)} placeholder="—" ariaLabel={`Rep chiuse ${e.nome || ''}`} />
+                      ) : (<span className="tecnica-scorrevole">{(e.settimane?.[settimane[pi] || 1]?.repChiuse ?? ((settimane[pi] || 1) === 1 ? e.repChiuse : '')) || '—'}</span>)}</td><td><span className="tecnica-scorrevole">{e.tecnica || '—'}</span></td></tr>
                     ))}
                   </tbody>
                 </table></div>
