@@ -34,6 +34,8 @@ export default function Coach() {
   const [sezioniAperte, setSezioniAperte] = useState({});
   const [ricerca, setRicerca] = useState('');
   const [nuovaPassword, setNuovaPassword] = useState({});
+  const [rinominaAperta, setRinominaAperta] = useState({});
+  const [nuovoNome, setNuovoNome] = useState({});
   const [confermaElimina, setConfermaElimina] = useState(null);
   const [confermaEliminaCliente, setConfermaEliminaCliente] = useState(null);
   const [confermaEliminaDefinitiva, setConfermaEliminaDefinitiva] = useState(null);
@@ -103,6 +105,14 @@ export default function Coach() {
       if (registra && cliente) registraAzione({ tipo: 'stato-cliente', etichetta: `stato di ${cliente.nome || cliente.email}`, clienteId: id, statoPrecedente: cliente.stato });
       setMessaggio(`Cliente ${stato === 'approved' ? 'approvato' : 'disattivato'}.`); carica();
     }
+  };
+
+  const rinominaCliente = async (cliente) => {
+    const nome = (nuovoNome[cliente.id] || '').trim();
+    if (!nome) { setMessaggio('Scrivi il nuovo nome.'); return; }
+    const { error } = await supabase.from('profiles').update({ nome }).eq('id', cliente.id);
+    if (error) setMessaggio(`Errore: ${error.message}`);
+    else { setRinominaAperta({ ...rinominaAperta, [cliente.id]: false }); setMessaggio('Cliente rinominato.'); carica(); }
   };
 
   // Segna/toglie il segno "programmazione da sviluppare": il nome del
@@ -369,19 +379,26 @@ export default function Coach() {
         <Tendina aperto={aperta}>
           <div className="dettaglio-cliente" style={{ marginTop: 8 }}>
             <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 6 }}>
-              {cliente.stato !== 'approved' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Approva</button>}
-              {cliente.stato === 'approved' && <button className="btn secondario" onClick={() => impostaStato(cliente.id, 'disabled')}>Disattiva</button>}
               {cliente.stato === 'disabled' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Riattiva</button>}
-              <button className="btn secondario" onClick={() => nuovaScheda(cliente)}>+ Nuova scheda</button>
+              <button className="btn secondario" onClick={() => nuovaScheda(cliente)}>Nuova scheda</button>
+              <button type="button" className="btn secondario" onClick={() => { setRinominaAperta({ ...rinominaAperta, [cliente.id]: !rinominaAperta[cliente.id] }); setNuovoNome({ ...nuovoNome, [cliente.id]: cliente.nome || '' }); }}>Rinomina</button>
+              {cliente.stato === 'pending' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Approva</button>}
+              {cliente.stato === 'approved' && <button className="btn secondario" onClick={() => impostaStato(cliente.id, 'disabled')}>Disattiva</button>}
               {cliente.ruolo !== 'coach' && (confermaEliminaCliente === cliente.id ? (
                 <span>
                   <button type="button" className="btn pericolo" onClick={() => eliminaCliente(cliente)}>Conferma elimina</button>{' '}
                   <button type="button" className="btn secondario" onClick={() => setConfermaEliminaCliente(null)}>Annulla</button>
                 </span>
               ) : (
-                <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaCliente(cliente.id)}>Elimina cliente</button>
+                <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaCliente(cliente.id)}>Elimina</button>
               ))}
             </div>
+            {rinominaAperta[cliente.id] && (
+              <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginBottom: 6 }}>
+                <input value={nuovoNome[cliente.id] || ''} onChange={(e) => setNuovoNome({ ...nuovoNome, [cliente.id]: e.target.value })} placeholder="Nuovo nome" className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, background: '#fff' }} />
+                <button type="button" className="btn" onClick={() => rinominaCliente(cliente)} aria-label="Conferma rinomina">✓</button>
+              </div>
+            )}
             <h4>Schede</h4>
             {mieSchede.length === 0 && <p className="etichetta">Nessuna scheda.</p>}
             {mieSchede.map((s) => (
