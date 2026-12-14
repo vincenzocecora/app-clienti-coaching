@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
 import Contatti from '../../components/Contatti';
+import Tendina from '../../components/Tendina';
 
 import { formattaData } from '../../lib/scheda';
 
@@ -271,8 +272,8 @@ export default function Cliente() {
               <span style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{progAperto ? '▾' : '▸'} Programmazioni</span>
               <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Tutte le schede, in ordine di data</div>
             </button>
-            {progAperto && (
-              <div className="tendina-corpo" style={{ borderTop: '1px solid #eee', padding: '10px 14px 14px' }}>
+            <Tendina aperto={progAperto}>
+              <div style={{ borderTop: '1px solid #eee', padding: '10px 14px 14px' }}>
                 {schedeOrdinate.length === 0 && <p className="etichetta">Nessuna scheda ancora: il coach la preparerà per te.</p>}
                 {schedeOrdinate.map((s) => (
                   <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: schedeOrdinate.length > 1 ? 8 : 0 }}>
@@ -281,7 +282,7 @@ export default function Cliente() {
                   </div>
                 ))}
               </div>
-            )}
+            </Tendina>
           </div>
           <button type="button" onClick={() => apriVista('peso')} style={{ background: '#fff', border: 'none', borderRadius: 10, padding: 14, textAlign: 'left', cursor: 'pointer' }}>
             <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Andamento peso</div>
@@ -303,8 +304,8 @@ export default function Cliente() {
                 ))}
               </div>
             )}
-            {chatAperta && (
-              <div className="tendina-corpo" style={{ marginTop: 8 }}>
+            <Tendina aperto={chatAperta}>
+              <div style={{ marginTop: 8 }}>
                 {thread.length === 0 && <div style={{ fontSize: 12, color: '#666' }}>Nessun messaggio ancora. Scrivi qui sotto.</div>}
                 {thread.length > 0 && (
                   <div ref={threadRef} style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 260, overflowY: 'auto' }}>
@@ -317,7 +318,7 @@ export default function Cliente() {
                   </div>
                 )}
               </div>
-            )}
+            </Tendina>
             <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end', marginTop: 8 }}>
               <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, background: '#fff' }} />
               <button type="button" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
