@@ -1,24 +1,29 @@
 'use client';
 import { useEffect } from 'react';
+const TESTI = ['apri la scheda','torna al menù','torna al menu','consigli & elenchi','consigli&elenchi','dati','macro & integrazione','macro&integrazione','allenamento','andamento peso','invia peso'];
 export default function TransizionePagina() {
   useEffect(() => {
+    let inCorso = false;
     const gestisci = (e) => {
-      const el = e.target.closest && e.target.closest('button, a.btn, a[href]');
+      if (inCorso) return;
+      const el = e.target.closest && e.target.closest('button, a[href]');
       if (!el) return;
-      const stile = window.getComputedStyle(el);
-      const sfondo = `${stile.backgroundColor} ${stile.backgroundImage}`;
-      const bordeaux = sfondo.includes('77, 0, 0') || sfondo.includes('58, 0, 0') || sfondo.includes('#4d0000');
-      if (bordeaux) {
-        el.classList.add('tasto-invertito');
-        setTimeout(() => el.classList.remove('tasto-invertito'), 900);
-      }
+      const testo = (el.textContent || '').trim().toLowerCase();
+      const aria = (el.getAttribute('aria-label') || '').toLowerCase();
+      const titolo = (el.getAttribute('title') || '').toLowerCase();
+      const match = TESTI.some((t) => testo === t || testo.startsWith(t)) || aria.includes('invia feedback') || titolo.includes('ricarica');
+      if (!match) return;
+      e.preventDefault(); e.stopPropagation();
+      inCorso = true;
+      el.classList.remove('tasto-bounce'); void el.offsetWidth; el.classList.add('tasto-bounce');
       const link = el.closest('a[href]');
-      if (link && bordeaux) {
-        const href = link.getAttribute('href');
-        if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
-        e.preventDefault();
-        setTimeout(() => { window.location.href = href; }, 650);
-      }
+      const href = link ? link.getAttribute('href') : null;
+      setTimeout(() => {
+        el.classList.remove('tasto-bounce');
+        if (href && !href.startsWith('#') && !href.startsWith('http')) window.location.href = href;
+        else el.click();
+        inCorso = false;
+      }, 600);
     };
     document.addEventListener('click', gestisci, true);
     return () => document.removeEventListener('click', gestisci, true);
