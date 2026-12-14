@@ -1,0 +1,190 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { kcalDaMacro } from '../lib/scheda';
+
+// Valori per 100g: [kcal, carboidrati, proteine, grassi]
+const ALIMENTI = [
+  ['Avena', 389, 66, 17, 7], ['Latte intero', 64, 5, 3.3, 3.6], ['Latte scremato', 35, 5, 3.4, 0.2],
+  ['Uova intere', 143, 1.1, 13, 10], ['Albume', 52, 0.7, 11, 0.2], ['Yogurt greco 0%', 59, 3.6, 10, 0.4],
+  ['Yogurt greco intero', 97, 3.6, 9, 5], ['Pane integrale', 247, 41, 13, 3.4], ['Pane bianco', 265, 49, 9, 3.2],
+  ['Fette biscottate', 408, 72, 11, 6], ['Marmellata', 250, 62, 0.4, 0.1], ['Miele', 304, 82, 0.3, 0],
+  ['Banana', 89, 23, 1.1, 0.3], ['Mela', 52, 14, 0.3, 0.2], ['Proteine in polvere', 380, 8, 75, 6],
+  ['Noci', 654, 14, 15, 65], ['Mandorle', 579, 22, 21, 50], ['Burro di arachidi', 588, 20, 25, 50],
+  ['Pasta (cruda)', 371, 75, 13, 1.5], ['Riso (crudo)', 365, 80, 7, 0.7], ['Patate', 77, 17, 2, 0.1],
+  ['Patate dolci', 86, 20, 1.6, 0.1], ['Cous cous (crudo)', 376, 77, 13, 0.6], ['Quinoa (cruda)', 368, 64, 14, 6],
+  ['Petto di pollo', 165, 0, 31, 3.6], ['Tacchino', 135, 0, 29, 1], ['Manzo magro', 250, 0, 26, 15],
+  ['Vitello', 172, 0, 31, 5], ['Maiale magro', 242, 0, 27, 14], ['Prosciutto cotto', 145, 1, 21, 6],
+  ['Bresaola', 151, 0, 33, 2], ['Tonno al naturale', 116, 0, 26, 1], ['Salmone', 208, 0, 20, 13],
+  ['Merluzzo', 82, 0, 18, 0.7], ['Orata', 96, 0, 20, 1.5], ['Gamberi', 99, 0.2, 24, 0.3],
+  ['Mozzarella', 280, 3, 18, 22], ['Parmigiano', 431, 4, 38, 29], ['Ricotta', 174, 3, 11, 13],
+  ['Fiocchi di latte', 98, 3.4, 11, 4.3], ['Olio EVO', 884, 0, 0, 100], ['Burro', 717, 0.1, 0.9, 81],
+  ['Avocado', 160, 9, 2, 15], ['Verdure miste', 25, 5, 1.5, 0.2], ['Pomodoro', 18, 3.9, 0.9, 0.2],
+  ['Insalata', 15, 2.9, 1.4, 0.2], ['Legumi cotti', 116, 20, 9, 0.5], ['Ceci cotti', 164, 27, 9, 2.6],
+  ['Fagioli cotti', 127, 23, 9, 0.5], ['Lenticchie cotte', 116, 20, 9, 0.4], ['Cioccolato fondente', 546, 61, 5, 31],
+  ['Gallette di riso', 387, 82, 7, 2.8], ['Wasa / cracker', 360, 65, 10, 7], ['Tortilla / piadina', 300, 50, 8, 8],
+].map(([nome, kcal, c, p, g]) => ({ nome, kcal, c, p, g }));
+
+const PASTI = ['Colazione', 'Spuntino', 'Pranzo', 'Cena'];
+
+// Risolve le quantità (in etti) minimizzando lo scarto dai target C/P/G
+// con discesa a coordinate: semplice e stabile per pochi alimenti.
+function genera(alimenti, target) {
+  const n = alimenti.length;
+  if (!n) return [];
+  let x = alimenti.map(() => 1);
+  const errore = (v) => {
+    let c = 0, p = 0, g = 0;
+    alimenti.forEach((a, i) => { c += a.c * v[i]; p += a.p * v[i]; g += a.g * v[i]; });
+    return ((c - target.c) / 10) ** 2 + ((p - target.p) / 10) ** 2 + ((g - target.g) / 5) ** 2;
+  };
+  let passo = 1;
+  for (let iter = 0; iter < 4000 && passo > 0.001; iter++) {
+    let migliorato = false;
+    for (let i = 0; i < n; i++) {
+      for (const d of [passo, -passo]) {
+        const prova = [...x];
+        prova[i] = Math.max(0, Math.min(6, prova[i] + d));
+        if (errore(prova) < errore(x) - 1e-9) { x = prova; migliorato = true; }
+      }
+    }
+    if (!migliorato) passo /= 2;
+  }
+  return alimenti.map((a, i) => ({ ...a, grammi: Math.round(x[i] * 100 / 5) * 5 })).filter((a) => a.grammi > 0);
+}
+
+export default function GeneratoreAlimentare({ dati, onSalva }) {
+  const righe = useMemo(() => (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi), [dati]);
+  const [rigaIdx, setRigaIdx] = useState(0);
+  const [scelti, setScelti] = useState({ Colazione: [], Spuntino: [], Pranzo: [], Cena: [] });
+  const [risultato, setRisultato] = useState(null);
+  const [personalizzato, setPersonalizzato] = useState({ nome: '', c: '', p: '', g: '' });
+  const [extra, setExtra] = useState([]);
+
+  const riga = righe[Math.min(rigaIdx, Math.max(0, righe.length - 1))] || {};
+  const target = {
+    c: parseFloat(riga.carboidrati) || 0,
+    p: parseFloat(riga.proteine) || 0,
+    g: parseFloat(riga.grassi) || 0,
+  };
+  target.kcal = kcalDaMacro(target.p, target.c, target.g) || parseFloat(riga.target) || 0;
+
+  const tutti = [...ALIMENTI, ...extra];
+  const aggiungi = (pasto, nome) => {
+    if (!nome || scelti[pasto].includes(nome)) return;
+    setScelti({ ...scelti, [pasto]: [...scelti[pasto], nome] });
+  };
+  const rimuovi = (pasto, nome) => setScelti({ ...scelti, [pasto]: scelti[pasto].filter((n) => n !== nome) });
+
+  const calcola = () => {
+    const perPasto = {};
+    PASTI.forEach((pasto) => {
+      const alimenti = scelti[pasto].map((nome) => tutti.find((a) => a.nome === nome)).filter(Boolean);
+      perPasto[pasto] = alimenti;
+    });
+    const tuttiScelti = PASTI.flatMap((pasto) => perPasto[pasto].map((a) => ({ ...a, pasto })));
+    const generati = genera(tuttiScelti, target);
+    const totali = generati.reduce((t, a) => ({
+      kcal: t.kcal + a.kcal * a.grammi / 100,
+      c: t.c + a.c * a.grammi / 100,
+      p: t.p + a.p * a.grammi / 100,
+      g: t.g + a.g * a.grammi / 100,
+    }), { kcal: 0, c: 0, p: 0, g: 0 });
+    setRisultato({ generati, totali });
+  };
+
+  const titolo = { margin: 0, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 13.5, padding: '8px 11px' };
+  const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 12, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
+  const corpo = { padding: 11 };
+  const select = { fontSize: 16, padding: '6px 8px', maxWidth: '100%', background: '#fff' };
+
+  if (!righe.length) return <p className="etichetta">Nessuna riga macro nella scheda: chiedi al coach di inserirla.</p>;
+
+  return (
+    <div>
+      <div style={riquadro}>
+        <h2 style={titolo}>GENERATORE ALIMENTARE</h2>
+        <div style={corpo}>
+          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>1) Riga macro da generare</div>
+          <select value={rigaIdx} onChange={(e) => setRigaIdx(Number(e.target.value))} style={select} aria-label="Riga macro">
+            {righe.map((r, i) => (
+              <option key={i} value={i}>{r.nome || 'Riga'} — K{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'} C{r.carboidrati || '—'}/P{r.proteine || '—'}/G{r.grassi || '—'}</option>
+            ))}
+          </select>
+          <div style={{ fontWeight: 700, fontSize: 13, margin: '14px 0 6px' }}>2) Cosa vuoi mangiare</div>
+          {PASTI.map((pasto) => (
+            <div key={pasto} style={{ marginBottom: 10 }}>
+              <div style={{ fontWeight: 800, fontSize: 12.5, color: '#4d0000' }}>{pasto}</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, margin: '4px 0' }}>
+                {scelti[pasto].map((nome) => (
+                  <span key={nome} style={{ background: '#f6f0f0', border: '1px solid #4d0000', borderRadius: 12, padding: '3px 8px', fontSize: 12 }}>
+                    {nome} <button type="button" onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#4d0000', fontWeight: 800, padding: 0 }}>×</button>
+                  </span>
+                ))}
+              </div>
+              <select value="" onChange={(e) => aggiungi(pasto, e.target.value)} style={select} aria-label={`Aggiungi alimento ${pasto}`}>
+                <option value="">+ Aggiungi alimento…</option>
+                {tutti.map((a) => <option key={a.nome} value={a.nome}>{a.nome} (K{a.kcal} C{a.c}/P{a.p}/G{a.g} /100g)</option>)}
+              </select>
+            </div>
+          ))}
+          <div style={{ fontSize: 12, color: '#666', marginTop: 8 }}>Alimento non in lista? Aggiungilo con i valori per 100g:</div>
+          <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 5 }}>
+            <input placeholder="Nome" value={personalizzato.nome} onChange={(e) => setPersonalizzato({ ...personalizzato, nome: e.target.value })} style={{ fontSize: 16, padding: 6, flex: '1 1 120px', background: '#fff' }} />
+            {['c', 'p', 'g'].map((k) => (
+              <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={personalizzato[k]} onChange={(e) => setPersonalizzato({ ...personalizzato, [k]: e.target.value })} style={{ fontSize: 16, padding: 6, width: 60, background: '#fff' }} />
+            ))}
+            <button type="button" className="btn secondario" onClick={() => {
+              const c = parseFloat(personalizzato.c) || 0, p = parseFloat(personalizzato.p) || 0, g = parseFloat(personalizzato.g) || 0;
+              if (!personalizzato.nome.trim()) return;
+              setExtra([...extra, { nome: personalizzato.nome.trim(), kcal: Math.round(c * 4 + p * 4 + g * 9), c, p, g }]);
+              setPersonalizzato({ nome: '', c: '', p: '', g: '' });
+            }}>Aggiungi</button>
+          </div>
+          <button type="button" className="btn" onClick={calcola} style={{ marginTop: 14, width: '100%' }}>Genera giornata</button>
+          <div style={{ fontSize: 11.5, color: '#666', marginTop: 6 }}>Olio e ingredienti sono conteggiati nei macro, grammo per grammo.</div>
+        </div>
+      </div>
+      {risultato && (
+        <div style={riquadro}>
+          <h2 style={titolo}>GIORNATA GENERATA — {riga.nome || 'Riga macro'}</h2>
+          <div style={corpo}>
+            {PASTI.map((pasto) => {
+              const items = risultato.generati.filter((a) => a.pasto === pasto);
+              if (!items.length) return null;
+              return (
+                <div key={pasto} style={{ marginBottom: 8 }}>
+                  <div style={{ fontWeight: 800, fontSize: 12.5, color: '#4d0000' }}>{pasto}</div>
+                  {items.map((a, i) => <div key={i} style={{ fontSize: 13 }}>{a.nome}: <strong>{a.grammi}g</strong></div>)}
+                </div>
+              );
+            })}
+            <div style={{ background: '#f0f0f0', border: '1px solid #ccc', borderRadius: 6, padding: 9, marginTop: 10, fontSize: 13 }}>
+              <strong>Totali: K{Math.round(risultato.totali.kcal)} C{Math.round(risultato.totali.c)}/P{Math.round(risultato.totali.p)}/G{Math.round(risultato.totali.g)}</strong><br />
+              Target: K{target.kcal} C{target.c}/P{target.p}/G{target.g} · scarto {Math.round(risultato.totali.kcal - target.kcal)} kcal
+              {Math.abs(risultato.totali.kcal - target.kcal) > 80 && <div style={{ marginTop: 6 }}>Con questi alimenti i macro non tornano del tutto: prova ad aggiungere una fonte di {risultato.totali.c < target.c ? 'carboidrati' : risultato.totali.p < target.p ? 'proteine' : 'grassi'} o a cambiare qualche alimento, poi rigenera.</div>}
+            </div>
+            {onSalva && <button type="button" className="btn" style={{ marginTop: 12 }} onClick={() => onSalva({
+              riga: riga.nome || '', target,
+              pasti: PASTI.map((pasto) => ({ pasto, alimenti: risultato.generati.filter((a) => a.pasto === pasto).map((a) => ({ nome: a.nome, grammi: a.grammi })) })).filter((x) => x.alimenti.length),
+              totali: { kcal: Math.round(risultato.totali.kcal), c: Math.round(risultato.totali.c), p: Math.round(risultato.totali.p), g: Math.round(risultato.totali.g) },
+            })}>Salva giornata</button>}
+          </div>
+        </div>
+      )}
+      {(dati.giornateAlimentari || []).length > 0 && (
+        <div style={riquadro}>
+          <h2 style={titolo}>GIORNATE SALVATE</h2>
+          <div style={corpo}>
+            {(dati.giornateAlimentari || []).map((giornata, i) => (
+              <div key={i} style={{ marginBottom: 10, fontSize: 13 }}>
+                <strong>{giornata.riga || 'Giornata'}</strong> — K{giornata.totali?.kcal} C{giornata.totali?.c}/P{giornata.totali?.p}/G{giornata.totali?.g}
+                {(giornata.pasti || []).map((x, j) => <div key={j}>{x.pasto}: {(x.alimenti || []).map((a) => `${a.nome} ${a.grammi}g`).join(' · ')}</div>)}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
