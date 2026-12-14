@@ -6,6 +6,7 @@ import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente } from '../../../../lib/auth';
 import { pulisciScheda, formattaData } from '../../../../lib/scheda';
 import SchedaView from '../../../../components/SchedaView';
+import TimerAllenamento from '../../../../components/TimerAllenamento';
 
 export default function SchedaCliente() {
   const params = useParams();
@@ -124,6 +125,7 @@ export default function SchedaCliente() {
         <Filigrana />
         <div className="no-stampa" style={{ background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <button type="button" onClick={() => apriSezione(null)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+          {sezione === 'allenamento' && <TimerAllenamento />}
           <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
         </div>
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative', zIndex: 1 }}>
