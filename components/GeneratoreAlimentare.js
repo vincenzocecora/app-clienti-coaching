@@ -102,8 +102,16 @@ export default function GeneratoreAlimentare({ dati, onSalva }) {
       const alimenti = scelti[pasto].map((nome) => tutti.find((a) => a.nome === nome)).filter(Boolean);
       perPasto[pasto] = alimenti;
     });
-    const tuttiScelti = PASTI.flatMap((pasto) => perPasto[pasto].map((a) => ({ ...a, pasto })));
-    const generati = genera(tuttiScelti, target);
+    // Distribuzione equa: percentuali simili su tutti i pasti,
+    // pranzo e cena divisi in modo ancora più uniforme tra loro.
+    const quote = { Colazione: 0.25, Spuntino: 0.10, Pranzo: 0.325, Cena: 0.325 };
+    const pastiConAlimenti = PASTI.filter((pasto) => perPasto[pasto].length);
+    const totaleQuote = pastiConAlimenti.reduce((t, pasto) => t + quote[pasto], 0) || 1;
+    const generati = pastiConAlimenti.flatMap((pasto) => {
+      const quota = quote[pasto] / totaleQuote;
+      const targetPasto = { c: target.c * quota, p: target.p * quota, g: target.g * quota };
+      return genera(perPasto[pasto], targetPasto).map((a) => ({ ...a, pasto }));
+    });
     const totali = generati.reduce((t, a) => ({
       kcal: t.kcal + a.kcal * a.grammi / 100,
       c: t.c + a.c * a.grammi / 100,
