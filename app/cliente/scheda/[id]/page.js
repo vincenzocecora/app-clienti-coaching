@@ -91,11 +91,11 @@ export default function SchedaCliente() {
 
   // Solo i Kg: aggiorna dati.programmi[pi].esercizi[ei].kg nello stato
   // locale; nient'altro della scheda è modificabile da qui.
-  const aggiornaKg = (pi, ei, nuovoKg) => {
+  const aggiornaKg = (pi, ei, nuovoKg, settimana = 1) => {
     const base = datiRef.current || dati;
     if (!base) return;
     const programmi = (base.programmi || []).map((pr, k) =>
-      k === pi ? { ...pr, esercizi: (pr.esercizi || []).map((e, j) => (j === ei ? { ...e, kg: nuovoKg } : e)) } : pr,
+      k === pi ? { ...pr, esercizi: (pr.esercizi || []).map((e, j) => (j === ei ? { ...e, ...(settimana === 1 ? { kg: nuovoKg } : {}), settimane: { ...(e.settimane || {}), [settimana]: { ...(e.settimane?.[settimana] || {}), kg: nuovoKg } } } : e)) } : pr,
     );
     setDati({ ...base, programmi });
     setModificato(true);
@@ -103,11 +103,11 @@ export default function SchedaCliente() {
 
   // Come i Kg: aggiorna dati.programmi[pi].esercizi[ei].repChiuse
   // nello stato locale, con lo stesso autosave a 2 secondi.
-  const aggiornaRepChiuse = (pi, ei, nuoveRep) => {
+  const aggiornaRepChiuse = (pi, ei, nuoveRep, settimana = 1) => {
     const base = datiRef.current || dati;
     if (!base) return;
     const programmi = (base.programmi || []).map((pr, k) =>
-      k === pi ? { ...pr, esercizi: (pr.esercizi || []).map((e, j) => (j === ei ? { ...e, repChiuse: nuoveRep } : e)) } : pr,
+      k === pi ? { ...pr, esercizi: (pr.esercizi || []).map((e, j) => (j === ei ? { ...e, ...(settimana === 1 ? { repChiuse: nuoveRep } : {}), settimane: { ...(e.settimane || {}), [settimana]: { ...(e.settimane?.[settimana] || {}), repChiuse: nuoveRep } } } : e)) } : pr,
     );
     setDati({ ...base, programmi });
     setModificato(true);
