@@ -1,14 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-function RotellaTimer({ valore, max, onChange, etichetta }) {
+function RotellaTimer({ valore, valori, onChange, etichetta }) {
   const ref = useRef(null);
-  useEffect(() => { if (ref.current) ref.current.scrollTop = valore * 24; }, []);
+  useEffect(() => { if (ref.current) ref.current.scrollTop = Math.max(0, valori.indexOf(valore)) * 24; }, []);
   return (
     <span data-rotella-timer="1" ref={ref} aria-label={etichetta}
-      onScroll={(e) => { const v = Math.max(0, Math.min(max, Math.round(e.currentTarget.scrollTop / 24))); if (v !== valore) onChange(v); }}
+      onScroll={(e) => { const idx = Math.max(0, Math.min(valori.length - 1, Math.round(e.currentTarget.scrollTop / 24))); const v = valori[idx]; if (v !== valore) onChange(v); }}
       style={{ display: 'inline-block', width: 42, height: 48, overflowY: 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain', touchAction: 'pan-y', background: '#fff', borderRadius: 6, scrollbarWidth: 'none', verticalAlign: 'middle' }}>
       <span style={{ display: 'block', height: 12 }} />
-      {Array.from({ length: max + 1 }, (_, n) => (
+      {valori.map((n) => (
         <span key={n} style={{ display: 'block', height: 24, lineHeight: '24px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: 14, fontWeight: 800, color: n === valore ? '#4d0000' : '#bbb' }}>{String(n).padStart(2, '0')}</span>
       ))}
       <span style={{ display: 'block', height: 12 }} />
@@ -39,9 +39,9 @@ export default function TimerAllenamento() {
   const btn = { background: '#fff', color: '#4d0000', border: 'none', borderRadius: 5, width: 30, height: 28, fontWeight: 800, cursor: 'pointer', padding: 0 };
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-      <RotellaTimer valore={minuti} max={30} etichetta="Minuti timer" onChange={(v) => { setMinuti(v); setRimasti(null); }} />
+      <RotellaTimer valore={minuti} valori={[1,2,3,4,5,6,7,8,9,10]} etichetta="Minuti timer" onChange={(v) => { setMinuti(v); setRimasti(null); }} />
       <span style={{ color: '#fff', fontWeight: 800 }}>:</span>
-      <RotellaTimer valore={secondi} max={59} etichetta="Secondi timer" onChange={(v) => { setSecondi(v); setRimasti(null); }} />
+      <RotellaTimer valore={secondi} valori={[0,15,30,45]} etichetta="Secondi timer" onChange={(v) => { setSecondi(v); setRimasti(null); }} />
       <span style={{ color: '#fff', fontWeight: 800, fontSize: 13, minWidth: 42, textAlign: 'center' }}>{String(Math.floor(mostra / 60)).padStart(2, '0')}:{String(mostra % 60).padStart(2, '0')}</span>
       <button type="button" onClick={start} style={btn} aria-label="Start timer">▶</button>
       <button type="button" onClick={stop} style={btn} aria-label="Stop timer">■</button>
