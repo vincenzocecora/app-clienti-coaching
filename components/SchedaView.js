@@ -58,14 +58,14 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNota
       <section className="sezione">
         <h2>Dati</h2>
         <div className="corpo">
-          <h3 className="sottotitolo-dati">Anagrafica</h3>
+          <h3 className="sottotitolo-dati">ANAGRAFICA</h3>
           <div className="anagrafica">
             {campo('Data di nascita', formattaData(dati.anagrafica?.dataNascita), undefined, { whiteSpace: 'nowrap' })}
             {campo('Età', eta, 'anni', { whiteSpace: 'nowrap' })}
             {campo('Altezza', dati.anagrafica?.altezza, 'cm', { whiteSpace: 'nowrap' })}
             {campo('Peso', dati.anagrafica?.peso, 'kg', { whiteSpace: 'nowrap' })}
           </div>
-          <h3 className="sottotitolo-dati">Plicometria (mm)</h3>
+          <h3 className="sottotitolo-dati">PLICOMETRIA (mm)</h3>
           <div className="griglia">
             {PLICHE.map((k) => campo(PLICHE_LABEL[k], dati.pliche?.[k], 'mm'))}
           </div>
@@ -76,7 +76,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNota
               {jp.fm != null && <div>Massa grassa: <strong>{jp.fm.toFixed(1)} kg</strong> · Massa magra: <strong>{jp.ffm.toFixed(1)} kg</strong></div>}
             </div>
           )}
-          <h3 className="sottotitolo-dati">Circonferenze (cm)</h3>
+          <h3 className="sottotitolo-dati">CIRCONFERENZE (cm)</h3>
           <div className="griglia">
             {CIRCONFERENZE.map((k) => campo(CIRCONFERENZE_LABEL[k], dati.circonferenze?.[k], 'cm'))}
           </div>
@@ -166,7 +166,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNota
               return (
               <div key={pi} style={{ marginBottom: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  <h3 className="titolo-programma" style={{ margin: 0 }}>Programma {pr.nome}</h3>
+                  <h3 className="titolo-programma" style={{ margin: 0 }}>PROGRAMMA {pr.nome}</h3>
                   <select aria-label={`Settimana Programma ${pr.nome}`} value={settimane[pi] || settimanaCorrente} onChange={(ev) => setSettimane((v) => ({ ...v, [pi]: Number(ev.target.value) }))} style={{ fontSize: 12.5, padding: '3px 6px', border: '1px solid #4d0000', borderRadius: 6, color: '#4d0000', background: '#fff', fontWeight: 700 }}>
                     {Array.from({ length: numeroSettimane }, (_, n) => <option key={n + 1} value={n + 1}>Settimana {n + 1}</option>)}
                   </select>
