@@ -168,7 +168,10 @@ export default function SchedaCliente() {
                     <span className="etichetta">{salvataggio}</span>
                   </div>
                   <p className="messaggio no-stampa" style={{ background: '#f0f0f0', borderColor: '#ccc' }}>
-                    Segna i carichi e le ripetizioni chiuse nelle sezioni apposite, situate nelle due colonne a destra degli esercizi (Kg; Rep chiuse). Una volta segnati si salvano da soli. Per vedere il resto del testo, scorri col dito sul riquadro.
+                    • Segna i carichi e le ripetizioni chiuse nelle settimane e nelle sezioni apposite, situate rispettivamente nella barra di "Selezione settimana" e nelle due colonne a destra degli esercizi (Settimana *; Kg; Rep chiuse).<br />
+                    • Usa la sezione "Note generali" per appuntare tutto ciò che ti interessa; ogni nota verrà salvata in riferimento alla settimana in corso.<br />
+                    • Per vedere il resto dei testi, scorri col dito sui riquadri.<br />
+                    • Una volta segnato tutto, il file si salva da solo.
                   </p>
                 </>
               )}
