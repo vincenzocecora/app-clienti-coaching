@@ -19,6 +19,9 @@ import { useState } from 'react';
 // sezioni, con la stessa grafica; senza, mostra la scheda intera.
 export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezioni, senzaIntestazione }) {
   const [settimane, setSettimane] = useState({});
+  const inizio = dati.dataScheda ? new Date(dati.dataScheda) : null;
+  const fine = dati.prossimoCheck?.data ? new Date(dati.prossimoCheck.data) : null;
+  const numeroSettimane = inizio && fine && fine > inizio ? Math.max(1, Math.ceil((fine - inizio) / (7 * 24 * 60 * 60 * 1000))) : 6;
   const mostra = (n) => !sezioni || sezioni.includes(n);
   const eta = calcolaEta(dati.anagrafica?.dataNascita);
   const jp = jacksonPollock(dati.pliche || {}, dati.sesso, eta, dati.anagrafica?.peso);
@@ -159,7 +162,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, sezion
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                   <h3 className="titolo-programma" style={{ margin: 0 }}>Programma {pr.nome}</h3>
                   <select aria-label={`Settimana Programma ${pr.nome}`} value={settimane[pi] || 1} onChange={(ev) => setSettimane((v) => ({ ...v, [pi]: Number(ev.target.value) }))} style={{ fontSize: 16, padding: '4px 8px', border: '1px solid #4d0000', borderRadius: 6, color: '#4d0000', background: '#fff', fontWeight: 700 }}>
-                    {Array.from({ length: 18 }, (_, n) => <option key={n + 1} value={n + 1}>Settimana {n + 1}</option>)}
+                    {Array.from({ length: numeroSettimane }, (_, n) => <option key={n + 1} value={n + 1}>Settimana {n + 1}</option>)}
                   </select>
                 </div>
                 <div className="tabella-scroll"><table className="tabella centrata-verticale" style={{ tableLayout: 'fixed', minWidth: 403 + tecnicaPx }}>
