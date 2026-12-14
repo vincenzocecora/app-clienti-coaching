@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { kcalDaMacro } from '../lib/scheda';
+import Tendina from './Tendina';
 
 // Valori per 100g: [kcal, carboidrati, proteine, grassi]
 const ALIMENTI = [
@@ -42,6 +43,24 @@ const ALIMENTI = [
   ['Skyr', 63, 4, 11, 0.2], ['Spaghetti (crudi)', 371, 75, 13, 1.5], ['Spinaci', 23, 3.6, 2.9, 0.4],
   ['Tofu', 76, 1.9, 8, 4.8], ['Uva', 69, 18, 0.7, 0.2], ['Wurstel', 290, 2, 12, 26],
   ['Zucchine', 17, 3.1, 1.2, 0.3], ['Zucca', 26, 6.5, 1, 0.1], ['Zucchero', 387, 100, 0, 0],
+  ['Milk Pro (Müller)', 66, 5.8, 10, 0.2], ['High Protein Pudding', 76, 5.5, 10, 1.5],
+  ['High Protein Drink', 65, 5, 10, 0.3], ['Barretta proteica', 350, 35, 32, 10],
+  ['Skyr drink', 62, 6, 9, 0.2], ['Fiocchi di latte light', 72, 3, 12, 0.8],
+  ['Yogurt proteico', 60, 4, 10, 0.2], ['Budino proteico', 76, 5.5, 10, 1.5],
+  ['Pancake proteici (mix)', 340, 40, 30, 5], ['Crema proteica spalmabile', 480, 38, 22, 26],
+  ['Biscotti proteici', 430, 45, 22, 17], ['Gelato proteico', 150, 18, 8, 5],
+  ['Latte proteico', 65, 5, 10, 0.3], ['Formaggio spalmabile light', 110, 4, 9, 6],
+  ['Mortadella', 311, 3, 16, 27], ['Salame', 336, 2, 22, 27], ['Speck', 300, 1, 28, 20],
+  ['Focaccia', 280, 45, 8, 7], ['Grissini', 431, 72, 13, 9], ['Cracker integrali', 400, 62, 11, 12],
+  ['Torta / crostata', 380, 58, 5, 15], ['Brioche', 406, 45, 8, 21], ['Nutella', 539, 57, 6, 31],
+  ['Marmellata light', 140, 32, 0.4, 0.1], ['Succo di frutta', 45, 11, 0.5, 0.1],
+  ['Coca-Cola', 42, 11, 0, 0], ['Birra', 43, 3.6, 0.5, 0], ['Vino rosso', 85, 2.6, 0.1, 0],
+  ['Ketchup', 112, 27, 1.3, 0.1], ['Maionese', 680, 0.6, 1, 75], ['Maionese light', 260, 8, 1, 25],
+  ['Salsa yogurt', 90, 6, 3, 6], ['Pesto', 460, 6, 5, 46], ['Sugo di pomodoro', 29, 5.3, 1.4, 0.3],
+  ['Lasagne', 170, 16, 8, 8], ['Tortellini', 300, 45, 12, 7], ['Ravioli', 260, 40, 10, 6],
+  ['Hamburger di manzo', 250, 0, 26, 15], ['Cotoletta di pollo', 220, 12, 18, 11],
+  ['Nuggets di pollo', 260, 15, 15, 15], ['Patatine fritte', 312, 41, 3.4, 15],
+  ['Popcorn', 387, 78, 13, 4.5], ['Frutta secca mista', 600, 25, 15, 50],
 ].map(([nome, kcal, c, p, g]) => ({ nome, kcal, c, p, g }));
 
 const PASTI = ['Colazione', 'Spuntino', 'Pranzo', 'Cena'];
@@ -72,7 +91,8 @@ function genera(alimenti, target) {
   return alimenti.map((a, i) => ({ ...a, grammi: Math.round(x[i] * 100 / 5) * 5 })).filter((a) => a.grammi > 0);
 }
 
-export default function GeneratoreAlimentare({ dati, onSalva }) {
+export default function GeneratoreAlimentare({ dati, onSalva, onElimina }) {
+  const [salvateAperte, setSalvateAperte] = useState(false);
   const righe = useMemo(() => (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi), [dati]);
   const [rigaIdx, setRigaIdx] = useState(0);
   const [scelti, setScelti] = useState({ Colazione: [], Spuntino: [], Pranzo: [], Cena: [] });
@@ -121,9 +141,9 @@ export default function GeneratoreAlimentare({ dati, onSalva }) {
     setRisultato({ generati, totali });
   };
 
-  const titolo = { margin: 0, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 13.5, padding: '8px 11px' };
-  const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 12, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
-  const corpo = { padding: 11 };
+  const titolo = { margin: 0, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
+  const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
+  const corpo = { padding: 8 };
   const select = { fontSize: 16, padding: '6px 8px', maxWidth: '100%', background: '#fff' };
 
   if (!righe.length) return <p className="etichetta">Nessuna riga macro nella scheda: chiedi al coach di inserirla.</p>;
@@ -134,11 +154,13 @@ export default function GeneratoreAlimentare({ dati, onSalva }) {
         <h2 style={titolo}>GENERATORE ALIMENTARE</h2>
         <div style={corpo}>
           <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>1) Riga macro da generare</div>
-          <select value={rigaIdx} onChange={(e) => setRigaIdx(Number(e.target.value))} style={select} aria-label="Riga macro">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             {righe.map((r, i) => (
-              <option key={i} value={i}>{r.nome || 'Riga'} — K{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'} C{r.carboidrati || '—'}/P{r.proteine || '—'}/G{r.grassi || '—'}</option>
+              <button key={i} type="button" onClick={() => setRigaIdx(i)} style={{ textAlign: 'left', background: i === rigaIdx ? '#f6f0f0' : '#fff', border: i === rigaIdx ? '2px solid #4d0000' : '1px solid #ccc', borderRadius: 6, padding: '6px 9px', fontSize: 13, cursor: 'pointer' }}>
+                <strong style={{ color: '#4d0000' }}>{r.nome || 'Riga'}</strong>{'  '}<strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}/<strong>P</strong>{r.proteine || '—'}/<strong>G</strong>{r.grassi || '—'}
+              </button>
             ))}
-          </select>
+          </div>
           <div style={{ fontWeight: 700, fontSize: 13, margin: '14px 0 6px' }}>2) Cosa vuoi mangiare</div>
           {PASTI.map((pasto) => (
             <div key={pasto} style={{ marginBottom: 10 }}>
@@ -210,15 +232,18 @@ export default function GeneratoreAlimentare({ dati, onSalva }) {
       )}
       {(dati.giornateAlimentari || []).length > 0 && (
         <div style={riquadro}>
-          <h2 style={titolo}>GIORNATE SALVATE</h2>
-          <div style={corpo}>
-            {(dati.giornateAlimentari || []).map((giornata, i) => (
-              <div key={i} style={{ marginBottom: 10, fontSize: 13 }}>
-                <strong>{giornata.riga || 'Giornata'}</strong> — K{giornata.totali?.kcal} C{giornata.totali?.c}/P{giornata.totali?.p}/G{giornata.totali?.g}
-                {(giornata.pasti || []).map((x, j) => <div key={j}>{x.pasto}: {(x.alimenti || []).map((a) => `${a.nome} ${a.grammi}g`).join(' · ')}</div>)}
-              </div>
-            ))}
-          </div>
+          <button type="button" onClick={() => setSalvateAperte(!salvateAperte)} style={{ ...titolo, width: '100%', textAlign: 'left', border: 'none', cursor: 'pointer' }}>{salvateAperte ? '▾' : '▸'} GIORNATE SALVATE ({(dati.giornateAlimentari || []).length})</button>
+          <Tendina aperto={salvateAperte}>
+            <div style={corpo}>
+              {(dati.giornateAlimentari || []).map((giornata, i) => (
+                <div key={i} style={{ marginBottom: 8, fontSize: 12.5 }}>
+                  <strong style={{ color: '#4d0000' }}>{giornata.riga || 'Giornata'}</strong> — <strong>K</strong>{giornata.totali?.kcal} <strong>C</strong>{giornata.totali?.c}/<strong>P</strong>{giornata.totali?.p}/<strong>G</strong>{giornata.totali?.g}
+                  {onElimina && <button type="button" onClick={() => onElimina(i)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', marginLeft: 6, padding: 0 }}>×</button>}
+                  {(giornata.pasti || []).map((x, j) => <div key={j}>{x.pasto}: {(x.alimenti || []).map((a) => `${a.nome} ${a.grammi}g`).join(' · ')}</div>)}
+                </div>
+              ))}
+            </div>
+          </Tendina>
         </div>
       )}
     </div>

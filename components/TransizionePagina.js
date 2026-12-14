@@ -1,6 +1,6 @@
 'use client';
 import { useEffect } from 'react';
-const TESTI = ['apri la scheda','torna al menù','torna al menu','consigli & elenchi','consigli&elenchi','dati','macro & integrazione','macro&integrazione','allenamento','andamento peso','invia peso','generatore alimentare','generatorealimentare'];
+const TESTI = ['apri la scheda','torna al menù','torna al menu','consigli & elenchi','consigli&elenchi','dati','macro & integrazione','macro&integrazione','allenamento','andamento peso','invia peso','generatore alimentare','generatorealimentare','consiglielenchi','genera giornata'];
 export default function TransizionePagina() {
   useEffect(() => {
     const chiave = 'posizione-scroll:' + window.location.pathname + window.location.search;
