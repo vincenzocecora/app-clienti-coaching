@@ -54,6 +54,13 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
     });
     set({ programmi });
   };
+  const spostaRigaSezione = (sezione, da, a) => {
+    const righe = [...(dati[sezione] || [])];
+    if (a < 0 || a >= righe.length) return;
+    const [riga] = righe.splice(da, 1);
+    righe.splice(a, 0, riga);
+    set({ [sezione]: righe });
+  };
   const toggleIntegratore = (nome, selezionato) => {
     const dose = (INTEGRATORI.find((x) => x.nome === nome) || {}).dose || '';
     const integrazione = (dati.integrazione || []).map((r) => {
@@ -214,6 +221,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
         aggiornaRiga={aggiornaRiga}
         aggiungiRiga={aggiungiRiga}
         rimuoviRiga={rimuoviRiga}
+        spostaRigaSezione={spostaRigaSezione}
       />
       <AttivazioneBlocco
         titolo="Defaticamento"
@@ -222,6 +230,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
         aggiornaRiga={aggiornaRiga}
         aggiungiRiga={aggiungiRiga}
         rimuoviRiga={rimuoviRiga}
+        spostaRigaSezione={spostaRigaSezione}
       />
 
       {/* 6. Programmi */}
@@ -314,7 +323,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
   );
 }
 
-function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga, rimuoviRiga }) {
+function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga, rimuoviRiga, spostaRigaSezione }) {
+  const [trascinata, setTrascinata] = useState(null);
   const haNote = righe.some((r) => r.nota);
   return (
     <section className="sezione">
@@ -325,7 +335,11 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
           <thead><tr><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th>{haNote && <th>Note</th>}<th /></tr></thead>
           <tbody>
             {righe.map((r, i) => (
-              <tr key={i}>
+              <tr key={i} style={trascinata && trascinata.i === i ? { background: '#f3e6e6' } : undefined}>
+                <td style={{ width: 28, textAlign: 'center', touchAction: 'none', cursor: 'grab', color: '#4d0000', fontWeight: 800, userSelect: 'none' }}
+                  onPointerDown={(ev) => { ev.preventDefault(); setTrascinata({ i, y: ev.clientY }); }}
+                  onPointerMove={(ev) => { if (!trascinata) return; const dy = ev.clientY - trascinata.y; if (Math.abs(dy) > 36) { const nuovo = trascinata.i + (dy > 0 ? 1 : -1); if (nuovo >= 0 && nuovo < righe.length) { spostaRigaSezione(sezione, trascinata.i, nuovo); setTrascinata({ i: nuovo, y: ev.clientY }); } } }}
+                  onPointerUp={() => setTrascinata(null)} onPointerCancel={() => setTrascinata(null)} aria-label="Tieni premuto e sposta riga">≡</td>
                 <td>
                   {r.tipo === 'cardio' ? (
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
