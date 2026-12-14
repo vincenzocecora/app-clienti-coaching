@@ -122,6 +122,14 @@ export default function SchedaCliente() {
     setModificato(true);
   };
 
+  const eliminaNota = (pi, i) => {
+    const base = datiRef.current || dati;
+    if (!base) return;
+    const programmi = (base.programmi || []).map((pr, k) => k === pi ? { ...pr, noteGenerali: (pr.noteGenerali || []).filter((_, j) => j !== i) } : pr);
+    setDati({ ...base, programmi });
+    setModificato(true);
+  };
+
   if (errore) return <div className="errore">{errore}</div>;
   if (!dati) return <p>Caricamento…</p>;
 
@@ -151,7 +159,7 @@ export default function SchedaCliente() {
                   </p>
                 </>
               )}
-              <SchedaView dati={dati} onKgChange={sezione === 'allenamento' ? aggiornaKg : undefined} onRepChiuseChange={sezione === 'allenamento' ? aggiornaRepChiuse : undefined} onNotaChange={sezione === 'allenamento' ? aggiornaNota : undefined} sezioni={numeri[sezione]} senzaIntestazione />
+              <SchedaView dati={dati} onKgChange={sezione === 'allenamento' ? aggiornaKg : undefined} onRepChiuseChange={sezione === 'allenamento' ? aggiornaRepChiuse : undefined} onNotaChange={sezione === 'allenamento' ? aggiornaNota : undefined} onEliminaNota={sezione === 'allenamento' ? eliminaNota : undefined} sezioni={numeri[sezione]} senzaIntestazione />
             </>
           )}
         </div>

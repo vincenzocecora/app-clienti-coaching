@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Tendina from './Tendina';
-export default function NoteGenerali({ note, settimana, onInvia }) {
+export default function NoteGenerali({ note, settimana, onInvia, onElimina }) {
   const [aperto, setAperto] = useState(false);
   const [testo, setTesto] = useState('');
   const invia = () => { const t = testo.trim(); if (!t || !onInvia) return; onInvia(t, settimana); setTesto(''); };
@@ -15,7 +15,8 @@ export default function NoteGenerali({ note, settimana, onInvia }) {
           {(note || []).map((n, i) => (
             <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 6 }}>
               <strong style={{ color: '#4d0000', whiteSpace: 'nowrap' }}>sett{n.settimana}</strong>
-              <span style={{ color: '#000', whiteSpace: 'pre-wrap' }}>{n.testo}</span>
+              <span style={{ color: '#000', whiteSpace: 'pre-wrap', flex: 1 }}>{n.testo}</span>
+              {onElimina && <button type="button" className="x" aria-label="Elimina nota" onClick={() => onElimina(i)}>×</button>}
             </div>
           ))}
           {onInvia && (
