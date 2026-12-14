@@ -40,6 +40,19 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
     set({ programmi });
   };
 
+  const [trascinata, setTrascinata] = useState(null);
+  const spostaRiga = (pi, da, a) => {
+    if (da === a || a < 0) return;
+    const programmi = dati.programmi.map((pr, k) => {
+      if (k !== pi) return pr;
+      const esercizi = [...pr.esercizi];
+      if (a >= esercizi.length) return pr;
+      const [riga] = esercizi.splice(da, 1);
+      esercizi.splice(a, 0, riga);
+      return { ...pr, esercizi };
+    });
+    set({ programmi });
+  };
   const toggleIntegratore = (nome, selezionato) => {
     const dose = (INTEGRATORI.find((x) => x.nome === nome) || {}).dose || '';
     const integrazione = (dati.integrazione || []).map((r) => {
@@ -229,11 +242,15 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                 )}
               </div>
               <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed', minWidth: 560 }}>
-                <colgroup><col style={{ width: '42%' }} /><col style={{ width: '9%' }} /><col style={{ width: '9%' }} /><col style={{ width: '8%' }} /><col style={{ width: '9%' }} /><col style={{ width: '10%' }} /><col style={{ width: '9%' }} /><col style={{ width: '4%' }} /></colgroup>
-                <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th><th /></tr></thead>
+                <colgroup><col style={{ width: 28 }} /><col style={{ width: '42%' }} /><col style={{ width: '9%' }} /><col style={{ width: '9%' }} /><col style={{ width: '8%' }} /><col style={{ width: '9%' }} /><col style={{ width: '10%' }} /><col style={{ width: '9%' }} /><col style={{ width: '4%' }} /></colgroup>
+                <thead><tr><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th><th /></tr></thead>
                 <tbody>
                   {(pr.esercizi || []).map((e, ei) => (
-                    <tr key={ei}>
+                    <tr key={ei} style={trascinata && trascinata.pi === pi && trascinata.ei === ei ? { background: '#f3e6e6' } : undefined}>
+                      <td style={{ width: 28, textAlign: 'center', touchAction: 'none', cursor: 'grab', color: '#4d0000', fontWeight: 800, userSelect: 'none' }}
+                        onPointerDown={(ev) => { ev.preventDefault(); setTrascinata({ pi, ei, y: ev.clientY }); }}
+                        onPointerMove={(ev) => { if (!trascinata || trascinata.pi !== pi) return; const dy = ev.clientY - trascinata.y; if (Math.abs(dy) > 36) { const nuovo = trascinata.ei + (dy > 0 ? 1 : -1); spostaRiga(pi, trascinata.ei, nuovo); setTrascinata({ pi, ei: nuovo, y: ev.clientY }); } }}
+                        onPointerUp={() => setTrascinata(null)} onPointerCancel={() => setTrascinata(null)} aria-label="Tieni premuto e sposta riga">≡</td>
                       <td><CampoMultiriga scorrevole style={{ fontWeight: 700 }} value={e.nome || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { nome: maiuscolaIniziale(ev.target.value) })} placeholder="•" /></td>
                       <td><CampoMultiriga scorrevole value={e.set || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { set: ev.target.value })} placeholder="•" /></td>
                       <td><CampoMultiriga scorrevole value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
@@ -302,8 +319,8 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
       <h2>{titolo}</h2>
       <div className="corpo">
         <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed', minWidth: 520 }}>
-          <colgroup><col style={{ width: '42%' }} /><col style={{ width: '11%' }} /><col style={{ width: '11%' }} /><col style={{ width: '10%' }} />{haNote && <col style={{ width: '22%' }} />}<col style={{ width: '4%' }} /></colgroup>
-          <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th>{haNote && <th>Note</th>}<th /></tr></thead>
+          <colgroup><col style={{ width: 28 }} /><col style={{ width: '42%' }} /><col style={{ width: '11%' }} /><col style={{ width: '11%' }} /><col style={{ width: '10%' }} />{haNote && <col style={{ width: '22%' }} />}<col style={{ width: '4%' }} /></colgroup>
+          <thead><tr><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th>{haNote && <th>Note</th>}<th /></tr></thead>
           <tbody>
             {righe.map((r, i) => (
               <tr key={i}>
