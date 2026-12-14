@@ -114,10 +114,6 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNota
         </section>
       )}
 
-      {mostra(2) && (
-        <NoteGenerali titolo="Feedback su macro e kcal" conFame note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={onFeedbackMacro} onElimina={onEliminaFeedbackMacro} />
-      )}
-
       {mostra(3) && integrazione.length > 0 && (
         <section className="sezione">
           <h2>Integrazione</h2>
@@ -127,6 +123,10 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNota
             ))}
           </div>
         </section>
+      )}
+
+      {mostra(2) && (
+        <NoteGenerali titolo="Feedback su macro e kcal" conFame note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={onFeedbackMacro} onElimina={onEliminaFeedbackMacro} />
       )}
 
       {[

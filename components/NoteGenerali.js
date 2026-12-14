@@ -21,7 +21,7 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
   const [fame, setFame] = useState(5);
   const invia = () => { const t = testo.trim(); if (!onInvia) return; if (!conFame && !t) return; onInvia(conFame ? `Fame ${fame}/10${t ? ` — ${t}` : ''}` : t, settimana); setTesto(''); };
   return (
-    <div style={{ marginTop: 10 }}>
+    <div style={{ marginTop: 14 }}>
       <button type="button" onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '5px 10px', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
         {aperto ? '▾' : '▸'} {titolo || 'Note generali'}
       </button>
@@ -36,9 +36,9 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
           ))}
           {onInvia && conFame && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
-              <span style={{ fontSize: 13 }}>Sensazione di fame</span>
+              <span style={{ fontSize: 13, lineHeight: 1.25 }}>Sensazione<br />di fame</span>
               <RotellaFame valore={fame} onChange={setFame} />
-              <span style={{ fontSize: 12, color: '#888' }}>1 pienezza estrema — 10 fame estrema</span>
+              <span style={{ fontSize: 12, color: '#888', lineHeight: 1.5 }}>1 Pienezza estrema<br />10 Fame estrema</span>
             </div>
           )}
           {onInvia && (
