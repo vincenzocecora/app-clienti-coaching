@@ -2,7 +2,7 @@ import './globals.css';
 import AuthKeeper from '../components/AuthKeeper';
 import PullRefresh from '../components/PullRefresh';
 import Contatti from '../components/Contatti';
-import RitardoTasti from '../components/RitardoTasti';
+import TransizionePagina from '../components/TransizionePagina';
 
 export const metadata = {
   title: 'App Clienti Coaching — Natural Bodybuilding & Fitness',
@@ -20,7 +20,7 @@ export default function RootLayout({ children }) {
       <body>
         <AuthKeeper />
         <PullRefresh />
-        <RitardoTasti />
+        <TransizionePagina />
         <header className="header no-stampa">
           <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
         </header>
