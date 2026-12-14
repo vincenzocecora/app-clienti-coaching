@@ -1,5 +1,20 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+function RotellaTimer({ valore, max, onChange, etichetta }) {
+  const ref = useRef(null);
+  useEffect(() => { if (ref.current) ref.current.scrollTop = valore * 24; }, []);
+  return (
+    <span data-rotella-timer="1" ref={ref} aria-label={etichetta}
+      onScroll={(e) => { const v = Math.max(0, Math.min(max, Math.round(e.currentTarget.scrollTop / 24))); if (v !== valore) onChange(v); }}
+      style={{ display: 'inline-block', width: 42, height: 48, overflowY: 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain', touchAction: 'pan-y', background: '#fff', borderRadius: 6, scrollbarWidth: 'none', verticalAlign: 'middle' }}>
+      <span style={{ display: 'block', height: 12 }} />
+      {Array.from({ length: max + 1 }, (_, n) => (
+        <span key={n} style={{ display: 'block', height: 24, lineHeight: '24px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: 14, fontWeight: 800, color: n === valore ? '#4d0000' : '#bbb' }}>{String(n).padStart(2, '0')}</span>
+      ))}
+      <span style={{ display: 'block', height: 12 }} />
+    </span>
+  );
+}
 export default function TimerAllenamento() {
   const [minuti, setMinuti] = useState(1);
   const [secondi, setSecondi] = useState(30);
@@ -21,17 +36,12 @@ export default function TimerAllenamento() {
   };
   const stop = () => { ferma(); if (navigator.vibrate) navigator.vibrate(0); };
   const reset = () => { stop(); setRimasti(null); };
-  const sel = { fontSize: 13, fontWeight: 800, color: '#4d0000', background: '#fff', border: 'none', borderRadius: 5, padding: '2px 1px', width: 38, textAlign: 'center' };
   const btn = { background: '#fff', color: '#4d0000', border: 'none', borderRadius: 5, width: 30, height: 28, fontWeight: 800, cursor: 'pointer', padding: 0 };
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-      <select aria-label="Minuti timer" value={minuti} onChange={(e) => { setMinuti(Number(e.target.value)); setRimasti(null); }} style={sel}>
-        {Array.from({ length: 31 }, (_, n) => <option key={n} value={n}>{String(n).padStart(2, '0')}</option>)}
-      </select>
+      <RotellaTimer valore={minuti} max={30} etichetta="Minuti timer" onChange={(v) => { setMinuti(v); setRimasti(null); }} />
       <span style={{ color: '#fff', fontWeight: 800 }}>:</span>
-      <select aria-label="Secondi timer" value={secondi} onChange={(e) => { setSecondi(Number(e.target.value)); setRimasti(null); }} style={sel}>
-        {Array.from({ length: 60 }, (_, n) => <option key={n} value={n}>{String(n).padStart(2, '0')}</option>)}
-      </select>
+      <RotellaTimer valore={secondi} max={59} etichetta="Secondi timer" onChange={(v) => { setSecondi(v); setRimasti(null); }} />
       <span style={{ color: '#fff', fontWeight: 800, fontSize: 13, minWidth: 42, textAlign: 'center' }}>{String(Math.floor(mostra / 60)).padStart(2, '0')}:{String(mostra % 60).padStart(2, '0')}</span>
       <button type="button" onClick={start} style={btn} aria-label="Start timer">▶</button>
       <button type="button" onClick={stop} style={btn} aria-label="Stop timer">■</button>
