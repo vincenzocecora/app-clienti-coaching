@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formattaData, kcalDaMacro } from '../lib/scheda';
 import Tendina from './Tendina';
-import { ALIMENTI } from './GeneratoreAlimentare';
+import { ALIMENTI, cercaAlimenti } from './GeneratoreAlimentare';
 
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
@@ -345,7 +345,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
         const totalePasto = sommaValori(pasto.alimenti || []);
         const testoRicerca = (ricerca[indicePasto] || '').trim();
         const suggerimenti = testoRicerca && selezionato[indicePasto] !== testoRicerca
-          ? alimentiOrdinati.filter((a) => a.nome.toLowerCase().includes(testoRicerca.toLowerCase())).slice(0, 8)
+          ? cercaAlimenti(testoRicerca, tuttiAlimenti, 8)
           : [];
         return (
           <div key={`${pasto.nome}-${indicePasto}`} style={riquadro}>
@@ -424,14 +424,16 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
 
                 {suggerimenti.length > 0 && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
-                    {suggerimenti.map((a) => (
+                    {suggerimenti.map(({ alimento: a, motivo }) => (
                       <button
                         key={a.nome}
                         type="button"
                         onClick={() => scegliAlimento(indicePasto, a.nome)}
                         style={{ textAlign: 'left', background: '#fff', color: '#000', border: '1px solid #ddd', borderRadius: 6, padding: '7px 9px', fontSize: 13, cursor: 'pointer' }}
                       >
-                        {a.nome} <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
+                        <strong>{a.nome}</strong>
+                        {motivo && <span style={{ display: 'block', fontSize: 10, color: '#4d0000' }}>{motivo}</span>}
+                        <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
                       </button>
                     ))}
                   </div>

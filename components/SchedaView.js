@@ -47,7 +47,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNota
           <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
           <div>
             <div className="scheda-titolo">PROGRAMMAZIONE</div>
-            <div className="etichetta">Dott. Vincenzo Cecora — Dottore in Scienze Motorie, Personal Trainer F.I.PE. CONI · Via Adriano 3, Pozzuoli · Tel. 346 82 72 627 · Instagram @vincech_92</div>
+            <div className="etichetta">Dott. Vincenzo Cecora — Dottore in Scienze Motorie, Personal Trainer F.I.PE. CONI · Tel. 346 82 72 627 · Instagram @vincech_92</div>
           </div>
         </div>
         <p><strong>Cliente:</strong> {dati.clienteNome || '—'} · <strong>Data scheda:</strong> {formattaData(dati.dataScheda) || '—'}</p>

@@ -72,7 +72,7 @@ function ModuloLogin() {
         <div style={{ color: '#fff', fontWeight: 800, letterSpacing: '2px', fontSize: 15, textAlign: 'center', marginTop: 2 }}>VINCENZO CECORA</div>
         <div className="login-titolo">NATURAL BODYBUILDING &amp; FITNESS</div>
         <div className="login-sottotitolo">App Clienti Coaching</div>
-        <div className="login-dettagli">Dott. Vincenzo Cecora · Via Adriano 3, Pozzuoli</div>
+        <div className="login-dettagli">Dott. Vincenzo Cecora</div>
       </div>
       <div className="login-card">
         <h1>Accedi</h1>
