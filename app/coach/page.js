@@ -438,9 +438,11 @@ export default function Coach() {
             {mieSchede.length === 0 && <p className="etichetta">Nessuna scheda.</p>}
             {mieSchede.map((s) => (
               <div key={s.id} style={{ marginBottom: 8 }}>
-                <div style={{ marginBottom: 4 }}>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</div>
                 <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap', justifyContent: 'space-between' }}>
-                  <Link href={`/coach/scheda/${s.id}`} className="btn secondario" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>Apri</Link>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'nowrap' }}>
+                    <Link href={`/coach/scheda/${s.id}`} className="btn secondario" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>Apri</Link>
+                    <span>{formattaData(s.dati?.dataScheda)}</span>
+                  </div>
                   <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
                     <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
                     {confermaElimina === s.id ? (
@@ -611,9 +613,11 @@ export default function Coach() {
           <h3>Senza nome</h3>
           {schedeSenzaCliente.map((s) => (
             <div key={s.id} style={{ marginBottom: 8 }}>
-              <div style={{ marginBottom: 4 }}>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Link href={`/coach/scheda/${s.id}`} className="btn secondario" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>Apri</Link>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'nowrap' }}>
+                  <Link href={`/coach/scheda/${s.id}`} className="btn secondario" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>Apri</Link>
+                  <span>{formattaData(s.dati?.dataScheda)}</span>
+                </div>
                 <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
               </div>
             </div>
