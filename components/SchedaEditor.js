@@ -3,7 +3,7 @@
 import {
   ATTREZZI_CARDIO, BIA_CAMPI, BIA_LABEL, CIRCONFERENZE, CIRCONFERENZE_LABEL,
   INTEGRATORI, PEN_RES, PLICHE, PLICHE_LABEL, TECNICHE, TECNICHE_SPIEGAZIONE,
-  TEMPI_CARDIO, VELOCITA, calcolaEta, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate,
+  TEMPI_CARDIO, VELOCITA, calcolaEta, calcoloSettimane, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate,
 } from '../lib/scheda';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
@@ -15,10 +15,7 @@ import { useState } from 'react';
 // mostrato come promemoria: i tasti Copia/Incolla stanno a fondo pagina.
 export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
   const [settimane, setSettimane] = useState({});
-  const inizioSett = dati.dataScheda ? new Date(dati.dataScheda) : null;
-  const fineSett = dati.prossimoCheck?.data ? new Date(dati.prossimoCheck.data) : null;
-  const numeroSettimane = inizioSett && fineSett && fineSett > inizioSett ? Math.max(1, Math.ceil((fineSett - inizioSett) / (7 * 24 * 60 * 60 * 1000))) : 6;
-  const settimanaCorrente = inizioSett ? Math.min(numeroSettimane, Math.max(1, Math.floor((new Date() - inizioSett) / (7 * 24 * 60 * 60 * 1000)) + 1)) : 1;
+  const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
   const set = (patch) => onChange({ ...dati, ...patch });
   const setSotto = (chiave, patch) => set({ [chiave]: { ...dati[chiave], ...patch } });
 
