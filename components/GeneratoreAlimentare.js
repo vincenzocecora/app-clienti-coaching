@@ -267,14 +267,43 @@ function genera(alimenti, target) {
 }
 
 
+// Parametri ed equilibri di porzione per categoria (regole di
+// Vincenzo + alimentazioni di professionisti del settore).
+// idealeMin/idealeMax = porzione equilibrata; min/max = limiti
+// estremi, superati solo se i macro lo richiedono davvero.
 function limitiAlimento(a) {
   const nome = a.nome.toLowerCase();
-  if (nome.includes('olio')) return { min: 5, preferito: 10, max: 60 };
-  if (/maionese|pesto|salsa|ketchup|senape|sciroppo|miele|zucchero|burro/.test(nome)) return { min: 5, preferito: 10, max: 100 };
-  if (/noci|mandorle|nocciole|anacardi|arachidi|pistacchi|semi di|tahina|crema|nutella/.test(nome)) return { min: 10, preferito: 20, max: 120 };
-  if (a.kcal <= 90) return { min: 30, preferito: 80, max: 700 };
-  if (a.kcal >= 350) return { min: 20, preferito: 40, max: 400 };
-  return { min: 20, preferito: 50, max: 700 };
+  const regola = (categoria, min, idealeMin, idealeMax, max) => ({ categoria, min, idealeMin, idealeMax, max, preferito: Math.round((idealeMin + idealeMax) / 2) });
+  if (/yogurt greco|skyr|yogurt proteico|milk pro|high protein/.test(nome)) return regola('yogurtGreco', 80, 150, 300, 400);
+  if (/yogurt/.test(nome)) return regola('yogurt', 60, 120, 150, 250);
+  if (/proteine in polvere|whey|caseine/.test(nome)) return regola('proteinePolvere', 15, 25, 40, 60);
+  if (/uova|uovo/.test(nome)) return regola('uova', 50, 100, 250, 300); // max 4-5 uova circa
+  if (/albume/.test(nome)) return regola('albumi', 80, 150, 300, 400);
+  if (/noci|mandorle|nocciole|anacardi|arachidi|pistacchi|frutta secca|semi di/.test(nome)) return regola('fruttaSecca', 5, 10, 25, 40);
+  if (/burro di|crema di arachidi|tahina|nutella|crema proteica|crema spalmabile/.test(nome)) return regola('creme', 5, 10, 25, 50);
+  if (/olio/.test(nome)) return regola('olio', 3, 5, 15, 60);
+  if (/avocado/.test(nome)) return regola('avocado', 30, 50, 100, 150);
+  if (/miele|marmellata|sciroppo|zucchero/.test(nome)) return regola('dolcificanti', 5, 10, 30, 60);
+  if (/budino|gelato proteico|barretta|biscotti proteici|pancake proteici/.test(nome)) return regola('dolciProteici', 50, 100, 200, 300);
+  if (/fiocchi di latte|ricotta|cottage/.test(nome)) return regola('fiocchiRicotta', 60, 100, 200, 300);
+  if (/formagg|mozzarella|parmigiano|grana|pecorino|gorgonzola|taleggio|fontina|burrata|stracciatella|scamorza|provola|caciocavallo|fior di latte|spalmabile/.test(nome)) return regola('formaggi', 20, 30, 80, 150);
+  if (/latte/.test(nome)) return regola('latte', 100, 200, 300, 500);
+  if (/tonno|sardine|sgombro/.test(nome)) return regola('tonno', 50, 80, 160, 250);
+  if (/prosciutto|bresaola|fesa|speck|salame|mortadella|pancetta|salsiccia|wurstel/.test(nome)) return regola('salumi', 30, 50, 100, 180);
+  if (/legumi|ceci|fagioli|lenticchie|piselli|soia|tofu|tempeh/.test(nome)) return regola('legumi', 80, 150, 250, 400);
+  if (/patate|gnocchi/.test(nome)) return regola('patate', 100, 200, 400, 600);
+  if (/pane|piadina|tortilla|focaccia|grissini|cracker|wasa|fette biscottate|gallette/.test(nome)) return regola('pane', 30, 60, 120, 200);
+  if (/riso|pasta|spaghetti|avena|cous|quinoa|farro|orzo|polenta|cereali|muesli|crema di riso|farina/.test(nome)) return regola('carboBase', 25, 40, 120, 220);
+  if (/pollo|tacchino|manzo|vitello|maiale|agnello|coniglio|cavallo|salmone|merluzzo|orata|gamberi|polpo|calamari|cozze|pesce|hamburger|cotoletta|nuggets|carne/.test(nome)) return regola('proteina', 70, 120, 220, 350);
+  if (/verdure|broccoli|spinaci|insalata|lattuga|pomodor|carote|cavolfiore|zucchine|melanzane|peperoni|cetriolo|cipolla|funghi|asparagi|rucola|zucca|barbabietola|sugo/.test(nome)) return regola('verdure', 60, 200, 250, 450);
+  if (/banana|mela|pera|arancia|ananas|fragole|mirtilli|kiwi|pesca|uva|fichi|frutta|datteri|mais/.test(nome)) return regola('frutta', 60, 150, 200, 350);
+  if (/maionese|pesto|salsa|ketchup|senape|burro|olive|cioccolato/.test(nome)) return regola('condimenti', 5, 10, 30, 80);
+  // Alimenti creati dal cliente: categoria dedotta dai macro.
+  if (a.p >= 18 && a.c <= 6) return regola('proteina', 70, 120, 220, 350);
+  if (a.c >= 40 && a.kcal >= 250) return regola('carboBase', 25, 40, 120, 220);
+  if (a.g >= 35) return regola('fruttaSecca', 5, 10, 25, 40);
+  if (a.kcal <= 70) return regola('verdure', 60, 150, 250, 450);
+  return regola('altro', 20, 50, 150, 500);
 }
 
 // Ottimizza tutta la giornata insieme: prima i macro target, poi
@@ -305,7 +334,24 @@ function generaGiornata(perPasto, target) {
       errore += 0.12 * ((kcalPasto[pasto] - target.kcal * quota) / 150) ** 2;
     });
     voci.forEach((v, i) => {
-      if (!v.fissato && grammi[i] < v.limiti.preferito) errore += ((v.limiti.preferito - grammi[i]) / 25) ** 2;
+      if (v.fissato) return;
+      // Porzione equilibrata: fuori dall'intervallo ideale costa,
+      // ma i macro restano prima e possono rompere la regola.
+      if (grammi[i] < v.limiti.idealeMin) errore += 0.6 * ((v.limiti.idealeMin - grammi[i]) / 30) ** 2;
+      if (grammi[i] > v.limiti.idealeMax) errore += 0.9 * ((grammi[i] - v.limiti.idealeMax) / 30) ** 2;
+    });
+    // Stessa categoria in pasti diversi (olio, carbo, proteine,
+    // verdure...): porzioni il più possibile eque tra i pasti.
+    const categorieEque = ['olio', 'carboBase', 'proteina', 'verdure', 'frutta', 'patate', 'pane'];
+    categorieEque.forEach((categoria) => {
+      const indici = voci.map((v, i) => (v.limiti.categoria === categoria && !v.fissato ? i : -1)).filter((i) => i >= 0);
+      for (let x = 0; x < indici.length; x++) {
+        for (let y = x + 1; y < indici.length; y++) {
+          if (voci[indici[x]].pasto !== voci[indici[y]].pasto) {
+            errore += 0.8 * ((grammi[indici[x]] - grammi[indici[y]]) / 25) ** 2;
+          }
+        }
+      }
     });
     return errore;
   };
