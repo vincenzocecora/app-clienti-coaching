@@ -464,21 +464,21 @@ export default function Coach() {
                 {mieiThread.length > 0 && (
                   <div ref={(el) => { threadRefs.current[cliente.id] = el; }} style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6, maxHeight: 220, overflowY: 'auto' }}>
                     {mieiThread.map((msg) => (
-                      <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? '#4d0000' : '#f6f0f0', color: msg.lato === 'coach' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 11 }}>
+                      <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? '#4d0000' : '#f6f0f0', color: msg.lato === 'coach' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 11, lineHeight: msg.lato === 'coach' ? 'normal' : 1.25 }}>
                         <div>{msg.testo}</div>
-                        <div style={{ fontSize: 9, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
-                        {msg.id.startsWith('m-') && (
-                          <div style={{ marginTop: 2, textAlign: 'right' }}>
-                            {confermaEliminaMsg === msg.id ? (
-                              <span>
-                                <button type="button" onClick={() => eliminaMessaggio(msg.id.slice(2))} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, fontWeight: 700, textDecoration: 'underline' }}>Elimina</button>{' '}
-                                <button type="button" onClick={() => setConfermaEliminaMsg(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, opacity: 0.7 }}>Annulla</button>
+                        <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end', marginTop: msg.lato === 'coach' ? 2 : 1, lineHeight: 1 }}>
+                          {msg.id.startsWith('m-') && (
+                            confermaEliminaMsg === msg.id ? (
+                              <span style={{ order: msg.lato === 'coach' ? 2 : 1 }}>
+                                <button type="button" onClick={() => eliminaMessaggio(msg.id.slice(2))} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, fontWeight: 700, textDecoration: 'underline', color: msg.lato === 'coach' ? '#fff' : '#4d0000' }}>Elimina</button>{' '}
+                                <button type="button" onClick={() => setConfermaEliminaMsg(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, opacity: 0.7, color: msg.lato === 'coach' ? '#fff' : '#1a1a1a' }}>Annulla</button>
                               </span>
                             ) : (
-                              <button type="button" onClick={() => setConfermaEliminaMsg(msg.id)} aria-label="Elimina messaggio" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, opacity: 0.7 }}>✕</button>
-                            )}
-                          </div>
-                        )}
+                              <button type="button" onClick={() => setConfermaEliminaMsg(msg.id)} aria-label="Elimina messaggio" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 800, lineHeight: 1, order: msg.lato === 'coach' ? 2 : 1, color: msg.lato === 'coach' ? '#fff' : '#4d0000' }}>✕</button>
+                            )
+                          )}
+                          <span style={{ fontSize: 9, opacity: 0.7, order: msg.lato === 'coach' ? 1 : 2 }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
                       </div>
                     ))}
                   </div>
