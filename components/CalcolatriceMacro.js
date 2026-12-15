@@ -57,7 +57,7 @@ function testoValori(valori) {
   return `K${Math.round(valori.kcal)}  C${Math.round(valori.c)}/P${Math.round(valori.p)}/G${Math.round(valori.g)}`;
 }
 
-export default function CalcolatriceMacro({ dati, onChange }) {
+export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonalizzati }) {
   const oggi = isoData(new Date());
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
   const [aperti, setAperti] = useState({ 0: true });
@@ -69,12 +69,17 @@ export default function CalcolatriceMacro({ dati, onChange }) {
   const [dataCalendario, setDataCalendario] = useState(oggi);
   const [ricercaData, setRicercaData] = useState('');
   const [erroreData, setErroreData] = useState('');
+  const [creaAperto, setCreaAperto] = useState(false);
+  const [nuovoAlimento, setNuovoAlimento] = useState({ nome: '', c: '', p: '', g: '' });
+  const [erroreCreazione, setErroreCreazione] = useState('');
 
   const righe = useMemo(
     () => (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi),
     [dati],
   );
   const diario = dati.diarioAlimentare || {};
+  const alimentiPersonalizzati = dati.alimentiPersonalizzati || [];
+  const tuttiAlimenti = [...new Map([...ALIMENTI, ...alimentiPersonalizzati].map((a) => [a.nome.toLowerCase(), a])).values()];
   const giorno = diario[dataSelezionata] || {};
   const pasti = giorno.pasti?.length ? giorno.pasti : pastiVuoti();
   const rigaIdx = Math.max(0, righe.findIndex((r) => r.nome && r.nome === giorno.rigaNome));
@@ -129,7 +134,7 @@ export default function CalcolatriceMacro({ dati, onChange }) {
 
   const aggiungiAlimento = (indicePasto) => {
     const nome = selezionato[indicePasto] || (ricerca[indicePasto] || '').trim();
-    const alimento = ALIMENTI.find((a) => a.nome.toLowerCase() === nome.toLowerCase());
+    const alimento = tuttiAlimenti.find((a) => a.nome.toLowerCase() === nome.toLowerCase());
     const quantita = parseFloat(String(grammi[indicePasto] || '100').replace(',', '.')) || 0;
     if (!alimento || quantita <= 0) return;
     const nuoviPasti = pasti.map((pasto, i) => i === indicePasto
@@ -160,11 +165,33 @@ export default function CalcolatriceMacro({ dati, onChange }) {
     salvaGiorno(nuoviPasti);
   };
 
+  const numero = (v) => parseFloat(String(v).replace(',', '.')) || 0;
+  const kcalNuovoAlimento = Math.round(numero(nuovoAlimento.c) * 4 + numero(nuovoAlimento.p) * 4 + numero(nuovoAlimento.g) * 9);
+
+  const salvaAlimentoCreato = () => {
+    const nome = nuovoAlimento.nome.trim();
+    if (!nome) { setErroreCreazione('Scrivi il nome dell\'alimento.'); return; }
+    const alimento = { nome, kcal: kcalNuovoAlimento, c: numero(nuovoAlimento.c), p: numero(nuovoAlimento.p), g: numero(nuovoAlimento.g) };
+    const altri = alimentiPersonalizzati.filter((a) => a.nome.toLowerCase() !== nome.toLowerCase());
+    if (onAlimentiPersonalizzati) onAlimentiPersonalizzati([...altri, alimento]);
+    setNuovoAlimento({ nome: '', c: '', p: '', g: '' });
+    setErroreCreazione('');
+  };
+
+  const eliminaAlimentoCreato = (nome) => {
+    if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(alimentiPersonalizzati.filter((a) => a.nome !== nome));
+  };
+
+  const eliminaTuttiAlimentiCreati = () => {
+    if (!window.confirm('Eliminare tutti gli alimenti creati?')) return;
+    if (onAlimentiPersonalizzati) onAlimentiPersonalizzati([]);
+  };
+
   const dataCorrente = dataDaIso(dataSelezionata);
   const lunedi = aggiungiGiorni(dataCorrente, -((dataCorrente.getDay() + 6) % 7));
   const settimana = Array.from({ length: 7 }, (_, i) => aggiungiGiorni(lunedi, i));
   const meseAnno = dataCorrente.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
-  const alimentiOrdinati = [...ALIMENTI].sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
+  const alimentiOrdinati = [...tuttiAlimenti].sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
 
   const apriCalendario = () => {
     setMeseCalendario(dataSelezionata);
@@ -219,7 +246,7 @@ export default function CalcolatriceMacro({ dati, onChange }) {
   const titolo = { margin: 0, background: GRADIENTE, color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
   const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
   const corpo = { padding: 8 };
-  const campo = { fontSize: 16, lineHeight: '20px', height: 22, padding: '0 8px', background: '#fff', color: '#000', boxSizing: 'border-box' };
+  const campo = { fontSize: 16, padding: '2px 8px', background: '#fff', color: '#000', boxSizing: 'border-box' };
 
   return (
     <div>
@@ -347,7 +374,7 @@ export default function CalcolatriceMacro({ dati, onChange }) {
                       onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, e.target.value)}
                       inputMode="decimal"
                       aria-label={`Grammi ${alimento.nome}`}
-                      style={{ fontSize: 16, lineHeight: '20px', height: 22, padding: '0 4px', width: 54, flex: '0 0 54px', textAlign: 'center', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 4, boxSizing: 'border-box' }}
+                      style={{ fontSize: 16, padding: '1px 4px', width: 54, flex: '0 0 54px', textAlign: 'center', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 4, boxSizing: 'border-box' }}
                     />
                     <span style={{ fontSize: 12.5 }}>g</span>
                     <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap' }}>{testoValori(valoriAlimento(alimento))}</span>
@@ -359,7 +386,7 @@ export default function CalcolatriceMacro({ dati, onChange }) {
                   <select
                     value=""
                     onChange={(e) => scegliAlimento(indicePasto, e.target.value)}
-                    style={{ ...campo, padding: '0 4px', width: 92, flex: '0 0 92px' }}
+                    style={{ ...campo, padding: '2px 4px', width: 92, flex: '0 0 92px' }}
                     aria-label={`Aggiungi alimento ${pasto.nome}`}
                   >
                     <option value="">+ Alimenti</option>
@@ -382,14 +409,14 @@ export default function CalcolatriceMacro({ dati, onChange }) {
                     inputMode="decimal"
                     value={grammi[indicePasto] || ''}
                     onChange={(e) => setGrammi({ ...grammi, [indicePasto]: e.target.value })}
-                    style={{ ...campo, padding: '0 4px', width: 48, flex: '0 0 48px', textAlign: 'center' }}
+                    style={{ ...campo, padding: '2px 4px', width: 48, flex: '0 0 48px', textAlign: 'center' }}
                     aria-label={`Grammi ${pasto.nome}`}
                   />
                   <button
                     type="button"
                     aria-label={`Aggiungi alimento a ${pasto.nome}`}
                     onClick={() => aggiungiAlimento(indicePasto)}
-                    style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, height: 22, lineHeight: '20px', padding: '0 12px', fontWeight: 800, cursor: 'pointer' }}
+                    style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', fontWeight: 800, cursor: 'pointer' }}
                   >
                     ✓
                   </button>
@@ -420,23 +447,44 @@ export default function CalcolatriceMacro({ dati, onChange }) {
         );
       })}
 
-      <button
-        type="button"
-        onClick={aggiungiPasto}
-        style={{
-          width: '100%',
-          background: 'rgba(255,255,255,.55)',
-          color: '#4d0000',
-          border: '2px dashed #4d0000',
-          borderRadius: 8,
-          padding: '8px 10px',
-          fontWeight: 700,
-          fontSize: 13,
-          cursor: 'pointer',
-        }}
-      >
-        + Aggiungi pasto
-      </button>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button
+          type="button"
+          onClick={aggiungiPasto}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            background: 'rgba(255,255,255,.55)',
+            color: '#4d0000',
+            border: '2px dashed #4d0000',
+            borderRadius: 8,
+            padding: '8px 10px',
+            fontWeight: 700,
+            fontSize: 13,
+            cursor: 'pointer',
+          }}
+        >
+          + Aggiungi pasto
+        </button>
+        <button
+          type="button"
+          onClick={() => { setErroreCreazione(''); setCreaAperto(true); }}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            background: 'rgba(255,255,255,.55)',
+            color: '#4d0000',
+            border: '2px dashed #4d0000',
+            borderRadius: 8,
+            padding: '8px 10px',
+            fontWeight: 700,
+            fontSize: 13,
+            cursor: 'pointer',
+          }}
+        >
+          + Crea alimento
+        </button>
+      </div>
 
       {calendarioAperto && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 20, overflowY: 'auto', background: '#fff' }}>
@@ -524,6 +572,58 @@ export default function CalcolatriceMacro({ dati, onChange }) {
             >
               Apri giornata
             </button>
+          </div>
+        </div>
+      )}
+
+      {creaAperto && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 21, overflowY: 'auto', background: '#fff' }}>
+          <div style={{ background: GRADIENTE, padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+            <button type="button" onClick={() => setCreaAperto(false)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+            <span style={{ color: '#fff', fontWeight: 700, fontSize: 12 }}>CREA ALIMENTO</span>
+          </div>
+          <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
+            {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
+            {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', margin: '1px 0 12px' }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
+            <div style={riquadro}>
+              <h2 style={titolo}>CREA ALIMENTO</h2>
+              <div style={corpo}>
+                <div style={{ fontWeight: 700, fontSize: 13, color: '#4d0000', marginBottom: 5 }}>Nome alimento</div>
+                <input placeholder="Es. Skyr bianco" value={nuovoAlimento.nome} onChange={(e) => setNuovoAlimento({ ...nuovoAlimento, nome: e.target.value })} style={{ ...campo, width: '100%' }} aria-label="Nome alimento" />
+                <div style={{ fontWeight: 700, fontSize: 13, color: '#4d0000', margin: '14px 0 5px' }}>Valori da aggiungere</div>
+                <div style={{ display: 'flex', gap: 5 }}>
+                  <div style={{ flex: '0 0 72px', textAlign: 'center', background: '#f6f0f0', border: '2px solid #4d0000', borderRadius: 6, padding: '2px 4px', fontWeight: 800, color: '#4d0000', fontSize: 16, boxSizing: 'border-box' }}>100g</div>
+                  {['c', 'p', 'g'].map((k) => (
+                    <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={nuovoAlimento[k]} onChange={(e) => setNuovoAlimento({ ...nuovoAlimento, [k]: e.target.value })} style={{ ...campo, flex: 1, minWidth: 0, textAlign: 'center' }} aria-label={k.toUpperCase()} />
+                  ))}
+                </div>
+                <div style={{ fontSize: 12, color: '#666', marginTop: 5 }}>Carboidrati, proteine e grassi per 100g</div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: '#f6f0f0', border: '1px solid #ccc', borderRadius: 7, padding: '7px 9px', marginTop: 10 }}>
+                  <span style={{ fontSize: 12.5, color: '#666' }}>Kcal calcolate in automatico</span>
+                  <strong style={{ color: '#000', fontSize: 13 }}>K{kcalNuovoAlimento || '—'}</strong>
+                </div>
+                {erroreCreazione && <div style={{ color: '#4d0000', fontSize: 12, marginTop: 6 }}>{erroreCreazione}</div>}
+                <button type="button" onClick={salvaAlimentoCreato} style={{ width: '100%', background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '11px 10px', fontWeight: 700, fontSize: 14, cursor: 'pointer', marginTop: 12 }}>Salva alimento</button>
+                <div style={{ textAlign: 'center', fontSize: 12, color: '#666', marginTop: 8 }}>Resta salvato per sempre nella scheda</div>
+                <div style={{ fontWeight: 700, fontSize: 13, margin: '16px 0 6px' }}>ALIMENTI CREATI</div>
+                {alimentiPersonalizzati.length ? (
+                  <>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                      {[...alimentiPersonalizzati].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => (
+                        <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#f6f0f0', border: '1px solid #ccc', borderRadius: 7, padding: '6px 9px', fontSize: 13 }}>
+                          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nome}</span>
+                          <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
+                          <button type="button" aria-label={`Elimina ${a.nome}`} onClick={() => eliminaAlimentoCreato(a.nome)} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>
+                        </div>
+                      ))}
+                    </div>
+                    <button type="button" onClick={eliminaTuttiAlimentiCreati} style={{ width: '100%', background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 8, padding: '9px 10px', fontWeight: 700, fontSize: 13, cursor: 'pointer', marginTop: 8 }}>Elimina tutti gli alimenti creati</button>
+                  </>
+                ) : (
+                  <div style={{ fontSize: 12.5, color: '#666' }}>Nessun alimento creato.</div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}

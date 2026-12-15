@@ -58,7 +58,7 @@ export const ALIMENTI = [
   ['Ketchup', 112, 27, 1.3, 0.1], ['Maionese', 680, 0.6, 1, 75], ['Maionese light', 260, 8, 1, 25],
   ['Salsa yogurt', 90, 6, 3, 6], ['Pesto', 460, 6, 5, 46], ['Sugo di pomodoro', 29, 5.3, 1.4, 0.3],
   ['Lasagne', 170, 16, 8, 8], ['Tortellini', 300, 45, 12, 7], ['Ravioli', 260, 40, 10, 6],
-  ['Hamburger di manzo', 160, 0, 26, 6], ['Cotoletta di pollo', 220, 12, 18, 11],
+  ['Hamburger di manzo', 246, 0, 21, 18], ['Cotoletta di pollo', 220, 12, 18, 11],
   ['Nuggets di pollo', 260, 15, 15, 15], ['Patatine fritte', 312, 41, 3.4, 15],
   ['Popcorn', 387, 78, 13, 4.5], ['Frutta secca mista', 600, 25, 15, 50],
   ['Biscotti dell\'infanzia', 430, 75, 7, 10], ['Cereali per colazione', 380, 84, 7, 1.5],
@@ -104,7 +104,7 @@ function genera(alimenti, target) {
   return alimenti.map((a, i) => ({ ...a, grammi: Math.round(x[i] * 100 / 5) * 5 })).filter((a) => a.grammi > 0);
 }
 
-export default function GeneratoreAlimentare({ dati, onSalva, onElimina }) {
+export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlimentiPersonalizzati }) {
   const [salvateAperte, setSalvateAperte] = useState(false);
   const risultatoRef = useRef(null);
   const righe = useMemo(() => (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi), [dati]);
@@ -112,7 +112,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina }) {
   const [scelti, setScelti] = useState({ Colazione: [], Spuntino: [], Pranzo: [], Cena: [] });
   const [risultato, setRisultato] = useState(null);
   const [personalizzato, setPersonalizzato] = useState({ nome: '', c: '', p: '', g: '' });
-  const [extra, setExtra] = useState([]);
+  const extra = dati.alimentiPersonalizzati || [];
   const [ricerca, setRicerca] = useState({});
 
   const riga = righe[Math.min(rigaIdx, Math.max(0, righe.length - 1))] || {};
@@ -123,7 +123,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina }) {
   };
   target.kcal = kcalDaMacro(target.p, target.c, target.g) || parseFloat(riga.target) || 0;
 
-  const tutti = [...ALIMENTI, ...extra];
+  const tutti = [...new Map([...ALIMENTI, ...extra].map((a) => [a.nome.toLowerCase(), a])).values()];
   const aggiungi = (pasto, nome) => {
     if (!nome || scelti[pasto].includes(nome)) return;
     setScelti({ ...scelti, [pasto]: [...scelti[pasto], nome] });
@@ -210,9 +210,10 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina }) {
               <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={personalizzato[k]} onChange={(e) => setPersonalizzato({ ...personalizzato, [k]: e.target.value })} style={{ fontSize: 16, padding: '2px 4px', width: 44, background: '#fff', color: '#000' }} />
             ))}
             <button type="button" aria-label="Aggiungi alimento" style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', fontWeight: 800, cursor: 'pointer' }} onClick={() => {
-              const c = parseFloat(personalizzato.c) || 0, p = parseFloat(personalizzato.p) || 0, g = parseFloat(personalizzato.g) || 0;
+              const c = parseFloat(String(personalizzato.c).replace(',', '.')) || 0, p = parseFloat(String(personalizzato.p).replace(',', '.')) || 0, g = parseFloat(String(personalizzato.g).replace(',', '.')) || 0;
               if (!personalizzato.nome.trim()) return;
-              setExtra([...extra, { nome: personalizzato.nome.trim(), kcal: Math.round(c * 4 + p * 4 + g * 9), c, p, g }]);
+              const nome = personalizzato.nome.trim();
+              if (onAlimentiPersonalizzati) onAlimentiPersonalizzati([...extra.filter((a) => a.nome.toLowerCase() !== nome.toLowerCase()), { nome, kcal: Math.round(c * 4 + p * 4 + g * 9), c, p, g }]);
               setPersonalizzato({ nome: '', c: '', p: '', g: '' });
             }}>✓</button>
           </div>
