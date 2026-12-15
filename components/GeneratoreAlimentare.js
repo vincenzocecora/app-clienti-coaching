@@ -438,7 +438,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             {righe.map((r, i) => (
               <button key={i} type="button" onClick={() => setRigaIdx(i)} style={{ textAlign: 'left', background: i === rigaIdx ? '#f6f0f0' : '#fff', border: i === rigaIdx ? '2px solid #4d0000' : '1px solid #ccc', borderRadius: 6, padding: '6px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}>
-                <strong style={{ color: '#4d0000' }}>{r.nome || 'Riga'}</strong>{'  '}<strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}/<strong>P</strong>{r.proteine || '—'}/<strong>G</strong>{r.grassi || '—'}
+                <strong style={{ color: '#4d0000' }}>{r.nome || 'Riga'}</strong>{'  '}<strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
               </button>
             ))}
           </div>
@@ -521,8 +521,8 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               );
             })}
             <div style={{ background: '#f0f0f0', border: '1px solid #ccc', borderRadius: 6, padding: 9, marginTop: 10, fontSize: 13 }}>
-              <strong>Totali: K{Math.round(risultato.totali.kcal)} C{Math.round(risultato.totali.c)}/P{Math.round(risultato.totali.p)}/G{Math.round(risultato.totali.g)}</strong><br />
-              Target: K{target.kcal} C{target.c}/P{target.p}/G{target.g} · scarto {Math.round(risultato.totali.kcal - target.kcal)} kcal
+              <strong>Totali:</strong> <strong>K</strong>{Math.round(risultato.totali.kcal)}{'  '}<strong>C</strong>{Math.round(risultato.totali.c)}{'  '}<strong>P</strong>{Math.round(risultato.totali.p)}{'  '}<strong>G</strong>{Math.round(risultato.totali.g)}<br />
+              Target: K{target.kcal}  C{target.c}  P{target.p}  G{target.g} · scarto {Math.round(risultato.totali.kcal - target.kcal)} kcal
               {Math.abs(risultato.totali.kcal - target.kcal) > 80 && <div style={{ marginTop: 6 }}>Con questi alimenti i macro non tornano del tutto: prova ad aggiungere una fonte di {risultato.totali.c < target.c ? 'carboidrati' : risultato.totali.p < target.p ? 'proteine' : 'grassi'} o a cambiare qualche alimento, poi rigenera.</div>}
             </div>
             {onSalva && <button type="button" className="btn" style={{ marginTop: 12 }} onClick={() => onSalva({
@@ -540,7 +540,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
             <div style={corpo}>
               {(dati.giornateAlimentari || []).map((giornata, i) => (
                 <div key={i} style={{ marginBottom: 8, fontSize: 12.5 }}>
-                  <strong style={{ color: '#4d0000' }}>{giornata.riga || 'Giornata'}</strong> — <strong>K</strong>{giornata.totali?.kcal} <strong>C</strong>{giornata.totali?.c}/<strong>P</strong>{giornata.totali?.p}/<strong>G</strong>{giornata.totali?.g}
+                  <strong style={{ color: '#4d0000' }}>{giornata.riga || 'Giornata'}</strong> — <strong>K</strong>{giornata.totali?.kcal} <strong>C</strong>{giornata.totali?.c}{'  '}<strong>P</strong>{giornata.totali?.p}{'  '}<strong>G</strong>{giornata.totali?.g}
                   {onElimina && <button type="button" onClick={() => onElimina(i)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', marginLeft: 6, padding: 0 }}>×</button>}
                   {(giornata.pasti || []).map((x, j) => <div key={j}>{x.pasto}: {(x.alimenti || []).map((a) => `${a.nome} ${a.grammi}g`).join(' · ')}</div>)}
                 </div>
