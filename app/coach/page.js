@@ -293,6 +293,13 @@ export default function Coach() {
   };
 
   // Solo il coach può eliminare una pesata inviata dal cliente.
+  const eliminaMacroFeedback = async (scheda, idx) => {
+    const dati = { ...scheda.dati, feedbackMacro: (scheda.dati?.feedbackMacro || []).filter((_, j) => j !== idx) };
+    const { error } = await supabase.from('schede').update({ dati, updated_at: new Date().toISOString() }).eq('id', scheda.id);
+    if (error) setMessaggio(`Errore: ${error.message}`);
+    else carica();
+  };
+
   const eliminaPesata = async (id) => {
     const { error } = await supabase.from('checks').delete().eq('id', id);
     if (error) setMessaggio(`Errore: ${error.message}`);
@@ -350,7 +357,7 @@ export default function Coach() {
       ...mieiMessaggi.map((m) => ({ id: `m-${m.id}`, lato: m.autore, testo: m.testo, data: m.created_at })),
     ].sort((a, b) => new Date(a.data) - new Date(b.data));
     const mieiPesi = mieiCheck.filter((k) => k.peso != null);
-    const mieiMacro = mieSchede.flatMap((sch) => (sch.dati?.feedbackMacro || []).map((f) => ({ ...f, scheda: sch })));
+    const mieiMacro = mieSchede.flatMap((sch) => (sch.dati?.feedbackMacro || []).map((f, idx) => ({ ...f, scheda: sch, idx })));
     const nuoviMacro = Math.max(0, mieiMacro.length - (macroVisti[cliente.id] || 0));
     const nuoviMacroAnteprima = Math.max(0, mieiMacro.length - (macroAnteprimaVisti[cliente.id] || 0));
     const novita = [
@@ -481,7 +488,7 @@ export default function Coach() {
                   {(f.scheda.dati?.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).map((r, j) => (
                     <div key={j} style={{ fontWeight: 700, color: '#4d0000', fontSize: 13 }}>{r.nome ? `${r.nome}  ` : ''}K{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}  C{r.carboidrati || '—'}/P{r.proteine || '—'}/G{r.grassi || '—'}</div>
                   ))}
-                  <div style={{ fontSize: 13 }}>{f.testo}</div>
+                  <div style={{ fontSize: 13 }}>{f.testo} <button type="button" onClick={() => eliminaMacroFeedback(f.scheda, f.idx)} aria-label="Elimina macro feedback" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, lineHeight: 1, padding: 0, cursor: 'pointer' }}>×</button></div>
                 </div>
               ))}
             </Tendina>
