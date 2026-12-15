@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { kcalDaMacro } from '../lib/scheda';
 import Tendina from './Tendina';
+import CercaSulWeb from './CercaSulWeb';
 
 // Valori per 100g: [kcal, carboidrati, proteine, grassi]
 export const ALIMENTI = [
@@ -365,6 +366,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
   const [personalizzato, setPersonalizzato] = useState({ nome: '', c: '', p: '', g: '' });
   const extra = dati.alimentiPersonalizzati || [];
   const [ricerca, setRicerca] = useState({});
+  const [temporanei, setTemporanei] = useState([]);
 
   const riga = righe[Math.min(rigaIdx, Math.max(0, righe.length - 1))] || {};
   const target = {
@@ -374,7 +376,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
   };
   target.kcal = kcalDaMacro(target.p, target.c, target.g) || parseFloat(riga.target) || 0;
 
-  const tutti = [...new Map([...ALIMENTI, ...extra].map((a) => [a.nome.toLowerCase(), a])).values()];
+  const tutti = [...new Map([...ALIMENTI, ...extra, ...temporanei].map((a) => [a.nome.toLowerCase(), a])).values()];
   const aggiungi = (pasto, nome) => {
     if (!nome || scelti[pasto].includes(nome)) return;
     setScelti({ ...scelti, [pasto]: [...scelti[pasto], nome] });
@@ -443,6 +445,12 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                   {cercaAlimenti(ricerca[pasto], tutti, 8).map(({ alimento: a, motivo }) => (
                     <button key={a.nome} type="button" onClick={() => { aggiungi(pasto, a.nome); setRicerca({ ...ricerca, [pasto]: '' }); }} style={{ textAlign: 'left', background: '#fff', border: '1px solid #ddd', borderRadius: 6, padding: '7px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}><strong>{a.nome}</strong>{motivo && <span style={{ display: 'block', fontSize: 10, color: '#4d0000' }}>{motivo}</span>} <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span></button>
                   ))}
+                  <CercaSulWeb ricerca={ricerca[pasto]} onUsa={(alimento, salva) => {
+                    if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati([...extra.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
+                    else setTemporanei([...temporanei.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
+                    aggiungi(pasto, alimento.nome);
+                    setRicerca({ ...ricerca, [pasto]: '' });
+                  }} />
                 </div>
               )}
             </div>

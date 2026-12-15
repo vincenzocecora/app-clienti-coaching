@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { formattaData, kcalDaMacro } from '../lib/scheda';
 import Tendina from './Tendina';
 import { ALIMENTI, cercaAlimenti } from './GeneratoreAlimentare';
+import CercaSulWeb from './CercaSulWeb';
 
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
@@ -70,6 +71,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   const [ricercaData, setRicercaData] = useState('');
   const [erroreData, setErroreData] = useState('');
   const [creaAperto, setCreaAperto] = useState(false);
+  const [temporanei, setTemporanei] = useState([]);
   const [nuovoAlimento, setNuovoAlimento] = useState({ nome: '', c: '', p: '', g: '' });
   const [erroreCreazione, setErroreCreazione] = useState('');
 
@@ -79,7 +81,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   );
   const diario = dati.diarioAlimentare || {};
   const alimentiPersonalizzati = dati.alimentiPersonalizzati || [];
-  const tuttiAlimenti = [...new Map([...ALIMENTI, ...alimentiPersonalizzati].map((a) => [a.nome.toLowerCase(), a])).values()];
+  const tuttiAlimenti = [...new Map([...ALIMENTI, ...alimentiPersonalizzati, ...temporanei].map((a) => [a.nome.toLowerCase(), a])).values()];
   const giorno = diario[dataSelezionata] || {};
   const pasti = giorno.pasti?.length ? giorno.pasti : pastiVuoti();
   const rigaIdx = Math.max(0, righe.findIndex((r) => r.nome && r.nome === giorno.rigaNome));
@@ -422,7 +424,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                   </button>
                 </div>
 
-                {suggerimenti.length > 0 && (
+                {testoRicerca && selezionato[indicePasto] !== testoRicerca && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
                     {suggerimenti.map(({ alimento: a, motivo }) => (
                       <button
@@ -436,6 +438,11 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                         <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
                       </button>
                     ))}
+                    <CercaSulWeb ricerca={testoRicerca} onUsa={(alimento, salva) => {
+                      if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati([...alimentiPersonalizzati.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
+                      else setTemporanei([...temporanei.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
+                      scegliAlimento(indicePasto, alimento.nome);
+                    }} />
                   </div>
                 )}
 
