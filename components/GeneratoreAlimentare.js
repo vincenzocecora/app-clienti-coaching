@@ -286,7 +286,7 @@ function limitiAlimento(a) {
   if (/miele|marmellata|sciroppo|zucchero/.test(nome)) return regola('dolcificanti', 5, 10, 30, 50);
   if (/budino|gelato proteico|barretta|biscotti proteici|pancake proteici/.test(nome)) return regola('dolciProteici', 50, 100, 200, 300);
   if (/fiocchi di latte|ricotta|cottage/.test(nome)) return regola('fiocchiRicotta', 60, 100, 200, 300);
-  if (/formagg|mozzarella|parmigiano|grana|pecorino|gorgonzola|taleggio|fontina|burrata|stracciatella|scamorza|provola|caciocavallo|fior di latte|spalmabile/.test(nome)) return regola('formaggi', 20, 30, 80, 150);
+  if (/formagg|mozzarella|parmigiano|grana|pecorino|gorgonzola|taleggio|fontina|burrata|stracciatella|scamorza|provola|caciocavallo|fior di latte|spalmabile/.test(nome)) return regola('formaggi', 20, 30, 60, 100);
   if (/latte/.test(nome)) return regola('latte', 100, 200, 300, 500);
   if (/tonno|sardine|sgombro/.test(nome)) return regola('tonno', 50, 80, 160, 250);
   if (/prosciutto|bresaola|fesa|speck|salame|mortadella|pancetta|salsiccia|wurstel/.test(nome)) return regola('salumi', 30, 50, 100, 180);
@@ -339,8 +339,14 @@ function generaGiornata(perPasto, target) {
       if (v.fissato) return;
       // Porzione equilibrata: fuori dall'intervallo ideale costa,
       // ma i macro restano prima e possono rompere la regola.
+      // Leve principali: carbo complessi, proteine nobili e olio si
+      // muovono di più; frutta/verdura restano nelle quote indicate,
+      // formaggi/saturi/zuccheri non salgono mai troppo.
+      const leve = ['carboBase', 'patate', 'pane', 'legumi', 'proteinaNobile', 'olio'];
+      const protette = ['frutta', 'verdure', 'formaggi', 'salumi', 'dolcificanti', 'creme', 'cioccolato', 'fruttaSecca', 'uova'];
+      const fattoreSopra = leve.includes(v.limiti.categoria) ? 1.2 : protette.includes(v.limiti.categoria) ? 10 : 5;
       if (grammi[i] < v.limiti.idealeMin) errore += (v.limiti.categoria === 'proteinaNobile' ? 6 : 3) * ((v.limiti.idealeMin - grammi[i]) / 30) ** 2;
-      if (grammi[i] > v.limiti.idealeMax) errore += 5 * ((grammi[i] - v.limiti.idealeMax) / 30) ** 2;
+      if (grammi[i] > v.limiti.idealeMax) errore += fattoreSopra * ((grammi[i] - v.limiti.idealeMax) / 30) ** 2;
     });
     // Stessa categoria in pasti diversi (olio, carbo, proteine,
     // verdure...): porzioni il più possibile eque tra i pasti.
