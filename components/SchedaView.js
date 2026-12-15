@@ -3,7 +3,7 @@
 import {
   BIA_CAMPI, BIA_LABEL, CIRCONFERENZE, CIRCONFERENZE_LABEL,
   PLICHE, PLICHE_LABEL, TECNICHE_SPIEGAZIONE,
-  calcolaEta, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
+  calcolaEta, calcoloSettimane, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
 } from '../lib/scheda';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
@@ -20,10 +20,7 @@ import { useState } from 'react';
 // sezioni, con la stessa grafica; senza, mostra la scheda intera.
 export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNotaChange, onEliminaNota, onFeedbackMacro, onEliminaFeedbackMacro, sezioni, senzaIntestazione }) {
   const [settimane, setSettimane] = useState({});
-  const inizio = dati.dataScheda ? new Date(dati.dataScheda) : null;
-  const fine = dati.prossimoCheck?.data ? new Date(dati.prossimoCheck.data) : null;
-  const numeroSettimane = inizio && fine && fine > inizio ? Math.max(1, Math.ceil((fine - inizio) / (7 * 24 * 60 * 60 * 1000))) : 6;
-  const settimanaCorrente = inizio ? Math.min(numeroSettimane, Math.max(1, Math.floor((new Date() - inizio) / (7 * 24 * 60 * 60 * 1000)) + 1)) : 1;
+  const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
   const mostra = (n) => !sezioni || sezioni.includes(n);
   const eta = calcolaEta(dati.anagrafica?.dataNascita);
   const jp = jacksonPollock(dati.pliche || {}, dati.sesso, eta, dati.anagrafica?.peso);
