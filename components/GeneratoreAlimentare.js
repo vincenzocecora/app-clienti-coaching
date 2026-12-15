@@ -276,7 +276,7 @@ function limitiAlimento(a) {
   const regola = (categoria, min, idealeMin, idealeMax, max) => ({ categoria, min, idealeMin, idealeMax, max, preferito: Math.round((idealeMin + idealeMax) / 2) });
   if (/yogurt greco|skyr|yogurt proteico|milk pro|high protein/.test(nome)) return regola('yogurtGreco', 80, 150, 300, 400);
   if (/yogurt/.test(nome)) return regola('yogurt', 60, 120, 150, 250);
-  if (/proteine in polvere|whey|caseine/.test(nome)) return regola('proteinePolvere', 15, 25, 40, 60);
+  if (/proteine in polvere|proteine isolate|whey|caseine/.test(nome)) return regola('proteinePolvere', 15, 25, 40, 60);
   if (/uova|uovo/.test(nome)) return regola('uova', 50, 100, 250, 300); // max 4-5 uova circa
   if (/albume/.test(nome)) return regola('albumi', 80, 150, 300, 400);
   if (/noci|mandorle|nocciole|anacardi|arachidi|pistacchi|frutta secca|semi di/.test(nome)) return regola('fruttaSecca', 5, 10, 25, 40);
@@ -337,8 +337,8 @@ function generaGiornata(perPasto, target) {
       if (v.fissato) return;
       // Porzione equilibrata: fuori dall'intervallo ideale costa,
       // ma i macro restano prima e possono rompere la regola.
-      if (grammi[i] < v.limiti.idealeMin) errore += 0.6 * ((v.limiti.idealeMin - grammi[i]) / 30) ** 2;
-      if (grammi[i] > v.limiti.idealeMax) errore += 0.9 * ((grammi[i] - v.limiti.idealeMax) / 30) ** 2;
+      if (grammi[i] < v.limiti.idealeMin) errore += 3 * ((v.limiti.idealeMin - grammi[i]) / 30) ** 2;
+      if (grammi[i] > v.limiti.idealeMax) errore += 5 * ((grammi[i] - v.limiti.idealeMax) / 30) ** 2;
     });
     // Stessa categoria in pasti diversi (olio, carbo, proteine,
     // verdure...): porzioni il più possibile eque tra i pasti.
@@ -348,7 +348,7 @@ function generaGiornata(perPasto, target) {
       for (let x = 0; x < indici.length; x++) {
         for (let y = x + 1; y < indici.length; y++) {
           if (voci[indici[x]].pasto !== voci[indici[y]].pasto) {
-            errore += 0.8 * ((grammi[indici[x]] - grammi[indici[y]]) / 25) ** 2;
+            errore += 4 * ((grammi[indici[x]] - grammi[indici[y]]) / 25) ** 2;
           }
         }
       }
