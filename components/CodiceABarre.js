@@ -25,6 +25,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
   const apertoRef = useRef(aperto);
   const letturaRef = useRef(false);
   const idScanner = useId().replace(/:/g, '');
+  const pannelloRef = useRef(null);
 
   const fermaScanner = async () => {
     const scannerAttivo = scannerRef.current;
@@ -42,7 +43,18 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
       fermaScanner();
       setScelto(null); setErrore(''); setCodice(''); setCaricamento(false);
       letturaRef.current = false;
-    } else if (!scannerRef.current && !scelto) avviaScanner();
+    } else {
+      if (!scannerRef.current && !scelto) avviaScanner();
+      setTimeout(() => {
+        const pannello = pannelloRef.current;
+        if (!pannello) return;
+        const rettangolo = pannello.getBoundingClientRect();
+        const margine = 16;
+        if (rettangolo.bottom > window.innerHeight - margine) {
+          window.scrollBy({ top: rettangolo.bottom - window.innerHeight + margine, behavior: 'smooth' });
+        }
+      }, 350);
+    }
   }, [aperto]);
 
   const cercaCodice = async (valore) => {
@@ -120,7 +132,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
 
   if (!aperto) return null;
   return (
-    <div style={{ marginTop: 5 }}>
+    <div ref={pannelloRef} style={{ marginTop: 5 }}>
       {aperto && (
         <div style={{ border: '1px solid #ccc', borderRadius: 8, padding: 8, marginTop: 5, background: '#fff' }}>
           {scanner && (
