@@ -9,6 +9,7 @@ import SchedaView from '../../../../components/SchedaView';
 import TimerAllenamento from '../../../../components/TimerAllenamento';
 import GeneratoreAlimentare from '../../../../components/GeneratoreAlimentare';
 import CalcolatriceMacro from '../../../../components/CalcolatriceMacro';
+import Contatti from '../../../../components/Contatti';
 
 export default function SchedaCliente() {
   const params = useParams();
@@ -158,6 +159,30 @@ export default function SchedaCliente() {
 
   if (errore) return <div className="errore">{errore}</div>;
   if (!dati) return <p>Caricamento…</p>;
+
+  // Accesso cliente fino a 10 giorni dopo la data del prossimo check
+  // compresa; dall'11° giorno programmazione scaduta. Senza data del
+  // prossimo check la programmazione resta sempre attiva.
+  const dataCheck = dati.prossimoCheck?.data ? new Date(`${dati.prossimoCheck.data}T00:00:00`) : null;
+  const scadenzaAccesso = dataCheck && !Number.isNaN(dataCheck.getTime()) ? new Date(dataCheck.getFullYear(), dataCheck.getMonth(), dataCheck.getDate() + 10) : null;
+  const oggiData = new Date(); oggiData.setHours(0, 0, 0, 0);
+  if (scadenzaAccesso && oggiData > scadenzaAccesso) {
+    return (
+      <div style={{ textAlign: 'center', padding: '36px 18px 24px', position: 'relative', zIndex: 1 }}>
+        <Filigrana />
+        <h1 style={{ color: '#4d0000', fontSize: 28, lineHeight: 1.2, margin: '0 0 18px' }}>PROGRAMMAZIONE<br />SCADUTA</h1>
+        <p style={{ fontSize: 16, lineHeight: 1.55, color: '#333', maxWidth: 420, margin: '0 auto 26px' }}>
+          Sono passati più di 10 giorni dalla data del tuo check.<br />
+          Contatta il coach per fissare il nuovo check e riattivare la tua programmazione.
+        </p>
+        <a href="https://wa.me/393468272627" style={{ display: 'inline-block', background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', textDecoration: 'none', fontWeight: 700, borderRadius: 8, padding: '12px 22px', marginBottom: 18 }}>WhatsApp 346 82 72 627</a>
+        <Contatti centro />
+        <div style={{ marginTop: 26 }}>
+          <button type="button" className="btn secondario" onClick={async () => { await supabase.auth.signOut(); router.replace('/login'); }}>Esci</button>
+        </div>
+      </div>
+    );
+  }
 
   // Vista di una sezione: pagina nuova a tutto schermo, stessa grafica.
   if (sezione) {
