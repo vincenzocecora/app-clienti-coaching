@@ -32,7 +32,7 @@ function pastiVuoti() {
 }
 
 function valoriAlimento(alimento) {
-  const fattore = (parseFloat(alimento.grammi) || 0) / 100;
+  const fattore = (parseFloat(String(alimento.grammi).replace(',', '.')) || 0) / 100;
   return {
     kcal: (parseFloat(alimento.kcal) || 0) * fattore,
     c: (parseFloat(alimento.c) || 0) * fattore,
@@ -144,6 +144,18 @@ export default function CalcolatriceMacro({ dati, onChange }) {
   const eliminaAlimento = (indicePasto, indiceAlimento) => {
     const nuoviPasti = pasti.map((pasto, i) => i === indicePasto
       ? { ...pasto, alimenti: (pasto.alimenti || []).filter((_, j) => j !== indiceAlimento) }
+      : pasto);
+    salvaGiorno(nuoviPasti);
+  };
+
+  const aggiornaGrammi = (indicePasto, indiceAlimento, valore) => {
+    const nuoviPasti = pasti.map((pasto, i) => i === indicePasto
+      ? {
+          ...pasto,
+          alimenti: (pasto.alimenti || []).map((alimento, j) => j === indiceAlimento
+            ? { ...alimento, grammi: valore }
+            : alimento),
+        }
       : pasto);
     salvaGiorno(nuoviPasti);
   };
@@ -305,8 +317,16 @@ export default function CalcolatriceMacro({ dati, onChange }) {
                 {(pasto.alimenti || []).map((alimento, indiceAlimento) => (
                   <div key={indiceAlimento} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '2px 0' }}>
                     <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {alimento.nome} · {alimento.grammi}g
+                      {alimento.nome}
                     </span>
+                    <input
+                      value={alimento.grammi}
+                      onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, e.target.value)}
+                      inputMode="decimal"
+                      aria-label={`Grammi ${alimento.nome}`}
+                      style={{ fontSize: 16, padding: '1px 4px', width: 54, flex: '0 0 54px', textAlign: 'center', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 4, boxSizing: 'border-box' }}
+                    />
+                    <span style={{ fontSize: 12.5 }}>g</span>
                     <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap' }}>{testoValori(valoriAlimento(alimento))}</span>
                     <button type="button" aria-label={`Elimina ${alimento.nome}`} onClick={() => eliminaAlimento(indicePasto, indiceAlimento)} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>
                   </div>
