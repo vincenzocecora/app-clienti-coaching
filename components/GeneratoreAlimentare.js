@@ -5,7 +5,7 @@ import { kcalDaMacro } from '../lib/scheda';
 import Tendina from './Tendina';
 
 // Valori per 100g: [kcal, carboidrati, proteine, grassi]
-const ALIMENTI = [
+export const ALIMENTI = [
   ['Avena', 389, 66, 17, 7], ['Latte intero', 64, 5, 3.3, 3.6], ['Latte scremato', 35, 5, 3.4, 0.2],
   ['Uova intere', 143, 1.1, 13, 10], ['Albume', 52, 0.7, 11, 0.2], ['Yogurt greco 0%', 59, 3.6, 10, 0.4],
   ['Yogurt greco intero', 97, 3.6, 9, 5], ['Pane integrale', 247, 41, 13, 3.4], ['Pane bianco', 265, 49, 9, 3.2],

@@ -8,6 +8,7 @@ import { pulisciScheda, formattaData } from '../../../../lib/scheda';
 import SchedaView from '../../../../components/SchedaView';
 import TimerAllenamento from '../../../../components/TimerAllenamento';
 import GeneratoreAlimentare from '../../../../components/GeneratoreAlimentare';
+import CalcolatriceMacro from '../../../../components/CalcolatriceMacro';
 
 export default function SchedaCliente() {
   const params = useParams();
@@ -30,7 +31,7 @@ export default function SchedaCliente() {
   };
   useEffect(() => {
     const nome = new URLSearchParams(window.location.search).get('sezione');
-    if (['dati', 'macro', 'allenamento', 'consigli', 'generatore'].includes(nome)) setSezione(nome);
+    if (['dati', 'macro', 'allenamento', 'consigli', 'generatore', 'calcolatrice'].includes(nome)) setSezione(nome);
   }, []);
   // Dati più recenti, sempre aggiornati: salva() deve leggere da qui,
   // mai da una closure di un timer creato con dati vecchi (stesso
@@ -143,6 +144,12 @@ export default function SchedaCliente() {
     setDati({ ...base, feedbackMacro: (base.feedbackMacro || []).filter((_, j) => j !== i) });
     setModificato(true);
   };
+  const aggiornaDiarioAlimentare = (diarioAlimentare) => {
+    const base = datiRef.current || dati;
+    if (!base) return;
+    setDati({ ...base, diarioAlimentare });
+    setModificato(true);
+  };
 
   if (errore) return <div className="errore">{errore}</div>;
   if (!dati) return <p>Caricamento…</p>;
@@ -160,7 +167,7 @@ export default function SchedaCliente() {
         </div>
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative', zIndex: 1 }}>
           <NomeData dati={dati} />
-          {sezione === 'consigli' ? <ConsigliElenchi /> : sezione === 'generatore' ? <GeneratoreAlimentare dati={dati} onSalva={(giornata) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: [...(base.giornateAlimentari || []), giornata] }); setModificato(true); }} onElimina={(i) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== i) }); setModificato(true); }} /> : (
+          {sezione === 'consigli' ? <ConsigliElenchi /> : sezione === 'generatore' ? <GeneratoreAlimentare dati={dati} onSalva={(giornata) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: [...(base.giornateAlimentari || []), giornata] }); setModificato(true); }} onElimina={(i) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== i) }); setModificato(true); }} /> : sezione === 'calcolatrice' ? <CalcolatriceMacro dati={dati} onChange={aggiornaDiarioAlimentare} /> : (
             <>
               {sezione === 'allenamento' && (
                 <>
@@ -196,8 +203,9 @@ export default function SchedaCliente() {
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-          <button type="button" onClick={() => apriSezione('consigli')} style={{ flex: 1, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 10px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Consigli<br />Elenchi</button>
-          <button type="button" onClick={() => apriSezione('generatore')} style={{ flex: 1, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 10px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Generatore<br />alimentare</button>
+          <button type="button" onClick={() => apriSezione('consigli')} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Consigli<br />Elenchi</button>
+          <button type="button" onClick={() => apriSezione('generatore')} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Generatore<br />alimentare</button>
+          <button type="button" onClick={() => apriSezione('calcolatrice')} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Calcolatrice<br />macro</button>
         </div>
         <NomeData dati={dati} />
         <div style={{ display: 'flex', gap: 8 }}>
