@@ -516,7 +516,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                 </select>
                 <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
                   <input placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ fontSize: 16, padding: '2px 42px 2px 8px', width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#fff', color: '#000' }} aria-label={`Cerca alimento ${pasto}`} />
-                  <IconaCodiceABarre label={`Codice a barre ${pasto}`} onClick={() => setCodiceAperto({ ...codiceAperto, [pasto]: !codiceAperto[pasto] })} />
+                  <IconaCodiceABarre label={`Codice a barre ${pasto}`} onClick={() => setCodiceAperto(codiceAperto[pasto] ? {} : { [pasto]: true })} />
                 </div>
               </div>
               <CodiceABarre aperto={!!codiceAperto[pasto]} setAperto={(v) => setCodiceAperto({ ...codiceAperto, [pasto]: v })} onUsa={(alimento, salva) => {
