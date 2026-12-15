@@ -312,7 +312,10 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
               <input type="date" value={dati.prossimoCheck?.data || ''} onChange={(e) => setSotto('prossimoCheck', { data: e.target.value })} />
             </div>
             <div><label>Orario del check</label>
-              <input type="time" value={dati.prossimoCheck?.ora || ''} onChange={(e) => setSotto('prossimoCheck', { ora: e.target.value })} />
+              <div style={{ display: 'flex', gap: 6, alignItems: 'stretch' }}>
+                <input type="time" value={dati.prossimoCheck?.ora || ''} onChange={(e) => setSotto('prossimoCheck', { ora: e.target.value })} style={{ flex: 1, minWidth: 0 }} />
+                <button type="button" aria-label="Cancella data e orario del prossimo check" title="Cancella data e orario" onClick={() => set({ prossimoCheck: { data: '', ora: '' } })} style={{ width: 42, flex: '0 0 42px', background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 6, fontWeight: 800, fontSize: 16, cursor: 'pointer' }}>X</button>
+              </div>
             </div>
           </div>
         </div>
