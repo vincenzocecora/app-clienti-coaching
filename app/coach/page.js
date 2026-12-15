@@ -513,7 +513,7 @@ export default function Coach() {
               {mieiMacro.map((f, i) => (
                 <div key={i} style={{ marginBottom: 8 }}>
                   {(f.scheda.dati?.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).map((r, j) => (
-                    <div key={j} style={{ fontWeight: 700, color: '#4d0000', fontSize: 13 }}>{r.nome ? `${r.nome}  ` : ''}K{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}  C{r.carboidrati || '—'}/P{r.proteine || '—'}/G{r.grassi || '—'}</div>
+                    <div key={j} style={{ color: '#000', fontSize: 8 }}>{r.nome ? <><strong>{r.nome}</strong>{'  '}</> : ''}<strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}/<strong>P</strong>{r.proteine || '—'}/<strong>G</strong>{r.grassi || '—'}</div>
                   ))}
                   <div style={{ fontSize: 13 }}>{f.testo} <button type="button" onClick={() => eliminaMacroFeedback(f.scheda, f.idx)} aria-label="Elimina macro feedback" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, lineHeight: 1, padding: 0, cursor: 'pointer' }}>×</button></div>
                 </div>
