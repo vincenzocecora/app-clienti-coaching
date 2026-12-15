@@ -478,7 +478,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
   if (!righe.length) return <p className="etichetta">Nessuna riga macro nella scheda: chiedi al coach di inserirla.</p>;
 
   return (
-    <div>
+    <div data-no-pull-refresh="1">
       <div style={riquadro}>
         <h2 style={titolo}>GENERATORE ALIMENTARE</h2>
         <div style={corpo}>
