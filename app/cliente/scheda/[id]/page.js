@@ -19,6 +19,7 @@ export default function SchedaCliente() {
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState('');
   const [modificato, setModificato] = useState(false);
+  const [bloccoScaduto, setBloccoScaduto] = useState(false);
   // Sezione aperta: null = menu della scheda, altrimenti 'dati' | 'macro' | 'allenamento'.
   const [sezione, setSezione] = useState(null);
   // La sezione aperta sta anche nell'indirizzo (?sezione=...), così
@@ -59,6 +60,21 @@ export default function SchedaCliente() {
       // Una scheda nel Cestino non è visibile al cliente, nemmeno
       // aprendo il link diretto.
       if (data.dati?.cestinata) { setErrore('Scheda non trovata.'); return; }
+      // Regola rinnovo solo sulla programmazione più recente: se quella
+      // è scaduta (check + 10 giorni), sono bloccate anche tutte le
+      // vecchie; se l'ultima è attiva o senza data check, il cliente
+      // naviga liberamente anche nelle vecchie programmazioni.
+      const { data: tutte } = await supabase.from('schede').select('*').eq('cliente_id', user.id);
+      const ordinate = (tutte || []).filter((x) => !x.dati?.cestinata).sort((a, b) =>
+        String(b.dati?.dataScheda || '').localeCompare(String(a.dati?.dataScheda || ''))
+        || String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+      const ultima = ordinate[0];
+      const dataCheckUltima = ultima?.dati?.prossimoCheck?.data ? new Date(`${ultima.dati.prossimoCheck.data}T00:00:00`) : null;
+      if (dataCheckUltima && !Number.isNaN(dataCheckUltima.getTime())) {
+        const scadenza = new Date(dataCheckUltima.getFullYear(), dataCheckUltima.getMonth(), dataCheckUltima.getDate() + 10);
+        const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+        setBloccoScaduto(oggi > scadenza);
+      }
       setDati(data.dati);
     });
   }, [params.id, router]);
@@ -160,13 +176,9 @@ export default function SchedaCliente() {
   if (errore) return <div className="errore">{errore}</div>;
   if (!dati) return <p>Caricamento…</p>;
 
-  // Accesso cliente fino a 10 giorni dopo la data del prossimo check
-  // compresa; dall'11° giorno programmazione scaduta. Senza data del
-  // prossimo check la programmazione resta sempre attiva.
-  const dataCheck = dati.prossimoCheck?.data ? new Date(`${dati.prossimoCheck.data}T00:00:00`) : null;
-  const scadenzaAccesso = dataCheck && !Number.isNaN(dataCheck.getTime()) ? new Date(dataCheck.getFullYear(), dataCheck.getMonth(), dataCheck.getDate() + 10) : null;
-  const oggiData = new Date(); oggiData.setHours(0, 0, 0, 0);
-  if (scadenzaAccesso && oggiData > scadenzaAccesso) {
+  // Blocco calcolato solo sull'ultima programmazione: se attivo,
+  // vale per tutte le programmazioni del cliente.
+  if (bloccoScaduto) {
     return (
       <div style={{ textAlign: 'center', padding: '36px 18px 24px', position: 'relative', zIndex: 1 }}>
         <Filigrana />
