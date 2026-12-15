@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { kcalDaMacro } from '../lib/scheda';
 import Tendina from './Tendina';
 import CercaSulWeb from './CercaSulWeb';
+import CodiceABarre from './CodiceABarre';
 
 // Valori per 100g: [kcal, carboidrati, proteine, grassi]
 export const ALIMENTI = [
@@ -514,6 +515,11 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                 </select>
                 <input placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ fontSize: 16, padding: '2px 8px', flex: 1, minWidth: 0, boxSizing: 'border-box', background: '#fff', color: '#000' }} aria-label={`Cerca alimento ${pasto}`} />
               </div>
+              <CodiceABarre onUsa={(alimento, salva) => {
+                if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati([...extra.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
+                else setTemporanei([...temporanei.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
+                aggiungi(pasto, alimento.nome);
+              }} />
               {(ricerca[pasto] || '').trim() && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
                   {cercaAlimenti(ricerca[pasto], tutti, 8).map(({ alimento: a, motivo }) => (
