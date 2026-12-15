@@ -74,7 +74,168 @@ export const ALIMENTI = [
   ['Formaggi freschi', 200, 3, 16, 14], ['Ricotta magra', 110, 4, 12, 5], ['Fior di latte', 250, 3, 18, 19],
   ['Olio di semi di lino', 884, 0, 0, 100], ['Anacardi', 553, 30, 18, 44], ['Arachidi', 567, 16, 26, 49],
   ['Pistacchi', 560, 28, 20, 45], ['Burro di mandorle', 614, 19, 21, 56],
+  ['Burrata', 290, 2, 16, 24], ['Stracciatella', 300, 2, 14, 26], ['Scamorza', 330, 1, 25, 25],
+  ['Provola', 320, 2, 25, 24], ['Caciocavallo', 430, 1, 35, 32], ['Pecorino romano', 387, 3, 26, 32],
+  ['Gorgonzola', 353, 2, 19, 29], ['Taleggio', 310, 1, 19, 25], ['Fontina', 389, 1, 26, 31],
+  ['Emmental', 380, 1, 28, 29], ['Formaggio a fette', 300, 4, 18, 23], ['Robiola', 300, 3, 12, 27],
+  ['Stracchino', 300, 2, 14, 26], ['Crescenza', 290, 2, 14, 25], ['Mozzarella light', 160, 3, 20, 7],
+  ['Mozzarella di bufala', 288, 1, 16, 24], ['Skyr alla frutta', 75, 9, 9, 0.2], ['Kefir', 55, 4, 3.5, 2],
+  ['Latte parzialmente scremato', 46, 5, 3.3, 1.6], ['Latte di mandorla', 24, 3, 0.5, 1.1], ['Latte di avena', 47, 7, 1, 1.5],
+  ['Latte di riso', 50, 10, 0.3, 1], ['Panna da cucina', 195, 3, 2.5, 19], ['Panna leggera', 120, 4, 3, 10],
+  ['Pasta integrale (cruda)', 348, 66, 14, 2.5], ['Riso basmati (crudo)', 360, 79, 7, 0.6], ['Riso venere (crudo)', 350, 72, 8, 2],
+  ['Riso integrale (crudo)', 362, 76, 8, 2.7], ['Pasta di legumi (cruda)', 340, 48, 24, 5], ['Noodles (crudi)', 350, 72, 11, 2],
+  ['Pane ai cereali', 260, 42, 11, 4], ['Pane di segale', 259, 48, 9, 3], ['Baguette', 270, 54, 9, 2],
+  ['Panino all\'olio', 290, 50, 9, 6], ['Pane proteico', 260, 25, 22, 7], ['Corn flakes', 380, 84, 7, 1],
+  ['Fiocchi di mais', 380, 84, 7, 1], ['Granola', 450, 62, 10, 18], ['Porridge di avena', 110, 18, 4, 2],
+  ['Bulgur (crudo)', 342, 76, 12, 1.3], ['Miglo (crudo)', 378, 73, 11, 4], ['Cous cous integrale (crudo)', 360, 70, 13, 2],
+  ['Fette biscottate integrali', 390, 68, 12, 6], ['Gallette di mais', 380, 82, 7, 2], ['Gallette proteiche', 360, 55, 22, 5],
+  ['Salmone affumicato', 180, 0, 22, 10], ['Trota', 140, 0, 20, 6], ['Branzino', 97, 0, 18, 2],
+  ['Spigola', 97, 0, 18, 2], ['Nasello', 90, 0, 17, 1.5], ['Platessa', 90, 0, 17, 1.5],
+  ['Sogliola', 90, 0, 18, 1], ['Tonno sott\'olio', 200, 0, 25, 11], ['Mackerel', 205, 0, 19, 14],
+  ['Alici', 130, 0, 20, 5], ['Acciughe', 130, 0, 20, 5], ['Seppie', 79, 1, 16, 0.7],
+  ['Totani', 92, 3, 16, 1.4], ['Vongole', 86, 3, 14, 1], ['Salsiccia di pollo', 180, 2, 18, 11],
+  ['Straccetti di pollo', 165, 0, 31, 3.6], ['Coscia di pollo', 210, 0, 26, 11], ['Ali di pollo', 290, 0, 27, 19],
+  ['Filetto di manzo', 180, 0, 28, 7], ['Bistecca di manzo', 220, 0, 26, 12], ['Macinato magro', 170, 0, 24, 8],
+  ['Macinato misto', 240, 0, 20, 17], ['Arrosto di tacchino', 135, 0, 29, 1], ['Polpette di manzo', 240, 5, 20, 15],
+  ['Polpette di pollo', 190, 6, 22, 8], ['Seitan', 143, 4, 25, 2], ['Tempeh', 193, 9, 19, 11],
+  ['Edamame', 122, 9, 11, 5], ['Hummus', 166, 14, 8, 10], ['Fave cotte', 110, 19, 8, 0.4],
+  ['Piselli surgelati', 81, 14, 5.4, 0.4], ['Fagiolini', 31, 7, 1.8, 0.2], ['Zucchine grigliate', 20, 3, 1.2, 0.5],
+  ['Melanzane grigliate', 35, 6, 1, 1], ['Peperoni grigliati', 35, 6, 1, 0.5], ['Carciofi', 47, 11, 3.3, 0.2],
+  ['Finocchi', 31, 7, 1.2, 0.2], ['Sedano', 16, 3, 0.7, 0.2], ['Radicchio', 23, 4, 1.4, 0.2],
+  ['Valeriana', 21, 3.6, 2, 0.4], ['Songino', 21, 3.6, 2, 0.4], ['Bietole', 19, 3.7, 1.8, 0.2],
+  ['Cavolo nero', 49, 9, 4.3, 0.9], ['Verza', 25, 6, 1.3, 0.1], ['Zucca delica', 40, 9, 1.2, 0.2],
+  ['Anguria', 30, 8, 0.6, 0.2], ['Melone', 34, 8, 0.8, 0.2], ['Albicocche', 48, 11, 1.4, 0.4],
+  ['Prugne', 46, 11, 0.7, 0.3], ['Ciliegie', 63, 16, 1.1, 0.2], ['Lamponi', 52, 12, 1.2, 0.7],
+  ['More', 43, 10, 1.4, 0.5], ['Mango', 60, 15, 0.8, 0.4], ['Avocado Hass', 160, 9, 2, 15],
+  ['Castagne', 200, 44, 2, 1.5], ['Uvetta', 300, 79, 3, 0.5], ['Prugne secche', 240, 64, 2, 0.4],
+  ['Albicocche secche', 240, 63, 3, 0.5], ['Semi di zucca', 559, 11, 30, 49], ['Semi di girasole', 584, 20, 21, 51],
+  ['Tahina', 595, 21, 17, 54], ['Crema di nocciole', 539, 57, 6, 31], ['Burro chiarificato', 876, 0, 0, 99],
+  ['Olio di girasole', 884, 0, 0, 100], ['Olio di arachidi', 884, 0, 0, 100], ['Salsa di soia', 53, 5, 8, 0],
+  ['Senape', 66, 5, 4, 4], ['Salsa barbecue', 172, 40, 0.8, 0.6], ['Salsa rosa', 350, 8, 1, 35],
+  ['Guacamole', 150, 9, 2, 13], ['Biscotti integrali', 440, 65, 8, 16], ['Biscotti secchi', 450, 72, 7, 14],
+  ['Digestive', 480, 62, 7, 22], ['Oreo', 480, 71, 5, 20], ['Pan di stelle', 470, 65, 7, 19],
+  ['Kinder cereali', 540, 52, 9, 33], ['Barretta ai cereali', 400, 70, 6, 10], ['Cioccolato al latte', 535, 59, 8, 30],
+  ['Cioccolato bianco', 540, 59, 6, 32], ['Gelato alla crema', 210, 24, 4, 11], ['Gelato al cioccolato', 220, 26, 4, 11],
+  ['Sorbetto', 130, 32, 0.5, 0.2], ['Tiramisù', 280, 30, 5, 15], ['Cheesecake', 320, 28, 6, 20],
+  ['Panna cotta', 220, 22, 4, 13], ['Budino al cioccolato', 120, 20, 3, 3], ['Yogurt greco 2%', 73, 3.8, 10, 2],
+  ['Yogurt greco 5%', 97, 3.6, 9, 5], ['Proteine isolate', 370, 4, 85, 2], ['Caseina in polvere', 360, 6, 78, 3],
+  ['Gainer', 390, 65, 20, 5], ['Bevanda proteica', 65, 5, 10, 0.3], ['Energy drink', 45, 11, 0, 0],
+  ['Tè freddo', 30, 7, 0, 0], ['Acqua di cocco', 19, 4, 0.7, 0.2], ['Smoothie alla frutta', 60, 13, 1, 0.5],
 ].map(([nome, kcal, c, p, g]) => ({ nome, kcal, c, p, g }));
+
+
+const ALIAS_ALIMENTI = {
+  'Formaggi molli': ['galbanino', 'galbani', 'bel paese', 'formaggio molle', 'formaggio cremoso'],
+  'Fior di latte': ['formaggio molle', 'mozzarella fior di latte'],
+  'Mozzarella': ['mozzarella vaccina', 'formaggio filante'],
+  'Formaggio spalmabile light': ['philadelphia', 'philadelphia light', 'formaggio spalmabile', 'crema di formaggio'],
+  'Robiola': ['formaggio spalmabile', 'robiola osella'],
+  'Stracchino': ['formaggio molle', 'crescenza stracchino'],
+  'Budino proteico': ['milk pro', 'muller milk pro', 'müller milk pro', 'protein pudding', 'ehrmann', 'high protein pudding'],
+  'Milk Pro budino proteico': ['milk pro', 'muller', 'müller', 'protein pudding'],
+  'Milk Pro drink proteico': ['milk pro', 'muller', 'müller', 'protein drink'],
+  'High Protein Pudding': ['milk pro', 'protein pudding', 'budino proteico'],
+  'High Protein Drink': ['milk pro', 'protein drink', 'bevanda proteica'],
+  'Yogurt proteico': ['lindahls', 'arla protein', 'danone protein', 'yogurt high protein', 'skyr proteico'],
+  'Skyr': ['yogurt islandese', 'skyr bianco'],
+  'Proteine in polvere': ['whey', 'proteine whey', 'siero del latte', 'protein powder'],
+  'Proteine isolate': ['whey isolate', 'isolate', 'proteine isolate whey'],
+  'Barretta proteica': ['protein bar', 'barretta protein', 'quest bar', 'grenade'],
+  'Nutella': ['crema di nocciole', 'ferrero nutella'],
+  'Crema di nocciole': ['nutella', 'crema spalmabile al cioccolato'],
+  'Biscotti dell\'infanzia': ['plasmon', 'biscotti plasmon', 'biscotti per bambini'],
+  'Cereali per colazione': ['kellogg', "kellogg's", 'special k', 'cheerios', 'weetabix', 'fiocchi di cereali'],
+  'Corn flakes': ['kellogg', 'fiocchi di mais', 'cereali'],
+  'Coca-Cola': ['coca cola', 'coke', 'cola'],
+  'Energy drink': ['red bull', 'redbull', 'monster', 'bevanda energetica'],
+  'Tè freddo': ['estathe', 'the freddo', 'ice tea'],
+  'Petto di pollo': ['pollo', 'petto pollo', 'pollo alla griglia'],
+  'Petto di tacchino': ['tacchino', 'fesa di tacchino'],
+  'Fesa di tacchino (affettato)': ['tacchino affettato', 'affettato di tacchino', 'fesa tacchino'],
+  'Tonno al naturale': ['tonno in scatola', 'tonno scatoletta', 'tonno'],
+  'Salmone affumicato': ['salmone norvegese', 'salmone affumicato norvegese'],
+  'Hamburger di manzo': ['burger di manzo', 'hamburger', 'burger'],
+  'Pasta (cruda)': ['pasta secca', 'penne', 'fusilli', 'rigatoni', 'mezze maniche'],
+  'Spaghetti (crudi)': ['spaghetti', 'pasta lunga'],
+  'Riso (crudo)': ['riso bianco', 'riso arborio', 'riso carnaroli'],
+  'Riso basmati (crudo)': ['basmati', 'riso basmati'],
+  'Avena': ['fiocchi di avena', 'porridge', 'oatmeal'],
+  'Pane integrale': ['pane nero', 'pane ai cereali integrale'],
+  'Tortilla / piadina': ['piadina', 'wrap', 'tortilla', 'piadina romagnola'],
+  'Wasa / cracker': ['wasa', 'cracker', 'crackers'],
+  'Gallette di riso': ['gallette', 'gallette riso'],
+  'Olio EVO': ['olio extravergine', 'olio di oliva', 'olio'],
+  'Albume': ['albumi', 'albume d\'uovo', 'chiara d\'uovo'],
+  'Uova intere': ['uova', 'uovo', 'uova fresche'],
+  'Yogurt greco 0%': ['yogurt greco magro', 'greco 0', 'fage 0'],
+  'Fiocchi di latte': ['cottage cheese', 'fiocchi latte'],
+  'Prosciutto cotto': ['cotto', 'prosciutto cotto magro'],
+  'Prosciutto crudo magro': ['crudo magro', 'prosciutto crudo sgrassato'],
+  'Bresaola': ['bresaola della valtellina'],
+  'Patate dolci': ['patata americana', 'batata'],
+  'Legumi cotti': ['legumi', 'fagioli ceci lenticchie'],
+  'Verdure miste': ['verdure', 'ortaggi', 'contorno di verdure'],
+  'Insalata': ['insalata verde', 'lattuga insalata'],
+  'Frutta secca mista': ['frutta secca', 'mix di frutta secca', 'noci mandorle'],
+  'Burro di arachidi': ['peanut butter', 'crema di arachidi'],
+  'Cioccolato fondente': ['fondente', 'cioccolato nero'],
+  'Pizza margherita': ['pizza', 'margherita'],
+  'Patatine fritte': ['patatine', 'french fries', 'patate fritte'],
+  'Sugo di pomodoro': ['salsa di pomodoro', 'passata', 'pomodoro pelato'],
+  'Pesto': ['pesto alla genovese', 'pesto di basilico'],
+  'Maionese light': ['maionese leggera'],
+  'Latte proteico': ['milk pro drink', 'latte high protein', 'bevanda proteica al latte'],
+  'Gelato proteico': ['protein ice cream', 'gelato high protein'],
+};
+
+function normalizzaTesto(testo) {
+  return String(testo || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+export function cercaAlimenti(ricerca, alimenti, limite = 8) {
+  const query = normalizzaTesto(ricerca);
+  if (!query) return [];
+  const parole = query.split(' ').filter(Boolean);
+  return (alimenti || [])
+    .map((alimento) => {
+      const nome = normalizzaTesto(alimento.nome);
+      const alias = (ALIAS_ALIMENTI[alimento.nome] || []).map((a) => ({ testo: a, norm: normalizzaTesto(a) }));
+      let punteggio = 0;
+      let motivo = '';
+      if (nome === query) punteggio = 100;
+      else if (nome.startsWith(query)) punteggio = 94;
+      else if (nome.includes(query)) punteggio = 86;
+      alias.forEach((a) => {
+        let punti = 0;
+        if (a.norm === query) punti = 92;
+        else if (a.norm.startsWith(query) || query.startsWith(a.norm)) punti = 84;
+        else if (a.norm.includes(query) || query.includes(a.norm)) punti = 80;
+        if (punti > punteggio) {
+          punteggio = punti;
+          motivo = nome.includes(query) ? '' : `come ${a.testo.charAt(0).toUpperCase()}${a.testo.slice(1)}`;
+        }
+      });
+      if (!punteggio && parole.length > 1) {
+        const testi = [nome, ...alias.map((a) => a.norm)];
+        const trovate = parole.filter((parola) => testi.some((t) => t.includes(parola))).length;
+        if (trovate === parole.length) punteggio = 72;
+        else if (trovate > 0) punteggio = 45 + trovate * 8;
+      }
+      if (!punteggio && query.length >= 4) {
+        const testi = [nome, ...alias.map((a) => a.norm)];
+        if (testi.some((t) => t.split(' ').some((parola) => parola.startsWith(query.slice(0, 4))))) punteggio = 40;
+      }
+      return { alimento, punteggio, motivo };
+    })
+    .filter((r) => r.punteggio > 0)
+    .sort((a, b) => b.punteggio - a.punteggio || a.alimento.nome.localeCompare(b.alimento.nome, 'it'))
+    .slice(0, limite);
+}
 
 const PASTI = ['Colazione', 'Spuntino', 'Pranzo', 'Cena'];
 
@@ -196,8 +357,8 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               </div>
               {(ricerca[pasto] || '').trim() && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
-                  {[...tutti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).filter((a) => a.nome.toLowerCase().includes((ricerca[pasto] || '').trim().toLowerCase())).slice(0, 12).map((a) => (
-                    <button key={a.nome} type="button" onClick={() => { aggiungi(pasto, a.nome); setRicerca({ ...ricerca, [pasto]: '' }); }} style={{ textAlign: 'left', background: '#fff', border: '1px solid #ddd', borderRadius: 6, padding: '7px 9px', fontSize: 13, cursor: 'pointer' }}>{a.nome} <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span></button>
+                  {cercaAlimenti(ricerca[pasto], tutti, 8).map(({ alimento: a, motivo }) => (
+                    <button key={a.nome} type="button" onClick={() => { aggiungi(pasto, a.nome); setRicerca({ ...ricerca, [pasto]: '' }); }} style={{ textAlign: 'left', background: '#fff', border: '1px solid #ddd', borderRadius: 6, padding: '7px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}><strong>{a.nome}</strong>{motivo && <span style={{ display: 'block', fontSize: 10, color: '#4d0000' }}>{motivo}</span>} <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span></button>
                   ))}
                 </div>
               )}
