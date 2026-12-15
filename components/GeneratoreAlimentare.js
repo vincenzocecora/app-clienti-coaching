@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { kcalDaMacro } from '../lib/scheda';
 import Tendina from './Tendina';
 import CercaSulWeb from './CercaSulWeb';
-import CodiceABarre from './CodiceABarre';
+import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 
 // Valori per 100g: [kcal, carboidrati, proteine, grassi]
 export const ALIMENTI = [
@@ -422,6 +422,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
   const [personalizzato, setPersonalizzato] = useState({ nome: '', c: '', p: '', g: '' });
   const extra = dati.alimentiPersonalizzati || [];
   const [ricerca, setRicerca] = useState({});
+  const [codiceAperto, setCodiceAperto] = useState({});
   const [temporanei, setTemporanei] = useState([]);
 
   const riga = righe[Math.min(rigaIdx, Math.max(0, righe.length - 1))] || {};
@@ -513,9 +514,12 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                   <option value="">+ Alimenti</option>
                   {[...tutti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => <option key={a.nome} value={a.nome}>{a.nome} — K{a.kcal} C{a.c} P{a.p} G{a.g}</option>)}
                 </select>
-                <input placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ fontSize: 16, padding: '2px 8px', flex: 1, minWidth: 0, boxSizing: 'border-box', background: '#fff', color: '#000' }} aria-label={`Cerca alimento ${pasto}`} />
+                <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
+                  <input placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ fontSize: 16, padding: '2px 42px 2px 8px', width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#fff', color: '#000' }} aria-label={`Cerca alimento ${pasto}`} />
+                  <IconaCodiceABarre label={`Codice a barre ${pasto}`} onClick={() => setCodiceAperto({ ...codiceAperto, [pasto]: !codiceAperto[pasto] })} />
+                </div>
               </div>
-              <CodiceABarre onUsa={(alimento, salva) => {
+              <CodiceABarre aperto={!!codiceAperto[pasto]} setAperto={(v) => setCodiceAperto({ ...codiceAperto, [pasto]: v })} onUsa={(alimento, salva) => {
                 if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati([...extra.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
                 else setTemporanei([...temporanei.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
                 aggiungi(pasto, alimento.nome);

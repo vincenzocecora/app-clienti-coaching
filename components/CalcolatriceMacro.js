@@ -5,7 +5,7 @@ import { formattaData, kcalDaMacro } from '../lib/scheda';
 import Tendina from './Tendina';
 import { ALIMENTI, cercaAlimenti } from './GeneratoreAlimentare';
 import CercaSulWeb from './CercaSulWeb';
-import CodiceABarre from './CodiceABarre';
+import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
@@ -74,6 +74,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
   const [aperti, setAperti] = useState({ 0: true });
   const [ricerca, setRicerca] = useState({});
+  const [codiceAperto, setCodiceAperto] = useState({});
   const [selezionato, setSelezionato] = useState({});
   const [grammi, setGrammi] = useState({});
   const [calendarioAperto, setCalendarioAperto] = useState(false);
@@ -449,16 +450,19 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                       <option key={a.nome} value={a.nome}>{a.nome} — K{a.kcal} C{a.c} P{a.p} G{a.g}</option>
                     ))}
                   </select>
-                  <input
-                    placeholder="Cerca alimento…"
-                    value={ricerca[indicePasto] || ''}
-                    onChange={(e) => {
-                      setRicerca({ ...ricerca, [indicePasto]: e.target.value });
-                      setSelezionato({ ...selezionato, [indicePasto]: '' });
-                    }}
-                    style={{ ...campo, flex: 1, minWidth: 0 }}
-                    aria-label={`Cerca alimento ${pasto.nome}`}
-                  />
+                  <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
+                    <input
+                      placeholder="Cerca alimento…"
+                      value={ricerca[indicePasto] || ''}
+                      onChange={(e) => {
+                        setRicerca({ ...ricerca, [indicePasto]: e.target.value });
+                        setSelezionato({ ...selezionato, [indicePasto]: '' });
+                      }}
+                      style={{ ...campo, width: '100%', minWidth: 0, boxSizing: 'border-box', paddingRight: 42 }}
+                      aria-label={`Cerca alimento ${pasto.nome}`}
+                    />
+                    <IconaCodiceABarre label={`Codice a barre ${pasto.nome}`} onClick={() => setCodiceAperto({ ...codiceAperto, [indicePasto]: !codiceAperto[indicePasto] })} />
+                  </div>
                   <input
                     placeholder="g"
                     inputMode="decimal"
@@ -477,7 +481,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                   </button>
                 </div>
 
-                <CodiceABarre onUsa={(alimento, salva) => {
+                <CodiceABarre aperto={!!codiceAperto[indicePasto]} setAperto={(v) => setCodiceAperto({ ...codiceAperto, [indicePasto]: v })} onUsa={(alimento, salva) => {
                   if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati([...alimentiPersonalizzati.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
                   else setTemporanei([...temporanei.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
                   scegliAlimento(indicePasto, alimento.nome);

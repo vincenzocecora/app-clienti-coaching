@@ -7,8 +7,15 @@ const numero = (v) => {
   return Number.isFinite(n) ? Math.round(n * 10) / 10 : null;
 };
 
-export default function CodiceABarre({ onUsa }) {
-  const [aperto, setAperto] = useState(false);
+export function IconaCodiceABarre({ onClick, label }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label || 'Codice a barre'} title="Codice a barre" style={{ position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)', width: 34, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}>
+      <svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><g fill="#4d0000"><rect x="0" width="2" height="20"/><rect x="4" width="1" height="20"/><rect x="7" width="3" height="20"/><rect x="12" width="1" height="20"/><rect x="15" width="2" height="20"/><rect x="19" width="4" height="20"/><rect x="24" width="2" height="20"/></g></svg>
+    </button>
+  );
+}
+
+export default function CodiceABarre({ onUsa, aperto, setAperto }) {
   const [codice, setCodice] = useState('');
   const [caricamento, setCaricamento] = useState(false);
   const [errore, setErrore] = useState('');
@@ -86,11 +93,9 @@ export default function CodiceABarre({ onUsa }) {
     setAperto(false); setScelto(null); setCodice('');
   };
 
+  if (!aperto) return null;
   return (
     <div style={{ marginTop: 5 }}>
-      <button type="button" onClick={() => setAperto(!aperto)} style={{ width: '100%', textAlign: 'left', background: '#fff', border: '2px solid #4d0000', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#4d0000', fontWeight: 700, fontSize: 13.5 }}>
-        Codice a barre
-      </button>
       {aperto && (
         <div style={{ border: '1px solid #ccc', borderRadius: 8, padding: 8, marginTop: 5, background: '#fff' }}>
           <button type="button" onClick={scanner ? fermaScanner : avviaScanner} style={{ width: '100%', background: '#4d0000', color: '#fff', border: 'none', borderRadius: 7, padding: '8px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 13 }}>
