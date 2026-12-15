@@ -281,7 +281,7 @@ function limitiAlimento(a) {
 // l'equilibrio tra pasti. Tutti gli alimenti scelti restano presenti.
 function generaGiornata(perPasto, target) {
   const quote = { Colazione: 0.25, Spuntino: 0.10, Pranzo: 0.325, Cena: 0.325 };
-  const voci = PASTI.flatMap((pasto) => (perPasto[pasto] || []).map((a) => ({ ...a, pasto, limiti: limitiAlimento(a) })));
+  const voci = PASTI.flatMap((pasto) => (perPasto[pasto] || []).map((a) => ({ ...a, pasto, limiti: limitiAlimento(a), fissato: a.fissato ? Math.max(1, a.grammiFissati || a.grammi || 1) : null })));
   if (!voci.length) return [];
   const pastiPresenti = PASTI.filter((pasto) => voci.some((v) => v.pasto === pasto));
   const sommaQuote = pastiPresenti.reduce((t, pasto) => t + quote[pasto], 0) || 1;
@@ -305,17 +305,18 @@ function generaGiornata(perPasto, target) {
       errore += 0.12 * ((kcalPasto[pasto] - target.kcal * quota) / 150) ** 2;
     });
     voci.forEach((v, i) => {
-      if (grammi[i] < v.limiti.preferito) errore += ((v.limiti.preferito - grammi[i]) / 25) ** 2;
+      if (!v.fissato && grammi[i] < v.limiti.preferito) errore += ((v.limiti.preferito - grammi[i]) / 25) ** 2;
     });
     return errore;
   };
 
   const ottimizza = (inizio, passoIniziale, passoMinimo) => {
-    let x = inizio.map((g, i) => Math.max(voci[i].limiti.min, Math.min(voci[i].limiti.max, g)));
+    let x = inizio.map((g, i) => voci[i].fissato || Math.max(voci[i].limiti.min, Math.min(voci[i].limiti.max, g)));
     let passo = passoIniziale;
     while (passo >= passoMinimo) {
       let migliorato = false;
       for (let i = 0; i < voci.length; i++) {
+        if (voci[i].fissato) continue;
         for (const d of [passo, -passo]) {
           const prova = [...x];
           prova[i] = Math.max(voci[i].limiti.min, Math.min(voci[i].limiti.max, prova[i] + d));
@@ -333,7 +334,7 @@ function generaGiornata(perPasto, target) {
     const quota = quote[v.pasto] / sommaQuote;
     const generati = genera(perPasto[v.pasto], { c: target.c * quota, p: target.p * quota, g: target.g * quota });
     const trovato = generati.find((g) => g.nome === v.nome);
-    return trovato ? trovato.grammi : v.limiti.preferito;
+    return v.fissato || (trovato ? trovato.grammi : v.limiti.preferito);
   });
   const partenze = [
     partenzaPasti,
@@ -348,11 +349,11 @@ function generaGiornata(perPasto, target) {
   });
 
   // Arrotonda a 5g e rifinisci: nessun alimento sparisce.
-  let grammi = migliore.map((g, i) => Math.max(voci[i].limiti.min, Math.round(g / 5) * 5));
-  grammi = ottimizza(grammi, 20, 5).map((g, i) => Math.max(voci[i].limiti.min, Math.round(g / 5) * 5));
+  let grammi = migliore.map((g, i) => voci[i].fissato || Math.max(voci[i].limiti.min, Math.round(g / 5) * 5));
+  grammi = ottimizza(grammi, 20, 5).map((g, i) => voci[i].fissato || Math.max(voci[i].limiti.min, Math.round(g / 5) * 5));
   return voci.map((v, i) => {
-    const { limiti, ...alimento } = v;
-    return { ...alimento, grammi: grammi[i] };
+    const { limiti, fissato, grammiFissati, ...alimento } = v;
+    return { ...alimento, grammi: grammi[i], fissato: Boolean(fissato) };
   });
 }
 
@@ -400,6 +401,25 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
     }), { kcal: 0, c: 0, p: 0, g: 0 });
     setRisultato({ generati, totali });
     setTimeout(() => { if (risultatoRef.current) risultatoRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+  };
+
+  // Modifica grammi nel risultato: l'alimento diventa fissato e il
+  // generatore riaggiusta solo gli altri non fissati sui macro target.
+  const modificaGrammiGenerati = (pasto, nome, valore) => {
+    if (!risultato) return;
+    const grammi = parseFloat(String(valore).replace(',', '.'));
+    if (!grammi || grammi <= 0) return;
+    const aggiornati = risultato.generati.map((a) => (a.pasto === pasto && a.nome === nome ? { ...a, grammi, fissato: true, grammiFissati: grammi } : a));
+    const perPasto = {};
+    PASTI.forEach((p) => { perPasto[p] = aggiornati.filter((a) => a.pasto === p); });
+    const generati = generaGiornata(perPasto, target);
+    const totali = generati.reduce((t, a) => ({
+      kcal: t.kcal + a.kcal * a.grammi / 100,
+      c: t.c + a.c * a.grammi / 100,
+      p: t.p + a.p * a.grammi / 100,
+      g: t.g + a.g * a.grammi / 100,
+    }), { kcal: 0, c: 0, p: 0, g: 0 });
+    setRisultato({ generati, totali });
   };
 
   const titolo = { margin: 0, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
@@ -482,7 +502,21 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               return (
                 <div key={pasto} style={{ marginBottom: 8 }}>
                   <div style={{ fontWeight: 800, fontSize: 12.5, color: '#4d0000' }}>{pasto}</div>
-                  {items.map((a, i) => <div key={i} style={{ fontSize: 13 }}>{a.nome}: <strong>{a.grammi}g</strong></div>)}
+                  {items.map((a, i) => (
+                    <div key={`${a.nome}-${a.grammi}-${a.fissato ? 'fissato' : 'libero'}`} style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                      <span style={{ flex: 1, minWidth: 0 }}>{a.nome}{a.fissato && <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: '#4d0000' }}>modificato · fissato</span>}</span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        defaultValue={a.grammi}
+                        aria-label={`Grammi ${a.nome}`}
+                        onBlur={(e) => modificaGrammiGenerati(pasto, a.nome, e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                        style={{ width: 64, fontSize: 16, padding: '3px 6px', textAlign: 'right', background: a.fissato ? '#f6f0f0' : '#fff', color: a.fissato ? '#4d0000' : '#000', border: a.fissato ? '2px solid #4d0000' : '1px solid #aaa', borderRadius: 6, boxSizing: 'border-box', fontWeight: 700 }}
+                      />
+                      <span>g</span>
+                    </div>
+                  ))}
                 </div>
               );
             })}
