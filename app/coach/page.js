@@ -391,20 +391,24 @@ export default function Coach() {
         )}
         <Tendina aperto={aperta}>
           <div className="dettaglio-cliente" style={{ marginTop: 8 }}>
-            <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 6 }}>
-              {cliente.stato === 'disabled' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Riattiva</button>}
-              <button className="btn secondario" onClick={() => nuovaScheda(cliente)}>Nuova scheda</button>
-              <button type="button" className="btn secondario" onClick={() => { setRinominaAperta({ ...rinominaAperta, [cliente.id]: !rinominaAperta[cliente.id] }); setNuovoNome({ ...nuovoNome, [cliente.id]: cliente.nome || '' }); }}>Rinomina</button>
-              {cliente.stato === 'pending' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Approva</button>}
-              {cliente.stato === 'approved' && <button className="btn secondario" onClick={() => impostaStato(cliente.id, 'disabled')}>Disattiva</button>}
-              {cliente.ruolo !== 'coach' && (confermaEliminaCliente === cliente.id ? (
-                <span>
-                  <button type="button" className="btn pericolo" onClick={() => eliminaCliente(cliente)}>Conferma elimina</button>{' '}
-                  <button type="button" className="btn secondario" onClick={() => setConfermaEliminaCliente(null)}>Annulla</button>
-                </span>
-              ) : (
-                <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaCliente(cliente.id)}>Elimina</button>
-              ))}
+            <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}>
+                {cliente.stato === 'disabled' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Riattiva</button>}
+                <button className="btn secondario" onClick={() => nuovaScheda(cliente)}>Nuova scheda</button>
+              </div>
+              <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
+                <button type="button" className="btn secondario" onClick={() => { setRinominaAperta({ ...rinominaAperta, [cliente.id]: !rinominaAperta[cliente.id] }); setNuovoNome({ ...nuovoNome, [cliente.id]: cliente.nome || '' }); }}>Rinomina</button>
+                {cliente.stato === 'pending' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Approva</button>}
+                {cliente.stato === 'approved' && <button className="btn secondario" onClick={() => impostaStato(cliente.id, 'disabled')}>Disattiva</button>}
+                {cliente.ruolo !== 'coach' && (confermaEliminaCliente === cliente.id ? (
+                  <span style={{ display: 'flex', gap: 5 }}>
+                    <button type="button" className="btn pericolo" onClick={() => eliminaCliente(cliente)}>Conferma elimina</button>
+                    <button type="button" className="btn secondario" onClick={() => setConfermaEliminaCliente(null)}>Annulla</button>
+                  </span>
+                ) : (
+                  <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaCliente(cliente.id)}>Elimina</button>
+                ))}
+              </div>
             </div>
             {rinominaAperta[cliente.id] && (
               <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginBottom: 6 }}>
@@ -415,16 +419,20 @@ export default function Coach() {
             <h4>Schede</h4>
             {mieSchede.length === 0 && <p className="etichetta">Nessuna scheda.</p>}
             {mieSchede.map((s) => (
-              <div key={s.id} style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
-                <span>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</span>
-                <Link href={`/coach/scheda/${s.id}`} className="btn secondario" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>Apri</Link>
-                <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
-                {confermaElimina === s.id ? (
-                  <span><button type="button" className="btn pericolo" onClick={() => eliminaScheda(s)}>Sposta nel Cestino</button>{' '}
-                  <button type="button" className="btn secondario" onClick={() => setConfermaElimina(null)}>Annulla</button></span>
-                ) : (
-                  <button type="button" className="btn pericolo" onClick={() => setConfermaElimina(s.id)}>Elimina</button>
-                )}
+              <div key={s.id} style={{ marginBottom: 8 }}>
+                <div style={{ marginBottom: 4 }}>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</div>
+                <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap', justifyContent: 'space-between' }}>
+                  <Link href={`/coach/scheda/${s.id}`} className="btn secondario" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>Apri</Link>
+                  <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
+                    <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
+                    {confermaElimina === s.id ? (
+                      <span style={{ display: 'flex', gap: 5 }}><button type="button" className="btn pericolo" onClick={() => eliminaScheda(s)}>Sposta nel Cestino</button>
+                      <button type="button" className="btn secondario" onClick={() => setConfermaElimina(null)}>Annulla</button></span>
+                    ) : (
+                      <button type="button" className="btn pericolo" onClick={() => setConfermaElimina(s.id)}>Elimina</button>
+                    )}
+                  </div>
+                </div>
               </div>
             ))}
             <button type="button" onClick={() => setChatAperte({ ...chatAperte, [cliente.id]: !chatAperte[cliente.id] })} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
@@ -545,15 +553,17 @@ export default function Coach() {
             <div style={{ marginTop: 8 }}>
               <p className="etichetta">Le schede nel Cestino non sono visibili al cliente. Da qui puoi ripristinarle o eliminarle definitivamente.</p>
               {schedeCestinate.map((s) => (
-                <div key={s.id} style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
-                  <span>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</span>
-                  <button type="button" className="btn secondario" onClick={() => ripristinaScheda(s)}>Ripristina</button>
-                  {confermaEliminaDefinitiva === s.id ? (
-                    <span><button type="button" className="btn pericolo" onClick={() => eliminaDefinitivamente(s.id)}>Conferma elimina definitiva</button>{' '}
-                    <button type="button" className="btn secondario" onClick={() => setConfermaEliminaDefinitiva(null)}>Annulla</button></span>
-                  ) : (
-                    <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaDefinitiva(s.id)}>Elimina definitivamente</button>
-                  )}
+                <div key={s.id} style={{ marginBottom: 8 }}>
+                  <div style={{ marginBottom: 4 }}>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</div>
+                  <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap' }}>
+                    <button type="button" className="btn secondario" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => ripristinaScheda(s)}>Ripristina</button>
+                    {confermaEliminaDefinitiva === s.id ? (
+                      <span style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}><button type="button" className="btn pericolo" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => eliminaDefinitivamente(s.id)}>Conferma elimina definitiva</button>
+                      <button type="button" className="btn secondario" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => setConfermaEliminaDefinitiva(null)}>Annulla</button></span>
+                    ) : (
+                      <button type="button" className="btn pericolo" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => setConfermaEliminaDefinitiva(s.id)}>Elimina definitivamente</button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
@@ -564,10 +574,12 @@ export default function Coach() {
         <div className="card">
           <h3>Senza nome</h3>
           {schedeSenzaCliente.map((s) => (
-            <div key={s.id} style={{ display: 'flex', gap: 6, marginBottom: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-              <span>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</span>
-              <Link href={`/coach/scheda/${s.id}`} className="btn secondario" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>Apri</Link>
-              <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
+            <div key={s.id} style={{ marginBottom: 8 }}>
+              <div style={{ marginBottom: 4 }}>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Link href={`/coach/scheda/${s.id}`} className="btn secondario" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>Apri</Link>
+                <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
+              </div>
             </div>
           ))}
         </div>
