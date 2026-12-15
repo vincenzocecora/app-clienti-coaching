@@ -3,7 +3,7 @@ export default function Privacy() {
     <div className="card">
       <h1>Informativa privacy — bozza da far revisionare</h1>
       <p><strong>Questa è una bozza tecnica, non un testo legale.</strong> Prima del lancio i testi devono essere revisionati da un professionista, come previsto dalla specifica Fase 0.</p>
-      <p><strong>Titolare del trattamento:</strong> Vincenzo Cecora — Natural Bodybuilding &amp; Fitness, Via Adriano 3, Pozzuoli. Tel./WhatsApp 346 82 72 627.</p>
+      <p><strong>Titolare del trattamento:</strong> Vincenzo Cecora — Natural Bodybuilding &amp; Fitness. Tel./WhatsApp 346 82 72 627.</p>
       <h2>Quali dati trattiamo</h2>
       <p>Nome, email, password (solo in forma protetta, mai in chiaro), peso, altezza, data di nascita, circonferenze, pliche, valori BIA, kcal e macronutrienti, programmi di allenamento e check inviati (peso e note). Peso, misure, pliche e BIA sono dati relativi alla salute (art. 9 GDPR).</p>
       <h2>Perché li trattiamo</h2>
