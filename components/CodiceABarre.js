@@ -38,15 +38,18 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
   useEffect(() => () => { fermaScanner(); }, []);
   useEffect(() => {
     apertoRef.current = aperto;
-    if (!aperto) fermaScanner();
-    else if (!scannerRef.current && !scelto) avviaScanner();
+    if (!aperto) {
+      fermaScanner();
+      setScelto(null); setErrore(''); setCodice(''); setCaricamento(false);
+      letturaRef.current = false;
+    } else if (!scannerRef.current && !scelto) avviaScanner();
   }, [aperto]);
 
   const cercaCodice = async (valore) => {
     if (letturaRef.current) return;
     letturaRef.current = true;
     const pulito = String(valore || '').replace(/\D/g, '');
-    if (pulito.length < 8) { setErrore('Codice non letto: riprova a inquadrare.'); return; }
+    if (pulito.length < 8) { letturaRef.current = false; setErrore('Codice non letto: riprova a inquadrare.'); return; }
     fermaScanner();
     setCaricamento(true); setErrore(''); setScelto(null);
     try {
@@ -58,14 +61,15 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
       const marca = (prodotto.brands || '').split(',')[0].trim();
       const n = prodotto.nutriments || {};
       const c = numero(n.carbohydrates_100g); const p = numero(n.proteins_100g); const g = numero(n.fat_100g);
+      if (!apertoRef.current) return;
       if (!nomeBase || c === null || p === null || g === null) {
-        setErrore('Prodotto non trovato o valori mancanti: usa Cerca sul web o Crea alimento.');
+        setErrore('Prodotto non trovato o valori mancanti: riclicca l’icona per riprovare, oppure usa Cerca sul web o Crea alimento.');
         return;
       }
       const nome = marca && !nomeBase.toLowerCase().includes(marca.toLowerCase()) ? `${nomeBase} (${marca})` : nomeBase;
       setScelto({ nome, marca, c: String(c).replace('.', ','), p: String(p).replace('.', ','), g: String(g).replace('.', ',') });
     } catch (e) {
-      setErrore('Prodotto non trovato: usa Cerca sul web o Crea alimento.');
+      if (apertoRef.current) setErrore('Prodotto non trovato: riclicca l’icona per riprovare, oppure usa Cerca sul web o Crea alimento.');
     } finally { setCaricamento(false); }
   };
 
@@ -103,7 +107,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
     } catch (e) {
       scannerRef.current = null;
       setScanner(false);
-      setErrore('Fotocamera non autorizzata: consenti accesso fotocamera e riprova.');
+      setErrore('Fotocamera non autorizzata: consenti accesso fotocamera, poi riclicca l’icona per riprovare.');
     }
   };
 

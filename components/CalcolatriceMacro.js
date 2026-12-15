@@ -462,7 +462,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                       style={{ ...campo, width: '100%', minWidth: 0, boxSizing: 'border-box', paddingRight: 42 }}
                       aria-label={`Cerca alimento ${pasto.nome}`}
                     />
-                    <IconaCodiceABarre label={`Codice a barre ${pasto.nome}`} onClick={() => setCodiceAperto({ ...codiceAperto, [indicePasto]: !codiceAperto[indicePasto] })} />
+                    <IconaCodiceABarre label={`Codice a barre ${pasto.nome}`} onClick={() => setCodiceAperto(codiceAperto[indicePasto] ? {} : { [indicePasto]: true })} />
                   </div>
                   <input
                     placeholder="g"
