@@ -558,7 +558,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                         aria-label={`Grammi ${a.nome}`}
                         onBlur={(e) => modificaGrammiGenerati(pasto, a.nome, e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                        style={{ width: 64, fontSize: 16, padding: '3px 6px', textAlign: 'right', background: a.fissato ? '#f6f0f0' : '#fff', color: a.fissato ? '#4d0000' : '#000', border: a.fissato ? '2px solid #4d0000' : '1px solid #aaa', borderRadius: 6, boxSizing: 'border-box', fontWeight: 700 }}
+                        style={{ width: 64, height: 28, lineHeight: 1, fontSize: 16, padding: '1px 6px', textAlign: 'right', background: a.fissato ? '#f6f0f0' : '#fff', color: a.fissato ? '#4d0000' : '#000', border: a.fissato ? '2px solid #4d0000' : '1px solid #aaa', borderRadius: 6, boxSizing: 'border-box', fontWeight: 700 }}
                       />
                       <span>g</span>
                     </div>
