@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 
 // POST /api/coach/elimina-cliente
-// Elimina completamente un cliente: i suoi check, le sue schede, il profilo
+// Elimina completamente un cliente: messaggi, check, schede, profilo
 // e l'account in Supabase Auth. Solo il coach può farlo, e non può eliminare
 // se stesso né un altro coach.
 // Sicurezza: la rotta verifica che chi chiama sia autenticato e abbia ruolo
@@ -52,7 +52,12 @@ export async function POST(req) {
     return NextResponse.json({ errore: 'Non puoi eliminare un account coach.' }, { status: 403 });
   }
 
-  // Cancellazione in ordine: check, schede, profilo, poi account Auth.
+  // Cancellazione in ordine: messaggi, check, schede, profilo, poi account Auth.
+  // I messaggi vanno eliminati prima del profilo: altrimenti il vincolo
+  // cliente_id -> profiles blocca l'eliminazione del cliente intero.
+  const { error: messaggiError } = await admin.from('messaggi').delete().eq('cliente_id', userId);
+  if (messaggiError) return NextResponse.json({ errore: messaggiError.message }, { status: 500 });
+
   const { error: checksError } = await admin.from('checks').delete().eq('cliente_id', userId);
   if (checksError) return NextResponse.json({ errore: checksError.message }, { status: 500 });
 
