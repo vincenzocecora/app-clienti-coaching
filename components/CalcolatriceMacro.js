@@ -55,7 +55,17 @@ function sommaValori(alimenti) {
 }
 
 function testoValori(valori) {
-  return `K${Math.round(valori.kcal)}  C${Math.round(valori.c)}/P${Math.round(valori.p)}/G${Math.round(valori.g)}`;
+  return `K${Math.round(valori.kcal)}  C${Math.round(valori.c)}  P${Math.round(valori.p)}  G${Math.round(valori.g)}`;
+}
+
+// Totali: lettere K C P G in grassetto, valori numerici non in grassetto.
+function ValoriTotali({ valori }) {
+  return (
+    <>
+      <strong>K</strong>{Math.round(valori.kcal)}{'  '}
+      <strong>C</strong>{Math.round(valori.c)}{'  '}<strong>P</strong>{Math.round(valori.p)}{'  '}<strong>G</strong>{Math.round(valori.g)}
+    </>
+  );
 }
 
 export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonalizzati }) {
@@ -351,7 +361,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                 >
                   <strong style={{ color: '#4d0000' }}>{r.nome || 'Riga'}</strong>{'  '}
                   <strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}
-                  <strong>C</strong>{r.carboidrati || '—'}/<strong>P</strong>{r.proteine || '—'}/<strong>G</strong>{r.grassi || '—'}
+                  <strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
                 </button>
               ))}
             </div>
@@ -375,7 +385,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           <strong style={{ color: '#4d0000', fontSize: 12.5 }}>TOTALE GIORNATA</strong>
-          <strong style={{ color: '#000', fontSize: 14, whiteSpace: 'nowrap' }}>{testoValori(totaleGiornata)}</strong>
+          <span style={{ color: '#000', fontSize: 14, whiteSpace: 'nowrap' }}><ValoriTotali valori={totaleGiornata} /></span>
         </div>
         {righe.length > 0 && (
           <div style={{ textAlign: 'right', color: '#666', fontSize: 11, marginTop: 2 }}>
@@ -490,7 +500,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, borderTop: '1px solid #ccc', marginTop: 8, paddingTop: 6 }}>
                   <strong style={{ color: '#4d0000', fontSize: 12.5 }}>Totale pasto</strong>
-                  <strong style={{ color: '#000', fontSize: 13, whiteSpace: 'nowrap' }}>{testoValori(totalePasto)}</strong>
+                  <span style={{ color: '#000', fontSize: 13, whiteSpace: 'nowrap' }}><ValoriTotali valori={totalePasto} /></span>
                 </div>
               </div>
             </Tendina>
