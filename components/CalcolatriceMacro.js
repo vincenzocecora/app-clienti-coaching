@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formattaData, kcalDaMacro } from '../lib/scheda';
 import Tendina from './Tendina';
 import { ALIMENTI, cercaAlimenti } from './GeneratoreAlimentare';
@@ -190,8 +190,21 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   };
 
   const dataCorrente = dataDaIso(dataSelezionata);
-  const lunedi = aggiungiGiorni(dataCorrente, -((dataCorrente.getDay() + 6) % 7));
-  const settimana = Array.from({ length: 7 }, (_, i) => aggiungiGiorni(lunedi, i));
+  // Striscia giorni: selezionato sempre al centro, 3 prima e 3 dopo.
+  const settimana = Array.from({ length: 7 }, (_, i) => aggiungiGiorni(dataCorrente, i - 3));
+  const scorrimentoGiorni = useRef({ x: null, mosso: false });
+  const iniziaScorrimentoGiorni = (e) => { scorrimentoGiorni.current = { x: e.clientX, mosso: false }; };
+  const muoviScorrimentoGiorni = (e) => {
+    const inizio = scorrimentoGiorni.current.x;
+    if (inizio == null) return;
+    const delta = e.clientX - inizio;
+    const soglia = 42;
+    if (Math.abs(delta) < soglia) return;
+    const giorni = Math.trunc(Math.abs(delta) / soglia) * (delta < 0 ? 1 : -1);
+    scorrimentoGiorni.current = { x: inizio + (delta < 0 ? -Math.abs(giorni) * soglia : Math.abs(giorni) * soglia), mosso: true };
+    setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, giorni)));
+  };
+  const fineScorrimentoGiorni = () => { scorrimentoGiorni.current.x = null; };
   const meseAnno = dataCorrente.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
   const alimentiOrdinati = [...tuttiAlimenti].sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
 
@@ -260,15 +273,21 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
             <button type="button" onClick={apriCalendario} aria-label="Apri calendario completo" style={{ flex: 1, textAlign: 'center', fontWeight: 700, fontSize: 12.5, color: '#4d0000', textTransform: 'capitalize', background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>{meseAnno} ▾</button>
             <button type="button" aria-label="Settimana successiva" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, 7)))} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, fontSize: 18, cursor: 'pointer', padding: '0 2px' }}>›</button>
           </div>
-          <div style={{ display: 'flex', gap: 5 }}>
-            {settimana.map((data, i) => {
+          <div
+            onPointerDown={iniziaScorrimentoGiorni}
+            onPointerMove={muoviScorrimentoGiorni}
+            onPointerUp={fineScorrimentoGiorni}
+            onPointerCancel={fineScorrimentoGiorni}
+            style={{ display: 'flex', gap: 5, touchAction: 'pan-y', userSelect: 'none' }}
+          >
+            {settimana.map((data) => {
               const iso = isoData(data);
               const selezionata = iso === dataSelezionata;
               return (
                 <button
                   key={iso}
                   type="button"
-                  onClick={() => setDataSelezionata(iso)}
+                  onClick={() => { if (!scorrimentoGiorni.current.mosso) setDataSelezionata(iso); }}
                   style={{
                     flex: 1,
                     minWidth: 0,
@@ -281,7 +300,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                     fontWeight: selezionata ? 800 : 400,
                   }}
                 >
-                  <span style={{ display: 'block', fontSize: 9.5 }}>{GIORNI[i]}</span>
+                  <span style={{ display: 'block', fontSize: 9.5 }}>{GIORNI[(data.getDay() + 6) % 7]}</span>
                   <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{data.getDate()}</span>
                 </button>
               );
