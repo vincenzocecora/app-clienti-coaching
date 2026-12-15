@@ -293,7 +293,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   const campo = { fontSize: 16, padding: '2px 8px', background: '#fff', color: '#000', boxSizing: 'border-box' };
 
   return (
-    <div>
+    <div data-no-pull-refresh="1">
       <div style={riquadro}>
         <h2 style={titolo}>CALCOLATRICE MACRO</h2>
         <div style={corpo}>

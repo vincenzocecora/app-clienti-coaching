@@ -29,9 +29,10 @@ export default function PullRefresh() {
       if (e.touches.length !== 1) return;
       const bersaglio = e.target;
       if (bersaglio.closest && bersaglio.closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh]')) return;
-      // Nel Generatore alimentare niente pull-to-refresh: per sbaglio
+      // Nel Generatore e nella Calcolatrice niente pull-to-refresh: per sbaglio
       // si perderebbe la selezione/giornata in corso.
-      if (new URLSearchParams(window.location.search).get('sezione') === 'generatore') return;
+      const sezione = new URLSearchParams(window.location.search).get('sezione');
+      if (sezione === 'generatore' || sezione === 'calcolatrice') return;
       const s = statoRef.current;
       s.inizioY = e.touches[0].clientY;
       s.inizioX = e.touches[0].clientX;
