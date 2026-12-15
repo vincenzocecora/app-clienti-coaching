@@ -14,7 +14,7 @@ const ALIMENTI = [
   ['Noci', 654, 14, 15, 65], ['Mandorle', 579, 22, 21, 50], ['Burro di arachidi', 588, 20, 25, 50],
   ['Pasta (cruda)', 371, 75, 13, 1.5], ['Riso (crudo)', 365, 80, 7, 0.7], ['Patate', 77, 17, 2, 0.1],
   ['Patate dolci', 86, 20, 1.6, 0.1], ['Cous cous (crudo)', 376, 77, 13, 0.6], ['Quinoa (cruda)', 368, 64, 14, 6],
-  ['Petto di pollo', 165, 0, 31, 3.6], ['Tacchino', 135, 0, 29, 1], ['Manzo magro', 250, 0, 26, 15],
+  ['Petto di pollo', 165, 0, 31, 3.6], ['Tacchino', 135, 0, 29, 1], ['Manzo magro', 160, 0, 26, 6],
   ['Vitello', 172, 0, 31, 5], ['Maiale magro', 242, 0, 27, 14], ['Prosciutto cotto', 145, 1, 21, 6],
   ['Bresaola', 151, 0, 33, 2], ['Tonno al naturale', 116, 0, 26, 1], ['Salmone', 208, 0, 20, 13],
   ['Merluzzo', 82, 0, 18, 0.7], ['Orata', 96, 0, 20, 1.5], ['Gamberi', 99, 0.2, 24, 0.3],
@@ -58,9 +58,22 @@ const ALIMENTI = [
   ['Ketchup', 112, 27, 1.3, 0.1], ['Maionese', 680, 0.6, 1, 75], ['Maionese light', 260, 8, 1, 25],
   ['Salsa yogurt', 90, 6, 3, 6], ['Pesto', 460, 6, 5, 46], ['Sugo di pomodoro', 29, 5.3, 1.4, 0.3],
   ['Lasagne', 170, 16, 8, 8], ['Tortellini', 300, 45, 12, 7], ['Ravioli', 260, 40, 10, 6],
-  ['Hamburger di manzo', 250, 0, 26, 15], ['Cotoletta di pollo', 220, 12, 18, 11],
+  ['Hamburger di manzo', 160, 0, 26, 6], ['Cotoletta di pollo', 220, 12, 18, 11],
   ['Nuggets di pollo', 260, 15, 15, 15], ['Patatine fritte', 312, 41, 3.4, 15],
   ['Popcorn', 387, 78, 13, 4.5], ['Frutta secca mista', 600, 25, 15, 50],
+  ['Biscotti dell\'infanzia', 430, 75, 7, 10], ['Cereali per colazione', 380, 84, 7, 1.5],
+  ['Muesli', 380, 66, 10, 8], ['Hamburger di pollo', 165, 0, 27, 6], ['Hamburger di tacchino', 150, 0, 26, 4],
+  ['Petto di tacchino', 135, 0, 29, 1], ['Carne bianca magra', 150, 0, 26, 4], ['Coniglio magro', 140, 0, 28, 3],
+  ['Vitello magro', 160, 0, 30, 4], ['Cavallo magro', 135, 0, 28, 2], ['Fesa di pollo (affettato)', 110, 1, 23, 1.5],
+  ['Prosciutto crudo magro', 180, 0.5, 30, 6], ['Filetti di pesce azzurro', 150, 0, 22, 6],
+  ['Tonno a filetti', 180, 0, 26, 8], ['Salmone a filetti', 208, 0, 20, 13], ['Salmone al naturale', 170, 0, 24, 7],
+  ['Sgombro', 205, 0, 19, 14], ['Pesce spada', 120, 0, 23, 3], ['Calamari', 92, 3, 16, 1.4],
+  ['Uova sode', 155, 1.1, 13, 11], ['Yogurt bianco', 61, 4.7, 3.5, 3.3], ['Yogurt magro', 45, 5, 4, 0.5],
+  ['Yogurt alla frutta', 85, 13, 3.5, 1.5], ['Milk Pro budino proteico', 66, 5.8, 10, 0.2],
+  ['Milk Pro drink proteico', 65, 5, 10, 0.3], ['Formaggi molli', 280, 2, 18, 22],
+  ['Formaggi freschi', 200, 3, 16, 14], ['Ricotta magra', 110, 4, 12, 5], ['Fior di latte', 250, 3, 18, 19],
+  ['Olio di semi di lino', 884, 0, 0, 100], ['Anacardi', 553, 30, 18, 44], ['Arachidi', 567, 16, 26, 49],
+  ['Pistacchi', 560, 28, 20, 45], ['Burro di mandorle', 614, 19, 21, 56],
 ].map(([nome, kcal, c, p, g]) => ({ nome, kcal, c, p, g }));
 
 const PASTI = ['Colazione', 'Spuntino', 'Pranzo', 'Cena'];
@@ -155,51 +168,53 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina }) {
       <div style={riquadro}>
         <h2 style={titolo}>GENERATORE ALIMENTARE</h2>
         <div style={corpo}>
-          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>1) Riga macro da generare</div>
+          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>MACRO DA GENERARE</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             {righe.map((r, i) => (
-              <button key={i} type="button" onClick={() => setRigaIdx(i)} style={{ textAlign: 'left', background: i === rigaIdx ? '#f6f0f0' : '#fff', border: i === rigaIdx ? '2px solid #4d0000' : '1px solid #ccc', borderRadius: 6, padding: '6px 9px', fontSize: 13, cursor: 'pointer' }}>
+              <button key={i} type="button" onClick={() => setRigaIdx(i)} style={{ textAlign: 'left', background: i === rigaIdx ? '#f6f0f0' : '#fff', border: i === rigaIdx ? '2px solid #4d0000' : '1px solid #ccc', borderRadius: 6, padding: '6px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}>
                 <strong style={{ color: '#4d0000' }}>{r.nome || 'Riga'}</strong>{'  '}<strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}/<strong>P</strong>{r.proteine || '—'}/<strong>G</strong>{r.grassi || '—'}
               </button>
             ))}
           </div>
-          <div style={{ fontWeight: 700, fontSize: 13, margin: '14px 0 6px' }}>2) Cosa vuoi mangiare</div>
+          <div style={{ fontWeight: 700, fontSize: 13, margin: '14px 0 6px' }}>SELEZIONE ALIMENTI</div>
           {PASTI.map((pasto) => (
             <div key={pasto} style={{ marginBottom: 10 }}>
               <div style={{ fontWeight: 800, fontSize: 12.5, color: '#4d0000' }}>{pasto}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, margin: '4px 0' }}>
                 {scelti[pasto].map((nome) => (
                   <span key={nome} style={{ background: '#f6f0f0', border: '1px solid #4d0000', borderRadius: 12, padding: '3px 8px', fontSize: 12 }}>
-                    {nome} <button type="button" onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#4d0000', fontWeight: 800, padding: 0 }}>×</button>
+                    {nome} {(() => { const a = tutti.find((x) => x.nome === nome); return a ? <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span> : null; })()} <button type="button" onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#4d0000', fontWeight: 800, padding: 0 }}>×</button>
                   </span>
                 ))}
               </div>
-              <input placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ fontSize: 16, padding: '6px 8px', width: '100%', boxSizing: 'border-box', background: '#fff' }} aria-label={`Cerca alimento ${pasto}`} />
+              <div style={{ display: 'flex', gap: 5 }}>
+                <select value="" onChange={(e) => aggiungi(pasto, e.target.value)} style={{ fontSize: 16, padding: '2px 4px', width: 92, flex: '0 0 92px', background: '#fff', color: '#000' }} aria-label={`Aggiungi alimento ${pasto}`}>
+                  <option value="">+ Alimenti</option>
+                  {[...tutti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => <option key={a.nome} value={a.nome}>{a.nome} — K{a.kcal} C{a.c} P{a.p} G{a.g}</option>)}
+                </select>
+                <input placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ fontSize: 16, padding: '2px 8px', flex: 1, minWidth: 0, boxSizing: 'border-box', background: '#fff', color: '#000' }} aria-label={`Cerca alimento ${pasto}`} />
+              </div>
               {(ricerca[pasto] || '').trim() && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
                   {[...tutti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).filter((a) => a.nome.toLowerCase().includes((ricerca[pasto] || '').trim().toLowerCase())).slice(0, 12).map((a) => (
-                    <button key={a.nome} type="button" onClick={() => { aggiungi(pasto, a.nome); setRicerca({ ...ricerca, [pasto]: '' }); }} style={{ textAlign: 'left', background: '#fff', border: '1px solid #ddd', borderRadius: 6, padding: '7px 9px', fontSize: 13, cursor: 'pointer' }}>{a.nome}</button>
+                    <button key={a.nome} type="button" onClick={() => { aggiungi(pasto, a.nome); setRicerca({ ...ricerca, [pasto]: '' }); }} style={{ textAlign: 'left', background: '#fff', border: '1px solid #ddd', borderRadius: 6, padding: '7px 9px', fontSize: 13, cursor: 'pointer' }}>{a.nome} <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span></button>
                   ))}
                 </div>
               )}
-              <select value="" onChange={(e) => aggiungi(pasto, e.target.value)} style={{ ...select, marginTop: 5 }} aria-label={`Aggiungi alimento ${pasto}`}>
-                <option value="">+ Aggiungi alimento…</option>
-                {[...tutti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => <option key={a.nome} value={a.nome}>{a.nome}</option>)}
-              </select>
             </div>
           ))}
           <div style={{ fontSize: 12, color: '#666', marginTop: 8 }}>Alimento non in lista? Aggiungilo con i valori per 100g:</div>
-          <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 5 }}>
-            <input placeholder="Nome" value={personalizzato.nome} onChange={(e) => setPersonalizzato({ ...personalizzato, nome: e.target.value })} style={{ fontSize: 16, padding: 6, flex: '1 1 120px', background: '#fff' }} />
+          <div style={{ display: 'flex', gap: 5, marginTop: 5 }}>
+            <input placeholder="Nome" value={personalizzato.nome} onChange={(e) => setPersonalizzato({ ...personalizzato, nome: e.target.value })} style={{ fontSize: 16, padding: '2px 6px', flex: 1, minWidth: 0, background: '#fff', color: '#000' }} />
             {['c', 'p', 'g'].map((k) => (
-              <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={personalizzato[k]} onChange={(e) => setPersonalizzato({ ...personalizzato, [k]: e.target.value })} style={{ fontSize: 16, padding: 6, width: 60, background: '#fff' }} />
+              <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={personalizzato[k]} onChange={(e) => setPersonalizzato({ ...personalizzato, [k]: e.target.value })} style={{ fontSize: 16, padding: '2px 4px', width: 44, background: '#fff', color: '#000' }} />
             ))}
-            <button type="button" className="btn secondario" onClick={() => {
+            <button type="button" aria-label="Aggiungi alimento" style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', fontWeight: 800, cursor: 'pointer' }} onClick={() => {
               const c = parseFloat(personalizzato.c) || 0, p = parseFloat(personalizzato.p) || 0, g = parseFloat(personalizzato.g) || 0;
               if (!personalizzato.nome.trim()) return;
               setExtra([...extra, { nome: personalizzato.nome.trim(), kcal: Math.round(c * 4 + p * 4 + g * 9), c, p, g }]);
               setPersonalizzato({ nome: '', c: '', p: '', g: '' });
-            }}>Aggiungi</button>
+            }}>✓</button>
           </div>
           <button type="button" className="btn" onClick={calcola} style={{ marginTop: 14, width: '100%' }}>Genera giornata</button>
         </div>
