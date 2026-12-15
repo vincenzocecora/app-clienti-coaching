@@ -72,6 +72,8 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   const [erroreData, setErroreData] = useState('');
   const [creaAperto, setCreaAperto] = useState(false);
   const [temporanei, setTemporanei] = useState([]);
+  const [scostamentoGiorni, setScostamentoGiorni] = useState(0);
+  const [animazioneGiorni, setAnimazioneGiorni] = useState(false);
   const [nuovoAlimento, setNuovoAlimento] = useState({ nome: '', c: '', p: '', g: '' });
   const [erroreCreazione, setErroreCreazione] = useState('');
 
@@ -190,21 +192,36 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   };
 
   const dataCorrente = dataDaIso(dataSelezionata);
-  // Striscia giorni: selezionato sempre al centro, 3 prima e 3 dopo.
-  const settimana = Array.from({ length: 7 }, (_, i) => aggiungiGiorni(dataCorrente, i - 3));
-  const scorrimentoGiorni = useRef({ x: null, mosso: false });
-  const iniziaScorrimentoGiorni = (e) => { scorrimentoGiorni.current = { x: e.clientX, mosso: false }; };
-  const muoviScorrimentoGiorni = (e) => {
-    const inizio = scorrimentoGiorni.current.x;
-    if (inizio == null) return;
-    const delta = e.clientX - inizio;
-    const soglia = 42;
-    if (Math.abs(delta) < soglia) return;
-    const giorni = Math.trunc(Math.abs(delta) / soglia) * (delta < 0 ? 1 : -1);
-    scorrimentoGiorni.current = { x: inizio + (delta < 0 ? -Math.abs(giorni) * soglia : Math.abs(giorni) * soglia), mosso: true };
-    setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, giorni)));
+  // Striscia giorni a scalare: bordeaux fisso al centro sopra i quadratini
+  // bianchi, i giorni scorrono sotto ingrandendosi verso il centro.
+  const settimana = Array.from({ length: 9 }, (_, i) => aggiungiGiorni(dataCorrente, i - 4));
+  const scorrimentoGiorni = useRef({ x: null, larghezza: 0, mosso: false });
+  const vaiAGiorno = (giorni) => {
+    if (!giorni) { setAnimazioneGiorni(true); setScostamentoGiorni(0); return; }
+    setAnimazioneGiorni(true);
+    setScostamentoGiorni(giorni);
+    window.setTimeout(() => {
+      setAnimazioneGiorni(false);
+      setScostamentoGiorni(0);
+      setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, giorni)));
+    }, 230);
   };
-  const fineScorrimentoGiorni = () => { scorrimentoGiorni.current.x = null; };
+  const iniziaScorrimentoGiorni = (e) => {
+    scorrimentoGiorni.current = { x: e.clientX, larghezza: e.currentTarget.getBoundingClientRect().width, mosso: false };
+    setAnimazioneGiorni(false);
+  };
+  const muoviScorrimentoGiorni = (e) => {
+    const { x, larghezza } = scorrimentoGiorni.current;
+    if (x == null || !larghezza) return;
+    const delta = e.clientX - x;
+    if (Math.abs(delta) > 6) scorrimentoGiorni.current.mosso = true;
+    setScostamentoGiorni(-delta / (larghezza / 7));
+  };
+  const fineScorrimentoGiorni = () => {
+    if (scorrimentoGiorni.current.x == null) return;
+    scorrimentoGiorni.current.x = null;
+    vaiAGiorno(Math.round(scostamentoGiorni));
+  };
   const meseAnno = dataCorrente.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
   const alimentiOrdinati = [...tuttiAlimenti].sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
 
@@ -278,27 +295,33 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
             onPointerMove={muoviScorrimentoGiorni}
             onPointerUp={fineScorrimentoGiorni}
             onPointerCancel={fineScorrimentoGiorni}
-            style={{ display: 'flex', gap: 5, touchAction: 'pan-y', userSelect: 'none' }}
+            style={{ position: 'relative', height: 54, overflow: 'hidden', touchAction: 'pan-y', userSelect: 'none' }}
           >
-            {settimana.map((data) => {
+            {settimana.map((data, i) => {
               const iso = isoData(data);
-              const selezionata = iso === dataSelezionata;
+              const posizione = i - 4 - scostamentoGiorni;
+              const distanza = Math.min(1, Math.abs(posizione));
+              const scala = 1.18 - 0.28 * distanza;
+              const sinistra = `calc(50% + ${posizione * (100 / 7)}%)`;
+              const transizione = animazioneGiorni ? 'left .23s ease, transform .23s ease, color .23s ease' : 'none';
+              return (
+                <div key={`bianco-${iso}`} style={{ position: 'absolute', top: '50%', left: sinistra, width: '13%', height: 46, transform: `translate(-50%, -50%) scale(${1.08 - 0.14 * distanza})`, transition: transizione, background: '#fff', border: iso === oggi ? '2px solid #4d0000' : '1px solid #ccc', borderRadius: 7, zIndex: 1 }} />
+              );
+            })}
+            <div style={{ position: 'absolute', top: '50%', left: '50%', width: '14.5%', height: 52, transform: 'translate(-50%, -50%)', background: GRADIENTE, borderRadius: 8, zIndex: 2, pointerEvents: 'none' }} />
+            {settimana.map((data, i) => {
+              const iso = isoData(data);
+              const posizione = i - 4 - scostamentoGiorni;
+              const distanza = Math.min(1, Math.abs(posizione));
+              const scala = 1.18 - 0.28 * distanza;
+              const sinistra = `calc(50% + ${posizione * (100 / 7)}%)`;
+              const transizione = animazioneGiorni ? 'left .23s ease, transform .23s ease, color .23s ease' : 'none';
               return (
                 <button
                   key={iso}
                   type="button"
-                  onClick={() => { if (!scorrimentoGiorni.current.mosso) setDataSelezionata(iso); }}
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                    background: selezionata ? GRADIENTE : '#fff',
-                    color: selezionata ? '#fff' : '#000',
-                    border: selezionata || iso === oggi ? '2px solid #4d0000' : '1px solid #ccc',
-                    borderRadius: 7,
-                    padding: '4px 1px',
-                    cursor: 'pointer',
-                    fontWeight: selezionata ? 800 : 400,
-                  }}
+                  onClick={() => { if (!scorrimentoGiorni.current.mosso) vaiAGiorno(i - 4); }}
+                  style={{ position: 'absolute', top: '50%', left: sinistra, width: '13%', height: 46, transform: `translate(-50%, -50%) scale(${scala})`, transition: transizione, background: 'transparent', border: 'none', color: Math.abs(posizione) < 0.55 ? '#fff' : '#000', cursor: 'pointer', zIndex: 3, padding: 0, fontWeight: Math.abs(posizione) < 0.5 ? 800 : 400 }}
                 >
                   <span style={{ display: 'block', fontSize: 9.5 }}>{GIORNI[(data.getDay() + 6) % 7]}</span>
                   <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{data.getDate()}</span>
