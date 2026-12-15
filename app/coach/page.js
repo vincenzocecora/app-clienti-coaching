@@ -169,6 +169,7 @@ export default function Coach() {
       if (Array.isArray(precedente.dati.kcal) && precedente.dati.kcal.length > 0) dati.kcal = copia(precedente.dati.kcal);
       if (Array.isArray(precedente.dati.integrazione) && precedente.dati.integrazione.length > 0) dati.integrazione = copia(precedente.dati.integrazione);
       if (precedente.dati.noteMacro) dati.noteMacro = precedente.dati.noteMacro;
+      if (Array.isArray(precedente.dati.alimentiPersonalizzati) && precedente.dati.alimentiPersonalizzati.length > 0) dati.alimentiPersonalizzati = copia(precedente.dati.alimentiPersonalizzati);
       if (Array.isArray(precedente.dati.programmi) && precedente.dati.programmi.length > 0) dati.programmi = copia(precedente.dati.programmi);
     }
     const { data, error } = await supabase.from('schede').insert({ cliente_id: cliente.id, dati }).select().single();
