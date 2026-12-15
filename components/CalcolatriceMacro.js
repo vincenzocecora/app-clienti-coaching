@@ -219,10 +219,10 @@ export default function CalcolatriceMacro({ dati, onChange }) {
   const titolo = { margin: 0, background: GRADIENTE, color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
   const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
   const corpo = { padding: 8 };
-  const campo = { fontSize: 16, padding: '2px 8px', background: '#fff', color: '#000', boxSizing: 'border-box' };
+  const campo = { fontSize: 16, lineHeight: '20px', height: 22, padding: '0 8px', background: '#fff', color: '#000', boxSizing: 'border-box' };
 
   return (
-    <div style={{ paddingBottom: 92 }}>
+    <div>
       <div style={riquadro}>
         <h2 style={titolo}>CALCOLATRICE MACRO</h2>
         <div style={corpo}>
@@ -290,6 +290,29 @@ export default function CalcolatriceMacro({ dati, onChange }) {
         </div>
       </div>
 
+      <div
+        style={{
+          position: 'sticky',
+          top: 50,
+          zIndex: 4,
+          background: '#fff',
+          border: '2px solid #4d0000',
+          borderRadius: 8,
+          marginBottom: 8,
+          padding: 8,
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <strong style={{ color: '#4d0000', fontSize: 12.5 }}>TOTALE GIORNATA</strong>
+          <strong style={{ color: '#000', fontSize: 14, whiteSpace: 'nowrap' }}>{testoValori(totaleGiornata)}</strong>
+        </div>
+        {righe.length > 0 && (
+          <div style={{ textAlign: 'right', color: '#666', fontSize: 11, marginTop: 2 }}>
+            Mancano su {riga.nome || 'riga macro'}: {testoValori(rimanenti)}
+          </div>
+        )}
+      </div>
+
       {pasti.map((pasto, indicePasto) => {
         const aperto = !!aperti[indicePasto];
         const totalePasto = sommaValori(pasto.alimenti || []);
@@ -324,7 +347,7 @@ export default function CalcolatriceMacro({ dati, onChange }) {
                       onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, e.target.value)}
                       inputMode="decimal"
                       aria-label={`Grammi ${alimento.nome}`}
-                      style={{ fontSize: 16, padding: '1px 4px', width: 54, flex: '0 0 54px', textAlign: 'center', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 4, boxSizing: 'border-box' }}
+                      style={{ fontSize: 16, lineHeight: '20px', height: 22, padding: '0 4px', width: 54, flex: '0 0 54px', textAlign: 'center', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 4, boxSizing: 'border-box' }}
                     />
                     <span style={{ fontSize: 12.5 }}>g</span>
                     <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap' }}>{testoValori(valoriAlimento(alimento))}</span>
@@ -336,7 +359,7 @@ export default function CalcolatriceMacro({ dati, onChange }) {
                   <select
                     value=""
                     onChange={(e) => scegliAlimento(indicePasto, e.target.value)}
-                    style={{ ...campo, padding: '2px 4px', width: 92, flex: '0 0 92px' }}
+                    style={{ ...campo, padding: '0 4px', width: 92, flex: '0 0 92px' }}
                     aria-label={`Aggiungi alimento ${pasto.nome}`}
                   >
                     <option value="">+ Alimenti</option>
@@ -359,14 +382,14 @@ export default function CalcolatriceMacro({ dati, onChange }) {
                     inputMode="decimal"
                     value={grammi[indicePasto] || ''}
                     onChange={(e) => setGrammi({ ...grammi, [indicePasto]: e.target.value })}
-                    style={{ ...campo, padding: '2px 4px', width: 48, flex: '0 0 48px', textAlign: 'center' }}
+                    style={{ ...campo, padding: '0 4px', width: 48, flex: '0 0 48px', textAlign: 'center' }}
                     aria-label={`Grammi ${pasto.nome}`}
                   />
                   <button
                     type="button"
                     aria-label={`Aggiungi alimento a ${pasto.nome}`}
                     onClick={() => aggiungiAlimento(indicePasto)}
-                    style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', fontWeight: 800, cursor: 'pointer' }}
+                    style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, height: 22, lineHeight: '20px', padding: '0 12px', fontWeight: 800, cursor: 'pointer' }}
                   >
                     ✓
                   </button>
@@ -414,31 +437,6 @@ export default function CalcolatriceMacro({ dati, onChange }) {
       >
         + Aggiungi pasto
       </button>
-
-      <div
-        style={{
-          position: 'fixed',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          zIndex: 6,
-          background: '#fff',
-          borderTop: '3px solid #4d0000',
-          padding: '8px 12px calc(8px + env(safe-area-inset-bottom))',
-        }}
-      >
-        <div style={{ maxWidth: 960, margin: '0 auto' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <strong style={{ color: '#4d0000', fontSize: 12.5 }}>TOTALE GIORNATA</strong>
-            <strong style={{ color: '#000', fontSize: 14, whiteSpace: 'nowrap' }}>{testoValori(totaleGiornata)}</strong>
-          </div>
-          {righe.length > 0 && (
-            <div style={{ textAlign: 'right', color: '#666', fontSize: 11, marginTop: 2 }}>
-              Mancano su {riga.nome || 'riga macro'}: {testoValori(rimanenti)}
-            </div>
-          )}
-        </div>
-      </div>
 
       {calendarioAperto && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 20, overflowY: 'auto', background: '#fff' }}>
