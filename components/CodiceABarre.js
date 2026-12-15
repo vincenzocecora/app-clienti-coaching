@@ -22,6 +22,8 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
   const [scelto, setScelto] = useState(null);
   const [scanner, setScanner] = useState(false);
   const scannerRef = useRef(null);
+  const apertoRef = useRef(aperto);
+  const letturaRef = useRef(false);
   const idScanner = useId().replace(/:/g, '');
 
   const fermaScanner = async () => {
@@ -34,9 +36,15 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
     }
   };
   useEffect(() => () => { fermaScanner(); }, []);
-  useEffect(() => { if (aperto && !scannerRef.current && !scelto) avviaScanner(); }, [aperto]);
+  useEffect(() => {
+    apertoRef.current = aperto;
+    if (!aperto) fermaScanner();
+    else if (!scannerRef.current && !scelto) avviaScanner();
+  }, [aperto]);
 
   const cercaCodice = async (valore) => {
+    if (letturaRef.current) return;
+    letturaRef.current = true;
     const pulito = String(valore || '').replace(/\D/g, '');
     if (pulito.length < 8) { setErrore('Codice non letto: riprova a inquadrare.'); return; }
     fermaScanner();
@@ -62,6 +70,8 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
   };
 
   const avviaScanner = async () => {
+    if (scannerRef.current) return;
+    letturaRef.current = false;
     setErrore('');
     if (!navigator.mediaDevices?.getUserMedia) {
       setErrore('Fotocamera non disponibile su questo dispositivo.');
@@ -71,6 +81,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
       setScanner(true);
       const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import('html5-qrcode');
       await new Promise((risolvi) => setTimeout(risolvi, 100));
+      if (!apertoRef.current) { setScanner(false); return; }
       const lettore = new Html5Qrcode(idScanner, {
         formatsToSupport: [
           Html5QrcodeSupportedFormats.EAN_13,
@@ -84,10 +95,11 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
       scannerRef.current = lettore;
       await lettore.start(
         { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 260, height: 140 } },
+        { fps: 10, qrbox: { width: 240, height: 110 } },
         (testo) => { setCodice(testo); cercaCodice(testo); },
         () => {},
       );
+      if (!apertoRef.current) await fermaScanner();
     } catch (e) {
       scannerRef.current = null;
       setScanner(false);
@@ -107,10 +119,12 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
     <div style={{ marginTop: 5 }}>
       {aperto && (
         <div style={{ border: '1px solid #ccc', borderRadius: 8, padding: 8, marginTop: 5, background: '#fff' }}>
-          <button type="button" onClick={scanner ? fermaScanner : avviaScanner} style={{ width: '100%', background: '#4d0000', color: '#fff', border: 'none', borderRadius: 7, padding: '8px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 13 }}>
-            {scanner ? 'Ferma fotocamera' : 'Scannerizza con fotocamera'}
-          </button>
-          {scanner && <div id={idScanner} style={{ width: '100%', borderRadius: 8, marginTop: 6, background: '#000', overflow: 'hidden' }} />}
+          {scanner && (
+            <div style={{ maxWidth: 340, margin: '6px auto 0' }}>
+              <style>{`#${idScanner} video { height: 180px !important; object-fit: cover; } #${idScanner} img { display: none !important; }`}</style>
+              <div id={idScanner} style={{ width: '100%', height: 180, borderRadius: 8, background: '#000', overflow: 'hidden' }} />
+            </div>
+          )}
           {caricamento && <div style={{ fontSize: 12.5, color: '#666', marginTop: 6 }}>Ricerca prodotto…</div>}
           {errore && <div style={{ fontSize: 12.5, color: '#666', marginTop: 6 }}>{errore}</div>}
           {scelto && (
