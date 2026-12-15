@@ -34,10 +34,11 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
     }
   };
   useEffect(() => () => { fermaScanner(); }, []);
+  useEffect(() => { if (aperto && !scannerRef.current && !scelto) avviaScanner(); }, [aperto]);
 
   const cercaCodice = async (valore) => {
     const pulito = String(valore || '').replace(/\D/g, '');
-    if (pulito.length < 8) { setErrore('Inserisci un codice a barre valido.'); return; }
+    if (pulito.length < 8) { setErrore('Codice non letto: riprova a inquadrare.'); return; }
     fermaScanner();
     setCaricamento(true); setErrore(''); setScelto(null);
     try {
@@ -63,7 +64,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
   const avviaScanner = async () => {
     setErrore('');
     if (!navigator.mediaDevices?.getUserMedia) {
-      setErrore('Fotocamera non disponibile: inserisci il codice a mano.');
+      setErrore('Fotocamera non disponibile su questo dispositivo.');
       return;
     }
     try {
@@ -90,7 +91,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
     } catch (e) {
       scannerRef.current = null;
       setScanner(false);
-      setErrore('Fotocamera non autorizzata: inserisci il codice a mano.');
+      setErrore('Fotocamera non autorizzata: consenti accesso fotocamera e riprova.');
     }
   };
 
@@ -110,10 +111,6 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
             {scanner ? 'Ferma fotocamera' : 'Scannerizza con fotocamera'}
           </button>
           {scanner && <div id={idScanner} style={{ width: '100%', borderRadius: 8, marginTop: 6, background: '#000', overflow: 'hidden' }} />}
-          <div style={{ display: 'flex', gap: 5, marginTop: 6 }}>
-            <input value={codice} onChange={(e) => setCodice(e.target.value)} placeholder="Codice a barre" inputMode="numeric" style={{ flex: 1, minWidth: 0, fontSize: 16, padding: '3px 8px', background: '#fff', color: '#000', border: '1px solid #ccc', borderRadius: 6 }} />
-            <button type="button" onClick={() => cercaCodice(codice)} style={{ background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 6, padding: '3px 12px', fontWeight: 700, cursor: 'pointer' }}>Cerca</button>
-          </div>
           {caricamento && <div style={{ fontSize: 12.5, color: '#666', marginTop: 6 }}>Ricerca prodotto…</div>}
           {errore && <div style={{ fontSize: 12.5, color: '#666', marginTop: 6 }}>{errore}</div>}
           {scelto && (
