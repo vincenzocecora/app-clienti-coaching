@@ -265,6 +265,96 @@ function genera(alimenti, target) {
   return alimenti.map((a, i) => ({ ...a, grammi: Math.round(x[i] * 100 / 5) * 5 })).filter((a) => a.grammi > 0);
 }
 
+
+function limitiAlimento(a) {
+  const nome = a.nome.toLowerCase();
+  if (nome.includes('olio')) return { min: 5, preferito: 10, max: 60 };
+  if (/maionese|pesto|salsa|ketchup|senape|sciroppo|miele|zucchero|burro/.test(nome)) return { min: 5, preferito: 10, max: 100 };
+  if (/noci|mandorle|nocciole|anacardi|arachidi|pistacchi|semi di|tahina|crema|nutella/.test(nome)) return { min: 10, preferito: 20, max: 120 };
+  if (a.kcal <= 90) return { min: 30, preferito: 80, max: 700 };
+  if (a.kcal >= 350) return { min: 20, preferito: 40, max: 400 };
+  return { min: 20, preferito: 50, max: 700 };
+}
+
+// Ottimizza tutta la giornata insieme: prima i macro target, poi
+// l'equilibrio tra pasti. Tutti gli alimenti scelti restano presenti.
+function generaGiornata(perPasto, target) {
+  const quote = { Colazione: 0.25, Spuntino: 0.10, Pranzo: 0.325, Cena: 0.325 };
+  const voci = PASTI.flatMap((pasto) => (perPasto[pasto] || []).map((a) => ({ ...a, pasto, limiti: limitiAlimento(a) })));
+  if (!voci.length) return [];
+  const pastiPresenti = PASTI.filter((pasto) => voci.some((v) => v.pasto === pasto));
+  const sommaQuote = pastiPresenti.reduce((t, pasto) => t + quote[pasto], 0) || 1;
+
+  const obiettivo = (grammi) => {
+    const totali = { kcal: 0, c: 0, p: 0, g: 0 };
+    const kcalPasto = {};
+    voci.forEach((v, i) => {
+      totali.kcal += v.kcal * grammi[i] / 100;
+      totali.c += v.c * grammi[i] / 100;
+      totali.p += v.p * grammi[i] / 100;
+      totali.g += v.g * grammi[i] / 100;
+      kcalPasto[v.pasto] = (kcalPasto[v.pasto] || 0) + v.kcal * grammi[i] / 100;
+    });
+    let errore = ((totali.c - target.c) / 2) ** 2
+      + ((totali.p - target.p) / 2) ** 2
+      + ((totali.g - target.g) / 1.5) ** 2
+      + ((totali.kcal - target.kcal) / 20) ** 2;
+    pastiPresenti.forEach((pasto) => {
+      const quota = quote[pasto] / sommaQuote;
+      errore += 0.12 * ((kcalPasto[pasto] - target.kcal * quota) / 150) ** 2;
+    });
+    voci.forEach((v, i) => {
+      if (grammi[i] < v.limiti.preferito) errore += ((v.limiti.preferito - grammi[i]) / 25) ** 2;
+    });
+    return errore;
+  };
+
+  const ottimizza = (inizio, passoIniziale, passoMinimo) => {
+    let x = inizio.map((g, i) => Math.max(voci[i].limiti.min, Math.min(voci[i].limiti.max, g)));
+    let passo = passoIniziale;
+    while (passo >= passoMinimo) {
+      let migliorato = false;
+      for (let i = 0; i < voci.length; i++) {
+        for (const d of [passo, -passo]) {
+          const prova = [...x];
+          prova[i] = Math.max(voci[i].limiti.min, Math.min(voci[i].limiti.max, prova[i] + d));
+          if (obiettivo(prova) < obiettivo(x) - 1e-9) { x = prova; migliorato = true; }
+        }
+      }
+      if (!migliorato) passo /= 2;
+    }
+    return x;
+  };
+
+  // Partenza dalla vecchia distribuzione per pasto, più altre partenze:
+  // vince sempre quella con scarto minore dai macro.
+  const partenzaPasti = voci.map((v) => {
+    const quota = quote[v.pasto] / sommaQuote;
+    const generati = genera(perPasto[v.pasto], { c: target.c * quota, p: target.p * quota, g: target.g * quota });
+    const trovato = generati.find((g) => g.nome === v.nome);
+    return trovato ? trovato.grammi : v.limiti.preferito;
+  });
+  const partenze = [
+    partenzaPasti,
+    voci.map(() => 100),
+    voci.map((v) => v.limiti.preferito * 2),
+    voci.map((v) => v.limiti.min),
+  ];
+  let migliore = null;
+  partenze.forEach((partenza) => {
+    const x = ottimizza(partenza, 80, 1);
+    if (!migliore || obiettivo(x) < obiettivo(migliore)) migliore = x;
+  });
+
+  // Arrotonda a 5g e rifinisci: nessun alimento sparisce.
+  let grammi = migliore.map((g, i) => Math.max(voci[i].limiti.min, Math.round(g / 5) * 5));
+  grammi = ottimizza(grammi, 20, 5).map((g, i) => Math.max(voci[i].limiti.min, Math.round(g / 5) * 5));
+  return voci.map((v, i) => {
+    const { limiti, ...alimento } = v;
+    return { ...alimento, grammi: grammi[i] };
+  });
+}
+
 export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlimentiPersonalizzati }) {
   const [salvateAperte, setSalvateAperte] = useState(false);
   const risultatoRef = useRef(null);
@@ -297,16 +387,9 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
       const alimenti = scelti[pasto].map((nome) => tutti.find((a) => a.nome === nome)).filter(Boolean);
       perPasto[pasto] = alimenti;
     });
-    // Distribuzione equa: percentuali simili su tutti i pasti,
-    // pranzo e cena divisi in modo ancora più uniforme tra loro.
-    const quote = { Colazione: 0.25, Spuntino: 0.10, Pranzo: 0.325, Cena: 0.325 };
-    const pastiConAlimenti = PASTI.filter((pasto) => perPasto[pasto].length);
-    const totaleQuote = pastiConAlimenti.reduce((t, pasto) => t + quote[pasto], 0) || 1;
-    const generati = pastiConAlimenti.flatMap((pasto) => {
-      const quota = quote[pasto] / totaleQuote;
-      const targetPasto = { c: target.c * quota, p: target.p * quota, g: target.g * quota };
-      return genera(perPasto[pasto], targetPasto).map((a) => ({ ...a, pasto }));
-    });
+    // Priorità ai macro indicati su tutta la giornata; equilibrio tra
+    // pasti secondario. Tutti gli alimenti scelti restano nel risultato.
+    const generati = generaGiornata(perPasto, target);
     const totali = generati.reduce((t, a) => ({
       kcal: t.kcal + a.kcal * a.grammi / 100,
       c: t.c + a.c * a.grammi / 100,
