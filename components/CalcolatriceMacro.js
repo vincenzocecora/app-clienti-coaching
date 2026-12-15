@@ -378,19 +378,20 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
           position: 'sticky',
           top: 50,
           zIndex: 4,
-          background: '#fff',
+          background: GRADIENTE,
           border: '2px solid #4d0000',
           borderRadius: 8,
           marginBottom: 8,
           padding: 8,
+          color: '#fff',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-          <strong style={{ color: '#4d0000', fontSize: 12.5 }}>TOTALE GIORNATA</strong>
-          <span style={{ color: '#000', fontSize: 14, whiteSpace: 'nowrap' }}><ValoriTotali valori={totaleGiornata} /></span>
+          <strong style={{ color: '#fff', fontSize: 12.5 }}>TOTALE GIORNATA</strong>
+          <span style={{ color: '#fff', fontSize: 14, whiteSpace: 'nowrap' }}><ValoriTotali valori={totaleGiornata} /></span>
         </div>
         {righe.length > 0 && (
-          <div style={{ textAlign: 'right', color: '#666', fontSize: 11, marginTop: 2 }}>
+          <div style={{ textAlign: 'right', color: '#ffdcdc', fontSize: 11, marginTop: 2 }}>
             Mancano su {riga.nome || 'riga macro'}: {testoValori(rimanenti)}
           </div>
         )}

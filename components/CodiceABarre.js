@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 const numero = (v) => {
   const n = parseFloat(String(v ?? '').replace(',', '.'));
@@ -21,19 +21,24 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
   const [errore, setErrore] = useState('');
   const [scelto, setScelto] = useState(null);
   const [scanner, setScanner] = useState(false);
-  const videoRef = useRef(null);
-  const streamRef = useRef(null);
+  const scannerRef = useRef(null);
+  const idScanner = useId().replace(/:/g, '');
 
-  const fermaScanner = () => {
-    if (streamRef.current) streamRef.current.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
+  const fermaScanner = async () => {
+    const scannerAttivo = scannerRef.current;
+    scannerRef.current = null;
     setScanner(false);
+    if (scannerAttivo) {
+      try { await scannerAttivo.stop(); } catch (e) { /* già fermo */ }
+      try { scannerAttivo.clear(); } catch (e) { /* già pulito */ }
+    }
   };
-  useEffect(() => () => fermaScanner(), []);
+  useEffect(() => () => { fermaScanner(); }, []);
+  useEffect(() => { if (aperto && !scannerRef.current && !scelto) avviaScanner(); }, [aperto]);
 
   const cercaCodice = async (valore) => {
     const pulito = String(valore || '').replace(/\D/g, '');
-    if (pulito.length < 8) { setErrore('Inserisci un codice a barre valido.'); return; }
+    if (pulito.length < 8) { setErrore('Codice non letto: riprova a inquadrare.'); return; }
     fermaScanner();
     setCaricamento(true); setErrore(''); setScelto(null);
     try {
@@ -58,31 +63,35 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
 
   const avviaScanner = async () => {
     setErrore('');
-    if (!navigator.mediaDevices?.getUserMedia || !window.BarcodeDetector) {
-      setErrore('Scanner non disponibile su questo browser: inserisci il codice a mano.');
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setErrore('Fotocamera non disponibile su questo dispositivo.');
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      streamRef.current = stream;
       setScanner(true);
-      setTimeout(async () => {
-        if (!videoRef.current) return;
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play().catch(() => {});
-        const detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
-        const leggi = async () => {
-          if (!streamRef.current || !videoRef.current) return;
-          try {
-            const codici = await detector.detect(videoRef.current);
-            if (codici.length && codici[0].rawValue) { setCodice(codici[0].rawValue); cercaCodice(codici[0].rawValue); return; }
-          } catch (e) { /* continua a provare */ }
-          requestAnimationFrame(leggi);
-        };
-        leggi();
-      }, 100);
+      const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import('html5-qrcode');
+      await new Promise((risolvi) => setTimeout(risolvi, 100));
+      const lettore = new Html5Qrcode(idScanner, {
+        formatsToSupport: [
+          Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.EAN_8,
+          Html5QrcodeSupportedFormats.UPC_A,
+          Html5QrcodeSupportedFormats.UPC_E,
+          Html5QrcodeSupportedFormats.CODE_128,
+        ],
+        verbose: false,
+      });
+      scannerRef.current = lettore;
+      await lettore.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 260, height: 140 } },
+        (testo) => { setCodice(testo); cercaCodice(testo); },
+        () => {},
+      );
     } catch (e) {
-      setErrore('Fotocamera non autorizzata: inserisci il codice a mano.');
+      scannerRef.current = null;
+      setScanner(false);
+      setErrore('Fotocamera non autorizzata: consenti accesso fotocamera e riprova.');
     }
   };
 
@@ -101,11 +110,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
           <button type="button" onClick={scanner ? fermaScanner : avviaScanner} style={{ width: '100%', background: '#4d0000', color: '#fff', border: 'none', borderRadius: 7, padding: '8px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 13 }}>
             {scanner ? 'Ferma fotocamera' : 'Scannerizza con fotocamera'}
           </button>
-          {scanner && <video ref={videoRef} playsInline muted style={{ width: '100%', borderRadius: 8, marginTop: 6, background: '#000' }} />}
-          <div style={{ display: 'flex', gap: 5, marginTop: 6 }}>
-            <input value={codice} onChange={(e) => setCodice(e.target.value)} placeholder="Codice a barre" inputMode="numeric" style={{ flex: 1, minWidth: 0, fontSize: 16, padding: '3px 8px', background: '#fff', color: '#000', border: '1px solid #ccc', borderRadius: 6 }} />
-            <button type="button" onClick={() => cercaCodice(codice)} style={{ background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 6, padding: '3px 12px', fontWeight: 700, cursor: 'pointer' }}>Cerca</button>
-          </div>
+          {scanner && <div id={idScanner} style={{ width: '100%', borderRadius: 8, marginTop: 6, background: '#000', overflow: 'hidden' }} />}
           {caricamento && <div style={{ fontSize: 12.5, color: '#666', marginTop: 6 }}>Ricerca prodotto…</div>}
           {errore && <div style={{ fontSize: 12.5, color: '#666', marginTop: 6 }}>{errore}</div>}
           {scelto && (
