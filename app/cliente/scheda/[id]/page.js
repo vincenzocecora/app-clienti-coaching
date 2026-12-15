@@ -150,6 +150,11 @@ export default function SchedaCliente() {
     setDati({ ...base, diarioAlimentare });
     setModificato(true);
   };
+  const aggiornaAlimentiPersonalizzati = (alimentiPersonalizzati) => {
+    const base = datiRef.current || dati;
+    setDati({ ...base, alimentiPersonalizzati });
+    setModificato(true);
+  };
 
   if (errore) return <div className="errore">{errore}</div>;
   if (!dati) return <p>Caricamento…</p>;
@@ -167,7 +172,7 @@ export default function SchedaCliente() {
         </div>
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative', zIndex: 1 }}>
           <NomeData dati={dati} />
-          {sezione === 'consigli' ? <ConsigliElenchi /> : sezione === 'generatore' ? <GeneratoreAlimentare dati={dati} onSalva={(giornata) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: [...(base.giornateAlimentari || []), giornata] }); setModificato(true); }} onElimina={(i) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== i) }); setModificato(true); }} /> : sezione === 'calcolatrice' ? <CalcolatriceMacro dati={dati} onChange={aggiornaDiarioAlimentare} /> : (
+          {sezione === 'consigli' ? <ConsigliElenchi /> : sezione === 'generatore' ? <GeneratoreAlimentare dati={dati} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalva={(giornata) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: [...(base.giornateAlimentari || []), giornata] }); setModificato(true); }} onElimina={(i) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== i) }); setModificato(true); }} /> : sezione === 'calcolatrice' ? <CalcolatriceMacro dati={dati} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} /> : (
             <>
               {sezione === 'allenamento' && (
                 <>
