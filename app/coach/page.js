@@ -270,6 +270,23 @@ export default function Coach() {
     else { setMessaggio(`Cliente ${cliente.nome || cliente.email} eliminato.`); setConfermaEliminaCliente(null); carica(); }
   };
 
+  // Il cliente prima va nel Cestino: stato 'trashed:<stato precedente>',
+  // così Ripristina lo rimette esattamente com'era. Solo dal Cestino si
+  // elimina definitivamente con eliminaCliente.
+  const spostaClienteCestino = async (cliente) => {
+    if (!cliente || cliente.ruolo === 'coach' || String(cliente.stato || '').startsWith('trashed')) return;
+    const { error } = await supabase.from('profiles').update({ stato: `trashed:${cliente.stato || 'approved'}` }).eq('id', cliente.id);
+    if (error) setMessaggio(`Errore: ${error.message}`);
+    else { setMessaggio(`Cliente ${cliente.nome || cliente.email} spostato nel Cestino.`); setConfermaEliminaCliente(null); carica(); }
+  };
+
+  const ripristinaCliente = async (cliente) => {
+    const precedente = String(cliente.stato || '').split(':')[1] || 'approved';
+    const { error } = await supabase.from('profiles').update({ stato: precedente }).eq('id', cliente.id);
+    if (error) setMessaggio(`Errore: ${error.message}`);
+    else { setMessaggio(`Cliente ${cliente.nome || cliente.email} ripristinato.`); carica(); }
+  };
+
   const segnaLetto = async (id) => {
     await supabase.from('checks').update({ letto: true }).eq('id', id);
     carica();
@@ -331,9 +348,10 @@ export default function Coach() {
   // In attesa di approvazione in fondo alla lista; una volta approvati
   // tornano al loro posto cronologico (l'ordine della query è per data).
   const clientiAttivi = clientiFiltrati
-    .filter((c) => c.stato !== 'disabled')
+    .filter((c) => c.stato !== 'disabled' && !String(c.stato || '').startsWith('trashed'))
     .sort((a, b) => (a.stato === 'pending' ? 1 : 0) - (b.stato === 'pending' ? 1 : 0));
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
+  const clientiCestinati = clientiFiltrati.filter((c) => String(c.stato || '').startsWith('trashed'));
   const schedeSenzaCliente = schede.filter((s) => !s.cliente_id && !s.dati?.cestinata);
   const schedeCestinate = schede.filter((s) => s.dati?.cestinata);
   const checkNonLetti = [...checks.filter((k) => !k.letto), ...messaggi.filter((m) => m.autore === 'cliente' && !m.letto)];
@@ -402,7 +420,7 @@ export default function Coach() {
                 {cliente.stato === 'approved' && <button className="btn secondario" onClick={() => impostaStato(cliente.id, 'disabled')}>Disattiva</button>}
                 {cliente.ruolo !== 'coach' && (confermaEliminaCliente === cliente.id ? (
                   <span style={{ display: 'flex', gap: 5 }}>
-                    <button type="button" className="btn pericolo" onClick={() => eliminaCliente(cliente)}>Conferma elimina</button>
+                    <button type="button" className="btn pericolo" onClick={() => spostaClienteCestino(cliente)}>Sposta nel Cestino</button>
                     <button type="button" className="btn secondario" onClick={() => setConfermaEliminaCliente(null)}>Annulla</button>
                   </span>
                 ) : (
@@ -544,14 +562,32 @@ export default function Coach() {
           <Tendina aperto={disattivatiAperti}><div style={{ marginTop: 8 }}>{clientiDisattivati.map(sezioneCliente)}</div></Tendina>
         </div>
       )}
-      {schedeCestinate.length > 0 && (
+      {(schedeCestinate.length > 0 || clientiCestinati.length > 0) && (
         <div className="card">
           <button type="button" onClick={() => setCestinoAperto(!cestinoAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
-            {cestinoAperto ? '▾' : '▸'} Cestino ({schedeCestinate.length})
+            {cestinoAperto ? '▾' : '▸'} Cestino ({schedeCestinate.length + clientiCestinati.length})
           </button>
           <Tendina aperto={cestinoAperto}>
             <div style={{ marginTop: 8 }}>
-              <p className="etichetta">Le schede nel Cestino non sono visibili al cliente. Da qui puoi ripristinarle o eliminarle definitivamente.</p>
+              <p className="etichetta">Clienti e schede nel Cestino non sono visibili al cliente. Da qui puoi ripristinarli o eliminarli definitivamente.</p>
+              {clientiCestinati.length > 0 && <h4>Clienti nel Cestino</h4>}
+              {clientiCestinati.map((cliente) => (
+                <div key={cliente.id} style={{ marginBottom: 8 }}>
+                  <div style={{ marginBottom: 4 }}>{cliente.nome || cliente.email} — cliente</div>
+                  <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap' }}>
+                    <button type="button" className="btn secondario" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => ripristinaCliente(cliente)}>Ripristina</button>
+                    {confermaEliminaCliente === cliente.id ? (
+                      <span style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}>
+                        <button type="button" className="btn pericolo" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => eliminaCliente(cliente)}>Conferma elimina definitiva</button>
+                        <button type="button" className="btn secondario" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => setConfermaEliminaCliente(null)}>Annulla</button>
+                      </span>
+                    ) : (
+                      <button type="button" className="btn pericolo" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => setConfermaEliminaCliente(cliente.id)}>Elimina definitivamente</button>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {schedeCestinate.length > 0 && <h4>Schede nel Cestino</h4>}
               {schedeCestinate.map((s) => (
                 <div key={s.id} style={{ marginBottom: 8 }}>
                   <div style={{ marginBottom: 4 }}>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</div>
