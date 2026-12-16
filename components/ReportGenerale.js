@@ -60,6 +60,12 @@ export default function ReportGenerale({ dati, dataIso }) {
             <span style={{ color: '#4d0000', whiteSpace: 'nowrap', fontWeight: sottovoce ? 400 : undefined }}>{valore}</span>
           </div>
         ))}
+        {r.conCrea > 0 && (
+          <div style={{ fontSize: 11.5, color: '#666', lineHeight: 1.5, marginTop: 10 }}>
+            Alimenti generici: fonte CREA – Centro di ricerca Alimenti e Nutrizione,
+            Tabelle di Composizione degli Alimenti (alimentinutrizione.it), valori per 100 g.
+          </div>
+        )}
         {r.conStime > 0 && (
           <div style={{ fontSize: 11.5, color: '#666', lineHeight: 1.5, marginTop: 10 }}>
             Valori extra di {r.conStime} {r.conStime === 1 ? 'alimento sono stimati' : 'alimenti sono stimati'} da categoria alimentare: non sono analisi di laboratorio.

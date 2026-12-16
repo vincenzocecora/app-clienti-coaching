@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
 // Eliminazione veloce con swipe verso sinistra sull'alimento:
-// scorrendo compare a destra la barra bordeaux "Elimina" (toccabile),
+// scorrendo compare a destra solo il testo bordeaux "Elimina" (toccabile),
 // scorrendo ancora oltre la soglia l'alimento si elimina da solo.
 // touchAction 'pan-y': lo scorrimento verticale della pagina (e il
 // pull-to-refresh) resta al browser, solo il gesto orizzontale viene
@@ -110,8 +110,10 @@ export default function SwipeElimina({ onElimina, etichetta, raggio = 6, stileCo
       <div
         aria-hidden={!aperto}
         style={{
-          position: 'absolute', inset: 0, background: '#4d0000', borderRadius: raggio,
+          position: 'absolute', inset: 0, background: 'transparent', borderRadius: raggio,
           display: 'flex', justifyContent: 'flex-end', alignItems: 'stretch',
+          opacity: Math.min(1, Math.max(0, -scostamento / 40)),
+          transition: trascinando ? 'none' : 'opacity .25s ease',
         }}
       >
         <button
@@ -120,7 +122,7 @@ export default function SwipeElimina({ onElimina, etichetta, raggio = 6, stileCo
           tabIndex={aperto ? 0 : -1}
           onClick={() => elimina(gesto.current?.larghezza)}
           style={{
-            width: larghezzaPulsante, background: '#4d0000', color: '#fff', border: 'none',
+            width: larghezzaPulsante, background: 'transparent', color: '#4d0000', border: 'none',
             fontSize: 13, fontWeight: 800, cursor: 'pointer', padding: 0,
             transition: trascinando ? 'none' : 'width .25s ease',
           }}
