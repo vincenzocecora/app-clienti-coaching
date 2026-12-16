@@ -173,3 +173,4 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .pagina-login input::placeholder{color:rgba(255,255,255,.75)!important}
 .home-trasparente .riquadro-home{background:transparent!important;color:#fff!important}
 .home-trasparente .riquadro-home button,.home-trasparente .riquadro-home textarea{background:rgba(40,0,0,.58)!important;color:#fff!important}
+.pagina-login,.pagina-login *,.home-trasparente,.home-trasparente *{color:#fff!important}
