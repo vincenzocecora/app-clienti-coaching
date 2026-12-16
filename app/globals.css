@@ -165,5 +165,3 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .tasto-bounce { animation: bounce-tasto .35s cubic-bezier(.34,1.56,.64,1) both; }
 
 .input-kg-rep::placeholder { color: #c9c9c9; opacity: 1; }
-@keyframes dissolvenza-pagina { from { opacity: 0; } to { opacity: 1; } }
-.dissolvenza-pagina { animation: dissolvenza-pagina .28s ease both; }
