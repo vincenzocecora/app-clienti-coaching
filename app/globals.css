@@ -166,5 +166,3 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 
 .input-kg-rep::placeholder { color: #c9c9c9; opacity: 1; }@keyframes scivolamento-pagina { from { transform: translateX(12px); } to { transform: translateX(0); } }
 .scivolamento-pagina { animation: scivolamento-pagina .16s ease-out both; }
-@keyframes scivolamento-sinistra { from { transform: translateX(-12px); } to { transform: translateX(0); } }
-.scivolamento-sinistra { animation: scivolamento-sinistra .16s ease-out both; }

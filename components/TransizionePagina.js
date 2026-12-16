@@ -3,27 +3,6 @@ import { useEffect } from 'react';
 const TESTI = ['apri la scheda','torna al menù','torna al menu','consigli & elenchi','consigli&elenchi','dati','macro & integrazione','macro&integrazione','allenamento','andamento peso','invia peso','generatore alimentare','generatorealimentare','consiglielenchi','consigli elenchi','genera giornata','calcolatrice macro','calcolatricemacro'];
 export default function TransizionePagina() {
   useEffect(() => {
-    const scorri = (indietro) => {
-      const principale = document.querySelector('main');
-      if (!principale) return;
-      principale.classList.remove('scivolamento-pagina', 'scivolamento-sinistra');
-      void principale.offsetWidth;
-      principale.classList.add(indietro ? 'scivolamento-sinistra' : 'scivolamento-pagina');
-      setTimeout(() => principale.classList.remove('scivolamento-pagina', 'scivolamento-sinistra'), 220);
-    };
-    scorri();
-    const alClic = (e) => {
-      const el = e.target.closest && e.target.closest('button, a[href]');
-      if (!el) return;
-      const testo = (el.textContent || '').toLowerCase();
-      const indietro = /indietro|torna|chiudi|esci|←|‹/.test(testo);
-      setTimeout(() => scorri(indietro), 60);
-      setTimeout(() => scorri(indietro), 380);
-    };
-    document.addEventListener('click', alClic, true);
-    return () => document.removeEventListener('click', alClic, true);
-  }, []);
-  useEffect(() => {
     const chiave = 'posizione-scroll:' + window.location.pathname + window.location.search;
     try {
       const salvata = sessionStorage.getItem(chiave);
