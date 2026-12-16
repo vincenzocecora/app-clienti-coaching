@@ -87,7 +87,7 @@ function ModuloLogin() {
           </div>
           <button className="btn" disabled={caricamento}>{caricamento ? 'Accesso…' : 'Accedi'}</button>
         </form>
-        <Link href="/info" className="btn" style={{ display: 'block', textDecoration: 'none', textAlign: 'center', marginTop: 12, background: '#fff', color: '#4d0000', border: '2px solid #4d0000' }}>INFO</Link>
+        <Link href="/info" className="btn" style={{ display: 'block', width: '50%', margin: '12px auto 0', padding: '6px 0', fontSize: 13, lineHeight: 1.2, textDecoration: 'none', textAlign: 'center', background: '#fff', color: '#4d0000', border: '2px solid #4d0000' }}>INFO</Link>
         <p style={{ margin: '14px 0 0' }}>Se non hai un account, <Link href="/registrati">registrati qui</Link>.</p>
         <p className="etichetta" style={{ marginTop: 12 }}>Password dimenticata? In questa versione non c’è recupero via email: chiedi al coach di reimpostarla.</p>
       </div>
