@@ -19,7 +19,7 @@ export default function Home() {
   if (!supabaseConfigured) {
     return (
       <div className="card">
-        <h1>App Clienti Coaching</h1>
+        <h1>Vincenzo Cecora app coaching</h1>
         <p>Configurazione mancante: imposta <code>NEXT_PUBLIC_SUPABASE_URL</code> e <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> in Vercel (vedi README).</p>
       </div>
     );
