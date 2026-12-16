@@ -23,6 +23,7 @@ export default function Coach() {
   const [macroAnteprimaVisti, setMacroAnteprimaVisti] = useState({});
   const [novitaViste, setNovitaViste] = useState({});
   useEffect(() => {
+    try { const o=window.localStorage.getItem('ordinamento-clienti'); if(o) setOrdinamento(o); } catch (e) {}
     try { setNovitaViste(JSON.parse(window.localStorage.getItem('novita-clienti-viste') || '{}')); } catch (e) {}
     try { setMacroVisti(JSON.parse(window.localStorage.getItem('macro-feedback-visti') || '{}')); } catch (e) {}
     try { setMacroAnteprimaVisti(JSON.parse(window.localStorage.getItem('macro-anteprima-visti') || '{}')); } catch (e) {}
@@ -553,9 +554,9 @@ export default function Coach() {
       {menuOrdina && <div className="card" style={{ position: 'relative', zIndex: 2 }}>
         <strong>Ordina clienti</strong>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
-          <button className="btn secondario" onClick={() => { setOrdinamento('iscrizione'); setMenuOrdina(false); }}>Data di iscrizione</button>
-          <button className="btn secondario" onClick={() => { setOrdinamento('nome'); setMenuOrdina(false); }}>Nome</button>
-          <button className="btn secondario" onClick={() => { setOrdinamento('check'); setMenuOrdina(false); }}>Data prossimo check</button>
+          <button className="btn secondario" onClick={() => { setOrdinamento('iscrizione'); try { window.localStorage.setItem('ordinamento-clienti','iscrizione'); } catch (e) {} setMenuOrdina(false); }}>Data di iscrizione</button>
+          <button className="btn secondario" onClick={() => { setOrdinamento('nome'); try { window.localStorage.setItem('ordinamento-clienti','nome'); } catch (e) {} setMenuOrdina(false); }}>Nome</button>
+          <button className="btn secondario" onClick={() => { setOrdinamento('check'); try { window.localStorage.setItem('ordinamento-clienti','check'); } catch (e) {} setMenuOrdina(false); }}>Data prossimo check</button>
         </div>
       </div>}
       {messaggio && <div className="ok">{messaggio}</div>}
