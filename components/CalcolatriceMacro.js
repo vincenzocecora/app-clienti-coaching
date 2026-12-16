@@ -460,7 +460,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                       onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, e.target.value)}
                       inputMode="decimal"
                       aria-label={`Grammi ${alimento.nome}`}
-                      style={{ fontSize: 16, height: 24, lineHeight: 1, padding: '0 4px', width: 54, flex: '0 0 54px', textAlign: 'center', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 4, boxSizing: 'border-box', fontWeight: 700 }}
+                      style={{ fontSize: 16, height: 18, lineHeight: 1, padding: '0 4px', width: 54, flex: '0 0 54px', textAlign: 'center', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 4, boxSizing: 'border-box', fontWeight: 700 }}
                     />
                     <span style={{ fontSize: 12.5 }}>g</span>
                     <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap' }}>{testoValori(valoriAlimento(alimento))}</span>
