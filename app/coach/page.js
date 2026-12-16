@@ -23,11 +23,13 @@ export default function Coach() {
   const [macroAnteprimaVisti, setMacroAnteprimaVisti] = useState({});
   const [novitaViste, setNovitaViste] = useState({});
   useEffect(() => {
+    try { const t=JSON.parse(window.localStorage.getItem('tendine-coach') || '{}'); if(t.attivi!==undefined) setAttiviAperti(t.attivi); if(t.disattivati!==undefined) setDisattivatiAperti(t.disattivati); if(t.cestino!==undefined) setCestinoAperto(t.cestino); if(t.reset!==undefined) setResetAperto(t.reset); if(t.sezioni) setSezioniAperte(t.sezioni); if(t.chat) setChatAperte(t.chat); if(t.pesi) setPesiAperti(t.pesi); if(t.macro) setMacroAperti(t.macro); } catch (e) {}
     try { const o=window.localStorage.getItem('ordinamento-clienti'); if(o) setOrdinamento(o); } catch (e) {}
     try { setNovitaViste(JSON.parse(window.localStorage.getItem('novita-clienti-viste') || '{}')); } catch (e) {}
     try { setMacroVisti(JSON.parse(window.localStorage.getItem('macro-feedback-visti') || '{}')); } catch (e) {}
     try { setMacroAnteprimaVisti(JSON.parse(window.localStorage.getItem('macro-anteprima-visti') || '{}')); } catch (e) {}
   }, []);
+  useEffect(() => { try { window.localStorage.setItem('tendine-coach', JSON.stringify({ attivi: attiviAperti, disattivati: disattivatiAperti, cestino: cestinoAperto, reset: resetAperto, sezioni: sezioniAperte, chat: chatAperte, pesi: pesiAperti, macro: macroAperti })); } catch (e) {} }, [attiviAperti, disattivatiAperti, cestinoAperto, resetAperto, sezioniAperte, chatAperte, pesiAperti, macroAperti]);
   const [confermaEliminaMsg, setConfermaEliminaMsg] = useState(null);
   const [confermaEliminaPesata, setConfermaEliminaPesata] = useState(null);
   const threadRefs = useRef({});
@@ -551,7 +553,7 @@ export default function Coach() {
         </div>
       </div>
       <div style={{ position: 'relative', zIndex: 1 }}>
-      {menuOrdina && <div className="card" style={{ position: 'relative', zIndex: 2 }}>
+      {menuOrdina && <div className="card" style={{ position: 'fixed', top: 150, right: 12, zIndex: 200, width: 260, boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
         <strong>Ordina clienti</strong>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
           <button className="btn secondario" onClick={() => { setOrdinamento('iscrizione'); try { window.localStorage.setItem('ordinamento-clienti','iscrizione'); } catch (e) {} setMenuOrdina(false); }}>Data di iscrizione</button>
@@ -626,22 +628,6 @@ export default function Coach() {
               ))}
             </div>
           </Tendina>
-        </div>
-      )}
-      {true && (
-        <div className="card">
-          <h3>Senza nome</h3>
-          {schedeSenzaCliente.map((s) => (
-            <div key={s.id} style={{ marginBottom: 8 }}>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'nowrap' }}>
-                  <Link href={`/coach/scheda/${s.id}`} className="btn secondario" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>Apri</Link>
-                  <span>{formattaData(s.dati?.dataScheda)}</span>
-                </div>
-                <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
-              </div>
-            </div>
-          ))}
         </div>
       )}
       <div className="card">
