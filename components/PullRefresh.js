@@ -29,10 +29,9 @@ export default function PullRefresh() {
       if (e.touches.length !== 1) return;
       const bersaglio = e.target;
       if (bersaglio.closest && bersaglio.closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh]')) return;
-      // Nel Generatore e nella Calcolatrice niente pull-to-refresh: per sbaglio
-      // si perderebbe la selezione/giornata in corso.
-      const sezione = new URLSearchParams(window.location.search).get('sezione');
-      if (sezione === 'generatore' || sezione === 'calcolatrice') return;
+      // Pull-to-refresh anche in Generatore e Calcolatrice: i dati inseriti
+      // restano sempre (stato Generatore salvato in locale, diario
+      // Calcolatrice salvato nella scheda), quindi ricaricare non li perde.
       const s = statoRef.current;
       s.inizioY = e.touches[0].clientY;
       s.inizioX = e.touches[0].clientX;
@@ -61,7 +60,17 @@ export default function PullRefresh() {
       if (s.attivo && s.dy > 70) {
         setRicarica(true);
         setDistanza(56);
-        setTimeout(() => window.location.reload(), 250);
+        // Prima di ricaricare, lascia salvare subito eventuali modifiche
+        // in attesa (es. diario Calcolatrice con autosave a 2 secondi):
+        // chi ascolta può mettere in dettaglio.promessa il salvataggio,
+        // atteso al massimo 2,5 secondi. Così il refresh non perde dati.
+        const dettaglio = {};
+        window.dispatchEvent(new CustomEvent('prima-pull-refresh', { detail: dettaglio }));
+        const attesa = dettaglio.promessa ? Promise.race([
+          Promise.resolve(dettaglio.promessa).catch(() => {}),
+          new Promise((risolvi) => setTimeout(risolvi, 2500)),
+        ]) : new Promise((risolvi) => setTimeout(risolvi, 250));
+        attesa.then(() => window.location.reload());
       } else {
         setDistanza(0);
       }

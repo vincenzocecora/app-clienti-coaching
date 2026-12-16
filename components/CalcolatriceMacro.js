@@ -92,6 +92,32 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   const [nuovoAlimento, setNuovoAlimento] = useState({ nome: '', c: '', p: '', g: '' });
   const [erroreCreazione, setErroreCreazione] = useState('');
 
+  // I dati della Calcolatrice restano sempre: il diario è salvato nella
+  // scheda; giornata selezionata e alimenti temporanei (web/barcode usati
+  // senza salvare) restano in locale sul dispositivo, separati per
+  // scheda, così né refresh né Indietro li cancellano e al ritorno si
+  // ritrova la stessa giornata.
+  const [statoCaricato, setStatoCaricato] = useState(false);
+  useEffect(() => {
+    try {
+      const salvato = JSON.parse(window.localStorage.getItem(`calcolatrice-stato:${window.location.pathname}`) || 'null');
+      if (salvato && typeof salvato === 'object') {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(salvato.dataSelezionata || '')) setDataSelezionata(salvato.dataSelezionata);
+        if (Array.isArray(salvato.temporanei)) setTemporanei(salvato.temporanei.filter((a) => a && a.nome));
+      }
+    } catch { /* stato locale illeggibile: si riparte da oggi */ }
+    setStatoCaricato(true);
+  }, []);
+  useEffect(() => {
+    if (!statoCaricato) return;
+    try {
+      window.localStorage.setItem(
+        `calcolatrice-stato:${window.location.pathname}`,
+        JSON.stringify({ dataSelezionata, temporanei }),
+      );
+    } catch { /* spazio locale pieno o non disponibile: i dati restano in pagina */ }
+  }, [statoCaricato, dataSelezionata, temporanei]);
+
   const righe = useMemo(
     () => (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi),
     [dati],
@@ -296,7 +322,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   const campo = { fontSize: 16, padding: '2px 8px', background: '#fff', color: '#000', boxSizing: 'border-box' };
 
   return (
-    <div data-no-pull-refresh="1">
+    <div>
       <div style={riquadro}>
         <h2 style={titolo}>CALCOLATRICE MACRO</h2>
         <div style={corpo}>
