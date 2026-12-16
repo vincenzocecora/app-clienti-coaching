@@ -84,26 +84,28 @@ function ValoriTotali({ valori }) {
   );
 }
 
-// Barra di avanzamento verso il target: base grigio scuro,
-// riempimento grigio chiaro in proporzione al target. Oltre il
-// target la barra resta piena e l'eccesso è scritto a destra.
-function BarraTarget({ lettera, valore, target }) {
+// Barra di avanzamento verso il target: etichetta intera a sinistra,
+// fondo e contorno grigio scuro, riempimento bianco in proporzione
+// al target. Colonne fisse così tutte le barre iniziano e finiscono
+// alla stessa altezza/larghezza, simmetriche e uniformi sul telefono.
+// Oltre il target la barra resta piena e l'eccesso è scritto a destra.
+function BarraTarget({ etichetta, valore, target }) {
   const percentuale = target > 0 ? Math.min(100, Math.max(0, (valore / target) * 100)) : 0;
   const eccesso = target > 0 ? valore - target : 0;
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-      <strong style={{ width: 12, fontSize: 10.5, color: '#fff' }}>{lettera}</strong>
+    <div style={{ display: 'grid', gridTemplateColumns: '82px minmax(0, 1fr) 86px', alignItems: 'center', gap: 6 }}>
+      <strong style={{ fontSize: 10.5, color: '#000', whiteSpace: 'nowrap' }}>{etichetta}</strong>
       <div
         role="progressbar"
-        aria-label={`${lettera} ${Math.round(valore)} su target ${target > 0 ? Math.round(target) : 'non impostato'}`}
+        aria-label={`${etichetta} ${Math.round(valore)} su target ${target > 0 ? Math.round(target) : 'non impostato'}`}
         aria-valuemin={0}
         aria-valuemax={target > 0 ? Math.round(target) : undefined}
         aria-valuenow={Math.round(valore)}
-        style={{ flex: 1, height: 7, borderRadius: 999, background: '#555', overflow: 'hidden' }}
+        style={{ height: 9, borderRadius: 999, background: '#555', border: '1.5px solid #555', boxSizing: 'border-box', overflow: 'hidden' }}
       >
-        <div style={{ width: `${percentuale}%`, height: '100%', borderRadius: 999, background: '#d9d9d9' }} />
+        <div style={{ width: `${percentuale}%`, height: '100%', borderRadius: 999, background: '#fff' }} />
       </div>
-      <span style={{ minWidth: 74, textAlign: 'right', fontSize: 10.5, color: eccesso > 0.5 ? '#ffdcdc' : '#e8e8e8', whiteSpace: 'nowrap' }}>
+      <span style={{ textAlign: 'right', fontSize: 10.5, fontWeight: eccesso > 0.5 ? 700 : 400, color: eccesso > 0.5 ? '#4d0000' : '#000', whiteSpace: 'nowrap' }}>
         {target > 0 ? `${Math.round(valore)}/${Math.round(target)}` : `${Math.round(valore)}/—`}
         {eccesso > 0.5 ? ` +${Math.round(eccesso)} oltre` : ''}
       </span>
@@ -466,28 +468,28 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
           position: 'sticky',
           top: 50,
           zIndex: 4,
-          background: GRADIENTE,
-          border: '2px solid #4d0000',
+          background: '#e6e6e6',
+          border: '2px solid #b4b4b4',
           borderRadius: 8,
           marginBottom: 8,
           padding: 8,
-          color: '#fff',
+          color: '#000',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-          <strong style={{ color: '#fff', fontSize: 12.5 }}>TOTALE GIORNATA</strong>
-          <span style={{ color: '#fff', fontSize: 14, whiteSpace: 'nowrap' }}><ValoriTotali valori={totaleGiornata} /></span>
+          <strong style={{ color: '#000', fontSize: 12.5 }}>TOTALE GIORNATA</strong>
+          <span style={{ color: '#000', fontSize: 14, whiteSpace: 'nowrap' }}><ValoriTotali valori={totaleGiornata} /></span>
         </div>
         {righe.length > 0 && (
           <>
-            <div style={{ textAlign: 'right', color: '#e8e8e8', fontSize: 11, marginTop: 2 }}>
+            <div style={{ textAlign: 'right', color: '#333', fontSize: 11, marginTop: 2 }}>
               Target {riga.nome || 'riga macro'}: {testoValori(target)}
             </div>
             <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
-              <BarraTarget lettera="K" valore={totaleGiornata.kcal} target={target.kcal} />
-              <BarraTarget lettera="C" valore={totaleGiornata.c} target={target.c} />
-              <BarraTarget lettera="P" valore={totaleGiornata.p} target={target.p} />
-              <BarraTarget lettera="G" valore={totaleGiornata.g} target={target.g} />
+              <BarraTarget etichetta="KCAL" valore={totaleGiornata.kcal} target={target.kcal} />
+              <BarraTarget etichetta="CARBOIDRATI" valore={totaleGiornata.c} target={target.c} />
+              <BarraTarget etichetta="PROTEINE" valore={totaleGiornata.p} target={target.p} />
+              <BarraTarget etichetta="GRASSI" valore={totaleGiornata.g} target={target.g} />
             </div>
           </>
         )}
