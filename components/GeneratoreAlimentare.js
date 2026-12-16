@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { kcalDaMacro } from '../lib/scheda';
 import { arricchisciAlimento } from '../lib/nutrienti';
 import Tendina from './Tendina';
@@ -427,6 +427,38 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
   const [codiceAperto, setCodiceAperto] = useState({});
   const [temporanei, setTemporanei] = useState([]);
 
+  // I dati inseriti nel Generatore restano sempre: né il refresh
+  // (pull-to-refresh compreso) né il tasto Indietro li cancellano.
+  // Lo stato in corso (giornata ON/OFF/Unico, alimenti scelti, grammi
+  // fissati nel risultato, alimenti temporanei) è salvato in locale
+  // sul dispositivo, separato per scheda, e ricaricato all'apertura.
+  const [statoCaricato, setStatoCaricato] = useState(false);
+  useEffect(() => {
+    try {
+      const salvato = JSON.parse(window.localStorage.getItem(`generatore-stato:${window.location.pathname}`) || 'null');
+      if (salvato && typeof salvato === 'object') {
+        if (Number.isInteger(salvato.rigaIdx) && salvato.rigaIdx >= 0) setRigaIdx(salvato.rigaIdx);
+        if (salvato.scelti && PASTI.every((pasto) => Array.isArray(salvato.scelti[pasto]))) {
+          setScelti(Object.fromEntries(PASTI.map((pasto) => [pasto, salvato.scelti[pasto].filter((n) => typeof n === 'string')])));
+        }
+        if (salvato.risultato && Array.isArray(salvato.risultato.generati) && salvato.risultato.totali) setRisultato(salvato.risultato);
+        if (Array.isArray(salvato.temporanei)) setTemporanei(salvato.temporanei.filter((a) => a && a.nome));
+        if (salvato.personalizzato && typeof salvato.personalizzato === 'object') setPersonalizzato({ nome: '', c: '', p: '', g: '', ...salvato.personalizzato });
+        if (typeof salvato.salvateAperte === 'boolean') setSalvateAperte(salvato.salvateAperte);
+      }
+    } catch { /* stato locale illeggibile: si riparte dai valori iniziali */ }
+    setStatoCaricato(true);
+  }, []);
+  useEffect(() => {
+    if (!statoCaricato) return;
+    try {
+      window.localStorage.setItem(
+        `generatore-stato:${window.location.pathname}`,
+        JSON.stringify({ rigaIdx, scelti, risultato, temporanei, personalizzato, salvateAperte }),
+      );
+    } catch { /* spazio locale pieno o non disponibile: i dati restano in pagina */ }
+  }, [statoCaricato, rigaIdx, scelti, risultato, temporanei, personalizzato, salvateAperte]);
+
   const riga = righe[Math.min(rigaIdx, Math.max(0, righe.length - 1))] || {};
   const target = {
     c: parseFloat(riga.carboidrati) || 0,
@@ -488,7 +520,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
   if (!righe.length) return <p className="etichetta">Nessuna riga macro nella scheda: chiedi al coach di inserirla.</p>;
 
   return (
-    <div data-no-pull-refresh="1">
+    <div>
       <div style={riquadro}>
         <h2 style={titolo}>GENERATORE ALIMENTARE</h2>
         <div style={corpo}>
