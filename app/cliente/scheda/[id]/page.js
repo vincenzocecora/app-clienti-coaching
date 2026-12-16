@@ -109,6 +109,18 @@ export default function SchedaCliente() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dati, modificato]);
 
+  // Pull-to-refresh (anche in Calcolatrice e Generatore): salva subito
+  // le modifiche in attesa e fai aspettare il reload, così i dati
+  // inseriti non si perdono mai con l'aggiornamento della pagina.
+  useEffect(() => {
+    const gestisci = (e) => {
+      if (modificato && datiRef.current) e.detail.promessa = salva();
+    };
+    window.addEventListener('prima-pull-refresh', gestisci);
+    return () => window.removeEventListener('prima-pull-refresh', gestisci);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modificato, userId]);
+
   // Solo i Kg: aggiorna dati.programmi[pi].esercizi[ei].kg nello stato
   // locale; nient'altro della scheda è modificabile da qui.
   const aggiornaKg = (pi, ei, nuovoKg, settimana = 1) => {
