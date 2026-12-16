@@ -77,13 +77,13 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
       <button
         type="button"
         onClick={cerca}
-        style={{ width: '100%', textAlign: 'left', background: '#f6f0f0', border: '2px solid #4d0000', borderRadius: 8, padding: '8px 10px', cursor: 'pointer', color: '#000' }}
+        style={{ width: '100%', textAlign: 'left', background: '#6b0f0f', border: '2px solid #4d0000', borderRadius: 8, padding: '8px 10px', cursor: 'pointer', color: '#000' }}
       >
         <strong style={{ color: '#4d0000', fontSize: 14 }}>Cerca sul web</strong>
         <span style={{ display: 'block', fontSize: 11, color: '#666' }}>“{query}”</span>
       </button>
       {aperto && (
-        <div style={{ border: '1px solid #ccc', borderRadius: 8, padding: 8, marginTop: 5, background: '#fff' }}>
+        <div style={{ border: '1px solid #ccc', borderRadius: 8, padding: 8, marginTop: 5, background: '#5c0505' }}>
           <div style={{ fontWeight: 700, fontSize: 12, color: '#4d0000', marginBottom: 6 }}>RISULTATI DAL WEB · per 100g</div>
           {caricamento && <div style={{ fontSize: 12.5, color: '#666' }}>Ricerca in corso…</div>}
           {!caricamento && errore && <div style={{ fontSize: 12.5, color: '#666' }}>{errore}</div>}
@@ -92,7 +92,7 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
               key={a.nome}
               type="button"
               onClick={() => setScelto({ ...a, c: String(a.c).replace('.', ','), p: String(a.p).replace('.', ','), g: String(a.g).replace('.', ',') })}
-              style={{ display: 'block', width: '100%', textAlign: 'left', background: '#f6f0f0', border: '1px solid #ddd', borderRadius: 7, padding: '7px 9px', marginBottom: 5, cursor: 'pointer', color: '#000', fontSize: 13 }}
+              style={{ display: 'block', width: '100%', textAlign: 'left', background: '#6b0f0f', border: '1px solid #ddd', borderRadius: 7, padding: '7px 9px', marginBottom: 5, cursor: 'pointer', color: '#000', fontSize: 13 }}
             >
               <strong>{a.nome}</strong>
               {a.marca && <span style={{ display: 'block', fontSize: 10, color: '#666' }}>{a.marca}</span>}
@@ -111,14 +111,14 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
                       value={scelto[k]}
                       onChange={(e) => setScelto({ ...scelto, [k]: e.target.value })}
                       inputMode="decimal"
-                      style={{ display: 'block', width: '100%', boxSizing: 'border-box', fontSize: 16, padding: '3px 6px', background: '#fff', color: '#000', border: '1px solid #ccc', borderRadius: 5 }}
+                      style={{ display: 'block', width: '100%', boxSizing: 'border-box', fontSize: 16, padding: '3px 6px', background: '#5c0505', color: '#000', border: '1px solid #ccc', borderRadius: 5 }}
                     />
                   </label>
                 ))}
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button type="button" onClick={() => usa(true)} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 7, padding: '8px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Salva nella scheda</button>
-                <button type="button" onClick={() => usa(false)} style={{ flex: 1, background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 7, padding: '7px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Usa senza salvare</button>
+                <button type="button" onClick={() => usa(false)} style={{ flex: 1, background: '#5c0505', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 7, padding: '7px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Usa senza salvare</button>
               </div>
               <div style={{ fontSize: 10.5, color: '#666', marginTop: 6 }}>Salvato solo nella scheda di questo cliente.</div>
             </div>

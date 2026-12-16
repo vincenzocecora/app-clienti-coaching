@@ -142,7 +142,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
   return (
     <div ref={pannelloRef} style={{ marginTop: 5 }}>
       {aperto && (
-        <div style={{ border: '1px solid #ccc', borderRadius: 8, padding: 8, marginTop: 5, background: '#fff' }}>
+        <div style={{ border: '1px solid #ccc', borderRadius: 8, padding: 8, marginTop: 5, background: '#5c0505' }}>
           {scanner && (
             <div style={{ maxWidth: 340, margin: '6px auto 0' }}>
               <style>{`#${idScanner} video { height: 180px !important; object-fit: cover; } #${idScanner} img { display: none !important; }`}</style>
@@ -158,13 +158,13 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
               <div style={{ display: 'flex', gap: 5, marginBottom: 8 }}>
                 {['c', 'p', 'g'].map((k) => (
                   <label key={k} style={{ flex: 1, fontSize: 11, color: '#666' }}>{k.toUpperCase()}
-                    <input value={scelto[k]} onChange={(e) => setScelto({ ...scelto, [k]: e.target.value })} inputMode="decimal" style={{ display: 'block', width: '100%', boxSizing: 'border-box', fontSize: 16, padding: '3px 6px', background: '#fff', color: '#000', border: '1px solid #ccc', borderRadius: 5 }} />
+                    <input value={scelto[k]} onChange={(e) => setScelto({ ...scelto, [k]: e.target.value })} inputMode="decimal" style={{ display: 'block', width: '100%', boxSizing: 'border-box', fontSize: 16, padding: '3px 6px', background: '#5c0505', color: '#000', border: '1px solid #ccc', borderRadius: 5 }} />
                   </label>
                 ))}
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button type="button" onClick={() => usa(true)} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 7, padding: '8px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Salva nella scheda</button>
-                <button type="button" onClick={() => usa(false)} style={{ flex: 1, background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 7, padding: '7px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Usa senza salvare</button>
+                <button type="button" onClick={() => usa(false)} style={{ flex: 1, background: '#5c0505', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 7, padding: '7px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Usa senza salvare</button>
               </div>
               <div style={{ fontSize: 10.5, color: '#666', marginTop: 6 }}>Salvato solo nella scheda di questo cliente.</div>
             </div>
