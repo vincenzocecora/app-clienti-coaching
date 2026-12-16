@@ -575,7 +575,7 @@ export default function Coach() {
         </button>
         <Tendina aperto={attiviAperti}><div style={{ marginTop: 8 }}>{clientiAttivi.map(sezioneCliente)}</div></Tendina>
       </div>
-      {clientiDisattivati.length > 0 && (
+      {true && (
         <div className="card">
           <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
             {disattivatiAperti ? '▾' : '▸'} Clienti disattivati ({clientiDisattivati.length})
@@ -583,7 +583,7 @@ export default function Coach() {
           <Tendina aperto={disattivatiAperti}><div style={{ marginTop: 8 }}>{clientiDisattivati.map(sezioneCliente)}</div></Tendina>
         </div>
       )}
-      {(schedeCestinate.length > 0 || clientiCestinati.length > 0) && (
+      {true && (
         <div className="card">
           <button type="button" onClick={() => setCestinoAperto(!cestinoAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
             {cestinoAperto ? '▾' : '▸'} Cestino ({schedeCestinate.length + clientiCestinati.length})
@@ -627,7 +627,7 @@ export default function Coach() {
           </Tendina>
         </div>
       )}
-      {schedeSenzaCliente.length > 0 && (
+      {true && (
         <div className="card">
           <h3>Senza nome</h3>
           {schedeSenzaCliente.map((s) => (
