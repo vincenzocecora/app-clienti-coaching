@@ -74,10 +74,14 @@ function ValoriTotali({ valori }) {
 export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonalizzati }) {
   const oggi = isoData(new Date());
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
-  const [aperti, setAperti] = useState({ 0: true });
+  // Tendine pasti aperte/chiuse per giornata: restano come lasciate
+  // anche dopo refresh (salvate in locale, vedi stato sotto). Senza
+  // stato salvato per quella giornata, il primo pasto parte aperto.
+  const [apertiPerGiorno, setApertiPerGiorno] = useState({});
+  const aperti = apertiPerGiorno[dataSelezionata] || { 0: true };
+  const setAperti = (nuovi) => setApertiPerGiorno((prec) => ({ ...prec, [dataSelezionata]: nuovi }));
   const [ricerca, setRicerca] = useState({});
   const [codiceAperto, setCodiceAperto] = useState({});
-  const [selezionato, setSelezionato] = useState({});
   const [grammi, setGrammi] = useState({});
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [meseCalendario, setMeseCalendario] = useState(oggi);
@@ -104,6 +108,16 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
       if (salvato && typeof salvato === 'object') {
         if (/^\d{4}-\d{2}-\d{2}$/.test(salvato.dataSelezionata || '')) setDataSelezionata(salvato.dataSelezionata);
         if (Array.isArray(salvato.temporanei)) setTemporanei(salvato.temporanei.filter((a) => a && a.nome));
+        if (salvato.apertiPerGiorno && typeof salvato.apertiPerGiorno === 'object') {
+          const puliti = {};
+          for (const [data, valori] of Object.entries(salvato.apertiPerGiorno)) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !valori || typeof valori !== 'object') continue;
+            puliti[data] = Object.fromEntries(
+              Object.entries(valori).filter(([i, v]) => /^\d+$/.test(i) && typeof v === 'boolean'),
+            );
+          }
+          setApertiPerGiorno(puliti);
+        }
       }
     } catch { /* stato locale illeggibile: si riparte da oggi */ }
     setStatoCaricato(true);
@@ -113,10 +127,10 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
     try {
       window.localStorage.setItem(
         `calcolatrice-stato:${window.location.pathname}`,
-        JSON.stringify({ dataSelezionata, temporanei }),
+        JSON.stringify({ dataSelezionata, temporanei, apertiPerGiorno }),
       );
     } catch { /* spazio locale pieno o non disponibile: i dati restano in pagina */ }
-  }, [statoCaricato, dataSelezionata, temporanei]);
+  }, [statoCaricato, dataSelezionata, temporanei, apertiPerGiorno]);
 
   const righe = useMemo(
     () => (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi),
@@ -145,9 +159,9 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   };
 
   useEffect(() => {
-    setAperti({ 0: true });
+    // Le tendine non si resettano cambiando giornata: ogni giornata
+    // ritrova le sue aperte/chiuse come lasciate.
     setRicerca({});
-    setSelezionato({});
     setGrammi({});
   }, [dataSelezionata]);
 
@@ -169,17 +183,23 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   };
 
   const eliminaPasto = (indice) => {
+    // Riallinea le tendine agli indici dopo la rimozione del pasto.
+    const riallineati = {};
+    pasti.forEach((_, i) => {
+      if (i === indice) return;
+      riallineati[i > indice ? i - 1 : i] = !!aperti[i];
+    });
+    setAperti(riallineati);
     salvaGiorno(pasti.filter((_, i) => i !== indice));
   };
 
-  const scegliAlimento = (indicePasto, nome) => {
-    setSelezionato({ ...selezionato, [indicePasto]: nome });
-    setRicerca({ ...ricerca, [indicePasto]: nome });
-  };
-
-  const aggiungiAlimento = (indicePasto) => {
-    const nome = selezionato[indicePasto] || (ricerca[indicePasto] || '').trim();
-    const alimento = tuttiAlimenti.find((a) => a.nome.toLowerCase() === nome.toLowerCase());
+  // Clic sull'alimento (ricerca, elenco +, web o barcode): entra
+  // subito nella selezione del pasto, senza tasto di conferma.
+  // Grammatura: quella scritta nel campo g, altrimenti 100g
+  // (modificabile poi nella riga dell'alimento inserito).
+  const aggiungiAlimento = (indicePasto, alimentoDiretto) => {
+    const alimento = alimentoDiretto
+      || tuttiAlimenti.find((a) => a.nome.toLowerCase() === (ricerca[indicePasto] || '').trim().toLowerCase());
     const quantita = parseFloat(String(grammi[indicePasto] || '100').replace(',', '.')) || 0;
     if (!alimento || quantita <= 0) return;
     const nuoviPasti = pasti.map((pasto, i) => i === indicePasto
@@ -187,8 +207,13 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
       : pasto);
     salvaGiorno(nuoviPasti);
     setRicerca({ ...ricerca, [indicePasto]: '' });
-    setSelezionato({ ...selezionato, [indicePasto]: '' });
     setGrammi({ ...grammi, [indicePasto]: '' });
+  };
+
+  const scegliAlimento = (indicePasto, nome) => {
+    if (!nome) return;
+    const alimento = tuttiAlimenti.find((a) => a.nome.toLowerCase() === nome.toLowerCase());
+    if (alimento) aggiungiAlimento(indicePasto, alimento);
   };
 
   const eliminaAlimento = (indicePasto, indiceAlimento) => {
@@ -430,7 +455,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
         const aperto = !!aperti[indicePasto];
         const totalePasto = sommaValori(pasto.alimenti || []);
         const testoRicerca = (ricerca[indicePasto] || '').trim();
-        const suggerimenti = testoRicerca && selezionato[indicePasto] !== testoRicerca
+        const suggerimenti = testoRicerca
           ? cercaAlimenti(testoRicerca, tuttiAlimenti, 8)
           : [];
         return (
@@ -484,10 +509,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                     <input
                       placeholder="Cerca alimento…"
                       value={ricerca[indicePasto] || ''}
-                      onChange={(e) => {
-                        setRicerca({ ...ricerca, [indicePasto]: e.target.value });
-                        setSelezionato({ ...selezionato, [indicePasto]: '' });
-                      }}
+                      onChange={(e) => setRicerca({ ...ricerca, [indicePasto]: e.target.value })}
                       style={{ ...campo, width: '100%', minWidth: 0, boxSizing: 'border-box', paddingRight: 42, fontWeight: 700 }}
                       aria-label={`Cerca alimento ${pasto.nome}`}
                     />
@@ -501,22 +523,14 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                     style={{ ...campo, padding: '2px 4px', width: 48, flex: '0 0 48px', textAlign: 'center', fontWeight: 700 }}
                     aria-label={`Grammi ${pasto.nome}`}
                   />
-                  <button
-                    type="button"
-                    aria-label={`Aggiungi alimento a ${pasto.nome}`}
-                    onClick={() => aggiungiAlimento(indicePasto)}
-                    style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', fontWeight: 800, cursor: 'pointer' }}
-                  >
-                    ✓
-                  </button>
                 </div>
 
                 <CodiceABarre aperto={!!codiceAperto[indicePasto]} setAperto={(v) => setCodiceAperto({ ...codiceAperto, [indicePasto]: v })} onUsa={(alimento, salva) => {
                   if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati([...alimentiPersonalizzati.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
                   else setTemporanei([...temporanei.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
-                  scegliAlimento(indicePasto, alimento.nome);
+                  aggiungiAlimento(indicePasto, alimento);
                 }} />
-                {testoRicerca && selezionato[indicePasto] !== testoRicerca && (
+                {testoRicerca && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
                     {suggerimenti.map(({ alimento: a, motivo }) => (
                       <button
@@ -533,7 +547,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                     <CercaSulWeb ricerca={testoRicerca} onUsa={(alimento, salva) => {
                       if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati([...alimentiPersonalizzati.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
                       else setTemporanei([...temporanei.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
-                      scegliAlimento(indicePasto, alimento.nome);
+                      aggiungiAlimento(indicePasto, alimento);
                     }} />
                   </div>
                 )}
