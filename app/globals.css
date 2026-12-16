@@ -174,3 +174,5 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .home-trasparente .riquadro-home{background:transparent!important;color:#fff!important}
 .home-trasparente .riquadro-home button,.home-trasparente .riquadro-home textarea{background:rgba(40,0,0,.58)!important;color:#fff!important}
 .pagina-login,.pagina-login *,.home-trasparente,.home-trasparente *{color:#fff!important}
+.pagina-login button[type="submit"]{background:#fff!important;color:#4d0000!important}
+.errore,.errore *,.messaggio,.messaggio *,.ok,.ok *{color:#000!important}
