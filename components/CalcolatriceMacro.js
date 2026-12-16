@@ -353,13 +353,13 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                   onClick={() => selezionaRiga(i)}
                   style={{
                     textAlign: 'left',
-                    background: i === rigaIdx ? '#6b0f0f' : '#fff',
-                    border: i === rigaIdx ? '2px solid #4d0000' : '1px solid #ccc',
+                    background: '#fff',
+                    border: i === rigaIdx ? '6px solid #4d0000' : '1px solid #ccc',
                     borderRadius: 6,
                     padding: '6px 9px',
                     fontSize: 13,
                     cursor: 'pointer',
-                    color: '#000',
+                    color: '#4d0000',
                   }}
                 >
                   <strong style={{ color: '#4d0000' }}>{r.nome || 'Riga'}</strong>{'  '}
