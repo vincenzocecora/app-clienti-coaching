@@ -17,8 +17,8 @@ const fmt = (v, decimali = 0) => (parseFloat(v) || 0).toLocaleString('it-IT', {
 
 // Report della giornata selezionata nel diario della Calcolatrice macro:
 // ogni data ha il suo report, dai cibi registrati in quella giornata.
-// I valori extra (sodio, potassio, fibre, saturi/insaturi,
-// zuccheri/complessi, proteine nobili) sono calcolati qui: nella
+// I valori extra (sodio, potassio, fibre, saturi,
+// zuccheri, proteine nobili) sono calcolati qui: nella
 // ricerca alimenti restano visibili solo K C P G come prima.
 export default function ReportGenerale({ dati, dataIso }) {
   const giorno = (dati.diarioAlimentare || {})[dataIso] || {};
@@ -31,13 +31,11 @@ export default function ReportGenerale({ dati, dataIso }) {
   const righe = [
     ['Calorie consumate', `${fmt(r.kcal)} kcal`],
     ['Carboidrati', `${fmt(r.c)} g`],
-    ['di cui complessi', `${fmt(r.carboidratiComplessi)} g`, true],
     ['di cui zuccheri', `${fmt(r.zuccheri)} g`, true],
     ['Proteine', `${fmt(r.p)} g`],
-    ['Proteine nobili', `${fmt(r.proteineNobili)} g`],
+    ['di cui nobili', `${fmt(r.proteineNobili)} g`, true],
     ['Grassi', `${fmt(r.g)} g`],
     ['di cui saturi', `${fmt(r.grassiSaturi, 1)} g`, true],
-    ['di cui insaturi', `${fmt(r.grassiInsaturi, 1)} g`, true],
     ['Fibre', `${fmt(r.fibre, 1)} g`],
     ['Sodio', `${fmt(r.sodioMg)} mg`],
     ['Potassio', `${fmt(r.potassioMg)} mg`],
@@ -62,13 +60,12 @@ export default function ReportGenerale({ dati, dataIso }) {
             <span style={{ color: '#4d0000', whiteSpace: 'nowrap', fontWeight: sottovoce ? 400 : undefined }}>{valore}</span>
           </div>
         ))}
-        <div style={{ fontSize: 11.5, color: '#666', lineHeight: 1.5, marginTop: 10 }}>
-          Proteine nobili: proteine da carne, pesce, uova, latticini, whey/caseina e soia.
-          {r.conStime > 0 && (
-            <> Valori extra di {r.conStime} {r.conStime === 1 ? 'alimento sono stimati' : 'alimenti sono stimati'} da categoria alimentare: non sono analisi di laboratorio.
-            Per alimenti da web/codice a barre si usano i valori disponibili; quelli mancanti restano stimati.</>
-          )}
-        </div>
+        {r.conStime > 0 && (
+          <div style={{ fontSize: 11.5, color: '#666', lineHeight: 1.5, marginTop: 10 }}>
+            Valori extra di {r.conStime} {r.conStime === 1 ? 'alimento sono stimati' : 'alimenti sono stimati'} da categoria alimentare: non sono analisi di laboratorio.
+            Per alimenti da web/codice a barre si usano i valori disponibili; quelli mancanti restano stimati.
+          </div>
+        )}
       </div>
     </div>
   );
