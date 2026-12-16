@@ -79,35 +79,35 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
       <button
         type="button"
         onClick={cerca}
-        style={{ width: '100%', textAlign: 'left', background: '#6b0f0f', border: '2px solid #4d0000', borderRadius: 8, padding: '8px 10px', cursor: 'pointer', color: '#000' }}
+        style={{ width: '100%', textAlign: 'left', background: '#e6e6e6', border: '2px solid #b4b4b4', borderRadius: 8, padding: '8px 10px', cursor: 'pointer', color: '#000' }}
       >
-        <strong style={{ color: '#4d0000', fontSize: 14 }}>Cerca sul web</strong>
-        <span style={{ display: 'block', fontSize: 11, color: '#666' }}>“{query}”</span>
+        <strong style={{ color: '#000', fontSize: 14 }}>Cerca sul web</strong>
+        <span style={{ display: 'block', fontSize: 11, color: '#333' }}>“{query}”</span>
       </button>
       {aperto && (
-        <div style={{ border: '1px solid #ccc', borderRadius: 8, padding: 8, marginTop: 5, background: '#fff' }}>
-          <div style={{ fontWeight: 700, fontSize: 12, color: '#4d0000', marginBottom: 6 }}>RISULTATI DAL WEB · per 100g</div>
-          {caricamento && <div style={{ fontSize: 12.5, color: '#666' }}>Ricerca in corso…</div>}
-          {!caricamento && errore && <div style={{ fontSize: 12.5, color: '#666' }}>{errore}</div>}
+        <div style={{ border: '1px solid #b4b4b4', borderRadius: 8, padding: 8, marginTop: 5, background: '#e6e6e6', color: '#000' }}>
+          <div style={{ fontWeight: 700, fontSize: 12, color: '#000', marginBottom: 6 }}>RISULTATI DAL WEB · per 100g</div>
+          {caricamento && <div style={{ fontSize: 12.5, color: '#333' }}>Ricerca in corso…</div>}
+          {!caricamento && errore && <div style={{ fontSize: 12.5, color: '#333' }}>{errore}</div>}
           {!caricamento && !scelto && risultati.map((a) => (
             <button
               key={a.nome}
               type="button"
               onClick={() => setScelto({ ...a, c: String(a.c).replace('.', ','), p: String(a.p).replace('.', ','), g: String(a.g).replace('.', ',') })}
-              style={{ display: 'block', width: '100%', textAlign: 'left', background: '#6b0f0f', border: '1px solid #ddd', borderRadius: 7, padding: '7px 9px', marginBottom: 5, cursor: 'pointer', color: '#000', fontSize: 13 }}
+              style={{ display: 'block', width: '100%', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 7, padding: '7px 9px', marginBottom: 5, cursor: 'pointer', color: '#000', fontSize: 13 }}
             >
               <strong>{a.nome}</strong>
-              {a.marca && <span style={{ display: 'block', fontSize: 10, color: '#666' }}>{a.marca}</span>}
-              <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
+              {a.marca && <span style={{ display: 'block', fontSize: 10, color: '#333' }}>{a.marca}</span>}
+              <span style={{ fontSize: 9, color: '#333' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
             </button>
           ))}
           {scelto && (
             <div>
               <div style={{ fontSize: 13, marginBottom: 6 }}><strong>{scelto.nome}</strong></div>
-              <div style={{ fontSize: 11, color: '#666', marginBottom: 6 }}>Controlla i valori per 100g, poi scegli. Sodio, potassio, fibre, saturi e zuccheri dal web, se disponibili, vanno nel Report generale; i mancanti saranno stimati e segnalati.</div>
+              <div style={{ fontSize: 11, color: '#333', marginBottom: 6 }}>Controlla i valori per 100g, poi scegli. Sodio, potassio, fibre, saturi e zuccheri dal web, se disponibili, vanno nel Report generale; i mancanti saranno stimati e segnalati.</div>
               <div style={{ display: 'flex', gap: 5, marginBottom: 8 }}>
                 {['c', 'p', 'g'].map((k) => (
-                  <label key={k} style={{ flex: 1, fontSize: 11, color: '#666' }}>
+                  <label key={k} style={{ flex: 1, fontSize: 11, color: '#333' }}>
                     {k.toUpperCase()}
                     <input
                       value={scelto[k]}
@@ -122,7 +122,7 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
                 <button type="button" onClick={() => usa(true)} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 7, padding: '8px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Salva nella scheda</button>
                 <button type="button" onClick={() => usa(false)} style={{ flex: 1, background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 7, padding: '7px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Usa senza salvare</button>
               </div>
-              <div style={{ fontSize: 10.5, color: '#666', marginTop: 6 }}>Salvato solo nella scheda di questo cliente.</div>
+              <div style={{ fontSize: 10.5, color: '#333', marginTop: 6 }}>Salvato solo nella scheda di questo cliente.</div>
             </div>
           )}
         </div>
