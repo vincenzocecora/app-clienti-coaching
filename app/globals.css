@@ -188,3 +188,5 @@ button.riquadro-home *, .riquadro-home:has(textarea) > button *{color:#4d0000!im
 .home-trasparente .riquadro-home:first-child{border:2px solid #fff!important;border-radius:18px!important;overflow:hidden!important}
 .home-trasparente button[aria-label="Invia feedback o domanda"]{background:#230000!important}
 .home-trasparente>div>div:first-child{position:sticky!important;top:0!important;z-index:120!important;background:rgba(51,0,0,.92)!important;padding:6px 0!important}
+.home-trasparente .riquadro-home:has(textarea) textarea{background:#fff!important;color:#000!important;border:2px solid #4d0000!important}
+.home-trasparente .riquadro-home:has(textarea) textarea::placeholder{color:#666!important}
