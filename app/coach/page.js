@@ -22,6 +22,12 @@ export default function Coach() {
   const [macroVisti, setMacroVisti] = useState({});
   const [macroAnteprimaVisti, setMacroAnteprimaVisti] = useState({});
   const [novitaViste, setNovitaViste] = useState({});
+  const [sezioniAperte, setSezioniAperte] = useState({});
+  const [ordinamento, setOrdinamento] = useState('iscrizione');
+  const [attiviAperti, setAttiviAperti] = useState(true);
+  const [cestinoAperto, setCestinoAperto] = useState(false);
+  const [disattivatiAperti, setDisattivatiAperti] = useState(false);
+  const [resetAperto, setResetAperto] = useState(false);
   useEffect(() => {
     try { const t=JSON.parse(window.localStorage.getItem('tendine-coach') || '{}'); if(t.attivi!==undefined) setAttiviAperti(t.attivi); if(t.disattivati!==undefined) setDisattivatiAperti(t.disattivati); if(t.cestino!==undefined) setCestinoAperto(t.cestino); if(t.reset!==undefined) setResetAperto(t.reset); if(t.sezioni) setSezioniAperte(t.sezioni); if(t.chat) setChatAperte(t.chat); if(t.pesi) setPesiAperti(t.pesi); if(t.macro) setMacroAperti(t.macro); } catch (e) {}
     try { const o=window.localStorage.getItem('ordinamento-clienti'); if(o) setOrdinamento(o); } catch (e) {}
@@ -36,9 +42,7 @@ export default function Coach() {
   const threadLen = useRef({});
   const chatApertePrec = useRef({});
   const [messaggio, setMessaggio] = useState('');
-  const [sezioniAperte, setSezioniAperte] = useState({});
   const [ricerca, setRicerca] = useState('');
-  const [ordinamento, setOrdinamento] = useState('iscrizione');
   const [menuOrdina, setMenuOrdina] = useState(false);
   const [nuovaPassword, setNuovaPassword] = useState({});
   const [rinominaAperta, setRinominaAperta] = useState({});
@@ -46,10 +50,6 @@ export default function Coach() {
   const [confermaElimina, setConfermaElimina] = useState(null);
   const [confermaEliminaCliente, setConfermaEliminaCliente] = useState(null);
   const [confermaEliminaDefinitiva, setConfermaEliminaDefinitiva] = useState(null);
-  const [attiviAperti, setAttiviAperti] = useState(true);
-  const [cestinoAperto, setCestinoAperto] = useState(false);
-  const [disattivatiAperti, setDisattivatiAperti] = useState(false);
-  const [resetAperto, setResetAperto] = useState(false);
   const [clienteResetId, setClienteResetId] = useState('');
   // Pila delle ultime operazioni annullabili (solo in memoria, si azzera
   // ricaricando la pagina): serve da scorciatoia immediata dopo un
@@ -336,7 +336,7 @@ export default function Coach() {
     if (aprendo) { const viste = { ...novitaViste, [cliente.id]: new Date().toISOString() }; setNovitaViste(viste); try { window.localStorage.setItem('novita-clienti-viste', JSON.stringify(viste)); } catch (e) {}
       const totaleMacro = schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata).reduce((n, sch) => n + (sch.dati?.feedbackMacro || []).length, 0);
       const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: totaleMacro }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {} }
-    setSezioniAperte(aprendo ? { [cliente.id]: true } : {});
+    setSezioniAperte({ ...sezioniAperte, [cliente.id]: aprendo });
     if (!aprendo) { setChatAperte({ ...chatAperte, [cliente.id]: false }); setPesiAperti({ ...pesiAperti, [cliente.id]: false }); setMacroAperti({ ...macroAperti, [cliente.id]: false }); }
     if (aprendo) {
       await supabase.from('messaggi').update({ letto: true }).eq('cliente_id', cliente.id).eq('autore', 'cliente').eq('letto', false);
