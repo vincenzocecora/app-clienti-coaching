@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { kcalDaMacro } from '../lib/scheda';
 import { arricchisciAlimento } from '../lib/nutrienti';
+import { ALIMENTI_CREA_MAPPATI } from '../lib/alimenti-crea-mappati';
+import { OVERRIDE_VINCENZO } from '../lib/alimenti-crea';
 import Tendina from './Tendina';
 import CercaSulWeb from './CercaSulWeb';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
@@ -20,7 +22,13 @@ function selezionaGrammatura(e) {
   });
 }
 
-// Valori per 100g: [kcal, carboidrati, proteine, grassi]
+// Valori per 100g: [kcal, carboidrati, proteine, grassi].
+// Database condiviso Generatore/Calcolatrice: le 189 voci generiche
+// mappate in lib/alimenti-crea-mappati.js usano i valori CREA
+// (K/C/P/G ed extra dove presenti; campi CREA assenti segnalati in
+// valoriMancanti e valore attuale/stima conservati). Ambigui,
+// assenti in CREA, commerciali/proteici e override Vincenzo
+// (Petto di pollo, Sale) restano con i valori qui sotto.
 export const ALIMENTI = [
   ['Avena', 389, 66, 17, 7], ['Latte intero', 64, 5, 3.3, 3.6], ['Latte scremato', 35, 5, 3.4, 0.2],
   ['Uova intere', 143, 1.1, 13, 10], ['Albume', 52, 0.7, 11, 0.2], ['Yogurt greco 0%', 59, 3.6, 10, 0.4],
@@ -138,7 +146,12 @@ export const ALIMENTI = [
   ['Gainer', 390, 65, 20, 5], ['Bevanda proteica', 65, 5, 10, 0.3], ['Energy drink', 45, 11, 0, 0],
   ['Tè freddo', 30, 7, 0, 0], ['Acqua di cocco', 19, 4, 0.7, 0.2], ['Smoothie alla frutta', 60, 13, 1, 0.5],
   ['Sale', 0, 0, 0, 0],
-].map(([nome, kcal, c, p, g]) => arricchisciAlimento({ nome, kcal, c, p, g }));
+].map(([nome, kcal, c, p, g]) => arricchisciAlimento({
+  nome, kcal, c, p, g,
+  fonte: 'Database Vincenzo',
+  ...(OVERRIDE_VINCENZO.find((o) => o.nome === nome) || {}),
+  ...(ALIMENTI_CREA_MAPPATI[nome] || {}),
+}));
 
 
 const ALIAS_ALIMENTI = {
@@ -592,7 +605,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                     etichetta={nome}
                     raggio={12}
                     onElimina={() => rimuovi(pasto, nome)}
-                    stilePrimoPiano={{ background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 12, padding: '3px 8px', fontSize: 12, color: '#000', fontWeight: 600, boxSizing: 'border-box' }}
+                    stilePrimoPiano={{ background: 'transparent', border: '1px solid #b4b4b4', borderRadius: 12, padding: '3px 8px', fontSize: 12, color: '#000', fontWeight: 600, boxSizing: 'border-box' }}
                   >
                     {nome} {(() => { const a = tutti.find((x) => x.nome === nome); return a ? <span style={{ fontSize: 9, color: '#333', fontWeight: 400 }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span> : null; })()} <button type="button" onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#000', fontWeight: 800, padding: 0 }}>×</button>
                   </SwipeElimina>
@@ -661,7 +674,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                       etichetta={a.nome}
                       onElimina={() => rimuoviGenerato(pasto, a.nome)}
                       stileContenitore={{ marginBottom: 4 }}
-                      stilePrimoPiano={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, padding: '2px 4px', background: '#fff', borderRadius: 6 }}
+                      stilePrimoPiano={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, padding: '2px 4px', background: 'transparent', borderRadius: 6 }}
                     >
                       <span style={{ flex: 1, minWidth: 0 }}>{a.nome}{a.fissato && <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: '#666' }}>modificato · fissato</span>}</span>
                       <input
@@ -673,9 +686,9 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                         onClick={selezionaGrammatura}
                         onBlur={(e) => modificaGrammiGenerati(pasto, a.nome, e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                        style={{ width: 36, height: 12, lineHeight: 1, fontSize: 8, padding: '0 3px', textAlign: 'right', background: a.fissato ? '#e6e6e6' : '#fff', color: '#000', border: a.fissato ? '2px solid #b4b4b4' : '1px solid #aaa', borderRadius: 3, boxSizing: 'border-box', fontWeight: 800 }}
+                        style={{ width: 44, height: 16, lineHeight: 1, fontSize: 11, padding: '0 3px', textAlign: 'right', background: 'transparent', color: '#000', border: a.fissato ? '2px solid #b4b4b4' : '1px solid #aaa', borderRadius: 3, boxSizing: 'border-box', fontWeight: 800 }}
                       />
-                      <span style={{ fontSize: 8 }}>g</span>
+                      <span style={{ fontSize: 11 }}>g</span>
                     </SwipeElimina>
                   ))}
                 </div>

@@ -493,22 +493,24 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                     key={indiceAlimento}
                     etichetta={alimento.nome}
                     onElimina={() => eliminaAlimento(indicePasto, indiceAlimento)}
-                    stilePrimoPiano={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '2px 4px', background: '#fff', borderRadius: 6 }}
+                    stilePrimoPiano={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '2px 4px', background: 'transparent', borderRadius: 6 }}
                   >
                     <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {alimento.nome}
                     </span>
-                    <input
-                      value={alimento.grammi}
-                      onFocus={selezionaGrammatura}
-                      onClick={selezionaGrammatura}
-                      onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, e.target.value)}
-                      inputMode="decimal"
-                      aria-label={`Grammi ${alimento.nome}`}
-                      style={{ fontSize: 8, height: 12, lineHeight: 1, padding: '0 2px', width: 36, flex: '0 0 36px', textAlign: 'center', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 3, boxSizing: 'border-box', fontWeight: 700 }}
-                    />
-                    <span style={{ fontSize: 8 }}>g</span>
-                    <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap' }}>{testoValori(valoriAlimento(alimento))}</span>
+                    <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap', flex: '0 0 auto' }}>{testoValori(valoriAlimento(alimento))}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flex: '0 0 auto' }}>
+                      <input
+                        value={alimento.grammi}
+                        onFocus={selezionaGrammatura}
+                        onClick={selezionaGrammatura}
+                        onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, e.target.value)}
+                        inputMode="decimal"
+                        aria-label={`Grammi ${alimento.nome}`}
+                        style={{ fontSize: 11, height: 16, lineHeight: 1, padding: '0 2px', width: 44, flex: '0 0 44px', textAlign: 'center', background: 'transparent', color: '#000', border: '2px solid #4d0000', borderRadius: 3, boxSizing: 'border-box', fontWeight: 700 }}
+                      />
+                      <span style={{ fontSize: 11 }}>g</span>
+                    </span>
                     <button type="button" aria-label={`Elimina ${alimento.nome}`} onClick={() => eliminaAlimento(indicePasto, indiceAlimento)} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>
                   </SwipeElimina>
                 ))}
@@ -542,7 +544,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                     onFocus={selezionaGrammatura}
                     onClick={selezionaGrammatura}
                     onChange={(e) => setGrammi({ ...grammi, [indicePasto]: e.target.value })}
-                    style={{ ...campo, fontSize: 8, height: 16, alignSelf: 'center', lineHeight: 1, padding: '0 2px', width: 32, flex: '0 0 32px', textAlign: 'center', fontWeight: 700 }}
+                    style={{ ...campo, fontSize: 11, height: 20, alignSelf: 'center', lineHeight: 1, padding: '0 2px', width: 40, flex: '0 0 40px', textAlign: 'center', fontWeight: 700 }}
                     aria-label={`Grammi ${pasto.nome}`}
                   />
                 </div>
