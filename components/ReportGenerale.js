@@ -5,9 +5,9 @@ import { calcolaReport } from '../lib/nutrienti';
 
 const GRADIENTE = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
 
-function isoOggi() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function formattaIso(iso) {
+  const [anno, mese, giorno] = String(iso || '').split('-');
+  return anno && mese && giorno ? `${giorno}-${mese}-${anno}` : '';
 }
 
 const fmt = (v, decimali = 0) => (parseFloat(v) || 0).toLocaleString('it-IT', {
@@ -15,13 +15,13 @@ const fmt = (v, decimali = 0) => (parseFloat(v) || 0).toLocaleString('it-IT', {
   maximumFractionDigits: decimali,
 });
 
-// Report della giornata corrente dal diario della Calcolatrice macro.
+// Report della giornata selezionata nel diario della Calcolatrice macro:
+// ogni data ha il suo report, dai cibi registrati in quella giornata.
 // I valori extra (sodio, potassio, fibre, saturi/insaturi,
 // zuccheri/complessi, proteine nobili) sono calcolati qui: nella
 // ricerca alimenti restano visibili solo K C P G come prima.
-export default function ReportGenerale({ dati }) {
-  const oggi = isoOggi();
-  const giorno = (dati.diarioAlimentare || {})[oggi] || {};
+export default function ReportGenerale({ dati, dataIso }) {
+  const giorno = (dati.diarioAlimentare || {})[dataIso] || {};
   const alimenti = (giorno.pasti || []).flatMap((pasto) => pasto.alimenti || []);
   const personalizzati = dati.alimentiPersonalizzati || [];
   const database = [...ALIMENTI, ...personalizzati];
@@ -31,13 +31,13 @@ export default function ReportGenerale({ dati }) {
   const righe = [
     ['Calorie consumate', `${fmt(r.kcal)} kcal`],
     ['Carboidrati', `${fmt(r.c)} g`],
-    ['di cui complessi', `${fmt(r.carboidratiComplessi)} g`],
-    ['di cui zuccheri', `${fmt(r.zuccheri)} g`],
+    ['di cui complessi', `${fmt(r.carboidratiComplessi)} g`, true],
+    ['di cui zuccheri', `${fmt(r.zuccheri)} g`, true],
     ['Proteine', `${fmt(r.p)} g`],
     ['Proteine nobili', `${fmt(r.proteineNobili)} g`],
     ['Grassi', `${fmt(r.g)} g`],
-    ['di cui saturi', `${fmt(r.grassiSaturi, 1)} g`],
-    ['di cui insaturi', `${fmt(r.grassiInsaturi, 1)} g`],
+    ['di cui saturi', `${fmt(r.grassiSaturi, 1)} g`, true],
+    ['di cui insaturi', `${fmt(r.grassiInsaturi, 1)} g`, true],
     ['Fibre', `${fmt(r.fibre, 1)} g`],
     ['Sodio', `${fmt(r.sodioMg)} mg`],
     ['Potassio', `${fmt(r.potassioMg)} mg`],
@@ -47,17 +47,19 @@ export default function ReportGenerale({ dati }) {
 
   return (
     <div style={{ border: '2px solid #4d0000', borderRadius: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' }}>
-      <h2 style={{ margin: 0, background: GRADIENTE, color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' }}>REPORT GENERALE · OGGI</h2>
+      <h2 style={{ margin: 0, background: GRADIENTE, color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' }}>REPORT GENERALE · {formattaIso(dataIso)}</h2>
       <div style={{ padding: 10 }}>
         {!r.alimenti && (
           <div style={{ fontSize: 13, color: '#666', marginBottom: 10 }}>
-            Nessun alimento inserito oggi nella Calcolatrice macro: il report si aggiorna dai cibi della giornata corrente.
+            Nessun alimento inserito in questa giornata nella Calcolatrice macro: il report si aggiorna dai cibi della giornata selezionata.
           </div>
         )}
-        {righe.map(([etichetta, valore]) => (
-          <div key={etichetta} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '7px 2px', borderBottom: '1px solid #ddd', fontSize: 14 }}>
-            <strong style={{ color: '#000' }}>{etichetta}</strong>
-            <span style={{ color: '#4d0000', whiteSpace: 'nowrap' }}>{valore}</span>
+        {righe.map(([etichetta, valore, sottovoce]) => (
+          <div key={etichetta} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '7px 2px', borderBottom: '1px solid #ddd', fontSize: sottovoce ? 12 : 14 }}>
+            {sottovoce
+              ? <span style={{ color: '#000', fontWeight: 400, marginLeft: 18 }}>{etichetta}</span>
+              : <strong style={{ color: '#000' }}>{etichetta}</strong>}
+            <span style={{ color: '#4d0000', whiteSpace: 'nowrap', fontWeight: sottovoce ? 400 : undefined }}>{valore}</span>
           </div>
         ))}
         <div style={{ fontSize: 11.5, color: '#666', lineHeight: 1.5, marginTop: 10 }}>
