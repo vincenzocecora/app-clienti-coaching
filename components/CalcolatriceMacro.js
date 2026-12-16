@@ -696,6 +696,13 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
             {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
             {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', margin: '1px 0 12px' }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
             <ReportGenerale dati={dati} dataIso={dataSelezionata} />
+            <button
+              type="button"
+              onClick={() => setReportAperto(false)}
+              style={{ width: '100%', marginTop: 12, background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
+            >
+              Torna ai macro
+            </button>
           </div>
         </div>
       )}
