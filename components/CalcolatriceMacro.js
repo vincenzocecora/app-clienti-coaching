@@ -88,7 +88,7 @@ function ValoriTotali({ valori }) {
 // fondo e contorno grigio scuro, riempimento bianco in proporzione
 // al target. Colonne fisse così tutte le barre iniziano e finiscono
 // alla stessa altezza/larghezza, simmetriche e uniformi sul telefono.
-// Oltre il target la barra resta piena e l'eccesso è scritto a destra.
+// Oltre il target la barra resta piena e i valori diventano bordeaux.
 function BarraTarget({ etichetta, valore, target }) {
   const percentuale = target > 0 ? Math.min(100, Math.max(0, (valore / target) * 100)) : 0;
   const eccesso = target > 0 ? valore - target : 0;
@@ -105,9 +105,8 @@ function BarraTarget({ etichetta, valore, target }) {
       >
         <div style={{ width: `${percentuale}%`, height: '100%', borderRadius: 999, background: '#fff' }} />
       </div>
-      <span style={{ textAlign: 'right', fontSize: 10.5, fontWeight: eccesso > 0.5 ? 700 : 400, color: eccesso > 0.5 ? '#4d0000' : '#000', whiteSpace: 'nowrap' }}>
-        {target > 0 ? `${Math.round(valore)}/${Math.round(target)}` : `${Math.round(valore)}/—`}
-        {eccesso > 0.5 ? ` +${Math.round(eccesso)} oltre` : ''}
+      <span style={{ textAlign: 'right', fontSize: 10.5, fontWeight: 400, color: eccesso > 0.5 ? '#4d0000' : '#000', whiteSpace: 'nowrap' }}>
+        {Math.round(valore)}<strong style={{ fontWeight: 700 }}>/{target > 0 ? Math.round(target) : '—'}</strong>
       </span>
     </div>
   );
@@ -448,7 +447,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                     padding: '6px 9px',
                     fontSize: 13,
                     cursor: 'pointer',
-                    color: '#4d0000',
+                    color: '#000',
                   }}
                 >
                   <strong style={{ color: '#4d0000' }}>{r.nome || 'Riga'}</strong>{'  '}
@@ -476,15 +475,9 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
           color: '#000',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-          <strong style={{ color: '#000', fontSize: 12.5 }}>TOTALE GIORNATA</strong>
-          <span style={{ color: '#000', fontSize: 14, whiteSpace: 'nowrap' }}><ValoriTotali valori={totaleGiornata} /></span>
-        </div>
+        <strong style={{ color: '#000', fontSize: 12.5 }}>TOTALE GIORNATA</strong>
         {righe.length > 0 && (
           <>
-            <div style={{ textAlign: 'right', color: '#333', fontSize: 11, marginTop: 2 }}>
-              Target {riga.nome || 'riga macro'}: {testoValori(target)}
-            </div>
             <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
               <BarraTarget etichetta="KCAL" valore={totaleGiornata.kcal} target={target.kcal} />
               <BarraTarget etichetta="CARBOIDRATI" valore={totaleGiornata.c} target={target.c} />
