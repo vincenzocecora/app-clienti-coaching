@@ -475,7 +475,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                     style={{ ...campo, padding: '2px 4px', width: 92, flex: '0 0 92px' }}
                     aria-label={`Aggiungi alimento ${pasto.nome}`}
                   >
-                    <option value="">+ Alimenti</option>
+                    <option value="">+</option>
                     {alimentiOrdinati.map((a) => (
                       <option key={a.nome} value={a.nome}>{a.nome} — K{a.kcal} C{a.c} P{a.p} G{a.g}</option>
                     ))}
