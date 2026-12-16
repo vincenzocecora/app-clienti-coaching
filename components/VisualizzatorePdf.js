@@ -23,6 +23,7 @@ export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
         <Link href="/info" style={{ position: 'absolute', left: 12, top: 9, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: '#fff', border: '2px solid #fff', borderRadius: 8, width: 38, padding: 0, fontSize: 15, fontWeight: 800, textDecoration: 'none' }}>&lt;</Link>
         {titolo}
       </div>
+      <img src="/logo-black.png" alt="" aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: 'min(72vw,420px)', opacity: .28, pointerEvents: 'none', zIndex: 1 }} />
       <div ref={ref} onScroll={scorri} style={{ flex: 1, display: 'flex', overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch' }}>
         {Array.from({ length: pagine }, (_, i) => (
           <div key={i} style={{ flex: '0 0 100%', scrollSnapAlign: 'start', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 8px', boxSizing: 'border-box' }}>
