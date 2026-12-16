@@ -400,7 +400,7 @@ export default function Coach() {
         {!aperta && novita.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 8 }}>
             {novita.map((n) => (
-              <div key={n.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#6b0f0f', border: '1px solid #4d0000', color: '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 12 }}>
+              <div key={n.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#f6f0f0', border: '1px solid #4d0000', color: '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 12 }}>
                 <div>{n.testo}</div>
                 <div style={{ fontSize: 9, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(n.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
               </div>
@@ -430,7 +430,7 @@ export default function Coach() {
             </div>
             {rinominaAperta[cliente.id] && (
               <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginBottom: 6 }}>
-                <input value={nuovoNome[cliente.id] || ''} onChange={(e) => setNuovoNome({ ...nuovoNome, [cliente.id]: e.target.value })} placeholder="Nuovo nome" className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, background: '#5c0505' }} />
+                <input value={nuovoNome[cliente.id] || ''} onChange={(e) => setNuovoNome({ ...nuovoNome, [cliente.id]: e.target.value })} placeholder="Nuovo nome" className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, background: '#fff' }} />
                 <button type="button" className="btn" onClick={() => rinominaCliente(cliente)} aria-label="Conferma rinomina">✓</button>
               </div>
             )}
@@ -464,7 +464,7 @@ export default function Coach() {
                 {mieiThread.length > 0 && (
                   <div ref={(el) => { threadRefs.current[cliente.id] = el; }} style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6, maxHeight: 220, overflowY: 'auto' }}>
                     {mieiThread.map((msg) => (
-                      <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? '#4d0000' : '#6b0f0f', color: msg.lato === 'coach' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 11, lineHeight: msg.lato === 'coach' ? 'normal' : 1.25 }}>
+                      <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? '#4d0000' : '#f6f0f0', color: msg.lato === 'coach' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '6px 9px', fontSize: 11, lineHeight: msg.lato === 'coach' ? 'normal' : 1.25 }}>
                         <div>{msg.testo}</div>
                         <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end', marginTop: msg.lato === 'coach' ? 2 : 1, lineHeight: 1 }}>
                           {msg.id.startsWith('m-') && (
@@ -484,7 +484,7 @@ export default function Coach() {
                   </div>
                 )}
                 <div style={{ display: 'flex', gap: 5, alignItems: 'flex-end', marginBottom: 6 }}>
-                  <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, background: '#5c0505' }} />
+                  <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, background: '#fff' }} />
                   <button type="button" className="btn" onClick={() => inviaChat(cliente.id)}>Invia</button>
                 </div>
               </>
@@ -529,7 +529,7 @@ export default function Coach() {
 
   return (
     <div className="pannello-coach">
-      <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.28, pointerEvents: 'none', zIndex: 0 }} />
+      <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.09, pointerEvents: 'none', zIndex: 0 }} />
       <div className="barra-fissa" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
         <h1 style={{ marginLeft: 6, fontWeight: 800, textTransform: 'uppercase' }}>PANNELLO COACH</h1>
         <div style={{ display: 'flex', gap: 8 }}>

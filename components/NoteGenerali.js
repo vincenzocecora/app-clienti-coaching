@@ -7,7 +7,7 @@ function RotellaFame({ valore, onChange }) {
   return (
     <span data-rotella-timer="1" ref={ref} aria-label="Sensazione di fame"
       onScroll={(e) => { const v = Math.max(1, Math.min(10, Math.round(e.currentTarget.scrollTop / 24) + 1)); if (v !== valore) onChange(v); }}
-      style={{ display: 'inline-block', width: 42, height: 48, overflowY: 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain', touchAction: 'pan-y', background: '#5c0505', border: '1px solid #ddd', borderRadius: 6, scrollbarWidth: 'none', verticalAlign: 'middle' }}>
+      style={{ display: 'inline-block', width: 42, height: 48, overflowY: 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain', touchAction: 'pan-y', background: '#fff', border: '1px solid #ddd', borderRadius: 6, scrollbarWidth: 'none', verticalAlign: 'middle' }}>
       <span style={{ display: 'block', height: 12 }} />
       {[1,2,3,4,5,6,7,8,9,10].map((n) => (
         <span key={n} style={{ display: 'block', height: 24, lineHeight: '24px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: 14, fontWeight: 800, color: n === valore ? '#4d0000' : '#bbb' }}>{n}</span>
@@ -27,7 +27,7 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
         {aperto ? '▾' : '▸'} {titolo || 'Note generali'}
       </button>
       <Tendina aperto={aperto}>
-        <div style={{ border: '1px solid #e3d5d5', borderTop: 'none', borderRadius: '0 0 6px 6px', padding: 7, background: '#5c0505' }}>
+        <div style={{ border: '1px solid #e3d5d5', borderTop: 'none', borderRadius: '0 0 6px 6px', padding: 7, background: '#fff' }}>
           {(note || []).map((n, i) => (
             <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 6 }}>
               <strong style={{ color: '#4d0000', whiteSpace: 'nowrap' }}>sett{n.settimana}</strong>

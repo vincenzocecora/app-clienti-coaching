@@ -166,14 +166,3 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 
 .input-kg-rep::placeholder { color: #c9c9c9; opacity: 1; }@keyframes scivolamento-pagina { from { transform: translateX(12px); } to { transform: translateX(0); } }
 .scivolamento-pagina { animation: scivolamento-pagina .16s ease-out both; }
-/* App bordeaux invertita approvata */
-:root{--sfondo:#4d0000;--testo:#fff;--bordo:rgba(255,255,255,.45)}
-body,.container{background:#4d0000!important;color:#fff!important}
-.card,.sezione,.sezione .corpo,.scheda-intestazione,.login-card{background:#5c0505!important;color:#fff!important;border-color:rgba(255,255,255,.45)!important}
-input,select,textarea{background:#6b0f0f!important;color:#fff!important;border-color:rgba(255,255,255,.5)!important}
-input::placeholder,textarea::placeholder{color:rgba(255,255,255,.7)!important}
-a,.scheda-titolo,.nota-btn{color:#fff!important}
-.btn.secondario{background:#6b0f0f!important;color:#fff!important;border-color:#fff!important}
-.tabella th,.tabella td{color:#fff!important;border-color:rgba(255,255,255,.35)!important}
-.messaggio,.errore,.ok{background:#6b0f0f!important;color:#fff!important}
-@media print{body,.container,.card,.sezione{background:#fff!important;color:#000!important}}
