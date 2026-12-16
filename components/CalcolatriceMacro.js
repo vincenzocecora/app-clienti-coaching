@@ -7,6 +7,7 @@ import { ALIMENTI, cercaAlimenti } from './GeneratoreAlimentare';
 import CercaSulWeb from './CercaSulWeb';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento } from '../lib/nutrienti';
+import ReportGenerale from './ReportGenerale';
 
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
@@ -84,6 +85,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   const [ricercaData, setRicercaData] = useState('');
   const [erroreData, setErroreData] = useState('');
   const [creaAperto, setCreaAperto] = useState(false);
+  const [reportAperto, setReportAperto] = useState(false);
   const [temporanei, setTemporanei] = useState([]);
   const [scostamentoGiorni, setScostamentoGiorni] = useState(0);
   const [animazioneGiorni, setAnimazioneGiorni] = useState(false);
@@ -559,6 +561,14 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
         </button>
       </div>
 
+      <button
+        type="button"
+        onClick={() => setReportAperto(true)}
+        style={{ width: '100%', marginTop: 8, background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
+      >
+        Report generale
+      </button>
+
       {calendarioAperto && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 20, overflowY: 'auto', background: '#fff' }}>
           <div style={{ background: GRADIENTE, padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
@@ -645,6 +655,21 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
             >
               Apri giornata
             </button>
+          </div>
+        </div>
+      )}
+
+      {reportAperto && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 22, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)' }}>
+          <div style={{ background: GRADIENTE, padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+            <button type="button" onClick={() => setReportAperto(false)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+            <span style={{ color: '#fff', fontWeight: 700, fontSize: 12 }}>REPORT GENERALE</span>
+            <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
+          </div>
+          <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
+            {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
+            {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', margin: '1px 0 12px' }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
+            <ReportGenerale dati={dati} dataIso={dataSelezionata} />
           </div>
         </div>
       )}
