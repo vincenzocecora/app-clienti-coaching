@@ -178,3 +178,6 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .errore,.errore *,.messaggio,.messaggio *,.ok,.ok *{color:#000!important}
 .pagina-login form button.btn{background:#fff!important;color:#4d0000!important}
 .pagina-login a[href="/info/chi-sono"],.pagina-login a[href="/info/panoramica-app"]{background:#fff!important;color:#4d0000!important}
+.pagina-login form button.btn,.pagina-login a[href="/info/chi-sono"],.pagina-login a[href="/info/panoramica-app"]{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;color:#4d0000!important}
+button.riquadro-home, .riquadro-home:has(textarea){background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;border-radius:18px!important;overflow:hidden!important;color:#4d0000!important}
+button.riquadro-home *, .riquadro-home:has(textarea) > button *{color:#4d0000!important}
