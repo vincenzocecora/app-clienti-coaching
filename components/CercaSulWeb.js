@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { arricchisciAlimento, extraDaOpenFoodFacts } from '../lib/nutrienti';
 
 const numero = (v) => {
   const n = parseFloat(String(v ?? '').replace(',', '.'));
@@ -45,6 +46,7 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
           c,
           p,
           g,
+          ...extraDaOpenFoodFacts(nutrimenti),
         };
       }).filter(Boolean).filter((a) => {
         const chiave = a.nome.toLowerCase();
@@ -67,7 +69,7 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
     const c = numero(scelto.c) || 0;
     const p = numero(scelto.p) || 0;
     const g = numero(scelto.g) || 0;
-    onUsa({ nome: scelto.nome.trim(), kcal: Math.round(c * 4 + p * 4 + g * 9), c, p, g }, salva);
+    onUsa(arricchisciAlimento({ ...scelto, nome: scelto.nome.trim(), kcal: Math.round(c * 4 + p * 4 + g * 9), c, p, g }), salva);
     setAperto(false);
     setScelto(null);
   };
@@ -77,7 +79,7 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
       <button
         type="button"
         onClick={cerca}
-        style={{ width: '100%', textAlign: 'left', background: '#f6f0f0', border: '2px solid #4d0000', borderRadius: 8, padding: '8px 10px', cursor: 'pointer', color: '#000' }}
+        style={{ width: '100%', textAlign: 'left', background: '#6b0f0f', border: '2px solid #4d0000', borderRadius: 8, padding: '8px 10px', cursor: 'pointer', color: '#000' }}
       >
         <strong style={{ color: '#4d0000', fontSize: 14 }}>Cerca sul web</strong>
         <span style={{ display: 'block', fontSize: 11, color: '#666' }}>“{query}”</span>
@@ -92,7 +94,7 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
               key={a.nome}
               type="button"
               onClick={() => setScelto({ ...a, c: String(a.c).replace('.', ','), p: String(a.p).replace('.', ','), g: String(a.g).replace('.', ',') })}
-              style={{ display: 'block', width: '100%', textAlign: 'left', background: '#f6f0f0', border: '1px solid #ddd', borderRadius: 7, padding: '7px 9px', marginBottom: 5, cursor: 'pointer', color: '#000', fontSize: 13 }}
+              style={{ display: 'block', width: '100%', textAlign: 'left', background: '#6b0f0f', border: '1px solid #ddd', borderRadius: 7, padding: '7px 9px', marginBottom: 5, cursor: 'pointer', color: '#000', fontSize: 13 }}
             >
               <strong>{a.nome}</strong>
               {a.marca && <span style={{ display: 'block', fontSize: 10, color: '#666' }}>{a.marca}</span>}
@@ -102,7 +104,7 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
           {scelto && (
             <div>
               <div style={{ fontSize: 13, marginBottom: 6 }}><strong>{scelto.nome}</strong></div>
-              <div style={{ fontSize: 11, color: '#666', marginBottom: 6 }}>Controlla i valori per 100g, poi scegli:</div>
+              <div style={{ fontSize: 11, color: '#666', marginBottom: 6 }}>Controlla i valori per 100g, poi scegli. Sodio, potassio, fibre, saturi e zuccheri dal web, se disponibili, vanno nel Report generale; i mancanti saranno stimati e segnalati.</div>
               <div style={{ display: 'flex', gap: 5, marginBottom: 8 }}>
                 {['c', 'p', 'g'].map((k) => (
                   <label key={k} style={{ flex: 1, fontSize: 11, color: '#666' }}>

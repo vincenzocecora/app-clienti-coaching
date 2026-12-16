@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
+import { arricchisciAlimento, extraDaOpenFoodFacts } from '../lib/nutrienti';
 
 const numero = (v) => {
   const n = parseFloat(String(v ?? '').replace(',', '.'));
@@ -87,7 +88,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
         return;
       }
       const nome = marca && !nomeBase.toLowerCase().includes(marca.toLowerCase()) ? `${nomeBase} (${marca})` : nomeBase;
-      setScelto({ nome, marca, c: String(c).replace('.', ','), p: String(p).replace('.', ','), g: String(g).replace('.', ',') });
+      setScelto({ nome, marca, c: String(c).replace('.', ','), p: String(p).replace('.', ','), g: String(g).replace('.', ','), ...extraDaOpenFoodFacts(n) });
     } catch (e) {
       if (apertoRef.current) setErrore('Prodotto non trovato: riclicca l’icona per riprovare, oppure usa Cerca sul web o Crea alimento.');
     } finally { setCaricamento(false); }
@@ -134,7 +135,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
   const usa = (salva) => {
     if (!scelto) return;
     const c = numero(scelto.c) || 0; const p = numero(scelto.p) || 0; const g = numero(scelto.g) || 0;
-    onUsa({ nome: scelto.nome.trim(), kcal: Math.round(c * 4 + p * 4 + g * 9), c, p, g }, salva);
+    onUsa(arricchisciAlimento({ ...scelto, nome: scelto.nome.trim(), kcal: Math.round(c * 4 + p * 4 + g * 9), c, p, g }), salva);
     setAperto(false); setScelto(null); setCodice('');
   };
 
@@ -154,7 +155,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
           {scelto && (
             <div style={{ marginTop: 8 }}>
               <div style={{ fontSize: 13, marginBottom: 6 }}><strong>{scelto.nome}</strong></div>
-              <div style={{ fontSize: 11, color: '#666', marginBottom: 6 }}>Controlla i valori per 100g, poi scegli:</div>
+              <div style={{ fontSize: 11, color: '#666', marginBottom: 6 }}>Controlla i valori per 100g, poi scegli. Sodio, potassio, fibre, saturi e zuccheri dal prodotto, se disponibili, vanno nel Report generale; i mancanti saranno stimati e segnalati.</div>
               <div style={{ display: 'flex', gap: 5, marginBottom: 8 }}>
                 {['c', 'p', 'g'].map((k) => (
                   <label key={k} style={{ flex: 1, fontSize: 11, color: '#666' }}>{k.toUpperCase()}

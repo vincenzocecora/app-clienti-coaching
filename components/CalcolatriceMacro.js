@@ -6,6 +6,7 @@ import Tendina from './Tendina';
 import { ALIMENTI, cercaAlimenti } from './GeneratoreAlimentare';
 import CercaSulWeb from './CercaSulWeb';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
+import { arricchisciAlimento } from '../lib/nutrienti';
 
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
@@ -95,7 +96,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   );
   const diario = dati.diarioAlimentare || {};
   const alimentiPersonalizzati = dati.alimentiPersonalizzati || [];
-  const tuttiAlimenti = [...new Map([...ALIMENTI, ...alimentiPersonalizzati, ...temporanei].map((a) => [a.nome.toLowerCase(), a])).values()];
+  const tuttiAlimenti = [...new Map([...ALIMENTI, ...alimentiPersonalizzati.map(arricchisciAlimento), ...temporanei.map(arricchisciAlimento)].map((a) => [a.nome.toLowerCase(), a])).values()];
   const giorno = diario[dataSelezionata] || {};
   const pasti = giorno.pasti?.length ? giorno.pasti : pastiVuoti();
   const rigaIdx = Math.max(0, righe.findIndex((r) => r.nome && r.nome === giorno.rigaNome));
@@ -187,7 +188,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   const salvaAlimentoCreato = () => {
     const nome = nuovoAlimento.nome.trim();
     if (!nome) { setErroreCreazione('Scrivi il nome dell\'alimento.'); return; }
-    const alimento = { nome, kcal: kcalNuovoAlimento, c: numero(nuovoAlimento.c), p: numero(nuovoAlimento.p), g: numero(nuovoAlimento.g) };
+    const alimento = arricchisciAlimento({ nome, kcal: kcalNuovoAlimento, c: numero(nuovoAlimento.c), p: numero(nuovoAlimento.p), g: numero(nuovoAlimento.g) });
     const altri = alimentiPersonalizzati.filter((a) => a.nome.toLowerCase() !== nome.toLowerCase());
     if (onAlimentiPersonalizzati) onAlimentiPersonalizzati([...altri, alimento]);
     setNuovoAlimento({ nome: '', c: '', p: '', g: '' });

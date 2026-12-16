@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { kcalDaMacro } from '../lib/scheda';
+import { arricchisciAlimento } from '../lib/nutrienti';
 import Tendina from './Tendina';
 import CercaSulWeb from './CercaSulWeb';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
@@ -123,7 +124,8 @@ export const ALIMENTI = [
   ['Yogurt greco 5%', 97, 3.6, 9, 5], ['Proteine isolate', 370, 4, 85, 2], ['Caseina in polvere', 360, 6, 78, 3],
   ['Gainer', 390, 65, 20, 5], ['Bevanda proteica', 65, 5, 10, 0.3], ['Energy drink', 45, 11, 0, 0],
   ['Tè freddo', 30, 7, 0, 0], ['Acqua di cocco', 19, 4, 0.7, 0.2], ['Smoothie alla frutta', 60, 13, 1, 0.5],
-].map(([nome, kcal, c, p, g]) => ({ nome, kcal, c, p, g }));
+  ['Sale', 0, 0, 0, 0],
+].map(([nome, kcal, c, p, g]) => arricchisciAlimento({ nome, kcal, c, p, g }));
 
 
 const ALIAS_ALIMENTI = {
@@ -433,7 +435,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
   };
   target.kcal = kcalDaMacro(target.p, target.c, target.g) || parseFloat(riga.target) || 0;
 
-  const tutti = [...new Map([...ALIMENTI, ...extra, ...temporanei].map((a) => [a.nome.toLowerCase(), a])).values()];
+  const tutti = [...new Map([...ALIMENTI, ...extra.map(arricchisciAlimento), ...temporanei.map(arricchisciAlimento)].map((a) => [a.nome.toLowerCase(), a])).values()];
   const aggiungi = (pasto, nome) => {
     if (!nome || scelti[pasto].includes(nome)) return;
     setScelti({ ...scelti, [pasto]: [...scelti[pasto], nome] });
@@ -549,7 +551,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               const c = parseFloat(String(personalizzato.c).replace(',', '.')) || 0, p = parseFloat(String(personalizzato.p).replace(',', '.')) || 0, g = parseFloat(String(personalizzato.g).replace(',', '.')) || 0;
               if (!personalizzato.nome.trim()) return;
               const nome = personalizzato.nome.trim();
-              if (onAlimentiPersonalizzati) onAlimentiPersonalizzati([...extra.filter((a) => a.nome.toLowerCase() !== nome.toLowerCase()), { nome, kcal: Math.round(c * 4 + p * 4 + g * 9), c, p, g }]);
+              if (onAlimentiPersonalizzati) onAlimentiPersonalizzati([...extra.filter((a) => a.nome.toLowerCase() !== nome.toLowerCase()), arricchisciAlimento({ nome, kcal: Math.round(c * 4 + p * 4 + g * 9), c, p, g })]);
               setPersonalizzato({ nome: '', c: '', p: '', g: '' });
             }}>✓</button>
           </div>
