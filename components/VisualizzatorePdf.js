@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import Contatti from './Contatti';
 export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
   const [pagina, setPagina] = useState(1);
+  const [zoom, setZoom] = useState(null);
   const ref = useRef(null);
   function scorri() {
     const el = ref.current;
@@ -19,12 +20,18 @@ export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
       <div ref={ref} onScroll={scorri} style={{ flex: 1, display: 'flex', overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch' }}>
         {Array.from({ length: pagine }, (_, i) => (
           <div key={i} style={{ flex: '0 0 100%', scrollSnapAlign: 'start', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 8px', boxSizing: 'border-box' }}>
-            <img src={`/info-immagini/${cartella}/pagina-${i + 1}.jpg`} alt={`${titolo} pagina ${i + 1}`} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block' }} />
+            <img onClick={() => setZoom(i + 1)} src={`/info-immagini/${cartella}/pagina-${i + 1}.jpg`} alt={`${titolo} pagina ${i + 1}`} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block' }} />
           </div>
         ))}
       </div>
-      <div style={{ flex: '0 0 auto', color: '#fff', textAlign: 'center', fontWeight: 800, padding: '6px 0 2px' }}>← scorri laterale →&nbsp;&nbsp;{pagina} / {pagine}</div>
+      <div style={{ flex: '0 0 auto', color: '#fff', textAlign: 'center', fontWeight: 800, padding: '6px 0 2px' }}>← scorri laterale · tocca per zoom →&nbsp;&nbsp;{pagina} / {pagine}</div>
       <div style={{ flex: '0 0 auto', padding: '2px 0 8px' }}><Contatti chiaro centro /></div>
+      {zoom && (
+        <div onClick={() => setZoom(null)} style={{ position: 'fixed', inset: 0, background: '#4d0000', zIndex: 200, overflow: 'auto', WebkitOverflowScrolling: 'touch' }}>
+          <img src={`/info-immagini/${cartella}/pagina-${zoom}.jpg`} alt={`${titolo} pagina ${zoom} ingrandita`} style={{ width: '200%', maxWidth: 'none', display: 'block' }} />
+          <div style={{ position: 'fixed', bottom: 14, left: 0, right: 0, textAlign: 'center', color: '#fff', fontWeight: 800, textShadow: '0 1px 4px #000' }}>Tocca per chiudere zoom</div>
+        </div>
+      )}
     </div>
   );
 }
