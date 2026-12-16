@@ -300,7 +300,7 @@ export default function Cliente() {
             {!chatAperta && nuoviCoach.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
                 {nuoviCoach.map((m) => (
-                  <div key={m.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#fff', border: '2px solid #4d0000', color: '#230000', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
+                  <div key={m.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#fff', border: '2px solid #4d0000', color: '#000', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
                     <div>{m.testo}</div>
                     <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(m.created_at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
                   </div>
@@ -313,7 +313,7 @@ export default function Cliente() {
                 {thread.length > 0 && (
                   <div ref={threadRef} style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 260, overflowY: 'auto' }}>
                     {thread.map((msg) => (
-                      <div key={msg.id} style={{ alignSelf: msg.lato === 'cliente' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'cliente' ? '#4d0000' : '#fff', border: msg.lato === 'cliente' ? 'none' : '2px solid #4d0000', color: msg.lato === 'cliente' ? '#fff' : '#230000', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
+                      <div key={msg.id} style={{ alignSelf: msg.lato === 'cliente' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'cliente' ? '#4d0000' : '#fff', border: msg.lato === 'cliente' ? 'none' : '2px solid #4d0000', color: msg.lato === 'cliente' ? '#fff' : '#000', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
                         <div>{msg.testo}</div>
                         <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
                       </div>
