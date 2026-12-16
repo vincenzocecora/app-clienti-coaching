@@ -589,7 +589,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
           <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>MACRO DA GENERARE</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             {righe.map((r, i) => (
-              <button key={i} type="button" onClick={() => setRigaIdx(i)} style={{ textAlign: 'left', background: '#fff', border: i === rigaIdx ? '6px solid #4d0000' : '1px solid #ccc', borderRadius: 6, padding: '6px 9px', fontSize: 13, cursor: 'pointer', color: '#4d0000' }}>
+              <button key={i} type="button" onClick={() => setRigaIdx(i)} style={{ textAlign: 'left', background: '#fff', border: i === rigaIdx ? '6px solid #4d0000' : '1px solid #ccc', borderRadius: 6, padding: '6px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}>
                 <strong style={{ color: '#4d0000' }}>{r.nome || 'Riga'}</strong>{'  '}<strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
               </button>
             ))}
@@ -597,7 +597,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
           <div style={{ fontWeight: 700, fontSize: 13, margin: '14px 0 6px' }}>SELEZIONE ALIMENTI</div>
           {PASTI.map((pasto) => (
             <div key={pasto} style={{ marginBottom: 10 }}>
-              <div style={{ fontWeight: 800, fontSize: 12.5, color: '#4d0000' }}>{pasto}</div>
+              <div style={{ fontWeight: 800, fontSize: 14, color: '#000', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 6, padding: '4px 8px', marginBottom: 4 }}>{pasto}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, margin: '4px 0' }}>
                 {scelti[pasto].map((nome) => (
                   <SwipeElimina
@@ -629,7 +629,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               {(ricerca[pasto] || '').trim() && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
                   {cercaAlimenti(ricerca[pasto], tutti, 8).map(({ alimento: a, motivo }) => (
-                    <button key={a.nome} type="button" onClick={() => { aggiungi(pasto, a.nome); setRicerca({ ...ricerca, [pasto]: '' }); }} style={{ textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 6, padding: '7px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}><strong>{a.nome}</strong>{motivo && <span style={{ display: 'block', fontSize: 10, color: '#333' }}>{motivo}</span>} <span style={{ fontSize: 9, color: '#333' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span></button>
+                    <button key={a.nome} type="button" onClick={() => { aggiungi(pasto, a.nome); setRicerca({ ...ricerca, [pasto]: '' }); }} style={{ textAlign: 'left', background: '#fff', border: '1px solid #ddd', borderRadius: 6, padding: '7px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}><strong>{a.nome}</strong>{motivo && <span style={{ display: 'block', fontSize: 10, color: '#333' }}>{motivo}</span>} <span style={{ fontSize: 9, color: '#333' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span></button>
                   ))}
                   <CercaSulWeb ricerca={ricerca[pasto]} onUsa={(alimento, salva) => {
                     if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati([...extra.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
@@ -667,7 +667,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               if (!items.length) return null;
               return (
                 <div key={pasto} style={{ marginBottom: 8 }}>
-                  <div style={{ fontWeight: 800, fontSize: 12.5, color: '#4d0000' }}>{pasto}</div>
+                  <div style={{ fontWeight: 800, fontSize: 14, color: '#000', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 6, padding: '4px 8px', marginBottom: 4 }}>{pasto}</div>
                   {items.map((a, i) => (
                     <SwipeElimina
                       key={`${a.nome}-${a.grammi}-${a.fissato ? 'fissato' : 'libero'}`}

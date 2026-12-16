@@ -535,7 +535,6 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                       />
                       <span style={{ fontSize: 11 }}>g</span>
                     </span>
-                    <button type="button" aria-label={`Elimina ${alimento.nome}`} onClick={() => eliminaAlimento(indicePasto, indiceAlimento)} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>
                   </SwipeElimina>
                 ))}
 
