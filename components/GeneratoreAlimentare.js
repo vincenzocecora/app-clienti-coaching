@@ -538,8 +538,8 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               <div style={{ fontWeight: 800, fontSize: 12.5, color: '#4d0000' }}>{pasto}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, margin: '4px 0' }}>
                 {scelti[pasto].map((nome) => (
-                  <span key={nome} style={{ background: '#6b0f0f', border: '1px solid #4d0000', borderRadius: 12, padding: '3px 8px', fontSize: 12 }}>
-                    {nome} {(() => { const a = tutti.find((x) => x.nome === nome); return a ? <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span> : null; })()} <button type="button" onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#4d0000', fontWeight: 800, padding: 0 }}>×</button>
+                  <span key={nome} style={{ background: '#6b0f0f', border: '1px solid #4d0000', borderRadius: 12, padding: '3px 8px', fontSize: 12, color: '#fff', fontWeight: 600 }}>
+                    {nome} {(() => { const a = tutti.find((x) => x.nome === nome); return a ? <span style={{ fontSize: 9, color: '#bbb', fontWeight: 400 }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span> : null; })()} <button type="button" onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#fff', fontWeight: 800, padding: 0 }}>×</button>
                   </span>
                 ))}
               </div>
@@ -618,8 +618,8 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                 </div>
               );
             })}
-            <div style={{ background: '#6b0f0f', border: '1px solid #ccc', borderRadius: 6, padding: 9, marginTop: 10, fontSize: 13 }}>
-              <strong>Totali:</strong> <strong>K</strong>{Math.round(risultato.totali.kcal)}{'  '}<strong>C</strong>{Math.round(risultato.totali.c)}{'  '}<strong>P</strong>{Math.round(risultato.totali.p)}{'  '}<strong>G</strong>{Math.round(risultato.totali.g)}<br />
+            <div style={{ background: '#6b0f0f', border: '1px solid #ccc', borderRadius: 6, padding: 9, marginTop: 10, fontSize: 13, color: '#c9c9c9' }}>
+              <span style={{ color: '#fff' }}><strong>Totali:</strong> <strong>K</strong>{Math.round(risultato.totali.kcal)}{'  '}<strong>C</strong>{Math.round(risultato.totali.c)}{'  '}<strong>P</strong>{Math.round(risultato.totali.p)}{'  '}<strong>G</strong>{Math.round(risultato.totali.g)}</span><br />
               Target: K{target.kcal}  C{target.c}  P{target.p}  G{target.g} · scarto {Math.round(risultato.totali.kcal - target.kcal)} kcal
               {Math.abs(risultato.totali.kcal - target.kcal) > 80 && <div style={{ marginTop: 6 }}>Con questi alimenti i macro non tornano del tutto: prova ad aggiungere una fonte di {risultato.totali.c < target.c ? 'carboidrati' : risultato.totali.p < target.p ? 'proteine' : 'grassi'} o a cambiare qualche alimento, poi rigenera.</div>}
             </div>
