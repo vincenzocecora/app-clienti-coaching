@@ -3,6 +3,25 @@ import { useEffect } from 'react';
 const TESTI = ['apri la scheda','torna al menù','torna al menu','consigli & elenchi','consigli&elenchi','dati','macro & integrazione','macro&integrazione','allenamento','andamento peso','invia peso','generatore alimentare','generatorealimentare','consiglielenchi','consigli elenchi','genera giornata','calcolatrice macro','calcolatricemacro'];
 export default function TransizionePagina() {
   useEffect(() => {
+    const dissolvi = () => {
+      const principale = document.querySelector('main');
+      if (!principale) return;
+      principale.classList.remove('dissolvenza-pagina');
+      void principale.offsetWidth;
+      principale.classList.add('dissolvenza-pagina');
+      setTimeout(() => principale.classList.remove('dissolvenza-pagina'), 320);
+    };
+    dissolvi();
+    const alClic = (e) => {
+      const el = e.target.closest && e.target.closest('button, a[href]');
+      if (!el) return;
+      setTimeout(dissolvi, 60);
+      setTimeout(dissolvi, 380);
+    };
+    document.addEventListener('click', alClic, true);
+    return () => document.removeEventListener('click', alClic, true);
+  }, []);
+  useEffect(() => {
     const chiave = 'posizione-scroll:' + window.location.pathname + window.location.search;
     try {
       const salvata = sessionStorage.getItem(chiave);
