@@ -565,7 +565,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               </div>
               <div style={{ display: 'flex', gap: 5 }}>
                 <select value="" onChange={(e) => aggiungi(pasto, e.target.value)} style={{ fontSize: 16, padding: '2px 4px', width: 92, flex: '0 0 92px', background: '#fff', color: '#000' }} aria-label={`Aggiungi alimento ${pasto}`}>
-                  <option value="">+ Alimenti</option>
+                  <option value="">+</option>
                   {[...tutti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => <option key={a.nome} value={a.nome}>{a.nome} — K{a.kcal} C{a.c} P{a.p} G{a.g}</option>)}
                 </select>
                 <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
