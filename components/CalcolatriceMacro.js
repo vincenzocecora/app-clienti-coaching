@@ -14,8 +14,8 @@ const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
 const GRADIENTE = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
 
-// Clic sul riquadro grammatura: seleziona tutto il testo, così si
-// scrive subito la grammatura nuova sopra quella presente.
+// Clic su grammatura o barra Cerca alimento: seleziona tutto il
+// testo presente, così si scrive subito sopra quello già inserito.
 function selezionaGrammatura(e) {
   const campoGrammi = e.currentTarget;
   requestAnimationFrame(() => {
@@ -562,6 +562,8 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                     <input
                       placeholder="Cerca alimento…"
                       value={ricerca[indicePasto] || ''}
+                      onFocus={selezionaGrammatura}
+                      onClick={selezionaGrammatura}
                       onChange={(e) => setRicerca({ ...ricerca, [indicePasto]: e.target.value })}
                       style={{ ...campo, width: '100%', minWidth: 0, boxSizing: 'border-box', paddingRight: 42, fontWeight: 700 }}
                       aria-label={`Cerca alimento ${pasto.nome}`}
