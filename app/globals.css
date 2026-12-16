@@ -176,3 +176,5 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .pagina-login,.pagina-login *,.home-trasparente,.home-trasparente *{color:#fff!important}
 .pagina-login button[type="submit"]{background:#fff!important;color:#4d0000!important}
 .errore,.errore *,.messaggio,.messaggio *,.ok,.ok *{color:#000!important}
+.pagina-login form button.btn{background:#fff!important;color:#4d0000!important}
+.pagina-login a[href="/info/chi-sono"],.pagina-login a[href="/info/panoramica-app"]{background:#fff!important;color:#4d0000!important}
