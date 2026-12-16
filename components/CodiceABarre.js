@@ -31,12 +31,20 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
     const scannerAttivo = scannerRef.current;
     scannerRef.current = null;
     setScanner(false);
+    document.querySelectorAll('video').forEach((video) => {
+      try { video.srcObject?.getTracks?.().forEach((traccia) => traccia.stop()); video.srcObject = null; } catch (e) {}
+    });
     if (scannerAttivo) {
       try { await scannerAttivo.stop(); } catch (e) { /* già fermo */ }
       try { scannerAttivo.clear(); } catch (e) { /* già pulito */ }
     }
   };
-  useEffect(() => () => { fermaScanner(); }, []);
+  useEffect(() => {
+    const fermaSeNascosta = () => { if (document.hidden) fermaScanner(); };
+    document.addEventListener('visibilitychange', fermaSeNascosta);
+    window.addEventListener('pagehide', fermaScanner);
+    return () => { document.removeEventListener('visibilitychange', fermaSeNascosta); window.removeEventListener('pagehide', fermaScanner); fermaScanner(); };
+  }, []);
   useEffect(() => {
     apertoRef.current = aperto;
     if (!aperto) {
