@@ -23,7 +23,7 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
   const invia = () => { const t = testo.trim(); if (!onInvia) return; if (!conFame && !t) return; onInvia(conFame ? `Fame ${fame}/10${t ? ` — ${t}` : ''}` : t, settimana); setTesto(''); };
   return (
     <div style={{ marginTop: 14, marginBottom: 16, border: conFame ? '2px solid #4d0000' : 'none', borderRadius: 8, overflow: 'hidden' }}>
-      <button type="button" onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '5px 10px', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+      <button type="button" onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '5px 10px', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
         {aperto ? '▾' : '▸'} {titolo || 'Note generali'}
       </button>
       <Tendina aperto={aperto}>

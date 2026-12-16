@@ -187,7 +187,7 @@ export default function SchedaCliente() {
           Sono passati più di 10 giorni dalla data del tuo check.<br />
           Contatta il coach per fissare il nuovo check e riattivare la tua programmazione.
         </p>
-        <a href="https://wa.me/393468272627" style={{ display: 'inline-block', background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', textDecoration: 'none', fontWeight: 700, borderRadius: 8, padding: '12px 22px', marginBottom: 18 }}>WhatsApp 346 82 72 627</a>
+        <a href="https://wa.me/393468272627" style={{ display: 'inline-block', background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', textDecoration: 'none', fontWeight: 700, borderRadius: 8, padding: '12px 22px', marginBottom: 18 }}>WhatsApp 346 82 72 627</a>
         <Contatti centro />
         <div style={{ marginTop: 26 }}>
           <button type="button" className="btn secondario" onClick={async () => { await supabase.auth.signOut(); router.replace('/login'); }}>Esci</button>
@@ -202,7 +202,7 @@ export default function SchedaCliente() {
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)' }}>
         <Filigrana />
-        <div className="no-stampa" style={{ background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+        <div className="no-stampa" style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <button type="button" onClick={() => apriSezione(null)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           {sezione === 'allenamento' && <TimerAllenamento />}
           <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
@@ -241,19 +241,19 @@ export default function SchedaCliente() {
         <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <button className="btn secondario" onClick={() => router.push('/cliente')}>← Torna al menù</button>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
+            <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-          <button type="button" onClick={() => apriSezione('consigli')} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Consigli<br />Elenchi</button>
-          <button type="button" onClick={() => apriSezione('generatore')} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Generatore<br />alimentare</button>
-          <button type="button" onClick={() => apriSezione('calcolatrice')} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Calcolatrice<br />macro</button>
+          <button type="button" onClick={() => apriSezione('consigli')} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Consigli<br />Elenchi</button>
+          <button type="button" onClick={() => apriSezione('generatore')} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Generatore<br />alimentare</button>
+          <button type="button" onClick={() => apriSezione('calcolatrice')} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Calcolatrice<br />macro</button>
         </div>
         <NomeData dati={dati} />
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" onClick={() => apriSezione('dati')} style={{ flex: 1, background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Dati</button>
-          <button type="button" onClick={() => apriSezione('macro')} style={{ flex: 1, background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Macro &amp; Integrazione</button>
-          <button type="button" onClick={() => apriSezione('allenamento')} style={{ flex: 1, background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Allenamento</button>
+          <button type="button" onClick={() => apriSezione('dati')} style={{ flex: 1, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Dati</button>
+          <button type="button" onClick={() => apriSezione('macro')} style={{ flex: 1, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Macro &amp; Integrazione</button>
+          <button type="button" onClick={() => apriSezione('allenamento')} style={{ flex: 1, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Allenamento</button>
         </div>
         <div style={{ marginTop: 16 }}>
           <SchedaView dati={dati} sezioni={[8]} senzaIntestazione />
@@ -283,7 +283,7 @@ function NomeData({ dati }) {
 // Pagina "Consigli & Elenchi": note generali e alimenti consigliati,
 // uguali per tutti i clienti (testi del coach).
 function ConsigliElenchi() {
-  const titolo = { margin: 0, background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', fontWeight: 700, fontSize: 13.5, padding: '8px 11px' };
+  const titolo = { margin: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 13.5, padding: '8px 11px' };
   const voce = { fontWeight: 800, fontSize: 12.5, color: '#4d0000', margin: '10px 0 4px' };
   const testo = { fontSize: 12.5, lineHeight: 1.45 };
   const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 12, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
