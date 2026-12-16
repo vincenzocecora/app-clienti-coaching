@@ -416,6 +416,7 @@ function generaGiornata(perPasto, target) {
 
 export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlimentiPersonalizzati }) {
   const [salvateAperte, setSalvateAperte] = useState(false);
+  const [giornataDaEliminare, setGiornataDaEliminare] = useState(null);
   const risultatoRef = useRef(null);
   const righe = useMemo(() => (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi), [dati]);
   const [rigaIdx, setRigaIdx] = useState(0);
@@ -468,6 +469,25 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
   target.kcal = kcalDaMacro(target.p, target.c, target.g) || parseFloat(riga.target) || 0;
 
   const tutti = [...new Map([...ALIMENTI, ...extra.map(arricchisciAlimento), ...temporanei.map(arricchisciAlimento)].map((a) => [a.nome.toLowerCase(), a])).values()];
+  // Tasto Reset in alto a destra (accanto a nome/data): cancella i dati
+  // presenti nella pagina del Generatore, tranne le giornate salvate
+  // (dati.giornateAlimentari) e gli alimenti personalizzati nella scheda.
+  useEffect(() => {
+    const resetta = () => {
+      setRigaIdx(0);
+      setScelti({ Colazione: [], Spuntino: [], Pranzo: [], Cena: [] });
+      setRisultato(null);
+      setRicerca({});
+      setCodiceAperto({});
+      setTemporanei([]);
+      setPersonalizzato({ nome: '', c: '', p: '', g: '' });
+      setGiornataDaEliminare(null);
+      try { window.localStorage.removeItem(`generatore-stato:${window.location.pathname}`); } catch { /* lo stato azzerato viene comunque risalvato dall'effetto sopra */ }
+    };
+    window.addEventListener('generatore-reset', resetta);
+    return () => window.removeEventListener('generatore-reset', resetta);
+  }, []);
+
   const aggiungi = (pasto, nome) => {
     if (!nome || scelti[pasto].includes(nome)) return;
     setScelti({ ...scelti, [pasto]: [...scelti[pasto], nome] });
@@ -639,12 +659,23 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               {(dati.giornateAlimentari || []).map((giornata, i) => (
                 <div key={i} style={{ marginBottom: 8, fontSize: 12.5 }}>
                   <strong style={{ color: '#4d0000' }}>{giornata.riga || 'Giornata'}</strong> — <strong>K</strong>{giornata.totali?.kcal} <strong>C</strong>{giornata.totali?.c}{'  '}<strong>P</strong>{giornata.totali?.p}{'  '}<strong>G</strong>{giornata.totali?.g}
-                  {onElimina && <button type="button" onClick={() => onElimina(i)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', marginLeft: 6, padding: 0 }}>×</button>}
+                  {onElimina && <button type="button" onClick={() => setGiornataDaEliminare(i)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', marginLeft: 6, padding: 0 }}>×</button>}
                   {(giornata.pasti || []).map((x, j) => <div key={j}>{x.pasto}: {(x.alimenti || []).map((a) => `${a.nome} ${a.grammi}g`).join(' · ')}</div>)}
                 </div>
               ))}
             </div>
           </Tendina>
+        </div>
+      )}
+      {giornataDaEliminare !== null && (
+        <div role="dialog" aria-modal="true" aria-label="Conferma eliminazione giornata" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
+          <div style={{ width: '100%', maxWidth: 420, background: '#fff', border: '2px solid #4d0000', borderRadius: 14, padding: 20, boxSizing: 'border-box', textAlign: 'center' }}>
+            <div style={{ fontSize: 18, fontWeight: 800, color: '#000', marginBottom: 18 }}>Eliminare la giornata?</div>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="button" onClick={() => setGiornataDaEliminare(null)} style={{ flex: 1, background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Annulla</button>
+              <button type="button" onClick={() => { const indice = giornataDaEliminare; setGiornataDaEliminare(null); if (onElimina) onElimina(indice); }} style={{ flex: 1, background: '#4d0000', color: '#fff', border: '2px solid #4d0000', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Elimina</button>
+            </div>
+          </div>
         </div>
       )}
     </div>
