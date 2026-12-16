@@ -193,3 +193,5 @@ button.riquadro-home *, .riquadro-home:has(textarea) > button *{color:#4d0000!im
 .home-trasparente>div>div:first-child{background:transparent!important}
 .home-trasparente .riquadro-home:has(textarea) div[style*="background: rgb(255, 255, 255)"],.home-trasparente .riquadro-home:has(textarea) div[style*="background:#fff"]{color:#000!important}
 .home-trasparente .riquadro-home:has(textarea) div[style*="background: rgb(255, 255, 255)"] *{color:#000!important}
+body{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important}
+.home-trasparente .riquadro-home:has(textarea) textarea{border-color:#bebebe!important}
