@@ -35,6 +35,8 @@ export default function Coach() {
   const [messaggio, setMessaggio] = useState('');
   const [sezioniAperte, setSezioniAperte] = useState({});
   const [ricerca, setRicerca] = useState('');
+  const [ordinamento, setOrdinamento] = useState('iscrizione');
+  const [menuOrdina, setMenuOrdina] = useState(false);
   const [nuovaPassword, setNuovaPassword] = useState({});
   const [rinominaAperta, setRinominaAperta] = useState({});
   const [nuovoNome, setNuovoNome] = useState({});
@@ -347,9 +349,18 @@ export default function Coach() {
     .filter((c) => (c.nome || c.email || '').toLowerCase().includes(ricerca.toLowerCase()));
   // In attesa di approvazione in fondo alla lista; una volta approvati
   // tornano al loro posto cronologico (l'ordine della query è per data).
+  const prossimoCheckCliente = (cliente) => {
+    const mie = schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata).sort((x, y) => new Date(y.created_at || 0) - new Date(x.created_at || 0));
+    const data = mie[0]?.dati?.prossimoCheck?.data;
+    return data ? new Date(`${data}T00:00:00`).getTime() : Number.POSITIVE_INFINITY;
+  };
   const clientiAttivi = clientiFiltrati
     .filter((c) => c.stato !== 'disabled' && !String(c.stato || '').startsWith('trashed'))
-    .sort((a, b) => (a.stato === 'pending' ? 1 : 0) - (b.stato === 'pending' ? 1 : 0));
+    .sort((a, b) => {
+      if (ordinamento === 'nome') return ((a.stato === 'pending' ? 1 : 0) - (b.stato === 'pending' ? 1 : 0)) || (a.nome || a.email || '').localeCompare(b.nome || b.email || '', 'it');
+      if (ordinamento === 'check') return prossimoCheckCliente(a) - prossimoCheckCliente(b);
+      return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+    });
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
   const clientiCestinati = clientiFiltrati.filter((c) => String(c.stato || '').startsWith('trashed'));
   const schedeSenzaCliente = schede.filter((s) => !s.cliente_id && !s.dati?.cestinata);
@@ -534,10 +545,19 @@ export default function Coach() {
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'} style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
           <button className="btn secondario" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
+          <button className="btn secondario" onClick={() => setMenuOrdina(!menuOrdina)} title="Ordina clienti" aria-label="Ordina clienti" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 3l4 4H9v9H7V7H4zM16 21l-4-4h3V8h2v9h3z"/></svg></button>
           <button className="btn secondario" onClick={esci}>Esci</button>
         </div>
       </div>
       <div style={{ position: 'relative', zIndex: 1 }}>
+      {menuOrdina && <div className="card" style={{ position: 'relative', zIndex: 2 }}>
+        <strong>Ordina clienti</strong>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
+          <button className="btn secondario" onClick={() => { setOrdinamento('iscrizione'); setMenuOrdina(false); }}>Data di iscrizione</button>
+          <button className="btn secondario" onClick={() => { setOrdinamento('nome'); setMenuOrdina(false); }}>Nome</button>
+          <button className="btn secondario" onClick={() => { setOrdinamento('check'); setMenuOrdina(false); }}>Data prossimo check</button>
+        </div>
+      </div>}
       {messaggio && <div className="ok">{messaggio}</div>}
       {checkNonLetti.length > 0 && (
         <div style={{ background: 'var(--bordeaux)', color: '#fff', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
