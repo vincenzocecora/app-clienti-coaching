@@ -71,7 +71,7 @@ function ModuloLogin() {
         <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" className="login-logo" />
         <div style={{ color: '#fff', fontWeight: 800, letterSpacing: '2px', fontSize: 15, textAlign: 'center', marginTop: 2 }}>VINCENZO CECORA</div>
         <div className="login-titolo">NATURAL BODYBUILDING &amp; FITNESS</div>
-        <div className="login-sottotitolo">Vincenzo Cecora app coaching</div>
+        <div className="login-sottotitolo">APP COACHING</div>
         <div className="login-dettagli">Dott. Vincenzo Cecora</div>
       </div>
       <div className="login-card">
