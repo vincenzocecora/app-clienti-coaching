@@ -207,7 +207,7 @@ export default function Cliente() {
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)' }}>
         <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.28, pointerEvents: 'none', zIndex: 0 }} />
-        <div style={{ background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+        <div style={{ background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <button type="button" onClick={() => apriVista('menu')} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
         </div>
@@ -225,7 +225,7 @@ export default function Cliente() {
               <div style={{ fontSize: 15, fontWeight: 700, color: '#555' }}>kg</div>
             </div>
             <div style={{ textAlign: 'center', fontSize: 15, fontWeight: 800, color: '#4d0000', margin: '12px 0' }}>Peso selezionato: {pesoKg || '70'},{pesoGr} kg</div>
-            <button type="button" onClick={inviaPeso} style={{ display: 'flex', margin: '0 auto', alignItems: 'center', gap: 8, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '10px 22px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>Invia peso <Spunta /></button>
+            <button type="button" onClick={inviaPeso} style={{ display: 'flex', margin: '0 auto', alignItems: 'center', gap: 8, background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '10px 22px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>Invia peso <Spunta /></button>
           </div>
           {pesi.length === 0 && <p className="etichetta">Nessun peso registrato ancora. Invia il primo peso qui sopra.</p>}
           {pesi.length >= 2 && (
@@ -281,7 +281,7 @@ export default function Cliente() {
                 {schedeOrdinate.map((s) => (
                   <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: schedeOrdinate.length > 1 ? 8 : 0 }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: '#1a1a1a' }}>Programma {formattaData(s.dati?.dataScheda)}</span>
-                    <Link href={`/cliente/scheda/${s.id}`} style={{ display: 'inline-block', background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', borderRadius: 6, padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}>Apri la scheda</Link>
+                    <Link href={`/cliente/scheda/${s.id}`} style={{ display: 'inline-block', background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', borderRadius: 6, padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}>Apri la scheda</Link>
                   </div>
                 ))}
               </div>
@@ -324,7 +324,7 @@ export default function Cliente() {
             </Tendina>
             <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end', marginTop: 8 }}>
               <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, background: 'rgba(40,0,0,.58)', color: '#fff' }} />
-              <button type="button" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
+              <button type="button" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
             </div>
           </div>
         </div>

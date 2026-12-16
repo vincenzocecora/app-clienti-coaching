@@ -200,3 +200,4 @@ body{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)
 html{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;background-attachment:fixed!important}
 body{background-attachment:fixed!important;min-height:100dvh}
 .home-trasparente a[href="/info"]{background:#4d0000!important}
+.header,.barra-fissa{background:linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)!important}

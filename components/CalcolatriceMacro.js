@@ -9,7 +9,7 @@ import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
-const GRADIENTE = 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)';
+const GRADIENTE = 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)';
 
 function isoData(data) {
   const anno = data.getFullYear();
@@ -352,7 +352,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                   onClick={() => selezionaRiga(i)}
                   style={{
                     textAlign: 'left',
-                    background: i === rigaIdx ? '#f6f0f0' : '#fff',
+                    background: i === rigaIdx ? '#6b0f0f' : '#fff',
                     border: i === rigaIdx ? '2px solid #4d0000' : '1px solid #ccc',
                     borderRadius: 6,
                     padding: '6px 9px',
@@ -608,7 +608,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                           flex: '1 0 calc((100% - 30px) / 7)',
                           minWidth: 0,
                           height: 52,
-                          background: selezionata ? GRADIENTE : compilata ? '#f6f0f0' : '#fff',
+                          background: selezionata ? GRADIENTE : compilata ? '#6b0f0f' : '#fff',
                           color: selezionata ? '#fff' : altroMese ? '#aaa' : '#000',
                           border: selezionata || iso === oggi ? '2px solid #4d0000' : '1px solid #ccc',
                           borderRadius: 7,
@@ -631,7 +631,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                   <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#4d0000', display: 'inline-block' }} />
                   Giornata compilata
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: '#f6f0f0', border: '1px solid #4d0000', borderRadius: 7, padding: '7px 9px', marginTop: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: '#6b0f0f', border: '1px solid #4d0000', borderRadius: 7, padding: '7px 9px', marginTop: 10 }}>
                   <strong style={{ color: '#4d0000', fontSize: 13 }}>{formattaData(dataCalendario)}</strong>
                   <strong style={{ color: '#000', fontSize: 13, whiteSpace: 'nowrap' }}>{testoValori(totaleDataCalendario)}</strong>
                 </div>
@@ -664,13 +664,13 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                 <input placeholder="Es. Skyr bianco" value={nuovoAlimento.nome} onChange={(e) => setNuovoAlimento({ ...nuovoAlimento, nome: e.target.value })} style={{ ...campo, width: '100%' }} aria-label="Nome alimento" />
                 <div style={{ fontWeight: 700, fontSize: 13, color: '#4d0000', margin: '14px 0 5px' }}>Valori da aggiungere</div>
                 <div style={{ display: 'flex', gap: 5 }}>
-                  <div style={{ flex: '0 0 72px', textAlign: 'center', background: '#f6f0f0', border: '2px solid #4d0000', borderRadius: 6, padding: '2px 4px', fontWeight: 800, color: '#4d0000', fontSize: 16, boxSizing: 'border-box' }}>100g</div>
+                  <div style={{ flex: '0 0 72px', textAlign: 'center', background: '#6b0f0f', border: '2px solid #4d0000', borderRadius: 6, padding: '2px 4px', fontWeight: 800, color: '#4d0000', fontSize: 16, boxSizing: 'border-box' }}>100g</div>
                   {['c', 'p', 'g'].map((k) => (
                     <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={nuovoAlimento[k]} onChange={(e) => setNuovoAlimento({ ...nuovoAlimento, [k]: e.target.value })} style={{ ...campo, flex: 1, minWidth: 0, textAlign: 'center' }} aria-label={k.toUpperCase()} />
                   ))}
                 </div>
                 <div style={{ fontSize: 12, color: '#666', marginTop: 5 }}>Carboidrati, proteine e grassi per 100g</div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: '#f6f0f0', border: '1px solid #ccc', borderRadius: 7, padding: '7px 9px', marginTop: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: '#6b0f0f', border: '1px solid #ccc', borderRadius: 7, padding: '7px 9px', marginTop: 10 }}>
                   <span style={{ fontSize: 12.5, color: '#666' }}>Kcal calcolate in automatico</span>
                   <strong style={{ color: '#000', fontSize: 13 }}>K{kcalNuovoAlimento || '—'}</strong>
                 </div>
@@ -682,7 +682,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                   <>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                       {[...alimentiPersonalizzati].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => (
-                        <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#f6f0f0', border: '1px solid #ccc', borderRadius: 7, padding: '6px 9px', fontSize: 13 }}>
+                        <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#6b0f0f', border: '1px solid #ccc', borderRadius: 7, padding: '6px 9px', fontSize: 13 }}>
                           <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nome}</span>
                           <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
                           <button type="button" aria-label={`Elimina ${a.nome}`} onClick={() => eliminaAlimentoCreato(a.nome)} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>

@@ -478,7 +478,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
     setRisultato({ generati, totali });
   };
 
-  const titolo = { margin: 0, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
+  const titolo = { margin: 0, background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
   const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
   const corpo = { padding: 8 };
   const select = { fontSize: 16, padding: '6px 8px', maxWidth: '100%', background: '#fff' };
@@ -493,7 +493,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
           <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>MACRO DA GENERARE</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             {righe.map((r, i) => (
-              <button key={i} type="button" onClick={() => setRigaIdx(i)} style={{ textAlign: 'left', background: i === rigaIdx ? '#f6f0f0' : '#fff', border: i === rigaIdx ? '2px solid #4d0000' : '1px solid #ccc', borderRadius: 6, padding: '6px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}>
+              <button key={i} type="button" onClick={() => setRigaIdx(i)} style={{ textAlign: 'left', background: i === rigaIdx ? '#6b0f0f' : '#fff', border: i === rigaIdx ? '2px solid #4d0000' : '1px solid #ccc', borderRadius: 6, padding: '6px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}>
                 <strong style={{ color: '#4d0000' }}>{r.nome || 'Riga'}</strong>{'  '}<strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
               </button>
             ))}
@@ -504,7 +504,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               <div style={{ fontWeight: 800, fontSize: 12.5, color: '#4d0000' }}>{pasto}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, margin: '4px 0' }}>
                 {scelti[pasto].map((nome) => (
-                  <span key={nome} style={{ background: '#f6f0f0', border: '1px solid #4d0000', borderRadius: 12, padding: '3px 8px', fontSize: 12 }}>
+                  <span key={nome} style={{ background: '#6b0f0f', border: '1px solid #4d0000', borderRadius: 12, padding: '3px 8px', fontSize: 12 }}>
                     {nome} {(() => { const a = tutti.find((x) => x.nome === nome); return a ? <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span> : null; })()} <button type="button" onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#4d0000', fontWeight: 800, padding: 0 }}>×</button>
                   </span>
                 ))}
@@ -576,7 +576,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                         aria-label={`Grammi ${a.nome}`}
                         onBlur={(e) => modificaGrammiGenerati(pasto, a.nome, e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                        style={{ width: 64, height: 28, lineHeight: 1, fontSize: 16, padding: '1px 6px', textAlign: 'right', background: a.fissato ? '#f6f0f0' : '#fff', color: a.fissato ? '#4d0000' : '#000', border: a.fissato ? '2px solid #4d0000' : '1px solid #aaa', borderRadius: 6, boxSizing: 'border-box', fontWeight: 700 }}
+                        style={{ width: 64, height: 28, lineHeight: 1, fontSize: 16, padding: '1px 6px', textAlign: 'right', background: a.fissato ? '#6b0f0f' : '#fff', color: a.fissato ? '#4d0000' : '#000', border: a.fissato ? '2px solid #4d0000' : '1px solid #aaa', borderRadius: 6, boxSizing: 'border-box', fontWeight: 700 }}
                       />
                       <span>g</span>
                     </div>
@@ -584,7 +584,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                 </div>
               );
             })}
-            <div style={{ background: '#f0f0f0', border: '1px solid #ccc', borderRadius: 6, padding: 9, marginTop: 10, fontSize: 13 }}>
+            <div style={{ background: '#6b0f0f', border: '1px solid #ccc', borderRadius: 6, padding: 9, marginTop: 10, fontSize: 13 }}>
               <strong>Totali:</strong> <strong>K</strong>{Math.round(risultato.totali.kcal)}{'  '}<strong>C</strong>{Math.round(risultato.totali.c)}{'  '}<strong>P</strong>{Math.round(risultato.totali.p)}{'  '}<strong>G</strong>{Math.round(risultato.totali.g)}<br />
               Target: K{target.kcal}  C{target.c}  P{target.p}  G{target.g} · scarto {Math.round(risultato.totali.kcal - target.kcal)} kcal
               {Math.abs(risultato.totali.kcal - target.kcal) > 80 && <div style={{ marginTop: 6 }}>Con questi alimenti i macro non tornano del tutto: prova ad aggiungere una fonte di {risultato.totali.c < target.c ? 'carboidrati' : risultato.totali.p < target.p ? 'proteine' : 'grassi'} o a cambiare qualche alimento, poi rigenera.</div>}
