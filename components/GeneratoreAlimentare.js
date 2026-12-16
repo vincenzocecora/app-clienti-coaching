@@ -605,7 +605,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                     etichetta={nome}
                     raggio={12}
                     onElimina={() => rimuovi(pasto, nome)}
-                    stilePrimoPiano={{ background: 'transparent', border: '1px solid #b4b4b4', borderRadius: 12, padding: '3px 8px', fontSize: 12, color: '#000', fontWeight: 600, boxSizing: 'border-box' }}
+                    stilePrimoPiano={{ background: 'transparent', border: '1px solid #b4b4b4', borderRadius: 12, padding: '2px 8px', fontSize: 12, lineHeight: 1.15, color: '#000', fontWeight: 600, boxSizing: 'border-box' }}
                   >
                     {nome} {(() => { const a = tutti.find((x) => x.nome === nome); return a ? <span style={{ fontSize: 9, color: '#333', fontWeight: 400 }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span> : null; })()} <button type="button" onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#000', fontWeight: 800, padding: 0 }}>×</button>
                   </SwipeElimina>
@@ -673,8 +673,8 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                       key={`${a.nome}-${a.grammi}-${a.fissato ? 'fissato' : 'libero'}`}
                       etichetta={a.nome}
                       onElimina={() => rimuoviGenerato(pasto, a.nome)}
-                      stileContenitore={{ marginBottom: 4 }}
-                      stilePrimoPiano={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, padding: '2px 4px', background: 'transparent', borderRadius: 6 }}
+                      stileContenitore={{ marginBottom: 3 }}
+                      stilePrimoPiano={{ fontSize: 13, lineHeight: 1.15, display: 'flex', alignItems: 'center', gap: 6, padding: '1px 4px', background: 'transparent', borderRadius: 6 }}
                     >
                       <span style={{ flex: 1, minWidth: 0 }}>{a.nome}{a.fissato && <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: '#666' }}>modificato · fissato</span>}</span>
                       <input
