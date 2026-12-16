@@ -478,7 +478,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
     setRisultato({ generati, totali });
   };
 
-  const titolo = { margin: 0, background: 'linear-gradient(90deg,#230000 0%,#4d0000 22%,#4d0000 78%,#230000 100%)', color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
+  const titolo = { margin: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
   const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
   const corpo = { padding: 8 };
   const select = { fontSize: 16, padding: '6px 8px', maxWidth: '100%', background: '#fff' };
