@@ -8,10 +8,23 @@ import CercaSulWeb from './CercaSulWeb';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
+import SwipeElimina from './SwipeElimina';
 
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
 const GRADIENTE = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
+
+// Clic sul riquadro grammatura: seleziona tutto il testo, così si
+// scrive subito la grammatura nuova sopra quella presente.
+function selezionaGrammatura(e) {
+  const campoGrammi = e.currentTarget;
+  requestAnimationFrame(() => {
+    try {
+      campoGrammi.select();
+      campoGrammi.setSelectionRange(0, campoGrammi.value.length);
+    } catch { /* selezione non disponibile: il campo resta modificabile */ }
+  });
+}
 
 function isoData(data) {
   const anno = data.getFullYear();
@@ -476,21 +489,28 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
             <Tendina aperto={aperto}>
               <div style={corpo}>
                 {(pasto.alimenti || []).map((alimento, indiceAlimento) => (
-                  <div key={indiceAlimento} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '2px 0' }}>
+                  <SwipeElimina
+                    key={indiceAlimento}
+                    etichetta={alimento.nome}
+                    onElimina={() => eliminaAlimento(indicePasto, indiceAlimento)}
+                    stilePrimoPiano={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '2px 4px', background: '#fff', borderRadius: 6 }}
+                  >
                     <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {alimento.nome}
                     </span>
                     <input
                       value={alimento.grammi}
+                      onFocus={selezionaGrammatura}
+                      onClick={selezionaGrammatura}
                       onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, e.target.value)}
                       inputMode="decimal"
                       aria-label={`Grammi ${alimento.nome}`}
-                      style={{ fontSize: 16, height: 18, lineHeight: 1, padding: '0 4px', width: 54, flex: '0 0 54px', textAlign: 'center', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 4, boxSizing: 'border-box', fontWeight: 700 }}
+                      style={{ fontSize: 8, height: 12, lineHeight: 1, padding: '0 2px', width: 36, flex: '0 0 36px', textAlign: 'center', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 3, boxSizing: 'border-box', fontWeight: 700 }}
                     />
-                    <span style={{ fontSize: 12.5 }}>g</span>
+                    <span style={{ fontSize: 8 }}>g</span>
                     <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap' }}>{testoValori(valoriAlimento(alimento))}</span>
                     <button type="button" aria-label={`Elimina ${alimento.nome}`} onClick={() => eliminaAlimento(indicePasto, indiceAlimento)} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>
-                  </div>
+                  </SwipeElimina>
                 ))}
 
                 <div style={{ display: 'flex', gap: 5, marginTop: (pasto.alimenti || []).length ? 7 : 0 }}>
@@ -519,8 +539,10 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                     placeholder="g"
                     inputMode="decimal"
                     value={grammi[indicePasto] || ''}
+                    onFocus={selezionaGrammatura}
+                    onClick={selezionaGrammatura}
                     onChange={(e) => setGrammi({ ...grammi, [indicePasto]: e.target.value })}
-                    style={{ ...campo, padding: '2px 4px', width: 48, flex: '0 0 48px', textAlign: 'center', fontWeight: 700 }}
+                    style={{ ...campo, fontSize: 8, height: 16, alignSelf: 'center', lineHeight: 1, padding: '0 2px', width: 32, flex: '0 0 32px', textAlign: 'center', fontWeight: 700 }}
                     aria-label={`Grammi ${pasto.nome}`}
                   />
                 </div>

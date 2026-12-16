@@ -6,6 +6,19 @@ import { arricchisciAlimento } from '../lib/nutrienti';
 import Tendina from './Tendina';
 import CercaSulWeb from './CercaSulWeb';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
+import SwipeElimina from './SwipeElimina';
+
+// Clic sul riquadro grammatura: seleziona tutto il testo, così si
+// scrive subito la grammatura nuova sopra quella presente.
+function selezionaGrammatura(e) {
+  const campoGrammi = e.currentTarget;
+  requestAnimationFrame(() => {
+    try {
+      campoGrammi.select();
+      campoGrammi.setSelectionRange(0, campoGrammi.value.length);
+    } catch { /* selezione non disponibile: il campo resta modificabile */ }
+  });
+}
 
 // Valori per 100g: [kcal, carboidrati, proteine, grassi]
 export const ALIMENTI = [
@@ -17,7 +30,7 @@ export const ALIMENTI = [
   ['Noci', 654, 14, 15, 65], ['Mandorle', 579, 22, 21, 50], ['Burro di arachidi', 588, 20, 25, 50],
   ['Pasta (cruda)', 371, 75, 13, 1.5], ['Riso (crudo)', 365, 80, 7, 0.7], ['Patate', 77, 17, 2, 0.1],
   ['Patate dolci', 86, 20, 1.6, 0.1], ['Cous cous (crudo)', 376, 77, 13, 0.6], ['Quinoa (cruda)', 368, 64, 14, 6],
-  ['Petto di pollo', 165, 0, 31, 3.6], ['Tacchino', 135, 0, 29, 1], ['Manzo magro', 160, 0, 26, 6],
+  ['Petto di pollo', 106, 0, 24, 1.1], ['Tacchino', 135, 0, 29, 1], ['Manzo magro', 160, 0, 26, 6],
   ['Vitello', 172, 0, 31, 5], ['Maiale magro', 242, 0, 27, 14], ['Prosciutto cotto', 145, 1, 21, 6],
   ['Bresaola', 151, 0, 33, 2], ['Tonno al naturale', 116, 0, 26, 1], ['Salmone', 208, 0, 20, 13],
   ['Merluzzo', 82, 0, 18, 0.7], ['Orata', 96, 0, 20, 1.5], ['Gamberi', 99, 0.2, 24, 0.3],
@@ -494,6 +507,22 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
   };
   const rimuovi = (pasto, nome) => setScelti({ ...scelti, [pasto]: scelti[pasto].filter((n) => n !== nome) });
 
+  // Swipe-elimina su un alimento della giornata generata: esce sia
+  // dalla selezione sia dal risultato, totali ricalcolati sugli altri.
+  const rimuoviGenerato = (pasto, nome) => {
+    rimuovi(pasto, nome);
+    if (!risultato) return;
+    const generati = risultato.generati.filter((a) => !(a.pasto === pasto && a.nome === nome));
+    if (!generati.length) { setRisultato(null); return; }
+    const totali = generati.reduce((t, a) => ({
+      kcal: t.kcal + a.kcal * a.grammi / 100,
+      c: t.c + a.c * a.grammi / 100,
+      p: t.p + a.p * a.grammi / 100,
+      g: t.g + a.g * a.grammi / 100,
+    }), { kcal: 0, c: 0, p: 0, g: 0 });
+    setRisultato({ generati, totali });
+  };
+
   const calcola = () => {
     const perPasto = {};
     PASTI.forEach((pasto) => {
@@ -558,9 +587,15 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               <div style={{ fontWeight: 800, fontSize: 12.5, color: '#4d0000' }}>{pasto}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, margin: '4px 0' }}>
                 {scelti[pasto].map((nome) => (
-                  <span key={nome} style={{ background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 12, padding: '3px 8px', fontSize: 12, color: '#000', fontWeight: 600 }}>
+                  <SwipeElimina
+                    key={nome}
+                    etichetta={nome}
+                    raggio={12}
+                    onElimina={() => rimuovi(pasto, nome)}
+                    stilePrimoPiano={{ background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 12, padding: '3px 8px', fontSize: 12, color: '#000', fontWeight: 600, boxSizing: 'border-box' }}
+                  >
                     {nome} {(() => { const a = tutti.find((x) => x.nome === nome); return a ? <span style={{ fontSize: 9, color: '#333', fontWeight: 400 }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span> : null; })()} <button type="button" onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#000', fontWeight: 800, padding: 0 }}>×</button>
-                  </span>
+                  </SwipeElimina>
                 ))}
               </div>
               <div style={{ display: 'flex', gap: 5 }}>
@@ -621,19 +656,27 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                 <div key={pasto} style={{ marginBottom: 8 }}>
                   <div style={{ fontWeight: 800, fontSize: 12.5, color: '#4d0000' }}>{pasto}</div>
                   {items.map((a, i) => (
-                    <div key={`${a.nome}-${a.grammi}-${a.fissato ? 'fissato' : 'libero'}`} style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                    <SwipeElimina
+                      key={`${a.nome}-${a.grammi}-${a.fissato ? 'fissato' : 'libero'}`}
+                      etichetta={a.nome}
+                      onElimina={() => rimuoviGenerato(pasto, a.nome)}
+                      stileContenitore={{ marginBottom: 4 }}
+                      stilePrimoPiano={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, padding: '2px 4px', background: '#fff', borderRadius: 6 }}
+                    >
                       <span style={{ flex: 1, minWidth: 0 }}>{a.nome}{a.fissato && <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: '#666' }}>modificato · fissato</span>}</span>
                       <input
                         type="text"
                         inputMode="decimal"
                         defaultValue={a.grammi}
                         aria-label={`Grammi ${a.nome}`}
+                        onFocus={selezionaGrammatura}
+                        onClick={selezionaGrammatura}
                         onBlur={(e) => modificaGrammiGenerati(pasto, a.nome, e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                        style={{ width: 64, height: 18, lineHeight: 1, fontSize: 16, padding: '0 6px', textAlign: 'right', background: a.fissato ? '#e6e6e6' : '#fff', color: '#000', border: a.fissato ? '2px solid #b4b4b4' : '1px solid #aaa', borderRadius: 6, boxSizing: 'border-box', fontWeight: 800 }}
+                        style={{ width: 36, height: 12, lineHeight: 1, fontSize: 8, padding: '0 3px', textAlign: 'right', background: a.fissato ? '#e6e6e6' : '#fff', color: '#000', border: a.fissato ? '2px solid #b4b4b4' : '1px solid #aaa', borderRadius: 3, boxSizing: 'border-box', fontWeight: 800 }}
                       />
-                      <span>g</span>
-                    </div>
+                      <span style={{ fontSize: 8 }}>g</span>
+                    </SwipeElimina>
                   ))}
                 </div>
               );
