@@ -84,6 +84,33 @@ function ValoriTotali({ valori }) {
   );
 }
 
+// Barra di avanzamento verso il target: base grigio scuro,
+// riempimento grigio chiaro in proporzione al target. Oltre il
+// target la barra resta piena e l'eccesso è scritto a destra.
+function BarraTarget({ lettera, valore, target }) {
+  const percentuale = target > 0 ? Math.min(100, Math.max(0, (valore / target) * 100)) : 0;
+  const eccesso = target > 0 ? valore - target : 0;
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <strong style={{ width: 12, fontSize: 10.5, color: '#fff' }}>{lettera}</strong>
+      <div
+        role="progressbar"
+        aria-label={`${lettera} ${Math.round(valore)} su target ${target > 0 ? Math.round(target) : 'non impostato'}`}
+        aria-valuemin={0}
+        aria-valuemax={target > 0 ? Math.round(target) : undefined}
+        aria-valuenow={Math.round(valore)}
+        style={{ flex: 1, height: 7, borderRadius: 999, background: '#555', overflow: 'hidden' }}
+      >
+        <div style={{ width: `${percentuale}%`, height: '100%', borderRadius: 999, background: '#d9d9d9' }} />
+      </div>
+      <span style={{ minWidth: 74, textAlign: 'right', fontSize: 10.5, color: eccesso > 0.5 ? '#ffdcdc' : '#e8e8e8', whiteSpace: 'nowrap' }}>
+        {target > 0 ? `${Math.round(valore)}/${Math.round(target)}` : `${Math.round(valore)}/—`}
+        {eccesso > 0.5 ? ` +${Math.round(eccesso)} oltre` : ''}
+      </span>
+    </div>
+  );
+}
+
 export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonalizzati }) {
   const oggi = isoData(new Date());
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
@@ -164,12 +191,6 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   target.kcal = kcalDaMacro(target.p, target.c, target.g) || parseFloat(riga.target) || 0;
 
   const totaleGiornata = sommaValori(pasti.flatMap((pasto) => pasto.alimenti || []));
-  const rimanenti = {
-    kcal: target.kcal - totaleGiornata.kcal,
-    c: target.c - totaleGiornata.c,
-    p: target.p - totaleGiornata.p,
-    g: target.g - totaleGiornata.g,
-  };
 
   useEffect(() => {
     // Le tendine non si resettano cambiando giornata: ogni giornata
@@ -458,9 +479,17 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
           <span style={{ color: '#fff', fontSize: 14, whiteSpace: 'nowrap' }}><ValoriTotali valori={totaleGiornata} /></span>
         </div>
         {righe.length > 0 && (
-          <div style={{ textAlign: 'right', color: '#ffdcdc', fontSize: 11, marginTop: 2 }}>
-            Mancano su {riga.nome || 'riga macro'}: {testoValori(rimanenti)}
-          </div>
+          <>
+            <div style={{ textAlign: 'right', color: '#e8e8e8', fontSize: 11, marginTop: 2 }}>
+              Target {riga.nome || 'riga macro'}: {testoValori(target)}
+            </div>
+            <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
+              <BarraTarget lettera="K" valore={totaleGiornata.kcal} target={target.kcal} />
+              <BarraTarget lettera="C" valore={totaleGiornata.c} target={target.c} />
+              <BarraTarget lettera="P" valore={totaleGiornata.p} target={target.p} />
+              <BarraTarget lettera="G" valore={totaleGiornata.g} target={target.g} />
+            </div>
+          </>
         )}
       </div>
 
@@ -493,7 +522,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                     key={indiceAlimento}
                     etichetta={alimento.nome}
                     onElimina={() => eliminaAlimento(indicePasto, indiceAlimento)}
-                    stilePrimoPiano={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '2px 4px', background: 'transparent', borderRadius: 6 }}
+                    stilePrimoPiano={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: 1.15, padding: '1px 4px', background: 'transparent', borderRadius: 6 }}
                   >
                     <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {alimento.nome}
