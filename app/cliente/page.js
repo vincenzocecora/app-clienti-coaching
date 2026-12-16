@@ -205,7 +205,7 @@ export default function Cliente() {
     const variazione = pesi.length >= 2 ? attuale - pesi[pesi.length - 2].peso : null;
     const fmtVar = (v) => `${v > 0 ? '+' : ''}${v.toLocaleString('it-IT', { maximumFractionDigits: 1 })}`;
     return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: '#fff' }}>
+      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)' }}>
         <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.28, pointerEvents: 'none', zIndex: 0 }} />
         <div style={{ background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <button type="button" onClick={() => apriVista('menu')} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
@@ -300,7 +300,7 @@ export default function Cliente() {
             {!chatAperta && nuoviCoach.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
                 {nuoviCoach.map((m) => (
-                  <div key={m.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#fff', border: '2px solid #4d0000', color: '#000', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
+                  <div key={m.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', border: '2px solid #4d0000', color: '#000', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
                     <div>{m.testo}</div>
                     <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(m.created_at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
                   </div>

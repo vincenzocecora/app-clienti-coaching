@@ -200,7 +200,7 @@ export default function SchedaCliente() {
   if (sezione) {
     const numeri = { dati: [1], macro: [2, 3], allenamento: [4, 5, 6, 7] };
     return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: '#fff' }}>
+      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)' }}>
         <Filigrana />
         <div className="no-stampa" style={{ background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <button type="button" onClick={() => apriSezione(null)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
@@ -217,7 +217,7 @@ export default function SchedaCliente() {
                     <button className="btn" onClick={salva}>Salva kg e rep chiuse</button>
                     <span className="etichetta">{salvataggio}</span>
                   </div>
-                  <p className="messaggio no-stampa" style={{ background: '#f0f0f0', borderColor: '#ccc' }}>
+                  <p className="messaggio no-stampa" style={{ background: '#6b0f0f', borderColor: '#ccc' }}>
                     • Segna i carichi e le ripetizioni chiuse nelle settimane e nelle sezioni apposite, situate rispettivamente nella barra di "Selezione settimana" e nelle due colonne a destra degli esercizi (Settimana *; Kg; Rep chiuse).<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
                     • Usa la sezione "Note generali" per appuntare tutto ciò che ti interessa; ogni nota verrà salvata con un riferimento alla settimana in corso.<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
                     • Per vedere il resto dei testi, scorri col dito sui riquadri.<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
@@ -266,7 +266,7 @@ export default function SchedaCliente() {
 // Logo grande al centro in filigrana sullo sfondo, dietro al contenuto.
 function Filigrana() {
   return (
-    <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.09, pointerEvents: 'none', zIndex: 0 }} />
+    <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.28, pointerEvents: 'none', zIndex: 0 }} />
   );
 }
 
