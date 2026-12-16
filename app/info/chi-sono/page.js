@@ -1,2 +1,2 @@
 import VisualizzatorePdf from '../../../components/VisualizzatorePdf';
-export default function ChiSono(){return <VisualizzatorePdf titolo="Chi sono" cartella="chi-sono" pagine={8} />;}
+export default function ChiSono(){return <VisualizzatorePdf titolo="Chi sono" cartella="chi-sono" pagine={10} />;}
