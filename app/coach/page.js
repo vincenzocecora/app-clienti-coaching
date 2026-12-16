@@ -22,12 +22,6 @@ export default function Coach() {
   const [macroVisti, setMacroVisti] = useState({});
   const [macroAnteprimaVisti, setMacroAnteprimaVisti] = useState({});
   const [novitaViste, setNovitaViste] = useState({});
-  const [sezioniAperte, setSezioniAperte] = useState({});
-  const [ordinamento, setOrdinamento] = useState('iscrizione');
-  const [attiviAperti, setAttiviAperti] = useState(true);
-  const [cestinoAperto, setCestinoAperto] = useState(false);
-  const [disattivatiAperti, setDisattivatiAperti] = useState(false);
-  const [resetAperto, setResetAperto] = useState(false);
   useEffect(() => {
     try { const t=JSON.parse(window.localStorage.getItem('tendine-coach') || '{}'); if(t.attivi!==undefined) setAttiviAperti(t.attivi); if(t.disattivati!==undefined) setDisattivatiAperti(t.disattivati); if(t.cestino!==undefined) setCestinoAperto(t.cestino); if(t.reset!==undefined) setResetAperto(t.reset); if(t.sezioni) setSezioniAperte(t.sezioni); if(t.chat) setChatAperte(t.chat); if(t.pesi) setPesiAperti(t.pesi); if(t.macro) setMacroAperti(t.macro); } catch (e) {}
     try { const o=window.localStorage.getItem('ordinamento-clienti'); if(o) setOrdinamento(o); } catch (e) {}
@@ -35,14 +29,15 @@ export default function Coach() {
     try { setMacroVisti(JSON.parse(window.localStorage.getItem('macro-feedback-visti') || '{}')); } catch (e) {}
     try { setMacroAnteprimaVisti(JSON.parse(window.localStorage.getItem('macro-anteprima-visti') || '{}')); } catch (e) {}
   }, []);
-  useEffect(() => { try { window.localStorage.setItem('tendine-coach', JSON.stringify({ attivi: attiviAperti, disattivati: disattivatiAperti, cestino: cestinoAperto, reset: resetAperto, sezioni: sezioniAperte, chat: chatAperte, pesi: pesiAperti, macro: macroAperti })); } catch (e) {} }, [attiviAperti, disattivatiAperti, cestinoAperto, resetAperto, sezioniAperte, chatAperte, pesiAperti, macroAperti]);
   const [confermaEliminaMsg, setConfermaEliminaMsg] = useState(null);
   const [confermaEliminaPesata, setConfermaEliminaPesata] = useState(null);
   const threadRefs = useRef({});
   const threadLen = useRef({});
   const chatApertePrec = useRef({});
   const [messaggio, setMessaggio] = useState('');
+  const [sezioniAperte, setSezioniAperte] = useState({});
   const [ricerca, setRicerca] = useState('');
+  const [ordinamento, setOrdinamento] = useState('iscrizione');
   const [menuOrdina, setMenuOrdina] = useState(false);
   const [nuovaPassword, setNuovaPassword] = useState({});
   const [rinominaAperta, setRinominaAperta] = useState({});
@@ -50,6 +45,11 @@ export default function Coach() {
   const [confermaElimina, setConfermaElimina] = useState(null);
   const [confermaEliminaCliente, setConfermaEliminaCliente] = useState(null);
   const [confermaEliminaDefinitiva, setConfermaEliminaDefinitiva] = useState(null);
+  const [attiviAperti, setAttiviAperti] = useState(true);
+  const [cestinoAperto, setCestinoAperto] = useState(false);
+  const [disattivatiAperti, setDisattivatiAperti] = useState(false);
+  const [resetAperto, setResetAperto] = useState(false);
+  useEffect(() => { try { window.localStorage.setItem('tendine-coach', JSON.stringify({ attivi: attiviAperti, disattivati: disattivatiAperti, cestino: cestinoAperto, reset: resetAperto, sezioni: sezioniAperte, chat: chatAperte, pesi: pesiAperti, macro: macroAperti })); } catch (e) {} }, [attiviAperti, disattivatiAperti, cestinoAperto, resetAperto, sezioniAperte, chatAperte, pesiAperti, macroAperti]);
   const [clienteResetId, setClienteResetId] = useState('');
   // Pila delle ultime operazioni annullabili (solo in memoria, si azzera
   // ricaricando la pagina): serve da scorciatoia immediata dopo un
@@ -360,6 +360,7 @@ export default function Coach() {
   const clientiAttivi = clientiFiltrati
     .filter((c) => c.stato !== 'disabled' && !String(c.stato || '').startsWith('trashed'))
     .sort((a, b) => {
+      const spunta = (b.programmazione_da_sviluppare ? 1 : 0) - (a.programmazione_da_sviluppare ? 1 : 0); if (spunta) return spunta;
       if (ordinamento === 'nome') return ((a.stato === 'pending' ? 1 : 0) - (b.stato === 'pending' ? 1 : 0)) || (a.nome || a.email || '').localeCompare(b.nome || b.email || '', 'it');
       if (ordinamento === 'check') return prossimoCheckCliente(a) - prossimoCheckCliente(b);
       return new Date(b.created_at || 0) - new Date(a.created_at || 0);
