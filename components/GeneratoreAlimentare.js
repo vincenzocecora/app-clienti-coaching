@@ -558,8 +558,8 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               <div style={{ fontWeight: 800, fontSize: 12.5, color: '#4d0000' }}>{pasto}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, margin: '4px 0' }}>
                 {scelti[pasto].map((nome) => (
-                  <span key={nome} style={{ background: '#6b0f0f', border: '1px solid #4d0000', borderRadius: 12, padding: '3px 8px', fontSize: 12, color: '#fff', fontWeight: 600 }}>
-                    {nome} {(() => { const a = tutti.find((x) => x.nome === nome); return a ? <span style={{ fontSize: 9, color: '#bbb', fontWeight: 400 }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span> : null; })()} <button type="button" onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#fff', fontWeight: 800, padding: 0 }}>×</button>
+                  <span key={nome} style={{ background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 12, padding: '3px 8px', fontSize: 12, color: '#000', fontWeight: 600 }}>
+                    {nome} {(() => { const a = tutti.find((x) => x.nome === nome); return a ? <span style={{ fontSize: 9, color: '#333', fontWeight: 400 }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span> : null; })()} <button type="button" onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#000', fontWeight: 800, padding: 0 }}>×</button>
                   </span>
                 ))}
               </div>
@@ -581,7 +581,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               {(ricerca[pasto] || '').trim() && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
                   {cercaAlimenti(ricerca[pasto], tutti, 8).map(({ alimento: a, motivo }) => (
-                    <button key={a.nome} type="button" onClick={() => { aggiungi(pasto, a.nome); setRicerca({ ...ricerca, [pasto]: '' }); }} style={{ textAlign: 'left', background: '#fff', border: '1px solid #ddd', borderRadius: 6, padding: '7px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}><strong>{a.nome}</strong>{motivo && <span style={{ display: 'block', fontSize: 10, color: '#4d0000' }}>{motivo}</span>} <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span></button>
+                    <button key={a.nome} type="button" onClick={() => { aggiungi(pasto, a.nome); setRicerca({ ...ricerca, [pasto]: '' }); }} style={{ textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 6, padding: '7px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}><strong>{a.nome}</strong>{motivo && <span style={{ display: 'block', fontSize: 10, color: '#333' }}>{motivo}</span>} <span style={{ fontSize: 9, color: '#333' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span></button>
                   ))}
                   <CercaSulWeb ricerca={ricerca[pasto]} onUsa={(alimento, salva) => {
                     if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati([...extra.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
@@ -622,7 +622,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                   <div style={{ fontWeight: 800, fontSize: 12.5, color: '#4d0000' }}>{pasto}</div>
                   {items.map((a, i) => (
                     <div key={`${a.nome}-${a.grammi}-${a.fissato ? 'fissato' : 'libero'}`} style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                      <span style={{ flex: 1, minWidth: 0 }}>{a.nome}{a.fissato && <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: '#4d0000' }}>modificato · fissato</span>}</span>
+                      <span style={{ flex: 1, minWidth: 0 }}>{a.nome}{a.fissato && <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: '#666' }}>modificato · fissato</span>}</span>
                       <input
                         type="text"
                         inputMode="decimal"
@@ -630,7 +630,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                         aria-label={`Grammi ${a.nome}`}
                         onBlur={(e) => modificaGrammiGenerati(pasto, a.nome, e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                        style={{ width: 64, height: 28, lineHeight: 1, fontSize: 16, padding: '1px 6px', textAlign: 'right', background: a.fissato ? '#6b0f0f' : '#fff', color: a.fissato ? '#fff' : '#000', border: a.fissato ? '2px solid #4d0000' : '1px solid #aaa', borderRadius: 6, boxSizing: 'border-box', fontWeight: 700 }}
+                        style={{ width: 64, height: 28, lineHeight: 1, fontSize: 16, padding: '1px 6px', textAlign: 'right', background: a.fissato ? '#e6e6e6' : '#fff', color: '#000', border: a.fissato ? '2px solid #b4b4b4' : '1px solid #aaa', borderRadius: 6, boxSizing: 'border-box', fontWeight: 700 }}
                       />
                       <span>g</span>
                     </div>
@@ -638,8 +638,8 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                 </div>
               );
             })}
-            <div style={{ background: '#6b0f0f', border: '1px solid #ccc', borderRadius: 6, padding: 9, marginTop: 10, fontSize: 13, color: '#c9c9c9' }}>
-              <span style={{ color: '#fff' }}><strong>Totali:</strong> <strong>K</strong>{Math.round(risultato.totali.kcal)}{'  '}<strong>C</strong>{Math.round(risultato.totali.c)}{'  '}<strong>P</strong>{Math.round(risultato.totali.p)}{'  '}<strong>G</strong>{Math.round(risultato.totali.g)}</span><br />
+            <div style={{ background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 6, padding: 9, marginTop: 10, fontSize: 13, color: '#000' }}>
+              <span style={{ color: '#000' }}><strong>Totali:</strong> <strong>K</strong>{Math.round(risultato.totali.kcal)}{'  '}<strong>C</strong>{Math.round(risultato.totali.c)}{'  '}<strong>P</strong>{Math.round(risultato.totali.p)}{'  '}<strong>G</strong>{Math.round(risultato.totali.g)}</span><br />
               Target: K{target.kcal}  C{target.c}  P{target.p}  G{target.g} · scarto {Math.round(risultato.totali.kcal - target.kcal)} kcal
               {Math.abs(risultato.totali.kcal - target.kcal) > 80 && <div style={{ marginTop: 6 }}>Con questi alimenti i macro non tornano del tutto: prova ad aggiungere una fonte di {risultato.totali.c < target.c ? 'carboidrati' : risultato.totali.p < target.p ? 'proteine' : 'grassi'} o a cambiare qualche alimento, poi rigenera.</div>}
             </div>
