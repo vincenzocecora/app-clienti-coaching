@@ -502,7 +502,7 @@ export default function Coach() {
                   <span style={{ marginLeft: 5 }}><button type="button" className="btn secondario" onClick={() => eliminaPesata(k.id)}>Conferma elimina</button>{' '}
                   <button type="button" className="btn secondario" onClick={() => setConfermaEliminaPesata(null)}>Annulla</button></span>
                 ) : (
-                  <button type="button" className="btn secondario" style={{ marginLeft: 5 }} onClick={() => setConfermaEliminaPesata(k.id)}>Elimina pesata</button>
+                  <button type="button" className="btn secondario" style={{ marginLeft: 5 }} onClick={() => setConfermaEliminaPesata(k.id)}>Elimina</button>
                 )}
               </div>
             ))}
