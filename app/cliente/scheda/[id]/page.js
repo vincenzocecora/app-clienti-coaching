@@ -9,7 +9,6 @@ import SchedaView from '../../../../components/SchedaView';
 import TimerAllenamento from '../../../../components/TimerAllenamento';
 import GeneratoreAlimentare from '../../../../components/GeneratoreAlimentare';
 import CalcolatriceMacro from '../../../../components/CalcolatriceMacro';
-import ReportGenerale from '../../../../components/ReportGenerale';
 import Contatti from '../../../../components/Contatti';
 
 export default function SchedaCliente() {
@@ -34,7 +33,7 @@ export default function SchedaCliente() {
   };
   useEffect(() => {
     const nome = new URLSearchParams(window.location.search).get('sezione');
-    if (['dati', 'macro', 'allenamento', 'consigli', 'generatore', 'calcolatrice', 'report'].includes(nome)) setSezione(nome);
+    if (['dati', 'macro', 'allenamento', 'consigli', 'generatore', 'calcolatrice'].includes(nome)) setSezione(nome);
   }, []);
   // Dati più recenti, sempre aggiornati: salva() deve leggere da qui,
   // mai da una closure di un timer creato con dati vecchi (stesso
@@ -210,7 +209,7 @@ export default function SchedaCliente() {
         </div>
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative', zIndex: 1 }}>
           <NomeData dati={dati} />
-          {sezione === 'consigli' ? <ConsigliElenchi /> : sezione === 'generatore' ? <GeneratoreAlimentare dati={dati} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalva={(giornata) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: [...(base.giornateAlimentari || []), giornata] }); setModificato(true); }} onElimina={(i) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== i) }); setModificato(true); }} /> : sezione === 'calcolatrice' ? <CalcolatriceMacro dati={dati} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} /> : sezione === 'report' ? <ReportGenerale dati={dati} /> : (
+          {sezione === 'consigli' ? <ConsigliElenchi /> : sezione === 'generatore' ? <GeneratoreAlimentare dati={dati} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalva={(giornata) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: [...(base.giornateAlimentari || []), giornata] }); setModificato(true); }} onElimina={(i) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== i) }); setModificato(true); }} /> : sezione === 'calcolatrice' ? <CalcolatriceMacro dati={dati} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} /> : (
             <>
               {sezione === 'allenamento' && (
                 <>
@@ -256,7 +255,6 @@ export default function SchedaCliente() {
           <button type="button" onClick={() => apriSezione('macro')} style={{ flex: 1, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Macro &amp; Integrazione</button>
           <button type="button" onClick={() => apriSezione('allenamento')} style={{ flex: 1, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Allenamento</button>
         </div>
-        <button type="button" onClick={() => apriSezione('report')} style={{ width: '100%', marginTop: 8, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Report generale</button>
         <div style={{ marginTop: 16 }}>
           <SchedaView dati={dati} sezioni={[8]} senzaIntestazione />
         </div>
