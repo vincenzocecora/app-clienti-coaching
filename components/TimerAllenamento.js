@@ -6,7 +6,7 @@ function RotellaTimer({ valore, valori, onChange, etichetta }) {
   return (
     <span data-rotella-timer="1" ref={ref} aria-label={etichetta}
       onScroll={(e) => { const idx = Math.max(0, Math.min(valori.length - 1, Math.round(e.currentTarget.scrollTop / 24))); const v = valori[idx]; if (v !== valore) onChange(v); }}
-      style={{ display: 'inline-block', width: 42, height: 48, overflowY: 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain', touchAction: 'pan-y', background: '#5c0505', borderRadius: 6, scrollbarWidth: 'none', verticalAlign: 'middle' }}>
+      style={{ display: 'inline-block', width: 42, height: 48, overflowY: 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain', touchAction: 'pan-y', background: '#fff', borderRadius: 6, scrollbarWidth: 'none', verticalAlign: 'middle' }}>
       <span style={{ display: 'block', height: 12 }} />
       {valori.map((n) => (
         <span key={n} style={{ display: 'block', height: 24, lineHeight: '24px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: 14, fontWeight: 800, color: n === valore ? '#4d0000' : '#bbb' }}>{String(n).padStart(2, '0')}</span>
@@ -55,7 +55,7 @@ export default function TimerAllenamento() {
   };
   const stop = () => { ferma(); setFinito(false); if (navigator.vibrate) navigator.vibrate(0); };
   const reset = () => { stop(); setRimasti(null); };
-  const btn = { background: '#5c0505', color: '#4d0000', border: 'none', borderRadius: 5, width: 30, height: 28, fontWeight: 800, cursor: 'pointer', padding: 0 };
+  const btn = { background: '#fff', color: '#4d0000', border: 'none', borderRadius: 5, width: 30, height: 28, fontWeight: 800, cursor: 'pointer', padding: 0 };
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, borderRadius: 6, padding: 2, background: finito ? '#fff' : 'transparent', transition: 'background .3s' }}>
       <RotellaTimer valore={minuti} valori={[0,1,2,3,4,5,6,7,8,9,10]} etichetta="Minuti timer" onChange={(v) => { setMinuti(v); setRimasti(null); }} />

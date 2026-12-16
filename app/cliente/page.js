@@ -205,8 +205,8 @@ export default function Cliente() {
     const variazione = pesi.length >= 2 ? attuale - pesi[pesi.length - 2].peso : null;
     const fmtVar = (v) => `${v > 0 ? '+' : ''}${v.toLocaleString('it-IT', { maximumFractionDigits: 1 })}`;
     return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: '#5c0505' }}>
-        <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.28, pointerEvents: 'none', zIndex: 0 }} />
+      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: '#fff' }}>
+        <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.09, pointerEvents: 'none', zIndex: 0 }} />
         <div style={{ background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <button type="button" onClick={() => apriVista('menu')} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
@@ -215,7 +215,7 @@ export default function Cliente() {
           {nomeGrezzo && !nomeGrezzo.includes('@') && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000', marginBottom: 2 }}>{nomeGrezzo}</div>}
           <div style={{ fontSize: 17, fontWeight: 800, color: '#4d0000', margin: '6px 0 10px' }}>Andamento peso</div>
           {messaggio && <div className="ok">{messaggio}</div>}
-          <div className="card" style={{ padding: 8, background: 'rgba(92,5,5,.92)' }}>
+          <div className="card" style={{ padding: 8, background: 'rgba(255,255,255,.55)' }}>
             <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Aggiornamento peso</h2>
             <div style={{ fontSize: 12, color: '#555', textAlign: 'center', margin: '4px 0 10px' }}>Tieni premuto e scrolla per selezionare il peso</div>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'center' }}>
@@ -236,7 +236,7 @@ export default function Cliente() {
           )}
           {pesi.length === 1 && <div style={{ fontSize: 13 }}>Peso attuale: <strong>{attuale.toLocaleString('it-IT')} kg</strong></div>}
           {pesi.length > 0 && (
-            <div className="card" style={{ padding: 8, marginTop: 10, background: 'rgba(92,5,5,.92)' }}>
+            <div className="card" style={{ padding: 8, marginTop: 10, background: 'rgba(255,255,255,.55)' }}>
               <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Storico</h2>
               {pesi.slice().reverse().map((p, i) => (
                 <div key={i} style={{ fontSize: 12, marginBottom: 3 }}>{new Date(p.data).toLocaleDateString('it-IT')} — <strong>{p.peso.toLocaleString('it-IT')} kg</strong></div>
@@ -270,7 +270,7 @@ export default function Cliente() {
         </div>
         {messaggio && <div style={{ background: 'rgba(255,255,255,.15)', color: '#fff', borderRadius: 6, padding: '8px 10px', fontSize: 12, marginTop: 12 }}>{messaggio}</div>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
-          <div style={{ background: '#5c0505', borderRadius: 10, overflow: 'hidden' }}>
+          <div style={{ background: '#fff', borderRadius: 10, overflow: 'hidden' }}>
             <button type="button" onClick={() => setProgAperto(!progAperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
               <span style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{progAperto ? '▾' : '▸'} Programmazioni</span>
               <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Tutte le schede, in ordine di data</div>
@@ -287,11 +287,11 @@ export default function Cliente() {
               </div>
             </Tendina>
           </div>
-          <button type="button" onClick={() => apriVista('peso')} style={{ background: '#5c0505', border: 'none', borderRadius: 10, padding: 14, textAlign: 'left', cursor: 'pointer' }}>
+          <button type="button" onClick={() => apriVista('peso')} style={{ background: '#fff', border: 'none', borderRadius: 10, padding: 14, textAlign: 'left', cursor: 'pointer' }}>
             <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Andamento peso</div>
             <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Storico dei pesi e grafico dell'andamento</div>
           </button>
-          <div style={{ background: '#5c0505', borderRadius: 10, padding: 14 }}>
+          <div style={{ background: '#fff', borderRadius: 10, padding: 14 }}>
             <button type="button" onClick={async () => { const aprendo = !chatAperta; setChatAperta(aprendo); if (aprendo && nuoviCoach.length > 0) { const visti = [...nuoviVisti, ...nuoviCoach.map((m) => m.id)]; setNuoviVisti(visti); try { window.localStorage.setItem('messaggi-coach-visti', JSON.stringify(visti)); } catch (e) {} }
                 if (aprendo && nuoviCoach.length > 0) { await supabase.from('messaggi').update({ letto: true }).eq('cliente_id', userId).eq('autore', 'coach').eq('letto', false); ricaricaChat(); } }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
               <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{chatAperta ? '▾' : '▸'} Feedback e domande</div>
@@ -300,7 +300,7 @@ export default function Cliente() {
             {!chatAperta && nuoviCoach.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
                 {nuoviCoach.map((m) => (
-                  <div key={m.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#6b0f0f', border: '1px solid #4d0000', color: '#1a1a1a', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
+                  <div key={m.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#f6f0f0', border: '1px solid #4d0000', color: '#1a1a1a', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
                     <div>{m.testo}</div>
                     <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(m.created_at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
                   </div>
@@ -313,7 +313,7 @@ export default function Cliente() {
                 {thread.length > 0 && (
                   <div ref={threadRef} style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 260, overflowY: 'auto' }}>
                     {thread.map((msg) => (
-                      <div key={msg.id} style={{ alignSelf: msg.lato === 'cliente' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'cliente' ? '#4d0000' : '#6b0f0f', color: msg.lato === 'cliente' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
+                      <div key={msg.id} style={{ alignSelf: msg.lato === 'cliente' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'cliente' ? '#4d0000' : '#f6f0f0', color: msg.lato === 'cliente' ? '#fff' : '#1a1a1a', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
                         <div>{msg.testo}</div>
                         <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
                       </div>
@@ -323,7 +323,7 @@ export default function Cliente() {
               </div>
             </Tendina>
             <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end', marginTop: 8 }}>
-              <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, background: '#5c0505' }} />
+              <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, background: '#fff' }} />
               <button type="button" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%)', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
             </div>
           </div>
