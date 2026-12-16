@@ -7,6 +7,7 @@ export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
   const [zoom, setZoom] = useState(null);
   const zoomRef = useRef(null);
   const puntoZoom = useRef({ x: .5, y: .5 });
+  const trascina = useRef(null);
   const ref = useRef(null);
   const ultimoTocco = useRef(0);
   function doppioTocco(e, azione) { const ora = Date.now(); const r = e.currentTarget.getBoundingClientRect(); puntoZoom.current = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; if (ora - ultimoTocco.current < 350) { ultimoTocco.current = 0; azione(); } else ultimoTocco.current = ora; }
@@ -17,7 +18,7 @@ export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
     setPagina(Math.min(pagine, Math.max(1, Math.round(el.scrollLeft / el.clientWidth) + 1)));
   }
   return (
-    <div data-no-pull-refresh="1" style={{ position: 'fixed', inset: 0, top: 0, background: '#4d0000', zIndex: 40, display: 'flex', flexDirection: 'column' }}>
+    <div data-no-pull-refresh="1" style={{ position: 'fixed', inset: 0, top: 0, background: '#4d0000', zIndex: 200, display: 'flex', flexDirection: 'column' }}>
       <div style={{ height: 56, flex: '0 0 56px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, position: 'relative' }}>
         <Link href="/info" style={{ position: 'absolute', left: 12, top: 9, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: '#fff', border: '2px solid #fff', borderRadius: 8, width: 38, padding: 0, fontSize: 15, fontWeight: 800, textDecoration: 'none' }}>&lt;</Link>
         {titolo}
@@ -32,7 +33,7 @@ export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
       <div style={{ flex: '0 0 auto', color: '#fff', textAlign: 'center', fontWeight: 800, padding: '6px 0 2px' }}>← scorri laterale · doppio tocco zoom →&nbsp;&nbsp;{pagina} / {pagine}</div>
       <div style={{ flex: '0 0 auto', padding: '2px 0 8px' }}><Contatti chiaro centro /></div>
       {zoom && (
-        <div ref={zoomRef} onClick={(e) => doppioTocco(e, () => setZoom(null))} data-no-pull-refresh="1" style={{ position: 'fixed', inset: 0, background: '#4d0000', zIndex: 200, overflow: 'auto', WebkitOverflowScrolling: 'touch' }}>
+        <div ref={zoomRef} onPointerDown={(e) => { trascina.current = { x: e.clientX, y: e.clientY, left: e.currentTarget.scrollLeft, top: e.currentTarget.scrollTop }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e) => { if (!trascina.current) return; e.preventDefault(); e.currentTarget.scrollLeft = trascina.current.left - (e.clientX - trascina.current.x); e.currentTarget.scrollTop = trascina.current.top - (e.clientY - trascina.current.y); }} onPointerUp={() => { trascina.current = null; }} onPointerCancel={() => { trascina.current = null; }} onClick={(e) => doppioTocco(e, () => setZoom(null))} data-no-pull-refresh="1" style={{ position: 'fixed', inset: 0, background: '#4d0000', zIndex: 200, overflow: 'auto', WebkitOverflowScrolling: 'touch', touchAction: 'none', overscrollBehavior: 'none' }}>
           <img onLoad={centraZoom} src={`/info-immagini/${cartella}/pagina-${zoom}.jpg`} alt={`${titolo} pagina ${zoom} ingrandita`} style={{ width: '150%', maxWidth: 'none', display: 'block' }} />
           <div style={{ position: 'fixed', bottom: 14, left: 0, right: 0, textAlign: 'center', color: '#fff', fontWeight: 800, textShadow: '0 1px 4px #000' }}>Trascina per spostarti · doppio tocco chiudi</div>
         </div>
