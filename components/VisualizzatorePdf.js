@@ -17,7 +17,7 @@ export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
     setPagina(Math.min(pagine, Math.max(1, Math.round(el.scrollLeft / el.clientWidth) + 1)));
   }
   return (
-    <div data-no-pull-refresh="1" style={{ position: 'fixed', inset: 0, top: 103, background: '#4d0000', zIndex: 40, display: 'flex', flexDirection: 'column' }}>
+    <div data-no-pull-refresh="1" style={{ position: 'fixed', inset: 0, top: 0, background: '#4d0000', zIndex: 40, display: 'flex', flexDirection: 'column' }}>
       <div style={{ height: 56, flex: '0 0 56px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, position: 'relative' }}>
         <Link href="/info" style={{ position: 'absolute', left: 12, top: 9, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: '#fff', border: '2px solid #fff', borderRadius: 8, width: 38, padding: 0, fontSize: 15, fontWeight: 800, textDecoration: 'none' }}>&lt;</Link>
         {titolo}
