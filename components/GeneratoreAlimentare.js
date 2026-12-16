@@ -564,12 +564,12 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                 ))}
               </div>
               <div style={{ display: 'flex', gap: 5 }}>
-                <select value="" onChange={(e) => aggiungi(pasto, e.target.value)} style={{ fontSize: 16, padding: '2px 4px', width: 92, flex: '0 0 92px', background: '#fff', color: '#000' }} aria-label={`Aggiungi alimento ${pasto}`}>
+                <select value="" onChange={(e) => aggiungi(pasto, e.target.value)} style={{ fontSize: 16, padding: '2px 4px', width: 40, flex: '0 0 40px', height: 40, fontWeight: 800, textAlign: 'center', background: '#fff', color: '#000' }} aria-label={`Aggiungi alimento ${pasto}`}>
                   <option value="">+</option>
                   {[...tutti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => <option key={a.nome} value={a.nome}>{a.nome} — K{a.kcal} C{a.c} P{a.p} G{a.g}</option>)}
                 </select>
                 <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-                  <input placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ fontSize: 16, padding: '2px 42px 2px 8px', width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#fff', color: '#000' }} aria-label={`Cerca alimento ${pasto}`} />
+                  <input placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ fontSize: 16, padding: '2px 42px 2px 8px', width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#fff', color: '#000', fontWeight: 700 }} aria-label={`Cerca alimento ${pasto}`} />
                   <IconaCodiceABarre label={`Codice a barre ${pasto}`} onClick={() => setCodiceAperto(codiceAperto[pasto] ? {} : { [pasto]: true })} />
                 </div>
               </div>
@@ -630,7 +630,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                         aria-label={`Grammi ${a.nome}`}
                         onBlur={(e) => modificaGrammiGenerati(pasto, a.nome, e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                        style={{ width: 64, height: 28, lineHeight: 1, fontSize: 16, padding: '1px 6px', textAlign: 'right', background: a.fissato ? '#e6e6e6' : '#fff', color: '#000', border: a.fissato ? '2px solid #b4b4b4' : '1px solid #aaa', borderRadius: 6, boxSizing: 'border-box', fontWeight: 700 }}
+                        style={{ width: 64, height: 28, lineHeight: 1, fontSize: 16, padding: '1px 6px', textAlign: 'right', background: a.fissato ? '#e6e6e6' : '#fff', color: '#000', border: a.fissato ? '2px solid #b4b4b4' : '1px solid #aaa', borderRadius: 6, boxSizing: 'border-box', fontWeight: 800 }}
                       />
                       <span>g</span>
                     </div>

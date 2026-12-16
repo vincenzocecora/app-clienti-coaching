@@ -460,7 +460,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                       onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, e.target.value)}
                       inputMode="decimal"
                       aria-label={`Grammi ${alimento.nome}`}
-                      style={{ fontSize: 16, padding: '1px 4px', width: 54, flex: '0 0 54px', textAlign: 'center', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 4, boxSizing: 'border-box' }}
+                      style={{ fontSize: 16, padding: '1px 4px', width: 54, flex: '0 0 54px', textAlign: 'center', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 4, boxSizing: 'border-box', fontWeight: 700 }}
                     />
                     <span style={{ fontSize: 12.5 }}>g</span>
                     <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap' }}>{testoValori(valoriAlimento(alimento))}</span>
@@ -472,7 +472,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                   <select
                     value=""
                     onChange={(e) => scegliAlimento(indicePasto, e.target.value)}
-                    style={{ ...campo, padding: '2px 4px', width: 92, flex: '0 0 92px' }}
+                    style={{ ...campo, padding: '2px 4px', width: 40, flex: '0 0 40px', height: 40, fontWeight: 800, textAlign: 'center' }}
                     aria-label={`Aggiungi alimento ${pasto.nome}`}
                   >
                     <option value="">+</option>
@@ -488,7 +488,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                         setRicerca({ ...ricerca, [indicePasto]: e.target.value });
                         setSelezionato({ ...selezionato, [indicePasto]: '' });
                       }}
-                      style={{ ...campo, width: '100%', minWidth: 0, boxSizing: 'border-box', paddingRight: 42 }}
+                      style={{ ...campo, width: '100%', minWidth: 0, boxSizing: 'border-box', paddingRight: 42, fontWeight: 700 }}
                       aria-label={`Cerca alimento ${pasto.nome}`}
                     />
                     <IconaCodiceABarre label={`Codice a barre ${pasto.nome}`} onClick={() => setCodiceAperto(codiceAperto[indicePasto] ? {} : { [indicePasto]: true })} />
@@ -498,7 +498,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                     inputMode="decimal"
                     value={grammi[indicePasto] || ''}
                     onChange={(e) => setGrammi({ ...grammi, [indicePasto]: e.target.value })}
-                    style={{ ...campo, padding: '2px 4px', width: 48, flex: '0 0 48px', textAlign: 'center' }}
+                    style={{ ...campo, padding: '2px 4px', width: 48, flex: '0 0 48px', textAlign: 'center', fontWeight: 700 }}
                     aria-label={`Grammi ${pasto.nome}`}
                   />
                   <button
