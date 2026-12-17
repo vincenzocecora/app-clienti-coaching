@@ -20,9 +20,44 @@ export default function Registrati() {
       return;
     }
     setCaricamento(true);
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const emailPulita = email.trim().toLowerCase();
+
+    // Se l'account esiste già e le credenziali sono corrette, non è una
+    // nuova registrazione: un cliente disattivato deve vedere "Accesso non
+    // riuscito", non il messaggio di registrazione ricevuta/in attesa.
+    const { data: accesso, error: erroreAccesso } = await supabase.auth.signInWithPassword({
+      email: emailPulita,
+      password,
+    });
+    if (!erroreAccesso && accesso.user) {
+      const { data: profiloEsistente } = await supabase
+        .from('profiles')
+        .select('ruolo, stato')
+        .eq('id', accesso.user.id)
+        .maybeSingle();
+      // Solo locale: la verifica non deve buttare fuori l'account da altri
+      // dispositivi (per esempio il coach che prova la registrazione).
+      try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* sessione già rimossa */ }
+      if (profiloEsistente?.stato === 'pending') {
+        setFatto(true);
+      } else if (profiloEsistente?.stato === 'approved' || profiloEsistente?.ruolo === 'coach') {
+        setErrore('Account già registrato: accedi con email e password.');
+      } else {
+        setErrore('Accesso non riuscito.');
+      }
+      setCaricamento(false);
+      return;
+    }
+
+    const { data, error } = await supabase.auth.signUp({ email: emailPulita, password });
     if (error) {
-      setErrore(`Registrazione non riuscita: ${error.message}`);
+      // Email già registrata (per esempio account disattivato con password
+      // diversa da quella inserita): mai mostrare "registrazione ricevuta".
+      if (/already registered|already exists|user.*exists|email.*exists/i.test(error.message)) {
+        setErrore('Accesso non riuscito.');
+      } else {
+        setErrore(`Registrazione non riuscita: ${error.message}`);
+      }
       setCaricamento(false);
       return;
     }
@@ -32,11 +67,23 @@ export default function Registrati() {
       setCaricamento(false);
       return;
     }
+    // Con la conferma email attiva Supabase può restituire un utente senza
+    // identità per un'email già registrata: anche in questo caso non è una
+    // nuova registrazione e non va mostrato il messaggio di attesa.
+    if (Array.isArray(user.identities) && user.identities.length === 0) {
+      setErrore('Accesso non riuscito.');
+      setCaricamento(false);
+      return;
+    }
     const { error: perr } = await supabase.from('profiles').insert({
-      id: user.id, email, nome, ruolo: 'cliente', stato: 'pending',
+      id: user.id, email: emailPulita, nome: nome.trim(), ruolo: 'cliente', stato: 'pending',
     });
     if (perr) {
-      setErrore(`Account creato ma profilo non salvato: ${perr.message}. Contatta il coach.`);
+      if (/duplicate|already exists|unique/i.test(perr.message)) {
+        setErrore('Accesso non riuscito.');
+      } else {
+        setErrore(`Account creato ma profilo non salvato: ${perr.message}. Contatta il coach.`);
+      }
       setCaricamento(false);
       return;
     }
