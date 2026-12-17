@@ -504,8 +504,22 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
             <div style={{ fontWeight: 700, fontSize: 13 }}>MACRO DA SEGUIRE</div>
             <button
               type="button"
+              disabled={dataSelezionata === oggi}
               onClick={() => { setDataSelezionata(oggi); setMeseCalendario(oggi); setDataCalendario(oggi); }}
-              style={{ background: GRADIENTE, border: 'none', borderRadius: 6, color: '#fff', fontWeight: 700, fontSize: 10.5, lineHeight: 1, padding: '5px 8px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+              style={{
+                background: dataSelezionata === oggi ? '#fff' : GRADIENTE,
+                border: dataSelezionata === oggi ? '1px solid #4d0000' : '1px solid transparent',
+                borderRadius: 6,
+                color: dataSelezionata === oggi ? '#4d0000' : '#fff',
+                WebkitTextFillColor: dataSelezionata === oggi ? '#4d0000' : '#fff',
+                opacity: 1,
+                fontWeight: 700,
+                fontSize: 10.5,
+                lineHeight: 1,
+                padding: '5px 8px',
+                cursor: dataSelezionata === oggi ? 'default' : 'pointer',
+                whiteSpace: 'nowrap',
+              }}
             >
               Torna ad oggi
             </button>
