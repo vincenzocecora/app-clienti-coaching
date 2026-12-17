@@ -916,14 +916,14 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                 <input placeholder="Es. Skyr bianco" value={nuovoAlimento.nome} onChange={(e) => setNuovoAlimento({ ...nuovoAlimento, nome: e.target.value })} style={{ ...campo, width: '100%' }} aria-label="Nome alimento" />
                 <div style={{ fontWeight: 700, fontSize: 13, color: '#4d0000', margin: '14px 0 5px' }}>Valori da aggiungere</div>
                 <div style={{ display: 'flex', gap: 5 }}>
-                  <div style={{ flex: '0 0 72px', textAlign: 'center', background: '#6b0f0f', border: '2px solid #4d0000', borderRadius: 6, padding: '2px 4px', fontWeight: 800, color: '#4d0000', fontSize: 16, boxSizing: 'border-box' }}>100g</div>
+                  <div style={{ flex: '0 0 72px', textAlign: 'center', background: '#e6e6e6', border: '2px solid #b4b4b4', borderRadius: 6, padding: '2px 4px', fontWeight: 800, color: '#000', fontSize: 16, boxSizing: 'border-box' }}>100g</div>
                   {['c', 'p', 'g'].map((k) => (
                     <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={nuovoAlimento[k]} onChange={(e) => setNuovoAlimento({ ...nuovoAlimento, [k]: e.target.value })} style={{ ...campo, flex: 1, minWidth: 0, textAlign: 'center' }} aria-label={k.toUpperCase()} />
                   ))}
                 </div>
                 <div style={{ fontSize: 12, color: '#666', marginTop: 5 }}>Carboidrati, proteine e grassi per 100g</div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: '#6b0f0f', border: '1px solid #ccc', borderRadius: 7, padding: '7px 9px', marginTop: 10 }}>
-                  <span style={{ fontSize: 12.5, color: '#666' }}>Kcal calcolate in automatico</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 7, padding: '7px 9px', marginTop: 10 }}>
+                  <span style={{ fontSize: 12.5, color: '#000' }}>Kcal calcolate in automatico</span>
                   <strong style={{ color: '#000', fontSize: 13 }}>K{kcalNuovoAlimento || '—'}</strong>
                 </div>
                 {erroreCreazione && <div style={{ color: '#4d0000', fontSize: 12, marginTop: 6 }}>{erroreCreazione}</div>}
@@ -948,6 +948,13 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                 )}
               </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setCreaAperto(false)}
+              style={{ width: '100%', marginTop: 12, background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
+            >
+              Torna ai macro
+            </button>
           </div>
         </div>
       )}
