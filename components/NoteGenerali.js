@@ -20,8 +20,10 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
   const [aperto, setAperto] = useState(false);
   const [testo, setTesto] = useState('');
   const [fame, setFame] = useState(5);
+  const [notaDaEliminare, setNotaDaEliminare] = useState(null);
   const invia = () => { const t = testo.trim(); if (!onInvia) return; if (!conFame && !t) return; onInvia(conFame ? `Fame ${fame}/10${t ? ` — ${t}` : ''}` : t, settimana); setTesto(''); };
   return (
+    <>
     <div style={{ marginTop: 14, marginBottom: 16, border: conFame ? '2px solid #4d0000' : 'none', borderRadius: 8, overflow: 'hidden' }}>
       <button type="button" onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '5px 10px', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
         {aperto ? '▾' : '▸'} {titolo || 'Note generali'}
@@ -32,7 +34,7 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
             <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 6 }}>
               <strong style={{ color: '#4d0000', whiteSpace: 'nowrap' }}>sett{n.settimana}</strong>
               <span style={{ color: '#000', whiteSpace: 'pre-wrap', flex: 1 }}>{n.testo}</span>
-              {onElimina && <button type="button" aria-label="Elimina nota" onClick={() => onElimina(i)} style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, lineHeight: 1, padding: 0, width: 16, height: 16, cursor: 'pointer', flex: '0 0 auto' }}>×</button>}
+              {onElimina && <button type="button" aria-label="Elimina nota" onClick={() => setNotaDaEliminare(i)} style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, lineHeight: 1, padding: 0, width: 16, height: 16, cursor: 'pointer', flex: '0 0 auto' }}>×</button>}
             </div>
           ))}
           {onInvia && conFame && (
@@ -51,5 +53,17 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
         </div>
       </Tendina>
     </div>
+    {notaDaEliminare !== null && (
+      <div role="dialog" aria-modal="true" aria-label={conFame ? 'Conferma eliminazione feedback' : 'Conferma eliminazione nota'} style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
+        <div style={{ width: '100%', maxWidth: 420, background: '#fff', border: '2px solid #4d0000', borderRadius: 14, padding: 20, boxSizing: 'border-box', textAlign: 'center' }}>
+          <div style={{ fontSize: 18, fontWeight: 800, color: '#000', marginBottom: 18 }}>{conFame ? 'Eliminare il feedback?' : 'Eliminare la nota?'}</div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button type="button" onClick={() => setNotaDaEliminare(null)} style={{ flex: 1, background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Annulla</button>
+            <button type="button" onClick={() => { const indice = notaDaEliminare; setNotaDaEliminare(null); if (onElimina) onElimina(indice); }} style={{ flex: 1, background: '#4d0000', color: '#fff', border: '2px solid #4d0000', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Elimina</button>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 }
