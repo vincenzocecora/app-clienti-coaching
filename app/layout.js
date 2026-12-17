@@ -22,9 +22,9 @@ export default function RootLayout({ children }) {
         <AuthKeeper />
         <PullRefresh />
         <TransizionePagina />
+        <Offline />
         <header className="header no-stampa">
           <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
-          <Offline />
         </header>
         <main className="container">{children}</main>
         <footer className="container no-stampa">

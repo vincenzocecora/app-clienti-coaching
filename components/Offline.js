@@ -21,9 +21,9 @@ export default function Offline() {
     setPendenti(pendentiOffline());
     if (navigator.onLine) sincronizzaCoda();
 
-    // Il badge ⚠️ Offline compare in alto a destra nella barra solo se la
-    // rete manca da più di 30 secondi (dall'apertura, se già offline, o da
-    // quando la rete cade) e sparisce appena si torna online.
+    // Il pop-up ⚠️ Offline compare fisso al centro appena sotto la barra
+    // solo se la rete manca da più di 30 secondi (dall'apertura, se già
+    // offline, o da quando la rete cade) e sparisce appena si torna online.
     const programmaBadge = () => {
       if (offlineDa.current == null) offlineDa.current = Date.now();
       const resta = 30000 - (Date.now() - offlineDa.current);
@@ -79,9 +79,15 @@ export default function Offline() {
           role="status"
           className="no-stampa"
           style={{
-            position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
-            color: '#fff', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap',
-            textShadow: '0 1px 3px rgba(0,0,0,.45)', pointerEvents: 'none',
+            // Pop-up in sovrimpressione fisso al centro appena sotto la barra
+            // (alta 103px + safe-area): resta visibile scrollando, dopo
+            // refresh e tornando indietro, finché la rete non torna.
+            position: 'fixed', left: '50%', transform: 'translateX(-50%)',
+            top: 'calc(113px + env(safe-area-inset-top))', zIndex: 500,
+            background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 22%, #4d0000 78%, #3a0000 100%)',
+            color: '#fff', fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap',
+            border: '1px solid #1a0000', borderRadius: 999, padding: '8px 22px',
+            boxShadow: '0 4px 14px rgba(0,0,0,.35)', pointerEvents: 'none',
           }}
         >
           ⚠️ Offline
