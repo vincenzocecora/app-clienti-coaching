@@ -22,35 +22,61 @@ export default function Offline() {
     // Il pop-up ⚠️ Offline compare fisso al centro appena sotto la barra
     // solo se la rete manca da più di 30 secondi (dall'apertura, se già
     // offline, o da quando la rete cade) e sparisce appena si torna online.
+    // L'inizio del periodo offline resta nella sessione: refresh, Indietro
+    // (anche da cache del browser) e passaggio pannello coach/editor non
+    // fanno ripartire i 30 secondi. Il componente è nel layout radice,
+    // quindi vale anche su /coach e /coach/scheda/[id], sopra le loro
+    // barre sticky (z-index 500 contro 55 della barra e 60 dell'header).
+    const CHIAVE_OFFLINE_DA = 'offline-da';
+    const leggiOfflineDa = () => {
+      try {
+        const valore = Number(sessionStorage.getItem(CHIAVE_OFFLINE_DA));
+        return Number.isFinite(valore) && valore > 0 ? valore : null;
+      } catch { return null; }
+    };
+    const salvaOfflineDa = (valore) => {
+      try {
+        if (valore == null) sessionStorage.removeItem(CHIAVE_OFFLINE_DA);
+        else sessionStorage.setItem(CHIAVE_OFFLINE_DA, String(valore));
+      } catch { /* sessionStorage non disponibile: resta il riferimento in memoria */ }
+    };
     const programmaBadge = () => {
-      if (offlineDa.current == null) offlineDa.current = Date.now();
+      if (offlineDa.current == null) offlineDa.current = leggiOfflineDa() ?? Date.now();
+      salvaOfflineDa(offlineDa.current);
       const resta = 30000 - (Date.now() - offlineDa.current);
       if (resta <= 0) { setMostraOffline(true); return; }
       clearTimeout(timerOffline.current);
       timerOffline.current = setTimeout(() => { if (!navigator.onLine) setMostraOffline(true); }, resta);
     };
     if (!navigator.onLine) programmaBadge();
+    else salvaOfflineDa(null);
 
     const suOnline = () => {
       setOnline(true);
       offlineDa.current = null;
+      salvaOfflineDa(null);
       clearTimeout(timerOffline.current);
       setMostraOffline(false);
       sincronizzaCoda();
     };
     const suOffline = () => { setOnline(false); programmaBadge(); };
+    const ricontrolla = () => {
+      if (navigator.onLine) suOnline();
+      else { setOnline(false); programmaBadge(); }
+    };
     const suVisibile = () => {
       if (document.visibilityState !== 'visible') return;
-      if (navigator.onLine) sincronizzaCoda();
-      else programmaBadge();
+      ricontrolla();
     };
     window.addEventListener('online', suOnline);
     window.addEventListener('offline', suOffline);
+    window.addEventListener('pageshow', ricontrolla);
     document.addEventListener('visibilitychange', suVisibile);
     const timer = setInterval(() => { if (navigator.onLine && pendentiOffline() > 0) sincronizzaCoda(); }, 60000);
     return () => {
       window.removeEventListener('online', suOnline);
       window.removeEventListener('offline', suOffline);
+      window.removeEventListener('pageshow', ricontrolla);
       document.removeEventListener('visibilitychange', suVisibile);
       clearInterval(timer);
       clearTimeout(timerOffline.current);
