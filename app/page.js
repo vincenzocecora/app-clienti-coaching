@@ -13,7 +13,8 @@ export default function Home() {
       if (!user) router.replace('/login');
       else if (profile?.ruolo === 'coach') router.replace('/coach');
       else if (profile?.stato === 'approved') router.replace('/cliente');
-      else router.replace('/login?attesa=1');
+      else if (profile?.stato === 'pending') router.replace('/login?attesa=1');
+      else router.replace('/login?nonriuscito=1');
     });
   }, [router]);
   if (!supabaseConfigured) {
