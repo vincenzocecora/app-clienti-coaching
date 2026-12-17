@@ -8,13 +8,24 @@ import Contatti from '../../components/Contatti';
 import { leggiCache } from '../../lib/offline';
 
 function ModuloLogin() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [errore, setErrore] = useState('');
-  const [caricamento, setCaricamento] = useState(false);
-  const [verificaSessione, setVerificaSessione] = useState(true);
   const params = useSearchParams();
   const inAttesa = params.get('attesa') === '1';
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errore, setErrore] = useState(params.get('nonriuscito') === '1' ? 'Accesso non riuscito.' : '');
+  const [caricamento, setCaricamento] = useState(false);
+  const [verificaSessione, setVerificaSessione] = useState(true);
+
+  // Un account disattivato (o comunque non approvato e non in attesa) non
+  // deve restare loggato né vedere il messaggio di registrazione ricevuta:
+  // chiudiamo la sessione e mostriamo solo "Accesso non riuscito".
+  const chiudiSessioneNonValida = async () => {
+    try { await supabase.auth.signOut(); } catch { /* rete assente */ }
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (data?.session) await supabase.auth.signOut({ scope: 'local' });
+    } catch { /* sessione già rimossa */ }
+  };
 
   // Se c'è già una sessione valida, non mostrare mai il modulo di login:
   // chi riapre l'app va diretto alla sua area.
@@ -37,8 +48,15 @@ function ModuloLogin() {
       }
       if (profile.ruolo === 'coach') window.location.href = '/coach';
       else if (profile.stato === 'approved') window.location.href = '/cliente';
-      else if (!inAttesa) window.location.href = '/login?attesa=1';
-      else setVerificaSessione(false);
+      else if (profile.stato === 'pending') {
+        if (!inAttesa) window.location.href = '/login?attesa=1';
+        else setVerificaSessione(false);
+      } else {
+        await chiudiSessioneNonValida();
+        if (!attivo) return;
+        setErrore('Accesso non riuscito.');
+        setVerificaSessione(false);
+      }
     })();
     return () => { attivo = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -65,7 +83,12 @@ function ModuloLogin() {
     }
     if (profile.ruolo === 'coach') window.location.href = '/coach';
     else if (profile.stato === 'approved') window.location.href = '/cliente';
-    else window.location.href = '/login?attesa=1';
+    else if (profile.stato === 'pending') window.location.href = '/login?attesa=1';
+    else {
+      await chiudiSessioneNonValida();
+      setErrore('Accesso non riuscito.');
+      setCaricamento(false);
+    }
   };
 
   return (
@@ -79,7 +102,7 @@ function ModuloLogin() {
       </div>
       <div className="login-card">
         <h1>Accedi</h1>
-        {inAttesa && <div className="messaggio">Registrazione ricevuta. Il tuo account è in attesa di approvazione da parte del coach: appena ti approva potrai accedere.</div>}
+        {inAttesa && !errore && <div className="messaggio">Registrazione ricevuta. Il tuo account è in attesa di approvazione da parte del coach: appena ti approva potrai accedere.</div>}
         {errore && <div className="errore">{errore}</div>}
         <form onSubmit={accedi}>
           <div style={{ marginBottom: 12 }}><label>Email</label>
