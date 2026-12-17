@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import Contatti from '../../components/Contatti';
+import { leggiCache } from '../../lib/offline';
 
 function ModuloLogin() {
   const [email, setEmail] = useState('');
@@ -26,7 +27,9 @@ function ModuloLogin() {
         if (attivo) setVerificaSessione(false);
         return;
       }
-      const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+      let profile = null;
+      try { ({ data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle()); } catch { /* offline */ }
+      if (!profile) profile = leggiCache(`profilo:${user.id}`);
       if (!attivo) return;
       if (!profile) {
         setVerificaSessione(false);

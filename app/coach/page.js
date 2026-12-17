@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
+import { salvaCache, leggiCache } from '../../lib/offline';
 import { nuovaSchedaVuota, formattaData, kcalDaMacro } from '../../lib/scheda';
 import Tendina from '../../components/Tendina';
 
@@ -78,17 +79,26 @@ export default function Coach() {
   }, [messaggi, checks, chatAperte]);
 
   const carica = async () => {
-    const { profile } = await sessioneCorrente();
+    const { user, profile } = await sessioneCorrente();
     if (!profile || profile.ruolo !== 'coach') {
       router.replace('/login');
       return;
     }
-    const [c, s, k, m] = await Promise.all([
-      supabase.from('profiles').select('*').order('created_at', { ascending: false }),
-      supabase.from('schede').select('*').order('updated_at', { ascending: false }),
-      supabase.from('checks').select('*').order('created_at', { ascending: false }),
-      supabase.from('messaggi').select('*').order('created_at', { ascending: false }),
-    ]);
+    let c; let s; let k; let m;
+    try {
+      [c, s, k, m] = await Promise.all([
+        supabase.from('profiles').select('*').order('created_at', { ascending: false }),
+        supabase.from('schede').select('*').order('updated_at', { ascending: false }),
+        supabase.from('checks').select('*').order('created_at', { ascending: false }),
+        supabase.from('messaggi').select('*').order('created_at', { ascending: false }),
+      ]);
+    } catch { c = s = k = m = { data: null, error: true }; }
+    if (!c.error && !s.error && !k.error && !m.error) {
+      salvaCache(`coach:${user.id}`, { clienti: c.data || [], schede: s.data || [], checks: k.data || [], messaggi: m.data || [] });
+    } else {
+      const cache = leggiCache(`coach:${user.id}`) || {};
+      c = { data: cache.clienti || [] }; s = { data: cache.schede || [] }; k = { data: cache.checks || [] }; m = { data: cache.messaggi || [] };
+    }
     setClienti(c.data || []);
     setSchede(s.data || []);
     setChecks(k.data || []);
