@@ -481,7 +481,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             {righe.map((r, i) => (
               <button key={i} type="button" onClick={() => setRigaIdx(i)} style={{ textAlign: 'left', background: '#fff', border: i === rigaIdx ? '6px solid #4d0000' : '1px solid #ccc', borderRadius: 6, padding: '6px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}>
-                <strong style={{ color: '#4d0000' }}>{r.nome || 'Riga'}</strong>{'  '}<strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
+                <strong style={{ color: '#4d0000' }}>{righe.length === 1 && (!r.nome || r.nome.trim().toLowerCase() === 'riga') ? '•' : (r.nome || 'Riga')}</strong>{'  '}<strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
               </button>
             ))}
           </div>
@@ -551,7 +551,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
       </div>
       {risultato && (
         <div ref={risultatoRef} style={riquadro}>
-          <h2 style={titolo}>GIORNATA GENERATA — {riga.nome || 'Riga macro'}</h2>
+          <h2 style={titolo}>GIORNATA GENERATA — {righe.length === 1 && (!riga.nome || riga.nome.trim().toLowerCase() === 'riga') ? '•' : (riga.nome || 'Riga macro')}</h2>
           <div style={corpo}>
             {PASTI.map((pasto) => {
               const items = risultato.generati.filter((a) => a.pasto === pasto);

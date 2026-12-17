@@ -547,7 +547,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                     color: '#000',
                   }}
                 >
-                  <strong style={{ color: '#4d0000' }}>{r.nome || 'Riga'}</strong>{'  '}
+                  <strong style={{ color: '#4d0000' }}>{righe.length === 1 && (!r.nome || r.nome.trim().toLowerCase() === 'riga') ? '•' : (r.nome || 'Riga')}</strong>{'  '}
                   <strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}
                   <strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
                 </button>
