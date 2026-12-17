@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente } from '../../../../lib/auth';
+import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
 import { nuovaSchedaVuota, pulisciScheda, formattaData } from '../../../../lib/scheda';
 import SchedaEditor from '../../../../components/SchedaEditor';
 import SchedaView from '../../../../components/SchedaView';
@@ -50,13 +51,28 @@ export default function EditorScheda() {
   // Dati più recenti, sempre aggiornati: salva() deve leggere da qui,
   // mai da una closure di un timer creato con dati vecchi.
   const datiRef = useRef(null);
+  const baseUpdatedAtRef = useRef(null);
+  const userIdRef = useRef(null);
   useEffect(() => { datiRef.current = dati; }, [dati]);
 
   useEffect(() => {
-    sessioneCorrente().then(async ({ profile }) => {
+    sessioneCorrente().then(async ({ user, profile }) => {
       if (!profile || profile.ruolo !== 'coach') { router.replace('/login'); return; }
-      const { data } = await supabase.from('schede').select('*').eq('id', params.id).maybeSingle();
+      userIdRef.current = user?.id || null;
+      let data = null;
+      try {
+        const r = await supabase.from('schede').select('*').eq('id', params.id).maybeSingle();
+        if (!r.error) data = r.data;
+      } catch { /* offline: snapshot */ }
+      if (data) {
+        const cache = leggiCache(`coach:${user.id}`) || {};
+        const schede = (cache.schede || []).filter((x) => String(x.id) !== String(data.id));
+        salvaCache(`coach:${user.id}`, { ...cache, schede: [data, ...schede] });
+      } else {
+        data = (leggiCache(`coach:${user.id}`)?.schede || []).find((x) => String(x.id) === String(params.id)) || null;
+      }
       if (!data) { setErrore('Scheda non trovata.'); return; }
+      baseUpdatedAtRef.current = data.updated_at || null;
       setDati(data.dati || nuovaSchedaVuota());
     });
   }, [params.id, router]);
@@ -66,11 +82,22 @@ export default function EditorScheda() {
     if (!snapshot) return;
     setSalvataggio('Salvataggio…');
     const pulita = pulisciScheda(snapshot);
-    const { error } = await supabase
-      .from('schede')
-      .update({ dati: pulita, updated_at: new Date().toISOString() })
-      .eq('id', params.id);
-    if (error) { setErrore(`Errore nel salvataggio: ${error.message}`); setSalvataggio(''); }
+    if (userIdRef.current) {
+      const cache = leggiCache(`coach:${userIdRef.current}`);
+      if (cache?.schede) salvaCache(`coach:${userIdRef.current}`, { ...cache, schede: cache.schede.map((x) => (String(x.id) === String(params.id) ? { ...x, dati: pulita } : x)) });
+    }
+    let error = null;
+    if (!navigator.onLine) {
+      accoda({ tipo: 'scheda-coach', schedaId: params.id, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+      error = 'offline';
+    } else {
+      ({ error } = await supabase.from('schede').update({ dati: pulita, updated_at: new Date().toISOString() }).eq('id', params.id));
+      if (error) accoda({ tipo: 'scheda-coach', schedaId: params.id, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+    }
+    if (error) {
+      setSalvataggio('Offline: modifiche salvate sul telefono, sincronizzate al ritorno della rete.');
+      if (datiRef.current === snapshot) setModificato(false); else setModificato(true);
+    }
     else {
       setSalvataggio('Salvata.');
       // Non fare setDati(pulita): la pulizia toglie le righe vuote e
@@ -152,7 +179,7 @@ export default function EditorScheda() {
       </div>
       <div style={{ marginTop: 16, position: 'relative' }}>
         <h3 className="no-stampa">Anteprima come la vede il cliente</h3>
-        <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.09, pointerEvents: 'none', zIndex: 0 }} />
+        <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.28, pointerEvents: 'none', zIndex: 0 }} />
         <div style={{ position: 'relative', zIndex: 1 }}>
           <div style={{ marginBottom: 12 }}>
             {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
