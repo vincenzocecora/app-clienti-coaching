@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
-import { sessioneCorrente } from '../../../../lib/auth';
+import { sessioneCorrente, esci } from '../../../../lib/auth';
+import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
 import { pulisciScheda, formattaData } from '../../../../lib/scheda';
 import SchedaView from '../../../../components/SchedaView';
 import TimerAllenamento from '../../../../components/TimerAllenamento';
@@ -20,6 +21,7 @@ export default function SchedaCliente() {
   const [salvataggio, setSalvataggio] = useState('');
   const [modificato, setModificato] = useState(false);
   const [bloccoScaduto, setBloccoScaduto] = useState(false);
+  const baseUpdatedAtRef = useRef(null);
   // Sezione aperta: null = menu della scheda, altrimenti 'dati' | 'macro' | 'allenamento'.
   const [sezione, setSezione] = useState(null);
   // La sezione aperta sta anche nell'indirizzo (?sezione=...), così
@@ -50,13 +52,22 @@ export default function SchedaCliente() {
       setUserId(user.id);
       // RLS garantisce che un cliente legga solo le proprie schede: la query
       // è filtrata anche per cliente_id, così un ID indovinato non mostra nulla.
-      const { data } = await supabase
-        .from('schede')
-        .select('*')
-        .eq('id', params.id)
-        .eq('cliente_id', user.id)
-        .maybeSingle();
+      let data = null;
+      let tutte = null;
+      try {
+        const r = await supabase.from('schede').select('*').eq('id', params.id).eq('cliente_id', user.id).maybeSingle();
+        if (!r.error) data = r.data;
+        const rt = await supabase.from('schede').select('*').eq('cliente_id', user.id);
+        if (!rt.error) tutte = rt.data;
+      } catch { /* offline: snapshot */ }
+      if (data && tutte) {
+        salvaCache(`cliente:${user.id}`, { ...(leggiCache(`cliente:${user.id}`) || {}), schede: tutte });
+      } else {
+        tutte = leggiCache(`cliente:${user.id}`)?.schede || [];
+        data = tutte.find((x) => String(x.id) === String(params.id)) || null;
+      }
       if (!data) { setErrore('Scheda non trovata.'); return; }
+      baseUpdatedAtRef.current = data.updated_at || null;
       // Una scheda nel Cestino non è visibile al cliente, nemmeno
       // aprendo il link diretto.
       if (data.dati?.cestinata) { setErrore('Scheda non trovata.'); return; }
@@ -64,7 +75,6 @@ export default function SchedaCliente() {
       // è scaduta (check + 10 giorni), sono bloccate anche tutte le
       // vecchie; se l'ultima è attiva o senza data check, il cliente
       // naviga liberamente anche nelle vecchie programmazioni.
-      const { data: tutte } = await supabase.from('schede').select('*').eq('cliente_id', user.id);
       const ordinate = (tutte || []).filter((x) => !x.dati?.cestinata).sort((a, b) =>
         String(b.dati?.dataScheda || '').localeCompare(String(a.dati?.dataScheda || ''))
         || String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
@@ -84,12 +94,21 @@ export default function SchedaCliente() {
     if (!snapshot || !userId) return;
     setSalvataggio('Salvataggio…');
     const pulita = pulisciScheda(snapshot);
-    const { error } = await supabase
-      .from('schede')
-      .update({ dati: pulita, updated_at: new Date().toISOString() })
-      .eq('id', params.id)
-      .eq('cliente_id', userId);
-    if (error) { setSalvataggio(`Errore nel salvataggio: ${error.message}`); }
+    // Snapshot locale sempre aggiornato: riaprendo offline si vede l'ultima versione.
+    const cache = leggiCache(`cliente:${userId}`);
+    if (cache?.schede) salvaCache(`cliente:${userId}`, { ...cache, schede: cache.schede.map((x) => (String(x.id) === String(params.id) ? { ...x, dati: pulita } : x)) });
+    let error = null;
+    if (!navigator.onLine) {
+      accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+      error = 'offline';
+    } else {
+      ({ error } = await supabase.from('schede').update({ dati: pulita, updated_at: new Date().toISOString() }).eq('id', params.id).eq('cliente_id', userId));
+      if (error) accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+    }
+    if (error) {
+      setSalvataggio('Offline: modifiche salvate sul telefono, sincronizzate al ritorno della rete.');
+      if (datiRef.current === snapshot) setModificato(false); else setModificato(true);
+    }
     else {
       setSalvataggio('Kg e rep chiuse salvati.');
       // Non fare setDati(pulita): lo stato locale resta com'è.
@@ -202,7 +221,7 @@ export default function SchedaCliente() {
         <a href="https://wa.me/393468272627" style={{ display: 'inline-block', background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', textDecoration: 'none', fontWeight: 700, borderRadius: 8, padding: '12px 22px', marginBottom: 18 }}>WhatsApp 346 82 72 627</a>
         <Contatti centro />
         <div style={{ marginTop: 26 }}>
-          <button type="button" className="btn secondario" onClick={async () => { await supabase.auth.signOut(); router.replace('/login'); }}>Esci</button>
+          <button type="button" className="btn secondario" onClick={esci}>Esci</button>
         </div>
       </div>
     );
