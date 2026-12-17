@@ -26,6 +26,9 @@ export default function SchedaCliente() {
   // Tutte le schede del cliente: il diario Calcolatrice è unico e
   // condiviso, la stessa copia va propagata a ogni programmazione.
   const schedeRef = useRef([]);
+  // Tutte le programmazioni del cliente: servono alla Calcolatrice
+  // per il target macro del periodo della data selezionata.
+  const [schedeCliente, setSchedeCliente] = useState([]);
   const diarioDaSincronizzareRef = useRef(false);
   // Sezione aperta: null = menu della scheda, altrimenti 'dati' | 'macro' | 'allenamento'.
   const [sezione, setSezione] = useState(null);
@@ -92,8 +95,10 @@ export default function SchedaCliente() {
       // Diario unico del cliente: migrazione/unione dei diari delle
       // singole programmazioni (o copia con revisione più alta) e
       // stessa copia in ogni scheda, Cestino incluso, così al
-      // ripristino non ricompaiono alimenti già eliminati. Il target
-      // macro resta quello della programmazione aperta.
+      // ripristino non ricompaiono alimenti già eliminati. Gli
+      // alimenti sono condivisi, ma ogni giornata conserva lo
+      // snapshot macro del suo periodo: settembre resta settembre
+      // anche aprendo il diario dalla programmazione di dicembre.
       const priorita = [
         ...ordinaSchedePerDataProgrammazione((tutte || []).filter((x) => !x.dati?.cestinata)),
         ...ordinaSchedePerDataProgrammazione((tutte || []).filter((x) => x.dati?.cestinata)),
@@ -103,6 +108,7 @@ export default function SchedaCliente() {
         ...x,
         dati: { ...(x.dati || {}), diarioAlimentare: canonico.diario, diarioAlimentareMeta: canonico.meta },
       }));
+      setSchedeCliente(schedeRef.current);
       salvaCache(`cliente:${user.id}`, { ...(leggiCache(`cliente:${user.id}`) || {}), schede: schedeRef.current });
       setDati({ ...data.dati, diarioAlimentare: canonico.diario, diarioAlimentareMeta: canonico.meta });
       if (canonico.daPropagare) {
@@ -346,7 +352,7 @@ export default function SchedaCliente() {
           <NomeData dati={dati} destra={sezione === 'generatore' ? (
             <button type="button" onClick={(e) => { const el = e.currentTarget; el.classList.remove('tasto-bounce'); void el.offsetWidth; el.classList.add('tasto-bounce'); setTimeout(() => el.classList.remove('tasto-bounce'), 400); window.dispatchEvent(new Event('generatore-reset')); }} style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Reset</button>
           ) : null} />
-          {sezione === 'consigli' ? <ConsigliElenchi /> : sezione === 'generatore' ? <GeneratoreAlimentare dati={dati} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalva={(giornata) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: [...(base.giornateAlimentari || []), giornata] }); setModificato(true); }} onElimina={(i) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== i) }); setModificato(true); }} /> : sezione === 'calcolatrice' ? <CalcolatriceMacro dati={dati} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} /> : (
+          {sezione === 'consigli' ? <ConsigliElenchi /> : sezione === 'generatore' ? <GeneratoreAlimentare dati={dati} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalva={(giornata) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: [...(base.giornateAlimentari || []), giornata] }); setModificato(true); }} onElimina={(i) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== i) }); setModificato(true); }} /> : sezione === 'calcolatrice' ? <CalcolatriceMacro dati={dati} schedeCliente={schedeCliente} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} /> : (
             <>
               {sezione === 'allenamento' && (
                 <>
