@@ -500,7 +500,16 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
             })}
           </div>
 
-          <div style={{ fontWeight: 700, fontSize: 13, margin: '13px 0 6px' }}>MACRO DA SEGUIRE</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '13px 0 6px' }}>
+            <div style={{ fontWeight: 700, fontSize: 13 }}>MACRO DA SEGUIRE</div>
+            <button
+              type="button"
+              onClick={() => { setDataSelezionata(oggi); setMeseCalendario(oggi); setDataCalendario(oggi); }}
+              style={{ background: GRADIENTE, border: 'none', borderRadius: 6, color: '#fff', fontWeight: 700, fontSize: 10.5, lineHeight: 1, padding: '5px 8px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+            >
+              Torna ad oggi
+            </button>
+          </div>
           {righe.length ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
               {righe.map((r, i) => (
