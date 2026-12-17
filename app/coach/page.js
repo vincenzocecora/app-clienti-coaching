@@ -444,7 +444,7 @@ export default function Coach() {
             </div>
             {rinominaAperta[cliente.id] && (
               <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginBottom: 6 }}>
-                <input value={nuovoNome[cliente.id] || ''} onChange={(e) => setNuovoNome({ ...nuovoNome, [cliente.id]: e.target.value })} placeholder="Nuovo nome" className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, color: '#fff' }} />
+                <input value={nuovoNome[cliente.id] || ''} onChange={(e) => setNuovoNome({ ...nuovoNome, [cliente.id]: e.target.value })} placeholder="Nuovo nome" className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, color: '#000' }} />
                 <button type="button" className="btn" onClick={() => rinominaCliente(cliente)} aria-label="Conferma rinomina">✓</button>
               </div>
             )}
@@ -498,7 +498,7 @@ export default function Coach() {
                   </div>
                 )}
                 <div style={{ display: 'flex', gap: 5, alignItems: 'flex-end', marginBottom: 6 }}>
-                  <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, color: '#fff' }} />
+                  <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, color: '#000' }} />
                   <button type="button" className="btn" onClick={() => inviaChat(cliente.id)}>Invia</button>
                 </div>
               </>
@@ -547,10 +547,10 @@ export default function Coach() {
       <div className="barra-fissa" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
         <h1 style={{ marginLeft: 6, fontWeight: 800, textTransform: 'uppercase', color: '#fff' }}>PANNELLO COACH</h1>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'} style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
-          <button className="btn secondario" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
-          <button className="btn secondario" onClick={() => setMenuOrdina(!menuOrdina)} title="Ordina clienti" aria-label="Ordina clienti" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 3l4 4H9v9H7V7H4zM16 21l-4-4h3V8h2v9h3z"/></svg></button>
-          <button className="btn secondario" onClick={esci}>Esci</button>
+          <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+          <button className="btn secondario" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
+          <button className="btn secondario" onClick={() => setMenuOrdina(!menuOrdina)} title="Ordina clienti" aria-label="Ordina clienti" style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 3l4 4H9v9H7V7H4zM16 21l-4-4h3V8h2v9h3z"/></svg></button>
+          <button className="btn secondario" onClick={esci} style={{ height: 34, minHeight: 34, padding: '0 10px', display: 'flex', alignItems: 'center' }}>Esci</button>
         </div>
       </div>
       <div style={{ position: 'relative', zIndex: 1 }}>

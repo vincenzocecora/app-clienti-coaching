@@ -204,3 +204,6 @@ body{background-attachment:fixed!important;min-height:100dvh}
 html,body{overscroll-behavior-y:none}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)}
 body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:300;background:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%);pointer-events:none}
+
+.pannello-coach .barra-fissa{width:100vw;margin-left:calc(50% - 50vw);padding-left:12px;padding-right:12px;box-sizing:border-box}
+@media (max-width:600px){.pannello-coach .barra-fissa{padding-left:8px;padding-right:8px}}
