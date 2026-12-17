@@ -21,6 +21,7 @@ export default function Coach() {
   const [pesiAperti, setPesiAperti] = useState({});
   const [macroAperti, setMacroAperti] = useState({});
   const [macroVisti, setMacroVisti] = useState({});
+  const [macroVistiCaricati, setMacroVistiCaricati] = useState(false);
   const [macroAnteprimaVisti, setMacroAnteprimaVisti] = useState({});
   const [novitaViste, setNovitaViste] = useState({});
   useEffect(() => {
@@ -28,6 +29,7 @@ export default function Coach() {
     try { const o=window.localStorage.getItem('ordinamento-clienti'); if(o) setOrdinamento(o); } catch (e) {}
     try { setNovitaViste(JSON.parse(window.localStorage.getItem('novita-clienti-viste') || '{}')); } catch (e) {}
     try { setMacroVisti(JSON.parse(window.localStorage.getItem('macro-feedback-visti') || '{}')); } catch (e) {}
+    setMacroVistiCaricati(true);
     try { setMacroAnteprimaVisti(JSON.parse(window.localStorage.getItem('macro-anteprima-visti') || '{}')); } catch (e) {}
   }, []);
   const [confermaEliminaMsg, setConfermaEliminaMsg] = useState(null);
@@ -379,7 +381,27 @@ export default function Coach() {
   const clientiCestinati = clientiFiltrati.filter((c) => String(c.stato || '').startsWith('trashed'));
   const schedeSenzaCliente = schede.filter((s) => !s.cliente_id && !s.dati?.cestinata);
   const schedeCestinate = schede.filter((s) => s.dati?.cestinata);
-  const checkNonLetti = [...checks.filter((k) => !k.letto), ...messaggi.filter((m) => m.autore === 'cliente' && !m.letto)];
+  const clientiPerId = new Map(clienti.map((c) => [c.id, c]));
+  const clienteNotificabile = (id) => {
+    const cliente = clientiPerId.get(id);
+    return cliente && cliente.ruolo === 'cliente' && !String(cliente.stato || '').startsWith('trashed');
+  };
+  const nomiClienti = (ids) => [...new Set(ids)].map((id) => clientiPerId.get(id)?.nome || clientiPerId.get(id)?.email || 'Cliente').join(', ');
+  const chatNonLette = [
+    ...messaggi.filter((m) => m.autore === 'cliente' && !m.letto && clienteNotificabile(m.cliente_id)),
+    ...checks.filter((k) => !k.letto && k.note && clienteNotificabile(k.cliente_id)),
+  ].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+  const pesiNonLetti = checks.filter((k) => !k.letto && k.peso != null && clienteNotificabile(k.cliente_id));
+  const feedbackMacroNuovi = !macroVistiCaricati ? [] : clienti
+    .filter((cliente) => clienteNotificabile(cliente.id))
+    .map((cliente) => {
+      const totale = schede
+        .filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata)
+        .reduce((n, sch) => n + (sch.dati?.feedbackMacro || []).length, 0);
+      return { cliente, nuovi: Math.max(0, totale - (macroVisti[cliente.id] || 0)) };
+    })
+    .filter((x) => x.nuovi > 0);
+  const totaleFeedbackMacroNuovi = feedbackMacroNuovi.reduce((n, x) => n + x.nuovi, 0);
 
   // Pallino verde: cliente attivo negli ultimi 5 minuti (l'app del
   // cliente segnala la presenza ogni 2 minuti mentre è aperta).
@@ -573,9 +595,19 @@ export default function Coach() {
         </div>
       </div>}
       {messaggio && <div className="ok">{messaggio}</div>}
-      {checkNonLetti.length > 0 && (
+      {chatNonLette.length > 0 && (
         <div style={{ background: 'var(--bordeaux)', color: '#fff', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
-          {checkNonLetti.length} {checkNonLetti.length === 1 ? 'check nuovo da leggere' : 'check nuovi da leggere'}
+          {chatNonLette.length} {chatNonLette.length === 1 ? 'chat nuova da leggere' : 'chat nuove da leggere'}: {nomiClienti(chatNonLette.map((x) => x.cliente_id))}
+        </div>
+      )}
+      {pesiNonLetti.length > 0 && (
+        <div style={{ background: 'var(--bordeaux)', color: '#fff', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
+          {pesiNonLetti.length} {pesiNonLetti.length === 1 ? 'peso nuovo da leggere' : 'pesi nuovi da leggere'}: {nomiClienti(pesiNonLetti.map((x) => x.cliente_id))}
+        </div>
+      )}
+      {totaleFeedbackMacroNuovi > 0 && (
+        <div style={{ background: 'var(--bordeaux)', color: '#fff', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
+          {totaleFeedbackMacroNuovi} {totaleFeedbackMacroNuovi === 1 ? 'feedback macro nuovo da leggere' : 'feedback macro nuovi da leggere'}: {nomiClienti(feedbackMacroNuovi.map((x) => x.cliente.id))}
         </div>
       )}
       <div style={{ marginBottom: 10 }}>
