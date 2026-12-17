@@ -25,7 +25,7 @@ export default function TransizionePagina() {
       const testo = (el.textContent || '').trim().toLowerCase().replace(/\s+/g, ' ');
       const aria = (el.getAttribute('aria-label') || '').toLowerCase();
       const titolo = (el.getAttribute('title') || '').toLowerCase();
-      const match = TESTI.some((t) => testo === t || testo.startsWith(t)) || aria.includes('invia feedback') || titolo.includes('ricarica');
+      const match = el.dataset.bounce === '1' || TESTI.some((t) => testo === t || testo.startsWith(t)) || aria.includes('invia feedback') || titolo.includes('ricarica');
       if (!match) return;
       e.preventDefault(); e.stopPropagation();
       inCorso = true;
