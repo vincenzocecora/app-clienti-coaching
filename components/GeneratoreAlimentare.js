@@ -565,7 +565,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                       etichetta={a.nome}
                       onElimina={() => rimuoviGenerato(pasto, a.nome)}
                       stileContenitore={{ marginBottom: 3 }}
-                      stilePrimoPiano={{ fontSize: 13, lineHeight: 1.15, display: 'flex', alignItems: 'center', gap: 6, padding: '1px 4px', background: 'transparent', borderRadius: 6 }}
+                      stilePrimoPiano={{ fontSize: 13, lineHeight: 1.15, display: 'flex', alignItems: 'center', gap: 6, padding: '1px 4px', background: a.fissato ? '#e6e6e6' : 'transparent', color: '#000', borderRadius: 6 }}
                     >
                       <span style={{ flex: 1, minWidth: 0 }}>{a.nome}{a.fissato && <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: '#666' }}>modificato · fissato</span>}</span>
                       <input
