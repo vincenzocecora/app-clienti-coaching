@@ -3,6 +3,7 @@ import AuthKeeper from '../components/AuthKeeper';
 import PullRefresh from '../components/PullRefresh';
 import Contatti from '../components/Contatti';
 import TransizionePagina from '../components/TransizionePagina';
+import Offline from '../components/Offline';
 
 export const metadata = {
   title: 'Vincenzo Cecora app coaching',
@@ -23,6 +24,7 @@ export default function RootLayout({ children }) {
         <TransizionePagina />
         <header className="header no-stampa">
           <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
+          <Offline />
         </header>
         <main className="container">{children}</main>
         <footer className="container no-stampa">
