@@ -717,7 +717,7 @@ export default function Coach() {
         </div>
       )}
       {true && (
-        <div className="card">
+        <div className="card cestino-coach">
           <button type="button" onClick={() => setCestinoAperto(!cestinoAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
             {cestinoAperto ? '▾' : '▸'} Cestino ({schedeCestinate.length + clientiCestinati.length})
           </button>
