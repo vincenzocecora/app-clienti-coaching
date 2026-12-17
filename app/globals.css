@@ -217,3 +217,27 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
 .pagina-login .esplorazione-app-video img{object-fit:cover}
 .pagina-login .esplorazione-app .simbolo-video{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:54px;height:54px;padding-left:3px;border-radius:50%;background:rgba(77,0,0,.94);color:#fff!important;font-size:23px;line-height:1;transform:translate(-50%,-50%);box-shadow:0 4px 16px rgba(0,0,0,.4)}
 .pagina-login button.esplorazione-app:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* Autofill portafoglio password (login e registrazione): niente fondo
+   giallino del browser; righe grigio scuro ai lati sfumate nel bianco
+   al centro, testo nero. L'ombra interna copre il fondo autofill di
+   Safari/Chrome, che altrimenti vince sul background. */
+.pagina-login input:-webkit-autofill,
+.pagina-login input:-webkit-autofill:hover,
+.pagina-login input:-webkit-autofill:focus,
+.pagina-login input:-webkit-autofill:active,
+#registrazione-form input:-webkit-autofill,
+#registrazione-form input:-webkit-autofill:hover,
+#registrazione-form input:-webkit-autofill:focus,
+#registrazione-form input:-webkit-autofill:active,
+.pagina-login input:autofill,
+#registrazione-form input:autofill {
+  background: linear-gradient(90deg, #969696 0%, #fff 22%, #fff 78%, #969696 100%) !important;
+  -webkit-box-shadow: inset 110px 0 70px -45px #969696, inset -110px 0 70px -45px #969696, inset 0 0 0 1000px #fff !important;
+  box-shadow: inset 110px 0 70px -45px #969696, inset -110px 0 70px -45px #969696, inset 0 0 0 1000px #fff !important;
+  -webkit-text-fill-color: #000 !important;
+  color: #000 !important;
+  caret-color: #000;
+  border-color: #969696 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
