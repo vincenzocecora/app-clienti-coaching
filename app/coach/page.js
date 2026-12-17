@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
 import { salvaCache, leggiCache } from '../../lib/offline';
-import { nuovaSchedaVuota, formattaData, kcalDaMacro } from '../../lib/scheda';
+import { nuovaSchedaVuota, formattaData, kcalDaMacro, ordinaSchedePerDataProgrammazione } from '../../lib/scheda';
 import Tendina from '../../components/Tendina';
 
 export default function Coach() {
@@ -230,7 +230,9 @@ export default function Coach() {
     // data di nascita (l'età si calcola da sola), righe kcal/macro e programmi.
     // Tutto il resto della raccolta dati resta vuoto: niente peso, altezza,
     // circonferenze, pliche o BIA. La data scheda resta quella di oggi.
-    const precedente = schede.find((s) => s.cliente_id === cliente.id && !s.dati?.cestinata);
+    const precedente = ordinaSchedePerDataProgrammazione(
+      schede.filter((s) => s.cliente_id === cliente.id && !s.dati?.cestinata)
+    )[0];
     if (precedente?.dati) {
       const copia = (v) => JSON.parse(JSON.stringify(v));
       if (precedente.dati.sesso) dati.sesso = precedente.dati.sesso;
@@ -451,7 +453,9 @@ export default function Coach() {
   // all'elenco; dentro ciascun gruppo vale l'ordine scelto (con gli
   // spuntati "programmazione da sviluppare" in cima al proprio gruppo).
   const prossimoCheckCliente = (cliente) => {
-    const mie = schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata).sort((x, y) => new Date(y.created_at || 0) - new Date(x.created_at || 0));
+    const mie = ordinaSchedePerDataProgrammazione(
+      schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata)
+    );
     const data = mie[0]?.dati?.prossimoCheck?.data;
     return data ? new Date(`${data}T00:00:00`).getTime() : Number.POSITIVE_INFINITY;
   };
@@ -467,7 +471,7 @@ export default function Coach() {
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
   const clientiCestinati = clientiFiltrati.filter((c) => String(c.stato || '').startsWith('trashed'));
   const schedeSenzaCliente = schede.filter((s) => !s.cliente_id && !s.dati?.cestinata);
-  const schedeCestinate = schede.filter((s) => s.dati?.cestinata);
+  const schedeCestinate = ordinaSchedePerDataProgrammazione(schede.filter((s) => s.dati?.cestinata));
   const clientiPerId = new Map(clienti.map((c) => [c.id, c]));
   const clienteNotificabile = (id) => {
     const cliente = clientiPerId.get(id);
@@ -498,7 +502,9 @@ export default function Coach() {
   };
 
   const sezioneCliente = (cliente) => {
-    const mieSchede = schede.filter((s) => s.cliente_id === cliente.id && !s.dati?.cestinata);
+    const mieSchede = ordinaSchedePerDataProgrammazione(
+      schede.filter((s) => s.cliente_id === cliente.id && !s.dati?.cestinata)
+    );
     const mieiCheck = checks.filter((k) => k.cliente_id === cliente.id);
     const mieiMessaggi = messaggi.filter((m) => m.cliente_id === cliente.id);
     const nuoviCheck = mieiCheck.filter((k) => !k.letto).length + mieiMessaggi.filter((m) => m.autore === 'cliente' && !m.letto).length;
