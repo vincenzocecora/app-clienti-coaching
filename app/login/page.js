@@ -7,6 +7,18 @@ import { supabase } from '../../lib/supabase';
 import Contatti from '../../components/Contatti';
 import { leggiCache } from '../../lib/offline';
 
+// Come nelle grammature: clic/focus sulla password seleziona subito
+// tutti i caratteri già presenti, così si scrive sopra quelli inseriti.
+function selezionaPassword(e) {
+  const campoPassword = e.currentTarget;
+  requestAnimationFrame(() => {
+    try {
+      campoPassword.select();
+      campoPassword.setSelectionRange(0, campoPassword.value.length);
+    } catch { /* selezione non disponibile: il campo resta modificabile */ }
+  });
+}
+
 function ModuloLogin() {
   const params = useSearchParams();
   const inAttesa = params.get('attesa') === '1';
@@ -109,7 +121,7 @@ function ModuloLogin() {
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div style={{ marginBottom: 12 }}><label>Password</label>
-            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} onFocus={selezionaPassword} onClick={selezionaPassword} />
           </div>
           <button className="btn" disabled={caricamento}>{caricamento ? 'Accesso…' : 'Accedi'}</button>
         </form>
