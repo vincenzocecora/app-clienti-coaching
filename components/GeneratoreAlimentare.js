@@ -91,7 +91,7 @@ export const ALIMENTI = [
   ['Popcorn', 387, 78, 13, 4.5], ['Frutta secca mista', 600, 25, 15, 50],
   ['Biscotti dell\'infanzia', 430, 75, 7, 10], ['Cereali per colazione', 380, 84, 7, 1.5],
   ['Muesli', 380, 66, 10, 8], ['Hamburger di pollo', 165, 0, 27, 6], ['Hamburger di tacchino', 150, 0, 26, 4],
-  ['Petto di tacchino', 135, 0, 29, 1], ['Carne bianca magra', 150, 0, 26, 4], ['Coniglio magro', 140, 0, 28, 3],
+  ['Petto di tacchino', 135, 0, 29, 1], ['Carne bianca magra', 116, 0, 20, 4], ['Coniglio magro', 140, 0, 28, 3],
   ['Vitello magro', 160, 0, 30, 4], ['Cavallo magro', 135, 0, 28, 2], ['Fesa di pollo (affettato)', 110, 1, 23, 1.5],
   ['Prosciutto crudo magro', 180, 0.5, 30, 6], ['Filetti di pesce azzurro', 150, 0, 22, 6],
   ['Tonno a filetti', 180, 0, 26, 8], ['Salmone a filetti', 208, 0, 20, 13], ['Salmone al naturale', 170, 0, 24, 7],
