@@ -508,10 +508,10 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
               onClick={() => { setDataSelezionata(oggi); setMeseCalendario(oggi); setDataCalendario(oggi); }}
               style={{
                 background: dataSelezionata === oggi ? '#fff' : GRADIENTE,
-                border: dataSelezionata === oggi ? '1px solid #4d0000' : '1px solid transparent',
+                border: dataSelezionata === oggi ? '1px solid #999' : '1px solid transparent',
                 borderRadius: 6,
-                color: dataSelezionata === oggi ? '#4d0000' : '#fff',
-                WebkitTextFillColor: dataSelezionata === oggi ? '#4d0000' : '#fff',
+                color: dataSelezionata === oggi ? '#999' : '#fff',
+                WebkitTextFillColor: dataSelezionata === oggi ? '#999' : '#fff',
                 opacity: 1,
                 fontWeight: 700,
                 fontSize: 10.5,
