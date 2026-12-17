@@ -48,6 +48,8 @@ export default function Coach() {
   const [confermaElimina, setConfermaElimina] = useState(null);
   const [confermaEliminaCliente, setConfermaEliminaCliente] = useState(null);
   const [confermaEliminaDefinitiva, setConfermaEliminaDefinitiva] = useState(null);
+  const [confermaSvuotaCestino, setConfermaSvuotaCestino] = useState(false);
+  const [svuotamentoCestino, setSvuotamentoCestino] = useState(false);
   const [attiviAperti, setAttiviAperti] = useState(true);
   const [cestinoAperto, setCestinoAperto] = useState(false);
   const [disattivatiAperti, setDisattivatiAperti] = useState(false);
@@ -277,14 +279,13 @@ export default function Coach() {
     }
   };
 
-  const eliminaDefinitivamente = async (id, registra = true) => {
+  const eliminaDefinitivamente = async (id, registra = true, opzioni = {}) => {
     const scheda = schede.find((s) => s.id === id);
     const { error } = await supabase.from('schede').delete().eq('id', id);
-    if (error) setMessaggio(`Errore: ${error.message}`);
-    else {
-      if (registra && scheda) registraAzione({ tipo: 'elimina-definitiva', etichetta: `eliminazione definitiva di ${scheda.dati?.clienteNome || 'scheda'}`, scheda });
-      setMessaggio('Scheda eliminata definitivamente.'); setConfermaEliminaDefinitiva(null); carica();
-    }
+    if (error) { if (!opzioni.silenzioso) setMessaggio(`Errore: ${error.message}`); return false; }
+    if (registra && scheda) registraAzione({ tipo: 'elimina-definitiva', etichetta: `eliminazione definitiva di ${scheda.dati?.clienteNome || 'scheda'}`, scheda });
+    if (!opzioni.silenzioso) { setMessaggio('Scheda eliminata definitivamente.'); setConfermaEliminaDefinitiva(null); carica(); }
+    return true;
   };
 
   // Annulla l'ultima operazione registrata (cestina, ripristina,
@@ -324,18 +325,44 @@ export default function Coach() {
     }
   };
 
-  const eliminaCliente = async (cliente) => {
-    if (!cliente || cliente.ruolo === 'coach') return;
+  const eliminaCliente = async (cliente, opzioni = {}) => {
+    if (!cliente || cliente.ruolo === 'coach') return false;
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { setMessaggio('Sessione scaduta: accedi di nuovo.'); return; }
+    if (!session) { if (!opzioni.silenzioso) setMessaggio('Sessione scaduta: accedi di nuovo.'); return false; }
     const res = await fetch('/api/coach/elimina-cliente', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
       body: JSON.stringify({ userId: cliente.id }),
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) setMessaggio(`Errore: ${body.errore || 'impossibile eliminare il cliente'}`);
-    else { setMessaggio(`Cliente ${cliente.nome || cliente.email} eliminato.`); setConfermaEliminaCliente(null); carica(); }
+    if (!res.ok) { if (!opzioni.silenzioso) setMessaggio(`Errore: ${body.errore || 'impossibile eliminare il cliente'}`); return false; }
+    if (!opzioni.silenzioso) { setMessaggio(`Cliente ${cliente.nome || cliente.email} eliminato.`); setConfermaEliminaCliente(null); carica(); }
+    return true;
+  };
+
+  // Svuota tutto il Cestino (non solo ciò che è visibile con la ricerca):
+  // prima i clienti cestinati, eliminati definitivamente con la rotta
+  // sicura esistente, poi le schede cestinate rimaste. Parte solo dalla
+  // conferma sul posto Annulla / Elimina tutto.
+  const svuotaCestino = async () => {
+    if (svuotamentoCestino) return;
+    const clientiDaEliminare = clienti.filter((c) => c.ruolo === 'cliente' && String(c.stato || '').startsWith('trashed'));
+    const schedeDaEliminare = schede.filter((sch) => sch.dati?.cestinata);
+    if (clientiDaEliminare.length === 0 && schedeDaEliminare.length === 0) { setConfermaSvuotaCestino(false); return; }
+    setSvuotamentoCestino(true);
+    const errori = [];
+    for (const cliente of clientiDaEliminare) {
+      if (!(await eliminaCliente(cliente, { silenzioso: true }))) errori.push(cliente.nome || cliente.email || 'cliente');
+    }
+    for (const scheda of schedeDaEliminare) {
+      if (!(await eliminaDefinitivamente(scheda.id, false, { silenzioso: true }))) errori.push(scheda.dati?.clienteNome || 'scheda');
+    }
+    setSvuotamentoCestino(false);
+    setConfermaSvuotaCestino(false);
+    setConfermaEliminaCliente(null);
+    setConfermaEliminaDefinitiva(null);
+    setMessaggio(errori.length > 0 ? `Cestino svuotato solo in parte: non eliminati ${errori.join(', ')}.` : 'Cestino svuotato definitivamente.');
+    carica();
   };
 
   // Il cliente prima va nel Cestino: stato 'trashed:<stato precedente>',
@@ -697,19 +724,32 @@ export default function Coach() {
           <Tendina aperto={cestinoAperto}>
             <div style={{ marginTop: 8 }}>
               <p className="etichetta">Clienti e schede nel Cestino non sono visibili al cliente. Da qui puoi ripristinarli o eliminarli definitivamente.</p>
+              {(clienti.some((c) => c.ruolo === 'cliente' && String(c.stato || '').startsWith('trashed')) || schedeCestinate.length > 0) && (
+                <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap', marginBottom: 10 }}>
+                  {confermaSvuotaCestino ? (
+                    <>
+                      <span style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Svuota cestino?</span>
+                      <button type="button" className="btn secondario" disabled={svuotamentoCestino} onClick={() => setConfermaSvuotaCestino(false)}>Annulla</button>
+                      <button type="button" className="btn pericolo" disabled={svuotamentoCestino} onClick={svuotaCestino}>{svuotamentoCestino ? 'Eliminazione…' : 'Elimina tutto'}</button>
+                    </>
+                  ) : (
+                    <button type="button" className="btn pericolo" onClick={() => setConfermaSvuotaCestino(true)}>Svuota cestino</button>
+                  )}
+                </div>
+              )}
               {clientiCestinati.length > 0 && <h4>Clienti nel Cestino</h4>}
               {clientiCestinati.map((cliente) => (
                 <div key={cliente.id} style={{ marginBottom: 8 }}>
                   <div style={{ marginBottom: 4 }}>{cliente.nome || cliente.email} — cliente</div>
                   <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap' }}>
-                    <button type="button" className="btn secondario" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => ripristinaCliente(cliente)}>Ripristina</button>
+                    <button type="button" className="btn secondario" onClick={() => ripristinaCliente(cliente)}>Ripristina</button>
                     {confermaEliminaCliente === cliente.id ? (
                       <span style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}>
-                        <button type="button" className="btn pericolo" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => eliminaCliente(cliente)}>Conferma elimina definitiva</button>
-                        <button type="button" className="btn secondario" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => setConfermaEliminaCliente(null)}>Annulla</button>
+                        <button type="button" className="btn pericolo" onClick={() => eliminaCliente(cliente)}>Conferma elimina definitiva</button>
+                        <button type="button" className="btn secondario" onClick={() => setConfermaEliminaCliente(null)}>Annulla</button>
                       </span>
                     ) : (
-                      <button type="button" className="btn pericolo" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => setConfermaEliminaCliente(cliente.id)}>Elimina definitivamente</button>
+                      <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaCliente(cliente.id)}>Elimina definitivamente</button>
                     )}
                   </div>
                 </div>
@@ -719,12 +759,12 @@ export default function Coach() {
                 <div key={s.id} style={{ marginBottom: 8 }}>
                   <div style={{ marginBottom: 4 }}>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</div>
                   <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap' }}>
-                    <button type="button" className="btn secondario" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => ripristinaScheda(s)}>Ripristina</button>
+                    <button type="button" className="btn secondario" onClick={() => ripristinaScheda(s)}>Ripristina</button>
                     {confermaEliminaDefinitiva === s.id ? (
-                      <span style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}><button type="button" className="btn pericolo" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => eliminaDefinitivamente(s.id)}>Conferma elimina definitiva</button>
-                      <button type="button" className="btn secondario" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => setConfermaEliminaDefinitiva(null)}>Annulla</button></span>
+                      <span style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}><button type="button" className="btn pericolo" onClick={() => eliminaDefinitivamente(s.id)}>Conferma elimina definitiva</button>
+                      <button type="button" className="btn secondario" onClick={() => setConfermaEliminaDefinitiva(null)}>Annulla</button></span>
                     ) : (
-                      <button type="button" className="btn pericolo" style={{ padding: '6px 9px', fontSize: 13 }} onClick={() => setConfermaEliminaDefinitiva(s.id)}>Elimina definitivamente</button>
+                      <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaDefinitiva(s.id)}>Elimina definitivamente</button>
                     )}
                   </div>
                 </div>
