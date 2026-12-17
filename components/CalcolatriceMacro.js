@@ -809,7 +809,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                           flex: '1 0 calc((100% - 30px) / 7)',
                           minWidth: 0,
                           height: 52,
-                          background: selezionata ? GRADIENTE : compilata ? '#6b0f0f' : '#fff',
+                          background: selezionata ? GRADIENTE : compilata ? '#e6e6e6' : '#fff',
                           color: selezionata ? '#fff' : altroMese ? '#aaa' : '#000',
                           border: selezionata || iso === oggi ? '2px solid #4d0000' : '1px solid #ccc',
                           borderRadius: 7,
@@ -832,7 +832,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                   <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#4d0000', display: 'inline-block' }} />
                   Giornata compilata
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: '#6b0f0f', border: '1px solid #4d0000', borderRadius: 7, padding: '7px 9px', marginTop: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 7, padding: '7px 9px', marginTop: 10 }}>
                   <strong style={{ color: '#4d0000', fontSize: 13 }}>{formattaData(dataCalendario)}</strong>
                   <strong style={{ color: '#000', fontSize: 13, whiteSpace: 'nowrap' }}>{testoValori(totaleDataCalendario)}</strong>
                 </div>
