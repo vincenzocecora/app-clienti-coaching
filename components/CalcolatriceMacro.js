@@ -574,7 +574,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
           <strong style={{ color: '#4d0000', fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
-          <span style={{ color: '#000', fontSize: 12.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
+          <span style={{ color: '#000', fontSize: 10.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
             <strong>Na</strong>: {fmtValore(totaleGiornata.sodioMg, 0)}mg - <strong>K</strong>: {fmtValore(totaleGiornata.potassioMg, 0)}mg
           </span>
         </div>
