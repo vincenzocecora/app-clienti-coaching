@@ -21,7 +21,7 @@ export default function TransizionePagina() {
     const gestisci = (e) => {
       if (inCorso) return;
       const el = e.target.closest && e.target.closest('button, a[href]');
-      if (!el) return;
+      if (!el || el.disabled) return;
       const testo = (el.textContent || '').trim().toLowerCase().replace(/\s+/g, ' ');
       const aria = (el.getAttribute('aria-label') || '').toLowerCase();
       const titolo = (el.getAttribute('title') || '').toLowerCase();
