@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
+import { leggiEmailRicordata, ricordaEmail } from '../../lib/email-ricordata';
 
 export default function Registrati() {
   const [nome, setNome] = useState('');
@@ -12,22 +13,35 @@ export default function Registrati() {
   const [fatto, setFatto] = useState(false);
   const [caricamento, setCaricamento] = useState(false);
 
+  useEffect(() => {
+    const emailRicordata = leggiEmailRicordata();
+    if (emailRicordata) setEmail((corrente) => corrente || emailRicordata);
+  }, []);
+
   const registra = async (e) => {
     e.preventDefault();
     setErrore('');
-    if (password.length < 8) {
+    // Leggi anche dal form: alcuni gestori password compilano i campi
+    // senza aggiornare subito lo stato React.
+    const datiForm = new FormData(e.currentTarget);
+    const nomeInserito = String(datiForm.get('name') || nome);
+    const emailPulita = String(datiForm.get('username') || email).trim().toLowerCase();
+    const passwordInserita = String(datiForm.get('password') || password);
+    setNome(nomeInserito);
+    setEmail(emailPulita);
+    setPassword(passwordInserita);
+    if (passwordInserita.length < 8) {
       setErrore('La password deve avere almeno 8 caratteri.');
       return;
     }
     setCaricamento(true);
-    const emailPulita = email.trim().toLowerCase();
 
     // Se l'account esiste già e le credenziali sono corrette, non è una
     // nuova registrazione: un cliente disattivato deve vedere "Accesso non
     // riuscito", non il messaggio di registrazione ricevuta/in attesa.
     const { data: accesso, error: erroreAccesso } = await supabase.auth.signInWithPassword({
       email: emailPulita,
-      password,
+      password: passwordInserita,
     });
     if (!erroreAccesso && accesso.user) {
       const { data: profiloEsistente } = await supabase
@@ -39,8 +53,10 @@ export default function Registrati() {
       // dispositivi (per esempio il coach che prova la registrazione).
       try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* sessione già rimossa */ }
       if (profiloEsistente?.stato === 'pending') {
+        ricordaEmail(emailPulita);
         setFatto(true);
       } else if (profiloEsistente?.stato === 'approved' || profiloEsistente?.ruolo === 'coach') {
+        ricordaEmail(emailPulita);
         setErrore('Account già registrato: accedi con email e password.');
       } else {
         setErrore('Accesso non riuscito.');
@@ -49,7 +65,7 @@ export default function Registrati() {
       return;
     }
 
-    const { data, error } = await supabase.auth.signUp({ email: emailPulita, password });
+    const { data, error } = await supabase.auth.signUp({ email: emailPulita, password: passwordInserita });
     if (error) {
       // Email già registrata (per esempio account disattivato con password
       // diversa da quella inserita): mai mostrare "registrazione ricevuta".
@@ -76,7 +92,7 @@ export default function Registrati() {
       return;
     }
     const { error: perr } = await supabase.from('profiles').insert({
-      id: user.id, email: emailPulita, nome: nome.trim(), ruolo: 'cliente', stato: 'pending',
+      id: user.id, email: emailPulita, nome: nomeInserito.trim(), ruolo: 'cliente', stato: 'pending',
     });
     if (perr) {
       if (/duplicate|already exists|unique/i.test(perr.message)) {
@@ -87,8 +103,10 @@ export default function Registrati() {
       setCaricamento(false);
       return;
     }
-    setFatto(true);
-    setCaricamento(false);
+    ricordaEmail(emailPulita);
+    // La navigazione dopo l'invio aiuta iCloud/Google a riconoscere la
+    // registrazione riuscita e proporre il salvataggio della password.
+    window.location.href = '/login?attesa=1';
   };
 
   if (fatto) {
@@ -106,17 +124,17 @@ export default function Registrati() {
       <h1>Registrati</h1>
       <p>Registrandoti accetti l’informativa privacy (<Link href="/privacy">leggi qui</Link>). I dati di peso, misure e BIA sono dati sanitari: servono solo per la tua programmazione.</p>
       {errore && <div className="errore">{errore}</div>}
-      <form onSubmit={registra}>
-        <div style={{ marginBottom: 12 }}><label>Nome e cognome</label>
-          <input required value={nome} onChange={(e) => setNome(e.target.value)} />
+      <form id="registrazione-form" name="registrazione" method="post" autoComplete="on" onSubmit={registra}>
+        <div style={{ marginBottom: 12 }}><label htmlFor="name">Nome e cognome</label>
+          <input id="name" name="name" type="text" autoComplete="name" required value={nome} onChange={(e) => setNome(e.target.value)} />
         </div>
-        <div style={{ marginBottom: 12 }}><label>Email</label>
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <div style={{ marginBottom: 12 }}><label htmlFor="email">Email</label>
+          <input id="email" name="username" type="email" autoComplete="username" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
-        <div style={{ marginBottom: 12 }}><label>Password (minimo 8 caratteri)</label>
-          <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <div style={{ marginBottom: 12 }}><label htmlFor="password">Password (minimo 8 caratteri)</label>
+          <input id="password" name="password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
-        <button className="btn" disabled={caricamento}>{caricamento ? 'Registrazione…' : 'Registrati'}</button>
+        <button type="submit" className="btn" disabled={caricamento}>{caricamento ? 'Registrazione…' : 'Registrati'}</button>
       </form>
       <p className="etichetta" style={{ marginTop: 16 }}>Hai già un account? <Link href="/login">Accedi</Link>.</p>
     </div>
