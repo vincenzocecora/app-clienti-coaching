@@ -91,6 +91,16 @@ export default function EditorScheda() {
       accoda({ tipo: 'scheda-coach', schedaId: params.id, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
       error = 'offline';
     } else {
+      // Il diario Calcolatrice è del cliente e condiviso tra le sue
+      // programmazioni: l'editor non lo modifica, quindi al
+      // salvataggio si conserva sempre la copia sul server.
+      try {
+        const { data: attuale } = await supabase.from('schede').select('dati').eq('id', params.id).maybeSingle();
+        if (attuale?.dati) {
+          if (attuale.dati.diarioAlimentare !== undefined) pulita.diarioAlimentare = attuale.dati.diarioAlimentare;
+          if (attuale.dati.diarioAlimentareMeta !== undefined) pulita.diarioAlimentareMeta = attuale.dati.diarioAlimentareMeta;
+        }
+      } catch { /* lettura fallita: si salva come prima */ }
       ({ error } = await supabase.from('schede').update({ dati: pulita, updated_at: new Date().toISOString() }).eq('id', params.id));
       if (error) accoda({ tipo: 'scheda-coach', schedaId: params.id, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
     }
