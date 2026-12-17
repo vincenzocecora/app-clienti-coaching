@@ -450,7 +450,7 @@ export default function Cliente() {
             </Tendina>
             <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end', marginTop: 8 }}>
               <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, background: 'rgba(40,0,0,.58)', color: '#fff' }} />
-              <button type="button" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
+              <button type="button" data-bounce="1" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
             </div>
           </div>
         </div>
