@@ -6,6 +6,7 @@ import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente, esci } from '../../../../lib/auth';
 import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
 import { pulisciScheda, formattaData, ordinaSchedePerDataProgrammazione } from '../../../../lib/scheda';
+import { diarioCanonico, nuovaMetaDiario, revisioneDiario } from '../../../../lib/diario-condiviso';
 import SchedaView from '../../../../components/SchedaView';
 import TimerAllenamento from '../../../../components/TimerAllenamento';
 import GeneratoreAlimentare from '../../../../components/GeneratoreAlimentare';
@@ -22,6 +23,10 @@ export default function SchedaCliente() {
   const [modificato, setModificato] = useState(false);
   const [bloccoScaduto, setBloccoScaduto] = useState(false);
   const baseUpdatedAtRef = useRef(null);
+  // Tutte le schede del cliente: il diario Calcolatrice è unico e
+  // condiviso, la stessa copia va propagata a ogni programmazione.
+  const schedeRef = useRef([]);
+  const diarioDaSincronizzareRef = useRef(false);
   // Sezione aperta: null = menu della scheda, altrimenti 'dati' | 'macro' | 'allenamento'.
   const [sezione, setSezione] = useState(null);
   // La sezione aperta sta anche nell'indirizzo (?sezione=...), così
@@ -60,12 +65,11 @@ export default function SchedaCliente() {
         const rt = await supabase.from('schede').select('*').eq('cliente_id', user.id);
         if (!rt.error) tutte = rt.data;
       } catch { /* offline: snapshot */ }
-      if (data && tutte) {
-        salvaCache(`cliente:${user.id}`, { ...(leggiCache(`cliente:${user.id}`) || {}), schede: tutte });
-      } else {
+      if (!(data && tutte)) {
         tutte = leggiCache(`cliente:${user.id}`)?.schede || [];
-        data = tutte.find((x) => String(x.id) === String(params.id)) || null;
+        data = tutte.find((x) => String(x.id) === String(params.id)) || data;
       }
+      if (data && !(tutte || []).some((x) => String(x.id) === String(data.id))) tutte = [data, ...(tutte || [])];
       if (!data) { setErrore('Scheda non trovata.'); return; }
       baseUpdatedAtRef.current = data.updated_at || null;
       // Una scheda nel Cestino non è visibile al cliente, nemmeno
@@ -85,25 +89,117 @@ export default function SchedaCliente() {
         const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
         setBloccoScaduto(oggi > scadenza);
       }
-      setDati(data.dati);
+      // Diario unico del cliente: migrazione/unione dei diari delle
+      // singole programmazioni (o copia con revisione più alta) e
+      // stessa copia in ogni scheda, Cestino incluso, così al
+      // ripristino non ricompaiono alimenti già eliminati. Il target
+      // macro resta quello della programmazione aperta.
+      const priorita = [
+        ...ordinaSchedePerDataProgrammazione((tutte || []).filter((x) => !x.dati?.cestinata)),
+        ...ordinaSchedePerDataProgrammazione((tutte || []).filter((x) => x.dati?.cestinata)),
+      ];
+      const canonico = diarioCanonico(priorita);
+      schedeRef.current = (tutte || []).map((x) => ({
+        ...x,
+        dati: { ...(x.dati || {}), diarioAlimentare: canonico.diario, diarioAlimentareMeta: canonico.meta },
+      }));
+      salvaCache(`cliente:${user.id}`, { ...(leggiCache(`cliente:${user.id}`) || {}), schede: schedeRef.current });
+      setDati({ ...data.dati, diarioAlimentare: canonico.diario, diarioAlimentareMeta: canonico.meta });
+      if (canonico.daPropagare) {
+        diarioDaSincronizzareRef.current = true;
+        setModificato(true);
+      }
     });
   }, [params.id, router]);
+
+  // Propaga la copia canonica del diario alle altre programmazioni
+  // del cliente: si rilegge ogni scheda e si sostituiscono solo
+  // diario e meta, senza toccare il resto (modifiche del coach
+  // incluse). Se sul server c'è già una revisione più alta non si
+  // sovrascrive nulla: quella copia vince al prossimo caricamento.
+  // Offline o in errore la propagazione va in coda come le altre
+  // modifiche, una voce per scheda.
+  const sincronizzaDiarioAltreSchede = async (diario, meta) => {
+    const altre = schedeRef.current.filter((x) => String(x.id) !== String(params.id));
+    for (const scheda of altre) {
+      const accodaScheda = () => accoda({
+        tipo: 'scheda-cliente',
+        schedaId: scheda.id,
+        clienteId: userId,
+        dati: pulisciScheda({ ...(scheda.dati || {}), diarioAlimentare: diario, diarioAlimentareMeta: meta }),
+        baseUpdatedAt: scheda.updated_at || null,
+      });
+      if (!navigator.onLine) { accodaScheda(); continue; }
+      let riuscita = false;
+      for (let tentativo = 0; tentativo < 2 && !riuscita; tentativo += 1) {
+        try {
+          const { data: attuale, error: erroreLettura } = await supabase
+            .from('schede').select('dati, updated_at')
+            .eq('id', scheda.id).eq('cliente_id', userId).maybeSingle();
+          if (erroreLettura || !attuale) break;
+          if (revisioneDiario(attuale.dati) > (meta?.revisione || 0)) { riuscita = true; break; }
+          let query = supabase.from('schede')
+            .update({ dati: { ...(attuale.dati || {}), diarioAlimentare: diario, diarioAlimentareMeta: meta }, updated_at: new Date().toISOString() })
+            .eq('id', scheda.id).eq('cliente_id', userId);
+          if (attuale.updated_at) query = query.eq('updated_at', attuale.updated_at);
+          const { data: aggiornate, error } = await query.select('id');
+          if (!error && aggiornate?.length) riuscita = true;
+          else if (error) break;
+          // Nessuna riga aggiornata: la scheda è cambiata nel
+          // frattempo, si rilegge e si riprova una volta.
+        } catch { break; }
+      }
+      if (!riuscita) accodaScheda();
+    }
+    schedeRef.current = schedeRef.current.map((x) => ({
+      ...x,
+      dati: { ...(x.dati || {}), diarioAlimentare: diario, diarioAlimentareMeta: meta },
+    }));
+    const cache = leggiCache(`cliente:${userId}`);
+    if (cache?.schede) {
+      salvaCache(`cliente:${userId}`, {
+        ...cache,
+        schede: cache.schede.map((x) => ({
+          ...x,
+          dati: { ...(x.dati || {}), diarioAlimentare: diario, diarioAlimentareMeta: meta },
+        })),
+      });
+    }
+  };
 
   const salva = async () => {
     const snapshot = datiRef.current;
     if (!snapshot || !userId) return;
     setSalvataggio('Salvataggio…');
-    const pulita = pulisciScheda(snapshot);
+    let pulita = pulisciScheda(snapshot);
+    const sincronizzaDiario = diarioDaSincronizzareRef.current;
+    diarioDaSincronizzareRef.current = false;
     // Snapshot locale sempre aggiornato: riaprendo offline si vede l'ultima versione.
     const cache = leggiCache(`cliente:${userId}`);
-    if (cache?.schede) salvaCache(`cliente:${userId}`, { ...cache, schede: cache.schede.map((x) => (String(x.id) === String(params.id) ? { ...x, dati: pulita } : x)) });
+    if (cache?.schede) salvaCache(`cliente:${userId}`, { ...cache, schede: cache.schede.map((x) => (String(x.id) === String(params.id) ? { ...x, dati: pulita } : { ...x, dati: { ...(x.dati || {}), diarioAlimentare: pulita.diarioAlimentare, diarioAlimentareMeta: pulita.diarioAlimentareMeta } })) });
+    schedeRef.current = schedeRef.current.map((x) => (String(x.id) === String(params.id) ? { ...x, dati: pulita } : { ...x, dati: { ...(x.dati || {}), diarioAlimentare: pulita.diarioAlimentare, diarioAlimentareMeta: pulita.diarioAlimentareMeta } }));
     let error = null;
     if (!navigator.onLine) {
       accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
       error = 'offline';
     } else {
+      // Conflitto sicuro: se sul server il diario ha una revisione
+      // più alta (altro dispositivo), quella copia non si
+      // sovrascrive e viene adottata anche qui.
+      try {
+        const { data: attuale } = await supabase.from('schede').select('dati, updated_at').eq('id', params.id).eq('cliente_id', userId).maybeSingle();
+        if (attuale && revisioneDiario(attuale.dati) > revisioneDiario(pulita)) {
+          pulita = { ...pulita, diarioAlimentare: attuale.dati.diarioAlimentare || {}, diarioAlimentareMeta: attuale.dati.diarioAlimentareMeta };
+          if (datiRef.current === snapshot) {
+            setDati({ ...snapshot, diarioAlimentare: pulita.diarioAlimentare, diarioAlimentareMeta: pulita.diarioAlimentareMeta });
+          }
+        }
+      } catch { /* lettura fallita: si salva come prima, la coda protegge in caso di errore */ }
       ({ error } = await supabase.from('schede').update({ dati: pulita, updated_at: new Date().toISOString() }).eq('id', params.id).eq('cliente_id', userId));
       if (error) accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+    }
+    if (sincronizzaDiario) {
+      await sincronizzaDiarioAltreSchede(pulita.diarioAlimentare || {}, pulita.diarioAlimentareMeta);
     }
     if (error) {
       setSalvataggio('Offline: modifiche salvate sul telefono, sincronizzate al ritorno della rete.');
@@ -195,7 +291,15 @@ export default function SchedaCliente() {
   const aggiornaDiarioAlimentare = (diarioAlimentare) => {
     const base = datiRef.current || dati;
     if (!base) return;
-    setDati({ ...base, diarioAlimentare });
+    // Ogni modifica al diario alza la revisione e va propagata a
+    // tutte le programmazioni del cliente al salvataggio.
+    const diarioAlimentareMeta = nuovaMetaDiario(base.diarioAlimentareMeta);
+    schedeRef.current = schedeRef.current.map((x) => ({
+      ...x,
+      dati: { ...(x.dati || {}), diarioAlimentare, diarioAlimentareMeta },
+    }));
+    diarioDaSincronizzareRef.current = true;
+    setDati({ ...base, diarioAlimentare, diarioAlimentareMeta });
     setModificato(true);
   };
   const aggiornaAlimentiPersonalizzati = (alimentiPersonalizzati) => {
@@ -242,7 +346,7 @@ export default function SchedaCliente() {
           <NomeData dati={dati} destra={sezione === 'generatore' ? (
             <button type="button" onClick={(e) => { const el = e.currentTarget; el.classList.remove('tasto-bounce'); void el.offsetWidth; el.classList.add('tasto-bounce'); setTimeout(() => el.classList.remove('tasto-bounce'), 400); window.dispatchEvent(new Event('generatore-reset')); }} style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Reset</button>
           ) : null} />
-          {sezione === 'consigli' ? <ConsigliElenchi /> : sezione === 'generatore' ? <GeneratoreAlimentare dati={dati} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalva={(giornata) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: [...(base.giornateAlimentari || []), giornata] }); setModificato(true); }} onElimina={(i) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== i) }); setModificato(true); }} /> : sezione === 'calcolatrice' ? <CalcolatriceMacro dati={dati} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} /> : (
+          {sezione === 'consigli' ? <ConsigliElenchi /> : sezione === 'generatore' ? <GeneratoreAlimentare dati={dati} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalva={(giornata) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: [...(base.giornateAlimentari || []), giornata] }); setModificato(true); }} onElimina={(i) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== i) }); setModificato(true); }} /> : sezione === 'calcolatrice' ? <CalcolatriceMacro dati={dati} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} /> : (
             <>
               {sezione === 'allenamento' && (
                 <>

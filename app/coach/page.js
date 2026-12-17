@@ -7,6 +7,7 @@ import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
 import { salvaCache, leggiCache } from '../../lib/offline';
 import { nuovaSchedaVuota, formattaData, kcalDaMacro, ordinaSchedePerDataProgrammazione } from '../../lib/scheda';
+import { diarioCanonico } from '../../lib/diario-condiviso';
 import Tendina from '../../components/Tendina';
 
 export default function Coach() {
@@ -243,6 +244,17 @@ export default function Coach() {
       if (precedente.dati.noteMacro) dati.noteMacro = precedente.dati.noteMacro;
       if (Array.isArray(precedente.dati.alimentiPersonalizzati) && precedente.dati.alimentiPersonalizzati.length > 0) dati.alimentiPersonalizzati = copia(precedente.dati.alimentiPersonalizzati);
       if (Array.isArray(precedente.dati.programmi) && precedente.dati.programmi.length > 0) dati.programmi = copia(precedente.dati.programmi);
+    }
+    // Diario Calcolatrice unico del cliente: la nuova programmazione
+    // nasce già con la stessa copia condivisa dalle altre.
+    const schedeCliente = schede.filter((x) => x.cliente_id === cliente.id);
+    if (schedeCliente.length) {
+      const canonico = diarioCanonico([
+        ...ordinaSchedePerDataProgrammazione(schedeCliente.filter((x) => !x.dati?.cestinata)),
+        ...ordinaSchedePerDataProgrammazione(schedeCliente.filter((x) => x.dati?.cestinata)),
+      ]);
+      dati.diarioAlimentare = canonico.diario;
+      dati.diarioAlimentareMeta = canonico.meta;
     }
     const { data, error } = await supabase.from('schede').insert({ cliente_id: cliente.id, dati }).select().single();
     if (error) setMessaggio(`Errore: ${error.message}`);

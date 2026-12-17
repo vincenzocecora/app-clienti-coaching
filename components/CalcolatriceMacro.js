@@ -160,7 +160,7 @@ function ValoriDatabase({ alimento }) {
   );
 }
 
-export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonalizzati }) {
+export default function CalcolatriceMacro({ dati, chiaveCondivisa, onChange, onAlimentiPersonalizzati }) {
   const oggi = isoData(new Date());
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
   // Tendine pasti aperte/chiuse per giornata: restano come lasciate
@@ -187,15 +187,22 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   const [nuovoAlimento, setNuovoAlimento] = useState({ nome: '', c: '', p: '', g: '' });
   const [erroreCreazione, setErroreCreazione] = useState('');
 
-  // I dati della Calcolatrice restano sempre: il diario è salvato nella
-  // scheda; giornata selezionata e alimenti temporanei (web/barcode usati
-  // senza salvare) restano in locale sul dispositivo, separati per
-  // scheda, così né refresh né Indietro li cancellano e al ritorno si
-  // ritrova la stessa giornata.
+  // I dati della Calcolatrice restano sempre: il diario è unico per
+  // cliente e condiviso tra tutte le programmazioni; giornata
+  // selezionata e alimenti temporanei (web/barcode usati senza
+  // salvare) restano in locale sul dispositivo con chiave del
+  // cliente, così cambiando programmazione si ritrova la stessa
+  // giornata e né refresh né Indietro li cancellano. Il target macro
+  // resta quello della programmazione aperta (righe in dati.kcal).
+  const chiaveStato = chiaveCondivisa ? `cliente:${chiaveCondivisa}` : (typeof window !== 'undefined' ? window.location.pathname : 'scheda');
   const [statoCaricato, setStatoCaricato] = useState(false);
   useEffect(() => {
     try {
-      const salvato = JSON.parse(window.localStorage.getItem(`calcolatrice-stato:${window.location.pathname}`) || 'null');
+      const salvato = JSON.parse(
+        window.localStorage.getItem(`calcolatrice-stato:${chiaveStato}`)
+        || window.localStorage.getItem(`calcolatrice-stato:${window.location.pathname}`)
+        || 'null',
+      );
       if (salvato && typeof salvato === 'object') {
         if (/^\d{4}-\d{2}-\d{2}$/.test(salvato.dataSelezionata || '')) setDataSelezionata(salvato.dataSelezionata);
         if (Array.isArray(salvato.temporanei)) setTemporanei(salvato.temporanei.filter((a) => a && a.nome));
@@ -212,23 +219,24 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
       }
     } catch { /* stato locale illeggibile: si riparte da oggi */ }
     try {
-      const database = JSON.parse(window.sessionStorage.getItem(`calcolatrice-database:${window.location.pathname}`) || 'null');
+      const database = JSON.parse(window.sessionStorage.getItem(`calcolatrice-database:${chiaveStato}`) || window.sessionStorage.getItem(`calcolatrice-database:${window.location.pathname}`) || 'null');
       if (database && typeof database === 'object') {
         if (database.aperto === true) setDatabaseAperto(true);
         if (typeof database.ricerca === 'string') setRicercaDatabase(database.ricerca);
       }
     } catch { /* stato Database illeggibile: resta chiuso */ }
     setStatoCaricato(true);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chiaveStato]);
   useEffect(() => {
     if (!statoCaricato) return;
     try {
       window.localStorage.setItem(
-        `calcolatrice-stato:${window.location.pathname}`,
+        `calcolatrice-stato:${chiaveStato}`,
         JSON.stringify({ dataSelezionata, temporanei, apertiPerGiorno }),
       );
     } catch { /* spazio locale pieno o non disponibile: i dati restano in pagina */ }
-  }, [statoCaricato, dataSelezionata, temporanei, apertiPerGiorno]);
+  }, [statoCaricato, chiaveStato, dataSelezionata, temporanei, apertiPerGiorno]);
   // Refresh dentro Database alimenti: al ricaricamento si resta nella
   // pagina Database, con la stessa ricerca. Torna ai macro lo chiude e
   // riporta in Calcolatrice sulla stessa giornata.
@@ -236,11 +244,11 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
     if (!statoCaricato) return;
     try {
       window.sessionStorage.setItem(
-        `calcolatrice-database:${window.location.pathname}`,
+        `calcolatrice-database:${chiaveStato}`,
         JSON.stringify({ aperto: databaseAperto, ricerca: ricercaDatabase }),
       );
     } catch { /* sessione non disponibile: Database resta in pagina */ }
-  }, [statoCaricato, databaseAperto, ricercaDatabase]);
+  }, [statoCaricato, chiaveStato, databaseAperto, ricercaDatabase]);
 
   const righe = useMemo(
     () => (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi),
