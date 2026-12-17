@@ -26,7 +26,7 @@ export default function Coach() {
   const [novitaViste, setNovitaViste] = useState({});
   useEffect(() => {
     try { const t=JSON.parse(window.localStorage.getItem('tendine-coach') || '{}'); if(t.attivi!==undefined) setAttiviAperti(t.attivi); if(t.disattivati!==undefined) setDisattivatiAperti(t.disattivati); if(t.cestino!==undefined) setCestinoAperto(t.cestino); if(t.reset!==undefined) setResetAperto(t.reset); if(t.sezioni) setSezioniAperte(t.sezioni); if(t.chat) setChatAperte(t.chat); if(t.pesi) setPesiAperti(t.pesi); if(t.macro) setMacroAperti(t.macro); } catch (e) {}
-    try { const o=window.localStorage.getItem('ordinamento-clienti'); if(o) setOrdinamento(o); } catch (e) {}
+    try { const o=window.localStorage.getItem('ordinamento-clienti'); if(['iscrizione','nome','check'].includes(o)) setOrdinamento(o); } catch (e) {}
     try { setNovitaViste(JSON.parse(window.localStorage.getItem('novita-clienti-viste') || '{}')); } catch (e) {}
     try { setMacroVisti(JSON.parse(window.localStorage.getItem('macro-feedback-visti') || '{}')); } catch (e) {}
     setMacroVistiCaricati(true);
