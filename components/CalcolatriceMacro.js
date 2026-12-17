@@ -88,9 +88,11 @@ function ValoriTotali({ valori }) {
 // fondo e contorno grigio scuro, riempimento bianco in proporzione
 // al target. Colonne fisse così tutte le barre iniziano e finiscono
 // alla stessa altezza/larghezza, simmetriche e uniformi sul telefono.
-// Oltre il target la barra resta piena e i valori diventano bordeaux.
+// Oltre il target il riempimento esce leggermente oltre il massimo
+// (proporzionale allo sforamento, limitato a +6%) e sfuma da bianco
+// a bordeaux; i valori diventano bordeaux.
 function BarraTarget({ etichetta, valore, target }) {
-  const percentuale = target > 0 ? Math.min(100, Math.max(0, (valore / target) * 100)) : 0;
+  const percentuale = target > 0 ? Math.min(106, Math.max(0, (valore / target) * 100)) : 0;
   const eccesso = target > 0 ? valore - target : 0;
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '82px minmax(0, 1fr) 86px', alignItems: 'center', gap: 6 }}>
@@ -101,9 +103,9 @@ function BarraTarget({ etichetta, valore, target }) {
         aria-valuemin={0}
         aria-valuemax={target > 0 ? Math.round(target) : undefined}
         aria-valuenow={Math.round(valore)}
-        style={{ height: 9, borderRadius: 999, background: '#555', border: '1.5px solid #555', boxSizing: 'border-box', overflow: 'hidden' }}
+        style={{ position: 'relative', height: 9, borderRadius: 999, background: '#555', border: '1.5px solid #555', boxSizing: 'border-box' }}
       >
-        <div style={{ width: `${percentuale}%`, height: '100%', borderRadius: 999, background: '#fff' }} />
+        <div style={{ position: 'absolute', left: 0, top: 0, width: `${percentuale}%`, height: '100%', borderRadius: 999, background: eccesso > 0.5 ? 'linear-gradient(90deg, #fff 0%, #fff 80%, #c9a3a3 93%, #4d0000 100%)' : '#fff' }} />
       </div>
       <span style={{ textAlign: 'right', fontSize: 10.5, fontWeight: 400, color: eccesso > 0.5 ? '#4d0000' : '#000', whiteSpace: 'nowrap' }}>
         {Math.round(valore)}<strong style={{ fontWeight: 700 }}>/{target > 0 ? Math.round(target) : '—'}</strong>
@@ -141,7 +143,7 @@ function ValoriDatabase({ alimento }) {
   return (
     <div style={{ border: '1px solid #ccc', borderRadius: 8, background: 'rgba(255,255,255,.55)', padding: '8px 10px', marginBottom: 8, contentVisibility: 'auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-        <strong style={{ color: '#000', fontSize: 14 }}>{a.nome}</strong>
+        <strong style={{ color: '#4d0000', fontSize: 15 }}>{a.nome}</strong>
         <span style={{ color: '#666', fontSize: 11, whiteSpace: 'nowrap' }}>per 100g{a.fonte === 'CREA' ? ' · CREA' : ''}{a.extraStimati ? ' · valori extra stimati' : ''}</span>
       </div>
       <div style={{ marginTop: 4 }}>
@@ -209,6 +211,13 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
         }
       }
     } catch { /* stato locale illeggibile: si riparte da oggi */ }
+    try {
+      const database = JSON.parse(window.sessionStorage.getItem(`calcolatrice-database:${window.location.pathname}`) || 'null');
+      if (database && typeof database === 'object') {
+        if (database.aperto === true) setDatabaseAperto(true);
+        if (typeof database.ricerca === 'string') setRicercaDatabase(database.ricerca);
+      }
+    } catch { /* stato Database illeggibile: resta chiuso */ }
     setStatoCaricato(true);
   }, []);
   useEffect(() => {
@@ -220,6 +229,18 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
       );
     } catch { /* spazio locale pieno o non disponibile: i dati restano in pagina */ }
   }, [statoCaricato, dataSelezionata, temporanei, apertiPerGiorno]);
+  // Refresh dentro Database alimenti: al ricaricamento si resta nella
+  // pagina Database, con la stessa ricerca. Torna ai macro lo chiude e
+  // riporta in Calcolatrice sulla stessa giornata.
+  useEffect(() => {
+    if (!statoCaricato) return;
+    try {
+      window.sessionStorage.setItem(
+        `calcolatrice-database:${window.location.pathname}`,
+        JSON.stringify({ aperto: databaseAperto, ricerca: ricercaDatabase }),
+      );
+    } catch { /* sessione non disponibile: Database resta in pagina */ }
+  }, [statoCaricato, databaseAperto, ricercaDatabase]);
 
   const righe = useMemo(
     () => (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi),
@@ -523,7 +544,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
           color: '#000',
         }}
       >
-        <strong style={{ color: '#000', fontSize: 12.5 }}>TOTALE GIORNATA</strong>
+        <strong style={{ color: '#4d0000', fontSize: 12.5 }}>TOTALE GIORNATA</strong>
         {righe.length > 0 && (
           <>
             <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
@@ -837,6 +858,13 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
           <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
             {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
             {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', margin: '1px 0 12px' }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
+            <button
+              type="button"
+              onClick={() => setDatabaseAperto(false)}
+              style={{ width: '100%', marginBottom: 10, background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
+            >
+              Torna ai macro
+            </button>
             <input
               placeholder="Cerca alimento..."
               value={ricercaDatabase}
