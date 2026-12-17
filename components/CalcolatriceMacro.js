@@ -8,6 +8,7 @@ import CercaSulWeb from './CercaSulWeb';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento, calcolaReport } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
+import { righeMacroSnapshot, snapshotTargetMacro, snapshotTargetValido } from '../lib/diario-condiviso';
 import SwipeElimina from './SwipeElimina';
 
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
@@ -160,7 +161,7 @@ function ValoriDatabase({ alimento }) {
   );
 }
 
-export default function CalcolatriceMacro({ dati, chiaveCondivisa, onChange, onAlimentiPersonalizzati }) {
+export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati }) {
   const oggi = isoData(new Date());
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
   // Tendine pasti aperte/chiuse per giornata: restano come lasciate
@@ -192,8 +193,10 @@ export default function CalcolatriceMacro({ dati, chiaveCondivisa, onChange, onA
   // selezionata e alimenti temporanei (web/barcode usati senza
   // salvare) restano in locale sul dispositivo con chiave del
   // cliente, così cambiando programmazione si ritrova la stessa
-  // giornata e né refresh né Indietro li cancellano. Il target macro
-  // resta quello della programmazione aperta (righe in dati.kcal).
+  // giornata e né refresh né Indietro li cancellano. Gli alimenti
+  // sono condivisi, ma il target macro è quello del periodo della
+  // data selezionata: settembre mostra i macro di settembre anche
+  // aprendo il diario dalla programmazione di dicembre.
   const chiaveStato = chiaveCondivisa ? `cliente:${chiaveCondivisa}` : (typeof window !== 'undefined' ? window.location.pathname : 'scheda');
   const [statoCaricato, setStatoCaricato] = useState(false);
   useEffect(() => {
@@ -250,16 +253,28 @@ export default function CalcolatriceMacro({ dati, chiaveCondivisa, onChange, onA
     } catch { /* sessione non disponibile: Database resta in pagina */ }
   }, [statoCaricato, chiaveStato, databaseAperto, ricercaDatabase]);
 
-  const righe = useMemo(
-    () => (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi),
-    [dati],
-  );
   const diario = dati.diarioAlimentare || {};
   const alimentiPersonalizzati = dati.alimentiPersonalizzati || [];
   const tuttiAlimenti = [...new Map([...ALIMENTI, ...alimentiPersonalizzati.map(arricchisciAlimento), ...temporanei.map(arricchisciAlimento)].map((a) => [a.nome.toLowerCase(), a])).values()];
   const giorno = diario[dataSelezionata] || {};
   const pasti = giorno.pasti?.length ? giorno.pasti : pastiVuoti();
-  const rigaIdx = Math.max(0, righe.findIndex((r) => r.nome && r.nome === giorno.rigaNome));
+  // Snapshot obiettivo storico della giornata; se manca o appartiene
+  // a un altro periodo, righe della programmazione attiva nella data
+  // selezionata. Senza elenco schede (fallback) si usano le righe
+  // della scheda aperta, come prima.
+  const snapshotGiorno = useMemo(() => {
+    const valido = snapshotTargetValido(giorno.targetMacro, schedeCliente, dataSelezionata);
+    if (valido) return valido;
+    const periodo = snapshotTargetMacro(schedeCliente, dataSelezionata, giorno.rigaNome);
+    if (periodo) return periodo;
+    const righeAperta = righeMacroSnapshot(dati.kcal);
+    return righeAperta.length
+      ? { versione: 1, schedaId: null, dataProgrammazione: dati.dataScheda || '', rigaNome: giorno.rigaNome || righeAperta[0].nome || '', righe: righeAperta }
+      : null;
+  }, [giorno.targetMacro, giorno.rigaNome, schedeCliente, dataSelezionata, dati.kcal, dati.dataScheda]);
+  const righe = snapshotGiorno?.righe || [];
+  const nomeRigaGiorno = giorno.rigaNome || snapshotGiorno?.rigaNome || '';
+  const rigaIdx = Math.max(0, righe.findIndex((r) => r.nome && r.nome === nomeRigaGiorno));
   const riga = righe[rigaIdx] || {};
   const target = {
     c: parseFloat(riga.carboidrati) || 0,
@@ -283,9 +298,15 @@ export default function CalcolatriceMacro({ dati, chiaveCondivisa, onChange, onA
   }, [dataSelezionata]);
 
   const salvaGiorno = (nuoviPasti, rigaNome = riga.nome || '') => {
+    // Ogni salvataggio fissa nella giornata lo snapshot obiettivo del
+    // suo periodo, così resta storico anche se in futuro cambia la
+    // programmazione aperta o il coach modifica quella scheda.
+    const targetMacro = snapshotGiorno
+      ? { ...snapshotGiorno, rigaNome }
+      : undefined;
     onChange({
       ...diario,
-      [dataSelezionata]: { rigaNome, pasti: nuoviPasti },
+      [dataSelezionata]: { rigaNome, ...(targetMacro ? { targetMacro } : {}), pasti: nuoviPasti },
     });
   };
 
