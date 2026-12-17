@@ -10,6 +10,8 @@ export default function Offline() {
   const [pendenti, setPendenti] = useState(0);
   const [sincronizzato, setSincronizzato] = useState(false);
   const [mostraOffline, setMostraOffline] = useState(false);
+  const [mostraOnline, setMostraOnline] = useState(false);
+  const timerOnline = useRef(null);
   const offlineDa = useRef(null);
   const timerOffline = useRef(null);
 
@@ -19,7 +21,8 @@ export default function Offline() {
     }
     setOnline(navigator.onLine);
     setPendenti(pendentiOffline());
-    if (navigator.onLine) sincronizzaCoda();
+    const mostraAvvisoOnline = () => { setMostraOnline(true); clearTimeout(timerOnline.current); timerOnline.current = setTimeout(() => setMostraOnline(false), 5000); };
+    if (navigator.onLine) { if (pendentiOffline() > 0) mostraAvvisoOnline(); sincronizzaCoda(); }
 
     // Il pop-up ⚠️ Offline compare fisso al centro appena sotto la barra
     // solo se la rete manca da più di 30 secondi (dall'apertura, se già
@@ -29,6 +32,7 @@ export default function Offline() {
       const resta = 30000 - (Date.now() - offlineDa.current);
       if (resta <= 0) { setMostraOffline(true); return; }
       clearTimeout(timerOffline.current);
+      clearTimeout(timerOnline.current);
       timerOffline.current = setTimeout(() => { if (!navigator.onLine) setMostraOffline(true); }, resta);
     };
     if (!navigator.onLine) programmaBadge();
@@ -37,15 +41,18 @@ export default function Offline() {
       setOnline(true);
       offlineDa.current = null;
       clearTimeout(timerOffline.current);
+      clearTimeout(timerOnline.current);
       setMostraOffline(false);
+      mostraAvvisoOnline();
       sincronizzaCoda();
     };
     const suOffline = () => { setOnline(false); programmaBadge(); };
     const suCoda = (e) => setPendenti(e.detail?.pendenti ?? pendentiOffline());
-    const suSync = () => { setSincronizzato(true); setTimeout(() => setSincronizzato(false), 4000); };
+    const suSync = () => { setSincronizzato(true); mostraAvvisoOnline(); setTimeout(() => setSincronizzato(false), 5000); };
     const suVisibile = () => {
       if (document.visibilityState !== 'visible') return;
-      if (navigator.onLine) sincronizzaCoda();
+      const mostraAvvisoOnline = () => { setMostraOnline(true); clearTimeout(timerOnline.current); timerOnline.current = setTimeout(() => setMostraOnline(false), 5000); };
+    if (navigator.onLine) { if (pendentiOffline() > 0) mostraAvvisoOnline(); sincronizzaCoda(); }
       else programmaBadge();
     };
     window.addEventListener('online', suOnline);
@@ -62,10 +69,11 @@ export default function Offline() {
       document.removeEventListener('visibilitychange', suVisibile);
       clearInterval(timer);
       clearTimeout(timerOffline.current);
+      clearTimeout(timerOnline.current);
     };
   }, []);
 
-  const mostraPillola = (mostraOffline && !online) || (online && (pendenti > 0 || sincronizzato));
+  const mostraPillola = (mostraOffline && !online) || (online && mostraOnline && (pendenti > 0 || sincronizzato));
   if (!mostraOffline && !mostraPillola) return null;
   const testo = !online
     ? `Offline: dati già caricati${pendenti > 0 ? ` · ${pendenti} ${pendenti === 1 ? 'modifica in attesa' : 'modifiche in attesa'}` : ''}`
