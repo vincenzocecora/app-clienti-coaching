@@ -405,9 +405,30 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
     return () => window.removeEventListener('generatore-reset', resetta);
   }, []);
 
-  const aggiungi = (pasto, nome) => {
-    if (!nome || scelti[pasto].includes(nome)) return;
-    setScelti({ ...scelti, [pasto]: [...scelti[pasto], nome] });
+  const calcolaTotali = (generati) => generati.reduce((t, a) => ({
+    kcal: t.kcal + a.kcal * a.grammi / 100,
+    c: t.c + a.c * a.grammi / 100,
+    p: t.p + a.p * a.grammi / 100,
+    g: t.g + a.g * a.grammi / 100,
+  }), { kcal: 0, c: 0, p: 0, g: 0 });
+
+  // Aggiunta alimento dalla selezione sopra: se sotto c'è già la
+  // giornata generata, il nuovo alimento entra subito nel contesto
+  // di quel pasto e gli altri si riaggiustano sui macro target;
+  // gli alimenti fissati restano fissati con le loro grammature.
+  const aggiungi = (pasto, nome, alimentoNuovo) => {
+    if (!nome) return;
+    if (!scelti[pasto].includes(nome)) {
+      setScelti({ ...scelti, [pasto]: [...scelti[pasto], nome] });
+    }
+    if (!risultato || risultato.generati.some((a) => a.pasto === pasto && a.nome === nome)) return;
+    const alimento = alimentoNuovo ? arricchisciAlimento(alimentoNuovo) : tutti.find((a) => a.nome === nome);
+    if (!alimento) return;
+    const aggiornati = [...risultato.generati, { ...alimento, pasto, grammi: limitiAlimento(alimento).preferito, fissato: false }];
+    const perPasto = {};
+    PASTI.forEach((p) => { perPasto[p] = aggiornati.filter((a) => a.pasto === p); });
+    const generati = generaGiornata(perPasto, target);
+    setRisultato({ generati, totali: calcolaTotali(generati) });
   };
   const rimuovi = (pasto, nome) => setScelti({ ...scelti, [pasto]: scelti[pasto].filter((n) => n !== nome) });
 
@@ -533,7 +554,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               <CodiceABarre aperto={!!codiceAperto[pasto]} setAperto={(v) => setCodiceAperto({ ...codiceAperto, [pasto]: v })} onUsa={(alimento, salva) => {
                 if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati([...extra.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
                 else setTemporanei([...temporanei.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
-                aggiungi(pasto, alimento.nome);
+                aggiungi(pasto, alimento.nome, alimento);
               }} />
               {(ricerca[pasto] || '').trim() && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
@@ -543,7 +564,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                   <CercaSulWeb ricerca={ricerca[pasto]} onUsa={(alimento, salva) => {
                     if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati([...extra.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
                     else setTemporanei([...temporanei.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
-                    aggiungi(pasto, alimento.nome);
+                    aggiungi(pasto, alimento.nome, alimento);
                     setRicerca({ ...ricerca, [pasto]: '' });
                   }} />
                 </div>
@@ -567,6 +588,9 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
           <button type="button" className="btn" onClick={calcola} style={{ marginTop: 14, width: '100%' }}>Genera giornata</button>
         </div>
       </div>
+      {risultato && (
+        <div style={{ fontSize: 11, color: '#666', textAlign: 'center', margin: '0 0 8px' }}>Scorri a sinistra: elimina - Scorri a destra: annulla fix.</div>
+      )}
       {risultato && (
         <div ref={risultatoRef} style={riquadro}>
           <h2 style={titolo}>GIORNATA GENERATA — {righe.length === 1 && (!riga.nome || riga.nome.trim().toLowerCase() === 'riga') ? '•' : (riga.nome || 'Riga macro')}</h2>
@@ -626,7 +650,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                 <div key={i} style={{ marginBottom: 8, fontSize: 12.5 }}>
                   <strong style={{ color: '#4d0000' }}>{giornata.riga || 'Giornata'}</strong> — <strong>K</strong>{giornata.totali?.kcal} <strong>C</strong>{giornata.totali?.c}{'  '}<strong>P</strong>{giornata.totali?.p}{'  '}<strong>G</strong>{giornata.totali?.g}
                   {onElimina && <button type="button" onClick={() => setGiornataDaEliminare(i)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', marginLeft: 6, padding: 0 }}>×</button>}
-                  {(giornata.pasti || []).map((x, j) => <div key={j}>{x.pasto}: {(x.alimenti || []).map((a) => `${a.nome} ${a.grammi}g`).join(' · ')}</div>)}
+                  {(giornata.pasti || []).map((x, j) => <div key={j}><strong>{x.pasto}:</strong> {(x.alimenti || []).map((a) => `${a.nome} ${a.grammi}g`).join(' · ')}</div>)}
                 </div>
               ))}
             </div>

@@ -178,6 +178,8 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const [dataCalendario, setDataCalendario] = useState(oggi);
   const [ricercaData, setRicercaData] = useState('');
   const [erroreData, setErroreData] = useState('');
+  const [scostamentoCalendario, setScostamentoCalendario] = useState(0);
+  const [animazioneCalendario, setAnimazioneCalendario] = useState(false);
   const [creaAperto, setCreaAperto] = useState(false);
   const [reportAperto, setReportAperto] = useState(false);
   const [databaseAperto, setDatabaseAperto] = useState(false);
@@ -466,6 +468,57 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const cambiaMeseCalendario = (delta) => {
     const base = dataDaIso(meseCalendario);
     setMeseCalendario(isoData(new Date(base.getFullYear(), base.getMonth() + delta, 1)));
+  };
+
+  // Calendario grande: slide col dito per passare da un mese
+  // all'altro (sinistra = mese successivo, destra = precedente).
+  // Lo scorrimento verticale resta libero (touchAction pan-y) e
+  // dopo uno slide il click sulla data sotto il dito viene
+  // ignorato, così non si apre una giornata per sbaglio.
+  const gestoCalendario = useRef({ x: null, y: null, mosso: false, verticale: false });
+  const bloccaClickCalendario = useRef(0);
+  const iniziaSlideCalendario = (e) => {
+    gestoCalendario.current = { x: e.clientX, y: e.clientY, mosso: false, verticale: false };
+    setAnimazioneCalendario(false);
+  };
+  const muoviSlideCalendario = (e) => {
+    const gesto = gestoCalendario.current;
+    if (gesto.x == null || gesto.verticale) return;
+    const dx = e.clientX - gesto.x;
+    const dy = e.clientY - gesto.y;
+    if (!gesto.mosso && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+      gesto.verticale = true;
+      setScostamentoCalendario(0);
+      return;
+    }
+    if (Math.abs(dx) > 8) gesto.mosso = true;
+    if (gesto.mosso) setScostamentoCalendario(Math.max(-120, Math.min(120, dx * 0.55)));
+  };
+  const fineSlideCalendario = (e) => {
+    const gesto = gestoCalendario.current;
+    if (gesto.x == null) return;
+    const dx = e.clientX - gesto.x;
+    const eraSlide = gesto.mosso && !gesto.verticale;
+    gestoCalendario.current = { x: null, y: null, mosso: false, verticale: false };
+    setAnimazioneCalendario(true);
+    setScostamentoCalendario(0);
+    if (!eraSlide) return;
+    bloccaClickCalendario.current = Date.now() + 400;
+    if (dx <= -55) cambiaMeseCalendario(1);
+    else if (dx >= 55) cambiaMeseCalendario(-1);
+  };
+  const annullaSlideCalendario = () => {
+    gestoCalendario.current = { x: null, y: null, mosso: false, verticale: false };
+    setAnimazioneCalendario(true);
+    setScostamentoCalendario(0);
+  };
+  // Click su una data: apre subito quella giornata, senza tasto
+  // intermedio "Apri giornata".
+  const apriDataCalendario = (iso) => {
+    if (Date.now() < bloccaClickCalendario.current) return;
+    setDataCalendario(iso);
+    setDataSelezionata(iso);
+    setCalendarioAperto(false);
   };
 
   const meseCalendarioData = dataDaIso(meseCalendario);
@@ -823,6 +876,15 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                   <button type="button" onClick={cercaData} style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 18px', fontWeight: 800, cursor: 'pointer' }}>Vai</button>
                 </div>
                 {erroreData && <div style={{ color: '#4d0000', fontSize: 12, marginTop: 5 }}>{erroreData}</div>}
+                <div
+                  data-no-pull-refresh
+                  onPointerDown={iniziaSlideCalendario}
+                  onPointerMove={muoviSlideCalendario}
+                  onPointerUp={fineSlideCalendario}
+                  onPointerCancel={annullaSlideCalendario}
+                  style={{ touchAction: 'pan-y', overflow: 'hidden' }}
+                >
+                <div style={{ transform: `translateX(${scostamentoCalendario}px)`, transition: animazioneCalendario ? 'transform .22s ease' : 'none' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '12px 0 6px' }}>
                   <button type="button" aria-label="Mese precedente" onClick={() => cambiaMeseCalendario(-1)} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, fontSize: 22, cursor: 'pointer', padding: '0 4px' }}>‹</button>
                   <div style={{ flex: 1, textAlign: 'center', fontWeight: 800, fontSize: 16, color: '#4d0000', textTransform: 'capitalize' }}>{meseCalendarioTesto}</div>
@@ -843,7 +905,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                       <button
                         key={iso}
                         type="button"
-                        onClick={() => { setDataCalendario(iso); if (altroMese) setMeseCalendario(iso); }}
+                        onClick={() => apriDataCalendario(iso)}
                         style={{
                           flex: '1 0 calc((100% - 30px) / 7)',
                           minWidth: 0,
@@ -867,6 +929,8 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                     );
                   })}
                 </div>
+                </div>
+                </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#666', fontSize: 12, marginTop: 10 }}>
                   <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#4d0000', display: 'inline-block' }} />
                   Giornata compilata
@@ -877,13 +941,6 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => { setDataSelezionata(dataCalendario); setCalendarioAperto(false); }}
-              style={{ width: '100%', background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '11px 10px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
-            >
-              Apri giornata
-            </button>
           </div>
         </div>
       )}
