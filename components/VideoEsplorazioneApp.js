@@ -11,7 +11,7 @@ export default function VideoEsplorazioneApp() {
         <span className="esplorazione-app-titolo">Esplorazione APP</span>
         <span className="esplorazione-app-video">
           <iframe
-            src="https://www.youtube-nocookie.com/embed/SjeFF6dJJF4?autoplay=1&rel=0&playsinline=1"
+            src="https://www.youtube-nocookie.com/embed/OvK4F6BKdXM?autoplay=1&rel=0&playsinline=1"
             title="Esplorazione APP"
             loading="lazy"
             referrerPolicy="strict-origin-when-cross-origin"
@@ -34,7 +34,7 @@ export default function VideoEsplorazioneApp() {
       <span className="esplorazione-app-titolo">Esplorazione APP</span>
       <span className="esplorazione-app-video">
         <img
-          src="https://i.ytimg.com/vi/SjeFF6dJJF4/hqdefault.jpg"
+          src="https://i.ytimg.com/vi/OvK4F6BKdXM/hqdefault.jpg"
           alt=""
           loading="lazy"
         />
