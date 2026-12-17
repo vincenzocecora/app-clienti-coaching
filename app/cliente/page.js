@@ -9,7 +9,7 @@ import { salvaCache, leggiCache, accoda } from '../../lib/offline';
 import Contatti from '../../components/Contatti';
 import Tendina from '../../components/Tendina';
 
-import { formattaData } from '../../lib/scheda';
+import { formattaData, ordinaSchedePerDataProgrammazione } from '../../lib/scheda';
 
 const KG_MIN = 30;
 const KG_MAX = 200;
@@ -310,10 +310,10 @@ export default function Cliente() {
 
   if (caricamento) return <p>Caricamento…</p>;
 
-  const nomeGrezzo = schede[0]?.dati?.clienteNome || '';
-  const nomeCliente = nomeGrezzo.includes('@') ? '' : nomeGrezzo.split(' ')[0];
-  const schedeOrdinate = [...schede].sort((a, b) => String(b.dati?.dataScheda || '').localeCompare(String(a.dati?.dataScheda || '')));
+  const schedeOrdinate = ordinaSchedePerDataProgrammazione(schede);
   const primaScheda = schedeOrdinate[0];
+  const nomeGrezzo = primaScheda?.dati?.clienteNome || '';
+  const nomeCliente = nomeGrezzo.includes('@') ? '' : nomeGrezzo.split(' ')[0];
   const prossimo = primaScheda?.dati?.prossimoCheck;
   const domande = checks.filter((k) => k.note);
   // Chat: vecchi feedback (check con nota + eventuale risposta) e nuovi

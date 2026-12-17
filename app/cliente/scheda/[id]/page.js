@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente, esci } from '../../../../lib/auth';
 import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
-import { pulisciScheda, formattaData } from '../../../../lib/scheda';
+import { pulisciScheda, formattaData, ordinaSchedePerDataProgrammazione } from '../../../../lib/scheda';
 import SchedaView from '../../../../components/SchedaView';
 import TimerAllenamento from '../../../../components/TimerAllenamento';
 import GeneratoreAlimentare from '../../../../components/GeneratoreAlimentare';
@@ -75,9 +75,9 @@ export default function SchedaCliente() {
       // è scaduta (check + 10 giorni), sono bloccate anche tutte le
       // vecchie; se l'ultima è attiva o senza data check, il cliente
       // naviga liberamente anche nelle vecchie programmazioni.
-      const ordinate = (tutte || []).filter((x) => !x.dati?.cestinata).sort((a, b) =>
-        String(b.dati?.dataScheda || '').localeCompare(String(a.dati?.dataScheda || ''))
-        || String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+      const ordinate = ordinaSchedePerDataProgrammazione(
+        (tutte || []).filter((x) => !x.dati?.cestinata)
+      );
       const ultima = ordinate[0];
       const dataCheckUltima = ultima?.dati?.prossimoCheck?.data ? new Date(`${ultima.dati.prossimoCheck.data}T00:00:00`) : null;
       if (dataCheckUltima && !Number.isNaN(dataCheckUltima.getTime())) {
