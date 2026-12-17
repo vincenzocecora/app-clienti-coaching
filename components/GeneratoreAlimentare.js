@@ -28,7 +28,8 @@ function selezionaGrammatura(e) {
 // (K/C/P/G ed extra dove presenti; campi CREA assenti segnalati in
 // valoriMancanti e valore attuale/stima conservati). Ambigui,
 // assenti in CREA, commerciali/proteici e override Vincenzo
-// (Petto di pollo, Sale) restano con i valori qui sotto.
+// (Petto di pollo, Sale, Mozzarella di bufala) restano con i valori
+// qui sotto; gli override hanno priorità anche sulle voci CREA.
 export const ALIMENTI = [
   ['Avena', 389, 66, 17, 7], ['Latte intero', 64, 5, 3.3, 3.6], ['Latte scremato', 35, 5, 3.4, 0.2],
   ['Uova intere', 143, 1.1, 13, 10], ['Albume', 52, 0.7, 11, 0.2], ['Yogurt greco 0%', 59, 3.6, 10, 0.4],
@@ -103,7 +104,7 @@ export const ALIMENTI = [
   ['Gorgonzola', 353, 2, 19, 29], ['Taleggio', 310, 1, 19, 25], ['Fontina', 389, 1, 26, 31],
   ['Emmental', 380, 1, 28, 29], ['Formaggio a fette', 300, 4, 18, 23], ['Robiola', 300, 3, 12, 27],
   ['Stracchino', 300, 2, 14, 26], ['Crescenza', 290, 2, 14, 25], ['Mozzarella light', 160, 3, 20, 7],
-  ['Mozzarella di bufala', 288, 1, 16, 24], ['Skyr alla frutta', 75, 9, 9, 0.2], ['Kefir', 55, 4, 3.5, 2],
+  ['Mozzarella di bufala', 280, 1, 15, 24], ['Skyr alla frutta', 75, 9, 9, 0.2], ['Kefir', 55, 4, 3.5, 2],
   ['Latte parzialmente scremato', 46, 5, 3.3, 1.6], ['Latte di mandorla', 24, 3, 0.5, 1.1], ['Latte di avena', 47, 7, 1, 1.5],
   ['Latte di riso', 50, 10, 0.3, 1], ['Panna da cucina', 195, 3, 2.5, 19], ['Panna leggera', 120, 4, 3, 10],
   ['Pasta integrale (cruda)', 348, 66, 14, 2.5], ['Riso basmati (crudo)', 360, 79, 7, 0.6], ['Riso venere (crudo)', 350, 72, 8, 2],
@@ -149,8 +150,8 @@ export const ALIMENTI = [
 ].map(([nome, kcal, c, p, g]) => arricchisciAlimento({
   nome, kcal, c, p, g,
   fonte: 'Database Vincenzo',
-  ...(OVERRIDE_VINCENZO.find((o) => o.nome === nome) || {}),
   ...(ALIMENTI_CREA_MAPPATI[nome] || {}),
+  ...(OVERRIDE_VINCENZO.find((o) => o.nome === nome) || {}),
 }));
 
 

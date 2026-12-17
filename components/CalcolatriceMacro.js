@@ -88,11 +88,11 @@ function ValoriTotali({ valori }) {
 // fondo e contorno grigio scuro, riempimento bianco in proporzione
 // al target. Colonne fisse così tutte le barre iniziano e finiscono
 // alla stessa altezza/larghezza, simmetriche e uniformi sul telefono.
-// Oltre il target il riempimento esce leggermente oltre il massimo
-// (proporzionale allo sforamento, limitato a +6%) e sfuma da bianco
-// a bordeaux; i valori diventano bordeaux.
+// Oltre il target il riempimento si ferma comunque al limite massimo
+// della barra, senza uscire fuori, e sfuma in modo accentuato da
+// bianco a bordeaux; i valori diventano bordeaux.
 function BarraTarget({ etichetta, valore, target }) {
-  const percentuale = target > 0 ? Math.min(106, Math.max(0, (valore / target) * 100)) : 0;
+  const percentuale = target > 0 ? Math.min(100, Math.max(0, (valore / target) * 100)) : 0;
   const eccesso = target > 0 ? valore - target : 0;
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '82px minmax(0, 1fr) 86px', alignItems: 'center', gap: 6 }}>
@@ -103,9 +103,9 @@ function BarraTarget({ etichetta, valore, target }) {
         aria-valuemin={0}
         aria-valuemax={target > 0 ? Math.round(target) : undefined}
         aria-valuenow={Math.round(valore)}
-        style={{ position: 'relative', height: 9, borderRadius: 999, background: '#555', border: '1.5px solid #555', boxSizing: 'border-box' }}
+        style={{ position: 'relative', height: 9, borderRadius: 999, background: '#555', border: '1.5px solid #555', boxSizing: 'border-box', overflow: 'hidden' }}
       >
-        <div style={{ position: 'absolute', left: 0, top: 0, width: `${percentuale}%`, height: '100%', borderRadius: 999, background: eccesso > 0.5 ? 'linear-gradient(90deg, #fff 0%, #fff 80%, #c9a3a3 93%, #4d0000 100%)' : '#fff' }} />
+        <div style={{ position: 'absolute', left: 0, top: 0, width: `${percentuale}%`, height: '100%', borderRadius: 999, background: eccesso > 0.5 ? 'linear-gradient(90deg, #fff 0%, #fff 42%, #d8a7a7 66%, #8a1f1f 85%, #4d0000 100%)' : '#fff' }} />
       </div>
       <span style={{ textAlign: 'right', fontSize: 10.5, fontWeight: 400, color: eccesso > 0.5 ? '#4d0000' : '#000', whiteSpace: 'nowrap' }}>
         {Math.round(valore)}<strong style={{ fontWeight: 700 }}>/{target > 0 ? Math.round(target) : '—'}</strong>
@@ -916,7 +916,7 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
                 <input placeholder="Es. Skyr bianco" value={nuovoAlimento.nome} onChange={(e) => setNuovoAlimento({ ...nuovoAlimento, nome: e.target.value })} style={{ ...campo, width: '100%' }} aria-label="Nome alimento" />
                 <div style={{ fontWeight: 700, fontSize: 13, color: '#4d0000', margin: '14px 0 5px' }}>Valori da aggiungere</div>
                 <div style={{ display: 'flex', gap: 5 }}>
-                  <div style={{ flex: '0 0 72px', textAlign: 'center', background: '#e6e6e6', border: '2px solid #b4b4b4', borderRadius: 6, padding: '2px 4px', fontWeight: 800, color: '#000', fontSize: 16, boxSizing: 'border-box' }}>100g</div>
+                  <div style={{ flex: '0 0 72px', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', background: '#e6e6e6', border: '2px solid #b4b4b4', borderRadius: 6, padding: '2px 4px', fontWeight: 800, color: '#000', fontSize: 16, lineHeight: 1, boxSizing: 'border-box' }}>100g</div>
                   {['c', 'p', 'g'].map((k) => (
                     <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={nuovoAlimento[k]} onChange={(e) => setNuovoAlimento({ ...nuovoAlimento, [k]: e.target.value })} style={{ ...campo, flex: 1, minWidth: 0, textAlign: 'center' }} aria-label={k.toUpperCase()} />
                   ))}
