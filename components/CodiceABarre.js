@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { arricchisciAlimento, extraDaOpenFoodFacts } from '../lib/nutrienti';
+import { extraDaOpenFoodFacts } from '../lib/nutrienti';
+import ConfermaAlimentoWeb from './ConfermaAlimentoWeb';
 
 const numero = (v) => {
   const n = parseFloat(String(v ?? '').replace(',', '.'));
@@ -74,21 +75,37 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
     fermaScanner();
     setCaricamento(true); setErrore(''); setScelto(null);
     try {
-      const risposta = await fetch(`https://world.openfoodfacts.org/api/v2/product/${pulito}.json?fields=product_name,product_name_it,brands,nutriments`);
+      const risposta = await fetch(`https://world.openfoodfacts.org/api/v2/product/${pulito}.json?fields=product_name,product_name_it,generic_name,generic_name_it,brands,categories_tags,nutriments`);
       if (!risposta.ok) throw new Error('non trovato');
       const dati = await risposta.json();
       const prodotto = dati.product || {};
       const nomeBase = (prodotto.product_name_it || prodotto.product_name || '').trim();
+      const nomeGenerico = (prodotto.generic_name_it || prodotto.generic_name || '').trim();
       const marca = (prodotto.brands || '').split(',')[0].trim();
       const n = prodotto.nutriments || {};
+      const kcalWeb = numero(n['energy-kcal_100g']);
       const c = numero(n.carbohydrates_100g); const p = numero(n.proteins_100g); const g = numero(n.fat_100g);
+      const extra = extraDaOpenFoodFacts(n);
       if (!apertoRef.current) return;
-      if (!nomeBase || c === null || p === null || g === null) {
-        setErrore('Prodotto non trovato o valori mancanti: riclicca l’icona per riprovare, oppure usa Cerca sul web o Crea alimento.');
+      if (!nomeBase || (kcalWeb === null && c === null && p === null && g === null && !Object.keys(extra).length)) {
+        setErrore('Prodotto non trovato o senza valori: riclicca l’icona per riprovare, oppure usa Cerca sul web o Crea alimento.');
         return;
       }
       const nome = marca && !nomeBase.toLowerCase().includes(marca.toLowerCase()) ? `${nomeBase} (${marca})` : nomeBase;
-      setScelto({ nome, marca, c: String(c).replace('.', ','), p: String(p).replace('.', ','), g: String(g).replace('.', ','), ...extraDaOpenFoodFacts(n) });
+      // Valori web in sola lettura; gli assenti restano null e la conferma
+      // consente di aggiungere manualmente solo quelli.
+      setScelto({
+        nome,
+        nomeBase,
+        nomeGenerico,
+        marca,
+        categorie: prodotto.categories_tags || [],
+        kcal: kcalWeb === null ? null : Math.round(kcalWeb),
+        c,
+        p,
+        g,
+        ...extra,
+      });
     } catch (e) {
       if (apertoRef.current) setErrore('Prodotto non trovato: riclicca l’icona per riprovare, oppure usa Cerca sul web o Crea alimento.');
     } finally { setCaricamento(false); }
@@ -132,13 +149,6 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
     }
   };
 
-  const usa = (salva) => {
-    if (!scelto) return;
-    const c = numero(scelto.c) || 0; const p = numero(scelto.p) || 0; const g = numero(scelto.g) || 0;
-    onUsa(arricchisciAlimento({ ...scelto, nome: scelto.nome.trim(), kcal: Math.round(c * 4 + p * 4 + g * 9), c, p, g }), salva);
-    setAperto(false); setScelto(null); setCodice('');
-  };
-
   if (!aperto) return null;
   return (
     <div ref={pannelloRef} style={{ marginTop: 5 }}>
@@ -154,20 +164,13 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
           {errore && <div style={{ fontSize: 12.5, color: '#333', marginTop: 6 }}>{errore}</div>}
           {scelto && (
             <div style={{ marginTop: 8 }}>
-              <div style={{ fontSize: 13, marginBottom: 6 }}><strong>{scelto.nome}</strong></div>
-              <div style={{ fontSize: 11, color: '#333', marginBottom: 6 }}>Controlla i valori per 100g, poi scegli. Sodio, potassio, fibre, saturi e zuccheri dal prodotto, se disponibili, vanno nel Report generale; i mancanti saranno stimati e segnalati.</div>
-              <div style={{ display: 'flex', gap: 5, marginBottom: 8 }}>
-                {['c', 'p', 'g'].map((k) => (
-                  <label key={k} style={{ flex: 1, fontSize: 11, color: '#333' }}>{k.toUpperCase()}
-                    <input value={scelto[k]} onChange={(e) => setScelto({ ...scelto, [k]: e.target.value })} inputMode="decimal" style={{ display: 'block', width: '100%', boxSizing: 'border-box', fontSize: 16, padding: '3px 6px', background: '#fff', color: '#000', border: '1px solid #ccc', borderRadius: 5 }} />
-                  </label>
-                ))}
-              </div>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <button type="button" onClick={() => usa(true)} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 7, padding: '8px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Salva nella scheda</button>
-                <button type="button" onClick={() => usa(false)} style={{ flex: 1, background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 7, padding: '7px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Usa senza salvare</button>
-              </div>
-              <div style={{ fontSize: 10.5, color: '#333', marginTop: 6 }}>Salvato solo nella scheda di questo cliente.</div>
+              <ConfermaAlimentoWeb
+                scelto={scelto}
+                onUsa={(alimento, salva) => {
+                  onUsa(alimento, salva);
+                  setAperto(false); setScelto(null); setCodice('');
+                }}
+              />
             </div>
           )}
         </div>
