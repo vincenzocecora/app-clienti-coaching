@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
+import { salvaCache, leggiCache, accoda } from '../../lib/offline';
 import Contatti from '../../components/Contatti';
 import Tendina from '../../components/Tendina';
 
@@ -135,11 +136,20 @@ export default function Cliente() {
         return;
       }
       setUserId(user.id);
-      const [s, k, m] = await Promise.all([
-        supabase.from('schede').select('*').eq('cliente_id', user.id).order('updated_at', { ascending: false }),
-        supabase.from('checks').select('*').eq('cliente_id', user.id).order('created_at', { ascending: false }),
-        supabase.from('messaggi').select('*').eq('cliente_id', user.id).order('created_at', { ascending: true }),
-      ]);
+      let s; let k; let m;
+      try {
+        [s, k, m] = await Promise.all([
+          supabase.from('schede').select('*').eq('cliente_id', user.id).order('updated_at', { ascending: false }),
+          supabase.from('checks').select('*').eq('cliente_id', user.id).order('created_at', { ascending: false }),
+          supabase.from('messaggi').select('*').eq('cliente_id', user.id).order('created_at', { ascending: true }),
+        ]);
+      } catch { s = k = m = { data: null, error: true }; }
+      if (!s.error && !k.error && !m.error) {
+        salvaCache(`cliente:${user.id}`, { schede: s.data || [], checks: k.data || [], messaggi: m.data || [] });
+      } else {
+        const cache = leggiCache(`cliente:${user.id}`) || { schede: [], checks: [], messaggi: [] };
+        s = { data: cache.schede }; k = { data: cache.checks }; m = { data: cache.messaggi };
+      }
       setSchede((s.data || []).filter((x) => !x.dati?.cestinata));
       setChecks(k.data || []);
       setMessaggi(m.data || []);
@@ -154,6 +164,16 @@ export default function Cliente() {
 
   const inviaPeso = async () => {
     const peso = parseFloat(`${pesoKg || '70'}.${pesoGr}`);
+    if (!navigator.onLine) {
+      const id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}`;
+      accoda({ id, tipo: 'check', clienteId: userId, peso });
+      const nuovi = [{ id, cliente_id: userId, peso, note: null, created_at: new Date().toISOString() }, ...checks];
+      setChecks(nuovi);
+      const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, checks: nuovi });
+      setMessaggio('Offline: peso salvato sul telefono, verrà inviato al ritorno della rete.');
+      setPesoKg(''); setPesoGr('0');
+      return;
+    }
     const { error } = await supabase.from('checks').insert({ cliente_id: userId, peso, note: null });
     if (error) setMessaggio(`Errore: ${error.message}`);
     else {
@@ -171,6 +191,16 @@ export default function Cliente() {
 
   const inviaFeedback = async () => {
     if (!feedback.trim()) { setMessaggio('Scrivi un feedback da inviare.'); return; }
+    if (!navigator.onLine) {
+      const id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}`;
+      accoda({ id, tipo: 'messaggio', clienteId: userId, autore: 'cliente', testo: feedback.trim() });
+      const nuovi = [...messaggi, { id, cliente_id: userId, autore: 'cliente', testo: feedback.trim(), created_at: new Date().toISOString() }];
+      setMessaggi(nuovi);
+      const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, messaggi: nuovi });
+      setMessaggio('Offline: messaggio salvato sul telefono, verrà inviato al ritorno della rete.');
+      setFeedback(''); setChatAperta(true);
+      return;
+    }
     const { error } = await supabase.from('messaggi').insert({ cliente_id: userId, autore: 'cliente', testo: feedback.trim() });
     if (error) setMessaggio(`Errore: ${error.message}`);
     else {
