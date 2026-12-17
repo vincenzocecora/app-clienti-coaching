@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Contatti from '../../components/Contatti';
+import VideoEsplorazioneApp from '../../components/VideoEsplorazioneApp';
 export default function Info() {
   return (
     <div className="pagina-login" style={{ textAlign: 'center' }}>
@@ -12,6 +13,7 @@ export default function Info() {
         <h1>INFO</h1>
         <a href="/info/chi-sono" className="btn" style={{ display: 'block', textDecoration: 'none', marginBottom: 12, background: '#fff', color: '#4d0000' }}>Chi sono</a>
         <a href="/info/panoramica-app" className="btn" style={{ display: 'block', textDecoration: 'none', marginBottom: 12, background: '#fff', color: '#4d0000' }}>Panoramica APP</a>
+        <VideoEsplorazioneApp />
         <p style={{ margin: '14px 0 0' }}><Link href="/login">Torna al login</Link></p>
       </div>
       <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>

@@ -207,3 +207,13 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
 
 .pannello-coach .barra-fissa{width:100vw;margin-left:calc(50% - 50vw);padding-left:12px;padding-right:12px;box-sizing:border-box}
 @media (max-width:600px){.pannello-coach .barra-fissa{padding-left:8px;padding-right:8px}}
+
+/* INFO: pulsante alto Esplorazione APP, titolo sopra e video sotto. */
+.pagina-login .esplorazione-app{display:block;width:100%;margin:0 0 12px;padding:14px 12px 12px;border:none;border-radius:12px;background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%);color:#4d0000!important;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.pagina-login button.esplorazione-app{cursor:pointer}
+.pagina-login .esplorazione-app-titolo{display:block;margin:0 0 10px;color:#4d0000!important;font-size:17px;font-weight:800;line-height:1.2}
+.pagina-login .esplorazione-app-video{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#1e1e1e}
+.pagina-login .esplorazione-app-video img,.pagina-login .esplorazione-app-video iframe{display:block;width:100%;height:100%;border:0}
+.pagina-login .esplorazione-app-video img{object-fit:cover}
+.pagina-login .esplorazione-app .simbolo-video{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:54px;height:54px;padding-left:3px;border-radius:50%;background:rgba(77,0,0,.94);color:#fff!important;font-size:23px;line-height:1;transform:translate(-50%,-50%);box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.pagina-login button.esplorazione-app:focus-visible{outline:3px solid #fff;outline-offset:3px}
