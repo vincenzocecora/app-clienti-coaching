@@ -465,6 +465,24 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
     setRisultato({ generati, totali });
   };
 
+  // Swipe a destra sulla riga fissata: annulla il fissaggio di quel
+  // solo alimento (via grigio e dicitura) e lo rimette nel ricalcolo
+  // con gli altri non fissati; gli altri fissati restano fissati.
+  const annullaFissaggio = (pasto, nome) => {
+    if (!risultato) return;
+    const aggiornati = risultato.generati.map((a) => (a.pasto === pasto && a.nome === nome ? { ...a, fissato: false, grammiFissati: null } : a));
+    const perPasto = {};
+    PASTI.forEach((p) => { perPasto[p] = aggiornati.filter((a) => a.pasto === p); });
+    const generati = generaGiornata(perPasto, target);
+    const totali = generati.reduce((t, a) => ({
+      kcal: t.kcal + a.kcal * a.grammi / 100,
+      c: t.c + a.c * a.grammi / 100,
+      p: t.p + a.p * a.grammi / 100,
+      g: t.g + a.g * a.grammi / 100,
+    }), { kcal: 0, c: 0, p: 0, g: 0 });
+    setRisultato({ generati, totali });
+  };
+
   const titolo = { margin: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
   const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
   const corpo = { padding: 8 };
@@ -564,6 +582,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                       key={`${a.nome}-${a.grammi}-${a.fissato ? 'fissato' : 'libero'}`}
                       etichetta={a.nome}
                       onElimina={() => rimuoviGenerato(pasto, a.nome)}
+                      onDestra={a.fissato ? () => annullaFissaggio(pasto, a.nome) : undefined}
                       stileContenitore={{ marginBottom: 3 }}
                       stilePrimoPiano={{ fontSize: 13, lineHeight: 1.15, display: 'flex', alignItems: 'center', gap: 6, padding: '1px 4px', background: a.fissato ? '#e6e6e6' : 'transparent', color: '#000', borderRadius: 6 }}
                     >
