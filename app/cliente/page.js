@@ -112,15 +112,56 @@ export default function Cliente() {
     window.history.replaceState(null, '', url);
   };
   useEffect(() => {
-    try { setNuoviVisti(JSON.parse(window.localStorage.getItem('messaggi-coach-visti') || '[]')); } catch (e) {}
-  }, []);
-  useEffect(() => {
     if (new URLSearchParams(window.location.search).get('vista') === 'peso') setVista('peso');
   }, []);
   const [progAperto, setProgAperto] = useState(false);
   const [chatAperta, setChatAperta] = useState(false);
   const [nuoviVisti, setNuoviVisti] = useState([]);
   const threadRef = useRef(null);
+
+  // Persistenza dei messaggi coach già letti:
+  // 1) sul server, tramite la rotta dedicata (il cliente non ha un UPDATE
+  //    generico su messaggi per RLS, quindi il vecchio update diretto
+  //    non salvava letto=true);
+  // 2) sul dispositivo, con chiave separata per cliente e soli id, così
+  //    l'anteprima non ricompare dopo logout/nuovo accesso anche se la
+  //    sincronizzazione server non è ancora riuscita.
+  // Lo storico resta sempre completo dentro la tendina.
+  const chiaveVisti = (idUtente) => `messaggi-coach-visti:${idUtente}`;
+  const leggiVistiDispositivo = (idUtente, messaggiCorrenti = []) => {
+    const idsCoach = new Set(messaggiCorrenti.filter((m) => m.autore === 'coach').map((m) => m.id));
+    const leggi = (chiave) => {
+      try {
+        const valore = JSON.parse(window.localStorage.getItem(chiave) || '[]');
+        return Array.isArray(valore) ? valore.filter((id) => typeof id === 'string') : [];
+      } catch (e) { return []; }
+    };
+    return [...new Set([
+      ...leggi(chiaveVisti(idUtente)),
+      // Migrazione della vecchia chiave generica: si tengono solo gli id
+      // che appartengono davvero a questo cliente.
+      ...leggi('messaggi-coach-visti').filter((id) => idsCoach.has(id)),
+      ...messaggiCorrenti.filter((m) => m.autore === 'coach' && m.letto).map((m) => m.id),
+    ])];
+  };
+  const salvaVistiDispositivo = (idUtente, ids) => {
+    try { window.localStorage.setItem(chiaveVisti(idUtente), JSON.stringify([...new Set(ids)])); } catch (e) {}
+  };
+  const segnaLettiServer = async (ids) => {
+    if (!ids.length || !navigator.onLine) return false;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) return false;
+      const risposta = await fetch('/api/cliente/messaggi-letti', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ ids }),
+      });
+      return risposta.ok;
+    } catch (e) {
+      return false;
+    }
+  };
 
   // La chat mostra solo gli ultimi 4 messaggi: il riquadro scorre e si
   // posiziona in fondo (ultimi messaggi) quando si apre e quando arriva
@@ -150,12 +191,58 @@ export default function Cliente() {
         const cache = leggiCache(`cliente:${user.id}`) || { schede: [], checks: [], messaggi: [] };
         s = { data: cache.schede }; k = { data: cache.checks }; m = { data: cache.messaggi };
       }
+      const messaggiCaricati = m.data || [];
+      const visti = leggiVistiDispositivo(user.id, messaggiCaricati);
+      const vistiSet = new Set(visti);
+      const messaggiConLetti = messaggiCaricati.map((msg) => (
+        msg.autore === 'coach' && vistiSet.has(msg.id) ? { ...msg, letto: true } : msg
+      ));
+      setNuoviVisti(visti);
+      salvaVistiDispositivo(user.id, visti);
+      // Se sul dispositivo risultavano già letti ma sul server no (vecchio
+      // bug o lettura offline), riallinea il server senza bloccare la home.
+      const daSincronizzare = messaggiCaricati
+        .filter((msg) => msg.autore === 'coach' && !msg.letto && vistiSet.has(msg.id))
+        .map((msg) => msg.id);
+      if (daSincronizzare.length > 0) {
+        segnaLettiServer(daSincronizzare).then((ok) => {
+          if (!ok) accoda({ tipo: 'messaggi-letti', clienteId: user.id, ids: daSincronizzare });
+        });
+      }
+      if (!s.error && !k.error && !m.error) {
+        salvaCache(`cliente:${user.id}`, { schede: s.data || [], checks: k.data || [], messaggi: messaggiConLetti });
+      }
       setSchede((s.data || []).filter((x) => !x.dati?.cestinata));
       setChecks(k.data || []);
-      setMessaggi(m.data || []);
+      setMessaggi(messaggiConLetti);
       setCaricamento(false);
     });
   }, [router]);
+
+  // Appena la tendina chat è aperta, i messaggi coach visibili sono letti:
+  // aggiorna subito anteprima/cache/dispositivo e poi il server. Se la
+  // rete manca o la rotta fallisce, la sincronizzazione resta in coda.
+  useEffect(() => {
+    if (!chatAperta || !userId) return;
+    const ids = messaggi
+      .filter((m) => m.autore === 'coach' && !m.letto && !nuoviVisti.includes(m.id))
+      .map((m) => m.id);
+    if (ids.length === 0) return;
+    const visti = [...new Set([...nuoviVisti, ...ids])];
+    const idsSet = new Set(ids);
+    const aggiornati = messaggi.map((m) => (idsSet.has(m.id) ? { ...m, letto: true } : m));
+    setNuoviVisti(visti);
+    salvaVistiDispositivo(userId, visti);
+    setMessaggi(aggiornati);
+    const cache = leggiCache(`cliente:${userId}`);
+    if (cache) salvaCache(`cliente:${userId}`, { ...cache, messaggi: aggiornati });
+    segnaLettiServer(ids).then((ok) => {
+      if (!ok) accoda({ tipo: 'messaggi-letti', clienteId: userId, ids });
+    });
+    // Le funzioni helper sono ricreate a ogni render; l'effetto deve
+    // partire solo quando cambiano apertura, utente, messaggi o visti.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatAperta, userId, messaggi, nuoviVisti]);
 
   const ricaricaChecks = async () => {
     const { data } = await supabase.from('checks').select('*').eq('cliente_id', userId).order('created_at', { ascending: false });
@@ -185,8 +272,18 @@ export default function Cliente() {
   };
 
   const ricaricaChat = async () => {
-    const { data } = await supabase.from('messaggi').select('*').eq('cliente_id', userId).order('created_at', { ascending: true });
-    setMessaggi(data || []);
+    const { data, error } = await supabase.from('messaggi').select('*').eq('cliente_id', userId).order('created_at', { ascending: true });
+    if (error || !data) return;
+    const visti = leggiVistiDispositivo(userId, data);
+    const vistiSet = new Set(visti);
+    const aggiornati = data.map((msg) => (
+      msg.autore === 'coach' && vistiSet.has(msg.id) ? { ...msg, letto: true } : msg
+    ));
+    setNuoviVisti(visti);
+    salvaVistiDispositivo(userId, visti);
+    setMessaggi(aggiornati);
+    const cache = leggiCache(`cliente:${userId}`);
+    if (cache) salvaCache(`cliente:${userId}`, { ...cache, messaggi: aggiornati });
   };
 
   const inviaFeedback = async () => {
@@ -322,8 +419,7 @@ export default function Cliente() {
             <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Storico dei pesi e grafico dell'andamento</div>
           </button>
           <div className="riquadro-home" style={{ background: 'transparent', borderRadius: 10, padding: 14 }}>
-            <button type="button" onClick={async () => { const aprendo = !chatAperta; setChatAperta(aprendo); if (aprendo && nuoviCoach.length > 0) { const visti = [...nuoviVisti, ...nuoviCoach.map((m) => m.id)]; setNuoviVisti(visti); try { window.localStorage.setItem('messaggi-coach-visti', JSON.stringify(visti)); } catch (e) {} }
-                if (aprendo && nuoviCoach.length > 0) { await supabase.from('messaggi').update({ letto: true }).eq('cliente_id', userId).eq('autore', 'coach').eq('letto', false); ricaricaChat(); } }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
+            <button type="button" onClick={() => setChatAperta(!chatAperta)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
               <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{chatAperta ? '▾' : '▸'} Feedback e domande</div>
               <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Scrivi un feedback o fai una domanda, ti rispondo qui</div>
             </button>
