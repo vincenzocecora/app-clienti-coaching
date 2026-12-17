@@ -5,12 +5,16 @@ import { useEffect, useId, useRef, useState } from 'react';
 // Eliminazione veloce con swipe verso sinistra sull'alimento:
 // scorrendo compare a destra solo il testo bordeaux "Elimina" (toccabile),
 // scorrendo ancora oltre la soglia l'alimento si elimina da solo.
+// Con onDestra (riga fissata nel Generatore) lo swipe verso destra
+// annulla il fissaggio: compare a sinistra "Annulla fissaggio" e,
+// rilasciando oltre la soglia, la riga torna libera senza eliminarsi.
 // touchAction 'pan-y': lo scorrimento verticale della pagina (e il
 // pull-to-refresh) resta al browser, solo il gesto orizzontale viene
 // intercettato; data-no-pull-refresh evita conflitti col refresh.
 const LARGHEZZA_ELIMINA = 84;
+const LARGHEZZA_DESTRA = 132;
 
-export default function SwipeElimina({ onElimina, etichetta, raggio = 6, stileContenitore, stilePrimoPiano, children }) {
+export default function SwipeElimina({ onElimina, onDestra, etichetta, raggio = 6, stileContenitore, stilePrimoPiano, children }) {
   const id = useId();
   const [scostamento, setScostamento] = useState(0);
   const [trascinando, setTrascinando] = useState(false);
@@ -69,7 +73,7 @@ export default function SwipeElimina({ onElimina, etichetta, raggio = 6, stileCo
       setTrascinando(true);
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* cattura non disponibile */ }
     }
-    setScostamento(Math.max(-g.larghezza, Math.min(0, g.base + dx)));
+    setScostamento(Math.max(-g.larghezza, Math.min(onDestra ? g.larghezza : 0, g.base + dx)));
   };
 
   const fine = (e) => {
@@ -80,6 +84,14 @@ export default function SwipeElimina({ onElimina, etichetta, raggio = 6, stileCo
     sopprimiClick.current = Date.now();
     const sogliaEliminazione = Math.min(Math.max(120, g.larghezza * 0.55), g.larghezza * 0.8);
     if (scostamento <= -sogliaEliminazione) { elimina(g.larghezza); return; }
+    // Swipe a destra oltre la soglia: annulla il fissaggio, la riga
+    // rientra e torna libera (grigio e dicitura spariscono col ricalcolo).
+    const sogliaDestra = Math.min(Math.max(90, g.larghezza * 0.35), g.larghezza * 0.6);
+    if (onDestra && scostamento >= sogliaDestra) {
+      setScostamento(0);
+      timer.current = window.setTimeout(() => { onDestra(); }, 180);
+      return;
+    }
     if (scostamento < -LARGHEZZA_ELIMINA / 2) {
       setScostamento(-LARGHEZZA_ELIMINA);
       window.dispatchEvent(new CustomEvent('swipe-elimina-aperto', { detail: id }));
@@ -130,6 +142,21 @@ export default function SwipeElimina({ onElimina, etichetta, raggio = 6, stileCo
           Elimina
         </button>
       </div>
+      {onDestra && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute', inset: 0, background: 'transparent', borderRadius: raggio,
+            display: 'flex', justifyContent: 'flex-start', alignItems: 'center',
+            opacity: Math.min(1, Math.max(0, scostamento / 40)),
+            transition: trascinando ? 'none' : 'opacity .25s ease',
+          }}
+        >
+          <span style={{ width: LARGHEZZA_DESTRA, color: '#4d0000', fontSize: 13, fontWeight: 800, textAlign: 'center' }}>
+            Annulla fissaggio
+          </span>
+        </div>
+      )}
       <div
         onPointerDown={inizio}
         onPointerMove={muovi}
