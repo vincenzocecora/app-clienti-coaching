@@ -6,7 +6,7 @@ import Tendina from './Tendina';
 import { ALIMENTI, cercaAlimenti } from './GeneratoreAlimentare';
 import CercaSulWeb from './CercaSulWeb';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
-import { arricchisciAlimento } from '../lib/nutrienti';
+import { arricchisciAlimento, calcolaReport } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
 import SwipeElimina from './SwipeElimina';
 
@@ -260,7 +260,12 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
   };
   target.kcal = kcalDaMacro(target.p, target.c, target.g) || parseFloat(riga.target) || 0;
 
-  const totaleGiornata = sommaValori(pasti.flatMap((pasto) => pasto.alimenti || []));
+  // Stesso calcolo del Report generale: KCPG dallo snapshot del diario,
+  // sodio/potassio dagli extra salvati o dal database aggiornato.
+  const totaleGiornata = calcolaReport(
+    pasti.flatMap((pasto) => pasto.alimenti || []),
+    (nome) => tuttiAlimenti.find((a) => a.nome.toLowerCase() === String(nome || '').toLowerCase()),
+  );
 
   useEffect(() => {
     // Le tendine non si resettano cambiando giornata: ogni giornata
@@ -567,7 +572,12 @@ export default function CalcolatriceMacro({ dati, onChange, onAlimentiPersonaliz
           color: '#000',
         }}
       >
-        <strong style={{ color: '#4d0000', fontSize: 12.5 }}>TOTALE GIORNATA</strong>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+          <strong style={{ color: '#4d0000', fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
+          <span style={{ color: '#000', fontSize: 12.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
+            <strong>Na</strong>: {fmtValore(totaleGiornata.sodioMg, 0)}mg - <strong>K</strong>: {fmtValore(totaleGiornata.potassioMg, 0)}mg
+          </span>
+        </div>
         {righe.length > 0 && (
           <>
             <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
