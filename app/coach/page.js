@@ -420,8 +420,9 @@ export default function Coach() {
   const clientiFiltrati = clienti
     .filter((c) => c.ruolo === 'cliente')
     .filter((c) => (c.nome || c.email || '').toLowerCase().includes(ricerca.toLowerCase()));
-  // In attesa di approvazione in fondo alla lista; una volta approvati
-  // tornano al loro posto cronologico (l'ordine della query è per data).
+  // Clienti attivi prima, in attesa di conferma raggruppati in fondo
+  // all'elenco; dentro ciascun gruppo vale l'ordine scelto (con gli
+  // spuntati "programmazione da sviluppare" in cima al proprio gruppo).
   const prossimoCheckCliente = (cliente) => {
     const mie = schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata).sort((x, y) => new Date(y.created_at || 0) - new Date(x.created_at || 0));
     const data = mie[0]?.dati?.prossimoCheck?.data;
@@ -430,9 +431,10 @@ export default function Coach() {
   const clientiAttivi = clientiFiltrati
     .filter((c) => c.stato !== 'disabled' && !String(c.stato || '').startsWith('trashed'))
     .sort((a, b) => {
+      const attesa = (a.stato === 'pending' ? 1 : 0) - (b.stato === 'pending' ? 1 : 0); if (attesa) return attesa;
       const spunta = (b.programmazione_da_sviluppare ? 1 : 0) - (a.programmazione_da_sviluppare ? 1 : 0); if (spunta) return spunta;
-      if (ordinamento === 'nome') return ((a.stato === 'pending' ? 1 : 0) - (b.stato === 'pending' ? 1 : 0)) || (a.nome || a.email || '').localeCompare(b.nome || b.email || '', 'it');
-      if (ordinamento === 'check') return prossimoCheckCliente(a) - prossimoCheckCliente(b);
+      if (ordinamento === 'nome') return (a.nome || a.email || '').localeCompare(b.nome || b.email || '', 'it') || (new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      if (ordinamento === 'check') { const diff = prossimoCheckCliente(a) - prossimoCheckCliente(b); if (diff) return diff; }
       return new Date(b.created_at || 0) - new Date(a.created_at || 0);
     });
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
@@ -589,7 +591,7 @@ export default function Coach() {
                 )}
                 <div style={{ display: 'flex', gap: 5, alignItems: 'flex-end', marginBottom: 6 }}>
                   <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, color: '#000' }} />
-                  <button type="button" className="btn" onClick={() => inviaChat(cliente.id)}>Invia</button>
+                  <button type="button" className="btn" data-bounce="1" onClick={() => inviaChat(cliente.id)} style={{ background: '#4d0000', color: '#fff' }}>Invia</button>
                 </div>
               </>
             </Tendina>
