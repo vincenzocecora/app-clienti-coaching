@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { utenteAutorizzato } from '../../../../lib/api-auth';
 import { chiavePubblicaVapid, statoConfigurazionePush } from '../../../../lib/push-server';
+import { endpointPushValido, subscriptionPushValida } from '../../../../lib/push-endpoint';
 
 // POST /api/cliente/notifiche
 // { azione: 'stato', dispositivoId, endpoint }
@@ -12,10 +13,10 @@ import { chiavePubblicaVapid, statoConfigurazionePush } from '../../../../lib/pu
 // { azione: 'preferenza', dispositivoId, attive, endpoint }
 //   -> salva solo la scelta account+dispositivo (migrazione della
 //      scelta locale, intento "attive" senza permesso/subscription)
-// { azione: 'richiesta-iniziale' } -> consuma in modo atomico il
+// { azione: 'richiesta-iniziale', token } -> lease 10 minuti sul
 //   riquadro SI/NO del primo accesso / riapprovazione: { mostra }
-// { azione: 'risposta-richiesta' } -> compatibilità vecchi client:
-//   segna risposta al riquadro SI/NO (profiles.richiedi_notifiche)
+// { azione: 'risposta-richiesta', token } -> consuma il flag in
+//   modo atomico alla risposta SI/NO: { consumata }
 // Solo cliente approvato, solo per se stesso. L'endpoint è unico: se lo
 // stesso telefono passa a un altro account, la subscription si sposta.
 //
@@ -36,20 +37,11 @@ import { chiavePubblicaVapid, statoConfigurazionePush } from '../../../../lib/pu
 // ancora migrata, la rotta degrada alla sola subscription +
 // preferenza locale del telefono, senza bloccare la campanella.
 
-function endpointValido(endpoint) {
-  if (typeof endpoint !== 'string' || endpoint.length > 2000) return false;
-  try {
-    const url = new URL(endpoint);
-    return url.protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
-
-function chiaveValida(valore) {
-  return typeof valore === 'string' && valore.length >= 20 && valore.length <= 300
-    && /^[A-Za-z0-9\-_=]+$/.test(valore);
-}
+// Solo endpoint dei push service reali e chiavi nelle lunghezze
+// esatte (lib/push-endpoint): un URL https qualsiasi renderebbe
+// l'invio server una POST verso host arbitrari (SSRF).
+const endpointValido = endpointPushValido;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 // Prova l'operazione con il client utente e, solo se fallisce, con
 // l'admin. Restituisce il primo esito senza errore, altrimenti
@@ -174,37 +166,41 @@ export async function POST(req) {
   const chiavePubblica = chiavePubblicaVapid();
 
   if (body?.azione === 'richiesta-iniziale' || body?.azione === 'risposta-richiesta') {
-    // Consumo atomico PRIMA di mostrare il riquadro: l'update riesce
-    // solo se il flag è ancora true, quindi una sola richiesta (primo
-    // accesso assoluto, oppure primo dopo riattivazione dal coach)
-    // riceve mostra=true. Refresh, accessi successivi, doppie schede
-    // o risposte SI/NO non riuscite sul server non possono farlo
-    // ricomparire: il flag è già false da quando è stato mostrato.
-    // Se questa chiamata fallisce prima dell'update, il riquadro non
-    // viene mostrato e resta disponibile per il prossimo accesso.
-    // RPC security definer (migrazione grant): consuma solo il flag
-    // dell'utente autenticato, senza dipendere dai GRANT di tabella
-    // del service_role. Se la RPC non esiste ancora, ripiego admin.
-    const rpc = await utente.rpc('consuma_richiesta_notifiche');
-    if (!rpc.error) {
-      return NextResponse.json({
-        ok: true,
-        mostra: rpc.data === true,
-        richiediNotifiche: false,
-        chiavePubblica,
-      });
+    // Riquadro SI/NO con lease, non consumo prima della comparsa:
+    // prima il flag veniva consumato prima di mostrare il riquadro e
+    // se la pagina si chiudeva/ricaricava in quell'istante la domanda
+    // era persa per sempre senza essere mai stata vista. Ora:
+    // - 'richiesta-iniziale' prende una lease di 10 minuti con un
+    //   token generato dal telefono (sessionStorage): refresh nella
+    //   stessa sessione riusa il token e rivede lo stesso riquadro,
+    //   un'altra scheda non lo vede in parallelo, chiusura senza
+    //   risposta lo ripropone solo dopo la scadenza della lease;
+    // - 'risposta-richiesta' consuma il flag in modo atomico solo
+    //   alla risposta SI/NO con lo stesso token: da lì in poi non
+    //   ricompare mai più, qualunque esito abbia l'attivazione.
+    // Se le RPC della migrazione controllo-360 non ci sono ancora,
+    // si risponde 503 senza consumare nulla: il riquadro resta per
+    // il prossimo accesso invece di andare perso.
+    const token = String(body.token || '');
+    if (!UUID.test(token)) {
+      return NextResponse.json({ errore: 'Token richiesta non valido.' }, { status: 400 });
     }
-    const { data, error } = await admin
-      .from('profiles')
-      .update({ richiedi_notifiche: false })
-      .eq('id', user.id)
-      .eq('ruolo', 'cliente')
-      .eq('stato', 'approved')
-      .eq('richiedi_notifiche', true)
-      .select('id')
-      .maybeSingle();
-    if (error) return NextResponse.json({ errore: error.message }, { status: 500 });
-    return NextResponse.json({ ok: true, mostra: Boolean(data), richiediNotifiche: false, chiavePubblica });
+    const rpc = body.azione === 'richiesta-iniziale'
+      ? await utente.rpc('prendi_richiesta_notifiche', { token_input: token })
+      : await utente.rpc('rispondi_richiesta_notifiche', { token_input: token });
+    if (rpc.error) {
+      console.error('Richiesta notifiche RPC fallita:', rpc.error.code || '');
+      return NextResponse.json(
+        { errore: 'Richiesta notifiche non disponibile. Riprova.', motivo: 'richiesta-non-configurata' },
+        { status: 503 },
+      );
+    }
+    return NextResponse.json({
+      ok: true,
+      mostra: body.azione === 'richiesta-iniziale' && rpc.data === true,
+      consumata: body.azione === 'risposta-richiesta' && rpc.data === true,
+      chiavePubblica,
+    });
   }
 
   if (body?.azione === 'stato') {
@@ -232,13 +228,18 @@ export async function POST(req) {
     }
     const { data, error } = await conRipiegoAdmin(utente, admin, (client) => client
       .from('push_subscriptions')
-      .select('id, attiva')
+      .select('id, attiva, ultimo_errore')
       .eq('cliente_id', user.id)
       .eq('endpoint', body.endpoint)
       .maybeSingle());
     if (error) return NextResponse.json({ errore: error.message }, { status: 500 });
     return NextResponse.json({
       attiva: Boolean(data?.attiva),
+      // Subscription spenta dal server dopo un rifiuto 401/403 del
+      // push service (chiave VAPID vecchia): la campanella deve
+      // disiscriverla e ricrearla con la chiave corrente.
+      richiedeRicreazione: Boolean(data && !data.attiva
+        && String(data.ultimo_errore || '').startsWith('VAPID subscription non valida')),
       preferenza,
       preferenzaAggiornataIl,
       subscriptionPropria: Boolean(data),
@@ -262,8 +263,23 @@ export async function POST(req) {
         motivo: configPush.motivo,
       }, { status: 503 });
     }
+    if (!dispositivoValido(body.dispositivoId)) {
+      return NextResponse.json({ errore: 'Dispositivo non valido.' }, { status: 400 });
+    }
+    // Chiave pubblica usata dal telefono per subscribe(): se il
+    // bundle client è di un deploy precedente con chiavi diverse,
+    // salvare la subscription darebbe campanella attiva e consegna
+    // zero (401/403 a ogni invio). Meglio un errore visibile.
+    const chiaveUsata = String(body.chiavePubblicaUsata || '').trim().replace(/^['"]|['"]$/g, '');
+    if (chiaveUsata && chiaveUsata !== chiavePubblica) {
+      console.error('Attivazione notifiche bloccata: chiave pubblica client non allineata.');
+      return NextResponse.json({
+        errore: 'Chiavi notifiche non allineate: chiudi e riapri l\'app, poi riprova.',
+        motivo: 'vapid-client-non-allineata',
+      }, { status: 409 });
+    }
     const sub = body.subscription || {};
-    if (!endpointValido(sub.endpoint) || !chiaveValida(sub.keys?.p256dh) || !chiaveValida(sub.keys?.auth)) {
+    if (!subscriptionPushValida(sub)) {
       return NextResponse.json({ errore: 'Subscription non valida.' }, { status: 400 });
     }
     const adesso = new Date().toISOString();
@@ -306,12 +322,35 @@ export async function POST(req) {
     } catch (e) {
       return NextResponse.json({ errore: e.message }, { status: 500 });
     }
+    // Tetto dispositivi attivi per cliente: oltre 10 endpoint attivi
+    // i più vecchi vengono spenti (copie Home abbandonate, telefoni
+    // cambiati), così un account compromesso/manomesso non accumula
+    // subscription illimitate e i banner non vanno a dispositivi morti.
+    try {
+      const { data: attive } = await conRipiegoAdmin(utente, admin, (client) => client
+        .from('push_subscriptions')
+        .select('id, endpoint, updated_at')
+        .eq('cliente_id', user.id)
+        .eq('attiva', true)
+        .order('updated_at', { ascending: false }));
+      const daSpegnere = (attive || []).slice(10).filter((r) => r.endpoint !== sub.endpoint);
+      for (const riga of daSpegnere) {
+        await conRipiegoAdmin(utente, admin, (client) => client
+          .from('push_subscriptions')
+          .update({ attiva: false, updated_at: new Date().toISOString() })
+          .eq('id', riga.id)
+          .eq('cliente_id', user.id));
+      }
+    } catch { /* tetto best effort: la subscription corrente è salvata */ }
     return NextResponse.json({
       ok: true, attiva: true, salvata: true, preferenza: true, preferenzaSalvata, chiavePubblica,
     });
   }
 
   if (body?.azione === 'disattiva') {
+    if (!dispositivoValido(body.dispositivoId)) {
+      return NextResponse.json({ errore: 'Dispositivo non valido.' }, { status: 400 });
+    }
     // Prima la subscription diventa inattiva (niente banner), poi la
     // preferenza "disattivate" resta persistente account+dispositivo
     // anche senza endpoint/subscription (NO al pop-up, browser non
