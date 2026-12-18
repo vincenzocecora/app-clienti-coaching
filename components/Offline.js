@@ -14,7 +14,12 @@ export default function Offline() {
 
   useEffect(() => {
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
-      navigator.serviceWorker.register('/sw.js').catch(() => { /* offline non disponibile su questo browser */ });
+      // updateViaCache 'none' + update() esplicito: una copia Home non
+      // deve restare con un service worker vecchio (senza handler
+      // push aggiornato) mentre la campanella risulta attiva.
+      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+        .then((registrazione) => registrazione.update())
+        .catch(() => { /* offline non disponibile su questo browser */ });
     }
     setOnline(navigator.onLine);
     if (navigator.onLine) sincronizzaCoda();

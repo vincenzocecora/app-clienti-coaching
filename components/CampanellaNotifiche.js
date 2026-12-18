@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { sessioneApi } from '../lib/sessione-api';
+import { fetchAutenticata } from '../lib/sessione-api';
+import { chiaveInByte, chiaveVapidDiversaCerta } from '../lib/notifiche-client-core';
 
 // Campanella notifiche in home cliente, alto a destra vicino ad Aggiorna.
 // Click: effetto bounce + attiva/disattiva le notifiche push/banner del
@@ -112,22 +113,27 @@ function idDispositivo() {
   }
 }
 
-function chiaveInByte(base64Url) {
-  const padding = '='.repeat((4 - (base64Url.length % 4)) % 4);
-  const base64 = (base64Url + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const grezzo = window.atob(base64);
-  return Uint8Array.from([...grezzo].map((c) => c.charCodeAt(0)));
-}
+// Controllo aggiornamento service worker al massimo ogni 5 minuti:
+// senza update() esplicito una copia Home può restare a lungo con un
+// worker vecchio (magari senza handler push) mentre la subscription
+// risulta attiva sul server: banner mai mostrati, in nessun stato
+// dell'app. updateViaCache 'none' evita che la cache HTTP serva un
+// /sw.js vecchio al controllo.
+let ultimoControlloSW = 0;
 
 async function registrazioneSW() {
   let registrazione = await navigator.serviceWorker.getRegistration('/');
-  if (!registrazione) registrazione = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+  if (!registrazione) {
+    registrazione = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
+    ultimoControlloSW = Date.now();
+  } else if (Date.now() - ultimoControlloSW > 5 * 60 * 1000) {
+    ultimoControlloSW = Date.now();
+    try { await registrazione.update(); } catch { /* resta il worker attuale */ }
+  }
   if (!('pushManager' in registrazione)) throw new Error('Questo browser non supporta le notifiche.');
-  if (registrazione.active) return registrazione;
-  // Dopo un aggiornamento del service worker la registrazione può essere
-  // ancora in installazione: aspetta quel worker preciso invece di
-  // navigator.serviceWorker.ready, che può restare in attesa o dare una
-  // registrazione diversa e far risultare le notifiche disattive.
+  // Se un worker nuovo è in installazione/in attesa, aspetta la sua
+  // attivazione (il nostro SW chiama skipWaiting + clients.claim):
+  // la subscription deve nascere sul worker che gestirà le push.
   const worker = registrazione.installing || registrazione.waiting;
   if (!worker) return registrazione;
   await Promise.race([
@@ -144,54 +150,34 @@ async function registrazioneSW() {
   return registrazione;
 }
 
-// Le chiamate notifiche sono serializzate: risposta SI/NO, stato,
-// attiva e disattiva non devono partire in parallelo con lo stesso
-// token né rinnovarlo in concorrenza (refresh token a rotazione:
-// rinnovi paralleli = "Accesso non autenticato" a utente dentro).
-let codaApiNotifiche = Promise.resolve();
+// Tutte le chiamate notifiche passano dalla fetch autenticata
+// condivisa (lib/sessione-api): coda unica con AuthKeeper e le
+// altre rotte API, recupero 401 riusando il token già ruotato da un
+// altro contesto o con refresh single-flight, riprove su errori
+// server transitori (azioni idempotenti). Niente più falso
+// "notifiche disattivate / Accesso non autenticato" al tocco con
+// attivazione riuscita solo dopo refresh pagina.
 
 // Consumo del riquadro SI/NO in corso/concluso in questa pagina, per
 // cliente: un rimontaggio del componente riusa la stessa richiesta
 // invece di consumare due volte, e una volta aperto non si riapre.
 const richiesteIniziali = new Map();
 
-async function chiamaApiOra(corpo, userId) {
-  const invia = async (session) => fetch('/api/cliente/notifiche', {
+async function chiamaApi(corpo, userId) {
+  const risposta = await fetchAutenticata('/api/cliente/notifiche', {
     method: 'POST',
     cache: 'no-store',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(corpo),
-  });
-
-  // Token valido per questo cliente; se è in scadenza viene rinnovato
-  // una sola volta in modo condiviso (lib/sessione-api).
-  let session = await sessioneApi({ userId });
-  let risposta = await invia(session);
-  if (risposta.status === 500) {
-    // Errore server transitorio (es. verifica profilo): le azioni
-    // notifiche sono idempotenti, una riprova breve è sicura e può
-    // evitare il falso "notifiche disattivate" in attivazione.
-    await new Promise((risolvi) => setTimeout(risolvi, 500));
-    risposta = await invia(session);
-  }
-  if (risposta.status === 401) {
-    // Token rifiutato dal server (scaduto/ruotato tra lettura e invio):
-    // rinnova escludendo proprio quel token e riprova una volta con il
-    // token nuovo restituito dal rinnovo, non rileggendo la sessione.
-    session = await sessioneApi({ userId, tokenRifiutato: session.access_token });
-    risposta = await invia(session);
-  }
+  }, { userId, riprovaServer: true });
   const dati = await risposta.json().catch(() => ({}));
-  if (!risposta.ok) throw new Error(dati.errore || 'Operazione notifiche non riuscita.');
+  if (!risposta.ok) {
+    const errore = new Error(dati.errore || 'Operazione notifiche non riuscita.');
+    errore.status = risposta.status;
+    errore.motivo = dati.motivo || null;
+    throw errore;
+  }
   return dati;
-}
-
-function chiamaApi(corpo, userId) {
-  const lavoro = codaApiNotifiche
-    .catch(() => {})
-    .then(() => chiamaApiOra(corpo, userId));
-  codaApiNotifiche = lavoro.catch(() => {});
-  return lavoro;
 }
 
 async function chiavePubblicaCorrente(userId) {
@@ -209,27 +195,18 @@ async function chiavePubblicaCorrente(userId) {
   return chiavePubblica;
 }
 
-function stessaChiaveVapid(subscription, chiavePubblica) {
-  try {
-    const attuale = subscription?.options?.applicationServerKey;
-    if (!attuale) return false;
-    const byteAttuali = new Uint8Array(attuale);
-    const byteAttesi = chiaveInByte(chiavePubblica);
-    return byteAttuali.length === byteAttesi.length
-      && byteAttuali.every((byte, i) => byte === byteAttesi[i]);
-  } catch { return false; }
-}
-
 // Subscription valida per la chiave VAPID corrente. Una subscription
-// creata con una chiave precedente (copia Home riaggiunta, chiavi
-// rigenerate) resta "attiva" sul telefono e sul server ma il push
-// service rifiuta ogni invio firmato con la chiave nuova: va
-// disiscritta e ricreata, altrimenti campanella attiva e nessun
-// banner mai.
+// certamente creata con una chiave precedente (copia Home riaggiunta,
+// chiavi rigenerate) resta "attiva" sul telefono e sul server ma il
+// push service rifiuta ogni invio firmato con la chiave nuova: va
+// disiscritta e ricreata. Se il browser non espone
+// applicationServerKey, invece, la subscription esistente va tenuta:
+// ricrearla a ogni sincronizzazione cambiava endpoint di continuo e
+// lasciava finestre di consegna zero con campanella attiva.
 async function subscriptionValida(registrazione, userId, esistente = null) {
   const chiavePubblica = await chiavePubblicaCorrente(userId);
   let subscription = esistente || await registrazione.pushManager.getSubscription();
-  if (subscription && !stessaChiaveVapid(subscription, chiavePubblica)) {
+  if (subscription && chiaveVapidDiversaCerta(subscription.options?.applicationServerKey, chiavePubblica)) {
     try { await subscription.unsubscribe(); } catch { /* ricrea comunque */ }
     subscription = null;
   }
@@ -296,6 +273,34 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
   const generazioneRef = useRef(0);
   const sincronizzazioneRef = useRef(null);
   const tentativiRiprovaRef = useRef(0);
+  // Scelta esplicita il cui salvataggio non è ancora confermato:
+  // quando la sincronizzazione in background la completa, l'icona si
+  // aggiorna e il pop-up conferma nella stessa schermata, senza
+  // refresh pagina.
+  const sceltaInAttesaRef = useRef(null);
+  // Avviso configurazione server non valida già mostrato in questa
+  // schermata: niente pop-up ripetuti a ogni focus/refresh.
+  const avvisoConfigRef = useRef(false);
+  const utenteCorrenteRef = useRef(userId);
+  utenteCorrenteRef.current = userId;
+
+  // Cambio account sullo stesso telefono senza rimontaggio: stato
+  // immediato dalla preferenza del nuovo account, sincronizzazioni
+  // del precedente invalidate.
+  const utentePrecedenteRef = useRef(userId);
+  useEffect(() => {
+    if (utentePrecedenteRef.current === userId) return;
+    utentePrecedenteRef.current = userId;
+    generazioneRef.current += 1;
+    sincronizzazioneRef.current = null;
+    sceltaInAttesaRef.current = null;
+    tentativiRiprovaRef.current = 0;
+    clearTimeout(timerRiprova.current);
+    clearTimeout(timerPopUp.current);
+    setPopUp(null);
+    setRichiestaAperta(false);
+    setAttive(leggiPreferenza(userId) === 'attive' && permessoConcesso());
+  }, [userId]);
 
   // Riquadro del primo accesso assoluto / primo dopo riattivazione.
   // Non si mostra mai direttamente dal flag letto nel profilo (che
@@ -438,6 +443,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
             }, userId);
           }
           tentativiRiprovaRef.current = 0;
+          if (sceltaInAttesaRef.current === false) sceltaInAttesaRef.current = null;
           return;
         }
 
@@ -459,13 +465,17 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
           if (!ancoraValida()) return;
           setAttive(true);
           tentativiRiprovaRef.current = 0;
+          if (sceltaInAttesaRef.current === true) {
+            sceltaInAttesaRef.current = null;
+            mostraPopUp('notifiche attivate');
+          }
           return;
         }
 
         // Nessuna scelta mai fatta su questo account+dispositivo.
         setAttive(false);
         tentativiRiprovaRef.current = 0;
-      } catch {
+      } catch (e) {
         // Auth/rete/salvataggio non confermati: niente pop-up
         // "attivate" e scelta ricordata NON ribaltata; l'icona resta
         // com'era dalla preferenza salvata (normale se "attive",
@@ -474,11 +484,28 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
         // rientro; una correzione definitiva arriva solo da una
         // sincronizzazione riuscita o da una scelta esplicita.
         if (!ancoraValida()) return;
+        // Eccezione: configurazione push server certamente non
+        // valida (chiavi VAPID mancanti/non corrispondenti). Tenere
+        // la campanella "attiva" sarebbe un falso ok con consegna
+        // zero: sbarrata + motivo visibile una volta, intento
+        // "attive" conservato per quando il server viene corretto.
+        if (e?.status === 503 && String(e?.motivo || '').startsWith('vapid')) {
+          setAttive(false);
+          if (!avvisoConfigRef.current) {
+            avvisoConfigRef.current = true;
+            mostraPopUp('notifiche disattivate', String(e.message || '').slice(0, 120));
+          }
+          return;
+        }
         setAttive(preferenzaLocale === 'attive' && permessoConcesso());
-        if (preferenzaLocale === 'attive' && tentativiRiprovaRef.current < 5) {
+        if ((preferenzaLocale || sceltaInAttesaRef.current !== null)
+          && tentativiRiprovaRef.current < 5) {
           tentativiRiprovaRef.current += 1;
           clearTimeout(timerRiprova.current);
-          timerRiprova.current = setTimeout(() => sincronizza(), 15000);
+          timerRiprova.current = setTimeout(
+            () => sincronizza(),
+            tentativiRiprovaRef.current === 1 ? 2000 : 15000,
+          );
         }
       }
     })();
@@ -487,7 +514,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     });
     sincronizzazioneRef.current = promessa;
     return promessa;
-  }, [userId, ricordaScelta]);
+  }, [userId, ricordaScelta, mostraPopUp]);
 
   useEffect(() => {
     sincronizza();
@@ -500,6 +527,16 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     // sessione fresca invece di restare sbarrata fino al refresh.
     const { data: listener } = supabase.auth.onAuthStateChange((evento) => {
       if (evento === 'SIGNED_IN' || evento === 'TOKEN_REFRESHED') sincronizza();
+      if (evento === 'SIGNED_OUT') {
+        // Logout: invalida sincronizzazioni/ripove in volo. La
+        // preferenza resta salvata e al rientro l'icona nasce già
+        // coerente; nessuna chiamata partita prima può ribaltarla.
+        generazioneRef.current += 1;
+        sincronizzazioneRef.current = null;
+        sceltaInAttesaRef.current = null;
+        clearTimeout(timerRiprova.current);
+        setRichiestaAperta(false);
+      }
     });
     return () => {
       window.removeEventListener('online', sincronizza);
@@ -533,17 +570,29 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
       return;
     }
     let subscription = null;
-    try {
-      const registrazione = await registrazioneSW();
-      subscription = await subscriptionValida(registrazione, userId);
-      await salvaSulServer(subscription, userId);
-    } catch (e) {
+    let ultimoErrore = null;
+    // Riprova l'intero salvataggio nella stessa schermata: un 401
+    // transitorio o una subscription appena ricreata non devono
+    // lasciare "disattivate" fino al refresh pagina.
+    for (let tentativo = 0; tentativo < 3; tentativo += 1) {
+      try {
+        const registrazione = await registrazioneSW();
+        subscription = await subscriptionValida(registrazione, userId, subscription);
+        await salvaSulServer(subscription, userId);
+        ultimoErrore = null;
+        break;
+      } catch (e) {
+        ultimoErrore = e;
+        if (tentativo < 2) await new Promise((risolvi) => setTimeout(risolvi, 400 * (tentativo + 1)));
+      }
+    }
+    if (ultimoErrore) {
       // Intento "attive" persistente sul server anche se
-      // subscription/salvataggio sono falliti ora: al rientro la
-      // sincronizzazione riprova invece di trovare il vecchio
-      // "disattivate". L'errore originale sale comunque.
+      // subscription/salvataggio sono falliti ora: la
+      // sincronizzazione in background riprova e aggiorna icona e
+      // pop-up senza refresh. L'errore originale sale comunque.
       try { await salvaPreferenzaSulServer(true, subscription?.endpoint, userId); } catch { /* scelta locale resta */ }
-      throw e;
+      throw ultimoErrore;
     }
     // Salvataggio confermato dal server (subscription + preferenza
     // persistente): solo ora icona normale e pop-up "notifiche
@@ -570,6 +619,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
         subscription = await registrazione.pushManager.getSubscription();
       } catch { /* si salva comunque la scelta sul server */ }
     }
+    let salvataSulServer = false;
     try {
       await chiamaApi({
         azione: 'disattiva',
@@ -577,10 +627,15 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
         endpoint: subscription?.endpoint || '',
         userAgent: navigator.userAgent,
       }, userId);
-    } catch { /* scelta locale resta; la sincronizzazione la migra al rientro */ }
-    if (subscription) {
+      salvataSulServer = true;
+    } catch { /* scelta locale resta; sincronizzazione in background */ }
+    // Disiscrivi solo dopo la conferma server: se il salvataggio è
+    // fallito, l'endpoint resta noto e la sincronizzazione può
+    // spegnere davvero la riga sul server senza refresh pagina.
+    if (subscription && salvataSulServer) {
       try { await subscription.unsubscribe(); } catch { /* già rimossa */ }
     }
+    sceltaInAttesaRef.current = salvataSulServer ? null : false;
   };
 
   const eseguiScelta = async (vuoleAttive) => {
@@ -595,9 +650,20 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     setBounce((n) => n + 1);
     inCorsoRef.current = true;
     setInCorso(true);
+    sceltaInAttesaRef.current = vuoleAttive;
     try {
       if (vuoleAttive) await attiva();
       else await disattiva();
+      if (sceltaInAttesaRef.current === vuoleAttive && vuoleAttive) {
+        sceltaInAttesaRef.current = null;
+      }
+      if (sceltaInAttesaRef.current === false) {
+        // Disattivazione non ancora confermata dal server: riprova
+        // in background nella stessa schermata.
+        tentativiRiprovaRef.current = 0;
+        clearTimeout(timerRiprova.current);
+        timerRiprova.current = setTimeout(() => sincronizza(), 2000);
+      }
     } catch (e) {
       // Errore in attivazione (auth, subscription, salvataggio server
       // non confermato): sbarrata e "notifiche disattivate" con il
@@ -610,6 +676,12 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
         'notifiche disattivate',
         String(e?.message || e).slice(0, 120),
       );
+      // La scelta resta in attesa: la sincronizzazione riprova da
+      // sola e, se riesce, aggiorna campanella e pop-up senza
+      // refresh pagina né logout/rientro.
+      tentativiRiprovaRef.current = 0;
+      clearTimeout(timerRiprova.current);
+      timerRiprova.current = setTimeout(() => sincronizza(), 2000);
     } finally {
       inCorsoRef.current = false;
       setInCorso(false);

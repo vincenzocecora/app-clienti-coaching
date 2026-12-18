@@ -98,7 +98,12 @@ Cosa fa:
    «disattivate» dell'allineamento iniziale poteva bloccare tutti i
    banner dopo la riattivazione, campanella attiva ma niente push;
    il codice usa comunque la riga più recente per endpoint e le
-   allinea a ogni salvataggio).
+   allinea a ogni salvataggio) e
+   `supabase/migrations/20261218_notifiche_consegna_zero.sql`
+   (riallineamento policy/GRANT di `push_subscriptions` e
+   `preferenze_notifiche` + indice endpoint: serve anche alla
+   rotazione subscription dal service worker, che usa il client
+   admin senza sessione).
 2. **Chiavi VAPID** (una sola volta, non rigenerarle dopo: le
    subscription esistenti smetterebbero di funzionare):
    `npx web-push generate-vapid-keys`
@@ -132,6 +137,38 @@ Cosa fa:
 
 ## Se i banner non arrivano (campanella attiva)
 
+La consegna non dipende dallo stato dell'app: aperta, background,
+chiusa e logout devono ricevere allo stesso modo, perché la
+subscription è del dispositivo e l'invio è server -> push service
+-> service worker. Se la consegna è zero in tutti gli stati, la
+causa è in uno di questi anelli, ora tutti con motivo esplicito
+(niente più zero silenzioso):
+
+- **Coppia VAPID**: il server valida formato e corrispondenza
+  pubblica/privata. Se non corrispondono, l'attivazione campanella
+  fallisce visibilmente (`vapid-non-corrispondenti`) invece di dare
+  un falso "attivate" con ogni invio rifiutato 401/403. Correggere
+  le env in Vercel con la coppia originale; se le chiavi sono state
+  rigenerate, tutti devono riattivare la campanella.
+- **Lettura subscription**: coach e admin vengono interrogati
+  entrambi e le righe unite; un vuoto da RLS su un client non
+  nasconde più le righe dell'altro. L'invio si basa solo su
+  `push_subscriptions.attiva` (la disattivazione spegne la riga
+  prima della preferenza): vecchie righe `preferenze_notifiche`
+  non possono più bloccare un endpoint attivo.
+- **Service worker**: aggiornamento esplicito (`update()` +
+  `updateViaCache: 'none'`, versione v4), handler push con fallback
+  a notifica minima e handler `pushsubscriptionchange` che comunica
+  la rotazione subscription al server anche da sloggato/app chiusa
+  (rotta `/api/cliente/notifiche-rotazione`, prova = vecchio
+  endpoint). La subscription esistente non viene più ricreata a
+  ogni sincronizzazione se il browser non espone
+  `applicationServerKey`.
+- **Esito visibile**: se un messaggio coach non consegna banner, il
+  pannello coach mostra "Messaggio salvato in chat, ma banner non
+  consegnato: <motivo>"; i log server riportano motivo/stato HTTP
+  del push service senza endpoint/chiavi.
+
 Controllare in quest'ordine, senza esporre endpoint/chiavi:
 
 1. **Telefono**: app dalla schermata Home (non scheda Safari),
@@ -147,14 +184,12 @@ Controllare in quest'ordine, senza esporre endpoint/chiavi:
    coppia originale oppure, se cambiata, far riattivare la
    campanella a tutti (le subscription vecchie non sono più
    utilizzabili). 404/410 = subscription morta, viene disattivata.
-3. **Supabase** `preferenze_notifiche`: per l'endpoint attivo la
-   riga più recente deve essere `attive=true` (migrazione consegna
-   sopra pulisce le vecchie).
-4. **Vercel Production**: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`,
-   `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET` presenti;
-   log funzione `/api/coach/messaggio` e `/api/cron/promemoria-check`
-   (motivo push: nessuna subscription, preferenza disattivata,
-   VAPID mancanti, stato HTTP del push service).
-5. **Promemoria**: solo finestra 9:00–11:59 Europe/Rome, check
+3. **Vercel Production**: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`,
+   `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET` presenti e
+   coppia corrispondente; log funzione `/api/coach/messaggio` e
+   `/api/cron/promemoria-check` (motivo push: nessuna subscription
+   attiva, VAPID mancanti/non valide/non corrispondenti, stato
+   HTTP del push service).
+4. **Promemoria**: solo finestra 9:00–11:59 Europe/Rome, check
    domani sull'ultima programmazione, cliente approvato; log
    `promemoria_check` con `push_inviate`/`push_fallite`.
