@@ -23,7 +23,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 function autorizzato(req) {
-  const segreto = String(process.env.CRON_SECRET || '').trim();
+  const segreto = String(process.env.CRON_SECRET || '').trim().replace(/^['"]|['"]$/g, '');
   if (!segreto) return false;
   const header = req.headers.get('authorization') || '';
   return header === `Bearer ${segreto}`;
