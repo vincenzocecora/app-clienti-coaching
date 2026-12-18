@@ -3,9 +3,12 @@
 // orario a sinistra con rotella scroll 30 minuti diretta, destra
 // tasto calendario cerchietto (pop-up cambia data con elenco del
 // giorno, orario a sinistra) e tasto X elimina con conferma sul
-// posto; aggiungi con ricerca libera/suggerimenti (anche clienti
-// senza programmazione, solo calendario), data/ora piccoli sottili
-// e tasto + stretto, nuovo orario stessa rotella 30 minuti,
+// posto; aggiungi senza selezione giorno sotto (cliente aggiunto
+// nel giorno selezionato sopra) con ricerca libera/suggerimenti
+// (anche clienti senza programmazione, solo calendario), ricerca
+// nome + orario preset 09:00 + tasto + stretto affiancati,
+// carattere piccolo, scroll orari 30 minuti direttamente sul
+// tasto orario,
 // sincronizzazione prossimoCheck sulla programmazione più recente e
 // avviso solo-coach se il promemoria è già stato inviato (nessun
 // messaggio automatico di correzione), associazione manuale del
@@ -77,28 +80,37 @@ assert.ok(calendario.includes('Appuntamenti di {titoloGiorno(popupData.dataSel).
 assert.ok(calendario.includes('salva(a, popupData.dataSel, a.ora'), 'conferma cambia solo la data, sync scheda');
 assert.ok(calendario.includes("'Conferma'}"));
 
-// Aggiungi: cliente + data/ora piccoli sottili + tasto + stretto
-// a destra; nuovo orario con la stessa rotella 30 minuti.
+// Aggiungi: nessuna selezione giorno sotto, cliente aggiunto nel
+// giorno selezionato sopra; ricerca nome + orario preset 09:00 +
+// tasto + stretto affiancati, carattere piccolo, scroll orari
+// 30 minuti direttamente sul tasto orario (niente tendina).
 assert.ok(calendario.includes('Aggiungi appuntamento'));
 assert.ok(calendario.includes('aria-label="Cliente"'));
-assert.ok(calendario.includes('aria-label="Data check"'));
-assert.ok(calendario.includes('aria-label="Orario check"'));
-assert.ok(calendario.includes("height: 28, minHeight: 28, padding: '2px 5px'"), 'data carattere padding altezza diminuiti');
-assert.ok(calendario.includes('const stileInput = { fontSize: 13'), 'ricerca cliente e data carattere ridotto');
-assert.ok(calendario.includes("height: 32, minWidth: 64"), 'ora invariata');
+assert.ok(!calendario.includes('aria-label="Data check"'), 'eliminata selezione giorno sotto');
+assert.ok(!calendario.includes('type="date"'), 'niente campo data sotto');
+assert.ok(calendario.includes('salva(voce, giornoSel, aggiunta.ora'), 'cliente aggiunto nel giorno selezionato sopra');
+assert.ok(calendario.includes('Nel giorno selezionato sopra:'), 'giorno di aggiunta indicato');
+assert.ok(calendario.includes("ora: '09:00'"), 'orario preimpostato 09:00');
+assert.ok(calendario.includes('function TastoOrarioScroll'), 'scroll direttamente sul tasto orario');
+assert.ok(calendario.includes("addEventListener('touchmove'"), 'scroll dito sul tasto');
+assert.ok(calendario.includes("addEventListener('wheel'"), 'scroll rotella mouse sul tasto');
+assert.ok(calendario.includes("touchAction: 'none'"), 'scroll sul tasto senza muovere la pagina');
+assert.ok(!calendario.includes('rotellaNuova'), 'niente rotella/tendina separata per il nuovo orario');
+assert.ok(calendario.includes('const stileInput = { fontSize: 13'), 'ricerca cliente carattere piccolo');
+assert.ok(calendario.includes("height: 28, minHeight: 28, minWidth: 58"), 'tasto orario piccolo affiancato');
+assert.ok(calendario.includes("fontSize: 13, fontWeight: 800, padding: '2px 6px'"), 'carattere orario piccolo');
 assert.ok(calendario.includes('aria-label="Aggiungi appuntamento"'));
-assert.ok(calendario.includes("width: 36, minWidth: 36, height: 32"), 'tasto + stretto');
+assert.ok(calendario.includes("width: 36, minWidth: 36, height: 28"), 'tasto + stretto stessa altezza');
 assert.ok(calendario.includes('>+</button>'), 'Aggiungi rinominato +');
 assert.ok(!calendario.includes('>Aggiungi</button>'));
-assert.ok(calendario.includes('setAggiunta((v) => ({ ...v, ora }))'), 'nuovo orario da rotella 30 minuti');
+assert.ok(calendario.indexOf('aria-label="Cliente"') < calendario.indexOf('<TastoOrarioScroll'), 'ricerca nome prima dell\'orario');
+assert.ok(calendario.indexOf('<TastoOrarioScroll') < calendario.indexOf('aria-label="Aggiungi appuntamento"'), 'tasto + a destra di ricerca e orario');
 assert.ok(calendario.includes('Con scheda si sincronizza con il Prossimo check; senza programmazione o non registrato resta solo nel calendario.'));
 
 // Ricerca libera aggiungi: scrittura libera, suggerimenti sotto con
 // stato scheda/senza programmazione, niente più select.
 assert.ok(calendario.includes('placeholder="Scrivi nome e cognome"'));
 assert.ok(calendario.includes("height: 28, minHeight: 28, padding: '2px 6px'"), 'barra ricerca cliente carattere padding altezza diminuiti');
-assert.ok(calendario.indexOf('aria-label="Data check"') < calendario.indexOf('aria-label="Orario check"'), 'data a sinistra, orario a destra');
-assert.ok(calendario.indexOf('aria-label="Orario check"') < calendario.indexOf('aria-label="Aggiungi appuntamento"'), 'tasto + a destra di data e ora');
 assert.ok(calendario.includes('solo nel calendario'), 'inserimento nome non presente solo calendario');
 assert.ok(calendario.includes('omonimo non registrato'));
 assert.ok(calendario.includes('se si registra con lo stesso nome e cognome, l’appuntamento si associa al suo profilo'));
