@@ -253,3 +253,9 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
 .home-trasparente .richiesta-notifiche .richiesta-notifiche-testo { color: #555 !important; }
 .home-trasparente>div>div:first-child .richiesta-notifiche .richiesta-notifiche-si { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%) !important; color: #fff !important; border: none !important; }
 .home-trasparente>div>div:first-child .richiesta-notifiche .richiesta-notifiche-no { background: #e6e6e6 !important; color: #4d0000 !important; border: 1px solid #4d0000 !important; }
+
+/* Anteprima messaggi coach fuori dalla tendina Feedback e domande:
+   fondo chiaro, quindi testo e data-ora neri e leggibili. Serve
+   !important perché la home bordeaux forza il testo bianco ovunque. */
+.home-trasparente .anteprima-messaggio-coach,
+.home-trasparente .anteprima-messaggio-coach * { color: #000 !important; opacity: 1 !important; }
