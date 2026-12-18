@@ -70,10 +70,16 @@ assert.match(pannello, /<CampanellaNotifiche userId=\{coachId\} endpoint="\/api\
 assert.match(pannello, /setCoachId\(user\.id\)/);
 
 // Barra PANNELLO COACH stessa larghezza riquadri clienti: niente
-// più 100vw, resta dentro .container come le .card.
+// più 100vw, resta dentro .container come le .card. Sticky
+// attaccata sotto l'header principale (103px + safe-area) e già
+// attaccata a scroll zero: margine superiore negativo pari al
+// padding-top di .container (12px, 9px su telefono), così in cima
+// non si forma la striscia chiara sopra la barra e la barra non
+// si muove salendo. Margine inferiore 0: niente spazio sotto.
 const css = leggi('app/globals.css');
 assert.equal(css.includes('.pannello-coach .barra-fissa{width:100vw'), false);
-assert.match(css, /\.pannello-coach \.barra-fissa\{width:auto;margin-left:0;margin-right:0/);
+assert.match(css, /\.pannello-coach>\.barra-fissa\{position:sticky;top:calc\(103px \+ env\(safe-area-inset-top\)\);z-index:55;width:auto;margin:-12px 0 0;box-sizing:border-box\}/);
+assert.match(css, /@media \(max-width:600px\)\{\.pannello-coach>\.barra-fissa\{margin-top:-9px\}\}/);
 
 // Rotta campanella coach: solo coach approvato, niente SI/NO.
 const rottaCoach = leggi('app/api/coach/notifiche/route.js');
