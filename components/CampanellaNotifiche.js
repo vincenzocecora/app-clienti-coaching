@@ -113,6 +113,13 @@ async function chiamaApiOra(corpo, userId) {
   // una sola volta in modo condiviso (lib/sessione-api).
   let session = await sessioneApi({ userId });
   let risposta = await invia(session);
+  if (risposta.status === 500) {
+    // Errore server transitorio (es. verifica profilo): le azioni
+    // notifiche sono idempotenti, una riprova breve è sicura e può
+    // evitare il falso "notifiche disattivate" in attivazione.
+    await new Promise((risolvi) => setTimeout(risolvi, 500));
+    risposta = await invia(session);
+  }
   if (risposta.status === 401) {
     // Token rifiutato dal server (scaduto/ruotato tra lettura e invio):
     // rinnova escludendo proprio quel token e riprova una volta con il
@@ -134,12 +141,20 @@ function chiamaApi(corpo, userId) {
 }
 
 async function creaSubscription(registrazione, userId) {
-  // La chiave pubblica arriva dal server insieme allo stato.
-  const stato = await chiamaApi({ azione: 'stato', endpoint: '' }, userId);
-  if (!stato.chiavePubblica) throw new Error('Notifiche non ancora configurate sul server.');
+  // Chiave pubblica VAPID già nel bundle client (NEXT_PUBLIC_*):
+  // niente chiamata preliminare al server prima di subscribe, così
+  // un errore transitorio della rotta non impedisce nemmeno la
+  // creazione della subscription sul telefono. Solo se l'env client
+  // manca si chiede la chiave al server insieme allo stato.
+  let chiavePubblica = String(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '').trim();
+  if (!chiavePubblica) {
+    const stato = await chiamaApi({ azione: 'stato', endpoint: '' }, userId);
+    chiavePubblica = stato.chiavePubblica || '';
+  }
+  if (!chiavePubblica) throw new Error('Notifiche non ancora configurate sul server.');
   return registrazione.pushManager.subscribe({
     userVisibleOnly: true,
-    applicationServerKey: chiaveInByte(stato.chiavePubblica),
+    applicationServerKey: chiaveInByte(chiavePubblica),
   });
 }
 
