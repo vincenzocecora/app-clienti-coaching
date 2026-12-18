@@ -223,13 +223,14 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
    larga come i riquadri clienti e tutto il resto è invariato.
    Larghezza lato = metà schermo meno metà barra (barra centrata);
    colore #3a0000, stesso tono ai bordi del gradiente della barra e
-   dell'header, così non si vede cucitura. bottom:-1px copre anche
-   il bordo inferiore della barra. overflow-x:clip (non crea un
+   dell'header, così non si vede cucitura. bottom:0 allinea i
+   riempimenti al bordo inferiore della barra: taglio dritto,
+   nessun righetto chiaro sopra "Cerca cliente". overflow-x:clip (non crea un
    contenitore di scorrimento, lo sticky resta intatto) ferma i
    riempimenti al bordo schermo anche su PC con scrollbar classica,
    senza far comparire lo scroll orizzontale. */
 html,body{overflow-x:clip}
-.pannello-coach>.barra-fissa::before,.pannello-coach>.barra-fissa::after{content:"";position:absolute;top:0;bottom:-1px;width:calc(50vw - 50%);background:#3a0000;pointer-events:none}
+.pannello-coach>.barra-fissa::before,.pannello-coach>.barra-fissa::after{content:"";position:absolute;top:0;bottom:0;width:calc(50vw - 50%);background:#3a0000;pointer-events:none}
 .pannello-coach>.barra-fissa::before{right:100%}
 .pannello-coach>.barra-fissa::after{left:100%}
 
