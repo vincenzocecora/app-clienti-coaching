@@ -1,0 +1,210 @@
+// Test promemoria check separato: testo esatto, finestra
+// 09:00-11:59 Europe/Rome (ora solare/legale, cambio anno),
+// chat sempre, banner solo campanella attiva, anti-duplicati e
+// retry solo banner. Nessuna rete: admin e push finti.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  analizzaTestoPromemoriaCheck,
+  testoPromemoriaCheck,
+} from '../lib/promemoria-check-testo.js';
+import {
+  chiavePromemoriaCheck,
+  eseguiPromemoriaCheck,
+  finestraPromemoria,
+} from '../lib/promemoria-check.js';
+
+// --- Testo esatto ---
+const testo = testoPromemoriaCheck({ nome: 'Mario Rossi', dataCheck: '2026-12-20', oraCheck: '10:30' });
+assert.equal(
+  testo,
+  "Ciao Mario! Ti ricordo l'appuntamento per il check di domani 20-12-2026 | 10:30. Conferma il tuo appuntamento quì in chat. 💪🏻",
+);
+assert.deepEqual(analizzaTestoPromemoriaCheck(testo), { nome: 'Mario', data: '20-12-2026', ora: '10:30' });
+assert.equal(testoPromemoriaCheck({ nome: 'mario@example.com', dataCheck: '2026-12-20', oraCheck: '10:30' }), '');
+assert.equal(testoPromemoriaCheck({ nome: 'Mario', dataCheck: '2026-02-31', oraCheck: '10:30' }), '');
+assert.equal(testoPromemoriaCheck({ nome: 'Mario', dataCheck: '2026-12-20', oraCheck: '25:00' }), '');
+assert.equal(testoPromemoriaCheck({ nome: 'Mario', dataCheck: '2026-12-20', oraCheck: '' }), '');
+assert.equal(analizzaTestoPromemoriaCheck('Ciao Mario! Ci vediamo domani 20-12-2026 | 10:30'), null);
+assert.equal(chiavePromemoriaCheck('cliente-1', '2026-12-20'), 'promemoria-check:cliente-1:2026-12-20');
+
+// --- Finestra Europe/Rome ---
+// Inverno CET (UTC+1): 08:00 UTC = 09:00 Roma, check domani.
+let f = finestraPromemoria(new Date('2026-12-19T08:00:00Z'));
+assert.deepEqual([f.attiva, f.oggi, f.dataCheck, f.oraRoma], [true, '2026-12-19', '2026-12-20', 9]);
+// Retry 10 e 11, chiusura 12:00 Roma.
+assert.equal(finestraPromemoria(new Date('2026-12-19T09:00:00Z')).attiva, true);
+assert.equal(finestraPromemoria(new Date('2026-12-19T10:59:00Z')).attiva, true);
+assert.equal(finestraPromemoria(new Date('2026-12-19T11:00:00Z')).attiva, false);
+assert.equal(finestraPromemoria(new Date('2026-12-19T07:59:00Z')).attiva, false);
+// Estate CEST (UTC+2): 07:00 UTC = 09:00 Roma.
+f = finestraPromemoria(new Date('2027-07-10T07:00:00Z'));
+assert.deepEqual([f.attiva, f.dataCheck, f.oraRoma], [true, '2027-07-11', 9]);
+// Cambio anno: 31-12 09:00 Roma -> check 01-01 anno dopo.
+f = finestraPromemoria(new Date('2026-12-31T08:00:00Z'));
+assert.deepEqual([f.attiva, f.oggi, f.dataCheck], [true, '2026-12-31', '2027-01-01']);
+
+// --- Admin finto con tabelle log/messaggi e vincoli unici ---
+function creaAdmin(candidati) {
+  const log = [];
+  const messaggi = [];
+  let seq = 0;
+  const admin = {
+    log,
+    messaggi,
+    async rpc(nome, args) {
+      assert.equal(nome, 'promemoria_check_candidati');
+      assert.equal(typeof args.data_target, 'string');
+      return { data: candidati, error: null };
+    },
+    from(tabella) {
+      const righe = tabella === 'promemoria_check_log' ? log : messaggi;
+      let operazione = null;
+      let payload = null;
+      const filtri = [];
+      const builder = {
+        insert(riga) { operazione = 'insert'; payload = riga; return builder; },
+        update(patch) { operazione = 'update'; payload = patch; return builder; },
+        select() { if (!operazione) operazione = 'select'; return builder; },
+        eq(colonna, valore) { filtri.push([colonna, valore]); return builder; },
+        single: async () => esegui(true),
+        maybeSingle: async () => esegui(false),
+        then(risolvi) { risolvi(esegui(false)); },
+      };
+      function esegui(singola) {
+        if (operazione === 'insert') {
+          const duplicato = tabella === 'promemoria_check_log'
+            ? righe.some((r) => r.chiave === payload.chiave
+              || (r.cliente_id === payload.cliente_id && r.data_check === payload.data_check))
+            : righe.some((r) => r.chiave_idempotenza === payload.chiave_idempotenza);
+          if (duplicato) return { data: null, error: { code: '23505' } };
+          seq += 1;
+          const riga = {
+            id: `${tabella}-${seq}`,
+            tentativi: 0,
+            messaggio_id: null,
+            push_inviata_at: null,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            ...payload,
+          };
+          righe.push(riga);
+          return { data: riga, error: null };
+        }
+        const trovate = righe.filter((r) => filtri.every(([c, v]) => r[c] === v));
+        if (operazione === 'update') {
+          for (const r of trovate) Object.assign(r, payload);
+          return { data: null, error: null };
+        }
+        if (singola) {
+          return trovate[0]
+            ? { data: trovate[0], error: null }
+            : { data: null, error: { code: 'PGRST116' } };
+        }
+        return { data: trovate[0] || null, error: null };
+      }
+      return builder;
+    },
+  };
+  return admin;
+}
+
+const candidato = {
+  cliente_id: 'cliente-1',
+  nome_profilo: 'Mario Rossi',
+  nome_scheda: 'Mario Rossi',
+  scheda_id: 'scheda-1',
+  ora_check: '10:30',
+};
+const alle9 = new Date('2026-12-19T08:00:00Z');
+const alle10 = new Date('2026-12-19T09:00:00Z');
+
+// Campanella attiva: chat + banner, seconda corsa nessun duplicato.
+{
+  const admin = creaAdmin([candidato]);
+  const pushChiamate = [];
+  const inviaPush = async (client, clienteId, opzioni) => {
+    pushChiamate.push({ clienteId, opzioni });
+    return { inviate: 1, fallite: 0, configurata: true };
+  };
+  let esito = await eseguiPromemoriaCheck({ admin, adesso: alle9, inviaPush });
+  assert.equal(esito.risultati[0].esito, 'inviato');
+  assert.equal(admin.messaggi.length, 1);
+  assert.equal(admin.messaggi[0].autore, 'coach');
+  assert.equal(admin.messaggi[0].letto, false);
+  assert.equal(admin.messaggi[0].testo, testo);
+  assert.equal(pushChiamate.length, 1);
+  assert.equal(pushChiamate[0].opzioni.titolo, 'Promemoria check');
+  assert.equal(pushChiamate[0].opzioni.corpo, testo);
+  assert.equal(pushChiamate[0].opzioni.tag, 'promemoria-check:cliente-1:2026-12-20');
+
+  esito = await eseguiPromemoriaCheck({ admin, adesso: alle10, inviaPush });
+  assert.equal(esito.risultati[0].esito, 'gia-inviato');
+  assert.equal(admin.messaggi.length, 1);
+  assert.equal(pushChiamate.length, 1);
+}
+
+// Campanella disattivata alle 9: chat sempre, banner no.
+// Attivata dopo: retry alle 10 solo banner, nessun secondo messaggio.
+{
+  const admin = creaAdmin([candidato]);
+  let attiva = false;
+  const inviaPush = async () => (attiva
+    ? { inviate: 1, fallite: 0, configurata: true }
+    : { inviate: 0, fallite: 0, configurata: true, motivo: 'nessuna-subscription-attiva' });
+  let esito = await eseguiPromemoriaCheck({ admin, adesso: alle9, inviaPush });
+  assert.equal(esito.risultati[0].esito, 'chat-senza-banner');
+  assert.equal(admin.messaggi.length, 1);
+  assert.equal(admin.log[0].push_inviata_at, null);
+
+  attiva = true;
+  esito = await eseguiPromemoriaCheck({ admin, adesso: alle10, inviaPush });
+  assert.equal(esito.risultati[0].esito, 'inviato');
+  assert.equal(esito.risultati[0].messaggioCreato, false);
+  assert.equal(admin.messaggi.length, 1);
+  assert.equal(admin.log[0].tentativi, 2);
+  assert.ok(admin.log[0].push_inviata_at);
+}
+
+// Fuori finestra: nessuna lettura candidati, nessun messaggio.
+{
+  const admin = creaAdmin([candidato]);
+  const esito = await eseguiPromemoriaCheck({
+    admin,
+    adesso: new Date('2026-12-19T11:00:00Z'),
+    inviaPush: async () => ({ inviate: 1, fallite: 0, configurata: true }),
+  });
+  assert.equal(esito.attiva, false);
+  assert.equal(admin.messaggi.length, 0);
+}
+
+// --- Integrazione separata: campanella intatta, chat evidenzia ---
+const radice = new URL('../', import.meta.url);
+const campanella = readFileSync(new URL('components/CampanellaNotifiche.js', radice), 'utf8');
+assert.equal(campanella.includes('promemoria'), false);
+const componente = readFileSync(new URL('components/TestoMessaggioChat.js', radice), 'utf8');
+assert.match(componente, /#4d0000/);
+assert.match(componente, /fontWeight: 800/);
+assert.equal(componente.includes('<a'), false);
+for (const file of ['app/cliente/page.js', 'app/coach/page.js']) {
+  assert.match(readFileSync(new URL(file, radice), 'utf8'), /TestoMessaggioChat/);
+}
+const layout = readFileSync(new URL('app/layout.js', radice), 'utf8');
+assert.match(layout, /format-detection.*date=no/);
+const vercel = JSON.parse(readFileSync(new URL('vercel.json', radice), 'utf8'));
+assert.deepEqual(vercel.crons, [{ path: '/api/cron/promemoria-check', schedule: '0 * * * *' }]);
+const rotta = readFileSync(new URL('app/api/cron/promemoria-check/route.js', radice), 'utf8');
+assert.match(rotta, /CRON_SECRET/);
+assert.match(rotta, /inviaPushCliente/);
+const migrazione = readFileSync(
+  new URL('supabase/migrations/20261218_promemoria_check_separato.sql', radice), 'utf8',
+);
+assert.match(migrazione, /create table if not exists public\.promemoria_check_log/);
+assert.match(migrazione, /unique \(cliente_id, data_check\)/);
+assert.match(migrazione, /grant select, insert, update, delete on public\.promemoria_check_log to service_role/);
+assert.match(migrazione, /revoke all on public\.promemoria_check_log from public, anon, authenticated/);
+assert.match(migrazione, /promemoria_check_candidati/);
+assert.match(migrazione, /p\.stato = 'approved'/);
+assert.equal(/(create|alter|drop) table[^;]*notifiche_dispositivi/i.test(migrazione), false);
+
+console.log('test-promemoria-check: ok');
