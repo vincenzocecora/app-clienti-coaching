@@ -20,6 +20,8 @@ export default function Coach() {
   const [checks, setChecks] = useState([]);
   const [messaggi, setMessaggi] = useState([]);
   const [chatDraft, setChatDraft] = useState({});
+  const [chatInInvio, setChatInInvio] = useState({});
+  const [chatErrore, setChatErrore] = useState({});
   // Chiave idempotenza per bozza chat: generata al primo invio e
   // riusata a ogni riprova dello stesso testo, così timeout/rete non
   // duplicano messaggio e banner. Cambiare testo = nuova chiave.
@@ -423,9 +425,16 @@ export default function Coach() {
   };
 
   const inviaChat = async (clienteId) => {
-    const testo = (chatDraft[clienteId] || '').trim();
+    const bozza = chatDraft[clienteId] || '';
+    const testo = bozza.trim();
     if (!testo || inviiChatRef.current[clienteId]) return;
     inviiChatRef.current[clienteId] = true;
+    // Feedback immediato sul bottone e errore nella chat stessa:
+    // prima i click durante l'invio venivano ignorati in silenzio e
+    // l'eventuale errore compariva solo in cima al pannello, fuori
+    // schermo rispetto alla chat aperta ("clicco Invia e non parte").
+    setChatInInvio((correnti) => ({ ...correnti, [clienteId]: true }));
+    setChatErrore((correnti) => ({ ...correnti, [clienteId]: '' }));
     // Chiave idempotenza stabile per questa bozza: timeout, rete
     // caduta o riprova manuale riusano la stessa chiave e il server
     // ritrova lo stesso messaggio/esito push. Niente più ripiego
@@ -456,18 +465,19 @@ export default function Coach() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ clienteId, testo, chiaveIdempotenza: voceChiave.chiave }),
-        }, { timeoutMs: 30000, riprovaServer: true });
+        }, { timeoutMs: 15000, riprovaServer: true });
         dati = await risposta.json().catch(() => ({}));
         if (risposta.status !== 409 || dati.motivo !== 'invio-in-corso' || tentativo === 3) break;
         await new Promise((risolvi) => setTimeout(risolvi, 3000));
       }
       if (!risposta.ok) {
         // Bozza e chiave restano: riprovare non duplica.
-        setMessaggio(`Errore: ${dati.errore || 'Invio non riuscito.'}`);
+        setChatErrore((correnti) => ({ ...correnti, [clienteId]: dati.errore || 'Invio non riuscito. Riprova.' }));
         return;
       }
       delete chiaviChatRef.current[clienteId];
-      setChatDraft((correnti) => ({ ...correnti, [clienteId]: '' }));
+      // Pulisci solo se la bozza non è cambiata durante l'invio.
+      setChatDraft((correnti) => (correnti[clienteId] === bozza ? { ...correnti, [clienteId]: '' } : correnti));
       const push = dati?.push;
       if (push && !push.inviate) {
         const motivi = {
@@ -483,15 +493,16 @@ export default function Coach() {
           || (String(push.motivo || '').startsWith('push-service-')
             ? `il servizio notifiche ha rifiutato l'invio (${String(push.motivo).replace('push-service-', '')})`
             : 'motivo sconosciuto');
-        setMessaggio(`Messaggio salvato in chat, ma banner non consegnato: ${motivo}.`);
+        setChatErrore((correnti) => ({ ...correnti, [clienteId]: `Messaggio salvato in chat, ma banner non consegnato: ${motivo}.` }));
       }
       carica();
     } catch (e) {
       // Rete/timeout/auth: bozza e chiave conservate, nessun inserimento
       // diretto duplicabile. Riprovare riusa la stessa chiave.
-      setMessaggio(`Errore: ${e?.message || 'Invio non riuscito. Riprova: il messaggio non verrà duplicato.'}`);
+      setChatErrore((correnti) => ({ ...correnti, [clienteId]: e?.message || 'Invio non riuscito. Riprova: il messaggio non verrà duplicato.' }));
     } finally {
       inviiChatRef.current[clienteId] = false;
+      setChatInInvio((correnti) => ({ ...correnti, [clienteId]: false }));
     }
   };
 
@@ -718,10 +729,11 @@ export default function Coach() {
                     ))}
                   </div>
                 )}
-                <div style={{ display: 'flex', gap: 5, alignItems: 'flex-end', marginBottom: 6 }}>
-                  <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, color: '#000' }} />
-                  <button type="button" className="btn" data-bounce="1" onClick={() => inviaChat(cliente.id)} style={{ background: '#4d0000', color: '#fff' }}>Invia</button>
-                </div>
+                <form onSubmit={(e) => { e.preventDefault(); inviaChat(cliente.id); }} style={{ display: 'flex', gap: 5, alignItems: 'flex-end', marginBottom: 6 }}>
+                  <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); inviaChat(cliente.id); } }} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, color: '#000' }} />
+                  <button type="submit" className="btn" data-bounce="1" disabled={!!chatInInvio[cliente.id]} style={{ background: '#4d0000', color: '#fff', opacity: chatInInvio[cliente.id] ? 0.6 : 1 }}>{chatInInvio[cliente.id] ? 'Invio…' : 'Invia'}</button>
+                </form>
+                {chatErrore[cliente.id] && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginBottom: 6 }}>{chatErrore[cliente.id]}</div>}
               </>
             </Tendina>
             <button type="button" onClick={() => setPesiAperti({ ...pesiAperti, [cliente.id]: !pesiAperti[cliente.id] })} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
