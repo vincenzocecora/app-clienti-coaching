@@ -92,7 +92,13 @@ Cosa fa:
    GRANT authenticated/service_role, allineamento iniziale dalle
    subscription esistenti). Senza quest'ultima il codice degrada a
    subscription + preferenza locale sul telefono, ma la scelta non
-   è persistente sul server: eseguirla prima del deploy.
+   è persistente sul server: eseguirla prima del deploy, e
+   `supabase/migrations/20261218_notifiche_consegna.sql` (elimina le
+   righe preferenza vecchie sullo stesso endpoint: una vecchia riga
+   «disattivate» dell'allineamento iniziale poteva bloccare tutti i
+   banner dopo la riattivazione, campanella attiva ma niente push;
+   il codice usa comunque la riga più recente per endpoint e le
+   allinea a ogni salvataggio).
 2. **Chiavi VAPID** (una sola volta, non rigenerarle dopo: le
    subscription esistenti smetterebbero di funzionare):
    `npx web-push generate-vapid-keys`
@@ -123,3 +129,32 @@ Cosa fa:
    normale da sola, pop-up assente; logout e rientro con campanella
    disattivata → resta sbarrata semitrasparente, pop-up assente;
    refresh in entrambi i casi senza cambi di impostazione.
+
+## Se i banner non arrivano (campanella attiva)
+
+Controllare in quest'ordine, senza esporre endpoint/chiavi:
+
+1. **Telefono**: app dalla schermata Home (non scheda Safari),
+   permesso notifiche concesso nelle impostazioni iOS/Android,
+   campanella normale piena in home. Se la copia Home è stata
+   rimossa/riaggiunta, riattivare la campanella: la subscription
+   viene ricreata se la chiave VAPID non corrisponde più.
+2. **Supabase** `push_subscriptions` del cliente: riga `attiva=true`
+   recente e `ultimo_errore` vuoto dopo un messaggio coach di prova.
+   `ultimo_errore` con 401/403 = coppia VAPID in Vercel non
+   corrispondente alla subscription (pubblica nel bundle diversa
+   dalla privata server, o chiavi rigenerate): ripristinare la
+   coppia originale oppure, se cambiata, far riattivare la
+   campanella a tutti (le subscription vecchie non sono più
+   utilizzabili). 404/410 = subscription morta, viene disattivata.
+3. **Supabase** `preferenze_notifiche`: per l'endpoint attivo la
+   riga più recente deve essere `attive=true` (migrazione consegna
+   sopra pulisce le vecchie).
+4. **Vercel Production**: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`,
+   `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET` presenti;
+   log funzione `/api/coach/messaggio` e `/api/cron/promemoria-check`
+   (motivo push: nessuna subscription, preferenza disattivata,
+   VAPID mancanti, stato HTTP del push service).
+5. **Promemoria**: solo finestra 9:00–11:59 Europe/Rome, check
+   domani sull'ultima programmazione, cliente approvato; log
+   `promemoria_check` con `push_inviate`/`push_fallite`.
