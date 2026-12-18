@@ -1,8 +1,11 @@
 // Test calendario appuntamenti COACH: titolo rinominato, tasto
 // calendario a sinistra, swipe mese-mese, click data -> elenco giorno
-// orario a sinistra, click cliente -> menu sul posto Elimina/Modifica,
-// aggiungi con ricerca libera/suggerimenti (anche clienti senza
-// programmazione, solo calendario), modifica data+orario, elimina,
+// orario a sinistra con rotella scroll 30 minuti diretta, destra
+// tasto calendario cerchietto (pop-up cambia data con elenco del
+// giorno, orario a sinistra) e tasto X elimina con conferma sul
+// posto; aggiungi con ricerca libera/suggerimenti (anche clienti
+// senza programmazione, solo calendario), data/ora piccoli sottili
+// e tasto + stretto, nuovo orario stessa rotella 30 minuti,
 // sincronizzazione prossimoCheck sulla programmazione più recente e
 // avviso solo-coach se il promemoria è già stato inviato (nessun
 // messaggio automatico di correzione), associazione manuale del
@@ -11,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   appuntamentiCalendario, celleMese, clientiCalendario, dataIsoValida,
-  nomeCalendarioValido, normalizzaNomeCalendario, oraValida, promemoriaGiaInviato,
+  nomeCalendarioValido, normalizzaNomeCalendario, oraMezzoraValida, oraValida, ORARI_MEZZORA, promemoriaGiaInviato,
   suggerimentiClientiCalendario, spostaMese,
 } from '../lib/calendario-coach.js';
 
@@ -48,23 +51,44 @@ assert.ok(calendario.includes('onTouchEnd={fineTocco}'));
 assert.ok(calendario.includes("touchAction: 'pan-y'"), 'scroll verticale libero durante swipe');
 assert.ok(calendario.includes('cambiaMese(dx < 0 ? 1 : -1)'), 'swipe sinistra mese successivo, destra precedente');
 assert.ok(calendario.includes('onClick={() => { setGiornoSel(iso);'), 'click data seleziona il giorno');
-assert.ok(calendario.indexOf('{a.ora || \'--:--\'}') < calendario.indexOf('{nomeCliente(a.cliente)}'), 'orario a sinistra del cliente');
+assert.ok(calendario.indexOf(">{a.ora || '--:--'}</button>") < calendario.indexOf('{nomeCliente(a.cliente)}</span>'), 'orario a sinistra del cliente');
 
-// Click cliente: menu sul posto con Modifica ed Elimina affiancati,
-// conferma rimozione sul posto (niente pop-up centrale).
-assert.ok(calendario.includes('setMenuClienteId(menuClienteId === a.cliente.id ? null : a.cliente.id)'));
-assert.ok(calendario.includes('>Modifica</button>'));
-assert.ok(calendario.includes('>Elimina</button>'));
-assert.ok(calendario.includes('Rimuovere questo appuntamento?'));
+// Appuntamenti segnati: orario click = rotella scroll 30 minuti
+// diretta; destra tasto calendario con cerchietto (pop-up cambia
+// data) e tasto X elimina con conferma sul posto.
+assert.ok(calendario.includes('aria-label={`Modifica orario ${nomeCliente(a.cliente)}`}'), 'tocco orario modifica diretta');
+assert.ok(calendario.includes('function RotellaOrario'), 'rotella orari sul posto');
+assert.ok(calendario.includes('ORARI_MEZZORA.map'), 'intervalli 30 minuti');
+assert.ok(calendario.includes("scrollSnapType: 'y mandatory'"), 'scroll sul posto con snap');
+assert.ok(calendario.includes('onScegli={(ora) => salva(a, a.data, ora'), 'orario scelto sincronizza subito');
+assert.ok(calendario.includes('aria-label={`Cambia data ${nomeCliente(a.cliente)}`}'), 'tasto calendario destra');
+assert.ok(calendario.includes("position: 'absolute', top: 3, right: 3"), 'cerchietto in alto a destra sul tasto calendario');
+assert.ok(calendario.includes('aria-label={`Elimina appuntamento ${nomeCliente(a.cliente)}`}'), 'tasto X elimina destra');
+assert.ok(calendario.includes('>×</button>'));
+assert.ok(calendario.includes('Rimuovere questo appuntamento?'), 'conferma elimina sul posto');
+assert.ok(!calendario.includes('>Modifica</button>'), 'niente menu Modifica sotto la riga');
+assert.ok(!calendario.includes('type="time"'), 'niente campo orario libero');
 
-// Modifica: sia data sia orario. Aggiungi: cliente + data + orario.
-assert.ok(calendario.includes('aria-label="Nuova data check"'));
-assert.ok(calendario.includes('aria-label="Nuovo orario check"'));
-assert.ok(calendario.includes('salva(a, modifica.data, modifica.ora'));
+// Pop-up cambia data: calendario mese swipe/frecce, click data ->
+// elenco appuntamenti quel giorno orario a sinistra, Annulla/Conferma.
+assert.ok(calendario.includes('aria-label="Cambia data appuntamento"'));
+assert.ok(calendario.includes('>Cambia data</strong>'));
+assert.ok(calendario.includes('Appuntamenti di {titoloGiorno(popupData.dataSel).toLowerCase()}'), 'elenco giorno scelto nel pop-up');
+assert.ok(calendario.includes('salva(a, popupData.dataSel, a.ora'), 'conferma cambia solo la data, sync scheda');
+assert.ok(calendario.includes("'Conferma'}"));
+
+// Aggiungi: cliente + data/ora piccoli sottili + tasto + stretto
+// a destra; nuovo orario con la stessa rotella 30 minuti.
 assert.ok(calendario.includes('Aggiungi appuntamento'));
 assert.ok(calendario.includes('aria-label="Cliente"'));
 assert.ok(calendario.includes('aria-label="Data check"'));
 assert.ok(calendario.includes('aria-label="Orario check"'));
+assert.ok(calendario.includes("height: 32, padding: '3px 6px'"), 'data e ora piccoli sottili');
+assert.ok(calendario.includes('aria-label="Aggiungi appuntamento"'));
+assert.ok(calendario.includes("width: 36, minWidth: 36, height: 32"), 'tasto + stretto');
+assert.ok(calendario.includes('>+</button>'), 'Aggiungi rinominato +');
+assert.ok(!calendario.includes('>Aggiungi</button>'));
+assert.ok(calendario.includes('setAggiunta((v) => ({ ...v, ora }))'), 'nuovo orario da rotella 30 minuti');
 assert.ok(calendario.includes('Con scheda si sincronizza con il Prossimo check; senza programmazione o non registrato resta solo nel calendario.'));
 
 // Ricerca libera aggiungi: scrittura libera, suggerimenti sotto con
@@ -72,7 +96,7 @@ assert.ok(calendario.includes('Con scheda si sincronizza con il Prossimo check; 
 assert.ok(calendario.includes('placeholder="Scrivi nome e cognome"'));
 assert.ok(calendario.includes("height: 32, padding: '3px 8px'"), 'barra ricerca cliente sottile');
 assert.ok(calendario.indexOf('aria-label="Data check"') < calendario.indexOf('aria-label="Orario check"'), 'data a sinistra, orario a destra');
-assert.ok(calendario.includes("marginLeft: 'auto'"), 'orario spinto a destra');
+assert.ok(calendario.indexOf('aria-label="Orario check"') < calendario.indexOf('aria-label="Aggiungi appuntamento"'), 'tasto + a destra di data e ora');
 assert.ok(calendario.includes('solo nel calendario'), 'inserimento nome non presente solo calendario');
 assert.ok(calendario.includes('omonimo non registrato'));
 assert.ok(calendario.includes('se si registra con lo stesso nome e cognome, l’appuntamento si associa al suo profilo'));
@@ -132,6 +156,10 @@ assert.ok(!dataIsoValida('19-12-2026'));
 assert.ok(oraValida('09:30'));
 assert.ok(!oraValida('24:00'));
 assert.ok(!oraValida(''));
+assert.equal(ORARI_MEZZORA.length, 48);
+assert.deepEqual(ORARI_MEZZORA.slice(18, 22), ['09:00', '09:30', '10:00', '10:30'], 'intervalli 30 minuti');
+assert.ok(oraMezzoraValida('10:30'));
+assert.ok(!oraMezzoraValida('10:15'));
 
 // Appuntamenti: solo programmazione più recente non cestinata,
 // clienti cestinati esclusi, ordine data/orario/nome.
@@ -229,7 +257,7 @@ assert.deepEqual(
 // check diverso, sync scheda se presente altrimenti solo
 // calendario sotto quel cliente, riga manuale rimossa.
 assert.ok(calendario.includes('>Associa cliente</button>'));
-assert.ok(calendario.includes('{a.manuale && ('), 'associazione solo per nomi inseriti a mano');
+assert.ok(calendario.includes('menuClienteId === a.cliente.id && a.manuale &&'), 'associazione solo per nomi inseriti a mano');
 assert.ok(calendario.includes('aria-label="Cerca cliente da associare"'));
 assert.ok(calendario.includes('placeholder="Cerca cliente da associare"'));
 assert.ok(calendario.includes('vociClienti.filter((voce) => !voce.manuale)'), 'suggerimenti associazione solo clienti registrati');
