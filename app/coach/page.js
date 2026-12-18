@@ -50,6 +50,7 @@ export default function Coach() {
   const threadRefs = useRef({});
   const threadLen = useRef({});
   const chatApertePrec = useRef({});
+  const sequenzaCaricaRef = useRef(0);
   const [messaggio, setMessaggio] = useState('');
   const [sezioniAperte, setSezioniAperte] = useState({});
   const [ricerca, setRicerca] = useState('');
@@ -120,8 +121,31 @@ export default function Coach() {
     });
   };
 
+  // Feedback macro visti per ID, non per conteggio: eliminazione o
+  // cestino scheda non devono nascondere feedback successivi.
+  // Compatibilità: vecchi valori numerici = primi N in ordine
+  // cronologico scheda/indice; alla prossima apertura diventano ID.
+  const chiaveMacro = (scheda, feedback, idx) => `${scheda.id}:${feedback?.id || idx}`;
+  const macroCronologici = (schedeCliente) => [...schedeCliente]
+    .sort((a, b) => String(a.dati?.dataScheda || a.created_at || '').localeCompare(String(b.dati?.dataScheda || b.created_at || ''))
+      || String(a.created_at || '').localeCompare(String(b.created_at || ''))
+      || String(a.id).localeCompare(String(b.id)))
+    .flatMap((sch) => (sch.dati?.feedbackMacro || []).map((f, idx) => ({
+      ...f, scheda: sch, idx, chiave: chiaveMacro(sch, f, idx),
+    })));
+  const macroNonVisti = (voci, visto) => {
+    if (Array.isArray(visto)) {
+      const visti = new Set(visto);
+      return voci.filter((f) => !visti.has(f.chiave));
+    }
+    const conteggio = Number(visto || 0);
+    return Number.isFinite(conteggio) && conteggio > 0 ? voci.slice(conteggio) : voci;
+  };
+
   const carica = async () => {
+    const sequenza = ++sequenzaCaricaRef.current;
     const { user, profile } = await sessioneCorrente();
+    if (sequenza !== sequenzaCaricaRef.current) return;
     if (!profile || profile.ruolo !== 'coach') {
       router.replace('/login');
       return;
@@ -139,6 +163,9 @@ export default function Coach() {
         caricaTutteLeRighe(() => supabase.from('messaggi').select('*').order('created_at', { ascending: false }).order('id', { ascending: false })),
       ]);
     } catch { c = s = k = m = { data: null, error: true }; }
+    // Una carica più recente ha già vinto: questa non deve far
+    // ricomparire avvisi/badge appena spariti.
+    if (sequenza !== sequenzaCaricaRef.current) return;
     const online = !c.error && !s.error && !k.error && !m.error;
     if (!online) {
       const cache = leggiCache(`coach:${user.id}`) || {};
@@ -457,14 +484,14 @@ export default function Coach() {
       // mentre il messaggio è già salvato in chat.
       let risposta;
       let dati = {};
-      for (let tentativo = 0; tentativo < 4; tentativo += 1) {
+      for (let tentativo = 0; tentativo < 8; tentativo += 1) {
         risposta = await fetchAutenticata('/api/coach/messaggio', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ clienteId, testo, chiaveIdempotenza: voceChiave.chiave }),
         }, { timeoutMs: 15000, riprovaServer: true });
         dati = await risposta.json().catch(() => ({}));
-        if (risposta.status !== 409 || dati.motivo !== 'invio-in-corso' || tentativo === 3) break;
+        if (risposta.status !== 409 || dati.motivo !== 'invio-in-corso' || tentativo === 7) break;
         await new Promise((risolvi) => setTimeout(risolvi, 3000));
       }
       if (!risposta.ok) {
@@ -534,11 +561,11 @@ export default function Coach() {
   // salvati su dispositivo e server: non ricompaiono a refresh/rientro.
   const apriChiudiSezione = async (cliente) => {
     const aprendo = !sezioniAperte[cliente.id];
-    const totaleMacro = schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata).reduce((n, sch) => n + (sch.dati?.feedbackMacro || []).length, 0);
+    const idsMacro = macroCronologici(schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata)).map((f) => f.chiave);
     const segnaVisti = () => {
       const viste = { ...novitaViste, [cliente.id]: new Date().toISOString() }; setNovitaViste(viste); try { window.localStorage.setItem('novita-clienti-viste', JSON.stringify(viste)); } catch (e) {}
-      const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: totaleMacro }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {}
-      const macroVistiNuovi = { ...macroVisti, [cliente.id]: totaleMacro }; setMacroVisti(macroVistiNuovi); try { window.localStorage.setItem('macro-feedback-visti', JSON.stringify(macroVistiNuovi)); } catch (e) {}
+      const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: idsMacro }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {}
+      const macroVistiNuovi = { ...macroVisti, [cliente.id]: idsMacro }; setMacroVisti(macroVistiNuovi); try { window.localStorage.setItem('macro-feedback-visti', JSON.stringify(macroVistiNuovi)); } catch (e) {}
     };
     if (aprendo) segnaVisti();
     setSezioniAperte({ ...sezioniAperte, [cliente.id]: aprendo });
@@ -548,7 +575,7 @@ export default function Coach() {
     // eventuali novità già caricate mentre la tendina era aperta;
     // quelle arrivate dopo il click restano non lette).
     const idsMsg = messaggi.filter((msg) => msg.cliente_id === cliente.id && msg.autore === 'cliente' && !msg.letto).map((msg) => msg.id);
-    const idsCheck = checks.filter((chk) => chk.cliente_id === cliente.id && !chk.letto && (aprendo ? chk.note : true)).map((chk) => chk.id);
+    const idsCheck = checks.filter((chk) => chk.cliente_id === cliente.id && !chk.letto && (aprendo ? (chk.note && chk.peso == null) : true)).map((chk) => chk.id);
     if (!aprendo) segnaVisti();
     if (idsMsg.length === 0 && idsCheck.length === 0) return;
     salvaLettiDispositivo({ messaggi: idsMsg, checks: idsCheck });
@@ -604,10 +631,8 @@ export default function Coach() {
   const feedbackMacroNuovi = !macroVistiCaricati ? [] : clienti
     .filter((cliente) => clienteNotificabile(cliente.id))
     .map((cliente) => {
-      const totale = schede
-        .filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata)
-        .reduce((n, sch) => n + (sch.dati?.feedbackMacro || []).length, 0);
-      return { cliente, nuovi: Math.max(0, totale - (macroVisti[cliente.id] || 0)) };
+      const voci = macroCronologici(schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata));
+      return { cliente, nuovi: macroNonVisti(voci, macroVisti[cliente.id]).length };
     })
     .filter((x) => x.nuovi > 0);
   const totaleFeedbackMacroNuovi = feedbackMacroNuovi.reduce((n, x) => n + x.nuovi, 0);
@@ -634,14 +659,15 @@ export default function Coach() {
       ...mieiMessaggi.map((m) => ({ id: `m-${m.id}`, lato: m.autore, testo: m.testo, data: m.created_at })),
     ].sort((a, b) => new Date(a.data) - new Date(b.data));
     const mieiPesi = mieiCheck.filter((k) => k.peso != null);
-    const mieiMacro = mieSchede.flatMap((sch) => (sch.dati?.feedbackMacro || []).map((f, idx) => ({ ...f, scheda: sch, idx })));
-    const nuoviMacro = Math.max(0, mieiMacro.length - (macroVisti[cliente.id] || 0));
-    const nuoviMacroAnteprima = Math.max(0, mieiMacro.length - (macroAnteprimaVisti[cliente.id] || 0));
+    const mieiMacro = mieSchede.flatMap((sch) => (sch.dati?.feedbackMacro || []).map((f, idx) => ({ ...f, scheda: sch, idx, chiave: chiaveMacro(sch, f, idx) })));
+    const mieiMacroCronologici = macroCronologici(mieSchede);
+    const nuoviMacro = macroNonVisti(mieiMacroCronologici, macroVisti[cliente.id]).length;
+    const macroAnteprimaNuovi = macroNonVisti(mieiMacroCronologici, macroAnteprimaVisti[cliente.id]);
     const novita = [
       ...mieiCheck.filter((k) => !k.letto && k.peso != null).map((k) => ({ id: `p-${k.id}`, testo: `Peso aggiornato: ${k.peso} kg`, data: k.created_at })),
       ...mieiCheck.filter((k) => !k.letto && k.note).map((k) => ({ id: `n-${k.id}`, testo: k.note, data: k.created_at })),
       ...mieiMessaggi.filter((m) => m.autore === 'cliente' && !m.letto).map((m) => ({ id: `m-${m.id}`, testo: m.testo, data: m.created_at })),
-      ...(nuoviMacroAnteprima > 0 ? mieiMacro.slice(-nuoviMacroAnteprima).map((f, i) => ({ id: `mf-${f.scheda.id}-${f.idx}`, tipo: 'macro', testo: `Macro feedback: ${f.testo}`, data: f.scheda.updated_at || f.scheda.created_at || new Date(0).toISOString() })) : []),
+      ...macroAnteprimaNuovi.map((f) => ({ id: `mf-${f.chiave}`, tipo: 'macro', testo: `Macro feedback: ${f.testo}`, data: f.scheda.updated_at || f.scheda.created_at || new Date(0).toISOString() })),
     ].filter((n) => n.tipo === 'macro' || !novitaViste[cliente.id] || new Date(n.data) > new Date(novitaViste[cliente.id])).sort((a, b) => new Date(a.data) - new Date(b.data));
     const aperta = sezioniAperte[cliente.id] === true;
     return (
@@ -764,7 +790,7 @@ export default function Coach() {
               </div>
             ))}
             </Tendina>
-            <button type="button" onClick={() => { const aprendo = !macroAperti[cliente.id]; setMacroAperti({ ...macroAperti, [cliente.id]: aprendo }); if (aprendo) { const visti = { ...macroVisti, [cliente.id]: mieiMacro.length }; setMacroVisti(visti); try { window.localStorage.setItem('macro-feedback-visti', JSON.stringify(visti)); } catch (e) {} const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: mieiMacro.length }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {} } }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
+            <button type="button" onClick={() => { const aprendo = !macroAperti[cliente.id]; setMacroAperti({ ...macroAperti, [cliente.id]: aprendo }); if (aprendo) { const visti = { ...macroVisti, [cliente.id]: mieiMacro.map((f) => f.chiave) }; setMacroVisti(visti); try { window.localStorage.setItem('macro-feedback-visti', JSON.stringify(visti)); } catch (e) {} const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: mieiMacro.map((f) => f.chiave) }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {} } }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
               <span style={{ fontSize: 13, fontWeight: 700 }}>{macroAperti[cliente.id] ? '▾' : '▸'} Macro feedback{nuoviMacro > 0 && <span style={{ display: 'inline-block', background: '#e6e6e6', color: '#000', borderRadius: 10, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviMacro} {nuoviMacro === 1 ? 'nuovo' : 'nuovi'}</span>}</span>
             </button>
             <Tendina aperto={!!macroAperti[cliente.id]}>
