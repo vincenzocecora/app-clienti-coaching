@@ -3,7 +3,7 @@
    consultabili offline. I dati personali NON passano di qui: Supabase e
    /api/ non vengono mai messi in cache (li gestisce lib/offline.js con
    snapshot per utente, cancellati al logout). */
-const VERSIONE = 'v1';
+const VERSIONE = 'v2';
 const CACHE_PAGINE = `vincenzo-app-pagine-${VERSIONE}`;
 const CACHE_RISORSE = `vincenzo-app-risorse-${VERSIONE}`;
 const SHELL = ['/', '/login', '/cliente', '/coach', '/manifest.webmanifest', '/logo-black.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
@@ -79,6 +79,38 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => inCache);
       return inCache || rete;
+    }),
+  );
+});
+
+// Notifiche push/banner (campanella in home cliente): promemoria check
+// e nuovi messaggi del coach, anche ad app chiusa.
+self.addEventListener('push', (event) => {
+  let dati = {};
+  try { dati = event.data ? event.data.json() : {}; } catch { dati = { corpo: event.data ? event.data.text() : '' }; }
+  const titolo = dati.titolo || 'Vincenzo Cecora app coaching';
+  event.waitUntil(self.registration.showNotification(titolo, {
+    body: dati.corpo || '',
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
+    tag: dati.tag || 'vincenzo-cecora-app',
+    renotify: true,
+    data: { url: dati.url || '/cliente' },
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || '/cliente';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (finestre) => {
+      for (const finestra of finestre) {
+        if (new URL(finestra.url).origin === self.location.origin && 'focus' in finestra) {
+          try { await finestra.navigate(url); } catch { /* resta sulla pagina aperta */ }
+          return finestra.focus();
+        }
+      }
+      return self.clients.openWindow(url);
     }),
   );
 });
