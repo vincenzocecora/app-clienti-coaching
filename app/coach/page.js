@@ -21,6 +21,10 @@ export default function Coach() {
   const [coachId, setCoachId] = useState(null);
   const [clienti, setClienti] = useState([]);
   const [schede, setSchede] = useState([]);
+  // Calendario COACH: appuntamenti solo-calendario dei clienti senza
+  // programmazione e promemoria già inviati (avviso solo-coach).
+  const [appuntamentiSenzaScheda, setAppuntamentiSenzaScheda] = useState([]);
+  const [promemoriaInviati, setPromemoriaInviati] = useState([]);
   const [checks, setChecks] = useState([]);
   const [messaggi, setMessaggi] = useState([]);
   const [chatDraft, setChatDraft] = useState({});
@@ -153,18 +157,25 @@ export default function Coach() {
       return;
     }
     setCoachId(user.id);
-    let c; let s; let k; let m;
+    let c; let s; let k; let m; let appCal; let promLog;
     try {
       // Pagine complete oltre il tetto 1000 righe di PostgREST:
       // senza, messaggi/check vecchi sparivano e anteprime/notifiche
       // del pannello risultavano sbagliate in silenzio.
-      [c, s, k, m] = await Promise.all([
+      [c, s, k, m, appCal, promLog] = await Promise.all([
         caricaTutteLeRighe(() => supabase.from('profiles').select('*').order('created_at', { ascending: false }).order('id', { ascending: false })),
         caricaTutteLeRighe(() => supabase.from('schede').select('*').order('updated_at', { ascending: false }).order('id', { ascending: false })),
         caricaTutteLeRighe(() => supabase.from('checks').select('*').order('created_at', { ascending: false }).order('id', { ascending: false })),
         caricaTutteLeRighe(() => supabase.from('messaggi').select('*').order('created_at', { ascending: false }).order('id', { ascending: false })),
+        // Tabelle calendario/promemoria: se la migrazione non è ancora
+        // attiva il pannello resta quello di sempre (calendario con
+        // scheda funzionante, avviso dai messaggi già in chat).
+        caricaTutteLeRighe(() => supabase.from('appuntamenti_calendario_coach').select('*').order('data_check', { ascending: true }).order('cliente_id', { ascending: true }))
+          .catch(() => ({ data: null, error: true })),
+        caricaTutteLeRighe(() => supabase.from('promemoria_check_log').select('cliente_id, data_check, messaggio_id').order('data_check', { ascending: true }).order('cliente_id', { ascending: true }))
+          .catch(() => ({ data: null, error: true })),
       ]);
-    } catch { c = s = k = m = { data: null, error: true }; }
+    } catch { c = s = k = m = { data: null, error: true }; appCal = promLog = { data: null, error: true }; }
     // Una carica più recente ha già vinto: questa non deve far
     // ricomparire avvisi/badge appena spariti.
     if (sequenza !== sequenzaCaricaRef.current) return;
@@ -172,6 +183,7 @@ export default function Coach() {
     if (!online) {
       const cache = leggiCache(`coach:${user.id}`) || {};
       c = { data: cache.clienti || [] }; s = { data: cache.schede || [] }; k = { data: cache.checks || [] }; m = { data: cache.messaggi || [] };
+      appCal = { data: cache.appuntamentiSenzaScheda || [] }; promLog = { data: cache.promemoriaInviati || [], daCache: true };
     }
     const lettiDispositivo = leggiLettiDispositivo();
     const idsMsgLetti = new Set(lettiDispositivo.messaggi);
@@ -182,6 +194,15 @@ export default function Coach() {
     const checksData = (k.data || []).map((chk) => (
       idsCheckLetti.has(chk.id) ? { ...chk, letto: true } : chk
     ));
+    const promemoriaInviatiData = [
+      ...(promLog?.error ? [] : (promLog?.data || [])
+        .filter((r) => r && typeof r === 'object' && (r.messaggio_id || promLog.daCache))
+        .map((r) => ({ cliente_id: r.cliente_id, data_check: String(r.data_check || '').slice(0, 10) }))),
+      ...messaggiData
+        .map((msg) => msg.chiave_idempotenza)
+        .filter((chiave) => typeof chiave === 'string' && chiave.startsWith('promemoria-check:')),
+    ];
+    const appuntamentiSenzaSchedaData = appCal?.error ? [] : (appCal?.data || []);
     if (online) {
       // Ripulisce gli id di messaggi/check eliminati e riallinea il
       // server per quelli letti solo sul dispositivo (vecchio bug o
@@ -198,10 +219,12 @@ export default function Coach() {
           try { if (daSyncCheck.length > 0) await supabase.from('checks').update({ letto: true }).in('id', daSyncCheck); } catch (e) {}
         })();
       }
-      salvaCache(`coach:${user.id}`, { clienti: c.data || [], schede: s.data || [], checks: checksData, messaggi: messaggiData });
+      salvaCache(`coach:${user.id}`, { clienti: c.data || [], schede: s.data || [], checks: checksData, messaggi: messaggiData, appuntamentiSenzaScheda: appuntamentiSenzaSchedaData, promemoriaInviati: promemoriaInviatiData });
     }
     setClienti(c.data || []);
     setSchede(s.data || []);
+    setAppuntamentiSenzaScheda(appuntamentiSenzaSchedaData);
+    setPromemoriaInviati(promemoriaInviatiData);
     setChecks(checksData);
     setMessaggi(messaggiData);
     setCaricamento(false);
@@ -591,11 +614,65 @@ export default function Coach() {
     carica();
   };
 
-  // Calendario appuntamenti: aggiunta/modifica/eliminazione scrivono
-  // prossimoCheck sulla programmazione più recente del cliente, così
-  // scheda cliente, editor e promemoria restano sincronizzati.
-  // Eliminare dal calendario azzera data e orario nella scheda.
-  const salvaCheckCalendario = async (scheda, prossimoCheck) => {
+  // Calendario appuntamenti: con programmazione aggiunta/modifica/
+  // eliminazione scrivono prossimoCheck sulla scheda più recente
+  // (sync scheda cliente/editor/promemoria, elimina azzera data e
+  // orario). Senza programmazione l'appuntamento vive solo nella
+  // tabella del calendario: nessuna scheda viene creata. Se il
+  // promemoria era già stato inviato nessun messaggio automatico
+  // parte da qui: l'avviso nel calendario ricorda al coach di
+  // avvisare lui il cliente in chat.
+  const salvaCheckCalendario = async (voce, prossimoCheck) => {
+    const clienteId = voce?.cliente?.id;
+    if (!clienteId) { setMessaggio('Errore: cliente non trovato.'); return false; }
+    const rimuoviSenzaScheda = async () => {
+      const { error } = await supabase
+        .from('appuntamenti_calendario_coach')
+        .delete()
+        .eq('cliente_id', clienteId);
+      if (error) return false;
+      setAppuntamentiSenzaScheda((attuali) => attuali.filter((a) => a.cliente_id !== clienteId));
+      return true;
+    };
+    if (!voce.scheda) {
+      if (!prossimoCheck.data) {
+        if (!(await rimuoviSenzaScheda())) {
+          setMessaggio('Errore: appuntamento non eliminato. Controlla la connessione e riprova.');
+          return false;
+        }
+        setMessaggio('Appuntamento eliminato dal calendario.');
+        return true;
+      }
+      const { data: salvato, error } = await supabase
+        .from('appuntamenti_calendario_coach')
+        .upsert({
+          cliente_id: clienteId,
+          data_check: prossimoCheck.data,
+          ora_check: prossimoCheck.ora,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'cliente_id' })
+        .select('*')
+        .maybeSingle();
+      if (error || !salvato || String(salvato.data_check).slice(0, 10) !== prossimoCheck.data || salvato.ora_check !== prossimoCheck.ora) {
+        setMessaggio('Errore: appuntamento non salvato. Controlla la connessione e riprova.');
+        return false;
+      }
+      setAppuntamentiSenzaScheda((attuali) => [
+        ...attuali.filter((a) => a.cliente_id !== clienteId),
+        salvato,
+      ]);
+      setMessaggio('Appuntamento salvato nel calendario (cliente senza programmazione).');
+      return true;
+    }
+    // Scheda creata dopo un appuntamento solo-calendario: in
+    // eliminazione la riga solo-calendario va via per prima, così
+    // l'appuntamento non ricompare dal calendario dopo l'azzeramento
+    // della scheda; in salvataggio viene assorbita nella scheda.
+    if (!prossimoCheck.data && voce.appuntamentoSenzaScheda && !(await rimuoviSenzaScheda())) {
+      setMessaggio('Errore: appuntamento non eliminato. Controlla la connessione e riprova.');
+      return false;
+    }
+    const scheda = voce.scheda;
     const dati = { ...(scheda.dati || {}), prossimoCheck };
     const { data: aggiornata, error } = await supabase
       .from('schede')
@@ -608,6 +685,7 @@ export default function Coach() {
       setMessaggio('Errore: appuntamento non salvato. Controlla la connessione e riprova.');
       return false;
     }
+    if (prossimoCheck.data && voce.appuntamentoSenzaScheda) await rimuoviSenzaScheda();
     setSchede((attuali) => attuali.map((s) => (s.id === aggiornata.id ? aggiornata : s)));
     setMessaggio(prossimoCheck.data ? 'Appuntamento salvato e sincronizzato con la scheda.' : 'Appuntamento eliminato anche dalla scheda.');
     return true;
@@ -860,7 +938,7 @@ export default function Coach() {
         </div>
       </div>}
       {messaggio && <div className="ok">{messaggio}</div>}
-      {calendarioAperto && <CalendarioCoach clienti={clienti} schede={schede} onSalvaCheck={salvaCheckCalendario} />}
+      {calendarioAperto && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} />}
       {chatNonLette.length > 0 && (
         <div style={{ background: '#e6e6e6', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
           {chatNonLette.length} {chatNonLette.length === 1 ? 'chat nuova da leggere' : 'chat nuove da leggere'}: {nomiClienti(chatNonLette.map((x) => x.cliente_id))}
