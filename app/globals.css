@@ -206,8 +206,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:300;background:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%);pointer-events:none}
 
 /* Barra PANNELLO COACH: stessa larghezza dei riquadri clienti
-   (entrambi pieni dentro .container), bordi allineati. */
-.pannello-coach .barra-fissa{width:auto;margin-left:0;margin-right:0;box-sizing:border-box}
+   (entrambi pieni dentro .container), bordi allineati. Resta
+   immobile attaccata sotto l'header principale durante lo scroll:
+   header alto 103px (14 + logo 72 + 14 + bordo 3) più safe-area.
+   Il margine superiore negativo annulla il padding-top di
+   .container (12px, 9px su telefono): anche in cima alla pagina,
+   a scroll zero, la barra è già attaccata all'header, senza la
+   striscia chiara sopra e senza muoversi quando si sale. */
+.pannello-coach>.barra-fissa{position:sticky;top:calc(103px + env(safe-area-inset-top));z-index:55;width:auto;margin:-12px 0 0;box-sizing:border-box}
+@media (max-width:600px){.pannello-coach>.barra-fissa{margin-top:-9px}}
 
 /* INFO: pulsante alto Esplorazione APP, titolo sopra e video sotto. */
 .pagina-login .esplorazione-app{display:block;width:100%;margin:0 0 12px;padding:14px 12px 12px;border:none;border-radius:12px;background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%);color:#4d0000!important;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
