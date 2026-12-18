@@ -1,5 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
+import { utenteAutorizzato } from '../../../../lib/api-auth';
 
 // POST /api/coach/reset-password
 // Reimposta la password di un cliente. Solo il coach può farlo.
@@ -8,24 +8,12 @@ import { NextResponse } from 'next/server';
 // aggiornare la password in Supabase Auth.
 // v1: niente recupero password via email — la password la reimposta il coach.
 export async function POST(req) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const serviceKey = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !anon || !serviceKey) {
-    return NextResponse.json({ errore: 'Configurazione Supabase mancante sul server.' }, { status: 500 });
-  }
-
-  const authHeader = req.headers.get('authorization') || '';
-  const token = authHeader.replace(/^Bearer\s+/i, '');
-  if (!token) return NextResponse.json({ errore: 'Accesso non autenticato.' }, { status: 401 });
-
-  const client = createClient(url, anon, { global: { headers: { Authorization: `Bearer ${token}` } } });
-  const { data: { user } } = await client.auth.getUser(token);
-  if (!user) return NextResponse.json({ errore: 'Accesso non autenticato.' }, { status: 401 });
-
-  const { data: profile } = await client.from('profiles').select('ruolo').eq('id', user.id).maybeSingle();
-  if (!profile || profile.ruolo !== 'coach') {
-    return NextResponse.json({ errore: 'Solo il coach può reimpostare le password.' }, { status: 403 });
+  const { user, admin, errore } = await utenteAutorizzato(req, { ruoli: ['coach'], stati: ['approved'] });
+  if (errore) {
+    if (errore.status === 403) {
+      return NextResponse.json({ errore: 'Solo il coach può reimpostare le password.' }, { status: 403 });
+    }
+    return errore;
   }
 
   let body;
@@ -35,11 +23,22 @@ export async function POST(req) {
     return NextResponse.json({ errore: 'Richiesta non valida.' }, { status: 400 });
   }
   const { userId, nuovaPassword } = body || {};
-  if (!userId || !nuovaPassword || String(nuovaPassword).length < 8) {
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  if (!UUID.test(String(userId || '')) || !nuovaPassword || String(nuovaPassword).length < 8 || String(nuovaPassword).length > 200) {
     return NextResponse.json({ errore: 'Servono userId e una nuova password di almeno 8 caratteri.' }, { status: 400 });
   }
+  if (userId === user.id) {
+    return NextResponse.json({ errore: 'Non puoi reimpostare la password del tuo account coach da qui.' }, { status: 403 });
+  }
+  // Solo clienti: prima la rotta reimpostava la password di QUALSIASI
+  // account Auth (coach compreso) a chiunque avesse ruolo coach.
+  const { data: target, error: errTarget } = await admin
+    .from('profiles').select('ruolo').eq('id', userId).maybeSingle();
+  if (errTarget) return NextResponse.json({ errore: 'Verifica cliente non riuscita. Riprova.' }, { status: 503 });
+  if (!target || target.ruolo !== 'cliente') {
+    return NextResponse.json({ errore: 'Cliente non trovato.' }, { status: 404 });
+  }
 
-  const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const { error } = await admin.auth.admin.updateUserById(userId, { password: String(nuovaPassword) });
   if (error) return NextResponse.json({ errore: error.message }, { status: 500 });
 
