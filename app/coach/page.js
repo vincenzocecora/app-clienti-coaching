@@ -11,6 +11,7 @@ import { diarioCanonico } from '../../lib/diario-condiviso';
 import Tendina from '../../components/Tendina';
 import TestoMessaggioChat from '../../components/TestoMessaggioChat';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
+import CalendarioCoach from '../../components/CalendarioCoach';
 import { fetchAutenticata } from '../../lib/sessione-api';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 
@@ -56,6 +57,7 @@ export default function Coach() {
   const [ricerca, setRicerca] = useState('');
   const [ordinamento, setOrdinamento] = useState('iscrizione');
   const [menuOrdina, setMenuOrdina] = useState(false);
+  const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [nuovaPassword, setNuovaPassword] = useState({});
   const [rinominaAperta, setRinominaAperta] = useState({});
   const [nuovoNome, setNuovoNome] = useState({});
@@ -589,6 +591,28 @@ export default function Coach() {
     carica();
   };
 
+  // Calendario appuntamenti: aggiunta/modifica/eliminazione scrivono
+  // prossimoCheck sulla programmazione più recente del cliente, così
+  // scheda cliente, editor e promemoria restano sincronizzati.
+  // Eliminare dal calendario azzera data e orario nella scheda.
+  const salvaCheckCalendario = async (scheda, prossimoCheck) => {
+    const dati = { ...(scheda.dati || {}), prossimoCheck };
+    const { data: aggiornata, error } = await supabase
+      .from('schede')
+      .update({ dati, updated_at: new Date().toISOString() })
+      .eq('id', scheda.id)
+      .select('*')
+      .maybeSingle();
+    const salvato = aggiornata?.dati?.prossimoCheck;
+    if (error || !aggiornata || salvato?.data !== prossimoCheck.data || salvato?.ora !== prossimoCheck.ora) {
+      setMessaggio('Errore: appuntamento non salvato. Controlla la connessione e riprova.');
+      return false;
+    }
+    setSchede((attuali) => attuali.map((s) => (s.id === aggiornata.id ? aggiornata : s)));
+    setMessaggio(prossimoCheck.data ? 'Appuntamento salvato e sincronizzato con la scheda.' : 'Appuntamento eliminato anche dalla scheda.');
+    return true;
+  };
+
   if (caricamento) return <p>Caricamento…</p>;
 
   const clientiFiltrati = clienti
@@ -814,7 +838,10 @@ export default function Coach() {
     <div className="pannello-coach">
       <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.28, pointerEvents: 'none', zIndex: 0 }} />
       <div className="barra-fissa" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
-        <h1 style={{ marginLeft: 6, fontWeight: 800, textTransform: 'uppercase', color: '#fff' }}>PANNELLO COACH</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button type="button" className="btn secondario" onClick={() => setCalendarioAperto(!calendarioAperto)} title="Calendario appuntamenti" aria-label="Calendario appuntamenti" aria-expanded={calendarioAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></button>
+          <h1 style={{ margin: 0, fontWeight: 800, textTransform: 'uppercase', color: '#fff' }}>COACH</h1>
+        </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
           <button className="btn secondario" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
@@ -833,6 +860,7 @@ export default function Coach() {
         </div>
       </div>}
       {messaggio && <div className="ok">{messaggio}</div>}
+      {calendarioAperto && <CalendarioCoach clienti={clienti} schede={schede} onSalvaCheck={salvaCheckCalendario} />}
       {chatNonLette.length > 0 && (
         <div style={{ background: '#e6e6e6', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
           {chatNonLette.length} {chatNonLette.length === 1 ? 'chat nuova da leggere' : 'chat nuove da leggere'}: {nomiClienti(chatNonLette.map((x) => x.cliente_id))}
