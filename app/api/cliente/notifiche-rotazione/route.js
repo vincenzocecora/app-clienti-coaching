@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { clientAdmin, configurazioneSupabase } from '../../../../lib/api-auth';
+import { endpointPushValido, subscriptionPushValida } from '../../../../lib/push-endpoint';
 
 // POST /api/cliente/notifiche-rotazione
 // { vecchioEndpoint, subscription: { endpoint, keys: { p256dh, auth } } }
@@ -17,19 +18,7 @@ import { clientAdmin, configurazioneSupabase } from '../../../../lib/api-auth';
 // - allinea l'endpoint nelle preferenze dello stesso cliente.
 export const dynamic = 'force-dynamic';
 
-function endpointValido(endpoint) {
-  if (typeof endpoint !== 'string' || endpoint.length > 2000) return false;
-  try {
-    return new URL(endpoint).protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
-
-function chiaveValida(valore) {
-  return typeof valore === 'string' && valore.length >= 20 && valore.length <= 300
-    && /^[A-Za-z0-9\-_=]+$/.test(valore);
-}
+const endpointValido = endpointPushValido;
 
 export async function POST(req) {
   if (!configurazioneSupabase()) {
@@ -46,9 +35,8 @@ export async function POST(req) {
   }
   const vecchioEndpoint = body?.vecchioEndpoint;
   const sub = body?.subscription || {};
-  if (!endpointValido(vecchioEndpoint) || !endpointValido(sub.endpoint)
-    || vecchioEndpoint === sub.endpoint
-    || !chiaveValida(sub.keys?.p256dh) || !chiaveValida(sub.keys?.auth)) {
+  if (!endpointValido(vecchioEndpoint) || !subscriptionPushValida(sub)
+    || vecchioEndpoint === sub.endpoint) {
     return NextResponse.json({ errore: 'Rotazione non valida.' }, { status: 400 });
   }
 
@@ -64,6 +52,21 @@ export async function POST(req) {
   if (!riga || riga.attiva !== true) {
     // Vecchio endpoint sconosciuto o già disattivato dal cliente:
     // niente riattivazione silenziosa.
+    return NextResponse.json({ errore: 'Subscription non attiva.' }, { status: 410 });
+  }
+  // Cliente non più approvato (disattivato/cestinato dopo
+  // l'attivazione): la rotazione non deve mantenere viva una
+  // subscription che non deve ricevere banner.
+  const { data: profilo, error: errProfilo } = await admin
+    .from('profiles')
+    .select('ruolo, stato')
+    .eq('id', riga.cliente_id)
+    .maybeSingle();
+  if (errProfilo) return NextResponse.json({ errore: 'Rotazione non riuscita.' }, { status: 500 });
+  if (!profilo || profilo.ruolo !== 'cliente' || profilo.stato !== 'approved') {
+    await admin.from('push_subscriptions')
+      .update({ attiva: false, updated_at: new Date().toISOString() })
+      .eq('id', riga.id);
     return NextResponse.json({ errore: 'Subscription non attiva.' }, { status: 410 });
   }
 
