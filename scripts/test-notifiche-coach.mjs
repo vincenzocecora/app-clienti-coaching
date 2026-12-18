@@ -106,6 +106,18 @@ assert.match(css, /\.barra-editor::after\{left:100%\}/);
 // Solo PC: entrambe le barre 1px più in alto, niente righino
 // bianco tra header e barra; telefono invariato.
 assert.match(css, /@media \(min-width:601px\)\{\.pannello-coach>\.barra-fissa,\.barra-editor\{top:calc\(102px \+ env\(safe-area-inset-top\)\);margin-top:-13px\}\}/);
+// Blocco "Cerca cliente" + numero in attesa di approvazione
+// fisso sotto la barra PANNELLO COACH (header 103 + barra 50 =
+// 153px, su PC 152px perché la barra è 1px più in alto), senza
+// spazi/righini; fondo gradiente pagina a tutta larghezza così
+// la lista scorre sotto senza trasparire. Etichetta e ricerca
+// dentro lo stesso blocco, resto invariato.
+assert.match(pannello, /<div className="ricerca-cliente-fissa">\s*<div style=\{\{ marginBottom: 10 \}\}>\s*<label>Cerca cliente<\/label>/);
+assert.match(pannello, /clienti in attesa di approvazione\.<\/p>\s*<\/div>/);
+assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(153px \+ env\(safe-area-inset-top\)\);z-index:54;padding-bottom:10px\}/);
+assert.match(css, /\.ricerca-cliente-fissa::before\{content:"";position:absolute;top:0;bottom:0;left:calc\(50% - 50vw\);right:calc\(50% - 50vw\);background:linear-gradient\(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%\);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none\}/);
+assert.match(css, /\.ricerca-cliente-fissa \.etichetta\{margin-bottom:0\}/);
+assert.match(css, /@media \(min-width:601px\)\{\.ricerca-cliente-fissa\{top:calc\(152px \+ env\(safe-area-inset-top\)\)\}\}/);
 
 // Rotta campanella coach: solo coach approvato, niente SI/NO.
 const rottaCoach = leggi('app/api/coach/notifiche/route.js');
