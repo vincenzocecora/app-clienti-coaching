@@ -2,11 +2,15 @@
 
 import { useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
+import { sessioneApi } from '../lib/sessione-api';
 
 // Mantiene viva la sessione mentre l'app è aperta o viene riaperta.
 // - Quando l'app torna visibile, torna online o riprende il focus, rinnova
-//   il token se c'è una sessione, così non scade mai durante l'uso.
-// - Un timer rinnova la sessione ogni 30 minuti mentre l'app resta aperta.
+//   il token solo se è vicino alla scadenza: rinnovare a ogni evento
+//   ruota il refresh token di continuo e può far fallire con
+//   "Accesso non autenticato" le rotte API chiamate nello stesso momento
+//   (es. campanella notifiche). Il rinnovo è condiviso/single-flight.
+// - Un timer controlla la scadenza ogni 5 minuti mentre l'app è aperta.
 // Non fa mai logout automatico e non reindirizza mai: il reindirizzo al
 // login resta solo nelle pagine esistenti.
 export default function AuthKeeper() {
@@ -31,8 +35,7 @@ export default function AuthKeeper() {
       if (inCorso.current) return;
       inCorso.current = true;
       try {
-        const { data } = await supabase.auth.getSession();
-        if (data?.session) await supabase.auth.refreshSession();
+        await sessioneApi({ margineSecondi: 5 * 60, soloSePresente: true });
       } catch {
         // Rinnovo fallito (es. rete assente): la sessione resta quella
         // salvata e il prossimo evento riproverà. Nessun logout.
@@ -54,7 +57,7 @@ export default function AuthKeeper() {
     document.addEventListener('visibilitychange', suVisibile);
     window.addEventListener('online', suOnline);
     window.addEventListener('focus', suFocus);
-    const timer = setInterval(rinnovaSeServe, 30 * 60 * 1000);
+    const timer = setInterval(rinnovaSeServe, 5 * 60 * 1000);
     segnaPresenza();
     const timerPresenza = setInterval(segnaPresenza, 2 * 60 * 1000);
 

@@ -74,7 +74,7 @@ export async function POST(req) {
       return NextResponse.json({ errore: 'Subscription non valida.' }, { status: 400 });
     }
     const adesso = new Date().toISOString();
-    const { error } = await admin.from('push_subscriptions').upsert({
+    const { data: salvata, error } = await admin.from('push_subscriptions').upsert({
       cliente_id: user.id,
       endpoint: sub.endpoint,
       p256dh: sub.keys.p256dh,
@@ -84,9 +84,17 @@ export async function POST(req) {
       ultimo_errore: null,
       updated_at: adesso,
       ultimo_visto_at: adesso,
-    }, { onConflict: 'endpoint' });
+    }, { onConflict: 'endpoint' })
+      .select('id, cliente_id, endpoint, attiva')
+      .single();
     if (error) return NextResponse.json({ errore: error.message }, { status: 500 });
-    return NextResponse.json({ ok: true, attiva: true, chiavePubblica });
+    // "Attivate" solo con la riga davvero salvata sul server per questo
+    // cliente e questo dispositivo: se la verifica non torna, il client
+    // deve lasciare la campanella sbarrata.
+    if (!salvata?.attiva || salvata.cliente_id !== user.id || salvata.endpoint !== sub.endpoint) {
+      return NextResponse.json({ errore: 'Salvataggio notifiche non confermato dal server.' }, { status: 500 });
+    }
+    return NextResponse.json({ ok: true, attiva: true, salvata: true, chiavePubblica });
   }
 
   if (body?.azione === 'disattiva') {
