@@ -10,6 +10,7 @@ import { nuovaSchedaVuota, formattaData, kcalDaMacro, ordinaSchedePerDataProgram
 import { diarioCanonico } from '../../lib/diario-condiviso';
 import Tendina from '../../components/Tendina';
 import { fetchAutenticata } from '../../lib/sessione-api';
+import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 
 export default function Coach() {
   const router = useRouter();
@@ -19,6 +20,11 @@ export default function Coach() {
   const [checks, setChecks] = useState([]);
   const [messaggi, setMessaggi] = useState([]);
   const [chatDraft, setChatDraft] = useState({});
+  // Chiave idempotenza per bozza chat: generata al primo invio e
+  // riusata a ogni riprova dello stesso testo, così timeout/rete non
+  // duplicano messaggio e banner. Cambiare testo = nuova chiave.
+  const chiaviChatRef = useRef({});
+  const inviiChatRef = useRef({});
   const [chatAperte, setChatAperte] = useState({});
   const [pesiAperti, setPesiAperti] = useState({});
   const [macroAperti, setMacroAperti] = useState({});
@@ -117,11 +123,14 @@ export default function Coach() {
     }
     let c; let s; let k; let m;
     try {
+      // Pagine complete oltre il tetto 1000 righe di PostgREST:
+      // senza, messaggi/check vecchi sparivano e anteprime/notifiche
+      // del pannello risultavano sbagliate in silenzio.
       [c, s, k, m] = await Promise.all([
-        supabase.from('profiles').select('*').order('created_at', { ascending: false }),
-        supabase.from('schede').select('*').order('updated_at', { ascending: false }),
-        supabase.from('checks').select('*').order('created_at', { ascending: false }),
-        supabase.from('messaggi').select('*').order('created_at', { ascending: false }),
+        caricaTutteLeRighe(() => supabase.from('profiles').select('*').order('created_at', { ascending: false }).order('id', { ascending: false })),
+        caricaTutteLeRighe(() => supabase.from('schede').select('*').order('updated_at', { ascending: false }).order('id', { ascending: false })),
+        caricaTutteLeRighe(() => supabase.from('checks').select('*').order('created_at', { ascending: false }).order('id', { ascending: false })),
+        caricaTutteLeRighe(() => supabase.from('messaggi').select('*').order('created_at', { ascending: false }).order('id', { ascending: false })),
       ]);
     } catch { c = s = k = m = { data: null, error: true }; }
     const online = !c.error && !s.error && !k.error && !m.error;
@@ -173,8 +182,8 @@ export default function Coach() {
 
   const impostaStato = async (id, stato, registra = true) => {
     const cliente = clienti.find((c) => c.id === id);
-    const { error } = await supabase.from('profiles').update({ stato }).eq('id', id);
-    if (error) setMessaggio(`Errore: ${error.message}`);
+    const { data: aggiornato, error } = await supabase.from('profiles').update({ stato }).eq('id', id).select('id, stato').maybeSingle();
+    if (error || !aggiornato || aggiornato.stato !== stato) setMessaggio(`Errore: ${error?.message || 'stato non aggiornato'}`);
     else {
       if (registra && cliente) registraAzione({ tipo: 'stato-cliente', etichetta: `stato di ${cliente.nome || cliente.email}`, clienteId: id, statoPrecedente: cliente.stato });
       setMessaggio(`Cliente ${stato === 'approved' ? 'approvato' : 'disattivato'}.`); carica();
@@ -184,8 +193,8 @@ export default function Coach() {
   const rinominaCliente = async (cliente) => {
     const nome = (nuovoNome[cliente.id] || '').trim();
     if (!nome) { setMessaggio('Scrivi il nuovo nome.'); return; }
-    const { error } = await supabase.from('profiles').update({ nome }).eq('id', cliente.id);
-    if (error) setMessaggio(`Errore: ${error.message}`);
+    const { data: aggiornato, error } = await supabase.from('profiles').update({ nome }).eq('id', cliente.id).select('id, nome').maybeSingle();
+    if (error || !aggiornato || aggiornato.nome !== nome) setMessaggio(`Errore: ${error?.message || 'nome non aggiornato'}`);
     else { setRinominaAperta({ ...rinominaAperta, [cliente.id]: false }); setMessaggio('Cliente rinominato.'); carica(); }
   };
 
@@ -193,8 +202,8 @@ export default function Coach() {
   // cliente resta arancione nel pannello finché il coach non lo toglie.
   const segnaDaSviluppare = async (cliente) => {
     const nuovo = !cliente.programmazione_da_sviluppare;
-    const { error } = await supabase.from('profiles').update({ programmazione_da_sviluppare: nuovo }).eq('id', cliente.id);
-    if (error) setMessaggio(`Errore: ${error.message}`);
+    const { data: aggiornato, error } = await supabase.from('profiles').update({ programmazione_da_sviluppare: nuovo }).eq('id', cliente.id).select('id, programmazione_da_sviluppare').maybeSingle();
+    if (error || !aggiornato || aggiornato.programmazione_da_sviluppare !== nuovo) setMessaggio(`Errore: ${error?.message || 'segno non aggiornato'}`);
     else carica();
   };
 
@@ -393,15 +402,16 @@ export default function Coach() {
   // elimina definitivamente con eliminaCliente.
   const spostaClienteCestino = async (cliente) => {
     if (!cliente || cliente.ruolo === 'coach' || String(cliente.stato || '').startsWith('trashed')) return;
-    const { error } = await supabase.from('profiles').update({ stato: `trashed:${cliente.stato || 'approved'}` }).eq('id', cliente.id);
-    if (error) setMessaggio(`Errore: ${error.message}`);
+    const statoCestino = `trashed:${cliente.stato || 'approved'}`;
+    const { data: aggiornato, error } = await supabase.from('profiles').update({ stato: statoCestino }).eq('id', cliente.id).select('id, stato').maybeSingle();
+    if (error || !aggiornato || aggiornato.stato !== statoCestino) setMessaggio(`Errore: ${error?.message || 'cliente non spostato nel Cestino'}`);
     else { setMessaggio(`Cliente ${cliente.nome || cliente.email} spostato nel Cestino.`); setConfermaEliminaCliente(null); carica(); }
   };
 
   const ripristinaCliente = async (cliente) => {
     const precedente = String(cliente.stato || '').split(':')[1] || 'approved';
-    const { error } = await supabase.from('profiles').update({ stato: precedente }).eq('id', cliente.id);
-    if (error) setMessaggio(`Errore: ${error.message}`);
+    const { data: aggiornato, error } = await supabase.from('profiles').update({ stato: precedente }).eq('id', cliente.id).select('id, stato').maybeSingle();
+    if (error || !aggiornato || aggiornato.stato !== precedente) setMessaggio(`Errore: ${error?.message || 'cliente non ripristinato'}`);
     else { setMessaggio(`Cliente ${cliente.nome || cliente.email} ripristinato.`); carica(); }
   };
 
@@ -414,66 +424,65 @@ export default function Coach() {
 
   const inviaChat = async (clienteId) => {
     const testo = (chatDraft[clienteId] || '').trim();
-    if (!testo) return;
-    // Rotta server: salva in chat e invia il banner push ai dispositivi
-    // del cliente con campanella attiva. Se la rotta non è raggiungibile
-    // si ripiega sull'inserimento diretto (messaggio senza push).
-    let inviato = false;
+    if (!testo || inviiChatRef.current[clienteId]) return;
+    inviiChatRef.current[clienteId] = true;
+    // Chiave idempotenza stabile per questa bozza: timeout, rete
+    // caduta o riprova manuale riusano la stessa chiave e il server
+    // ritrova lo stesso messaggio/esito push. Niente più ripiego
+    // sull'inserimento diretto, che duplicava il messaggio senza
+    // banner quando la rotta era lenta ma aveva già salvato.
+    let voceChiave = chiaviChatRef.current[clienteId];
+    if (!voceChiave || voceChiave.testo !== testo) {
+      voceChiave = {
+        testo,
+        chiave: window.crypto?.randomUUID
+          ? window.crypto.randomUUID()
+          : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+            const r = Math.floor(Math.random() * 16);
+            return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+          }),
+      };
+      chiaviChatRef.current[clienteId] = voceChiave;
+    }
     try {
-      // Fetch autenticata condivisa: coda unica e recupero 401.
-      // Con un token scaduto la rotta rispondeva 401 e il vecchio
-      // ripiego diretto salvava il messaggio in chat SENZA banner
-      // push, in silenzio.
       const risposta = await fetchAutenticata('/api/coach/messaggio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clienteId, testo }),
-      });
-      if (risposta.ok) {
-        inviato = true;
-        // Il messaggio è in chat, ma un banner non consegnato non
-        // deve restare silenzioso: il coach vede perché (campanella
-        // mai attivata, chiavi server, push service) e può agire.
-        const dati = await risposta.json().catch(() => ({}));
-        const push = dati?.push;
-        if (push && !push.inviate) {
-          const motivi = {
-            'nessuna-subscription-attiva': 'il cliente non ha le notifiche attive sul telefono',
-            'vapid-mancanti': 'chiavi notifiche mancanti sul server',
-            'vapid-non-valide': 'chiavi notifiche del server non valide',
-            'vapid-non-corrispondenti': 'chiavi notifiche del server non corrispondenti',
-            'vapid-subject-non-valido': 'configurazione notifiche del server non valida',
-            'errore-lettura-subscription': 'lettura dispositivi del cliente non riuscita',
-            'cliente-non-approvato': 'cliente non approvato',
-          };
-          const motivo = motivi[push.motivo]
-            || (String(push.motivo || '').startsWith('push-service-')
-              ? `il servizio notifiche ha rifiutato l'invio (${String(push.motivo).replace('push-service-', '')})`
-              : 'motivo sconosciuto');
-          setMessaggio(`Messaggio salvato in chat, ma banner non consegnato: ${motivo}.`);
-        }
-      } else {
-        const dati = await risposta.json().catch(() => ({}));
-        // Errore vero della rotta (auth, cliente, server): niente
-        // ripiego diretto silenzioso senza push; il coach vede
-        // l'errore e puo riprovare.
+        body: JSON.stringify({ clienteId, testo, chiaveIdempotenza: voceChiave.chiave }),
+      }, { timeoutMs: 30000 });
+      const dati = await risposta.json().catch(() => ({}));
+      if (!risposta.ok) {
+        // Bozza e chiave restano: riprovare non duplica.
         setMessaggio(`Errore: ${dati.errore || 'Invio non riuscito.'}`);
         return;
       }
-    } catch (e) {
-      // Errore auth vero: niente ripiego diretto senza push.
-      // Solo rete assente/timeout ripiega sull'inserimento diretto.
-      if (e?.codice === 'auth') {
-        setMessaggio(`Errore: ${e.message}`);
-        return;
+      delete chiaviChatRef.current[clienteId];
+      setChatDraft((correnti) => ({ ...correnti, [clienteId]: '' }));
+      const push = dati?.push;
+      if (push && !push.inviate) {
+        const motivi = {
+          'nessuna-subscription-attiva': 'il cliente non ha le notifiche attive sul telefono',
+          'vapid-mancanti': 'chiavi notifiche mancanti sul server',
+          'vapid-non-valide': 'chiavi notifiche del server non valide',
+          'vapid-non-corrispondenti': 'chiavi notifiche del server non corrispondenti',
+          'vapid-subject-non-valido': 'configurazione notifiche del server non valida',
+          'errore-lettura-subscription': 'lettura dispositivi del cliente non riuscita',
+          'cliente-non-approvato': 'cliente non approvato',
+        };
+        const motivo = motivi[push.motivo]
+          || (String(push.motivo || '').startsWith('push-service-')
+            ? `il servizio notifiche ha rifiutato l'invio (${String(push.motivo).replace('push-service-', '')})`
+            : 'motivo sconosciuto');
+        setMessaggio(`Messaggio salvato in chat, ma banner non consegnato: ${motivo}.`);
       }
+      carica();
+    } catch (e) {
+      // Rete/timeout/auth: bozza e chiave conservate, nessun inserimento
+      // diretto duplicabile. Riprovare riusa la stessa chiave.
+      setMessaggio(`Errore: ${e?.message || 'Invio non riuscito. Riprova: il messaggio non verrà duplicato.'}`);
+    } finally {
+      inviiChatRef.current[clienteId] = false;
     }
-    if (!inviato) {
-      const { error } = await supabase.from('messaggi').insert({ cliente_id: clienteId, autore: 'coach', testo });
-      if (error) { setMessaggio(`Errore: ${error.message}`); return; }
-    }
-    setChatDraft({ ...chatDraft, [clienteId]: '' });
-    carica();
   };
 
   // Solo il coach può eliminare i messaggi della chat (i suoi e quelli del
