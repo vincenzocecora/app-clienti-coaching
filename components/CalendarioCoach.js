@@ -198,7 +198,9 @@ export default function CalendarioCoach({
     else associaCliente(appuntamento, voce);
   };
 
-  const stileInput = { fontSize: 16, color: '#000', padding: 6, minWidth: 0 };
+  // Solo ricerca cliente e data nel calendario: carattere, padding
+  // e altezza ridotti; ora, tasto + e resto restano invariati.
+  const stileInput = { fontSize: 13, color: '#000', minWidth: 0 };
 
   return (
     <div className="card calendario-coach" data-no-pull-refresh>
@@ -332,7 +334,7 @@ export default function CalendarioCoach({
                     placeholder="Cerca cliente da associare"
                     autoComplete="off"
                     className="no-zoom"
-                    style={{ ...stileInput, width: '100%', boxSizing: 'border-box', height: 32, padding: '3px 8px', lineHeight: 1.1 }}
+                    style={{ ...stileInput, width: '100%', boxSizing: 'border-box', height: 28, minHeight: 28, padding: '2px 6px', lineHeight: 1 }}
                   />
                   {suggerimentiAssocia.length > 0 && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
@@ -375,7 +377,7 @@ export default function CalendarioCoach({
             placeholder="Scrivi nome e cognome"
             autoComplete="off"
             className="no-zoom"
-            style={{ ...stileInput, width: '100%', boxSizing: 'border-box', height: 32, padding: '3px 8px', lineHeight: 1.1 }}
+            style={{ ...stileInput, width: '100%', boxSizing: 'border-box', height: 28, minHeight: 28, padding: '2px 6px', lineHeight: 1 }}
           />
           {suggerimenti.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
@@ -412,7 +414,7 @@ export default function CalendarioCoach({
             <p className="etichetta" style={{ margin: '5px 0 0' }}>Scrivi nome e cognome.</p>
           )}
           <div style={{ display: 'flex', gap: 5, alignItems: 'center', width: '100%', marginTop: 6 }}>
-            <input type="date" aria-label="Data check" value={aggiunta.data} onChange={(e) => setAggiunta({ ...aggiunta, data: e.target.value })} className="no-zoom" style={{ ...stileInput, flex: '1 1 auto', height: 32, padding: '3px 6px', lineHeight: 1.1, boxSizing: 'border-box' }} />
+            <input type="date" aria-label="Data check" value={aggiunta.data} onChange={(e) => setAggiunta({ ...aggiunta, data: e.target.value })} className="no-zoom" style={{ ...stileInput, flex: '1 1 auto', height: 28, minHeight: 28, padding: '2px 5px', lineHeight: 1, boxSizing: 'border-box' }} />
             <button
               type="button"
               aria-label="Orario check"
