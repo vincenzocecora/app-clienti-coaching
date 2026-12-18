@@ -7,7 +7,9 @@
 -- 20261218_promemoria_check_separato.sql (promemoria check isolato:
 -- tabella log dedicata + RPC candidati, campanella/chat intatte) e
 -- 20261218_notifiche_coach.sql (campanella coach messaggi/peso/
--- feedback macro + log anti-duplicati notifiche_coach_log).
+-- feedback macro + log anti-duplicati notifiche_coach_log) e
+-- 20261218_notifica_nuovo_cliente.sql (notifica coach nuovo
+-- cliente pending, modulo separato con log dedicato).
 -- Questo file da solo non è lo stato
 -- finale di sicurezza e non va usato per ripristinare vecchie policy.
 
@@ -112,12 +114,30 @@ create table if not exists public.notifiche_coach_log (
   updated_at timestamptz not null default now()
 );
 
+-- Notifica nuovo cliente separata: claim anti-duplicati ed esito
+-- banner richiesta approvazione. Solo service_role vi accede;
+-- vedi migrazione dedicata per GRANT e rimozione completa.
+create table if not exists public.notifiche_nuovo_cliente_log (
+  id uuid primary key default gen_random_uuid(),
+  cliente_id uuid not null unique references public.profiles(id) on delete cascade,
+  chiave text not null unique check (char_length(chiave) between 1 and 300),
+  tentativi integer not null default 0 check (tentativi >= 0),
+  push_esito jsonb,
+  push_inviata_at timestamptz,
+  completata_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 alter table public.promemoria_check_log enable row level security;
 alter table public.notifiche_coach_log enable row level security;
+alter table public.notifiche_nuovo_cliente_log enable row level security;
 revoke all on public.notifiche_coach_log from public, anon, authenticated;
 grant select, insert, update, delete on public.notifiche_coach_log to service_role;
 revoke all on public.promemoria_check_log from public, anon, authenticated;
 grant select, insert, update, delete on public.promemoria_check_log to service_role;
+revoke all on public.notifiche_nuovo_cliente_log from public, anon, authenticated;
+grant select, insert, update, delete on public.notifiche_nuovo_cliente_log to service_role;
 
 -- BOOTSTRAP COACH (dopo la prima registrazione, da SQL Editor):
 --   update public.profiles set ruolo = 'coach', stato = 'approved'
