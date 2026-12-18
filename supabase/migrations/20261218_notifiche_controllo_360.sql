@@ -153,7 +153,7 @@ as $$
   );
 $$;
 
-create or replace function public.segna_presenza()
+drop function if exists public.segna_presenza();create or replace function public.segna_presenza()
 returns boolean
 language plpgsql
 security definer
