@@ -7,13 +7,38 @@ Cosa fa:
   Europe/Rome, il cliente riceve una sola volta il messaggio coach
   «Ciao [nome], ti ricordo il check previsto domani, [data], alle
   [ora]. Vincenzo Cecora», non letto con anteprima fuori tendina.
-  Niente doppioni se data/ora vengono spostate (log `promemoria_check`).
+  Niente doppioni se data/ora vengono spostate (log `promemoria_check`
+  con chiave unica cliente+data, atomica anche tra run paralleli e
+  nuove schede). Un nuovo check dopo quello precedente — anche
+  settimanale/bisettimanale sulla stessa scheda — riceve il suo
+  promemoria; uno spostamento deciso dopo la data originaria viene
+  riavvisato con la nuova data. Se il banner push fallisce alle 9
+  (o la campanella viene attivata dopo), i giri delle 10/11 ritentano
+  solo la push, mai un secondo messaggio in chat.
 - **Banner push**: campanella in home cliente in alto a destra vicino
   ad Aggiorna. Click con bounce, pop-up sul posto «notifiche attivate»
   / «notifiche disattivate», campanella sbarrata quando disattivate.
   Con notifiche attive arrivano banner ad app chiusa per promemoria
   check e nuovi messaggi del coach. Chi non attiva riceve comunque il
-  messaggio in chat.
+  messaggio in chat. Disattivate: campanella sbarrata semitrasparente
+  (opacità circa 35%, bordi compresi); attive: piena come gli altri
+  tasti.
+- **Impostazione persistente account+dispositivo**: la scelta
+  attive/disattivate è salvata sul server in `preferenze_notifiche`
+  (cliente + id dispositivo casuale) e ricordata sul telefono
+  (localStorage per cliente, non cancellata al logout). Logout e
+  rientro ritrovano la stessa impostazione: «attive» ricrea/risalva
+  la subscription e la campanella torna normale solo a salvataggio
+  confermato; «disattivate» resta sbarrata e non si riattiva da sola;
+  nessuna scelta resta sbarrata senza inventare un «disattivate».
+  Cambio account sullo stesso telefono: ogni account ritrova la sua
+  scelta, la subscription del browser viene riassegnata solo se
+  quell'account ha scelto «attive». Errori transitori o permesso
+  negato non ribaltano la scelta: icona sbarrata finché la
+  subscription non è salvata, intento conservato e riprova al
+  rientro. Il pop-up SI/NO resta una sola volta (primo accesso /
+  dopo riattivazione) e la risposta NO salva «disattivate» anche
+  senza subscription.
 - **Riquadro SI/NO**: compare UNA SOLA VOLTA, al primo accesso
   assoluto in home da approvato, con «Attivare le notifiche?»,
   tasti SI / NO e il testo che spiega che si può farlo dopo dalla
@@ -29,6 +54,16 @@ Cosa fa:
 - **Limiti reali**: iPhone solo con app aggiunta alla schermata Home
   (iOS 16.4+) e permesso concesso; Android da Chrome o app installata
   e permesso concesso.
+- **Intestazione push**: nome app/Home esatto
+  `VINCENZO CECORA APP COACHING` in manifest (`name`/`short_name`) e
+  `apple-mobile-web-app-title`. iOS aggiunge da solo sotto il titolo
+  la riga `from VINCENZO CECORA APP COACHING` (non modificabile per
+  singolo messaggio), quindi i titoli payload sono contestuali
+  («Nuovo messaggio dal coach», «Promemoria check») e non ripetono il
+  nome app: niente doppione. Le copie gia aggiunte alla Home prima
+  del cambio conservano il nome salvato all'installazione: per vedere
+  nome/`from` in maiuscolo vanno rimosse e riaggiunte lasciando il
+  nome proposto, poi la campanella va riattivata.
 
 ## Da fare prima/durante il caricamento online (in quest'ordine)
 
@@ -51,7 +86,13 @@ Cosa fa:
    `consuma_richiesta_notifiche`). Il codice usa comunque prima il
    client dell'utente autenticato, quindi l'attivazione campanella
    funziona anche prima di questa migrazione; eseguirla comunque
-   per cron promemoria e riassegnazione endpoint tra account.
+   per cron promemoria e riassegnazione endpoint tra account, e
+   `supabase/migrations/20261218_preferenza_notifiche_persistente.sql`
+   (tabella `preferenze_notifiche` account+dispositivo con RLS e
+   GRANT authenticated/service_role, allineamento iniziale dalle
+   subscription esistenti). Senza quest'ultima il codice degrada a
+   subscription + preferenza locale sul telefono, ma la scelta non
+   è persistente sul server: eseguirla prima del deploy.
 2. **Chiavi VAPID** (una sola volta, non rigenerarle dopo: le
    subscription esistenti smetterebbero di funzionare):
    `npx web-push generate-vapid-keys`
@@ -60,7 +101,12 @@ Cosa fa:
    - `VAPID_PRIVATE_KEY` = chiave privata (solo server)
    - `VAPID_SUBJECT` = `mailto:vcecora@gmail.com`
    - `CRON_SECRET` = stringa lunga casuale (Vercel la invia al cron
-     come `Authorization: Bearer …`)
+     come `Authorization: Bearer …`; senza, la rotta risponde 401 e
+     nessun promemoria parte)
+   - Già presenti per l'app, verificare che ci siano anche in
+     Production: `NEXT_PUBLIC_SUPABASE_URL`,
+     `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`
+     (il cron usa la secret key: senza, risponde 500)
 4. **Deploy**: `vercel.json` dichiara il cron orario
    `0 * * * *` su `/api/cron/promemoria-check`; la rotta agisce solo
    nella finestra 9–12 Europe/Rome (gestisce ora legale/solare).
@@ -71,5 +117,9 @@ Cosa fa:
    primo accesso successivo il riquadro ricompare una sola volta,
    poi refresh/accessi successivi senza riquadro. Poi cliente con check domani → campanella
    attiva (permesso) → banner promemoria alle 9 e banner a un nuovo
-   messaggio coach; campanella disattivata (sbarrata) → nessun
-   banner, messaggio in chat comunque presente.
+   messaggio coach; campanella disattivata (sbarrata
+   semitrasparente) → nessun banner, messaggio in chat comunque
+   presente. Poi logout e rientro con campanella attiva → torna
+   normale da sola, pop-up assente; logout e rientro con campanella
+   disattivata → resta sbarrata semitrasparente, pop-up assente;
+   refresh in entrambi i casi senza cambi di impostazione.
