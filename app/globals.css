@@ -233,6 +233,21 @@ html,body{overflow-x:clip}
 .pannello-coach>.barra-fissa::before,.pannello-coach>.barra-fissa::after{content:"";position:absolute;top:0;bottom:0;width:calc(50vw - 50%);background:#3a0000;pointer-events:none}
 .pannello-coach>.barra-fissa::before{right:100%}
 .pannello-coach>.barra-fissa::after{left:100%}
+/* Barra editor scheda: come la barra PANNELLO COACH, resta fissa
+   immobile attaccata sotto l'header principale durante lo scroll
+   (103px + safe-area), già attaccata a scroll zero grazie al
+   margine superiore negativo pari al padding-top di .container
+   (12px, 9px su telefono): niente striscia chiara sopra e la
+   barra non si muove salendo. border-bottom/box-shadow none:
+   niente righetto sotto, il bordeaux prevale fino al bordo
+   inferiore. Lati riempiti in bordeaux fino ai bordi dello
+   schermo, allineati con taglio dritto (bottom:0). Pulsanti e
+   resto dell'editor invariati. */
+.barra-editor{position:sticky;top:calc(103px + env(safe-area-inset-top));z-index:55;width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none}
+@media (max-width:600px){.barra-editor{margin-top:-9px}}
+.barra-editor::before,.barra-editor::after{content:"";position:absolute;top:0;bottom:0;width:calc(50vw - 50%);background:#3a0000;pointer-events:none}
+.barra-editor::before{right:100%}
+.barra-editor::after{left:100%}
 
 /* INFO: pulsante alto Esplorazione APP, titolo sopra e video sotto. */
 .pagina-login .esplorazione-app{display:block;width:100%;margin:0 0 12px;padding:14px 12px 12px;border:none;border-radius:12px;background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%);color:#4d0000!important;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}

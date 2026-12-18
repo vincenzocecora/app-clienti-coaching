@@ -91,6 +91,19 @@ assert.match(css, /\.pannello-coach>\.barra-fissa::before,\.pannello-coach>\.bar
 assert.match(css, /\.pannello-coach>\.barra-fissa::before\{right:100%\}/);
 assert.match(css, /\.pannello-coach>\.barra-fissa::after\{left:100%\}/);
 
+// Barra editor scheda: fissa sotto l'header come la barra
+// PANNELLO COACH, senza striscia chiara sopra (margine negativo
+// pari al padding-top di .container), niente righetto sotto e
+// lati bordeaux allineati fino ai bordi. Classe dedicata solo
+// sulla barra dell'editor, resto invariato.
+const editor = leggi('app/coach/scheda/[id]/page.js');
+assert.match(editor, /className="no-stampa barra-fissa barra-editor"/);
+assert.match(css, /\.barra-editor\{position:sticky;top:calc\(103px \+ env\(safe-area-inset-top\)\);z-index:55;width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none\}/);
+assert.match(css, /@media \(max-width:600px\)\{\.barra-editor\{margin-top:-9px\}\}/);
+assert.match(css, /\.barra-editor::before,\.barra-editor::after\{content:"";position:absolute;top:0;bottom:0;width:calc\(50vw - 50%\);background:#3a0000;pointer-events:none\}/);
+assert.match(css, /\.barra-editor::before\{right:100%\}/);
+assert.match(css, /\.barra-editor::after\{left:100%\}/);
+
 // Rotta campanella coach: solo coach approvato, niente SI/NO.
 const rottaCoach = leggi('app/api/coach/notifiche/route.js');
 assert.match(rottaCoach, /ruoli: \['coach'\], stati: \['approved'\]/);
