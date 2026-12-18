@@ -87,7 +87,7 @@ assert.match(sw, /notifiche-rotazione/);
 
 console.log('test-push-consegna: ok');
 
-// --- inviaPushCliente: una tabella, solo admin ---
+// --- inviaPushCliente: una tabella, admin prima, coach ripiego ---
 const { inviaPushCliente } = await import('../lib/push-server.js');
 process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = coppia.pubblica;
 process.env.VAPID_PRIVATE_KEY = coppia.privata;
@@ -104,7 +104,7 @@ function adminFinto(righe, aggiornamenti, erroreLettura = null) {
         update(patch) {
           aggiornamenti.push(patch);
           const catena = { eq: () => catena, catch: () => catena };
-          catena.then = (risolvi) => risolvi({ data: null, error: null });
+          catena.then = (risolvi) => risolvi({ data: null, error: erroreLettura });
           return catena;
         },
         then(risolvi) {
@@ -142,3 +142,44 @@ assert.equal(aggiornamenti[0]?.endpoint, null);
 assert.equal('attive' in (aggiornamenti[0] || {}), false);
 
 console.log('test-push-consegna integrazione: ok');
+
+// Lettura admin fallita (GRANT service_role): ripiega sul client
+// coach invece di consegna zero. Il dispositivo malformato viene
+// comunque trovato e cancellato tramite il ripiego.
+const aggiornamentiRipiego = [];
+esito = await inviaPushCliente(
+  [
+    adminFinto([], [], { code: '42501', message: 'permission denied' }),
+    adminFinto([{
+      cliente_id: 'cliente-1', dispositivo_id: 'disp-1',
+      endpoint: 'https://evil.example.com/push', p256dh: 'x', auth: 'y',
+    }], aggiornamentiRipiego),
+  ],
+  'cliente-1', { titolo: 'Nuovo messaggio dal coach', corpo: 'Prova' },
+);
+assert.equal(esito.motivo, 'push-service-subscription-non-valida');
+assert.equal(aggiornamentiRipiego[0]?.endpoint, null);
+
+// Admin assente: il solo client coach basta.
+esito = await inviaPushCliente(
+  [null, adminFinto([], [])],
+  'cliente-1', { titolo: 'x', corpo: 'y' },
+);
+assert.equal(esito.motivo, 'nessuna-subscription-attiva');
+
+// Rotta messaggio coach: push con [admin, utente], errori JSON,
+// messaggio salvato mai trasformato in invio fallito da errore push.
+const rottaMessaggio = readFileSync(new URL('app/api/coach/messaggio/route.js', radice), 'utf8');
+assert.match(rottaMessaggio, /inviaPushCliente\(\[admin, utente\]/);
+assert.match(rottaMessaggio, /gestisciInvio/);
+assert.equal(rottaMessaggio.includes('inserimento.error.message'), false);
+const pannelloCoach = readFileSync(new URL('app/coach/page.js', radice), 'utf8');
+assert.match(pannelloCoach, /riprovaServer: true/);
+assert.match(pannelloCoach, /invio-in-corso/);
+const migrazioneCoach = readFileSync(
+  new URL('supabase/migrations/20261218_messaggio_coach_push.sql', radice), 'utf8',
+);
+assert.match(migrazioneCoach, /dispositivi coach legge aggiorna/);
+assert.match(migrazioneCoach, /grant select, insert, update, delete on public\.messaggi to service_role/);
+
+console.log('test-push-consegna ripiego coach: ok');
