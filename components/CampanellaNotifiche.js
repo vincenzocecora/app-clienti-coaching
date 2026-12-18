@@ -12,10 +12,11 @@ import { sessioneApi } from '../lib/sessione-api';
 // schermata Home (iOS 16.4+); Android: Chrome o app installata.
 // Al primo accesso assoluto da approvato, e di nuovo dopo che un account
 // disattivato viene riapprovato dal coach, la home passa
-// richiediIniziale=true (profiles.richiedi_notifiche) e compare il
-// riquadro pop-up SI/NO. La risposta viene segnata sul server in ogni
-// caso, così la domanda non ricompare a ogni accesso: resta la
-// campanella per cambiare idea.
+// richiediIniziale=true (profiles.richiedi_notifiche). Il riquadro
+// pop-up SI/NO compare UNA SOLA VOLTA: prima di mostrarlo, il server
+// consuma il flag in modo atomico (azione 'richiesta-iniziale'), così
+// refresh, accessi successivi e risposte non segnate non possono
+// farlo ricomparire. Resta la campanella per cambiare idea.
 //
 // Stato icona rigoroso: campanella normale e pop-up "notifiche
 // attivate" SOLO dopo che il server ha confermato la subscription
@@ -95,6 +96,11 @@ async function registrazioneSW() {
 // rinnovi paralleli = "Accesso non autenticato" a utente dentro).
 let codaApiNotifiche = Promise.resolve();
 
+// Consumo del riquadro SI/NO in corso/concluso in questa pagina, per
+// cliente: un rimontaggio del componente riusa la stessa richiesta
+// invece di consumare due volte, e una volta aperto non si riapre.
+const richiesteIniziali = new Map();
+
 async function chiamaApiOra(corpo, userId) {
   const invia = async (session) => fetch('/api/cliente/notifiche', {
     method: 'POST',
@@ -168,12 +174,46 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
   const sincronizzazioneRef = useRef(null);
   const tentativiRiprovaRef = useRef(0);
 
-  // Riquadro del primo accesso / riapprovazione. Offline non si chiede:
-  // la risposta non potrebbe essere segnata sul server e la domanda
-  // resterebbe per il prossimo accesso online.
+  // Riquadro del primo accesso assoluto / primo dopo riattivazione.
+  // Non si mostra mai direttamente dal flag letto nel profilo (che
+  // poteva restare true se la vecchia segnatura della risposta era
+  // fallita, es. "accesso non autenticato"): prima il server consuma
+  // il flag in modo atomico e solo chi lo consuma lo vede, una volta
+  // e basta. Offline o consumo fallito: non si mostra e resta per il
+  // prossimo accesso online, senza doppioni.
   useEffect(() => {
-    if (richiediIniziale && navigator.onLine) setRichiestaAperta(true);
-  }, [richiediIniziale]);
+    if (!richiediIniziale || !userId) return undefined;
+    let annullato = false;
+    const tenta = () => {
+      if (annullato || !navigator.onLine) return;
+      let voce = richiesteIniziali.get(userId);
+      if (!voce) {
+        voce = { aperta: false, promessa: null };
+        voce.promessa = chiamaApi({ azione: 'richiesta-iniziale' }, userId)
+          .catch((e) => {
+            // Non mostrato: si riprova al ritorno online o al prossimo
+            // accesso. Mai mostrarlo senza consumo confermato.
+            if (richiesteIniziali.get(userId) === voce) richiesteIniziali.delete(userId);
+            throw e;
+          });
+        richiesteIniziali.set(userId, voce);
+      }
+      voce.promessa
+        .then((esito) => {
+          if (!annullato && esito?.mostra === true && !voce.aperta) {
+            voce.aperta = true;
+            setRichiestaAperta(true);
+          }
+        })
+        .catch(() => { /* riprova a 'online' o al prossimo accesso */ });
+    };
+    tenta();
+    window.addEventListener('online', tenta);
+    return () => {
+      annullato = true;
+      window.removeEventListener('online', tenta);
+    };
+  }, [richiediIniziale, userId]);
 
   const mostraPopUp = useCallback((testo, dettaglio = '') => {
     setPopUp({ testo, dettaglio });
@@ -352,16 +392,14 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
 
   const alClick = () => eseguiScelta(!attive);
 
-  // Risposta al riquadro SI/NO: si accoda subito la segnatura sul
-  // server senza ritardare la richiesta di permesso del SI; le chiamate
-  // notifiche sono serializzate, quindi stato/attiva partono dopo la
-  // segnatura e mai in parallelo con lo stesso token. NO disattiva
-  // anche un'eventuale subscription già attiva su questo telefono. Se
-  // la segnatura fallisce, la domanda ricomparirà al prossimo accesso.
+  // Risposta al riquadro SI/NO: il flag è già stato consumato sul
+  // server prima della comparsa, quindi qui non va segnata nessuna
+  // risposta e il riquadro non ricomparirà mai più, qualunque esito
+  // abbia l'attivazione sul telefono. NO disattiva anche un'eventuale
+  // subscription già attiva su questo telefono.
   const rispondiRichiesta = (si) => {
     if (inCorsoRef.current) return;
     setRichiestaAperta(false);
-    chiamaApi({ azione: 'risposta-richiesta' }, userId).catch(() => { /* si richiede al prossimo accesso */ });
     eseguiScelta(si);
   };
 

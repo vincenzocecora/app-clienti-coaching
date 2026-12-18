@@ -6,8 +6,10 @@ import { chiavePubblicaVapid } from '../../../../lib/push-server';
 // { azione: 'stato', endpoint }  -> { attiva, chiavePubblica }
 // { azione: 'attiva', subscription, userAgent } -> salva/riassegna il dispositivo
 // { azione: 'disattiva', endpoint } -> disattiva il dispositivo
-// { azione: 'risposta-richiesta' } -> segna risposta al riquadro SI/NO
-//   del primo accesso / riapprovazione (profiles.richiedi_notifiche)
+// { azione: 'richiesta-iniziale' } -> consuma in modo atomico il
+//   riquadro SI/NO del primo accesso / riapprovazione: { mostra }
+// { azione: 'risposta-richiesta' } -> compatibilità vecchi client:
+//   segna risposta al riquadro SI/NO (profiles.richiedi_notifiche)
 // Solo cliente approvato, solo per se stesso. L'endpoint è unico: se lo
 // stesso telefono passa a un altro account, la subscription si sposta.
 
@@ -35,6 +37,28 @@ export async function POST(req) {
     return NextResponse.json({ errore: 'Richiesta non valida.' }, { status: 400 });
   }
   const chiavePubblica = chiavePubblicaVapid();
+
+  if (body?.azione === 'richiesta-iniziale') {
+    // Consumo atomico PRIMA di mostrare il riquadro: l'update riesce
+    // solo se il flag è ancora true, quindi una sola richiesta (primo
+    // accesso assoluto, oppure primo dopo riattivazione dal coach)
+    // riceve mostra=true. Refresh, accessi successivi, doppie schede
+    // o risposte SI/NO non riuscite sul server non possono farlo
+    // ricomparire: il flag è già false da quando è stato mostrato.
+    // Se questa chiamata fallisce prima dell'update, il riquadro non
+    // viene mostrato e resta disponibile per il prossimo accesso.
+    const { data, error } = await admin
+      .from('profiles')
+      .update({ richiedi_notifiche: false })
+      .eq('id', user.id)
+      .eq('ruolo', 'cliente')
+      .eq('stato', 'approved')
+      .eq('richiedi_notifiche', true)
+      .select('id')
+      .maybeSingle();
+    if (error) return NextResponse.json({ errore: error.message }, { status: 500 });
+    return NextResponse.json({ ok: true, mostra: Boolean(data), richiediNotifiche: false, chiavePubblica });
+  }
 
   if (body?.azione === 'risposta-richiesta') {
     // La domanda SI/NO è stata posta e risposta (qualunque esito abbia
