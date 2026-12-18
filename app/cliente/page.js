@@ -11,6 +11,7 @@ import Tendina from '../../components/Tendina';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import TestoMessaggioChat from '../../components/TestoMessaggioChat';
 import { fetchAutenticata } from '../../lib/sessione-api';
+import { avvisaCoach } from '../../lib/notifica-coach-client';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 
 import { formattaData, ordinaSchedePerDataProgrammazione } from '../../lib/scheda';
@@ -287,6 +288,12 @@ export default function Cliente() {
     const { error } = await supabase.from('checks').insert({ id: idPeso, cliente_id: userId, peso, note: null });
     if (error && !/duplicate|already exists/i.test(error.message || '')) setMessaggio(`Errore: ${error.message}`);
     else {
+      // Banner al coach: se la consegna fallisce per un errore
+      // transitorio va in coda offline e riprova da sola; il peso
+      // resta comunque salvato e il messaggio qui non cambia.
+      if (!(await avvisaCoach({ tipo: 'peso', riferimentoId: idPeso }, userId))) {
+        accoda({ tipo: 'notifica-coach', clienteId: userId, tipoEvento: 'peso', riferimentoId: idPeso });
+      }
       idPesoRef.current = null;
       setMessaggio('Peso inviato al coach.');
       setPesoKg('');
@@ -336,6 +343,9 @@ export default function Cliente() {
     const { error } = await supabase.from('messaggi').insert({ id: idFeedback, cliente_id: userId, autore: 'cliente', testo: testoFeedback });
     if (error && !/duplicate|already exists/i.test(error.message || '')) setMessaggio(`Errore: ${error.message}`);
     else {
+      if (!(await avvisaCoach({ tipo: 'messaggio', riferimentoId: idFeedback }, userId))) {
+        accoda({ tipo: 'notifica-coach', clienteId: userId, tipoEvento: 'messaggio', riferimentoId: idFeedback });
+      }
       idFeedbackRef.current = null;
       setMessaggio('Messaggio inviato al coach.');
       setFeedback('');
