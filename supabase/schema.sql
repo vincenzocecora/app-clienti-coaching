@@ -5,7 +5,9 @@
 -- 20261218_notifiche_da_zero.sql (tabella unica notifiche_dispositivi,
 -- pulizia vecchie subscription/preferenze) e per ultimo in assoluto
 -- 20261218_promemoria_check_separato.sql (promemoria check isolato:
--- tabella log dedicata + RPC candidati, campanella/chat intatte).
+-- tabella log dedicata + RPC candidati, campanella/chat intatte) e
+-- 20261218_notifiche_coach.sql (campanella coach messaggi/peso/
+-- feedback macro + log anti-duplicati notifiche_coach_log).
 -- Questo file da solo non è lo stato
 -- finale di sicurezza e non va usato per ripristinare vecchie policy.
 
@@ -97,7 +99,23 @@ alter table public.schede enable row level security;
 alter table public.checks enable row level security;
 alter table public.messaggi enable row level security;
 alter table public.notifiche_dispositivi enable row level security;
+create table if not exists public.notifiche_coach_log (
+  id uuid primary key default gen_random_uuid(),
+  chiave text not null unique check (char_length(chiave) between 1 and 300),
+  cliente_id uuid not null references public.profiles(id) on delete cascade,
+  tipo text not null check (tipo in ('messaggio', 'peso', 'feedback-macro')),
+  riferimento text not null check (char_length(riferimento) between 1 and 200),
+  tentativi integer not null default 0 check (tentativi >= 0),
+  push_esito jsonb,
+  push_inviata_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 alter table public.promemoria_check_log enable row level security;
+alter table public.notifiche_coach_log enable row level security;
+revoke all on public.notifiche_coach_log from public, anon, authenticated;
+grant select, insert, update, delete on public.notifiche_coach_log to service_role;
 revoke all on public.promemoria_check_log from public, anon, authenticated;
 grant select, insert, update, delete on public.promemoria_check_log to service_role;
 
@@ -127,3 +145,13 @@ grant select, insert, update, delete on public.notifiche_dispositivi to authenti
 grant select, insert, update, delete on public.notifiche_dispositivi to service_role;
 grant select, insert, update, delete on public.messaggi to authenticated;
 grant select, insert, update, delete on public.messaggi to service_role;
+-- Campanella coach: propri dispositivi come il cliente i suoi
+-- (guardia/trigger aggiornati nella migrazione notifiche coach).
+drop policy if exists "dispositivi propri coach" on public.notifiche_dispositivi;
+create policy "dispositivi propri coach" on public.notifiche_dispositivi
+  for all using (
+    cliente_id = auth.uid() and public.is_coach()
+  )
+  with check (
+    cliente_id = auth.uid() and public.is_coach()
+  );
