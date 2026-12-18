@@ -134,3 +134,9 @@ create policy "coach gestisce messaggi" on public.messaggi
 -- (preferenze_notifiche: scelta attive/disattivate sul server per
 -- cliente+dispositivo, policy RLS e GRANT authenticated/service_role;
 -- logout/rientro non azzerano la scelta e il pop-up non ricompare).
+-- Consegna push zero con campanella attiva: vedi
+-- supabase/migrations/20261218_notifiche_consegna.sql e
+-- supabase/migrations/20261218_notifiche_consegna_zero.sql
+-- (riallineamento policy/GRANT push_subscriptions e
+-- preferenze_notifiche, indice endpoint; il codice unisce coach+admin,
+-- valida la coppia VAPID e gestisce la rotazione subscription).
