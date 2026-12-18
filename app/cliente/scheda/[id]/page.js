@@ -12,6 +12,7 @@ import TimerAllenamento from '../../../../components/TimerAllenamento';
 import GeneratoreAlimentare from '../../../../components/GeneratoreAlimentare';
 import CalcolatriceMacro from '../../../../components/CalcolatriceMacro';
 import Contatti from '../../../../components/Contatti';
+import { caricaTutteLeRighe } from '../../../../lib/paginazione-supabase';
 
 export default function SchedaCliente() {
   const params = useParams();
@@ -30,6 +31,8 @@ export default function SchedaCliente() {
   // per il target macro del periodo della data selezionata.
   const [schedeCliente, setSchedeCliente] = useState([]);
   const diarioDaSincronizzareRef = useRef(false);
+  const salvataggioInCorsoRef = useRef(null);
+  const salvataggioDaRipetereRef = useRef(false);
   // Sezione aperta: null = menu della scheda, altrimenti 'dati' | 'macro' | 'allenamento'.
   const [sezione, setSezione] = useState(null);
   // La sezione aperta sta anche nell'indirizzo (?sezione=...), così
@@ -65,7 +68,7 @@ export default function SchedaCliente() {
       try {
         const r = await supabase.from('schede').select('*').eq('id', params.id).eq('cliente_id', user.id).maybeSingle();
         if (!r.error) data = r.data;
-        const rt = await supabase.from('schede').select('*').eq('cliente_id', user.id);
+        const rt = await caricaTutteLeRighe(() => supabase.from('schede').select('*').eq('cliente_id', user.id).order('updated_at', { ascending: false }).order('id', { ascending: false }));
         if (!rt.error) tutte = rt.data;
       } catch { /* offline: snapshot */ }
       if (!(data && tutte)) {
@@ -173,7 +176,7 @@ export default function SchedaCliente() {
     }
   };
 
-  const salva = async () => {
+  const salvaInterno = async () => {
     const snapshot = datiRef.current;
     if (!snapshot || !userId) return;
     setSalvataggio('Salvataggio…');
@@ -219,6 +222,25 @@ export default function SchedaCliente() {
       if (datiRef.current === snapshot) setModificato(false);
       else setModificato(true);
     }
+  };
+
+  // Salvataggi serializzati: autosave, tasto Salva e pull-refresh in
+  // parallelo potevano scrivere snapshot vecchi sopra quelli nuovi.
+  // Se arriva una richiesta durante un salvataggio, alla fine si
+  // ripete una volta con i dati più recenti.
+  const salva = () => {
+    if (salvataggioInCorsoRef.current) {
+      salvataggioDaRipetereRef.current = true;
+      return salvataggioInCorsoRef.current;
+    }
+    const lavoro = (async () => {
+      do {
+        salvataggioDaRipetereRef.current = false;
+        await salvaInterno();
+      } while (salvataggioDaRipetereRef.current);
+    })().finally(() => { salvataggioInCorsoRef.current = null; });
+    salvataggioInCorsoRef.current = lavoro;
+    return lavoro;
   };
 
   // Salvataggio automatico 2 secondi dopo l'ultima modifica.
