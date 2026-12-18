@@ -120,6 +120,9 @@ create policy "coach gestisce messaggi" on public.messaggi
 -- supabase/migrations/20261218_promemoria_push.sql (messaggi.tipo,
 -- messaggi.chiave_promemoria, push_subscriptions, promemoria_check,
 -- policy e GRANT authenticated).
--- Riquadro SI/NO notifiche al primo accesso e dopo riapprovazione da
--- disattivato: vedi supabase/migrations/20261218_richiesta_notifiche.sql
--- (profiles.richiedi_notifiche + trigger su stato disabled -> approved).
+-- Riquadro SI/NO notifiche UNA SOLA VOLTA al primo accesso assoluto e
+-- una sola volta dopo riattivazione da disattivato: vedi
+-- supabase/migrations/20261218_richiesta_notifiche.sql e
+-- supabase/migrations/20261218_richiesta_notifiche_una_volta.sql
+-- (profiles.richiedi_notifiche consumato atomicamente prima della
+-- comparsa + trigger su stato disabled -> approved).
