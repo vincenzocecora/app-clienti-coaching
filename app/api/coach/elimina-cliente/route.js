@@ -40,17 +40,13 @@ export async function POST(req) {
     return NextResponse.json({ errore: target ? 'Non puoi eliminare un account coach.' : 'Cliente non trovato.' }, { status: target ? 403 : 404 });
   }
 
-  // Cancellazione in ordine: subscription/preferenze notifiche,
+  // Cancellazione in ordine: dispositivi notifiche,
   // messaggi, check, schede, profilo, poi account Auth. Le prime due
   // cadrebbero comunque in cascade col profilo, ma esplicite qui non
   // resta nessuna subscription attiva verso un account eliminato se
   // un passaggio successivo fallisce.
-  const { error: subError } = await admin.from('push_subscriptions').delete().eq('cliente_id', userId);
+  const { error: subError } = await admin.from('notifiche_dispositivi').delete().eq('cliente_id', userId);
   if (subError) return NextResponse.json({ errore: subError.message }, { status: 500 });
-  const { error: prefError } = await admin.from('preferenze_notifiche').delete().eq('cliente_id', userId);
-  if (prefError && !/does not exist|schema cache/i.test(prefError.message || '')) {
-    return NextResponse.json({ errore: prefError.message }, { status: 500 });
-  }
   // I messaggi vanno eliminati prima del profilo: altrimenti il vincolo
   // cliente_id -> profiles blocca l'eliminazione del cliente intero.
   const { error: messaggiError } = await admin.from('messaggi').delete().eq('cliente_id', userId);

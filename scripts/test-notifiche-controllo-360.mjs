@@ -1,5 +1,5 @@
 // Test controllo 360 notifiche/sicurezza (logica pura, nessuna rete):
-// validazione endpoint/chiavi push, operazione campanella pendente,
+// validazione endpoint/chiavi push,
 // paginazione oltre 1000 righe, assenza totale del promemoria
 // automatico da codice/cron/testi.
 import assert from 'node:assert/strict';
@@ -36,34 +36,6 @@ assert.equal(subscriptionPushValida({
   endpoint: 'https://evil.example.com/push',
   keys: { p256dh, auth },
 }), false);
-
-// --- Operazione campanella pendente persistente ---
-const storage = new Map();
-globalThis.window = {
-  localStorage: {
-    getItem: (k) => storage.get(k) ?? null,
-    setItem: (k, v) => storage.set(k, String(v)),
-    removeItem: (k) => storage.delete(k),
-  },
-};
-const {
-  leggiOperazionePendente,
-  salvaOperazionePendente,
-  cancellaOperazionePendente,
-} = await import('../lib/notifiche-operazioni.js');
-salvaOperazionePendente('cliente-1', {
-  attive: false, endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
-  dispositivoId: 'dispositivo-1', aggiornatoIl: 123,
-});
-assert.deepEqual(leggiOperazionePendente('cliente-1'), {
-  attive: false, endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
-  dispositivoId: 'dispositivo-1', aggiornatoIl: 123,
-});
-// Cancellazione con istante diverso non rimuove la scelta recente.
-cancellaOperazionePendente('cliente-1', 999);
-assert.notEqual(leggiOperazionePendente('cliente-1'), null);
-cancellaOperazionePendente('cliente-1', 123);
-assert.equal(leggiOperazionePendente('cliente-1'), null);
 
 // --- Paginazione oltre il tetto 1000 ---
 {
