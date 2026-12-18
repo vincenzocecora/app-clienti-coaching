@@ -1,5 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
+import { utenteAutorizzato } from '../../../../lib/api-auth';
 
 // POST /api/cliente/messaggi-letti
 // Segna come letti solo i messaggi del coach appartenenti al cliente
@@ -7,28 +7,17 @@ import { NextResponse } from 'next/server';
 // RLS non danno al cliente un UPDATE generico sulla tabella messaggi:
 // senza questa rotta il campo letto restava false a ogni nuovo accesso.
 export async function POST(req) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const serviceKey = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !anon || !serviceKey) {
-    return NextResponse.json({ errore: 'Configurazione Supabase mancante sul server.' }, { status: 500 });
-  }
-
-  const authHeader = req.headers.get('authorization') || '';
-  const token = authHeader.replace(/^Bearer\s+/i, '');
-  if (!token) return NextResponse.json({ errore: 'Accesso non autenticato.' }, { status: 401 });
-
-  const client = createClient(url, anon, { global: { headers: { Authorization: `Bearer ${token}` } } });
-  const { data: { user } } = await client.auth.getUser(token);
-  if (!user) return NextResponse.json({ errore: 'Accesso non autenticato.' }, { status: 401 });
-
-  const { data: profile } = await client
-    .from('profiles')
-    .select('ruolo, stato')
-    .eq('id', user.id)
-    .maybeSingle();
-  if (!profile || profile.ruolo !== 'cliente' || profile.stato !== 'approved') {
-    return NextResponse.json({ errore: 'Solo il cliente approvato può segnare i propri messaggi come letti.' }, { status: 403 });
+  const { user, admin, utente, errore } = await utenteAutorizzato(req, { ruoli: ['cliente'], stati: ['approved'] });
+  if (errore) {
+    // Messaggio storico per profilo non approvato; auth transitoria
+    // e token invalido restano distinti (503/401) per le riprove.
+    if (errore.status === 403) {
+      return NextResponse.json(
+        { errore: 'Solo il cliente approvato può segnare i propri messaggi come letti.' },
+        { status: 403 },
+      );
+    }
+    return errore;
   }
 
   let body;
@@ -48,7 +37,11 @@ export async function POST(req) {
     return NextResponse.json({ errore: 'Id messaggi non validi.' }, { status: 400 });
   }
 
-  const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  // RPC security definer: segna letti solo i messaggi coach del
+  // cliente autenticato approvato, senza dipendere dai GRANT
+  // service_role. Admin solo come ripiego se la RPC non è migrata.
+  const rpc = await utente.rpc('segna_messaggi_letti', { ids_input: ids });
+  if (!rpc.error) return NextResponse.json({ ok: true, ids });
   const { error } = await admin
     .from('messaggi')
     .update({ letto: true })
