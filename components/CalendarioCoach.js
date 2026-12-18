@@ -24,9 +24,13 @@ const titoloGiorno = (iso) => {
 // programmazione l'appuntamento resta solo nel calendario, nessuna
 // scheda viene creata. Se il promemoria di quel check è già stato
 // inviato, nel menu compare l'avviso solo-coach: nessun messaggio
-// automatico di correzione, avvisa lui il cliente in chat.
+// automatico di correzione, avvisa lui il cliente in chat. Un nome
+// inserito a mano si può associare manualmente a un cliente
+// dell'elenco (ricerca libera con suggerimenti): con scheda
+// l'appuntamento si sincronizza sul Prossimo check, senza scheda
+// resta solo nel calendario sotto quel cliente.
 export default function CalendarioCoach({
-  clienti, schede, appuntamentiSenzaScheda = [], promemoriaInviati = [], onSalvaCheck,
+  clienti, schede, appuntamentiSenzaScheda = [], promemoriaInviati = [], onSalvaCheck, onAssociaCheck,
 }) {
   const oggi = new Date();
   const [meseVista, setMeseVista] = useState({ anno: oggi.getFullYear(), mese: oggi.getMonth() });
@@ -34,6 +38,7 @@ export default function CalendarioCoach({
   const [menuClienteId, setMenuClienteId] = useState(null);
   const [confermaEliminaId, setConfermaEliminaId] = useState(null);
   const [modifica, setModifica] = useState(null); // { clienteId, data, ora }
+  const [associa, setAssocia] = useState(null); // { id, testo, confermaId } nome manuale -> cliente elenco
   const [aggiunta, setAggiunta] = useState({ clienteId: '', nomeManuale: '', testo: '', data: isoDaData(oggi), ora: '' });
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState(false);
@@ -63,13 +68,21 @@ export default function CalendarioCoach({
     [vociClienti, aggiunta.clienteId, aggiunta.nomeManuale, aggiunta.testo],
   );
   const nomeManuale = nomeCalendarioValido(aggiunta.testo);
+  // Suggerimenti associazione: solo clienti registrati dell'elenco
+  // (mai altre righe manuali), man mano che il coach scrive.
+  const suggerimentiAssocia = useMemo(
+    () => (associa && !associa.confermaId
+      ? suggerimentiClientiCalendario(vociClienti.filter((voce) => !voce.manuale), associa.testo)
+      : []),
+    [vociClienti, associa],
+  );
   const delGiorno = perGiorno.get(giornoSel) || [];
   const celle = celleMese(meseVista.anno, meseVista.mese);
   const oggiIso = isoDaData(oggi);
 
   const cambiaMese = (delta) => {
     setMeseVista((v) => spostaMese(v.anno, v.mese, delta));
-    setMenuClienteId(null); setConfermaEliminaId(null); setModifica(null);
+    setMenuClienteId(null); setConfermaEliminaId(null); setModifica(null); setAssocia(null);
   };
 
   // Swipe dito sul calendario: sinistra = mese successivo,
@@ -110,6 +123,22 @@ export default function CalendarioCoach({
     if (ok) { setConfermaEliminaId(null); setMenuClienteId(null); }
   };
 
+  // Associazione manuale nome inserito -> cliente dell'elenco:
+  // se quel cliente ha già un check diverso, prima conferma sul
+  // posto (il suo check verrebbe sostituito da questo appuntamento).
+  const associaCliente = async (appuntamento, voce) => {
+    setErrore(''); setSalvataggio(true);
+    const ok = await onAssociaCheck(appuntamento, voce);
+    setSalvataggio(false);
+    if (ok) { setAssocia(null); setMenuClienteId(null); }
+  };
+  const scegliAssociazione = (appuntamento, voce) => {
+    const checkDiverso = dataIsoValida(voce.data)
+      && (voce.data !== appuntamento.data || (voce.ora || '') !== (appuntamento.ora || ''));
+    if (checkDiverso) setAssocia({ ...associa, confermaId: voce.cliente.id });
+    else associaCliente(appuntamento, voce);
+  };
+
   const stileInput = { fontSize: 16, color: '#000', padding: 6, minWidth: 0 };
 
   return (
@@ -131,7 +160,7 @@ export default function CalendarioCoach({
           <button
             key={iso}
             type="button"
-            onClick={() => { setGiornoSel(iso); setMenuClienteId(null); setConfermaEliminaId(null); setModifica(null); }}
+            onClick={() => { setGiornoSel(iso); setMenuClienteId(null); setConfermaEliminaId(null); setModifica(null); setAssocia(null); }}
             aria-label={titoloGiorno(iso)}
             aria-pressed={iso === giornoSel}
             style={{
@@ -159,7 +188,7 @@ export default function CalendarioCoach({
         <div key={a.cliente.id} style={{ marginBottom: 5 }}>
           <button
             type="button"
-            onClick={() => { setMenuClienteId(menuClienteId === a.cliente.id ? null : a.cliente.id); setConfermaEliminaId(null); setModifica(null); }}
+            onClick={() => { setMenuClienteId(menuClienteId === a.cliente.id ? null : a.cliente.id); setConfermaEliminaId(null); setModifica(null); setAssocia(null); }}
             aria-expanded={menuClienteId === a.cliente.id}
             style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000' }}
           >
@@ -179,11 +208,67 @@ export default function CalendarioCoach({
                 <button type="button" className="btn pericolo" disabled={salvataggio} onClick={() => elimina(a)}>{salvataggio ? 'Eliminazione…' : 'Elimina'}</button>
               </div>
             ) : (
-              <div style={{ display: 'flex', gap: 5, marginTop: 5 }}>
-                <button type="button" className="btn secondario" onClick={() => { setModifica({ clienteId: a.cliente.id, data: a.data, ora: a.ora || '' }); setErrore(''); }}>Modifica</button>
-                <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaId(a.cliente.id)}>Elimina</button>
+              <div style={{ display: 'flex', gap: 5, marginTop: 5, flexWrap: 'wrap' }}>
+                <button type="button" className="btn secondario" onClick={() => { setModifica({ clienteId: a.cliente.id, data: a.data, ora: a.ora || '' }); setAssocia(null); setErrore(''); }}>Modifica</button>
+                <button type="button" className="btn pericolo" onClick={() => { setConfermaEliminaId(a.cliente.id); setAssocia(null); }}>Elimina</button>
+                {a.manuale && (
+                  <button type="button" className="btn secondario" aria-expanded={associa?.id === a.cliente.id} onClick={() => { setAssocia(associa?.id === a.cliente.id ? null : { id: a.cliente.id, testo: '', confermaId: '' }); setErrore(''); }}>Associa cliente</button>
+                )}
               </div>
             )
+          )}
+          {menuClienteId === a.cliente.id && a.manuale && associa?.id === a.cliente.id && modifica?.clienteId !== a.cliente.id && confermaEliminaId !== a.cliente.id && (
+            <div style={{ marginTop: 5 }}>
+              {associa.confermaId ? (() => {
+                const voce = vocePerCliente.get(associa.confermaId);
+                if (!voce) return null;
+                const [anno, mese, giorno] = voce.data.split('-');
+                return (
+                  <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 12, fontWeight: 700 }}>
+                      {nomeCliente(voce.cliente)} ha già un check il {giorno}-{mese}-{anno}{voce.ora ? ` alle ${voce.ora}` : ''}. Sostituirlo con questo appuntamento?
+                    </span>
+                    <button type="button" className="btn secondario" disabled={salvataggio} onClick={() => setAssocia({ ...associa, confermaId: '' })}>Annulla</button>
+                    <button type="button" className="btn" disabled={salvataggio} onClick={() => associaCliente(a, voce)}>{salvataggio ? 'Associazione…' : 'Associa'}</button>
+                  </div>
+                );
+              })() : (
+                <>
+                  <input
+                    type="text"
+                    aria-label="Cerca cliente da associare"
+                    value={associa.testo}
+                    onChange={(e) => setAssocia({ ...associa, testo: e.target.value, confermaId: '' })}
+                    placeholder="Cerca cliente da associare"
+                    autoComplete="off"
+                    className="no-zoom"
+                    style={{ ...stileInput, width: '100%', boxSizing: 'border-box', height: 32, padding: '3px 8px', lineHeight: 1.1 }}
+                  />
+                  {suggerimentiAssocia.length > 0 && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
+                      {suggerimentiAssocia.map((voce) => (
+                        <button
+                          key={voce.cliente.id}
+                          type="button"
+                          disabled={salvataggio}
+                          onClick={() => scegliAssociazione(a, voce)}
+                          style={{ width: '100%', textAlign: 'left', background: '#fff', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000' }}
+                        >
+                          <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{nomeCliente(voce.cliente)}</span>
+                          <span style={{ display: 'block', fontSize: 11, color: '#666', marginTop: 1 }}>
+                            {voce.scheda ? 'Scheda presente · sincronizza Prossimo check' : 'Senza programmazione · solo calendario'}
+                            {dataIsoValida(voce.data) ? ' · check già presente' : ''}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {associa.testo.trim() && suggerimentiAssocia.length === 0 && (
+                    <p className="etichetta" style={{ margin: '5px 0 0' }}>Nessun cliente trovato.</p>
+                  )}
+                </>
+              )}
+            </div>
           )}
           {modifica?.clienteId === a.cliente.id && (
             <div style={{ marginTop: 5 }}>
