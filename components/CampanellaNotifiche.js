@@ -85,8 +85,8 @@ async function registrazioneSW() {
   return registrazione;
 }
 
-async function chiamaApi(corpo, userId) {
-  const risposta = await fetchAutenticata('/api/cliente/notifiche', {
+async function chiamaApi(corpo, userId, endpoint = '/api/cliente/notifiche') {
+  const risposta = await fetchAutenticata(endpoint, {
     method: 'POST',
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json' },
@@ -136,7 +136,14 @@ function tokenRichiesta(userId) {
   }
 }
 
-export default function CampanellaNotifiche({ richiediIniziale = false, userId = null }) {
+export default function CampanellaNotifiche({
+  richiediIniziale = false,
+  userId = null,
+  // Stessa campanella per cliente (predefinita) e coach: cambia solo
+  // la rotta che salva scelta/subscription per il proprio account.
+  endpoint = '/api/cliente/notifiche',
+  altezza = 26,
+}) {
   // Primo paint dalla scelta salvata sul telefono: attiva subito,
   // nessun flash disattivate in attesa del server.
   const [attive, setAttive] = useState(
@@ -179,11 +186,11 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
       dispositivoId: idDispositivo(),
       subscription: subscription.toJSON(),
       userAgent: navigator.userAgent,
-    }, userId);
+    }, userId, endpoint);
     if (esito?.ok !== true || esito?.salvata !== true) {
       throw new Error('Salvataggio notifiche non confermato dal server.');
     }
-  }, [userId]);
+  }, [userId, endpoint]);
 
   // Riallineamento semplice a ingresso/refresh/ritorno online:
   // il server dice la scelta; attive+permesso risalva una
@@ -196,7 +203,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     sincronizzandoRef.current = true;
     const utente = userId;
     try {
-      const stato = await chiamaApi({ azione: 'stato', dispositivoId: idDispositivo() }, utente);
+      const stato = await chiamaApi({ azione: 'stato', dispositivoId: idDispositivo() }, utente, endpoint);
       if (utenteRef.current !== utente || occupataRef.current) return;
 
       let scelta = stato.scelta;
@@ -208,7 +215,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
           scelta = locale === 'attive';
           await chiamaApi({
             azione: 'scelta', dispositivoId: idDispositivo(), attive: scelta, userAgent: navigator.userAgent,
-          }, utente);
+          }, utente, endpoint);
         }
       }
       if (scelta === null) { setAttive(false); return; }
@@ -236,7 +243,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
             dispositivoId: idDispositivo(),
             subscription: sub.toJSON(),
             userAgent: navigator.userAgent,
-          }, utente);
+          }, utente, endpoint);
         }
       }
       if (utenteRef.current === utente && !occupataRef.current) setAttive(true);
@@ -249,7 +256,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     } finally {
       sincronizzandoRef.current = false;
     }
-  }, [userId, attivaConChiave]);
+  }, [userId, attivaConChiave, endpoint]);
 
   useEffect(() => {
     sincronizza();
@@ -272,14 +279,14 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     const tenta = () => {
       if (annullato || richiestaTentataRef.current || !navigator.onLine) return;
       richiestaTentataRef.current = true;
-      chiamaApi({ azione: 'richiesta-iniziale', token: tokenRichiesta(userId) }, userId)
+      chiamaApi({ azione: 'richiesta-iniziale', token: tokenRichiesta(userId) }, userId, endpoint)
         .then((esito) => { if (!annullato && esito?.mostra === true) setRichiestaAperta(true); })
         .catch(() => { richiestaTentataRef.current = false; });
     };
     tenta();
     window.addEventListener('online', tenta);
     return () => { annullato = true; window.removeEventListener('online', tenta); };
-  }, [richiediIniziale, userId]);
+  }, [richiediIniziale, userId, endpoint]);
 
   const eseguiScelta = async (vuoleAttive) => {
     if (occupataRef.current) return;
@@ -298,14 +305,14 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
         }
         await chiamaApi({
           azione: 'scelta', dispositivoId: idDispositivo(), attive: false, userAgent: navigator.userAgent,
-        }, userId).catch(() => { /* scelta locale resta, sync riallinea */ });
+        }, userId, endpoint).catch(() => { /* scelta locale resta, sync riallinea */ });
         return;
       }
       if (!supportate()) {
         setAttive(false);
         await chiamaApi({
           azione: 'scelta', dispositivoId: idDispositivo(), attive: true, userAgent: navigator.userAgent,
-        }, userId).catch(() => {});
+        }, userId, endpoint).catch(() => {});
         const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
         mostraPopUp('notifiche disattivate', iphone
           ? 'Aggiungi l\'app alla schermata Home, poi tocca la campanella.'
@@ -317,11 +324,11 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
         setAttive(false);
         await chiamaApi({
           azione: 'scelta', dispositivoId: idDispositivo(), attive: true, userAgent: navigator.userAgent,
-        }, userId).catch(() => {});
+        }, userId, endpoint).catch(() => {});
         mostraPopUp('notifiche disattivate', 'Permesso non concesso nelle impostazioni del telefono.');
         return;
       }
-      const stato = await chiamaApi({ azione: 'stato', dispositivoId: idDispositivo() }, userId);
+      const stato = await chiamaApi({ azione: 'stato', dispositivoId: idDispositivo() }, userId, endpoint);
       await attivaConChiave(stato.chiavePubblica);
       setAttive(true);
       mostraPopUp('notifiche attivate');
@@ -342,7 +349,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     setRichiestaErrore('');
     try {
       const esito = await chiamaApi(
-        { azione: 'risposta-richiesta', token: tokenRichiesta(userId) }, userId,
+        { azione: 'risposta-richiesta', token: tokenRichiesta(userId) }, userId, endpoint,
       );
       setRichiestaAperta(false);
       if (esito?.consumata === true) eseguiScelta(si);
@@ -364,7 +371,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
         title={attive ? 'Notifiche attivate' : 'Notifiche disattivate'}
         aria-label={attive ? 'Notifiche attivate, tocca per disattivarle' : 'Notifiche disattivate, tocca per attivarle'}
         aria-pressed={attive}
-        style={{ background: 'none', border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 8px', fontSize: 11, cursor: inCorso ? 'wait' : 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', opacity: attive ? (inCorso ? 0.6 : 1) : 0.35 }}
+        style={{ background: 'none', border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: altezza, minHeight: altezza, padding: '0 8px', fontSize: 11, cursor: inCorso ? 'wait' : 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', opacity: attive ? (inCorso ? 0.6 : 1) : 0.35 }}
       >
         <IconaCampanella sbarrata={!attive} />
       </button>
