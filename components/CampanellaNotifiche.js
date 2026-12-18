@@ -18,9 +18,12 @@ import { sessioneApi } from '../lib/sessione-api';
 // refresh, accessi successivi e risposte non segnate non possono
 // farlo ricomparire. Resta la campanella per cambiare idea.
 //
-// Stato icona rigoroso: campanella normale e pop-up "notifiche
-// attivate" SOLO dopo che il server ha confermato la subscription
-// salvata per questo cliente/dispositivo.
+// Stato icona iniziale immediato: al primo paint (refresh, ingresso
+// e ritorno in home) la campanella nasce già dalla preferenza
+// salvata sul telefono per questo cliente, senza flash
+// "disattivate" per i 2-3 secondi della sincronizzazione. La
+// sincronizzazione server poi conferma/corregge in background;
+// pop-up "notifiche attivate" resta solo dopo salvataggio confermato.
 //
 // Impostazione persistente account+dispositivo: la scelta
 // attive/disattivate è salvata sul server (preferenze_notifiche) e
@@ -48,7 +51,8 @@ function IconaCampanella({ sbarrata }) {
 
 const supportate = () => typeof window !== 'undefined'
   && 'serviceWorker' in navigator
-  && 'Notification' in window;
+  && 'Notification' in window
+  && 'PushManager' in window;
 
 const permessoConcesso = () => supportate() && Notification.permission === 'granted';
 
@@ -60,7 +64,7 @@ const chiavePreferenza = (userId) => `notifiche-campanella:${userId}`;
 // vecchia preferenza "attive" (e viceversa). Formato vecchio
 // ("attive"/"disattivate" senza istante) resta leggibile.
 function leggiPreferenzaDettaglio(userId) {
-  if (!userId) return null;
+  if (!userId || typeof window === 'undefined') return null;
   try {
     const grezzo = window.localStorage.getItem(chiavePreferenza(userId));
     if (!grezzo) return null;
@@ -190,22 +194,52 @@ function chiamaApi(corpo, userId) {
   return lavoro;
 }
 
-async function creaSubscription(registrazione, userId) {
+async function chiavePubblicaCorrente(userId) {
   // Chiave pubblica VAPID già nel bundle client (NEXT_PUBLIC_*):
   // niente chiamata preliminare al server prima di subscribe, così
   // un errore transitorio della rotta non impedisce nemmeno la
   // creazione della subscription sul telefono. Solo se l'env client
   // manca si chiede la chiave al server insieme allo stato.
-  let chiavePubblica = String(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '').trim();
+  let chiavePubblica = String(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '').trim().replace(/^['"]|['"]$/g, '');
   if (!chiavePubblica) {
     const stato = await chiamaApi({ azione: 'stato', dispositivoId: idDispositivo(), endpoint: '' }, userId);
-    chiavePubblica = stato.chiavePubblica || '';
+    chiavePubblica = String(stato.chiavePubblica || '').trim();
   }
   if (!chiavePubblica) throw new Error('Notifiche non ancora configurate sul server.');
-  return registrazione.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: chiaveInByte(chiavePubblica),
-  });
+  return chiavePubblica;
+}
+
+function stessaChiaveVapid(subscription, chiavePubblica) {
+  try {
+    const attuale = subscription?.options?.applicationServerKey;
+    if (!attuale) return false;
+    const byteAttuali = new Uint8Array(attuale);
+    const byteAttesi = chiaveInByte(chiavePubblica);
+    return byteAttuali.length === byteAttesi.length
+      && byteAttuali.every((byte, i) => byte === byteAttesi[i]);
+  } catch { return false; }
+}
+
+// Subscription valida per la chiave VAPID corrente. Una subscription
+// creata con una chiave precedente (copia Home riaggiunta, chiavi
+// rigenerate) resta "attiva" sul telefono e sul server ma il push
+// service rifiuta ogni invio firmato con la chiave nuova: va
+// disiscritta e ricreata, altrimenti campanella attiva e nessun
+// banner mai.
+async function subscriptionValida(registrazione, userId, esistente = null) {
+  const chiavePubblica = await chiavePubblicaCorrente(userId);
+  let subscription = esistente || await registrazione.pushManager.getSubscription();
+  if (subscription && !stessaChiaveVapid(subscription, chiavePubblica)) {
+    try { await subscription.unsubscribe(); } catch { /* ricrea comunque */ }
+    subscription = null;
+  }
+  if (!subscription) {
+    subscription = await registrazione.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: chiaveInByte(chiavePubblica),
+    });
+  }
+  return subscription;
 }
 
 async function salvaSulServer(subscription, userId) {
@@ -237,9 +271,18 @@ async function salvaPreferenzaSulServer(attive, endpoint, userId) {
 }
 
 export default function CampanellaNotifiche({ richiediIniziale = false, userId = null }) {
-  // Sbarrata finché il server non conferma la subscription salvata:
-  // la sola scelta ricordata sul telefono non accende l'icona.
-  const [attive, setAttive] = useState(false);
+  // Stato iniziale sincrono dalla preferenza salvata per questo
+  // cliente: "attive" -> campanella normale piena subito al primo
+  // paint, "disattivate"/nessuna scelta -> sbarrata semitrasparente.
+  // Niente attesa della sincronizzazione server (che richiede
+  // service worker + chiamata API e faceva vedere "disattivate"
+  // per 2-3 secondi a ogni refresh/ingresso/ritorno in home).
+  // La home monta la campanella solo lato client, a caricamento
+  // finito e con userId noto: la lettura localStorage qui è sicura
+  // e non crea differenze di idratazione.
+  const [attive, setAttive] = useState(
+    () => leggiPreferenza(userId) === 'attive' && permessoConcesso(),
+  );
   const [inCorso, setInCorso] = useState(false);
   const [popUp, setPopUp] = useState(null); // { testo, dettaglio }
   const [bounce, setBounce] = useState(0);
@@ -410,10 +453,8 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
             tentativiRiprovaRef.current = 0;
             return;
           }
-          if (!subscription) {
-            subscription = await creaSubscription(registrazione, userId);
-            if (!ancoraValida()) return;
-          }
+          subscription = await subscriptionValida(registrazione, userId, subscription);
+          if (!ancoraValida()) return;
           await salvaSulServer(subscription, userId);
           if (!ancoraValida()) return;
           setAttive(true);
@@ -425,11 +466,15 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
         setAttive(false);
         tentativiRiprovaRef.current = 0;
       } catch {
-        // Auth/rete/salvataggio non confermati: sbarrata, niente
-        // "attivate", ma la scelta ricordata NON viene ribaltata:
-        // si riprova in background e al rientro.
+        // Auth/rete/salvataggio non confermati: niente pop-up
+        // "attivate" e scelta ricordata NON ribaltata; l'icona resta
+        // com'era dalla preferenza salvata (normale se "attive",
+        // sbarrata altrimenti) invece di lampeggiare "disattivate"
+        // a ogni errore transitorio. Si riprova in background e al
+        // rientro; una correzione definitiva arriva solo da una
+        // sincronizzazione riuscita o da una scelta esplicita.
         if (!ancoraValida()) return;
-        setAttive(false);
+        setAttive(preferenzaLocale === 'attive' && permessoConcesso());
         if (preferenzaLocale === 'attive' && tentativiRiprovaRef.current < 5) {
           tentativiRiprovaRef.current += 1;
           clearTimeout(timerRiprova.current);
@@ -490,8 +535,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     let subscription = null;
     try {
       const registrazione = await registrazioneSW();
-      subscription = await registrazione.pushManager.getSubscription();
-      if (!subscription) subscription = await creaSubscription(registrazione, userId);
+      subscription = await subscriptionValida(registrazione, userId);
       await salvaSulServer(subscription, userId);
     } catch (e) {
       // Intento "attive" persistente sul server anche se

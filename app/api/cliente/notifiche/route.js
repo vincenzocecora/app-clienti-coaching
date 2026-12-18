@@ -141,6 +141,20 @@ async function salvaPreferenza(utente, admin, userId, dispositivoId, attive, end
     if (tabellaPreferenzeAssente(error)) return { salvata: false, assente: true };
     throw new Error(error.message);
   }
+  // Allinea anche eventuali vecchie righe dello stesso endpoint
+  // (allineamento migrazione / id dispositivo precedente): una
+  // vecchia "disattivate" non deve restare a bloccare i banner dopo
+  // la riattivazione. Best effort: l'invio usa comunque la riga piu
+  // recente per endpoint.
+  if (endpointValido(endpoint)) {
+    try {
+      await conRipiegoAdmin(utente, admin, (client) => client
+        .from('preferenze_notifiche')
+        .update({ attive, updated_at: adesso })
+        .eq('cliente_id', userId)
+        .eq('endpoint', endpoint));
+    } catch { /* la riga principale e salvata */ }
+  }
   return {
     salvata: data?.cliente_id === userId
       && data?.dispositivo_id === dispositivoId
