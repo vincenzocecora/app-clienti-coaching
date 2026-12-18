@@ -42,7 +42,16 @@ Cosa fa:
    riquadro SI/NO dopo riapprovazione da disattivato) e
    `supabase/migrations/20261218_richiesta_notifiche_una_volta.sql`
    (azzera i flag rimasti true a chi il riquadro lo ha già visto e
-   ribadisce il trigger: il riquadro compare una sola volta).
+   ribadisce il trigger: il riquadro compare una sola volta) e
+   `supabase/migrations/20261218_notifiche_grant_service_role.sql`
+   (GRANT `service_role` sulle tabelle usate da rotte server/cron —
+   service_role bypassa la RLS ma non i GRANT: senza, la rotta
+   notifiche rispondeva «Verifica account non riuscita.» e la
+   campanella restava sbarrata — più RPC atomica
+   `consuma_richiesta_notifiche`). Il codice usa comunque prima il
+   client dell'utente autenticato, quindi l'attivazione campanella
+   funziona anche prima di questa migrazione; eseguirla comunque
+   per cron promemoria e riassegnazione endpoint tra account.
 2. **Chiavi VAPID** (una sola volta, non rigenerarle dopo: le
    subscription esistenti smetterebbero di funzionare):
    `npx web-push generate-vapid-keys`
