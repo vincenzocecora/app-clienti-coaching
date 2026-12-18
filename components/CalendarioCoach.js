@@ -67,15 +67,92 @@ function RotellaOrario({ valore, onScegli, disabilitato }) {
   );
 }
 
+// Tasto orario nuovo appuntamento: lo scroll avviene direttamente
+// sul tasto (dito o rotella mouse), senza tendina/rotella separata.
+// Ogni scatto cambia l'orario di 30 minuti; preset 09:00.
+function TastoOrarioScroll({ valore, onCambia, disabilitato }) {
+  const tastoRef = useRef(null);
+  const statoRef = useRef(null);
+  const toccoYRef = useRef(null);
+  const accumuloRuotaRef = useRef(0);
+  statoRef.current = { valore, onCambia, disabilitato };
+
+  useEffect(() => {
+    const el = tastoRef.current;
+    if (!el) return undefined;
+    const cambia = (delta) => {
+      const stato = statoRef.current;
+      if (!stato || stato.disabilitato || !delta) return;
+      const indice = ORARI_MEZZORA.indexOf(stato.valore);
+      const attuale = indice >= 0 ? indice : ORARI_MEZZORA.indexOf('09:00');
+      const nuovo = Math.min(ORARI_MEZZORA.length - 1, Math.max(0, attuale + delta));
+      if (nuovo !== attuale) stato.onCambia(ORARI_MEZZORA[nuovo]);
+    };
+    const suRuota = (e) => {
+      e.preventDefault();
+      accumuloRuotaRef.current += e.deltaY;
+      if (Math.abs(accumuloRuotaRef.current) >= 40) {
+        cambia(accumuloRuotaRef.current > 0 ? 1 : -1);
+        accumuloRuotaRef.current = 0;
+      }
+    };
+    const suTocco = (e) => {
+      const t = e.touches?.[0];
+      if (!t || toccoYRef.current === null) return;
+      e.preventDefault();
+      const dy = toccoYRef.current - t.clientY; // dito in su = orario avanti
+      if (Math.abs(dy) >= 18) {
+        cambia(dy > 0 ? 1 : -1);
+        toccoYRef.current = t.clientY;
+      }
+    };
+    el.addEventListener('wheel', suRuota, { passive: false });
+    el.addEventListener('touchmove', suTocco, { passive: false });
+    return () => {
+      el.removeEventListener('wheel', suRuota);
+      el.removeEventListener('touchmove', suTocco);
+    };
+  }, []);
+
+  const cambiaTastiera = (delta) => {
+    if (disabilitato) return;
+    const indice = ORARI_MEZZORA.indexOf(valore);
+    const attuale = indice >= 0 ? indice : ORARI_MEZZORA.indexOf('09:00');
+    const nuovo = Math.min(ORARI_MEZZORA.length - 1, Math.max(0, attuale + delta));
+    if (nuovo !== attuale) onCambia(ORARI_MEZZORA[nuovo]);
+  };
+
+  return (
+    <button
+      ref={tastoRef}
+      type="button"
+      aria-label="Orario check, scorri sul tasto per cambiarlo a intervalli di 30 minuti"
+      title="Scorri sul tasto per cambiare orario"
+      data-no-pull-refresh
+      disabled={disabilitato}
+      onTouchStart={(e) => { toccoYRef.current = e.touches?.[0]?.clientY ?? null; }}
+      onTouchEnd={() => { toccoYRef.current = null; }}
+      onTouchCancel={() => { toccoYRef.current = null; }}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); cambiaTastiera(1); }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); cambiaTastiera(-1); }
+      }}
+      style={{ height: 28, minHeight: 28, minWidth: 58, background: '#fff', border: '1px solid #b4b4b4', borderRadius: 6, cursor: 'ns-resize', color: '#4d0000', fontSize: 13, fontWeight: 800, padding: '2px 6px', lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}
+    >{valore}</button>
+  );
+}
+
 // Calendario appuntamenti sotto la barra COACH: swipe dito mese-mese,
 // click data -> elenco del giorno (orario a sinistra). Sugli
 // appuntamenti già segnati: tocco sull'orario = rotella scroll
 // 30 minuti sul posto (modifica diretta); a destra tasto calendario
 // con cerchietto = pop-up cambia data (con elenco appuntamenti del
 // giorno scelto, orario a sinistra) e tasto X = elimina con
-// conferma sul posto. Nuovo appuntamento: ricerca nome sottile,
-// data e ora piccole/sottili e tasto + stretto a destra, orario
-// con la stessa rotella 30 minuti. Con programmazione aggiunta,
+// conferma sul posto. Nuovo appuntamento: nessuna selezione
+// giorno sotto, il cliente viene aggiunto nel giorno selezionato
+// sopra; ricerca nome, orario preset 09:00 e tasto + stretto
+// affiancati, carattere piccolo, scroll orari 30 minuti
+// direttamente sul tasto orario. Con programmazione aggiunta,
 // modifica ed eliminazione scrivono prossimoCheck sulla scheda più
 // recente (sync scheda/editor/promemoria); senza programmazione
 // l'appuntamento resta solo nel calendario, nessuna scheda viene
@@ -95,9 +172,8 @@ export default function CalendarioCoach({
   const [confermaEliminaId, setConfermaEliminaId] = useState(null);
   const [oraApertaId, setOraApertaId] = useState(null); // rotella orario appuntamento segnato
   const [popupData, setPopupData] = useState(null); // { appuntamento, meseVista, dataSel }
-  const [rotellaNuova, setRotellaNuova] = useState(false); // rotella orario nuovo appuntamento
   const [associa, setAssocia] = useState(null); // { id, testo, confermaId } nome manuale -> cliente elenco
-  const [aggiunta, setAggiunta] = useState({ clienteId: '', nomeManuale: '', testo: '', data: isoDaData(oggi), ora: '' });
+  const [aggiunta, setAggiunta] = useState({ clienteId: '', nomeManuale: '', testo: '', ora: '09:00' });
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState(false);
   const toccoRef = useRef(null);
@@ -198,8 +274,8 @@ export default function CalendarioCoach({
     else associaCliente(appuntamento, voce);
   };
 
-  // Solo ricerca cliente e data nel calendario: carattere, padding
-  // e altezza ridotti; ora, tasto + e resto restano invariati.
+  // Ricerca cliente nel calendario: carattere, padding e altezza
+  // ridotti; orario e tasto + affiancati con la stessa altezza.
   const stileInput = { fontSize: 13, color: '#000', minWidth: 0 };
 
   return (
@@ -369,16 +445,40 @@ export default function CalendarioCoach({
       <h4 style={{ margin: '14px 0 6px', color: '#4d0000' }}>Aggiungi appuntamento</h4>
       {(
         <div>
-          <input
-            type="text"
-            aria-label="Cliente"
-            value={aggiunta.testo}
-            onChange={(e) => setAggiunta({ ...aggiunta, testo: e.target.value, clienteId: '', nomeManuale: '' })}
-            placeholder="Scrivi nome e cognome"
-            autoComplete="off"
-            className="no-zoom"
-            style={{ ...stileInput, width: '100%', boxSizing: 'border-box', height: 28, minHeight: 28, padding: '2px 6px', lineHeight: 1 }}
-          />
+          <div style={{ display: 'flex', gap: 5, alignItems: 'center', width: '100%' }}>
+            <input
+              type="text"
+              aria-label="Cliente"
+              value={aggiunta.testo}
+              onChange={(e) => setAggiunta({ ...aggiunta, testo: e.target.value, clienteId: '', nomeManuale: '' })}
+              placeholder="Scrivi nome e cognome"
+              autoComplete="off"
+              className="no-zoom"
+              style={{ ...stileInput, flex: '1 1 auto', boxSizing: 'border-box', height: 28, minHeight: 28, padding: '2px 6px', lineHeight: 1 }}
+            />
+            <TastoOrarioScroll
+              valore={aggiunta.ora}
+              disabilitato={salvataggio}
+              onCambia={(ora) => { setAggiunta((v) => ({ ...v, ora })); setErrore(''); }}
+            />
+            <button
+              type="button"
+              className="btn"
+              aria-label="Aggiungi appuntamento"
+              disabled={salvataggio}
+              onClick={() => {
+                const voce = aggiunta.nomeManuale
+                  ? { cliente: { id: `calendario:${aggiunta.nomeManuale}`, nome: aggiunta.nomeManuale }, scheda: null, manuale: true, nomeManuale: aggiunta.nomeManuale }
+                  : vocePerCliente.get(aggiunta.clienteId);
+                if (!voce) { setErrore('Scegli il cliente dai suggerimenti o inserisci nome e cognome solo nel calendario.'); return; }
+                // Nessuna selezione giorno sotto: aggiunto nel
+                // giorno selezionato sopra nel calendario.
+                salva(voce, giornoSel, aggiunta.ora, () => setAggiunta({ clienteId: '', nomeManuale: '', testo: '', ora: '09:00' }));
+              }}
+              style={{ width: 36, minWidth: 36, height: 28, minHeight: 28, padding: 0, fontSize: 16, lineHeight: 1 }}
+            >+</button>
+          </div>
+          <p className="etichetta" style={{ margin: '5px 0 0' }}>Nel giorno selezionato sopra: {titoloGiorno(giornoSel).toLowerCase()} · scorri sul tasto orario per cambiarlo.</p>
           {suggerimenti.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
               {suggerimenti.map((voce) => (
@@ -412,38 +512,6 @@ export default function CalendarioCoach({
           )}
           {aggiunta.testo.trim() && !nomeManuale && !aggiunta.clienteId && suggerimenti.length === 0 && (
             <p className="etichetta" style={{ margin: '5px 0 0' }}>Scrivi nome e cognome.</p>
-          )}
-          <div style={{ display: 'flex', gap: 5, alignItems: 'center', width: '100%', marginTop: 6 }}>
-            <input type="date" aria-label="Data check" value={aggiunta.data} onChange={(e) => setAggiunta({ ...aggiunta, data: e.target.value })} className="no-zoom" style={{ ...stileInput, flex: '1 1 auto', height: 28, minHeight: 28, padding: '2px 5px', lineHeight: 1, boxSizing: 'border-box' }} />
-            <button
-              type="button"
-              aria-label="Orario check"
-              aria-expanded={rotellaNuova}
-              disabled={salvataggio}
-              onClick={() => { setRotellaNuova(!rotellaNuova); setErrore(''); }}
-              style={{ height: 32, minWidth: 64, background: '#fff', border: '1px solid #b4b4b4', borderRadius: 6, cursor: 'pointer', color: aggiunta.ora ? '#4d0000' : '#666', fontSize: 14, fontWeight: 800, padding: '3px 6px' }}
-            >{aggiunta.ora || 'Ora'}</button>
-            <button
-              type="button"
-              className="btn"
-              aria-label="Aggiungi appuntamento"
-              disabled={salvataggio}
-              onClick={() => {
-                const voce = aggiunta.nomeManuale
-                  ? { cliente: { id: `calendario:${aggiunta.nomeManuale}`, nome: aggiunta.nomeManuale }, scheda: null, manuale: true, nomeManuale: aggiunta.nomeManuale }
-                  : vocePerCliente.get(aggiunta.clienteId);
-                if (!voce) { setErrore('Scegli il cliente dai suggerimenti o inserisci nome e cognome solo nel calendario.'); return; }
-                salva(voce, aggiunta.data, aggiunta.ora, () => { setAggiunta({ clienteId: '', nomeManuale: '', testo: '', data: aggiunta.data, ora: '' }); setRotellaNuova(false); });
-              }}
-              style={{ width: 36, minWidth: 36, height: 32, padding: 0, fontSize: 18, lineHeight: 1 }}
-            >+</button>
-          </div>
-          {rotellaNuova && (
-            <RotellaOrario
-              valore={aggiunta.ora}
-              disabilitato={salvataggio}
-              onScegli={(ora) => { setAggiunta((v) => ({ ...v, ora })); setRotellaNuova(false); setErrore(''); }}
-            />
           )}
         </div>
       )}
