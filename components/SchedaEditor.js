@@ -198,12 +198,16 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
             const riga = (dati.integrazione || []).find((r) => r.nome === supp.nome) || { selezionato: false, note: '' };
             return (
               <div key={supp.nome} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginBottom: 10 }}>
-                <label style={{ display: 'flex', gap: 8, minWidth: 220, fontWeight: 400, cursor: 'pointer' }}>
+                <label style={{ display: 'flex', gap: 8, flex: '1 1 0', minWidth: 0, fontWeight: 400, cursor: 'pointer' }}>
                   <input type="checkbox" style={{ width: 'auto' }} checked={!!riga.selezionato} onChange={(e) => toggleIntegratore(supp.nome, e.target.checked)} />
-                  <span>{supp.nome}{supp.dose ? <><br /><span className="etichetta">{supp.dose}</span></> : null}</span>
+                  <span>{supp.nome}</span>
                 </label>
                 {riga.selezionato && (
-                  <CampoMultiriga value={riga.note || ''} onChange={(e) => set({ integrazione: (dati.integrazione || []).map((r) => (r.nome === supp.nome ? { ...r, note: e.target.value } : r)) })} placeholder="Quantità e modalità" />
+                  /* Dosaggio modificabile come le note di Attivazione e
+                     Defaticamento: carattere piccolo, poche righe visibili
+                     e swipe col dito dentro il riquadro per il resto.
+                     Niente doppione fisso sotto il nome dell'integratore. */
+                  <textarea className="dosaggio-integrazione-editor" rows={2} value={riga.note || ''} onChange={(e) => set({ integrazione: (dati.integrazione || []).map((r) => (r.nome === supp.nome ? { ...r, note: e.target.value } : r)) })} placeholder="Quantità e modalità" aria-label={`Dosaggio ${supp.nome}`} />
                 )}
               </div>
             );
