@@ -21,8 +21,9 @@ export const maxDuration = 30;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 // Client coach autenticato prima, admin come ripiego: le policy coach
-// coprono profiles/messaggi/notifiche_dispositivi e non dipendono dai
-// GRANT di tabella del service_role (vedi lib/api-auth.js).
+// coprono profiles/messaggi/notifiche_dispositivi (migrazione
+// 20261218_messaggio_coach_push.sql) e non dipendono dai GRANT di
+// tabella del service_role (vedi lib/api-auth.js).
 async function conRipiegoAdmin(utente, admin, operazione) {
   const primo = await operazione(utente);
   if (!primo.error || !admin) return primo;
@@ -40,6 +41,17 @@ async function cercaPerChiave(utente, admin, chiave) {
 }
 
 export async function POST(req) {
+  try {
+    return await gestisciInvio(req);
+  } catch (e) {
+    // Mai 500 HTML senza JSON: il pannello deve mostrare un errore
+    // leggibile e poter riprovare con la stessa chiave idempotenza.
+    console.error('Invio messaggio coach fallito:', e?.name || 'errore');
+    return NextResponse.json({ errore: 'Invio non riuscito. Riprova.' }, { status: 503 });
+  }
+}
+
+async function gestisciInvio(req) {
   const { admin, utente, errore } = await utenteAutorizzato(req, { ruoli: ['coach'], stati: ['approved'] });
   if (errore) return errore;
 
@@ -76,7 +88,7 @@ export async function POST(req) {
     }
     if (!msg.push_completata_at) {
       const etaMs = Date.now() - new Date(msg.created_at).getTime();
-      if (etaMs < 45000) {
+      if (etaMs < 12000) {
         return NextResponse.json(
           { errore: 'Invio già in corso: riprova tra qualche secondo.', motivo: 'invio-in-corso', id: msg.id },
           { status: 409 },
@@ -115,21 +127,30 @@ export async function POST(req) {
         );
       }
     }
-    return NextResponse.json({ errore: inserimento.error.message }, { status: 500 });
+    console.error('Inserimento messaggio coach fallito:', inserimento.error.code || '');
+    return NextResponse.json({ errore: 'Invio non riuscito. Riprova.' }, { status: 503 });
   }
 
   return completaPush(utente, admin, cliente, inserimento.data);
 }
 
 async function completaPush(utente, admin, cliente, messaggio) {
-  const push = cliente.stato !== 'approved'
-    ? { inviate: 0, fallite: 0, configurata: false, motivo: 'cliente-non-approvato' }
-    : await inviaPushCliente(admin, messaggio.cliente_id, {
-      titolo: 'Nuovo messaggio dal coach',
-      corpo: messaggio.testo.length > 140 ? `${messaggio.testo.slice(0, 137)}…` : messaggio.testo,
-      url: '/cliente',
-      tag: `messaggio-${messaggio.id}`,
-    });
+  let push;
+  try {
+    push = cliente.stato !== 'approved'
+      ? { inviate: 0, fallite: 0, configurata: false, motivo: 'cliente-non-approvato' }
+      : await inviaPushCliente([admin, utente], messaggio.cliente_id, {
+        titolo: 'Nuovo messaggio dal coach',
+        corpo: messaggio.testo.length > 140 ? `${messaggio.testo.slice(0, 137)}…` : messaggio.testo,
+        url: '/cliente',
+        tag: `messaggio-${messaggio.id}`,
+      });
+  } catch (e) {
+    // Messaggio già salvato in chat: un errore push non deve mai
+    // trasformarsi in "invio fallito" nel pannello coach.
+    console.error('Push messaggio coach fallita:', e?.name || 'errore');
+    push = { inviate: 0, fallite: 0, configurata: false, motivo: 'errore-invio' };
+  }
   if (!push.inviate) {
     // Mai consegna zero silenziosa: motivo nei log e nella risposta,
     // il pannello coach lo mostra pur restando il messaggio in chat.
@@ -137,10 +158,14 @@ async function completaPush(utente, admin, cliente, messaggio) {
   }
   // Registra l'esito: una riprova dopo timeout client lo rilegge
   // invece di reinviare messaggio e banner.
-  const { error } = await conRipiegoAdmin(utente, admin, (client) => client
-    .from('messaggi')
-    .update({ push_esito: push, push_completata_at: new Date().toISOString() })
-    .eq('id', messaggio.id));
-  if (error) console.error('Esito push messaggio coach non registrato:', error.code || '');
+  try {
+    const { error } = await conRipiegoAdmin(utente, admin, (client) => client
+      .from('messaggi')
+      .update({ push_esito: push, push_completata_at: new Date().toISOString() })
+      .eq('id', messaggio.id));
+    if (error) console.error('Esito push messaggio coach non registrato:', error.code || '');
+  } catch (e) {
+    console.error('Esito push messaggio coach non registrato:', e?.name || 'rete');
+  }
   return NextResponse.json({ ok: true, id: messaggio.id, push });
 }
