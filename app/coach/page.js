@@ -848,11 +848,13 @@ export default function Coach() {
           {totaleFeedbackMacroNuovi} {totaleFeedbackMacroNuovi === 1 ? 'feedback macro nuovo da leggere' : 'feedback macro nuovi da leggere'}: {nomiClienti(feedbackMacroNuovi.map((x) => x.cliente.id))}
         </div>
       )}
-      <div style={{ marginBottom: 10 }}>
-        <label>Cerca cliente</label>
-        <input value={ricerca} onChange={(e) => setRicerca(e.target.value)} placeholder="Nome cliente" />
+      <div className="ricerca-cliente-fissa">
+        <div style={{ marginBottom: 10 }}>
+          <label>Cerca cliente</label>
+          <input value={ricerca} onChange={(e) => setRicerca(e.target.value)} placeholder="Nome cliente" />
+        </div>
+        <p className="etichetta">{clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'pending').length} clienti in attesa di approvazione.</p>
       </div>
-      <p className="etichetta">{clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'pending').length} clienti in attesa di approvazione.</p>
       <div className="card">
         <button type="button" onClick={() => setAttiviAperti(!attiviAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
           {attiviAperti ? '▾' : '▸'} Clienti attivi ({clientiAttivi.length})
