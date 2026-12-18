@@ -1,7 +1,7 @@
 // Test controllo 360 notifiche/sicurezza (logica pura, nessuna rete):
 // validazione endpoint/chiavi push,
-// paginazione oltre 1000 righe, assenza totale del promemoria
-// automatico da codice/cron/testi.
+// paginazione oltre 1000 righe, promemoria check come modulo
+// separato che non tocca la campanella.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { endpointPushValido, chiavePushValida, subscriptionPushValida } from '../lib/push-endpoint.js';
@@ -55,13 +55,13 @@ assert.equal(subscriptionPushValida({
   assert.equal(data[totale - 1].id, totale - 1);
 }
 
-// --- Promemoria automatico eliminato per intero ---
+// --- Promemoria check separato e cancellabile ---
 const radice = new URL('../', import.meta.url);
-assert.equal(existsSync(new URL('app/api/cron/promemoria-check/route.js', radice)), false);
-assert.equal(existsSync(new URL('lib/promemoria-check.js', radice)), false);
-assert.equal(existsSync(new URL('scripts/test-promemoria-check.mjs', radice)), false);
+assert.equal(existsSync(new URL('app/api/cron/promemoria-check/route.js', radice)), true);
+assert.equal(existsSync(new URL('lib/promemoria-check.js', radice)), true);
+assert.equal(existsSync(new URL('scripts/test-promemoria-check.mjs', radice)), true);
 const vercel = readFileSync(new URL('vercel.json', radice), 'utf8');
-assert.equal(vercel.includes('cron'), false);
+assert.match(vercel, /\/api\/cron\/promemoria-check/);
 const campanella = readFileSync(new URL('components/CampanellaNotifiche.js', radice), 'utf8');
 assert.equal(campanella.includes('promemoria dei check'), false);
 assert.match(campanella, /nuovi messaggi del coach in chat/);
