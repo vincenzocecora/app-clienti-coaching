@@ -33,20 +33,33 @@ const permessoConcesso = () => supportate() && Notification.permission === 'gran
 
 const chiaveScelta = (userId) => `notifiche-campanella:${userId}`;
 
-function leggiScelta(userId) {
+function leggiSceltaDettaglio(userId) {
   if (!userId || typeof window === 'undefined') return null;
   try {
     const grezzo = window.localStorage.getItem(chiaveScelta(userId));
-    if (grezzo === 'attive' || grezzo === 'disattivate') return grezzo;
+    if (grezzo === 'attive' || grezzo === 'disattivate') return { valore: grezzo, pendente: false };
     const dati = JSON.parse(grezzo || 'null');
-    return dati?.valore === 'attive' || dati?.valore === 'disattivate' ? dati.valore : null;
+    return dati?.valore === 'attive' || dati?.valore === 'disattivate'
+      ? { valore: dati.valore, pendente: dati.pendente === true }
+      : null;
   } catch { return null; }
 }
 
-function salvaScelta(userId, attive) {
+function leggiScelta(userId) {
+  return leggiSceltaDettaglio(userId)?.valore || null;
+}
+
+// pendente=true: scelta toccata sul telefono ma non ancora confermata
+// dal server (rete caduta). La sincronizzazione la invia prima di
+// adottare lo stato server: mai riaccensione da sola dopo spegnimento.
+function salvaScelta(userId, attive, pendente = false) {
   if (!userId) return;
   try {
-    window.localStorage.setItem(chiaveScelta(userId), attive ? 'attive' : 'disattivate');
+    const valore = attive ? 'attive' : 'disattivate';
+    window.localStorage.setItem(
+      chiaveScelta(userId),
+      pendente ? JSON.stringify({ valore, pendente: true }) : valore,
+    );
   } catch { /* storage non disponibile */ }
 }
 
@@ -158,6 +171,7 @@ export default function CampanellaNotifiche({
   const timerPopUp = useRef(null);
   const occupataRef = useRef(false);
   const sincronizzandoRef = useRef(false);
+  const sincronizzazioneRef = useRef(null);
   const utenteRef = useRef(userId);
   utenteRef.current = userId;
 
@@ -198,13 +212,43 @@ export default function CampanellaNotifiche({
   // altrimenti risalva quella esistente. Disattivate resta
   // sbarrata e disiscrive il browser. Errori transitori non
   // ribaltano icona né scelta.
-  const sincronizza = useCallback(async () => {
+  const sincronizzaInterna = useCallback(async () => {
     if (!userId || occupataRef.current || sincronizzandoRef.current) return;
     sincronizzandoRef.current = true;
     const utente = userId;
     try {
       const stato = await chiamaApi({ azione: 'stato', dispositivoId: idDispositivo() }, utente, endpoint);
       if (utenteRef.current !== utente || occupataRef.current) return;
+
+      const pendente = leggiSceltaDettaglio(utente);
+      if (pendente?.pendente) {
+        const vuoleAttive = pendente.valore === 'attive';
+        if (!vuoleAttive) {
+          await chiamaApi({
+            azione: 'scelta', dispositivoId: idDispositivo(), attive: false, userAgent: navigator.userAgent,
+          }, utente, endpoint);
+          salvaScelta(utente, false);
+          setAttive(false);
+          if (supportate()) {
+            const registrazione = await registrazioneSW().catch(() => null);
+            const sub = await registrazione?.pushManager.getSubscription().catch(() => null);
+            if (sub) await sub.unsubscribe().catch(() => {});
+          }
+          return;
+        }
+        if (permessoConcesso()) {
+          await attivaConChiave(stato.chiavePubblica);
+          salvaScelta(utente, true);
+          if (utenteRef.current === utente && !occupataRef.current) setAttive(true);
+        } else {
+          await chiamaApi({
+            azione: 'scelta', dispositivoId: idDispositivo(), attive: true, userAgent: navigator.userAgent,
+          }, utente, endpoint);
+          salvaScelta(utente, true);
+          setAttive(false);
+        }
+        return;
+      }
 
       let scelta = stato.scelta;
       if (scelta === null) {
@@ -237,7 +281,7 @@ export default function CampanellaNotifiche({
         const registrazione = await registrazioneSW();
         const sub = await registrazione.pushManager.getSubscription();
         if (!sub) await attivaConChiave(stato.chiavePubblica);
-        else {
+        else if (sub.endpoint !== stato.endpointCorrente) {
           await chiamaApi({
             azione: 'attiva',
             dispositivoId: idDispositivo(),
@@ -257,6 +301,14 @@ export default function CampanellaNotifiche({
       sincronizzandoRef.current = false;
     }
   }, [userId, attivaConChiave, endpoint]);
+
+  const sincronizza = useCallback(() => {
+    if (!sincronizzazioneRef.current) {
+      sincronizzazioneRef.current = sincronizzaInterna()
+        .finally(() => { sincronizzazioneRef.current = null; });
+    }
+    return sincronizzazioneRef.current;
+  }, [sincronizzaInterna]);
 
   useEffect(() => {
     sincronizza();
@@ -293,8 +345,9 @@ export default function CampanellaNotifiche({
     occupataRef.current = true;
     setInCorso(true);
     setBounce((n) => n + 1);
-    salvaScelta(userId, vuoleAttive);
+    salvaScelta(userId, vuoleAttive, true);
     try {
+      if (sincronizzazioneRef.current) await sincronizzazioneRef.current.catch(() => {});
       if (!vuoleAttive) {
         setAttive(false);
         mostraPopUp('notifiche disattivate');
@@ -305,14 +358,18 @@ export default function CampanellaNotifiche({
         }
         await chiamaApi({
           azione: 'scelta', dispositivoId: idDispositivo(), attive: false, userAgent: navigator.userAgent,
-        }, userId, endpoint).catch(() => { /* scelta locale resta, sync riallinea */ });
+        }, userId, endpoint)
+          .then(() => salvaScelta(userId, false))
+          .catch(() => { /* resta pendente: la sync la invia, mai riaccensione */ });
         return;
       }
       if (!supportate()) {
         setAttive(false);
         await chiamaApi({
           azione: 'scelta', dispositivoId: idDispositivo(), attive: true, userAgent: navigator.userAgent,
-        }, userId, endpoint).catch(() => {});
+        }, userId, endpoint)
+          .then(() => salvaScelta(userId, true))
+          .catch(() => { /* resta pendente */ });
         const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
         mostraPopUp('notifiche disattivate', iphone
           ? 'Aggiungi l\'app alla schermata Home, poi tocca la campanella.'
@@ -324,12 +381,15 @@ export default function CampanellaNotifiche({
         setAttive(false);
         await chiamaApi({
           azione: 'scelta', dispositivoId: idDispositivo(), attive: true, userAgent: navigator.userAgent,
-        }, userId, endpoint).catch(() => {});
+        }, userId, endpoint)
+          .then(() => salvaScelta(userId, true))
+          .catch(() => { /* resta pendente */ });
         mostraPopUp('notifiche disattivate', 'Permesso non concesso nelle impostazioni del telefono.');
         return;
       }
       const stato = await chiamaApi({ azione: 'stato', dispositivoId: idDispositivo() }, userId, endpoint);
       await attivaConChiave(stato.chiavePubblica);
+      salvaScelta(userId, true);
       setAttive(true);
       mostraPopUp('notifiche attivate');
     } catch (e) {
