@@ -33,6 +33,12 @@ input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var
    in linea con i riquadri ON/OFF, carattere interno ridotto. */
 .tabella.tabella-macro-editor td { padding: 2px 4px; vertical-align: middle; }
 .tabella.tabella-macro-editor input, .tabella.tabella-macro-editor textarea { font-size: 12px; min-height: 28px; padding: 3px 5px; }
+/* Solo editor, Integrazione: dosaggi modificabili con lo stesso carattere
+   e la stessa impostazione dei riquadri di Attivazione e Defaticamento
+   (textarea delle tabelle: 12.5px, padding 5px 6px). Poche righe
+   visibili, il resto del testo si vede con lo swipe col dito dentro il
+   riquadro, senza allungare la riga. */
+textarea.dosaggio-integrazione-editor { flex: 1 1 0; min-width: 0; width: auto; font-size: 12.5px; line-height: 1.35; min-height: 0; padding: 5px 6px; resize: none; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 /* Mentre si scrive Kg / Rep chiuse: carattere 16px, così l'iPhone non fa
    zoom quando si tocca il riquadro (sotto i 16px Safari ingrandisce da
    solo). Il riquadro resta piccolo (58x26), cresce solo il testo dentro. */
