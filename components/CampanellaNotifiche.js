@@ -20,12 +20,21 @@ import { sessioneApi } from '../lib/sessione-api';
 //
 // Stato icona rigoroso: campanella normale e pop-up "notifiche
 // attivate" SOLO dopo che il server ha confermato la subscription
-// salvata per questo cliente/dispositivo. La scelta ricordata sul
-// telefono (localStorage, solo "attive"/"disattivate", nessun dato
-// personale, non cancellata al logout) serve a sapere se a
-// refresh/riaccesso va ricreata/risalvata la subscription, ma da sola
-// non accende mai l'icona: se auth o salvataggio server falliscono,
-// la campanella resta sbarrata e niente "attivate".
+// salvata per questo cliente/dispositivo.
+//
+// Impostazione persistente account+dispositivo: la scelta
+// attive/disattivate è salvata sul server (preferenze_notifiche) e
+// ricordata sul telefono (localStorage per cliente + id dispositivo
+// casuale, nessun dato personale, niente cancellato al logout).
+// Logout/rientro, refresh e cambio account sullo stesso telefono
+// ritrovano la scelta di quell'account: "attive" ricrea/risalva la
+// subscription (icona normale solo a conferma server), "disattivate"
+// resta sbarrata semitrasparente e non riattiva mai da sola, nessuna
+// scelta resta sbarrata senza inventare un "disattivate" e senza
+// far ricomparire il pop-up. Un errore transitorio o il permesso
+// negato non ribaltano la scelta: l'icona resta sbarrata finché la
+// subscription non è salvata, ma l'intento resta e si riprova a
+// rientro/ritorno online.
 
 function IconaCampanella({ sbarrata }) {
   return (
@@ -45,17 +54,58 @@ const permessoConcesso = () => supportate() && Notification.permission === 'gran
 
 const chiavePreferenza = (userId) => `notifiche-campanella:${userId}`;
 
-function leggiPreferenza(userId) {
+// Scelta locale con istante di scelta: in conflitto con il server
+// vince la più recente, così una disattivazione esplicita il cui
+// salvataggio server è fallito non viene ribaltata al rientro dalla
+// vecchia preferenza "attive" (e viceversa). Formato vecchio
+// ("attive"/"disattivate" senza istante) resta leggibile.
+function leggiPreferenzaDettaglio(userId) {
   if (!userId) return null;
   try {
-    const valore = window.localStorage.getItem(chiavePreferenza(userId));
-    return valore === 'attive' || valore === 'disattivate' ? valore : null;
+    const grezzo = window.localStorage.getItem(chiavePreferenza(userId));
+    if (!grezzo) return null;
+    if (grezzo === 'attive' || grezzo === 'disattivate') {
+      return { valore: grezzo, aggiornatoIl: 0 };
+    }
+    const dati = JSON.parse(grezzo);
+    if (dati?.valore !== 'attive' && dati?.valore !== 'disattivate') return null;
+    return { valore: dati.valore, aggiornatoIl: Number(dati.aggiornatoIl) || 0 };
   } catch { return null; }
 }
 
-function salvaPreferenza(userId, valore) {
+function leggiPreferenza(userId) {
+  return leggiPreferenzaDettaglio(userId)?.valore || null;
+}
+
+function salvaPreferenza(userId, valore, aggiornatoIl = Date.now()) {
   if (!userId) return;
-  try { window.localStorage.setItem(chiavePreferenza(userId), valore); } catch { /* storage non disponibile */ }
+  try {
+    window.localStorage.setItem(
+      chiavePreferenza(userId),
+      JSON.stringify({ valore, aggiornatoIl }),
+    );
+  } catch { /* storage non disponibile */ }
+}
+
+// Id stabile di questo dispositivo/browser per la preferenza
+// account+dispositivo sul server. Casuale, nessun dato personale,
+// NON cancellato al logout: è ciò che fa ritrovare la stessa
+// impostazione al rientro dello stesso account su questo telefono.
+const CHIAVE_DISPOSITIVO = 'notifiche-dispositivo-id';
+
+function idDispositivo() {
+  try {
+    let id = window.localStorage.getItem(CHIAVE_DISPOSITIVO);
+    if (!id || id.length < 8 || id.length > 100) {
+      id = window.crypto?.randomUUID
+        ? window.crypto.randomUUID()
+        : `disp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`;
+      window.localStorage.setItem(CHIAVE_DISPOSITIVO, id);
+    }
+    return id;
+  } catch {
+    return 'dispositivo-senza-storage';
+  }
 }
 
 function chiaveInByte(base64Url) {
@@ -148,7 +198,7 @@ async function creaSubscription(registrazione, userId) {
   // manca si chiede la chiave al server insieme allo stato.
   let chiavePubblica = String(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '').trim();
   if (!chiavePubblica) {
-    const stato = await chiamaApi({ azione: 'stato', endpoint: '' }, userId);
+    const stato = await chiamaApi({ azione: 'stato', dispositivoId: idDispositivo(), endpoint: '' }, userId);
     chiavePubblica = stato.chiavePubblica || '';
   }
   if (!chiavePubblica) throw new Error('Notifiche non ancora configurate sul server.');
@@ -161,6 +211,7 @@ async function creaSubscription(registrazione, userId) {
 async function salvaSulServer(subscription, userId) {
   const esito = await chiamaApi({
     azione: 'attiva',
+    dispositivoId: idDispositivo(),
     subscription: subscription.toJSON(),
     userAgent: navigator.userAgent,
   }, userId);
@@ -169,6 +220,20 @@ async function salvaSulServer(subscription, userId) {
     throw new Error('Salvataggio notifiche non confermato dal server.');
   }
   return esito;
+}
+
+// Salva sul server solo la scelta account+dispositivo (senza
+// subscription): migrazione della scelta locale e intento "attive"
+// quando permesso/subscription non sono ancora disponibili, oppure
+// "disattivate" senza subscription da spegnere.
+async function salvaPreferenzaSulServer(attive, endpoint, userId) {
+  return chiamaApi({
+    azione: 'preferenza',
+    dispositivoId: idDispositivo(),
+    attive,
+    endpoint: endpoint || '',
+    userAgent: navigator.userAgent,
+  }, userId);
 }
 
 export default function CampanellaNotifiche({ richiediIniziale = false, userId = null }) {
@@ -241,66 +306,131 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     clearTimeout(timerRiprova.current);
   }, []);
 
-  // Applica subito lo stato all'icona e ricorda la scelta sul telefono.
-  const applicaStato = useCallback((nuoveAttive) => {
-    setAttive(nuoveAttive);
-    salvaPreferenza(userId, nuoveAttive ? 'attive' : 'disattivate');
+  // Ricorda la scelta sul telefono (per cliente, resta al logout).
+  // Separata dallo stato reale dell'icona: la scelta "attive" resta
+  // anche se permesso/subscription/salvataggio non sono ancora
+  // riusciti, l'icona normale arriva solo a subscription salvata.
+  const ricordaScelta = useCallback((vuoleAttive, aggiornatoIl) => {
+    salvaPreferenza(userId, vuoleAttive ? 'attive' : 'disattivate', aggiornatoIl);
   }, [userId]);
 
   // Riallineamento in background a mount/refresh/riaccesso e a ogni
-  // ritorno online o in primo piano. Regole rigorose:
-  // - scelta "disattivate" ricordata: sbarrata, mai riattivare da soli;
-  // - scelta "attive" ricordata + permesso concesso: ricrea la
-  //   subscription se il browser l'ha persa e la risalva sul server;
-  //   normale SOLO dopo la conferma di salvataggio, sbarrata se auth
-  //   o salvataggio falliscono (con riprova limitata in background);
-  // - nessuna scelta ricordata: normale solo se il server conferma
-  //   che questo endpoint è già attivo per questo cliente; mai
-  //   salvare da soli una subscription di un altro account/telefono.
+  // ritorno online o in primo piano. La scelta persistente
+  // account+dispositivo sul server vince su quella locale; quella
+  // locale (vecchia versione / tabella non migrata) viene migrata
+  // sul server. Regole:
+  // - scelta "disattivate": sbarrata semitrasparente, mai riattivare
+  //   da soli, subscription propria eventualmente ancora attiva
+  //   viene spenta sul server;
+  // - scelta "attive" + permesso concesso: ricrea la subscription
+  //   se il browser l'ha persa (o la riassegna a questo account se
+  //   sullo stesso telefono era di un altro) e la risalva; normale
+  //   SOLO dopo la conferma di salvataggio;
+  // - scelta "attive" senza permesso/supporto: sbarrata, ma la
+  //   scelta resta salvata e si riprova al rientro;
+  // - nessuna scelta: sbarrata senza salvare un falso
+  //   "disattivate" (primo accesso/pop-up e cambio account restano
+  //   puliti); se l'endpoint è già una subscription propria, la sua
+  //   attiva/disattiva viene adottata come scelta persistente.
   const sincronizza = useCallback(() => {
     if (!userId || inCorsoRef.current) return Promise.resolve();
     if (sincronizzazioneRef.current) return sincronizzazioneRef.current;
     const generazione = ++generazioneRef.current;
     const ancoraValida = () => generazione === generazioneRef.current && !inCorsoRef.current;
     const lavoro = (async () => {
-      const preferenza = leggiPreferenza(userId);
-      if (preferenza === 'disattivate' || !permessoConcesso()) {
-        if (ancoraValida()) setAttive(false);
-        return;
-      }
+      const dettaglioLocale = leggiPreferenzaDettaglio(userId);
+      const preferenzaLocale = dettaglioLocale?.valore || null;
       let subscription = null;
+      let registrazione = null;
       try {
-        const registrazione = await registrazioneSW();
-        subscription = await registrazione.pushManager.getSubscription();
-        if (!ancoraValida()) return;
-        if (!subscription) {
-          if (preferenza !== 'attive') { setAttive(false); return; }
-          subscription = await creaSubscription(registrazione, userId);
-          if (!ancoraValida()) return;
+        if (supportate()) {
+          registrazione = await registrazioneSW();
+          subscription = await registrazione.pushManager.getSubscription();
         }
-        if (preferenza === 'attive') {
+        if (!ancoraValida()) return;
+        const stato = await chiamaApi({
+          azione: 'stato',
+          dispositivoId: idDispositivo(),
+          endpoint: subscription?.endpoint || '',
+        }, userId);
+        if (!ancoraValida()) return;
+        const preferenzaServer = typeof stato?.preferenza === 'boolean' ? stato.preferenza : null;
+        const istanteServer = stato?.preferenzaAggiornataIl
+          ? Date.parse(stato.preferenzaAggiornataIl) || 0
+          : 0;
+        let preferenza = preferenzaServer;
+        if (preferenzaLocale) {
+          const localeAttive = preferenzaLocale === 'attive';
+          if (preferenza === null || (localeAttive !== preferenza
+            && (dettaglioLocale.aggiornatoIl || 0) > istanteServer)) {
+            // Scelta locale più recente di quella server (es.
+            // disattivazione esplicita con salvataggio server
+            // fallito): vince lei e viene migrata sul server sotto.
+            preferenza = localeAttive;
+          }
+        }
+        if (preferenza === null && stato?.subscriptionPropria) {
+          // Scelta fatta con la vecchia versione: adotta lo stato
+          // reale della propria subscription e rendilo persistente.
+          preferenza = stato.attiva === true;
+        }
+        // Allinea l'istante locale a quello server quando vince il
+        // server, così la copia locale non risulta più recente.
+        const istanteScelta = preferenza !== null && preferenza === preferenzaServer
+          && preferenzaLocale === (preferenza ? 'attive' : 'disattivate')
+          ? Math.max(istanteServer, dettaglioLocale?.aggiornatoIl || 0)
+          : undefined;
+
+        if (preferenza === false) {
+          ricordaScelta(false, istanteScelta);
+          setAttive(false);
+          // Persisti/migra la scelta e spegni un'eventuale
+          // subscription propria rimasta attiva.
+          if (stato?.preferenza !== false || stato?.attiva === true) {
+            await chiamaApi({
+              azione: 'disattiva',
+              dispositivoId: idDispositivo(),
+              endpoint: subscription?.endpoint || '',
+              userAgent: navigator.userAgent,
+            }, userId);
+          }
+          tentativiRiprovaRef.current = 0;
+          return;
+        }
+
+        if (preferenza === true) {
+          ricordaScelta(true, istanteScelta);
+          if (!permessoConcesso() || !registrazione) {
+            // Intento conservato sul server e sul telefono, icona
+            // sbarrata finché permesso/subscription non ci sono.
+            setAttive(false);
+            if (stato?.preferenza !== true) {
+              await salvaPreferenzaSulServer(true, subscription?.endpoint, userId);
+            }
+            tentativiRiprovaRef.current = 0;
+            return;
+          }
+          if (!subscription) {
+            subscription = await creaSubscription(registrazione, userId);
+            if (!ancoraValida()) return;
+          }
           await salvaSulServer(subscription, userId);
           if (!ancoraValida()) return;
           setAttive(true);
-        } else {
-          const stato = await chiamaApi(
-            { azione: 'stato', endpoint: subscription.endpoint },
-            userId,
-          );
-          if (!ancoraValida()) return;
-          const confermate = stato?.attiva === true;
-          setAttive(confermate);
-          salvaPreferenza(userId, confermate ? 'attive' : 'disattivate');
+          tentativiRiprovaRef.current = 0;
+          return;
         }
+
+        // Nessuna scelta mai fatta su questo account+dispositivo.
+        setAttive(false);
         tentativiRiprovaRef.current = 0;
       } catch {
-        // Auth/salvataggio non confermati: sbarrata, niente "attivate".
-        // La preferenza "attive" resta solo come intenzione da
-        // riprovare in background; l'icona si accende alla conferma.
+        // Auth/rete/salvataggio non confermati: sbarrata, niente
+        // "attivate", ma la scelta ricordata NON viene ribaltata:
+        // si riprova in background e al rientro.
         if (!ancoraValida()) return;
         setAttive(false);
-        if ((preferenza === 'attive' || subscription)
-          && tentativiRiprovaRef.current < 5) {
+        if (preferenzaLocale === 'attive' && tentativiRiprovaRef.current < 5) {
           tentativiRiprovaRef.current += 1;
           clearTimeout(timerRiprova.current);
           timerRiprova.current = setTimeout(() => sincronizza(), 15000);
@@ -312,7 +442,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     });
     sincronizzazioneRef.current = promessa;
     return promessa;
-  }, [userId]);
+  }, [userId, ricordaScelta]);
 
   useEffect(() => {
     sincronizza();
@@ -336,9 +466,15 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
   }, [sincronizza]);
 
   const attiva = async () => {
+    // La scelta "attive" si ricorda subito (telefono + server appena
+    // possibile): anche se permesso o salvataggio falliscono ora,
+    // logout/rientro la ritrovano e riprovano. Icona normale e
+    // pop-up "notifiche attivate" solo a subscription salvata.
+    ricordaScelta(true);
     if (!supportate()) {
       const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      applicaStato(false);
+      setAttive(false);
+      try { await salvaPreferenzaSulServer(true, '', userId); } catch { /* scelta locale resta */ }
       mostraPopUp('notifiche disattivate', iphone
         ? 'Aggiungi l\'app alla schermata Home, poi tocca la campanella.'
         : 'Questo browser non supporta le notifiche.');
@@ -346,32 +482,60 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     }
     const permesso = await Notification.requestPermission();
     if (permesso !== 'granted') {
-      applicaStato(false);
+      setAttive(false);
+      try { await salvaPreferenzaSulServer(true, '', userId); } catch { /* scelta locale resta */ }
       mostraPopUp('notifiche disattivate', 'Permesso non concesso nelle impostazioni del telefono.');
       return;
     }
-    const registrazione = await registrazioneSW();
-    let subscription = await registrazione.pushManager.getSubscription();
-    if (!subscription) subscription = await creaSubscription(registrazione, userId);
-    // Prima il salvataggio confermato dal server, poi icona normale e
-    // pop-up "notifiche attivate". Se auth/salvataggio falliscono,
-    // l'errore sale a eseguiScelta: sbarrata e "notifiche disattivate".
-    await salvaSulServer(subscription, userId);
-    applicaStato(true);
+    let subscription = null;
+    try {
+      const registrazione = await registrazioneSW();
+      subscription = await registrazione.pushManager.getSubscription();
+      if (!subscription) subscription = await creaSubscription(registrazione, userId);
+      await salvaSulServer(subscription, userId);
+    } catch (e) {
+      // Intento "attive" persistente sul server anche se
+      // subscription/salvataggio sono falliti ora: al rientro la
+      // sincronizzazione riprova invece di trovare il vecchio
+      // "disattivate". L'errore originale sale comunque.
+      try { await salvaPreferenzaSulServer(true, subscription?.endpoint, userId); } catch { /* scelta locale resta */ }
+      throw e;
+    }
+    // Salvataggio confermato dal server (subscription + preferenza
+    // persistente): solo ora icona normale e pop-up "notifiche
+    // attivate".
+    ricordaScelta(true);
+    setAttive(true);
     mostraPopUp('notifiche attivate');
   };
 
   const disattiva = async () => {
-    // Sbarrata e scelta ricordata subito, prima di rete e disiscrizione:
-    // refresh o riaccesso immediati non devono farla tornare normale.
-    applicaStato(false);
+    // Sbarrata semitrasparente e scelta "disattivate" ricordata
+    // subito, prima di rete e disiscrizione: refresh, logout e
+    // rientro immediati non devono farla tornare normale né far
+    // ricomparire il pop-up. La scelta viene salvata sul server
+    // anche senza subscription (NO al pop-up, browser non
+    // supportato): è l'impostazione persistente account+dispositivo.
+    ricordaScelta(false);
+    setAttive(false);
     mostraPopUp('notifiche disattivate');
-    if (!supportate()) return;
-    const registrazione = await registrazioneSW();
-    const subscription = await registrazione.pushManager.getSubscription();
+    let subscription = null;
+    if (supportate()) {
+      try {
+        const registrazione = await registrazioneSW();
+        subscription = await registrazione.pushManager.getSubscription();
+      } catch { /* si salva comunque la scelta sul server */ }
+    }
+    try {
+      await chiamaApi({
+        azione: 'disattiva',
+        dispositivoId: idDispositivo(),
+        endpoint: subscription?.endpoint || '',
+        userAgent: navigator.userAgent,
+      }, userId);
+    } catch { /* scelta locale resta; la sincronizzazione la migra al rientro */ }
     if (subscription) {
-      try { await chiamaApi({ azione: 'disattiva', endpoint: subscription.endpoint }, userId); } catch { /* si disiscrive comunque */ }
-      await subscription.unsubscribe();
+      try { await subscription.unsubscribe(); } catch { /* già rimossa */ }
     }
   };
 
@@ -391,10 +555,13 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
       if (vuoleAttive) await attiva();
       else await disattiva();
     } catch (e) {
-      // Qualunque errore in attivazione (auth, subscription, salvataggio
-      // server non confermato): sbarrata e "notifiche disattivate" con
-      // il motivo. Mai "attivate" senza subscription salvata sul server.
-      applicaStato(false);
+      // Errore in attivazione (auth, subscription, salvataggio server
+      // non confermato): sbarrata e "notifiche disattivate" con il
+      // motivo, mai "attivate" senza subscription salvata. La scelta
+      // "attive" però resta persistente: al rientro si riprova da
+      // sola invece di risultare disattivata per un errore transitorio.
+      if (vuoleAttive) ricordaScelta(true);
+      setAttive(false);
       mostraPopUp(
         'notifiche disattivate',
         String(e?.message || e).slice(0, 120),
@@ -405,6 +572,9 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     }
   };
 
+  // Click sulla campanella: attive reali -> disattiva; sbarrata ->
+  // attiva/riprova (anche se la scelta salvata è già "attive" ma
+  // permesso o salvataggio non erano riusciti).
   const alClick = () => eseguiScelta(!attive);
 
   // Risposta al riquadro SI/NO: il flag è già stato consumato sul
