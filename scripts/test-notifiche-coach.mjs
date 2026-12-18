@@ -103,6 +103,9 @@ assert.match(css, /@media \(max-width:600px\)\{\.barra-editor\{margin-top:-9px\}
 assert.match(css, /\.barra-editor::before,\.barra-editor::after\{content:"";position:absolute;top:0;bottom:0;width:calc\(50vw - 50%\);background:#3a0000;pointer-events:none\}/);
 assert.match(css, /\.barra-editor::before\{right:100%\}/);
 assert.match(css, /\.barra-editor::after\{left:100%\}/);
+// Solo PC: entrambe le barre 1px più in alto, niente righino
+// bianco tra header e barra; telefono invariato.
+assert.match(css, /@media \(min-width:601px\)\{\.pannello-coach>\.barra-fissa,\.barra-editor\{top:calc\(102px \+ env\(safe-area-inset-top\)\);margin-top:-13px\}\}/);
 
 // Rotta campanella coach: solo coach approvato, niente SI/NO.
 const rottaCoach = leggi('app/api/coach/notifiche/route.js');
