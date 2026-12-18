@@ -3,7 +3,10 @@
 -- supabase/migrations/ e per ultima
 -- 20261218_notifiche_controllo_360.sql e per ultimissima
 -- 20261218_notifiche_da_zero.sql (tabella unica notifiche_dispositivi,
--- pulizia vecchie subscription/preferenze, promemoria eliminato). Questo file da solo non è lo stato
+-- pulizia vecchie subscription/preferenze) e per ultimo in assoluto
+-- 20261218_promemoria_check_separato.sql (promemoria check isolato:
+-- tabella log dedicata + RPC candidati, campanella/chat intatte).
+-- Questo file da solo non è lo stato
 -- finale di sicurezza e non va usato per ripristinare vecchie policy.
 
 create table if not exists public.profiles (
@@ -70,11 +73,33 @@ create table if not exists public.notifiche_dispositivi (
   )
 );
 
+-- Promemoria check separato: claim anti-duplicati e retry banner.
+-- Solo service_role (cron) vi accede; vedi migrazione dedicata per
+-- RPC candidati, GRANT e istruzioni di rimozione completa.
+create table if not exists public.promemoria_check_log (
+  id uuid primary key default gen_random_uuid(),
+  cliente_id uuid not null references public.profiles(id) on delete cascade,
+  data_check date not null,
+  ora_check text not null check (ora_check ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+  chiave text not null unique,
+  testo text not null check (char_length(testo) between 1 and 4000),
+  messaggio_id uuid references public.messaggi(id) on delete set null,
+  tentativi integer not null default 0 check (tentativi >= 0),
+  push_esito jsonb,
+  push_inviata_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (cliente_id, data_check)
+);
+
 alter table public.profiles enable row level security;
 alter table public.schede enable row level security;
 alter table public.checks enable row level security;
 alter table public.messaggi enable row level security;
 alter table public.notifiche_dispositivi enable row level security;
+alter table public.promemoria_check_log enable row level security;
+revoke all on public.promemoria_check_log from public, anon, authenticated;
+grant select, insert, update, delete on public.promemoria_check_log to service_role;
 
 -- BOOTSTRAP COACH (dopo la prima registrazione, da SQL Editor):
 --   update public.profiles set ruolo = 'coach', stato = 'approved'
