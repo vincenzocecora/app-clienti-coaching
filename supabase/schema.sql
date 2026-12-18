@@ -11,7 +11,10 @@
 -- 20261218_notifica_nuovo_cliente.sql (notifica coach nuovo
 -- cliente pending, modulo separato con log dedicato) e per ultima
 -- 20261218_audit_notifiche.sql (guardie trigger senza bypass
--- current_user, completata_at log coach, SI/NO da Cestino/lease).
+-- current_user, completata_at log coach, SI/NO da Cestino/lease) e
+-- per ultimissima 20261218_calendario_coach_senza_scheda.sql
+-- (appuntamenti calendario clienti senza programmazione + lettura
+-- coach del log promemoria per l'avviso solo-coach).
 -- Questo file da solo non è lo stato
 -- finale di sicurezza e non va usato per ripristinare vecchie policy.
 
@@ -80,8 +83,8 @@ create table if not exists public.notifiche_dispositivi (
 );
 
 -- Promemoria check separato: claim anti-duplicati e retry banner.
--- Solo service_role (cron) vi accede; vedi migrazione dedicata per
--- RPC candidati, GRANT e istruzioni di rimozione completa.
+-- Scrive solo service_role (cron); il coach lo legge per l'avviso
+-- solo-coach nel calendario. Vedi migrazioni dedicate.
 create table if not exists public.promemoria_check_log (
   id uuid primary key default gen_random_uuid(),
   cliente_id uuid not null references public.profiles(id) on delete cascade,
@@ -96,6 +99,16 @@ create table if not exists public.promemoria_check_log (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (cliente_id, data_check)
+);
+
+-- Calendario COACH senza programmazione: una riga per cliente,
+-- solo coach. Con scheda la fonte resta prossimoCheck.
+create table if not exists public.appuntamenti_calendario_coach (
+  cliente_id uuid primary key references public.profiles(id) on delete cascade,
+  data_check date not null,
+  ora_check text not null check (ora_check ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 alter table public.profiles enable row level security;
@@ -132,6 +145,7 @@ create table if not exists public.notifiche_nuovo_cliente_log (
   updated_at timestamptz not null default now()
 );
 
+alter table public.appuntamenti_calendario_coach enable row level security;
 alter table public.promemoria_check_log enable row level security;
 alter table public.notifiche_coach_log enable row level security;
 alter table public.notifiche_nuovo_cliente_log enable row level security;
@@ -139,6 +153,17 @@ revoke all on public.notifiche_coach_log from public, anon, authenticated;
 grant select, insert, update, delete on public.notifiche_coach_log to service_role;
 revoke all on public.promemoria_check_log from public, anon, authenticated;
 grant select, insert, update, delete on public.promemoria_check_log to service_role;
+-- Avviso solo-coach calendario: il coach legge il log promemoria.
+drop policy if exists "promemoria log lettura coach" on public.promemoria_check_log;
+create policy "promemoria log lettura coach" on public.promemoria_check_log
+  for select using (public.is_coach());
+grant select on public.promemoria_check_log to authenticated;
+drop policy if exists "appuntamenti calendario solo coach" on public.appuntamenti_calendario_coach;
+create policy "appuntamenti calendario solo coach" on public.appuntamenti_calendario_coach
+  for all using (public.is_coach()) with check (public.is_coach());
+revoke all on public.appuntamenti_calendario_coach from public, anon;
+grant select, insert, update, delete on public.appuntamenti_calendario_coach to authenticated;
+grant select, insert, update, delete on public.appuntamenti_calendario_coach to service_role;
 revoke all on public.notifiche_nuovo_cliente_log from public, anon, authenticated;
 grant select, insert, update, delete on public.notifiche_nuovo_cliente_log to service_role;
 
