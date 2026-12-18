@@ -129,3 +129,8 @@ create policy "coach gestisce messaggi" on public.messaggi
 -- GRANT service_role + RPC consuma_richiesta_notifiche: vedi
 -- supabase/migrations/20261218_notifiche_grant_service_role.sql
 -- (service_role bypassa la RLS ma non i GRANT di tabella).
+-- Impostazione notifiche persistente account+dispositivo: vedi
+-- supabase/migrations/20261218_preferenza_notifiche_persistente.sql
+-- (preferenze_notifiche: scelta attive/disattivate sul server per
+-- cliente+dispositivo, policy RLS e GRANT authenticated/service_role;
+-- logout/rientro non azzerano la scelta e il pop-up non ricompare).
