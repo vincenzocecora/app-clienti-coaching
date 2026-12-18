@@ -406,9 +406,33 @@ export default function Coach() {
   const inviaChat = async (clienteId) => {
     const testo = (chatDraft[clienteId] || '').trim();
     if (!testo) return;
-    const { error } = await supabase.from('messaggi').insert({ cliente_id: clienteId, autore: 'coach', testo });
-    if (error) setMessaggio(`Errore: ${error.message}`);
-    else { setChatDraft({ ...chatDraft, [clienteId]: '' }); carica(); }
+    // Rotta server: salva in chat e invia il banner push ai dispositivi
+    // del cliente con campanella attiva. Se la rotta non è raggiungibile
+    // si ripiega sull'inserimento diretto (messaggio senza push).
+    let inviato = false;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const risposta = await fetch('/api/coach/messaggio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` },
+        body: JSON.stringify({ clienteId, testo }),
+      });
+      if (risposta.ok) inviato = true;
+      else {
+        const dati = await risposta.json().catch(() => ({}));
+        // Cliente non approvato/inesistente: errore vero, niente ripiego.
+        if (risposta.status === 400 || risposta.status === 404) {
+          setMessaggio(`Errore: ${dati.errore || 'Invio non riuscito.'}`);
+          return;
+        }
+      }
+    } catch { /* rete assente: ripiego sotto */ }
+    if (!inviato) {
+      const { error } = await supabase.from('messaggi').insert({ cliente_id: clienteId, autore: 'coach', testo });
+      if (error) { setMessaggio(`Errore: ${error.message}`); return; }
+    }
+    setChatDraft({ ...chatDraft, [clienteId]: '' });
+    carica();
   };
 
   // Solo il coach può eliminare i messaggi della chat (i suoi e quelli del
