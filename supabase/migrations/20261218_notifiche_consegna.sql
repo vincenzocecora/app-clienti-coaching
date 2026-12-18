@@ -9,7 +9,7 @@
 -- attive=false e la riattivazione successiva ha salvato attive=true
 -- con un altro dispositivo_id, il vecchio filtro di invio scartava
 -- la subscription attiva e nessun banner partiva (messaggi coach e
--- promemoria), con la campanella correttamente attiva.
+-- messaggi coach), con la campanella correttamente attiva.
 -- Il codice ora usa la riga piu recente per endpoint e allinea le
 -- righe dello stesso endpoint a ogni salvataggio; questa migrazione
 -- elimina comunque le righe superate, tenendo solo la piu recente

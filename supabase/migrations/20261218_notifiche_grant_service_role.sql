@@ -8,9 +8,9 @@
 -- key, ruolo service_role). service_role bypassa la RLS ma NON i
 -- GRANT di tabella: con le nuove regole Supabase le tabelle create
 -- in public non ricevono più GRANT automatici per anon /
--- authenticated / service_role. La migrazione promemoria/push aveva
--- concesso i GRANT solo ad authenticated su push_subscriptions e
--- promemoria_check, e profiles non aveva GRANT service_role: la
+-- authenticated / service_role. La migrazione push aveva concesso
+-- i GRANT solo ad authenticated su push_subscriptions e profiles
+-- non aveva GRANT service_role: la
 -- lettura admin del profilo falliva (permission denied) e la rotta
 -- rispondeva 500 "Verifica account non riuscita.", quindi niente
 -- subscription salvata e campanella sempre sbarrata.
@@ -18,7 +18,7 @@
 -- Il codice ora usa prima il client dell'utente autenticato
 -- (policy + GRANT authenticated) e l'admin solo come ripiego;
 -- questa migrazione concede anche i GRANT service_role che servono
--- alle rotte server e al cron promemoria, più una RPC atomica per
+-- alle rotte server, più una RPC atomica per
 -- consumare il flag del riquadro SI/NO senza dipendere dai GRANT.
 
 -- 1) GRANT service_role (secret key, solo server): tabelle usate da
@@ -26,7 +26,6 @@
 --    ma senza questi GRANT ogni query admin viene rifiutata.
 grant select, update, delete on public.profiles to service_role;
 grant select, insert, update, delete on public.push_subscriptions to service_role;
-grant select, insert, update, delete on public.promemoria_check to service_role;
 grant select, insert, update, delete on public.messaggi to service_role;
 grant select, delete on public.schede to service_role;
 grant select, delete on public.checks to service_role;
