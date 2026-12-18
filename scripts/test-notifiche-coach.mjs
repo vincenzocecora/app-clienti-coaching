@@ -78,7 +78,10 @@ assert.match(pannello, /setCoachId\(user\.id\)/);
 // si muove salendo. Margine inferiore 0: niente spazio sotto.
 const css = leggi('app/globals.css');
 assert.equal(css.includes('.pannello-coach .barra-fissa{width:100vw'), false);
-assert.match(css, /\.pannello-coach>\.barra-fissa\{position:sticky;top:calc\(103px \+ env\(safe-area-inset-top\)\);z-index:55;width:auto;margin:-12px 0 0;box-sizing:border-box\}/);
+// Niente righetto beige sotto la barra (bordo/ombra della regola
+// generica .barra-fissa rimossi solo qui): il bordeaux prevale
+// fino al bordo inferiore, sopra "Cerca cliente".
+assert.match(css, /\.pannello-coach>\.barra-fissa\{position:sticky;top:calc\(103px \+ env\(safe-area-inset-top\)\);z-index:55;width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none\}/);
 assert.match(css, /@media \(max-width:600px\)\{\.pannello-coach>\.barra-fissa\{margin-top:-9px\}\}/);
 // Solo i lati della barra: riempimenti bordeaux fino ai bordi dello
 // schermo (::before/::after larghi metà schermo meno metà barra,
