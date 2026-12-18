@@ -89,7 +89,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
         <h2>Dati</h2>
         <div className="corpo">
           <h3 className="sottotitolo-dati">ANAGRAFICA</h3>
-          <div className="griglia">
+          <div className="griglia griglia-anagrafica-editor">
             <div style={{ gridColumn: 'span 2' }}><label>Data di nascita</label>
               <input type="date" style={{ width: '100%' }} value={dati.anagrafica?.dataNascita || ''} onChange={(e) => setSotto('anagrafica', { dataNascita: e.target.value })} />
             </div>
@@ -158,7 +158,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
       <section className="sezione">
         <h2>Kcal e macronutrienti</h2>
         <div className="corpo">
-          <table className="tabella" style={{ tableLayout: 'fixed' }}>
+          <table className="tabella tabella-macro-editor" style={{ tableLayout: 'fixed' }}>
             <colgroup><col style={{ width: '10%' }} /><col style={{ width: '16%' }} /><col style={{ width: '22%' }} /><col style={{ width: '22%' }} /><col style={{ width: '22%' }} /><col style={{ width: '8%' }} /></colgroup>
             <thead><tr><th /><th>Kcal</th><th>Carboidrati</th><th>Proteine</th><th>Grassi</th><th /></tr></thead>
             <tbody>
@@ -249,9 +249,13 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                   <button type="button" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi) })} style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 20, fontWeight: 800, lineHeight: 1, padding: 2, cursor: 'pointer', marginLeft: 'auto' }}>×</button>
                 )}
               </div>
-              <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed', minWidth: 560 }}>
-                <colgroup><col style={{ width: 28 }} /><col style={{ width: '42%' }} /><col style={{ width: '9%' }} /><col style={{ width: '9%' }} /><col style={{ width: '8%' }} /><col style={{ width: '9%' }} /><col style={{ width: '10%' }} /><col style={{ width: '9%' }} /><col style={{ width: '4%' }} /></colgroup>
-                <thead><tr><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th><th /></tr></thead>
+              {/* Colonne a sinistra di REP CHIUSE fisse come prima: REP CHIUSE
+                  allargata verso destra quanto basta per il nome intero e
+                  Tecnica dinamica verso destra per leggere tutta la tecnica
+                  selezionata. La tabella si allunga a destra (scroll). */}
+              <div className="tabella-scroll"><table className="tabella tabella-editor-programma" style={{ tableLayout: 'fixed', minWidth: 543 + larghezzaTecnica(pr) }}>
+                <colgroup><col style={{ width: 28 }} /><col style={{ width: 223 }} /><col style={{ width: 48 }} /><col style={{ width: 48 }} /><col style={{ width: 43 }} /><col style={{ width: 48 }} /><col style={{ width: 84 }} /><col style={{ width: larghezzaTecnica(pr) }} /><col style={{ width: 21 }} /></colgroup>
+                <thead><tr><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th style={{ whiteSpace: 'nowrap' }}>REP CHIUSE</th><th>Tecnica</th><th /></tr></thead>
                 <tbody>
                   {(pr.esercizi || []).map((e, ei) => (
                     <tr key={ei} style={trascinata && trascinata.pi === pi && trascinata.ei === ei ? { background: '#f3e6e6' } : undefined}>
@@ -324,16 +328,24 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
   );
 }
 
+// Colonna Tecnica dell'editor: si dilata verso destra quanto basta per
+// leggere tutto il nome della tecnica d'intensità selezionata più lunga
+// del programma; le altre colonne restano fisse. Senza tecnica
+// selezionata resta la larghezza di prima.
+function larghezzaTecnica(pr) {
+  const piuLunga = (pr.esercizi || []).reduce((max, e) => Math.max(max, (e.tecnica || '').length), 0);
+  return Math.max(48, Math.ceil(piuLunga * 7.2) + 36);
+}
+
 function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga, rimuoviRiga, spostaRigaSezione }) {
   const [trascinata, setTrascinata] = useState(null);
-  const haNote = righe.some((r) => r.nota);
   return (
     <section className="sezione">
       <h2>{titolo}</h2>
       <div className="corpo">
         <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed', minWidth: 520 }}>
-          <colgroup><col style={{ width: 28 }} /><col style={{ width: '42%' }} /><col style={{ width: '11%' }} /><col style={{ width: '11%' }} /><col style={{ width: '10%' }} />{haNote && <col style={{ width: '22%' }} />}<col style={{ width: '4%' }} /></colgroup>
-          <thead><tr><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th>{haNote && <th>Note</th>}<th /></tr></thead>
+          <colgroup><col style={{ width: 28 }} /><col style={{ width: '42%' }} /><col style={{ width: '11%' }} /><col style={{ width: '11%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '4%' }} /></colgroup>
+          <thead><tr><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th><th /></tr></thead>
           <tbody>
             {righe.map((r, i) => (
               <tr key={i} style={trascinata && trascinata.i === i ? { background: '#f3e6e6' } : undefined}>
@@ -350,11 +362,6 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                     </div>
                   ) : (
                     <CampoMultiriga scorrevole style={{ fontWeight: 700 }} value={r.nome || ''} onChange={(e) => aggiornaRiga(sezione, i, { nome: e.target.value })} placeholder="•" />
-                  )}
-                  {!r.nota && !r.notaAperta ? (
-                    <button type="button" className="nota-btn" style={{ marginTop: 6 }} onClick={() => aggiornaRiga(sezione, i, { notaAperta: true })}>+ Nota</button>
-                  ) : (
-                    <textarea rows={2} value={r.nota || ''} onChange={(e) => aggiornaRiga(sezione, i, { nota: e.target.value, notaAperta: true })} placeholder="Nota" style={{ marginTop: 6 }} />
                   )}
                 </td>
                 {r.tipo === 'cardio' ? (
@@ -379,7 +386,9 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                     <td style={{ minWidth: 64 }}><CampoMultiriga scorrevole value={r.rec || ''} onChange={(e) => aggiornaRiga(sezione, i, { rec: e.target.value })} placeholder="•" /></td>
                   </>
                 )}
-                {haNote && <td>{r.nota || ''}</td>}
+                {/* Nota modificabile direttamente nella colonna NOTE,
+                    niente scritta nera non modificabile duplicata. */}
+                <td><textarea rows={2} value={r.nota || ''} onChange={(e) => aggiornaRiga(sezione, i, { nota: e.target.value, notaAperta: true })} placeholder="Nota" aria-label="Nota" /></td>
                 <td><button type="button" className="x" onClick={() => rimuoviRiga(sezione, i)}>×</button></td>
               </tr>
             ))}
