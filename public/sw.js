@@ -3,7 +3,7 @@
    consultabili offline. I dati personali NON passano di qui: Supabase e
    /api/ non vengono mai messi in cache (li gestisce lib/offline.js con
    snapshot per utente, cancellati al logout). */
-const VERSIONE = 'v2';
+const VERSIONE = 'v3';
 const CACHE_PAGINE = `vincenzo-app-pagine-${VERSIONE}`;
 const CACHE_RISORSE = `vincenzo-app-risorse-${VERSIONE}`;
 const SHELL = ['/', '/login', '/cliente', '/coach', '/manifest.webmanifest', '/logo-black.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
@@ -88,7 +88,12 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let dati = {};
   try { dati = event.data ? event.data.json() : {}; } catch { dati = { corpo: event.data ? event.data.text() : '' }; }
-  const titolo = dati.titolo || 'Vincenzo Cecora app coaching';
+  // iOS aggiunge "from VINCENZO CECORA APP COACHING" dal nome Home:
+  // se il payload ripete il nome app, usa un titolo contestuale.
+  const titoloGrezzo = String(dati.titolo || '').trim();
+  const titolo = !titoloGrezzo || titoloGrezzo.toLocaleLowerCase('it') === 'vincenzo cecora app coaching'
+    ? 'Nuovo avviso'
+    : titoloGrezzo;
   event.waitUntil(self.registration.showNotification(titolo, {
     body: dati.corpo || '',
     icon: '/icon-192.png',

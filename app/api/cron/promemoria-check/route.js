@@ -3,11 +3,12 @@ import { clientAdmin, configurazioneSupabase } from '../../../../lib/api-auth';
 import { inviaPushCliente } from '../../../../lib/push-server';
 import { ordinaSchedePerDataProgrammazione } from '../../../../lib/scheda';
 import {
+  aggiungiGiorniIso,
   chiavePromemoria,
   dataIsoValida,
   finestraPromemoria,
+  logPromemoriaEsistente,
   normalizzaOraCheck,
-  promemoriaGiaInviato,
   testoPromemoria,
 } from '../../../../lib/promemoria-check';
 
@@ -22,7 +23,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 function autorizzato(req) {
-  const segreto = process.env.CRON_SECRET || '';
+  const segreto = String(process.env.CRON_SECRET || '').trim();
   if (!segreto) return false;
   const header = req.headers.get('authorization') || '';
   return header === `Bearer ${segreto}`;
@@ -41,13 +42,24 @@ export async function GET(req) {
   }
   const admin = clientAdmin();
 
-  const [{ data: clienti, error: errClienti }, { data: schede, error: errSchede }, { data: logs, error: errLogs }] = await Promise.all([
-    admin.from('profiles').select('id, nome, email, ruolo, stato').eq('ruolo', 'cliente').eq('stato', 'approved'),
-    admin.from('schede').select('id, cliente_id, dati, created_at'),
-    admin.from('promemoria_check').select('id, cliente_id, scheda_id, data_check, ora_check, chiave, messaggio_id, stato, created_at'),
+  const { data: clienti, error: errClienti } = await admin
+    .from('profiles').select('id, nome, email, ruolo, stato')
+    .eq('ruolo', 'cliente').eq('stato', 'approved');
+  if (errClienti) {
+    return NextResponse.json({ errore: errClienti.message }, { status: 500 });
+  }
+  const idsClienti = (clienti || []).map((c) => c.id);
+  if (!idsClienti.length) return NextResponse.json({ ok: true, ...finestra, esiti: [] });
+  // Solo schede dei clienti approvati e log degli ultimi 21 giorni:
+  // oltre non servono all'anti-doppione e `dati` è pesante (diario).
+  const [{ data: schede, error: errSchede }, { data: logs, error: errLogs }] = await Promise.all([
+    admin.from('schede').select('id, cliente_id, dati, created_at').in('cliente_id', idsClienti),
+    admin.from('promemoria_check')
+      .select('id, cliente_id, scheda_id, data_check, ora_check, chiave, messaggio_id, stato, push_inviate, push_fallite, created_at')
+      .gte('data_check', aggiungiGiorniIso(finestra.oggi, -21)),
   ]);
-  if (errClienti || errSchede || errLogs) {
-    return NextResponse.json({ errore: (errClienti || errSchede || errLogs).message }, { status: 500 });
+  if (errSchede || errLogs) {
+    return NextResponse.json({ errore: (errSchede || errLogs).message }, { status: 500 });
   }
 
   // Recupero claim bloccati (run caduta tra claim e messaggio): oltre
@@ -87,8 +99,34 @@ export async function GET(req) {
     const oraCheck = normalizzaOraCheck(prossimo?.ora);
     const chiave = chiavePromemoria({ clienteId: cliente.id, schedaId: ultima.id, dataCheck, oraCheck });
 
-    if (promemoriaGiaInviato(logValidi, { clienteId: cliente.id, schedaId: ultima.id, dataCheck, oraCheck })) {
-      esiti.push({ clienteId: cliente.id, esito: 'gia-inviato' });
+    const logEsistente = logPromemoriaEsistente(logValidi, {
+      clienteId: cliente.id, schedaId: ultima.id, dataCheck, oggi: finestra.oggi,
+    });
+    if (logEsistente) {
+      // Messaggio già in chat ma nessun banner consegnato (push
+      // fallita alle 9 o campanella attivata dopo): i giri delle 10/11
+      // ritentano SOLO la push, mai un secondo messaggio. Il tag
+      // uguale fa sostituire l'eventuale banner già arrivato.
+      if (logEsistente.data_check === dataCheck && logEsistente.messaggio_id
+        && !(logEsistente.push_inviate > 0)) {
+        const nomePush = cliente.nome || ultima.dati?.clienteNome || '';
+        const push = await inviaPushCliente(admin, cliente.id, {
+          titolo: 'Promemoria check',
+          corpo: testoPromemoria({ nome: nomePush, dataCheck, oraCheck }),
+          url: '/cliente',
+          tag: logEsistente.chiave || chiave,
+        });
+        if (push.inviate > 0 || push.fallite > 0) {
+          await admin.from('promemoria_check').update({
+            push_inviate: (logEsistente.push_inviate || 0) + push.inviate,
+            push_fallite: (logEsistente.push_fallite || 0) + push.fallite,
+          }).eq('id', logEsistente.id);
+          logEsistente.push_inviate = (logEsistente.push_inviate || 0) + push.inviate;
+        }
+        esiti.push({ clienteId: cliente.id, esito: 'gia-inviato-push-ritentata', push });
+      } else {
+        esiti.push({ clienteId: cliente.id, esito: 'gia-inviato' });
+      }
       continue;
     }
 
@@ -106,7 +144,13 @@ export async function GET(req) {
       .select('id')
       .single();
     if (errClaim) {
-      esiti.push({ clienteId: cliente.id, esito: 'gia-inviato' });
+      // 23505 = chiave già presa da un run parallelo (doppione evitato);
+      // altro errore = transitorio, il giro successivo riprova.
+      esiti.push({
+        clienteId: cliente.id,
+        esito: errClaim.code === '23505' ? 'gia-inviato' : 'errore-claim',
+        ...(errClaim.code === '23505' ? {} : { errore: errClaim.message }),
+      });
       continue;
     }
     logValidi.push({ cliente_id: cliente.id, scheda_id: ultima.id, data_check: dataCheck, ora_check: oraCheck || null, chiave });
@@ -126,6 +170,18 @@ export async function GET(req) {
       .select('id')
       .single();
     if (errMsg) {
+      // Messaggio con la stessa chiave già presente (run precedente
+      // caduto dopo l'inserimento): riallinea il log, niente doppione
+      // e niente loop di retry destinato a fallire sull'indice unico.
+      const { data: esistente } = await admin
+        .from('messaggi').select('id').eq('chiave_promemoria', chiave).maybeSingle();
+      if (esistente) {
+        await admin.from('promemoria_check').update({
+          messaggio_id: esistente.id, stato: 'inviato', inviato_at: new Date().toISOString(),
+        }).eq('id', log.id);
+        esiti.push({ clienteId: cliente.id, esito: 'gia-inviato', messaggioId: esistente.id });
+        continue;
+      }
       // Libera il claim: il prossimo giro del cron riprova.
       await admin.from('promemoria_check').delete().eq('id', log.id);
       esiti.push({ clienteId: cliente.id, esito: 'errore-messaggio', errore: errMsg.message });
