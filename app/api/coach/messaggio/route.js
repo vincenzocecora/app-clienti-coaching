@@ -21,7 +21,7 @@ export const maxDuration = 30;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 // Client coach autenticato prima, admin come ripiego: le policy coach
-// coprono profiles/messaggi/push_subscriptions e non dipendono dai
+// coprono profiles/messaggi/notifiche_dispositivi e non dipendono dai
 // GRANT di tabella del service_role (vedi lib/api-auth.js).
 async function conRipiegoAdmin(utente, admin, operazione) {
   const primo = await operazione(utente);
@@ -124,7 +124,7 @@ export async function POST(req) {
 async function completaPush(utente, admin, cliente, messaggio) {
   const push = cliente.stato !== 'approved'
     ? { inviate: 0, fallite: 0, configurata: false, motivo: 'cliente-non-approvato' }
-    : await inviaPushCliente([utente, admin], messaggio.cliente_id, {
+    : await inviaPushCliente(admin, messaggio.cliente_id, {
       titolo: 'Nuovo messaggio dal coach',
       corpo: messaggio.testo.length > 140 ? `${messaggio.testo.slice(0, 137)}…` : messaggio.testo,
       url: '/cliente',
