@@ -421,13 +421,6 @@ export default function Coach() {
     else { setMessaggio(`Cliente ${cliente.nome || cliente.email} ripristinato.`); carica(); }
   };
 
-  const segnaLetto = async (id) => {
-    salvaLettiDispositivo({ checks: [id] });
-    setChecks((attuali) => attuali.map((chk) => (chk.id === id ? { ...chk, letto: true } : chk)));
-    await supabase.from('checks').update({ letto: true }).eq('id', id);
-    carica();
-  };
-
   const inviaChat = async (clienteId) => {
     const bozza = chatDraft[clienteId] || '';
     const testo = bozza.trim();
@@ -534,25 +527,39 @@ export default function Coach() {
     else { setConfermaEliminaPesata(null); carica(); }
   };
 
-  // Aprire la tendina di un cliente segna letta la sua chat (messaggi del
-  // cliente e vecchi feedback con nota); i pesi restano con "Segna letto".
+  // Aprire la tendina di un cliente segna lette chat e feedback macro;
+  // chiuderla segna letti anche i pesi (nessuna conferma "Segna letto":
+  // la pesata notificata resta grigio chiaro finché la tendina è aperta
+  // e sparisce da notifiche/anteprime/badge dopo la chiusura). Letti
+  // salvati su dispositivo e server: non ricompaiono a refresh/rientro.
   const apriChiudiSezione = async (cliente) => {
     const aprendo = !sezioniAperte[cliente.id];
-    if (aprendo) { const viste = { ...novitaViste, [cliente.id]: new Date().toISOString() }; setNovitaViste(viste); try { window.localStorage.setItem('novita-clienti-viste', JSON.stringify(viste)); } catch (e) {}
-      const totaleMacro = schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata).reduce((n, sch) => n + (sch.dati?.feedbackMacro || []).length, 0);
-      const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: totaleMacro }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {} }
+    const totaleMacro = schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata).reduce((n, sch) => n + (sch.dati?.feedbackMacro || []).length, 0);
+    const segnaVisti = () => {
+      const viste = { ...novitaViste, [cliente.id]: new Date().toISOString() }; setNovitaViste(viste); try { window.localStorage.setItem('novita-clienti-viste', JSON.stringify(viste)); } catch (e) {}
+      const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: totaleMacro }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {}
+      const macroVistiNuovi = { ...macroVisti, [cliente.id]: totaleMacro }; setMacroVisti(macroVistiNuovi); try { window.localStorage.setItem('macro-feedback-visti', JSON.stringify(macroVistiNuovi)); } catch (e) {}
+    };
+    if (aprendo) segnaVisti();
     setSezioniAperte({ ...sezioniAperte, [cliente.id]: aprendo });
     if (!aprendo) { setChatAperte({ ...chatAperte, [cliente.id]: false }); setPesiAperti({ ...pesiAperti, [cliente.id]: false }); setMacroAperti({ ...macroAperti, [cliente.id]: false }); }
-    if (aprendo) {
-      const idsMsg = messaggi.filter((msg) => msg.cliente_id === cliente.id && msg.autore === 'cliente' && !msg.letto).map((msg) => msg.id);
-      const idsCheck = checks.filter((chk) => chk.cliente_id === cliente.id && chk.note && !chk.letto).map((chk) => chk.id);
-      salvaLettiDispositivo({ messaggi: idsMsg, checks: idsCheck });
-      if (idsMsg.length > 0) setMessaggi((attuali) => attuali.map((msg) => (idsMsg.includes(msg.id) ? { ...msg, letto: true } : msg)));
-      if (idsCheck.length > 0) setChecks((attuali) => attuali.map((chk) => (idsCheck.includes(chk.id) ? { ...chk, letto: true } : chk)));
-      await supabase.from('messaggi').update({ letto: true }).eq('cliente_id', cliente.id).eq('autore', 'cliente').eq('letto', false);
-      await supabase.from('checks').update({ letto: true }).eq('cliente_id', cliente.id).not('note', 'is', null).eq('letto', false);
-      carica();
+    // In apertura: messaggi cliente e vecchi feedback con nota.
+    // In chiusura: tutto ciò che resta non letto, pesi inclusi (anche
+    // eventuali novità già caricate mentre la tendina era aperta;
+    // quelle arrivate dopo il click restano non lette).
+    const idsMsg = messaggi.filter((msg) => msg.cliente_id === cliente.id && msg.autore === 'cliente' && !msg.letto).map((msg) => msg.id);
+    const idsCheck = checks.filter((chk) => chk.cliente_id === cliente.id && !chk.letto && (aprendo ? chk.note : true)).map((chk) => chk.id);
+    if (!aprendo) segnaVisti();
+    if (idsMsg.length === 0 && idsCheck.length === 0) return;
+    salvaLettiDispositivo({ messaggi: idsMsg, checks: idsCheck });
+    if (idsMsg.length > 0) setMessaggi((attuali) => attuali.map((msg) => (idsMsg.includes(msg.id) ? { ...msg, letto: true } : msg)));
+    if (idsCheck.length > 0) setChecks((attuali) => attuali.map((chk) => (idsCheck.includes(chk.id) ? { ...chk, letto: true } : chk)));
+    if (idsMsg.length > 0) await supabase.from('messaggi').update({ letto: true }).in('id', idsMsg).eq('letto', false);
+    if (idsCheck.length > 0) {
+      if (aprendo) await supabase.from('checks').update({ letto: true }).in('id', idsCheck).eq('letto', false);
+      else await supabase.from('checks').update({ letto: true }).in('id', idsCheck).eq('letto', false);
     }
+    carica();
   };
 
   if (caricamento) return <p>Caricamento…</p>;
@@ -643,15 +650,15 @@ export default function Coach() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
             <button type="button" onClick={() => segnaDaSviluppare(cliente)} title={cliente.programmazione_da_sviluppare ? 'Programmazione da sviluppare: tocca per togliere il segno' : 'Segna: programmazione da sviluppare'} aria-label="Programmazione da sviluppare" style={{ width: 13, height: 13, minWidth: 13, minHeight: 13, padding: 0, borderRadius: 3, border: cliente.programmazione_da_sviluppare ? '2px solid #4d0000' : '2px solid #bbb', background: cliente.programmazione_da_sviluppare ? '#4d0000' : '#fff', color: '#fff', fontSize: 9, fontWeight: 700, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>{cliente.programmazione_da_sviluppare ? '✓' : ''}</button>
             <button type="button" onClick={() => apriChiudiSezione(cliente)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: cliente.programmazione_da_sviluppare ? '#4d0000' : cliente.stato === 'pending' ? '#999' : '#000' }}>
-              {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <span title="Online adesso" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: '#22c55e', marginRight: 5, verticalAlign: 'middle' }} />} {cliente.nome || cliente.email} ({mieSchede.length}){nuoviCheck > 0 && <span style={{ display: 'inline-block', background: 'var(--bordeaux)', color: '#fff', borderRadius: 10, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviCheck} {nuoviCheck === 1 ? 'nuovo' : 'nuovi'}</span>}
+              {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <span title="Online adesso" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: '#22c55e', marginRight: 5, verticalAlign: 'middle' }} />} {cliente.nome || cliente.email} ({mieSchede.length}){nuoviCheck > 0 && <span style={{ display: 'inline-block', background: '#e6e6e6', color: '#000', borderRadius: 10, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviCheck} {nuoviCheck === 1 ? 'nuovo' : 'nuovi'}</span>}
             </button>
           </div>
         </div>
         {!aperta && novita.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 8 }}>
             {novita.map((n) => (
-              <div key={n.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#6b0f0f', border: '1px solid #4d0000', color: '#fff', borderRadius: 10, padding: '6px 9px', fontSize: 12 }}>
-                <div><TestoMessaggioChat testo={n.testo} coloreEvidenziazione="#ffd9d9" /></div>
+              <div key={n.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#e6e6e6', border: '1px solid #b4b4b4', color: '#000', borderRadius: 10, padding: '6px 9px', fontSize: 12 }}>
+                <div><TestoMessaggioChat testo={n.testo} coloreEvidenziazione="#4d0000" /></div>
                 <div style={{ fontSize: 9, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(n.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
               </div>
             ))}
@@ -746,9 +753,8 @@ export default function Coach() {
             <Tendina aperto={!!pesiAperti[cliente.id]}>
             {mieiPesi.length === 0 && <p className="etichetta">Nessun peso inviato.</p>}
             {mieiPesi.map((k) => (
-              <div key={k.id} style={{ marginBottom: 4, background: k.letto ? 'transparent' : '#fff8e1', padding: 4, borderRadius: 6 }}>
+              <div key={k.id} style={{ marginBottom: 4, background: k.letto ? 'transparent' : '#e6e6e6', color: '#000', padding: 4, borderRadius: 6 }}>
                 <strong>{new Date(k.created_at).toLocaleString('it-IT')}</strong> — Peso: {k.peso} kg
-                {!k.letto && <button type="button" className="btn secondario" style={{ marginLeft: 5 }} onClick={() => segnaLetto(k.id)} aria-label="Segna letto" title="Segna letto">✓</button>}
                 {confermaEliminaPesata === k.id ? (
                   <span style={{ marginLeft: 5 }}><button type="button" className="btn secondario" onClick={() => eliminaPesata(k.id)}>Conferma elimina</button>{' '}
                   <button type="button" className="btn secondario" onClick={() => setConfermaEliminaPesata(null)}>Annulla</button></span>
@@ -759,7 +765,7 @@ export default function Coach() {
             ))}
             </Tendina>
             <button type="button" onClick={() => { const aprendo = !macroAperti[cliente.id]; setMacroAperti({ ...macroAperti, [cliente.id]: aprendo }); if (aprendo) { const visti = { ...macroVisti, [cliente.id]: mieiMacro.length }; setMacroVisti(visti); try { window.localStorage.setItem('macro-feedback-visti', JSON.stringify(visti)); } catch (e) {} const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: mieiMacro.length }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {} } }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>{macroAperti[cliente.id] ? '▾' : '▸'} Macro feedback{nuoviMacro > 0 && <span style={{ display: 'inline-block', background: 'var(--bordeaux)', color: '#fff', borderRadius: 10, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviMacro} {nuoviMacro === 1 ? 'nuovo' : 'nuovi'}</span>}</span>
+              <span style={{ fontSize: 13, fontWeight: 700 }}>{macroAperti[cliente.id] ? '▾' : '▸'} Macro feedback{nuoviMacro > 0 && <span style={{ display: 'inline-block', background: '#e6e6e6', color: '#000', borderRadius: 10, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviMacro} {nuoviMacro === 1 ? 'nuovo' : 'nuovi'}</span>}</span>
             </button>
             <Tendina aperto={!!macroAperti[cliente.id]}>
               {mieiMacro.length === 0 && <p className="etichetta">Nessun macro feedback.</p>}
@@ -802,17 +808,17 @@ export default function Coach() {
       </div>}
       {messaggio && <div className="ok">{messaggio}</div>}
       {chatNonLette.length > 0 && (
-        <div style={{ background: 'var(--bordeaux)', color: '#fff', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
+        <div style={{ background: '#e6e6e6', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
           {chatNonLette.length} {chatNonLette.length === 1 ? 'chat nuova da leggere' : 'chat nuove da leggere'}: {nomiClienti(chatNonLette.map((x) => x.cliente_id))}
         </div>
       )}
       {pesiNonLetti.length > 0 && (
-        <div style={{ background: 'var(--bordeaux)', color: '#fff', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
+        <div style={{ background: '#e6e6e6', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
           {pesiNonLetti.length} {pesiNonLetti.length === 1 ? 'peso nuovo da leggere' : 'pesi nuovi da leggere'}: {nomiClienti(pesiNonLetti.map((x) => x.cliente_id))}
         </div>
       )}
       {totaleFeedbackMacroNuovi > 0 && (
-        <div style={{ background: 'var(--bordeaux)', color: '#fff', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
+        <div style={{ background: '#e6e6e6', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
           {totaleFeedbackMacroNuovi} {totaleFeedbackMacroNuovi === 1 ? 'feedback macro nuovo da leggere' : 'feedback macro nuovi da leggere'}: {nomiClienti(feedbackMacroNuovi.map((x) => x.cliente.id))}
         </div>
       )}
