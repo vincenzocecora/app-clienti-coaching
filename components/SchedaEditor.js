@@ -73,7 +73,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
       {/* Solo la striscia di separazione bordeaux, niente intestazione */}
       <div style={{ height: 3, background: '#4d0000', borderRadius: 2, margin: '4px 0 14px' }} />
 
-      <div className="griglia2" style={{ marginBottom: 16 }}>
+      <div className="griglia2 griglia-cliente-data-editor" style={{ marginBottom: 16 }}>
         <div>
           <label>Cliente</label>
           <CampoMultiriga value={dati.clienteNome || ''} onChange={(e) => set({ clienteNome: e.target.value })} placeholder="•" />
@@ -105,17 +105,17 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
           </div>
 
           <h3 className="sottotitolo-dati">PLICOMETRIA (mm)</h3>
-          <div style={{ marginBottom: 12 }}>
+          <div className="sesso-plicometria-editor">
             <label>Sesso</label>
-            <div style={{ display: 'flex', gap: 16 }}>
+            <div style={{ display: 'flex', gap: 12 }}>
               {['Uomo', 'Donna'].map((s) => (
                 <label key={s} style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 400 }}>
-                  <input type="radio" style={{ width: 'auto' }} checked={dati.sesso === s} onChange={() => set({ sesso: s })} /> {s}
+                  <input type="radio" style={{ width: 14, height: 14, minHeight: 0 }} checked={dati.sesso === s} onChange={() => set({ sesso: s })} /> {s}
                 </label>
               ))}
             </div>
           </div>
-          <div className="griglia">
+          <div className="griglia griglia-compatta-editor">
             {PLICHE.map((k) => (
               <div key={k}><label>{PLICHE_LABEL[k]} (mm)</label>
                 <input inputMode="decimal" value={dati.pliche?.[k] || ''} onChange={(e) => setSotto('pliche', { [k]: e.target.value })} placeholder="•" />
@@ -123,7 +123,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
             ))}
           </div>
           {jp ? (
-            <div className="risultato-jp">
+            <div className="risultato-jp risultato-jp-editor">
               <div>Somma 7 pliche: <strong>{jp.somma.toFixed(1)} mm</strong></div>
               <div>% massa grassa: <strong>{jp.perc.toFixed(1)} %</strong></div>
               {jp.fm != null && (
@@ -135,7 +135,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
           )}
 
           <h3 className="sottotitolo-dati">CIRCONFERENZE (cm)</h3>
-          <div className="griglia">
+          <div className="griglia griglia-compatta-editor">
             {CIRCONFERENZE.map((k) => (
               <div key={k}><label>{CIRCONFERENZE_LABEL[k]}</label>
                 <input inputMode="decimal" value={dati.circonferenze?.[k] || ''} onChange={(e) => setSotto('circonferenze', { [k]: e.target.value })} placeholder="•" />
@@ -144,7 +144,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
           </div>
 
           <h3 className="sottotitolo-dati">BIA (bioimpedenza)</h3>
-          <div className="griglia">
+          <div className="griglia griglia-compatta-editor">
             {BIA_CAMPI.map((k) => (
               <div key={k}><label>{BIA_LABEL[k]}</label>
                 <input inputMode="decimal" value={dati.bia?.[k] || ''} onChange={(e) => setSotto('bia', { [k]: e.target.value })} placeholder="•" />
@@ -177,7 +177,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
               })}
             </tbody>
           </table>
-          <button type="button" className="btn secondario" style={{ marginTop: 10 }} onClick={() => aggiungiRiga('kcal', { nome: '', target: '', proteine: '', carboidrati: '', grassi: '' })}>+ Aggiungi riga</button>
+          <button type="button" className="btn secondario btn-aggiungi-editor" style={{ marginTop: 8 }} onClick={() => aggiungiRiga('kcal', { nome: '', target: '', proteine: '', carboidrati: '', grassi: '' })}>+ Aggiungi riga</button>
         </div>
       </section>
 
@@ -185,8 +185,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
       <section className="sezione">
         <h2>Note</h2>
         <div className="corpo">
-          <textarea value={dati.noteMacro || ''} onChange={(e) => set({ noteMacro: e.target.value })} placeholder="Scrivi qui le note sui macro…" rows={3} style={{ width: '100%', fontSize: 16 }} />
-          <NoteGenerali titolo="Feedback su macro e kcal" conFame note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={(testo, settimana) => set({ feedbackMacro: [...(dati.feedbackMacro || []), { settimana, testo }] })} onElimina={(i) => set({ feedbackMacro: (dati.feedbackMacro || []).filter((_, j) => j !== i) })} />
+          <textarea className="note-macro-editor" value={dati.noteMacro || ''} onChange={(e) => set({ noteMacro: e.target.value })} placeholder="Scrivi qui le note sui macro…" rows={3} style={{ width: '100%' }} />
+          <NoteGenerali compatta titolo="Feedback su macro e kcal" conFame note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={(testo, settimana) => set({ feedbackMacro: [...(dati.feedbackMacro || []), { settimana, testo }] })} onElimina={(i) => set({ feedbackMacro: (dati.feedbackMacro || []).filter((_, j) => j !== i) })} />
         </div>
       </section>
 
@@ -279,13 +279,13 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                           {TECNICHE.map((t) => <option key={t} value={t}>{t}</option>)}
                         </select>
                       </td>
-                      <td><button type="button" className="x" onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: p.esercizi.filter((_, j) => j !== ei) } : p)) })}>×</button></td>
+                      <td><button type="button" className="x x-riga-editor" aria-label="Rimuovi esercizio" onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: p.esercizi.filter((_, j) => j !== ei) } : p)) })}>×</button></td>
                     </tr>
                   ))}
                 </tbody>
               </table></div>
-              <button type="button" className="btn secondario" style={{ marginTop: 8 }} onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
-              <NoteGenerali note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={(testo, settimana) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), { settimana, testo }] } : p)) })} onElimina={(i) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: (p.noteGenerali || []).filter((_, j) => j !== i) } : p)) })} />
+              <button type="button" className="btn secondario btn-aggiungi-editor" style={{ marginTop: 8 }} onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
+              <NoteGenerali compatta note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={(testo, settimana) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), { settimana, testo }] } : p)) })} onElimina={(i) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: (p.noteGenerali || []).filter((_, j) => j !== i) } : p)) })} />
             </div>
           ))}
           <button type="button" className="btn secondario" onClick={() => {
@@ -315,16 +315,14 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
       <section className="sezione">
         <h2>Prossimo check</h2>
         <div className="corpo">
-          <div className="griglia2">
+          <div className="griglia-prossimo-check-editor">
             <div><label>Data prossimo check</label>
               <input type="date" value={dati.prossimoCheck?.data || ''} onChange={(e) => setSotto('prossimoCheck', { data: e.target.value })} />
             </div>
             <div><label>Orario del check</label>
-              <div style={{ display: 'flex', gap: 6, alignItems: 'stretch' }}>
-                <input type="time" value={dati.prossimoCheck?.ora || ''} onChange={(e) => setSotto('prossimoCheck', { ora: e.target.value })} style={{ flex: 1, minWidth: 0 }} />
-                <button type="button" aria-label="Cancella data e orario del prossimo check" title="Cancella data e orario" onClick={() => set({ prossimoCheck: { data: '', ora: '' } })} style={{ width: 42, flex: '0 0 42px', background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 6, fontWeight: 800, fontSize: 16, cursor: 'pointer' }}>X</button>
-              </div>
+              <input type="time" value={dati.prossimoCheck?.ora || ''} onChange={(e) => setSotto('prossimoCheck', { ora: e.target.value })} />
             </div>
+            <button type="button" className="x x-riga-editor x-prossimo-check-editor" aria-label="Cancella data e orario del prossimo check" title="Cancella data e orario" onClick={() => set({ prossimoCheck: { data: '', ora: '' } })}>×</button>
           </div>
         </div>
       </section>
@@ -393,14 +391,14 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                 {/* Nota modificabile direttamente nella colonna NOTE,
                     niente scritta nera non modificabile duplicata. */}
                 <td><textarea rows={2} value={r.nota || ''} onChange={(e) => aggiornaRiga(sezione, i, { nota: e.target.value, notaAperta: true })} placeholder="Nota" aria-label="Nota" /></td>
-                <td><button type="button" className="x" onClick={() => rimuoviRiga(sezione, i)}>×</button></td>
+                <td><button type="button" className="x x-riga-editor" aria-label="Rimuovi riga" onClick={() => rimuoviRiga(sezione, i)}>×</button></td>
               </tr>
             ))}
           </tbody>
         </table></div>
         <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-          <button type="button" className="btn secondario" onClick={() => aggiungiRiga(sezione, { tipo: 'esercizio', nome: '', set: '', rep: '', rec: '', nota: '', notaAperta: false })}>+ Aggiungi riga</button>
-          <button type="button" className="btn secondario" onClick={() => aggiungiRiga(sezione, { tipo: 'cardio', attrezzo: 'Tapis roulant', tempo: '', penRes: '', velocita: '', nota: '', notaAperta: false })}>+ Aggiungi cardio</button>
+          <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => aggiungiRiga(sezione, { tipo: 'esercizio', nome: '', set: '', rep: '', rec: '', nota: '', notaAperta: false })}>+ Aggiungi riga</button>
+          <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => aggiungiRiga(sezione, { tipo: 'cardio', attrezzo: 'Tapis roulant', tempo: '', penRes: '', velocita: '', nota: '', notaAperta: false })}>+ Aggiungi cardio</button>
         </div>
       </div>
     </section>
