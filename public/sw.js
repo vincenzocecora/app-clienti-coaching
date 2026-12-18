@@ -3,7 +3,7 @@
    consultabili offline. I dati personali NON passano di qui: Supabase e
    /api/ non vengono mai messi in cache (li gestisce lib/offline.js con
    snapshot per utente, cancellati al logout). */
-const VERSIONE = 'v3';
+const VERSIONE = 'v4';
 const CACHE_PAGINE = `vincenzo-app-pagine-${VERSIONE}`;
 const CACHE_RISORSE = `vincenzo-app-risorse-${VERSIONE}`;
 const SHELL = ['/', '/login', '/cliente', '/coach', '/manifest.webmanifest', '/logo-black.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
@@ -84,7 +84,8 @@ self.addEventListener('fetch', (event) => {
 });
 
 // Notifiche push/banner (campanella in home cliente): promemoria check
-// e nuovi messaggi del coach, anche ad app chiusa.
+// e nuovi messaggi del coach, anche ad app aperta, in background,
+// chiusa e da sloggato (la subscription è del dispositivo).
 self.addEventListener('push', (event) => {
   let dati = {};
   try { dati = event.data ? event.data.json() : {}; } catch { dati = { corpo: event.data ? event.data.text() : '' }; }
@@ -94,14 +95,53 @@ self.addEventListener('push', (event) => {
   const titolo = !titoloGrezzo || titoloGrezzo.toLocaleLowerCase('it') === 'vincenzo cecora app coaching'
     ? 'Nuovo avviso'
     : titoloGrezzo;
-  event.waitUntil(self.registration.showNotification(titolo, {
-    body: dati.corpo || '',
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
-    tag: dati.tag || 'vincenzo-cecora-app',
-    renotify: true,
-    data: { url: dati.url || '/cliente' },
-  }));
+  const corpo = String(dati.corpo || 'Apri l\'app per leggere l\'avviso.');
+  const url = typeof dati.url === 'string' && dati.url.startsWith('/') ? dati.url : '/cliente';
+  // userVisibleOnly: una push senza notifica visibile può far
+  // revocare la subscription. Se le opzioni complete vengono
+  // rifiutate (icona/badge/tag su qualche browser), ripiega sulla
+  // notifica minima invece di non mostrare nulla.
+  event.waitUntil(
+    self.registration.showNotification(titolo, {
+      body: corpo,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: dati.tag || 'vincenzo-cecora-app',
+      renotify: true,
+      silent: false,
+      data: { url },
+    }).catch(() => self.registration.showNotification(titolo, {
+      body: corpo,
+      data: { url },
+    })),
+  );
+});
+
+// Rotazione subscription decisa dal browser/push service (anche ad
+// app chiusa o da sloggato): senza questo handler il server continua
+// a inviare al vecchio endpoint morto e la consegna resta zero finché
+// l'app non viene riaperta e la campanella risincronizza. Qui ci si
+// reiscrive con la stessa chiave e si comunica la rotazione al
+// server: il vecchio endpoint (segreto, noto solo a telefono e
+// server) fa da prova per aggiornare la stessa riga, senza sessione.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  const vecchia = event.oldSubscription || null;
+  event.waitUntil((async () => {
+    let nuova = event.newSubscription || null;
+    if (!nuova) {
+      const opzioni = vecchia?.options || { userVisibleOnly: true };
+      nuova = await self.registration.pushManager.subscribe(opzioni);
+    }
+    if (!vecchia?.endpoint || !nuova?.endpoint || vecchia.endpoint === nuova.endpoint) return;
+    await fetch('/api/cliente/notifiche-rotazione', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        vecchioEndpoint: vecchia.endpoint,
+        subscription: nuova.toJSON(),
+      }),
+    });
+  })().catch(() => { /* la sincronizzazione campanella alla riapertura riallinea */ }));
 });
 
 self.addEventListener('notificationclick', (event) => {
