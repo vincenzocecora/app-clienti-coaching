@@ -126,3 +126,6 @@ create policy "coach gestisce messaggi" on public.messaggi
 -- supabase/migrations/20261218_richiesta_notifiche_una_volta.sql
 -- (profiles.richiedi_notifiche consumato atomicamente prima della
 -- comparsa + trigger su stato disabled -> approved).
+-- GRANT service_role + RPC consuma_richiesta_notifiche: vedi
+-- supabase/migrations/20261218_notifiche_grant_service_role.sql
+-- (service_role bypassa la RLS ma non i GRANT di tabella).
