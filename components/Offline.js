@@ -13,12 +13,20 @@ export default function Offline() {
   const timerOffline = useRef(null);
 
   useEffect(() => {
+    let registrazioneSW = null;
+    let ultimoAggiornamentoSW = 0;
+    const aggiornaSW = () => {
+      if (!registrazioneSW || Date.now() - ultimoAggiornamentoSW < 5 * 60 * 1000) return;
+      ultimoAggiornamentoSW = Date.now();
+      registrazioneSW.update().catch(() => { /* resta il worker attuale */ });
+    };
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
-      // updateViaCache 'none' + update() esplicito: una copia Home non
-      // deve restare con un service worker vecchio (senza handler
-      // push aggiornato) mentre la campanella risulta attiva.
+      // updateViaCache 'none' + update() esplicito a ingresso, ritorno
+      // visibile e focus (con tetto 5 minuti): una copia Home non deve
+      // restare con un service worker vecchio (senza handler push
+      // aggiornato) mentre la campanella risulta attiva.
       navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
-        .then((registrazione) => registrazione.update())
+        .then((registrazione) => { registrazioneSW = registrazione; aggiornaSW(); })
         .catch(() => { /* offline non disponibile su questo browser */ });
     }
     setOnline(navigator.onLine);
@@ -71,8 +79,11 @@ export default function Offline() {
     };
     const suVisibile = () => {
       if (document.visibilityState !== 'visible') return;
+      aggiornaSW();
       ricontrolla();
     };
+    const suFocus = () => aggiornaSW();
+    window.addEventListener('focus', suFocus);
     window.addEventListener('online', suOnline);
     window.addEventListener('offline', suOffline);
     window.addEventListener('pageshow', ricontrolla);
@@ -82,6 +93,7 @@ export default function Offline() {
       window.removeEventListener('online', suOnline);
       window.removeEventListener('offline', suOffline);
       window.removeEventListener('pageshow', ricontrolla);
+      window.removeEventListener('focus', suFocus);
       document.removeEventListener('visibilitychange', suVisibile);
       clearInterval(timer);
       clearTimeout(timerOffline.current);

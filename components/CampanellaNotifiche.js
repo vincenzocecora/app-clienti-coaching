@@ -4,6 +4,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { fetchAutenticata } from '../lib/sessione-api';
 import { chiaveInByte, chiaveVapidDiversaCerta } from '../lib/notifiche-client-core';
+import {
+  leggiOperazionePendente,
+  salvaOperazionePendente,
+  cancellaOperazionePendente,
+} from '../lib/notifiche-operazioni';
 
 // Campanella notifiche in home cliente, alto a destra vicino ad Aggiorna.
 // Click: effetto bounce + attiva/disattiva le notifiche push/banner del
@@ -14,10 +19,12 @@ import { chiaveInByte, chiaveVapidDiversaCerta } from '../lib/notifiche-client-c
 // Al primo accesso assoluto da approvato, e di nuovo dopo che un account
 // disattivato viene riapprovato dal coach, la home passa
 // richiediIniziale=true (profiles.richiedi_notifiche). Il riquadro
-// pop-up SI/NO compare UNA SOLA VOLTA: prima di mostrarlo, il server
-// consuma il flag in modo atomico (azione 'richiesta-iniziale'), così
-// refresh, accessi successivi e risposte non segnate non possono
-// farlo ricomparire. Resta la campanella per cambiare idea.
+// pop-up SI/NO compare UNA SOLA VOLTA: il server concede una lease
+// di 10 minuti con token di sessione (azione 'richiesta-iniziale') e
+// consuma il flag in modo atomico solo alla risposta SI/NO. Refresh
+// nella stessa sessione rivede lo stesso riquadro, chiusura senza
+// risposta non lo perde per sempre, dopo la risposta non ricompare
+// mai più. Resta la campanella per cambiare idea.
 //
 // Stato icona iniziale immediato: al primo paint (refresh, ingresso
 // e ritorno in home) la campanella nasce già dalla preferenza
@@ -224,6 +231,10 @@ async function salvaSulServer(subscription, userId) {
     azione: 'attiva',
     dispositivoId: idDispositivo(),
     subscription: subscription.toJSON(),
+    // Chiave con cui la subscription è stata creata: il server la
+    // confronta con la sua coppia e rifiuta un bundle client vecchio
+    // invece di salvare una subscription destinata a 401/403.
+    chiavePubblicaUsata: String(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '').trim(),
     userAgent: navigator.userAgent,
   }, userId);
   // Niente "attivate" senza conferma esplicita di salvataggio.
@@ -247,6 +258,33 @@ async function salvaPreferenzaSulServer(attive, endpoint, userId) {
   }, userId);
 }
 
+// Token lease riquadro SI/NO: stabile nella sessione del browser
+// (refresh = stesso riquadro), nuovo a ogni nuova sessione. Se la
+// lease scade senza risposta, il prossimo accesso può riproporre la
+// domanda invece di averla persa al consumo anticipato.
+function tokenRichiesta(userId) {
+  const chiave = `notifiche-richiesta-token:${userId}`;
+  try {
+    let token = window.sessionStorage.getItem(chiave);
+    if (!token) {
+      token = window.crypto?.randomUUID
+        ? window.crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+          const r = Math.floor(Math.random() * 16);
+          return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+        });
+      window.sessionStorage.setItem(chiave, token);
+    }
+    return token;
+  } catch {
+    return '00000000-0000-4000-8000-000000000000';
+  }
+}
+
+function dimenticaTokenRichiesta(userId) {
+  try { window.sessionStorage.removeItem(`notifiche-richiesta-token:${userId}`); } catch { /* niente */ }
+}
+
 export default function CampanellaNotifiche({ richiediIniziale = false, userId = null }) {
   // Stato iniziale sincrono dalla preferenza salvata per questo
   // cliente: "attive" -> campanella normale piena subito al primo
@@ -264,6 +302,8 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
   const [popUp, setPopUp] = useState(null); // { testo, dettaglio }
   const [bounce, setBounce] = useState(0);
   const [richiestaAperta, setRichiestaAperta] = useState(false);
+  const [richiestaErrore, setRichiestaErrore] = useState('');
+  const [rispondendoRichiesta, setRispondendoRichiesta] = useState(false);
   const timerPopUp = useRef(null);
   const timerRiprova = useRef(null);
   const inCorsoRef = useRef(false);
@@ -316,8 +356,8 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
       if (annullato || !navigator.onLine) return;
       let voce = richiesteIniziali.get(userId);
       if (!voce) {
-        voce = { aperta: false, promessa: null };
-        voce.promessa = chiamaApi({ azione: 'richiesta-iniziale' }, userId)
+        voce = { aperta: false, promessa: null, token: tokenRichiesta(userId) };
+        voce.promessa = chiamaApi({ azione: 'richiesta-iniziale', token: voce.token }, userId)
           .catch((e) => {
             // Non mostrato: si riprova al ritorno online o al prossimo
             // accesso. Mai mostrarlo senza consumo confermato.
@@ -417,6 +457,17 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
             preferenza = localeAttive;
           }
         }
+        // Operazione scelta ma non confermata dal server (es.
+        // disattivazione offline poi app chiusa/logout): è la scelta
+        // esplicita più recente e vince su server e locale finché la
+        // sincronizzazione non la conferma e la cancella.
+        const operazionePendente = leggiOperazionePendente(userId);
+        if (operazionePendente
+          && operazionePendente.aggiornatoIl >= (dettaglioLocale?.aggiornatoIl || 0)) {
+          preferenza = operazionePendente.attive;
+        } else if (operazionePendente) {
+          cancellaOperazionePendente(userId, operazionePendente.aggiornatoIl);
+        }
         if (preferenza === null && stato?.subscriptionPropria) {
           // Scelta fatta con la vecchia versione: adotta lo stato
           // reale della propria subscription e rendilo persistente.
@@ -433,14 +484,22 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
           ricordaScelta(false, istanteScelta);
           setAttive(false);
           // Persisti/migra la scelta e spegni un'eventuale
-          // subscription propria rimasta attiva.
-          if (stato?.preferenza !== false || stato?.attiva === true) {
+          // subscription propria rimasta attiva. A conferma server
+          // disiscrivi anche il browser e chiudi l'operazione
+          // pendente: nessuna divergenza telefono/server.
+          if (stato?.preferenza !== false || stato?.attiva === true || operazionePendente?.attive === false) {
             await chiamaApi({
               azione: 'disattiva',
               dispositivoId: idDispositivo(),
-              endpoint: subscription?.endpoint || '',
+              endpoint: subscription?.endpoint || operazionePendente?.endpoint || '',
               userAgent: navigator.userAgent,
             }, userId);
+          }
+          if (subscription) {
+            try { await subscription.unsubscribe(); } catch { /* già rimossa */ }
+          }
+          if (operazionePendente?.attive === false) {
+            cancellaOperazionePendente(userId, operazionePendente.aggiornatoIl);
           }
           tentativiRiprovaRef.current = 0;
           if (sceltaInAttesaRef.current === false) sceltaInAttesaRef.current = null;
@@ -459,9 +518,29 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
             tentativiRiprovaRef.current = 0;
             return;
           }
+          // Chiave pubblica del bundle diversa da quella server
+          // (deploy/rotazione chiavi): salvare darebbe attiva con
+          // consegna zero. Errore visibile, intento conservato.
+          const chiaveBundle = String(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '').trim().replace(/^['"]|['"]$/g, '');
+          if (chiaveBundle && stato?.chiavePubblica && chiaveBundle !== stato.chiavePubblica) {
+            const errore = new Error('Chiavi notifiche non allineate: chiudi e riapri l\'app, poi riprova.');
+            errore.status = 409;
+            errore.motivo = 'vapid-client-non-allineata';
+            throw errore;
+          }
+          // Subscription spenta dal server dopo 401/403 (chiave VAPID
+          // vecchia, applicationServerKey non esposta dal browser):
+          // disiscrivi e ricrea con la chiave corrente.
+          if (stato?.richiedeRicreazione && subscription) {
+            try { await subscription.unsubscribe(); } catch { /* ricrea comunque */ }
+            subscription = null;
+          }
           subscription = await subscriptionValida(registrazione, userId, subscription);
           if (!ancoraValida()) return;
           await salvaSulServer(subscription, userId);
+          if (operazionePendente?.attive === true) {
+            cancellaOperazionePendente(userId, operazionePendente.aggiornatoIl);
+          }
           if (!ancoraValida()) return;
           setAttive(true);
           tentativiRiprovaRef.current = 0;
@@ -489,7 +568,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
         // la campanella "attiva" sarebbe un falso ok con consegna
         // zero: sbarrata + motivo visibile una volta, intento
         // "attive" conservato per quando il server viene corretto.
-        if (e?.status === 503 && String(e?.motivo || '').startsWith('vapid')) {
+        if ((e?.status === 503 || e?.status === 409) && String(e?.motivo || '').startsWith('vapid')) {
           setAttive(false);
           if (!avvisoConfigRef.current) {
             avvisoConfigRef.current = true;
@@ -498,7 +577,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
           return;
         }
         setAttive(preferenzaLocale === 'attive' && permessoConcesso());
-        if ((preferenzaLocale || sceltaInAttesaRef.current !== null)
+        if ((preferenzaLocale || sceltaInAttesaRef.current !== null || leggiOperazionePendente(userId))
           && tentativiRiprovaRef.current < 5) {
           tentativiRiprovaRef.current += 1;
           clearTimeout(timerRiprova.current);
@@ -522,6 +601,12 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     window.addEventListener('online', sincronizza);
     window.addEventListener('pageshow', sincronizza);
     window.addEventListener('focus', sincronizza);
+    // Altra scheda/copia Home ha cambiato scelta: riallinea questa.
+    const suStorage = (e) => {
+      if (e.key === chiavePreferenza(userId)
+        || e.key === `notifiche-operazione-pendente:${userId}`) sincronizza();
+    };
+    window.addEventListener('storage', suStorage);
     document.addEventListener('visibilitychange', suVisibile);
     // Riaccesso/token rinnovato: riprova il riallineamento con la
     // sessione fresca invece di restare sbarrata fino al refresh.
@@ -542,6 +627,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
       window.removeEventListener('online', sincronizza);
       window.removeEventListener('pageshow', sincronizza);
       window.removeEventListener('focus', sincronizza);
+      window.removeEventListener('storage', suStorage);
       document.removeEventListener('visibilitychange', suVisibile);
       listener?.subscription?.unsubscribe();
     };
@@ -552,11 +638,18 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     // possibile): anche se permesso o salvataggio falliscono ora,
     // logout/rientro la ritrovano e riprovano. Icona normale e
     // pop-up "notifiche attivate" solo a subscription salvata.
-    ricordaScelta(true);
+    const istanteScelta = Date.now();
+    ricordaScelta(true, istanteScelta);
+    salvaOperazionePendente(userId, {
+      attive: true, endpoint: '', dispositivoId: idDispositivo(), aggiornatoIl: istanteScelta,
+    });
     if (!supportate()) {
       const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
       setAttive(false);
-      try { await salvaPreferenzaSulServer(true, '', userId); } catch { /* scelta locale resta */ }
+      try {
+        await salvaPreferenzaSulServer(true, '', userId);
+        cancellaOperazionePendente(userId, istanteScelta);
+      } catch { /* operazione pendente resta per il rientro */ }
       mostraPopUp('notifiche disattivate', iphone
         ? 'Aggiungi l\'app alla schermata Home, poi tocca la campanella.'
         : 'Questo browser non supporta le notifiche.');
@@ -565,7 +658,10 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     const permesso = await Notification.requestPermission();
     if (permesso !== 'granted') {
       setAttive(false);
-      try { await salvaPreferenzaSulServer(true, '', userId); } catch { /* scelta locale resta */ }
+      try {
+        await salvaPreferenzaSulServer(true, '', userId);
+        cancellaOperazionePendente(userId, istanteScelta);
+      } catch { /* operazione pendente resta per il rientro */ }
       mostraPopUp('notifiche disattivate', 'Permesso non concesso nelle impostazioni del telefono.');
       return;
     }
@@ -578,6 +674,9 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
       try {
         const registrazione = await registrazioneSW();
         subscription = await subscriptionValida(registrazione, userId, subscription);
+        salvaOperazionePendente(userId, {
+          attive: true, endpoint: subscription.endpoint, dispositivoId: idDispositivo(), aggiornatoIl: istanteScelta,
+        });
         await salvaSulServer(subscription, userId);
         ultimoErrore = null;
         break;
@@ -591,12 +690,16 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
       // subscription/salvataggio sono falliti ora: la
       // sincronizzazione in background riprova e aggiorna icona e
       // pop-up senza refresh. L'errore originale sale comunque.
-      try { await salvaPreferenzaSulServer(true, subscription?.endpoint, userId); } catch { /* scelta locale resta */ }
+      try {
+        await salvaPreferenzaSulServer(true, subscription?.endpoint, userId);
+        cancellaOperazionePendente(userId, istanteScelta);
+      } catch { /* operazione pendente resta per il rientro */ }
       throw ultimoErrore;
     }
     // Salvataggio confermato dal server (subscription + preferenza
     // persistente): solo ora icona normale e pop-up "notifiche
     // attivate".
+    cancellaOperazionePendente(userId, istanteScelta);
     ricordaScelta(true);
     setAttive(true);
     mostraPopUp('notifiche attivate');
@@ -609,7 +712,11 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     // ricomparire il pop-up. La scelta viene salvata sul server
     // anche senza subscription (NO al pop-up, browser non
     // supportato): è l'impostazione persistente account+dispositivo.
-    ricordaScelta(false);
+    const istanteScelta = Date.now();
+    ricordaScelta(false, istanteScelta);
+    salvaOperazionePendente(userId, {
+      attive: false, endpoint: '', dispositivoId: idDispositivo(), aggiornatoIl: istanteScelta,
+    });
     setAttive(false);
     mostraPopUp('notifiche disattivate');
     let subscription = null;
@@ -618,6 +725,11 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
         const registrazione = await registrazioneSW();
         subscription = await registrazione.pushManager.getSubscription();
       } catch { /* si salva comunque la scelta sul server */ }
+    }
+    if (subscription?.endpoint) {
+      salvaOperazionePendente(userId, {
+        attive: false, endpoint: subscription.endpoint, dispositivoId: idDispositivo(), aggiornatoIl: istanteScelta,
+      });
     }
     let salvataSulServer = false;
     try {
@@ -628,13 +740,17 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
         userAgent: navigator.userAgent,
       }, userId);
       salvataSulServer = true;
-    } catch { /* scelta locale resta; sincronizzazione in background */ }
-    // Disiscrivi solo dopo la conferma server: se il salvataggio è
-    // fallito, l'endpoint resta noto e la sincronizzazione può
-    // spegnere davvero la riga sul server senza refresh pagina.
-    if (subscription && salvataSulServer) {
+    } catch { /* operazione pendente resta; sincronizzazione in background */ }
+    // Disiscrivi SUBITO anche se il server non ha confermato (offline,
+    // logout/chiusura imminenti): l'endpoint resta nell'operazione
+    // pendente per spegnere la riga server al rientro, ma i banner si
+    // fermano ora, da sloggato e ad app chiusa compresi. Prima la
+    // disiscrizione aspettava il server e una disattivazione offline
+    // lasciava subscription attiva e banner in arrivo.
+    if (subscription) {
       try { await subscription.unsubscribe(); } catch { /* già rimossa */ }
     }
+    if (salvataSulServer) cancellaOperazionePendente(userId, istanteScelta);
     sceltaInAttesaRef.current = salvataSulServer ? null : false;
   };
 
@@ -693,15 +809,36 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
   // permesso o salvataggio non erano riusciti).
   const alClick = () => eseguiScelta(!attive);
 
-  // Risposta al riquadro SI/NO: il flag è già stato consumato sul
-  // server prima della comparsa, quindi qui non va segnata nessuna
-  // risposta e il riquadro non ricomparirà mai più, qualunque esito
-  // abbia l'attivazione sul telefono. NO disattiva anche un'eventuale
-  // subscription già attiva su questo telefono.
-  const rispondiRichiesta = (si) => {
-    if (inCorsoRef.current) return;
-    setRichiestaAperta(false);
-    eseguiScelta(si);
+  // Risposta al riquadro SI/NO: prima il server consuma il flag in
+  // modo atomico con il token della lease, poi si esegue la scelta.
+  // Se il consumo fallisce per rete, il riquadro resta aperto per
+  // riprovare (domanda non persa, scelta non eseguita a metà). Se la
+  // lease è scaduta o un'altra scheda ha già risposto, si richiude
+  // senza eseguire. NO disattiva anche un'eventuale subscription già
+  // attiva su questo telefono.
+  const rispondiRichiesta = async (si) => {
+    if (inCorsoRef.current || rispondendoRichiesta) return;
+    setRispondendoRichiesta(true);
+    setRichiestaErrore('');
+    try {
+      const voce = richiesteIniziali.get(userId);
+      const token = voce?.token || tokenRichiesta(userId);
+      const esito = await chiamaApi({ azione: 'risposta-richiesta', token }, userId);
+      if (esito?.consumata !== true) {
+        dimenticaTokenRichiesta(userId);
+        richiesteIniziali.delete(userId);
+        setRichiestaAperta(false);
+        return;
+      }
+      dimenticaTokenRichiesta(userId);
+      richiesteIniziali.delete(userId);
+      setRichiestaAperta(false);
+      eseguiScelta(si);
+    } catch {
+      setRichiestaErrore('Risposta non salvata: controlla la connessione e riprova.');
+    } finally {
+      setRispondendoRichiesta(false);
+    }
   };
 
   return (
@@ -750,7 +887,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
               <button
                 type="button"
                 className="btn richiesta-notifiche-si"
-                disabled={inCorso}
+                disabled={inCorso || rispondendoRichiesta}
                 onClick={() => rispondiRichiesta(true)}
                 style={{ flex: 1, minHeight: 48, fontSize: 16, cursor: 'pointer' }}
               >
@@ -759,15 +896,20 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
               <button
                 type="button"
                 className="btn secondario richiesta-notifiche-no"
-                disabled={inCorso}
+                disabled={inCorso || rispondendoRichiesta}
                 onClick={() => rispondiRichiesta(false)}
                 style={{ flex: 1, minHeight: 48, fontSize: 16, cursor: 'pointer' }}
               >
                 NO
               </button>
             </span>
+            {richiestaErrore && (
+              <span role="alert" style={{ display: 'block', fontSize: 12, lineHeight: 1.4, marginTop: 12, color: '#8a1f1f' }}>
+                {richiestaErrore}
+              </span>
+            )}
             <span className="richiesta-notifiche-testo" style={{ display: 'block', fontSize: 12, lineHeight: 1.45, marginTop: 16 }}>
-              Attiva le notifiche per ricevere avvisi importanti e promemoria dei check in chat. Se scegli di non attivarle adesso, puoi farlo in un secondo momento cliccando sulla campana in alto a destra nella schermata home
+              Attiva le notifiche per ricevere avvisi importanti e nuovi messaggi del coach in chat. Se scegli di non attivarle adesso, puoi farlo in un secondo momento cliccando sulla campana in alto a destra nella schermata home
             </span>
           </span>
         </span>
