@@ -17,8 +17,14 @@ semplice, un solo percorso per ogni cosa:
   viene disiscritta e ricreata con la chiave server corrente.
   Endpoint rifiutato dal push service (401/403/404/410): endpoint
   cancellato, scelta conservata, ricreazione alla prossima apertura.
-- **Un solo client server**: rotte notifiche e invio usano il client
-  admin dopo verifica token+profilo. Niente ripieghi utente/admin.
+- **Client server**: rotte notifiche cliente usano il client admin
+  dopo verifica token+profilo. Invio messaggio coach: admin prima,
+  client coach autenticato come ripiego se la lettura dispositivi
+  admin fallisce (policy coach su `notifiche_dispositivi`,
+  migrazione `20261218_messaggio_coach_push.sql` da eseguire prima
+  del deploy). Messaggio salvato in chat anche se la push fallisce;
+  pannello riprova da solo rete/500/503 e attende l'invio in corso
+  con la stessa chiave idempotenza, senza duplicare.
 - **Scelta persistente**: server + telefono (localStorage per
   account, non cancellata al logout). Primo paint dalla scelta
   locale: attiva subito, nessun flash disattivate. Banner anche
