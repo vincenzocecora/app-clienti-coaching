@@ -5,7 +5,8 @@
 // programmazione, solo calendario), modifica data+orario, elimina,
 // sincronizzazione prossimoCheck sulla programmazione più recente e
 // avviso solo-coach se il promemoria è già stato inviato (nessun
-// messaggio automatico di correzione).
+// messaggio automatico di correzione), associazione manuale del
+// nome inserito a un cliente dell'elenco con sync scheda.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -26,7 +27,7 @@ assert.ok(!coach.includes('>PANNELLO COACH</h1>'), 'titolo rinominato COACH');
 assert.ok(coach.includes('>COACH</h1>'));
 assert.ok(coach.indexOf('aria-label="Calendario appuntamenti"') < coach.indexOf('>COACH</h1>'), 'tasto calendario a sinistra della scritta');
 assert.ok(coach.includes('aria-expanded={calendarioAperto}'));
-assert.ok(coach.includes('{calendarioAperto && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} />}'), 'calendario si apre sotto la barra');
+assert.ok(coach.includes('{calendarioAperto && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} />}'), 'calendario si apre sotto la barra');
 
 // Sincronizzazione: scrive prossimoCheck sulla scheda, verifica il
 // ritorno e aggiorna lo stato locale; elimina azzera data+orario.
@@ -221,6 +222,29 @@ assert.deepEqual(
   [['09:00', 'Anna'], ['10:30', 'Marco Bianchi'], ['11:00', 'Mario'], ['12:00', 'Luca Bianchi']],
   'nome non registrato in elenco, nome senza cognome escluso',
 );
+
+// Associazione manuale nome inserito -> cliente elenco: tasto solo
+// sulle righe manuali, ricerca libera con suggerimenti (solo
+// clienti registrati), conferma sul posto se il cliente ha già un
+// check diverso, sync scheda se presente altrimenti solo
+// calendario sotto quel cliente, riga manuale rimossa.
+assert.ok(calendario.includes('>Associa cliente</button>'));
+assert.ok(calendario.includes('{a.manuale && ('), 'associazione solo per nomi inseriti a mano');
+assert.ok(calendario.includes('aria-label="Cerca cliente da associare"'));
+assert.ok(calendario.includes('placeholder="Cerca cliente da associare"'));
+assert.ok(calendario.includes('vociClienti.filter((voce) => !voce.manuale)'), 'suggerimenti associazione solo clienti registrati');
+assert.ok(calendario.includes('ha già un check il'), 'conferma sul posto se check già presente');
+assert.ok(calendario.includes('Sostituirlo con questo appuntamento?'));
+assert.ok(calendario.includes('onAssociaCheck(appuntamento, voce)'));
+assert.ok(coach.includes('onAssociaCheck={associaCheckCalendario}'));
+assert.ok(coach.includes('const associaCheckCalendario = async (appuntamento, voce) => {'));
+assert.ok(coach.includes('Appuntamento associato al cliente e sincronizzato con la scheda.'));
+assert.ok(coach.includes('Appuntamento associato al cliente (senza programmazione, solo calendario).'));
+const associaCalendario = coach.slice(coach.indexOf('const associaCheckCalendario'), coach.indexOf('if (caricamento)'));
+assert.ok(associaCalendario.includes("from('schede')"), 'con scheda: sync prossimoCheck');
+assert.ok(associaCalendario.includes('nome_calendario: null'), 'senza scheda: riga passa sotto il cliente');
+assert.ok(!associaCalendario.includes("from('messaggi')"), 'associazione: nessun messaggio automatico');
+assert.ok(!associaCalendario.includes("from('profiles')"), 'associazione: nessun profilo creato/modificato');
 
 // Promemoria già inviato: da log e da chiave messaggio chat.
 assert.ok(promemoriaGiaInviato([{ cliente_id: 'c1', data_check: '2026-12-19' }], 'c1', '2026-12-19'));
