@@ -83,7 +83,9 @@ assert.ok(calendario.includes('Aggiungi appuntamento'));
 assert.ok(calendario.includes('aria-label="Cliente"'));
 assert.ok(calendario.includes('aria-label="Data check"'));
 assert.ok(calendario.includes('aria-label="Orario check"'));
-assert.ok(calendario.includes("height: 32, padding: '3px 6px'"), 'data e ora piccoli sottili');
+assert.ok(calendario.includes("height: 28, minHeight: 28, padding: '2px 5px'"), 'data carattere padding altezza diminuiti');
+assert.ok(calendario.includes('const stileInput = { fontSize: 13'), 'ricerca cliente e data carattere ridotto');
+assert.ok(calendario.includes("height: 32, minWidth: 64"), 'ora invariata');
 assert.ok(calendario.includes('aria-label="Aggiungi appuntamento"'));
 assert.ok(calendario.includes("width: 36, minWidth: 36, height: 32"), 'tasto + stretto');
 assert.ok(calendario.includes('>+</button>'), 'Aggiungi rinominato +');
@@ -94,7 +96,7 @@ assert.ok(calendario.includes('Con scheda si sincronizza con il Prossimo check; 
 // Ricerca libera aggiungi: scrittura libera, suggerimenti sotto con
 // stato scheda/senza programmazione, niente più select.
 assert.ok(calendario.includes('placeholder="Scrivi nome e cognome"'));
-assert.ok(calendario.includes("height: 32, padding: '3px 8px'"), 'barra ricerca cliente sottile');
+assert.ok(calendario.includes("height: 28, minHeight: 28, padding: '2px 6px'"), 'barra ricerca cliente carattere padding altezza diminuiti');
 assert.ok(calendario.indexOf('aria-label="Data check"') < calendario.indexOf('aria-label="Orario check"'), 'data a sinistra, orario a destra');
 assert.ok(calendario.indexOf('aria-label="Orario check"') < calendario.indexOf('aria-label="Aggiungi appuntamento"'), 'tasto + a destra di data e ora');
 assert.ok(calendario.includes('solo nel calendario'), 'inserimento nome non presente solo calendario');
