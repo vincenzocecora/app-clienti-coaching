@@ -5,7 +5,8 @@ import { endpointPushValido, subscriptionPushValida } from '../../../../lib/push
 // POST /api/cliente/notifiche-rotazione { vecchioEndpoint, subscription }
 // Service worker su pushsubscriptionchange, anche app chiusa/logout.
 // Prova = conoscenza del vecchio endpoint. Aggiorna solo la riga
-// attiva con quel endpoint, stesso cliente: mai crea, mai riassegna.
+// attiva con quel endpoint, stesso account (cliente approvato o
+// coach approvato): mai crea, mai riassegna.
 export const dynamic = 'force-dynamic';
 
 export async function POST(req) {
@@ -43,7 +44,9 @@ export async function POST(req) {
     .maybeSingle();
   if (errProfilo) return NextResponse.json({ errore: 'Rotazione non riuscita.' }, { status: 500 });
   const adesso = new Date().toISOString();
-  if (!profilo || profilo.ruolo !== 'cliente' || profilo.stato !== 'approved') {
+  const accountValido = profilo && profilo.stato === 'approved'
+    && (profilo.ruolo === 'cliente' || profilo.ruolo === 'coach');
+  if (!accountValido) {
     await admin.from('notifiche_dispositivi')
       .update({ attive: false, endpoint: null, p256dh: null, auth: null, updated_at: adesso })
       .eq('endpoint', vecchioEndpoint);
