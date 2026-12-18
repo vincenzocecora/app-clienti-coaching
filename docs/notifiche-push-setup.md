@@ -83,3 +83,36 @@ chiaro `#d3d3d3`, "notifiche attivate" / "notifiche disattivate".
    `ultimo_errore` vuoto e `ultimo_invio_at` recente dopo la prova.
    Log Vercel di `/api/coach/messaggio`: solo stati HTTP, mai
    endpoint/chiavi.
+
+## Campanella coach (messaggi, peso, feedback macro)
+
+Stessa campanella nella barra del pannello coach (altezza 34 come
+gli altri tasti), stessa tabella/scelta persistente del cliente:
+`POST /api/coach/notifiche` (stato/attiva/scelta, niente SI/NO).
+Banner per: messaggio chat del cliente, peso inviato, feedback
+macro nuovo. Titoli contestuali con nome cliente ("Nuovo messaggio
+— Mario", "Nuovo peso — Mario", "Feedback macro — Mario"), url
+`/coach`, mai nome app come titolo.
+
+Percorso evento: il cliente salva prima l'evento (chat/peso nella
+home, feedback macro con id proprio nella scheda, anche offline in
+coda), poi chiama `POST /api/cliente/notifica-coach`, che verifica
+esistenza e proprietà sul server e consegna con `inviaPushAccount`
+agli account coach approvati. Log `notifiche_coach_log` con chiave
+unica per evento: retry/coda/doppio salvataggio non duplicano.
+Campanella coach spenta = nessun banner e nessun retry; errore
+transitorio = 503 e il cliente accoda (`notifica-coach` in coda
+offline, rimandata in fondo senza bloccare le modifiche dati).
+
+Migrazione prima del deploy:
+`supabase/migrations/20261218_notifiche_coach.sql` (guardia/trigger/
+policy coach, log, GRANT). Senza, il trigger profilo spegnerebbe
+le subscription coach e la guardia le rifiuterebbe.
+
+Stesso telefono, due account: una sola subscription per browser,
+quindi sul dispositivo vale l'ultimo account che ha sincronizzato
+la campanella attiva; dispositivi diversi possono ricevere uno le
+notifiche cliente e l'altro quelle coach. Verifica telefono/PC:
+attiva campanella coach, cliente invia messaggio/peso/feedback,
+banner con app aperta/background/chiusa/logout; disattiva e
+ripeti (nessun banner); riattiva e controlla nessun doppione.
