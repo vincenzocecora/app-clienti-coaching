@@ -1,0 +1,127 @@
+// Test notifiche coach: logica pura eventi, campanella pannello,
+// barra stessa larghezza riquadri clienti, migrazione coach,
+// cliente/promemoria non toccati nei percorsi esistenti.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  chiaveNotificaCoach,
+  contenutoNotificaCoach,
+  classificaEsitiPushCoach,
+} from '../lib/notifica-coach.js';
+
+const radice = new URL('../', import.meta.url);
+const leggi = (file) => readFileSync(new URL(file, radice), 'utf8');
+
+// Chiavi anti-duplicati stabili e distinte per tipo/evento.
+assert.equal(
+  chiaveNotificaCoach({ tipo: 'messaggio', clienteId: 'c1', riferimentoId: 'm1' }),
+  'coach:messaggio:c1:m1',
+);
+assert.equal(
+  chiaveNotificaCoach({ tipo: 'peso', clienteId: 'c1', riferimentoId: 'k1' }),
+  'coach:peso:c1:k1',
+);
+assert.equal(
+  chiaveNotificaCoach({ tipo: 'feedback-macro', schedaId: 's1', feedbackId: 'f1' }),
+  'coach:feedback-macro:s1:f1',
+);
+
+// Titoli contestuali col nome, mai nome app; peso formattato it.
+assert.deepEqual(
+  contenutoNotificaCoach({ tipo: 'messaggio', nomeCliente: 'Mario Rossi', testo: 'Ciao coach' }),
+  { titolo: 'Nuovo messaggio — Mario', corpo: 'Ciao coach' },
+);
+assert.deepEqual(
+  contenutoNotificaCoach({ tipo: 'peso', nomeCliente: 'Mario Rossi', peso: 80.5 }),
+  { titolo: 'Nuovo peso — Mario', corpo: 'Peso inviato: 80,5 kg' },
+);
+assert.deepEqual(
+  contenutoNotificaCoach({ tipo: 'feedback-macro', nomeCliente: 'Mario', testo: 'Fame 8/10', settimana: 3 }),
+  { titolo: 'Feedback macro — Mario', corpo: 'Settimana 3: Fame 8/10' },
+);
+assert.equal(
+  contenutoNotificaCoach({ tipo: 'messaggio', emailCliente: 'mario@example.it', testo: 'x' }).titolo,
+  'Nuovo messaggio — mario',
+);
+
+// Classificazione: consegnata / spenta definitiva / riprova.
+assert.equal(classificaEsitiPushCoach([{ inviate: 1 }]), 'consegnata');
+assert.equal(classificaEsitiPushCoach([{ inviate: 0, motivo: 'nessuna-subscription-attiva' }]), 'spenta');
+assert.equal(classificaEsitiPushCoach([{ inviate: 0, motivo: 'errore-lettura-subscription' }]), 'riprova');
+assert.equal(classificaEsitiPushCoach([
+  { inviate: 0, motivo: 'nessuna-subscription-attiva' },
+  { inviate: 0, motivo: 'push-service-500' },
+]), 'riprova');
+assert.equal(classificaEsitiPushCoach([]), 'riprova');
+
+// Campanella: stessa componente, endpoint/altezza con predefiniti
+// cliente invariati (26, rotta cliente, SI/NO solo cliente).
+const campanella = leggi('components/CampanellaNotifiche.js');
+assert.match(campanella, /endpoint = '\/api\/cliente\/notifiche'/);
+assert.match(campanella, /altezza = 26/);
+assert.match(campanella, /height: altezza/);
+assert.equal(campanella.includes('promemoria'), false);
+
+// Pannello coach: campanella in barra, altezza 34 come gli altri
+// tasti, coachId dal profilo verificato.
+const pannello = leggi('app/coach/page.js');
+assert.match(pannello, /import CampanellaNotifiche/);
+assert.match(pannello, /<CampanellaNotifiche userId=\{coachId\} endpoint="\/api\/coach\/notifiche" altezza=\{34\} \/>/);
+assert.match(pannello, /setCoachId\(user\.id\)/);
+
+// Barra PANNELLO COACH stessa larghezza riquadri clienti: niente
+// più 100vw, resta dentro .container come le .card.
+const css = leggi('app/globals.css');
+assert.equal(css.includes('.pannello-coach .barra-fissa{width:100vw'), false);
+assert.match(css, /\.pannello-coach \.barra-fissa\{width:auto;margin-left:0;margin-right:0/);
+
+// Rotta campanella coach: solo coach approvato, niente SI/NO.
+const rottaCoach = leggi('app/api/coach/notifiche/route.js');
+assert.match(rottaCoach, /ruoli: \['coach'\], stati: \['approved'\]/);
+assert.equal(rottaCoach.includes('richiesta-iniziale'), false);
+assert.match(rottaCoach, /notifiche_dispositivi/);
+
+// Rotta evento: verifica proprietà sul server, log anti-duplicati,
+// 409 in corso, 503 riprova, url /coach.
+const rottaEvento = leggi('app/api/cliente/notifica-coach/route.js');
+assert.match(rottaEvento, /ruoli: \['cliente'\], stati: \['approved'\]/);
+assert.match(rottaEvento, /notifiche_coach_log/);
+assert.match(rottaEvento, /invio-in-corso/);
+assert.match(rottaEvento, /url: '\/coach'/);
+assert.match(rottaEvento, /eq\('autore', 'cliente'\)/);
+assert.match(rottaEvento, /feedbackMacro/);
+
+// Cliente: avvisa dopo salvataggio messaggio/peso, accoda se
+// transitorio; scheda: feedback con id proprio, avviso dopo save.
+const cliente = leggi('app/cliente/page.js');
+assert.match(cliente, /avvisaCoach\(\{ tipo: 'peso', riferimentoId: idPeso \}, userId\)/);
+assert.match(cliente, /avvisaCoach\(\{ tipo: 'messaggio', riferimentoId: idFeedback \}, userId\)/);
+assert.match(cliente, /tipo: 'notifica-coach'/);
+const schedaCliente = leggi('app/cliente/scheda/[id]/page.js');
+assert.match(schedaCliente, /feedbackDaNotificareRef/);
+assert.match(schedaCliente, /\{ id, settimana, testo \}/);
+assert.match(schedaCliente, /tipo: 'feedback-macro', schedaId: params\.id, feedbackId/);
+
+// Offline: coda notifica-coach deduplicata e rimandata senza
+// bloccare le modifiche dati; sync scheda rileva feedback nuovi.
+const offline = leggi('lib/offline.js');
+assert.match(offline, /voce\.tipo === 'notifica-coach'/);
+assert.match(offline, /rimandaNotifica/);
+assert.match(offline, /idsServer/);
+
+// Rotazione subscription: coach approvato ammesso come il cliente.
+const rotazione = leggi('app/api/cliente/notifiche-rotazione/route.js');
+assert.match(rotazione, /profilo\.ruolo === 'cliente' \|\| profilo\.ruolo === 'coach'/);
+
+// Migrazione: trigger/guardia/policy coach, log solo service_role,
+// GRANT espliciti.
+const migrazione = leggi('supabase/migrations/20261218_notifiche_coach.sql');
+assert.match(migrazione, /new\.ruolo not in \('cliente', 'coach'\)/);
+assert.match(migrazione, /if public\.is_coach\(\) then/);
+assert.match(migrazione, /dispositivi propri coach/);
+assert.match(migrazione, /create table if not exists public\.notifiche_coach_log/);
+assert.match(migrazione, /revoke all on public\.notifiche_coach_log from public, anon, authenticated/);
+assert.match(migrazione, /grant select, insert, update, delete on public\.notifiche_coach_log to service_role/);
+assert.equal(/promemoria/i.test(migrazione.replace(/promemoria check separato[^\n]*/g, '')), false);
+
+console.log('test-notifiche-coach: ok');

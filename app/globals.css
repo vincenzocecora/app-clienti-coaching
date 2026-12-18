@@ -205,8 +205,9 @@ html,body{overscroll-behavior-y:none}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)}
 body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:300;background:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%);pointer-events:none}
 
-.pannello-coach .barra-fissa{width:100vw;margin-left:calc(50% - 50vw);padding-left:12px;padding-right:12px;box-sizing:border-box}
-@media (max-width:600px){.pannello-coach .barra-fissa{padding-left:8px;padding-right:8px}}
+/* Barra PANNELLO COACH: stessa larghezza dei riquadri clienti
+   (entrambi pieni dentro .container), bordi allineati. */
+.pannello-coach .barra-fissa{width:auto;margin-left:0;margin-right:0;box-sizing:border-box}
 
 /* INFO: pulsante alto Esplorazione APP, titolo sopra e video sotto. */
 .pagina-login .esplorazione-app{display:block;width:100%;margin:0 0 12px;padding:14px 12px 12px;border:none;border-radius:12px;background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%);color:#4d0000!important;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
