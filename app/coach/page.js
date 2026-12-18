@@ -9,7 +9,7 @@ import { salvaCache, leggiCache } from '../../lib/offline';
 import { nuovaSchedaVuota, formattaData, kcalDaMacro, ordinaSchedePerDataProgrammazione } from '../../lib/scheda';
 import { diarioCanonico } from '../../lib/diario-condiviso';
 import Tendina from '../../components/Tendina';
-import { sessioneApi } from '../../lib/sessione-api';
+import { fetchAutenticata } from '../../lib/sessione-api';
 
 export default function Coach() {
   const router = useRouter();
@@ -204,13 +204,17 @@ export default function Coach() {
       setMessaggio('La nuova password deve avere almeno 8 caratteri.');
       return;
     }
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { setMessaggio('Sessione scaduta: accedi di nuovo.'); return; }
-    const res = await fetch('/api/coach/reset-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
-      body: JSON.stringify({ userId: cliente.id, nuovaPassword: pwd }),
-    });
+    let res;
+    try {
+      res = await fetchAutenticata('/api/coach/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: cliente.id, nuovaPassword: pwd }),
+      });
+    } catch (e) {
+      setMessaggio(`Errore: ${e.message || 'Sessione scaduta: accedi di nuovo.'}`);
+      return;
+    }
     const body = await res.json().catch(() => ({}));
     if (!res.ok) setMessaggio(`Errore: ${body.errore || 'impossibile reimpostare la password'}`);
     else {
@@ -342,13 +346,17 @@ export default function Coach() {
 
   const eliminaCliente = async (cliente, opzioni = {}) => {
     if (!cliente || cliente.ruolo === 'coach') return false;
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { if (!opzioni.silenzioso) setMessaggio('Sessione scaduta: accedi di nuovo.'); return false; }
-    const res = await fetch('/api/coach/elimina-cliente', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
-      body: JSON.stringify({ userId: cliente.id }),
-    });
+    let res;
+    try {
+      res = await fetchAutenticata('/api/coach/elimina-cliente', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: cliente.id }),
+      });
+    } catch (e) {
+      if (!opzioni.silenzioso) setMessaggio(`Errore: ${e.message || 'Sessione scaduta: accedi di nuovo.'}`);
+      return false;
+    }
     const body = await res.json().catch(() => ({}));
     if (!res.ok) { if (!opzioni.silenzioso) setMessaggio(`Errore: ${body.errore || 'impossibile eliminare il cliente'}`); return false; }
     if (!opzioni.silenzioso) { setMessaggio(`Cliente ${cliente.nome || cliente.email} eliminato.`); setConfermaEliminaCliente(null); carica(); }
@@ -412,22 +420,39 @@ export default function Coach() {
     // si ripiega sull'inserimento diretto (messaggio senza push).
     let inviato = false;
     try {
-      // Token fresco (rinnovo single-flight): con un token scaduto la
-      // rotta rispondeva 401 e il vecchio ripiego diretto salvava il
-      // messaggio in chat SENZA banner push, in silenzio.
-      const invia = async (session) => fetch('/api/coach/messaggio', {
+      // Fetch autenticata condivisa: coda unica e recupero 401.
+      // Con un token scaduto la rotta rispondeva 401 e il vecchio
+      // ripiego diretto salvava il messaggio in chat SENZA banner
+      // push, in silenzio.
+      const risposta = await fetchAutenticata('/api/coach/messaggio', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ clienteId, testo }),
       });
-      let session = await sessioneApi();
-      let risposta = await invia(session);
-      if (risposta.status === 401) {
-        session = await sessioneApi({ tokenRifiutato: session.access_token });
-        risposta = await invia(session);
-      }
-      if (risposta.ok) inviato = true;
-      else {
+      if (risposta.ok) {
+        inviato = true;
+        // Il messaggio è in chat, ma un banner non consegnato non
+        // deve restare silenzioso: il coach vede perché (campanella
+        // mai attivata, chiavi server, push service) e può agire.
+        const dati = await risposta.json().catch(() => ({}));
+        const push = dati?.push;
+        if (push && !push.inviate) {
+          const motivi = {
+            'nessuna-subscription-attiva': 'il cliente non ha le notifiche attive sul telefono',
+            'vapid-mancanti': 'chiavi notifiche mancanti sul server',
+            'vapid-non-valide': 'chiavi notifiche del server non valide',
+            'vapid-non-corrispondenti': 'chiavi notifiche del server non corrispondenti',
+            'vapid-subject-non-valido': 'configurazione notifiche del server non valida',
+            'errore-lettura-subscription': 'lettura dispositivi del cliente non riuscita',
+            'cliente-non-approvato': 'cliente non approvato',
+          };
+          const motivo = motivi[push.motivo]
+            || (String(push.motivo || '').startsWith('push-service-')
+              ? `il servizio notifiche ha rifiutato l'invio (${String(push.motivo).replace('push-service-', '')})`
+              : 'motivo sconosciuto');
+          setMessaggio(`Messaggio salvato in chat, ma banner non consegnato: ${motivo}.`);
+        }
+      } else {
         const dati = await risposta.json().catch(() => ({}));
         // Errore vero della rotta (auth, cliente, server): niente
         // ripiego diretto silenzioso senza push; il coach vede
@@ -435,7 +460,14 @@ export default function Coach() {
         setMessaggio(`Errore: ${dati.errore || 'Invio non riuscito.'}`);
         return;
       }
-    } catch { /* rete assente: ripiego sotto */ }
+    } catch (e) {
+      // Errore auth vero: niente ripiego diretto senza push.
+      // Solo rete assente/timeout ripiega sull'inserimento diretto.
+      if (e?.codice === 'auth') {
+        setMessaggio(`Errore: ${e.message}`);
+        return;
+      }
+    }
     if (!inviato) {
       const { error } = await supabase.from('messaggi').insert({ cliente_id: clienteId, autore: 'coach', testo });
       if (error) { setMessaggio(`Errore: ${error.message}`); return; }
