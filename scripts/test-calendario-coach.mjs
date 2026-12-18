@@ -1,30 +1,40 @@
 // Test calendario appuntamenti COACH: titolo rinominato, tasto
 // calendario a sinistra, swipe mese-mese, click data -> elenco giorno
 // orario a sinistra, click cliente -> menu sul posto Elimina/Modifica,
-// aggiungi cliente/data/orario, modifica data+orario, elimina e
-// sincronizzazione prossimoCheck sulla programmazione più recente.
+// aggiungi con ricerca libera/suggerimenti (anche clienti senza
+// programmazione, solo calendario), modifica data+orario, elimina,
+// sincronizzazione prossimoCheck sulla programmazione più recente e
+// avviso solo-coach se il promemoria è già stato inviato (nessun
+// messaggio automatico di correzione).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  appuntamentiCalendario, celleMese, dataIsoValida, oraValida, spostaMese,
+  appuntamentiCalendario, celleMese, clientiCalendario, dataIsoValida,
+  oraValida, promemoriaGiaInviato, suggerimentiClientiCalendario, spostaMese,
 } from '../lib/calendario-coach.js';
 
 const radice = new URL('../', import.meta.url);
 const coach = readFileSync(new URL('app/coach/page.js', radice), 'utf8');
 const calendario = readFileSync(new URL('components/CalendarioCoach.js', radice), 'utf8');
+const migrazione = readFileSync(new URL('supabase/migrations/20261218_calendario_coach_senza_scheda.sql', radice), 'utf8');
+const schema = readFileSync(new URL('supabase/schema.sql', radice), 'utf8');
 
 // Barra: COACH (non più PANNELLO COACH), tasto calendario a sinistra.
 assert.ok(!coach.includes('>PANNELLO COACH</h1>'), 'titolo rinominato COACH');
 assert.ok(coach.includes('>COACH</h1>'));
 assert.ok(coach.indexOf('aria-label="Calendario appuntamenti"') < coach.indexOf('>COACH</h1>'), 'tasto calendario a sinistra della scritta');
 assert.ok(coach.includes('aria-expanded={calendarioAperto}'));
-assert.ok(coach.includes('{calendarioAperto && <CalendarioCoach clienti={clienti} schede={schede} onSalvaCheck={salvaCheckCalendario} />}'), 'calendario si apre sotto la barra');
+assert.ok(coach.includes('{calendarioAperto && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} />}'), 'calendario si apre sotto la barra');
 
 // Sincronizzazione: scrive prossimoCheck sulla scheda, verifica il
 // ritorno e aggiorna lo stato locale; elimina azzera data+orario.
 assert.ok(coach.includes('const dati = { ...(scheda.dati || {}), prossimoCheck };'));
 assert.ok(coach.includes("salvato?.data !== prossimoCheck.data || salvato?.ora !== prossimoCheck.ora"));
-assert.ok(calendario.includes("onSalvaCheck(appuntamento.scheda, { data: '', ora: '' })"), 'elimina rimuove data check dalla programmazione');
+assert.ok(calendario.includes("onSalvaCheck(appuntamento, { data: '', ora: '' })"), 'elimina rimuove data check dalla programmazione o dal calendario');
+assert.ok(coach.includes(".from('appuntamenti_calendario_coach')"), 'senza programmazione: tabella solo-calendario');
+assert.ok(coach.includes("onConflict: 'cliente_id'"), 'un solo appuntamento solo-calendario per cliente');
+assert.ok(coach.includes('Appuntamento salvato nel calendario (cliente senza programmazione).'));
+assert.ok(!coach.includes('Cliente senza programmazione: crea prima una scheda.'), 'nessuna scheda creata/forzata per il calendario');
 
 // Swipe dito mese-mese + frecce, click data, elenco orario a sinistra.
 assert.ok(calendario.includes('onTouchStart={inizioTocco}'));
@@ -44,12 +54,44 @@ assert.ok(calendario.includes('Rimuovere questo appuntamento?'));
 // Modifica: sia data sia orario. Aggiungi: cliente + data + orario.
 assert.ok(calendario.includes('aria-label="Nuova data check"'));
 assert.ok(calendario.includes('aria-label="Nuovo orario check"'));
-assert.ok(calendario.includes('salva(a.cliente.id, modifica.data, modifica.ora'));
+assert.ok(calendario.includes('salva(a, modifica.data, modifica.ora'));
 assert.ok(calendario.includes('Aggiungi appuntamento'));
 assert.ok(calendario.includes('aria-label="Cliente"'));
 assert.ok(calendario.includes('aria-label="Data check"'));
 assert.ok(calendario.includes('aria-label="Orario check"'));
-assert.ok(calendario.includes('Si sincronizza con il Prossimo check nella scheda.'));
+assert.ok(calendario.includes('Con scheda si sincronizza con il Prossimo check; senza programmazione resta solo nel calendario.'));
+
+// Ricerca libera aggiungi: scrittura libera, suggerimenti sotto con
+// stato scheda/senza programmazione, niente più select.
+assert.ok(calendario.includes('placeholder="Scrivi il nome del cliente"'));
+assert.ok(calendario.includes('suggerimentiClientiCalendario(vociClienti, aggiunta.testo)'), 'suggerimenti man mano che scrive');
+assert.ok(calendario.includes('Scheda presente · sincronizza Prossimo check'));
+assert.ok(calendario.includes('Senza programmazione · solo calendario'));
+assert.ok(calendario.includes('Scegli il cliente dai suggerimenti.'));
+assert.ok(!calendario.includes('<select'), 'niente select cliente');
+
+// Avviso solo-coach promemoria già inviato nel menu modifica/elimina,
+// nessun messaggio automatico di correzione.
+assert.ok(calendario.includes('Avviso solo coach: promemoria già inviato'));
+assert.ok(calendario.includes('avvisa tu il cliente in chat: nessun messaggio automatico.'));
+assert.ok(calendario.includes('promemoriaGiaInviato(promemoriaInviati, a.cliente.id, a.data)'));
+assert.ok(coach.includes(".from('promemoria_check_log')"), 'avviso dal log promemoria');
+assert.ok(coach.includes("chiave.startsWith('promemoria-check:')"), 'fallback avviso dai messaggi chat');
+const salvaCalendario = coach.slice(coach.indexOf('const salvaCheckCalendario'), coach.indexOf('if (caricamento)'));
+assert.ok(!salvaCalendario.includes("from('messaggi')"), 'modifica/elimina check: nessun messaggio automatico');
+
+// Migrazione: tabella solo-calendario coach-only con GRANT
+// authenticated+service_role, lettura coach del log promemoria.
+assert.ok(migrazione.includes('create table if not exists public.appuntamenti_calendario_coach'));
+assert.ok(migrazione.includes('cliente_id uuid primary key references public.profiles(id) on delete cascade'));
+assert.ok(migrazione.includes('enable row level security'));
+assert.ok(migrazione.includes('using (public.is_coach())'));
+assert.ok(migrazione.includes('grant select, insert, update, delete on public.appuntamenti_calendario_coach to authenticated;'));
+assert.ok(migrazione.includes('grant select, insert, update, delete on public.appuntamenti_calendario_coach to service_role;'));
+assert.ok(migrazione.includes('create policy "promemoria log lettura coach"'));
+assert.ok(migrazione.includes('grant select on public.promemoria_check_log to authenticated;'));
+assert.ok(schema.includes('create table if not exists public.appuntamenti_calendario_coach'));
+assert.ok(schema.includes('create policy "promemoria log lettura coach"'));
 
 // Logica pura: mese, celle lunedì-domenica, validazioni.
 assert.deepEqual(spostaMese(2026, 11, 1), { anno: 2027, mese: 0 });
@@ -85,5 +127,54 @@ assert.deepEqual(appuntamenti.map((a) => [a.cliente.nome, a.data, a.ora, a.sched
   ['Anna', '2026-12-19', '09:00', 's2'],
   ['Mario', '2026-12-19', '11:00', 's1-nuova'],
 ]);
+
+// Senza programmazione: appuntamento solo-calendario nell'elenco,
+// clienti in attesa/cestinati esclusi dai suggerimenti, scheda
+// creata dopo assorbe la riga solo-calendario senza doppioni.
+const clientiRicerca = [
+  ...clienti,
+  { id: 'c4', ruolo: 'cliente', stato: 'approved', nome: 'Marco Bianchi', email: 'marco@example.it' },
+  { id: 'c5', ruolo: 'cliente', stato: 'disabled', nome: 'Maria Verdi' },
+  { id: 'c6', ruolo: 'cliente', stato: 'pending', nome: 'Marina Attesa' },
+];
+const senzaScheda = [
+  { cliente_id: 'c4', data_check: '2026-12-19', ora_check: '10:30' },
+  { cliente_id: 'c1', data_check: '2026-12-21', ora_check: '08:00' }, // scheda con check vince
+];
+const voci = clientiCalendario(clientiRicerca, schede, senzaScheda);
+assert.deepEqual(voci.map((v) => v.cliente.id), ['c2', 'c4', 'c5', 'c1'], 'approvati/disattivati con e senza scheda, niente pending/cestinati/coach');
+assert.equal(voci.find((v) => v.cliente.id === 'c4').scheda, null);
+assert.equal(voci.find((v) => v.cliente.id === 'c4').data, '2026-12-19');
+assert.equal(voci.find((v) => v.cliente.id === 'c1').data, '2026-12-19', 'prossimoCheck scheda vince sulla vecchia riga solo-calendario');
+const conSenza = appuntamentiCalendario(clientiRicerca, schede, senzaScheda);
+assert.deepEqual(conSenza.map((a) => [a.cliente.nome, a.ora]), [
+  ['Anna', '09:00'], ['Marco Bianchi', '10:30'], ['Mario', '11:00'],
+]);
+assert.equal(conSenza.find((a) => a.cliente.id === 'c4').scheda, null, 'senza programmazione resta solo calendario');
+// Scheda nuova senza prossimoCheck + vecchia riga solo-calendario:
+// si mostra la riga e il salvataggio la assorbe nella scheda.
+const schedaNuovaVuota = [{ id: 's4', cliente_id: 'c4', created_at: '2026-12-18', dati: { dataScheda: '2026-12-18', prossimoCheck: { data: '', ora: '' } } }];
+const voceAssorbita = clientiCalendario(clientiRicerca, schedaNuovaVuota, senzaScheda).find((v) => v.cliente.id === 'c4');
+assert.equal(voceAssorbita.scheda.id, 's4');
+assert.equal(voceAssorbita.data, '2026-12-19');
+assert.ok(voceAssorbita.appuntamentoSenzaScheda, 'riga solo-calendario da assorbire/rimuovere al salvataggio');
+
+// Suggerimenti: scrittura libera, accenti ignorati, inizio nome prima.
+assert.deepEqual(suggerimentiClientiCalendario(voci, '').length, 0);
+assert.deepEqual(
+  suggerimentiClientiCalendario(voci, 'mar').map((v) => v.cliente.nome),
+  ['Marco Bianchi', 'Maria Verdi', 'Mario'],
+);
+assert.deepEqual(
+  suggerimentiClientiCalendario(voci, 'bianchi').map((v) => v.cliente.nome),
+  ['Marco Bianchi'],
+);
+assert.deepEqual(suggerimentiClientiCalendario(voci, 'zzz'), []);
+
+// Promemoria già inviato: da log e da chiave messaggio chat.
+assert.ok(promemoriaGiaInviato([{ cliente_id: 'c1', data_check: '2026-12-19' }], 'c1', '2026-12-19'));
+assert.ok(promemoriaGiaInviato(['promemoria-check:c1:2026-12-19'], 'c1', '2026-12-19'));
+assert.ok(!promemoriaGiaInviato([{ cliente_id: 'c1', data_check: '2026-12-19' }], 'c1', '2026-12-20'));
+assert.ok(!promemoriaGiaInviato([], 'c1', '2026-12-19'));
 
 console.log('test-calendario-coach: ok');
