@@ -252,6 +252,23 @@ html,body{overflow-x:clip}
    l'arrotondamento del browser non lascia il righino bianco tra
    header e barra PANNELLO COACH/editor. Telefono invariato. */
 @media (min-width:601px){.pannello-coach>.barra-fissa,.barra-editor{top:calc(102px + env(safe-area-inset-top));margin-top:-13px}}
+/* Blocco "Cerca cliente" + numero in attesa di approvazione:
+   fisso attaccato sotto la barra PANNELLO COACH durante lo
+   scroll. Barra alta 50px (padding 8+8, tasti 34) sotto
+   l'header da 103px: il blocco si ferma a 153px + safe-area,
+   senza spazi né righini tra header, barra e ricerca; su PC
+   la barra è 1px più in alto, quindi 152px. Il fondo è lo
+   stesso gradiente della pagina, esteso a tutta la larghezza
+   dello schermo dal ::before (gradiente dimensionato 100vw e
+   centrato, così le sfumature restano allineate a quelle del
+   body): la lista clienti scorre sotto senza trasparire ai
+   lati. padding-bottom pari al vecchio margine inferiore del
+   numero in attesa (azzerato qui sotto): a riposo le distanze
+   restano identiche, resto invariato. */
+.ricerca-cliente-fissa{position:sticky;top:calc(153px + env(safe-area-inset-top));z-index:54;padding-bottom:10px}
+.ricerca-cliente-fissa::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none}
+.ricerca-cliente-fissa .etichetta{margin-bottom:0}
+@media (min-width:601px){.ricerca-cliente-fissa{top:calc(152px + env(safe-area-inset-top))}}
 
 /* INFO: pulsante alto Esplorazione APP, titolo sopra e video sotto. */
 .pagina-login .esplorazione-app{display:block;width:100%;margin:0 0 12px;padding:14px 12px 12px;border:none;border-radius:12px;background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%);color:#4d0000!important;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
