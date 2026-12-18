@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import Contatti from '../../components/Contatti';
-import { leggiCache } from '../../lib/offline';
+import { leggiCache, riprendiSincronizzazioneCoda } from '../../lib/offline';
 import { leggiEmailRicordata, ricordaEmail } from '../../lib/email-ricordata';
+import { riprendiSessioneApi } from '../../lib/sessione-api';
 
 // Come nelle grammature: clic/focus sulla password seleziona subito
 // tutti i caratteri già presenti, così si scrive sopra quelli inseriti.
@@ -101,6 +102,8 @@ function ModuloLogin() {
       setCaricamento(false);
       return;
     }
+    riprendiSessioneApi();
+    riprendiSincronizzazioneCoda();
     const user = data.user;
     const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
     if (!profile) {

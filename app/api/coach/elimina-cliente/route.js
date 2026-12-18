@@ -1,5 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
+import { utenteAutorizzato } from '../../../../lib/api-auth';
 
 // POST /api/coach/elimina-cliente
 // Elimina completamente un cliente: messaggi, check, schede, profilo
@@ -9,24 +9,12 @@ import { NextResponse } from 'next/server';
 // coach in public.profiles, poi usa la service-role key (solo server) per
 // cancellare i dati e l'account. L'eliminazione è definitiva.
 export async function POST(req) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const serviceKey = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !anon || !serviceKey) {
-    return NextResponse.json({ errore: 'Configurazione Supabase mancante sul server.' }, { status: 500 });
-  }
-
-  const authHeader = req.headers.get('authorization') || '';
-  const token = authHeader.replace(/^Bearer\s+/i, '');
-  if (!token) return NextResponse.json({ errore: 'Accesso non autenticato.' }, { status: 401 });
-
-  const client = createClient(url, anon, { global: { headers: { Authorization: `Bearer ${token}` } } });
-  const { data: { user } } = await client.auth.getUser(token);
-  if (!user) return NextResponse.json({ errore: 'Accesso non autenticato.' }, { status: 401 });
-
-  const { data: profile } = await client.from('profiles').select('ruolo').eq('id', user.id).maybeSingle();
-  if (!profile || profile.ruolo !== 'coach') {
-    return NextResponse.json({ errore: 'Solo il coach può eliminare i clienti.' }, { status: 403 });
+  const { user, admin, errore } = await utenteAutorizzato(req, { ruoli: ['coach'], stati: ['approved'] });
+  if (errore) {
+    if (errore.status === 403) {
+      return NextResponse.json({ errore: 'Solo il coach può eliminare i clienti.' }, { status: 403 });
+    }
+    return errore;
   }
 
   let body;
@@ -36,23 +24,33 @@ export async function POST(req) {
     return NextResponse.json({ errore: 'Richiesta non valida.' }, { status: 400 });
   }
   const { userId } = body || {};
-  if (!userId) {
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  if (!UUID.test(String(userId || ''))) {
     return NextResponse.json({ errore: 'Serve userId.' }, { status: 400 });
   }
   if (userId === user.id) {
     return NextResponse.json({ errore: 'Non puoi eliminare il tuo account coach.' }, { status: 403 });
   }
 
-  const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
   // Il target non deve essere un coach.
   const { data: target, error: targetError } = await admin.from('profiles').select('ruolo').eq('id', userId).maybeSingle();
   if (targetError) return NextResponse.json({ errore: targetError.message }, { status: 500 });
-  if (target && target.ruolo === 'coach') {
-    return NextResponse.json({ errore: 'Non puoi eliminare un account coach.' }, { status: 403 });
+  if (!target || target.ruolo !== 'cliente') {
+    return NextResponse.json({ errore: target ? 'Non puoi eliminare un account coach.' : 'Cliente non trovato.' }, { status: target ? 403 : 404 });
   }
 
-  // Cancellazione in ordine: messaggi, check, schede, profilo, poi account Auth.
+  // Cancellazione in ordine: subscription/preferenze notifiche,
+  // messaggi, check, schede, profilo, poi account Auth. Le prime due
+  // cadrebbero comunque in cascade col profilo, ma esplicite qui non
+  // resta nessuna subscription attiva verso un account eliminato se
+  // un passaggio successivo fallisce.
+  const { error: subError } = await admin.from('push_subscriptions').delete().eq('cliente_id', userId);
+  if (subError) return NextResponse.json({ errore: subError.message }, { status: 500 });
+  const { error: prefError } = await admin.from('preferenze_notifiche').delete().eq('cliente_id', userId);
+  if (prefError && !/does not exist|schema cache/i.test(prefError.message || '')) {
+    return NextResponse.json({ errore: prefError.message }, { status: 500 });
+  }
   // I messaggi vanno eliminati prima del profilo: altrimenti il vincolo
   // cliente_id -> profiles blocca l'eliminazione del cliente intero.
   const { error: messaggiError } = await admin.from('messaggi').delete().eq('cliente_id', userId);

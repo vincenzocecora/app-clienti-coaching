@@ -9,6 +9,8 @@ import { salvaCache, leggiCache, accoda } from '../../lib/offline';
 import Contatti from '../../components/Contatti';
 import Tendina from '../../components/Tendina';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
+import { fetchAutenticata } from '../../lib/sessione-api';
+import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 
 import { formattaData, ordinaSchedePerDataProgrammazione } from '../../lib/scheda';
 
@@ -123,6 +125,12 @@ export default function Cliente() {
   const [chatAperta, setChatAperta] = useState(false);
   const [nuoviVisti, setNuoviVisti] = useState([]);
   const threadRef = useRef(null);
+  const invioPesoRef = useRef(false);
+  const invioFeedbackRef = useRef(false);
+  // Id stabili per peso/messaggio in invio: se la risposta si perde
+  // dopo l'inserimento, la riprova con lo stesso id non duplica.
+  const idPesoRef = useRef(null);
+  const idFeedbackRef = useRef(null);
 
   // Persistenza dei messaggi coach già letti:
   // 1) sul server, tramite la rotta dedicata (il cliente non ha un UPDATE
@@ -155,13 +163,11 @@ export default function Cliente() {
   const segnaLettiServer = async (ids) => {
     if (!ids.length || !navigator.onLine) return false;
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) return false;
-      const risposta = await fetch('/api/cliente/messaggi-letti', {
+      const risposta = await fetchAutenticata('/api/cliente/messaggi-letti', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids }),
-      });
+      }, { userId, riprovaServer: true });
       return risposta.ok;
     } catch (e) {
       return false;
@@ -185,10 +191,12 @@ export default function Cliente() {
       setRichiediNotifiche(profile.richiedi_notifiche === true);
       let s; let k; let m;
       try {
+        // Pagine complete oltre 1000 righe: senza, i messaggi più
+        // recenti (e le loro anteprime non lette) sparivano in silenzio.
         [s, k, m] = await Promise.all([
-          supabase.from('schede').select('*').eq('cliente_id', user.id).order('updated_at', { ascending: false }),
-          supabase.from('checks').select('*').eq('cliente_id', user.id).order('created_at', { ascending: false }),
-          supabase.from('messaggi').select('*').eq('cliente_id', user.id).order('created_at', { ascending: true }),
+          caricaTutteLeRighe(() => supabase.from('schede').select('*').eq('cliente_id', user.id).order('updated_at', { ascending: false }).order('id', { ascending: false })),
+          caricaTutteLeRighe(() => supabase.from('checks').select('*').eq('cliente_id', user.id).order('created_at', { ascending: false }).order('id', { ascending: false })),
+          caricaTutteLeRighe(() => supabase.from('messaggi').select('*').eq('cliente_id', user.id).order('created_at', { ascending: true }).order('id', { ascending: true })),
         ]);
       } catch { s = k = m = { data: null, error: true }; }
       if (!s.error && !k.error && !m.error) {
@@ -251,15 +259,23 @@ export default function Cliente() {
   }, [chatAperta, userId, messaggi, nuoviVisti]);
 
   const ricaricaChecks = async () => {
-    const { data } = await supabase.from('checks').select('*').eq('cliente_id', userId).order('created_at', { ascending: false });
-    setChecks(data || []);
+    const { data } = await caricaTutteLeRighe(() => supabase.from('checks').select('*').eq('cliente_id', userId).order('created_at', { ascending: false }).order('id', { ascending: false }));
+    if (data) setChecks(data);
   };
 
   const inviaPeso = async () => {
+    if (invioPesoRef.current) return;
+    invioPesoRef.current = true;
+    try {
     const peso = parseFloat(`${pesoKg || '70'}.${pesoGr}`);
+    if (!idPesoRef.current || idPesoRef.current.peso !== peso) {
+      idPesoRef.current = { peso, id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}` };
+    }
+    const idPeso = idPesoRef.current.id;
     if (!navigator.onLine) {
-      const id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}`;
+      const id = idPeso;
       accoda({ id, tipo: 'check', clienteId: userId, peso });
+      idPesoRef.current = null;
       const nuovi = [{ id, cliente_id: userId, peso, note: null, created_at: new Date().toISOString() }, ...checks];
       setChecks(nuovi);
       const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, checks: nuovi });
@@ -267,18 +283,22 @@ export default function Cliente() {
       setPesoKg(''); setPesoGr('0');
       return;
     }
-    const { error } = await supabase.from('checks').insert({ cliente_id: userId, peso, note: null });
-    if (error) setMessaggio(`Errore: ${error.message}`);
+    const { error } = await supabase.from('checks').insert({ id: idPeso, cliente_id: userId, peso, note: null });
+    if (error && !/duplicate|already exists/i.test(error.message || '')) setMessaggio(`Errore: ${error.message}`);
     else {
+      idPesoRef.current = null;
       setMessaggio('Peso inviato al coach.');
       setPesoKg('');
       setPesoGr('0');
       ricaricaChecks();
     }
+    } finally {
+      invioPesoRef.current = false;
+    }
   };
 
   const ricaricaChat = async () => {
-    const { data, error } = await supabase.from('messaggi').select('*').eq('cliente_id', userId).order('created_at', { ascending: true });
+    const { data, error } = await caricaTutteLeRighe(() => supabase.from('messaggi').select('*').eq('cliente_id', userId).order('created_at', { ascending: true }).order('id', { ascending: true }));
     if (error || !data) return;
     const visti = leggiVistiDispositivo(userId, data);
     const vistiSet = new Set(visti);
@@ -293,24 +313,36 @@ export default function Cliente() {
   };
 
   const inviaFeedback = async () => {
-    if (!feedback.trim()) { setMessaggio('Scrivi un feedback da inviare.'); return; }
+    if (!feedback.trim() || invioFeedbackRef.current) return;
+    invioFeedbackRef.current = true;
+    try {
+    const testoFeedback = feedback.trim();
+    if (!idFeedbackRef.current || idFeedbackRef.current.testo !== testoFeedback) {
+      idFeedbackRef.current = { testo: testoFeedback, id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}` };
+    }
+    const idFeedback = idFeedbackRef.current.id;
     if (!navigator.onLine) {
-      const id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}`;
-      accoda({ id, tipo: 'messaggio', clienteId: userId, autore: 'cliente', testo: feedback.trim() });
-      const nuovi = [...messaggi, { id, cliente_id: userId, autore: 'cliente', testo: feedback.trim(), created_at: new Date().toISOString() }];
+      const id = idFeedback;
+      accoda({ id, tipo: 'messaggio', clienteId: userId, autore: 'cliente', testo: testoFeedback });
+      idFeedbackRef.current = null;
+      const nuovi = [...messaggi, { id, cliente_id: userId, autore: 'cliente', testo: testoFeedback, created_at: new Date().toISOString() }];
       setMessaggi(nuovi);
       const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, messaggi: nuovi });
       setMessaggio('Offline: messaggio salvato sul telefono, verrà inviato al ritorno della rete.');
       setFeedback(''); setChatAperta(true);
       return;
     }
-    const { error } = await supabase.from('messaggi').insert({ cliente_id: userId, autore: 'cliente', testo: feedback.trim() });
-    if (error) setMessaggio(`Errore: ${error.message}`);
+    const { error } = await supabase.from('messaggi').insert({ id: idFeedback, cliente_id: userId, autore: 'cliente', testo: testoFeedback });
+    if (error && !/duplicate|already exists/i.test(error.message || '')) setMessaggio(`Errore: ${error.message}`);
     else {
+      idFeedbackRef.current = null;
       setMessaggio('Messaggio inviato al coach.');
       setFeedback('');
       setChatAperta(true);
       ricaricaChat();
+    }
+      } finally {
+      invioFeedbackRef.current = false;
     }
   };
 

@@ -27,7 +27,7 @@ create policy "cliente gestisce propria preferenza notifiche" on public.preferen
   with check (cliente_id = auth.uid() or public.is_coach());
 
 -- authenticated: campanella cliente e lettura coach.
--- service_role: cron promemoria, ripiego admin e rotazione
+-- service_role: ripiego admin e rotazione
 -- subscription dal service worker (bypassa la RLS, non i GRANT).
 grant select, insert, update, delete on public.push_subscriptions to authenticated;
 grant select, insert, update, delete on public.push_subscriptions to service_role;

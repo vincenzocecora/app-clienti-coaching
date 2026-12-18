@@ -12,7 +12,7 @@ import { useState } from 'react';
 // Editor completo della scheda. `dati` è l'oggetto JSON, `onChange(nuoviDati)` lo aggiorna.
 // Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
 // `programmiCopiati` è il programma copiato da un'altra scheda (solo sezione 6),
-// mostrato come promemoria: i tasti Copia/Incolla stanno a fondo pagina.
+// mostrato come appunto: i tasti Copia/Incolla stanno a fondo pagina.
 export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
   const [settimane, setSettimane] = useState({});
   const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);

@@ -1,6 +1,6 @@
 -- Riquadro pop-up "Attivare le notifiche? SI / NO" in home cliente.
 -- Eseguire in Supabase > SQL Editor PRIMA di caricare il codice online,
--- insieme a 20261218_promemoria_push.sql. Idempotente: si può
+-- insieme alle migrazioni notifiche push. Idempotente: si può
 -- rieseguire senza danni e senza far ricomparire domande già risposte.
 --
 -- profiles.richiedi_notifiche = true significa: al prossimo accesso in
