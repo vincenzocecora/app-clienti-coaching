@@ -50,7 +50,7 @@ export async function POST(req) {
   const push = cliente.stato !== 'approved'
     ? { inviate: 0, fallite: 0, configurata: false }
     : await inviaPushCliente([utente, admin], clienteId, {
-      titolo: 'Vincenzo Cecora app coaching',
+      titolo: 'Nuovo messaggio dal coach',
       corpo: testo.length > 140 ? `${testo.slice(0, 137)}…` : testo,
       url: '/cliente',
       tag: `messaggio-${messaggio.id}`,
