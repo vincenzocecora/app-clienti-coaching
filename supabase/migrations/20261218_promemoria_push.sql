@@ -63,6 +63,9 @@ create policy "cliente gestisce proprie subscription" on public.push_subscriptio
 -- GRANT espliciti: senza, authenticated riceve "permission denied"
 -- anche con policy corrette (lezione messaggi 2026-12-11).
 grant select, insert, update, delete on public.push_subscriptions to authenticated;
+-- service_role bypassa la RLS ma non i GRANT: senza, le rotte server
+-- con secret key ricevono "permission denied" (campanella sbarrata).
+grant select, insert, update, delete on public.push_subscriptions to service_role;
 
 -- 3) Log promemoria check: una sola volta per appuntamento.
 create table if not exists public.promemoria_check (
@@ -89,3 +92,4 @@ create policy "coach legge promemoria" on public.promemoria_check
   for select using (public.is_coach());
 
 grant select, insert, update, delete on public.promemoria_check to authenticated;
+grant select, insert, update, delete on public.promemoria_check to service_role;
