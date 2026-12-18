@@ -116,3 +116,22 @@ notifiche cliente e l'altro quelle coach. Verifica telefono/PC:
 attiva campanella coach, cliente invia messaggio/peso/feedback,
 banner con app aperta/background/chiusa/logout; disattiva e
 ripeti (nessun banner); riattiva e controlla nessun doppione.
+
+## Notifica nuovo cliente da approvare
+
+Percorso separato e rimovibile (`docs/notifica-nuovo-cliente.md`):
+alla registrazione con profilo `pending`, banner agli account coach
+approvati con campanella attiva, url `/coach`, titolo con nome e
+cognome. Log dedicato anti-duplicati: non parte a ogni accesso, solo
+alla registrazione. Campanella coach spenta = nessun banner;
+registrazione mai bloccata dalla notifica.
+
+## Audit 2026-12-18
+
+Prima del deploy dell'audit eseguire in Supabase SQL Editor
+`supabase/migrations/20261218_audit_notifiche.sql`: guardie trigger
+senza bypass `current_user`, colonna terminale
+`notifiche_coach_log.completata_at`, SI/NO riproposto anche dopo
+ripristino da Cestino e risposta solo entro il lease. La rotta
+notifica-coach seleziona `completata_at`, quindi la migrazione deve
+precedere il deploy.

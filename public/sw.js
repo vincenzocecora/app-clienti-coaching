@@ -3,7 +3,7 @@
    consultabili offline. I dati personali NON passano di qui: Supabase e
    /api/ non vengono mai messi in cache (li gestisce lib/offline.js con
    snapshot per utente, cancellati al logout). */
-const VERSIONE = 'v6';
+const VERSIONE = 'v7';
 const CACHE_PAGINE = `vincenzo-app-pagine-${VERSIONE}`;
 const CACHE_RISORSE = `vincenzo-app-risorse-${VERSIONE}`;
 const SHELL = ['/', '/login', '/cliente', '/coach', '/manifest.webmanifest', '/logo-black.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
@@ -43,7 +43,7 @@ self.addEventListener('fetch', (event) => {
         .then((risposta) => {
           if (risposta.ok) {
             const copia = risposta.clone();
-            caches.open(CACHE_PAGINE).then((cache) => cache.put(request, copia));
+            event.waitUntil(caches.open(CACHE_PAGINE).then((cache) => cache.put(request, copia)).catch(() => {}));
           }
           return risposta;
         })
@@ -71,13 +71,16 @@ self.addEventListener('fetch', (event) => {
   // aggiornamento in sottofondo.
   event.respondWith(
     caches.open(CACHE_RISORSE).then(async (cache) => {
-      const inCache = await cache.match(request);
+      // Anche precache shell (manifest/logo/icone in CACHE_PAGINE).
+      const inCache = await cache.match(request)
+        || await caches.open(CACHE_PAGINE).then((pagine) => pagine.match(request));
       const rete = fetch(request)
-        .then((risposta) => {
-          if (risposta.ok) cache.put(request, risposta.clone());
+        .then(async (risposta) => {
+          if (risposta.ok) await cache.put(request, risposta.clone()).catch(() => {});
           return risposta;
         })
         .catch(() => inCache);
+      if (inCache) event.waitUntil(rete.catch(() => {}));
       return inCache || rete;
     }),
   );
@@ -98,7 +101,7 @@ self.addEventListener('push', (event) => {
   const corpo = String(dati.corpo || 'Apri l\'app per leggere l\'avviso.').slice(0, 300);
   // Solo destinazioni interne note: un payload manomesso non deve
   // aprire URL esterni (//host) al tocco sulla notifica.
-  const url = typeof dati.url === 'string' && /^\/(cliente|login)([/?#]|$)/.test(dati.url)
+  const url = typeof dati.url === 'string' && /^\/(cliente|coach|login)([/?#]|$)/.test(dati.url)
     ? dati.url
     : '/cliente';
   const tag = typeof dati.tag === 'string' && dati.tag.length <= 120
@@ -162,7 +165,7 @@ self.addEventListener('pushsubscriptionchange', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const urlGrezzo = event.notification.data && event.notification.data.url;
-  const url = typeof urlGrezzo === 'string' && /^\/(cliente|login)([/?#]|$)/.test(urlGrezzo)
+  const url = typeof urlGrezzo === 'string' && /^\/(cliente|coach|login)([/?#]|$)/.test(urlGrezzo)
     ? urlGrezzo
     : '/cliente';
   event.waitUntil(

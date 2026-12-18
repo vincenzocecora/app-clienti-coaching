@@ -88,7 +88,7 @@ async function gestisciInvio(req) {
     }
     if (!msg.push_completata_at) {
       const etaMs = Date.now() - new Date(msg.created_at).getTime();
-      if (etaMs < 12000) {
+      if (etaMs < 30000) {
         return NextResponse.json(
           { errore: 'Invio già in corso: riprova tra qualche secondo.', motivo: 'invio-in-corso', id: msg.id },
           { status: 409 },

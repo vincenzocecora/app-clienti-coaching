@@ -23,7 +23,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const COLONNE_LOG = 'id, chiave, tentativi, push_esito, push_inviata_at, created_at, updated_at';
+const COLONNE_LOG = 'id, chiave, tentativi, push_esito, push_inviata_at, completata_at, created_at, updated_at';
 // Una consegna in corso dura secondi (push timeout 8s): prima di
 // questo tetto un duplicato aspetta (409), dopo si recupera un
 // eventuale claim rimasto appeso per un errore del server.
@@ -137,20 +137,41 @@ async function gestisci(req) {
     return NextResponse.json({ errore: 'Notifica non riuscita. Riprova.' }, { status: 503 });
   }
 
-  if (log.push_inviata_at) {
-    return NextResponse.json({ ok: true, giaConsegnata: true });
+  if (log.push_inviata_at || log.completata_at) {
+    return NextResponse.json({ ok: true, giaConsegnata: Boolean(log.push_inviata_at), campanellaSpenta: Boolean(log.completata_at && !log.push_inviata_at) });
   }
   if (!claimNuovo) {
+    // Reclamo atomico del tentativo: finito con esito transitorio
+    // (push_esito presente) oppure claim appeso oltre il tetto.
+    // L'update condizionato su updated_at esatto fa vincere una sola
+    // chiamata concorrente; le altre ricevono 409, senza doppioni.
     const etaMs = Date.now() - new Date(log.updated_at || log.created_at || 0).getTime();
-    if (etaMs < CLAIM_IN_CORSO_MS) {
+    if (!log.push_esito && etaMs < CLAIM_IN_CORSO_MS) {
       return NextResponse.json(
         { errore: 'Notifica in corso.', motivo: 'invio-in-corso' },
         { status: 409 },
       );
     }
-    // Claim vecchio senza consegna: si riprova il banner. Se nel
-    // frattempo la campanella coach è stata spenta, l'esito sarà
-    // "spenta" definitivo e il cliente smetterà di riprovare.
+    const reclamo = await admin
+      .from('notifiche_coach_log')
+      .update({ push_esito: null, updated_at: new Date().toISOString() })
+      .eq('id', log.id)
+      .eq('updated_at', log.updated_at)
+      .is('push_inviata_at', null)
+      .is('completata_at', null)
+      .select(COLONNE_LOG)
+      .maybeSingle();
+    if (reclamo.error) {
+      console.error('Notifica coach, reclamo log:', reclamo.error.code || '');
+      return NextResponse.json({ errore: 'Notifica non riuscita. Riprova.' }, { status: 503 });
+    }
+    if (!reclamo.data) {
+      return NextResponse.json(
+        { errore: 'Notifica in corso.', motivo: 'invio-in-corso' },
+        { status: 409 },
+      );
+    }
+    log = reclamo.data;
   }
 
   const { data: coach, error: errCoach } = await admin
@@ -158,12 +179,14 @@ async function gestisci(req) {
     .select('id')
     .eq('ruolo', 'coach')
     .eq('stato', 'approved');
-  if (errCoach) {
-    console.error('Notifica coach, lettura coach:', errCoach.code || '');
+  if (errCoach || !coach?.length) {
+    if (errCoach) console.error('Notifica coach, lettura coach:', errCoach.code || '');
+    await admin.from('notifiche_coach_log').update({
+      tentativi: Number(log.tentativi || 0) + 1,
+      push_esito: [{ inviate: 0, fallite: 0, configurata: false, motivo: errCoach ? 'errore-lettura-coach' : 'nessun-coach' }],
+      updated_at: new Date().toISOString(),
+    }).eq('id', log.id);
     return NextResponse.json({ errore: 'Notifica non riuscita. Riprova.' }, { status: 503 });
-  }
-  if (!coach?.length) {
-    return NextResponse.json({ errore: 'Nessun coach configurato.' }, { status: 503 });
   }
 
   const contenuto = contenutoNotificaCoach({
@@ -193,6 +216,7 @@ async function gestisci(req) {
       tentativi: Number(log.tentativi || 0) + 1,
       push_esito: esiti,
       push_inviata_at: classificazione === 'consegnata' ? adesso : null,
+      completata_at: classificazione === 'riprova' ? null : adesso,
       updated_at: adesso,
     })
     .eq('id', log.id);

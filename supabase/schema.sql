@@ -9,7 +9,9 @@
 -- 20261218_notifiche_coach.sql (campanella coach messaggi/peso/
 -- feedback macro + log anti-duplicati notifiche_coach_log) e
 -- 20261218_notifica_nuovo_cliente.sql (notifica coach nuovo
--- cliente pending, modulo separato con log dedicato).
+-- cliente pending, modulo separato con log dedicato) e per ultima
+-- 20261218_audit_notifiche.sql (guardie trigger senza bypass
+-- current_user, completata_at log coach, SI/NO da Cestino/lease).
 -- Questo file da solo non è lo stato
 -- finale di sicurezza e non va usato per ripristinare vecchie policy.
 
@@ -110,6 +112,7 @@ create table if not exists public.notifiche_coach_log (
   tentativi integer not null default 0 check (tentativi >= 0),
   push_esito jsonb,
   push_inviata_at timestamptz,
+  completata_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

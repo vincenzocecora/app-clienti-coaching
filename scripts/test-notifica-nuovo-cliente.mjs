@@ -55,7 +55,8 @@ assert.equal(classificaEsitiPushNuovoCliente([
 assert.equal(classificaEsitiPushNuovoCliente([]), 'riprova');
 
 // Registrazione: avviso solo dopo profilo pending creato e prima
-// della navigazione in attesa; nessun avviso per account esistente.
+// della navigazione in attesa; recupero anche per pending esistente
+// (log server anti-duplicati: mai secondo banner).
 const registrazione = leggi('app/registrati/page.js');
 assert.match(registrazione, /import \{ avvisaCoachNuovoCliente \}/);
 const indiceProfilo = registrazione.indexOf("stato: 'pending'");
@@ -63,7 +64,7 @@ const indiceAvviso = registrazione.indexOf('await avvisaCoachNuovoCliente(data.s
 const indiceAttesa = registrazione.indexOf("window.location.href = '/login?attesa=1'");
 assert.ok(indiceProfilo >= 0 && indiceAvviso > indiceProfilo);
 assert.ok(indiceAttesa > indiceAvviso);
-assert.equal(registrazione.match(/avvisaCoachNuovoCliente\(/g)?.length, 1);
+assert.equal(registrazione.match(/avvisaCoachNuovoCliente\(/g)?.length, 2);
 
 // Client separato: endpoint dedicato, bearer token, retry solo
 // 409/503/rete con scadenza, mai eccezioni verso la registrazione.
