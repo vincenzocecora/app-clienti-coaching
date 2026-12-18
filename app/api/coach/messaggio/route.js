@@ -48,12 +48,17 @@ export async function POST(req) {
   if (error) return NextResponse.json({ errore: error.message }, { status: 500 });
 
   const push = cliente.stato !== 'approved'
-    ? { inviate: 0, fallite: 0, configurata: false }
+    ? { inviate: 0, fallite: 0, configurata: false, motivo: 'cliente-non-approvato' }
     : await inviaPushCliente([utente, admin], clienteId, {
       titolo: 'Nuovo messaggio dal coach',
       corpo: testo.length > 140 ? `${testo.slice(0, 137)}…` : testo,
       url: '/cliente',
       tag: `messaggio-${messaggio.id}`,
     });
+  if (!push.inviate) {
+    // Mai consegna zero silenziosa: motivo nei log e nella risposta,
+    // il pannello coach lo mostra pur restando il messaggio in chat.
+    console.error('Messaggio coach senza banner push:', push.motivo || 'sconosciuto');
+  }
   return NextResponse.json({ ok: true, id: messaggio.id, push });
 }
