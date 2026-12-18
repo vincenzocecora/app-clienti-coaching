@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
 import { leggiEmailRicordata, ricordaEmail } from '../../lib/email-ricordata';
+import { avvisaCoachNuovoCliente } from '../../lib/notifica-nuovo-cliente-client';
 
 export default function Registrati() {
   const [nome, setNome] = useState('');
@@ -103,6 +104,10 @@ export default function Registrati() {
       setCaricamento(false);
       return;
     }
+    // Modulo separato: avvisa il coach della richiesta di
+    // approvazione. Non blocca mai la registrazione se la
+    // notifica non parte (campanella coach spenta o rete).
+    await avvisaCoachNuovoCliente(data.session?.access_token);
     ricordaEmail(emailPulita);
     // La navigazione dopo l'invio aiuta iCloud/Google a riconoscere la
     // registrazione riuscita e proporre il salvataggio della password.
