@@ -219,9 +219,10 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
 .pagina-login button.esplorazione-app:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 /* Autofill portafoglio password (login e registrazione): niente fondo
-   giallino del browser; righe grigio scuro ai lati sfumate nel bianco
-   al centro, testo nero. L'ombra interna copre il fondo autofill di
-   Safari/Chrome, che altrimenti vince sul background. */
+   giallino del browser; una volta compilate, le righe account/email e
+   password diventano bordeaux più chiaro, con testo bianco. L'ombra
+   interna copre il fondo autofill di Safari/Chrome, che altrimenti
+   vince sul background. */
 .pagina-login input:-webkit-autofill,
 .pagina-login input:-webkit-autofill:hover,
 .pagina-login input:-webkit-autofill:focus,
@@ -232,13 +233,13 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
 #registrazione-form input:-webkit-autofill:active,
 .pagina-login input:autofill,
 #registrazione-form input:autofill {
-  background: linear-gradient(90deg, #969696 0%, #fff 22%, #fff 78%, #969696 100%) !important;
-  -webkit-box-shadow: inset 110px 0 70px -45px #969696, inset -110px 0 70px -45px #969696, inset 0 0 0 1000px #fff !important;
-  box-shadow: inset 110px 0 70px -45px #969696, inset -110px 0 70px -45px #969696, inset 0 0 0 1000px #fff !important;
-  -webkit-text-fill-color: #000 !important;
-  color: #000 !important;
-  caret-color: #000;
-  border-color: #969696 !important;
+  background: #7a1a1a !important;
+  -webkit-box-shadow: inset 0 0 0 1000px #7a1a1a !important;
+  box-shadow: inset 0 0 0 1000px #7a1a1a !important;
+  -webkit-text-fill-color: #fff !important;
+  color: #fff !important;
+  caret-color: #fff;
+  border-color: #7a1a1a !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 
