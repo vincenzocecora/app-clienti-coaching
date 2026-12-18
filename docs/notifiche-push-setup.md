@@ -31,12 +31,14 @@ semplice, un solo percorso per ogni cosa:
   app aperta, background, chiusa e da sloggato.
 - **SI/NO una volta**: primo accesso assoluto o primo dopo
   riapprovazione da disattivato. Lease server 10 minuti, consumo
-  atomico alla risposta. Testo senza promemoria.
+  atomico alla risposta. Testo campanella senza promemoria.
 - **Intestazione**: titolo contestuale "Nuovo messaggio dal coach";
   nome Home/manifest `VINCENZO CECORA APP COACHING` (iOS aggiunge
   "from <nome Home>": mai il nome app come titolo, niente doppione).
-- **Promemoria automatico eliminato**: nessun cron, nessuna rotta
-  promemoria, `CRON_SECRET` non serve più.
+- **Promemoria check separato**: modulo isolato e cancellabile
+  (`docs/promemoria-check.md`), cron orario con finestra
+  09:00-11:59 Europe/Rome e `CRON_SECRET`. Non modifica la
+  campanella: chat sempre, banner solo con campanella attiva.
 
 ## Caratteristiche campanella
 
