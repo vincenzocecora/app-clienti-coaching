@@ -13,6 +13,7 @@ import GeneratoreAlimentare from '../../../../components/GeneratoreAlimentare';
 import CalcolatriceMacro from '../../../../components/CalcolatriceMacro';
 import Contatti from '../../../../components/Contatti';
 import { caricaTutteLeRighe } from '../../../../lib/paginazione-supabase';
+import { avvisaCoach } from '../../../../lib/notifica-coach-client';
 
 export default function SchedaCliente() {
   const params = useParams();
@@ -33,6 +34,9 @@ export default function SchedaCliente() {
   const diarioDaSincronizzareRef = useRef(false);
   const salvataggioInCorsoRef = useRef(null);
   const salvataggioDaRipetereRef = useRef(false);
+  // Feedback macro nuovi in attesa di banner al coach: si avvisa
+  // solo dopo che il salvataggio online li ha scritti sul server.
+  const feedbackDaNotificareRef = useRef([]);
   // Sezione aperta: null = menu della scheda, altrimenti 'dati' | 'macro' | 'allenamento'.
   const [sezione, setSezione] = useState(null);
   // La sezione aperta sta anche nell'indirizzo (?sezione=...), così
@@ -215,6 +219,21 @@ export default function SchedaCliente() {
       if (datiRef.current === snapshot) setModificato(false); else setModificato(true);
     }
     else {
+      // Banner coach per i feedback macro contenuti in questo
+      // salvataggio (quelli aggiunti nel frattempo aspettano il
+      // prossimo autosave). Fallimento transitorio: coda offline.
+      const idsSalvati = new Set((pulita.feedbackMacro || []).map((f) => f?.id).filter(Boolean));
+      const daNotificare = feedbackDaNotificareRef.current.filter((id) => idsSalvati.has(id));
+      if (daNotificare.length) {
+        feedbackDaNotificareRef.current = feedbackDaNotificareRef.current
+          .filter((id) => !daNotificare.includes(id));
+        for (const feedbackId of daNotificare) {
+          const payload = { tipo: 'feedback-macro', schedaId: params.id, feedbackId };
+          if (!(await avvisaCoach(payload, userId))) {
+            accoda({ tipo: 'notifica-coach', clienteId: userId, tipoEvento: 'feedback-macro', schedaId: params.id, feedbackId });
+          }
+        }
+      }
       setSalvataggio('Kg e rep chiuse salvati.');
       // Non fare setDati(pulita): lo stato locale resta com'è.
       // Se i dati sono cambiati durante il salvataggio, resta
@@ -307,12 +326,26 @@ export default function SchedaCliente() {
   const aggiornaFeedbackMacro = (testo, settimana) => {
     const base = datiRef.current || dati;
     if (!base) return;
-    setDati({ ...base, feedbackMacro: [...(base.feedbackMacro || []), { settimana, testo }] });
+    // Id proprio per feedback: serve al banner coach anti-duplicati
+    // e a ritrovarlo anche se altri feedback vengono eliminati.
+    const id = window.crypto?.randomUUID
+      ? window.crypto.randomUUID()
+      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = Math.floor(Math.random() * 16);
+        return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+      });
+    feedbackDaNotificareRef.current = [...feedbackDaNotificareRef.current, id];
+    setDati({ ...base, feedbackMacro: [...(base.feedbackMacro || []), { id, settimana, testo }] });
     setModificato(true);
   };
   const eliminaFeedbackMacro = (i) => {
     const base = datiRef.current || dati;
     if (!base) return;
+    const eliminatoId = (base.feedbackMacro || [])[i]?.id;
+    if (eliminatoId) {
+      feedbackDaNotificareRef.current = feedbackDaNotificareRef.current
+        .filter((id) => id !== eliminatoId);
+    }
     setDati({ ...base, feedbackMacro: (base.feedbackMacro || []).filter((_, j) => j !== i) });
     setModificato(true);
   };
