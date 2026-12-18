@@ -13,7 +13,7 @@ import TestoMessaggioChat from '../../components/TestoMessaggioChat';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import CalendarioCoach from '../../components/CalendarioCoach';
 import { fetchAutenticata } from '../../lib/sessione-api';
-import { nomeCalendarioValido, normalizzaNomeCalendario } from '../../lib/calendario-coach';
+import { dataIsoValida, nomeCalendarioValido, normalizzaNomeCalendario, oraValida } from '../../lib/calendario-coach';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 
 export default function Coach() {
@@ -741,6 +741,86 @@ export default function Coach() {
     return true;
   };
 
+  // Associazione manuale dal calendario: il nome inserito a mano
+  // (riga solo-calendario senza cliente_id) viene associato al
+  // cliente scelto dai suggerimenti. Con scheda l'appuntamento
+  // scrive prossimoCheck sulla programmazione più recente (sync
+  // scheda/editor/promemoria) e la riga manuale viene rimossa;
+  // senza scheda la riga passa sotto quel cliente, nessuna scheda
+  // creata. Se il cliente aveva già un check, la conferma sul
+  // posto nel calendario ha già avvisato che viene sostituito.
+  const associaCheckCalendario = async (appuntamento, voce) => {
+    const rigaManuale = appuntamento?.appuntamentoSenzaScheda || null;
+    const clienteId = voce?.cliente?.id;
+    const prossimoCheck = { data: appuntamento?.data || '', ora: appuntamento?.ora || '' };
+    if (!rigaManuale?.id || rigaManuale.cliente_id || !clienteId
+      || !dataIsoValida(prossimoCheck.data) || !oraValida(prossimoCheck.ora)) {
+      setMessaggio('Errore: appuntamento non associato. Controlla la connessione e riprova.');
+      return false;
+    }
+    const rimuoviRiga = async (id) => {
+      const { error } = await supabase.from('appuntamenti_calendario_coach').delete().eq('id', id);
+      if (error) return false;
+      setAppuntamentiSenzaScheda((attuali) => attuali.filter((a) => a.id !== id));
+      return true;
+    };
+    if (voce.scheda) {
+      const dati = { ...(voce.scheda.dati || {}), prossimoCheck };
+      const { data: aggiornata, error } = await supabase
+        .from('schede')
+        .update({ dati, updated_at: new Date().toISOString() })
+        .eq('id', voce.scheda.id)
+        .select('*')
+        .maybeSingle();
+      const salvato = aggiornata?.dati?.prossimoCheck;
+      if (error || !aggiornata || salvato?.data !== prossimoCheck.data || salvato?.ora !== prossimoCheck.ora) {
+        setMessaggio('Errore: appuntamento non associato. Controlla la connessione e riprova.');
+        return false;
+      }
+      setSchede((attuali) => attuali.map((sch) => (sch.id === aggiornata.id ? aggiornata : sch)));
+      // Riga manuale (e eventuale vecchia riga solo-calendario del
+      // cliente) assorbite nella scheda: via, niente doppioni. Se
+      // la rimozione fallisce resta un doppione da eliminare a
+      // mano, ma l'appuntamento è già sincronizzato sulla scheda.
+      const rimossaManuale = await rimuoviRiga(rigaManuale.id);
+      if (voce.appuntamentoSenzaScheda?.id) await rimuoviRiga(voce.appuntamentoSenzaScheda.id);
+      setMessaggio(rimossaManuale
+        ? 'Appuntamento associato al cliente e sincronizzato con la scheda.'
+        : 'Appuntamento sincronizzato con la scheda; elimina a mano il nome rimasto nel calendario.');
+      return true;
+    }
+    // Senza scheda: se il cliente ha già una sua riga
+    // solo-calendario la si aggiorna con questo appuntamento e la
+    // riga manuale va via; altrimenti la riga manuale passa
+    // direttamente sotto il cliente (nome_calendario azzerato).
+    const valori = {
+      cliente_id: clienteId,
+      nome_calendario: null,
+      data_check: prossimoCheck.data,
+      ora_check: prossimoCheck.ora,
+      updated_at: new Date().toISOString(),
+    };
+    const idDaAggiornare = voce.appuntamentoSenzaScheda?.id || rigaManuale.id;
+    const { data: salvato, error } = await supabase
+      .from('appuntamenti_calendario_coach')
+      .update(valori).eq('id', idDaAggiornare).select('*').maybeSingle();
+    if (error || !salvato || salvato.cliente_id !== clienteId
+      || String(salvato.data_check).slice(0, 10) !== prossimoCheck.data || salvato.ora_check !== prossimoCheck.ora) {
+      setMessaggio('Errore: appuntamento non associato. Controlla la connessione e riprova.');
+      return false;
+    }
+    setAppuntamentiSenzaScheda((attuali) => [
+      ...attuali.filter((a) => a.id !== salvato.id && a.id !== rigaManuale.id && a.cliente_id !== clienteId),
+      salvato,
+    ]);
+    if (idDaAggiornare !== rigaManuale.id && !(await rimuoviRiga(rigaManuale.id))) {
+      setMessaggio('Appuntamento associato al cliente; elimina a mano il nome rimasto nel calendario.');
+      return true;
+    }
+    setMessaggio('Appuntamento associato al cliente (senza programmazione, solo calendario).');
+    return true;
+  };
+
   if (caricamento) return <p>Caricamento…</p>;
 
   const clientiFiltrati = clienti
@@ -988,7 +1068,7 @@ export default function Coach() {
         </div>
       </div>}
       {messaggio && <div className="ok">{messaggio}</div>}
-      {calendarioAperto && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} />}
+      {calendarioAperto && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} />}
       {chatNonLette.length > 0 && (
         <div style={{ background: '#e6e6e6', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
           {chatNonLette.length} {chatNonLette.length === 1 ? 'chat nuova da leggere' : 'chat nuove da leggere'}: {nomiClienti(chatNonLette.map((x) => x.cliente_id))}
