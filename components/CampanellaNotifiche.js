@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { sessioneApi } from '../lib/sessione-api';
 
 // Campanella notifiche in home cliente, alto a destra vicino ad Aggiorna.
 // Click: effetto bounce + attiva/disattiva le notifiche push/banner del
@@ -16,15 +17,14 @@ import { supabase } from '../lib/supabase';
 // caso, così la domanda non ricompare a ogni accesso: resta la
 // campanella per cambiare idea.
 //
-// Stato icona: la scelta fatta su questo telefono viene ricordata per
-// cliente in localStorage (solo "attive"/"disattivate", nessun dato
-// personale) e NON viene cancellata al logout. Così a refresh e a
-// riaccesso la campanella è subito normale se le notifiche sono attive
-// e sbarrata se sono disattive, senza dipendere dall'esito di una
-// verifica asincrona sul server: quella serve solo a riallineare la
-// subscription (ricrearla se il browser l'ha persa, risalvarla sul
-// server se manca) e un suo fallimento temporaneo non deve far tornare
-// la barra su notifiche già attive sul telefono.
+// Stato icona rigoroso: campanella normale e pop-up "notifiche
+// attivate" SOLO dopo che il server ha confermato la subscription
+// salvata per questo cliente/dispositivo. La scelta ricordata sul
+// telefono (localStorage, solo "attive"/"disattivate", nessun dato
+// personale, non cancellata al logout) serve a sapere se a
+// refresh/riaccesso va ricreata/risalvata la subscription, ma da sola
+// non accende mai l'icona: se auth o salvataggio server falliscono,
+// la campanella resta sbarrata e niente "attivate".
 
 function IconaCampanella({ sbarrata }) {
   return (
@@ -89,30 +89,47 @@ async function registrazioneSW() {
   return registrazione;
 }
 
-async function chiamaApi(corpo, riprova = true) {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session?.access_token) throw new Error('Sessione non attiva.');
-  const risposta = await fetch('/api/cliente/notifiche', {
+// Le chiamate notifiche sono serializzate: risposta SI/NO, stato,
+// attiva e disattiva non devono partire in parallelo con lo stesso
+// token né rinnovarlo in concorrenza (refresh token a rotazione:
+// rinnovi paralleli = "Accesso non autenticato" a utente dentro).
+let codaApiNotifiche = Promise.resolve();
+
+async function chiamaApiOra(corpo, userId) {
+  const invia = async (session) => fetch('/api/cliente/notifiche', {
     method: 'POST',
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
     body: JSON.stringify(corpo),
   });
-  // A refresh/riaccesso il token in memoria può essere appena scaduto:
-  // aggiorna la sessione e riprova una volta, invece di lasciare la
-  // campanella sbarrata fino al prossimo click.
-  if (risposta.status === 401 && riprova) {
-    const { error } = await supabase.auth.refreshSession();
-    if (!error) return chiamaApi(corpo, false);
+
+  // Token valido per questo cliente; se è in scadenza viene rinnovato
+  // una sola volta in modo condiviso (lib/sessione-api).
+  let session = await sessioneApi({ userId });
+  let risposta = await invia(session);
+  if (risposta.status === 401) {
+    // Token rifiutato dal server (scaduto/ruotato tra lettura e invio):
+    // rinnova escludendo proprio quel token e riprova una volta con il
+    // token nuovo restituito dal rinnovo, non rileggendo la sessione.
+    session = await sessioneApi({ userId, tokenRifiutato: session.access_token });
+    risposta = await invia(session);
   }
   const dati = await risposta.json().catch(() => ({}));
   if (!risposta.ok) throw new Error(dati.errore || 'Operazione notifiche non riuscita.');
   return dati;
 }
 
-async function creaSubscription(registrazione) {
+function chiamaApi(corpo, userId) {
+  const lavoro = codaApiNotifiche
+    .catch(() => {})
+    .then(() => chiamaApiOra(corpo, userId));
+  codaApiNotifiche = lavoro.catch(() => {});
+  return lavoro;
+}
+
+async function creaSubscription(registrazione, userId) {
   // La chiave pubblica arriva dal server insieme allo stato.
-  const stato = await chiamaApi({ azione: 'stato', endpoint: '' });
+  const stato = await chiamaApi({ azione: 'stato', endpoint: '' }, userId);
   if (!stato.chiavePubblica) throw new Error('Notifiche non ancora configurate sul server.');
   return registrazione.pushManager.subscribe({
     userVisibleOnly: true,
@@ -120,19 +137,23 @@ async function creaSubscription(registrazione) {
   });
 }
 
-const salvaSulServer = (subscription) => chiamaApi({
-  azione: 'attiva',
-  subscription: subscription.toJSON(),
-  userAgent: navigator.userAgent,
-});
+async function salvaSulServer(subscription, userId) {
+  const esito = await chiamaApi({
+    azione: 'attiva',
+    subscription: subscription.toJSON(),
+    userAgent: navigator.userAgent,
+  }, userId);
+  // Niente "attivate" senza conferma esplicita di salvataggio.
+  if (esito?.ok !== true || esito?.attiva !== true || esito?.salvata !== true) {
+    throw new Error('Salvataggio notifiche non confermato dal server.');
+  }
+  return esito;
+}
 
 export default function CampanellaNotifiche({ richiediIniziale = false, userId = null }) {
-  // La home monta la campanella solo dopo il caricamento lato client,
-  // quindi lo stato iniziale può già leggere la scelta ricordata sul
-  // telefono: niente barra transitoria a refresh/riaccesso se attive.
-  const [attive, setAttive] = useState(
-    () => leggiPreferenza(userId) === 'attive' && permessoConcesso(),
-  );
+  // Sbarrata finché il server non conferma la subscription salvata:
+  // la sola scelta ricordata sul telefono non accende l'icona.
+  const [attive, setAttive] = useState(false);
   const [inCorso, setInCorso] = useState(false);
   const [popUp, setPopUp] = useState(null); // { testo, dettaglio }
   const [bounce, setBounce] = useState(0);
@@ -172,17 +193,15 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
   }, [userId]);
 
   // Riallineamento in background a mount/refresh/riaccesso e a ogni
-  // ritorno online o in primo piano. Regole:
-  // - scelta "disattivate" ricordata: sbarrata, mai riattivare da soli
-  //   (il permesso del telefono resta concesso anche dopo la disattiva,
-  //   quindi senza questa memoria il refresh riaccenderebbe tutto);
-  // - scelta "attive" ricordata + permesso concesso: normale subito,
-  //   poi si ricrea la subscription se il browser l'ha persa e la si
-  //   risalva sul server; un errore qui non rimette la barra;
-  // - nessuna scelta ricordata (clienti che avevano già attivato prima
-  //   di questa memoria): permesso concesso + subscription presente
-  //   vuol dire attive, normale e scelta ricordata da ora in poi;
-  //   senza subscription resta sbarrata finché non tocca la campanella.
+  // ritorno online o in primo piano. Regole rigorose:
+  // - scelta "disattivate" ricordata: sbarrata, mai riattivare da soli;
+  // - scelta "attive" ricordata + permesso concesso: ricrea la
+  //   subscription se il browser l'ha persa e la risalva sul server;
+  //   normale SOLO dopo la conferma di salvataggio, sbarrata se auth
+  //   o salvataggio falliscono (con riprova limitata in background);
+  // - nessuna scelta ricordata: normale solo se il server conferma
+  //   che questo endpoint è già attivo per questo cliente; mai
+  //   salvare da soli una subscription di un altro account/telefono.
   const sincronizza = useCallback(() => {
     if (!userId || inCorsoRef.current) return Promise.resolve();
     if (sincronizzazioneRef.current) return sincronizzazioneRef.current;
@@ -194,9 +213,6 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
         if (ancoraValida()) setAttive(false);
         return;
       }
-      // Normale immediata per chi aveva già scelto di attivarle: la
-      // verifica sotto conferma/ripara, non decide l'icona.
-      if (preferenza === 'attive' && ancoraValida()) setAttive(true);
       let subscription = null;
       try {
         const registrazione = await registrazioneSW();
@@ -204,32 +220,35 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
         if (!ancoraValida()) return;
         if (!subscription) {
           if (preferenza !== 'attive') { setAttive(false); return; }
-          subscription = await creaSubscription(registrazione);
+          subscription = await creaSubscription(registrazione, userId);
           if (!ancoraValida()) return;
         }
-        // Subscription presente sul telefono = notifiche attive: icona
-        // normale prima ancora di parlare col server.
-        setAttive(true);
-        if (preferenza !== 'attive') salvaPreferenza(userId, 'attive');
-        await salvaSulServer(subscription);
+        if (preferenza === 'attive') {
+          await salvaSulServer(subscription, userId);
+          if (!ancoraValida()) return;
+          setAttive(true);
+        } else {
+          const stato = await chiamaApi(
+            { azione: 'stato', endpoint: subscription.endpoint },
+            userId,
+          );
+          if (!ancoraValida()) return;
+          const confermate = stato?.attiva === true;
+          setAttive(confermate);
+          salvaPreferenza(userId, confermate ? 'attive' : 'disattivate');
+        }
         tentativiRiprovaRef.current = 0;
       } catch {
-        // Errore temporaneo (rete, sessione, service worker): se sul
-        // telefono risultano attive l'icona resta normale e si riprova
-        // al ritorno online/in primo piano o tra poco.
+        // Auth/salvataggio non confermati: sbarrata, niente "attivate".
+        // La preferenza "attive" resta solo come intenzione da
+        // riprovare in background; l'icona si accende alla conferma.
         if (!ancoraValida()) return;
-        if (preferenza === 'attive' || subscription) {
-          setAttive(true);
-          // Riprova automatica limitata: oltre, restano ritorno online,
-          // primo piano, riaccesso e refresh, senza martellare il server
-          // se la configurazione push avesse un problema permanente.
-          if (tentativiRiprovaRef.current < 5) {
-            tentativiRiprovaRef.current += 1;
-            clearTimeout(timerRiprova.current);
-            timerRiprova.current = setTimeout(() => sincronizza(), 15000);
-          }
-        } else {
-          setAttive(false);
+        setAttive(false);
+        if ((preferenza === 'attive' || subscription)
+          && tentativiRiprovaRef.current < 5) {
+          tentativiRiprovaRef.current += 1;
+          clearTimeout(timerRiprova.current);
+          timerRiprova.current = setTimeout(() => sincronizza(), 15000);
         }
       }
     })();
@@ -264,7 +283,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
   const attiva = async () => {
     if (!supportate()) {
       const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      setAttive(false);
+      applicaStato(false);
       mostraPopUp('notifiche disattivate', iphone
         ? 'Aggiungi l\'app alla schermata Home, poi tocca la campanella.'
         : 'Questo browser non supporta le notifiche.');
@@ -276,27 +295,15 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
       mostraPopUp('notifiche disattivate', 'Permesso non concesso nelle impostazioni del telefono.');
       return;
     }
-    // Da qui la volontà è "attive": ricordala subito, così anche se la
-    // creazione della subscription o il salvataggio sul server falliscono
-    // a metà, refresh e riaccesso riprovano da soli invece di mostrare
-    // la barra come se il cliente avesse disattivato.
-    salvaPreferenza(userId, 'attive');
     const registrazione = await registrazioneSW();
     let subscription = await registrazione.pushManager.getSubscription();
-    if (!subscription) subscription = await creaSubscription(registrazione);
-    // Subscription attiva sul telefono: campanella normale e pop-up
-    // subito, senza aspettare il server.
-    setAttive(true);
+    if (!subscription) subscription = await creaSubscription(registrazione, userId);
+    // Prima il salvataggio confermato dal server, poi icona normale e
+    // pop-up "notifiche attivate". Se auth/salvataggio falliscono,
+    // l'errore sale a eseguiScelta: sbarrata e "notifiche disattivate".
+    await salvaSulServer(subscription, userId);
+    applicaStato(true);
     mostraPopUp('notifiche attivate');
-    try {
-      await salvaSulServer(subscription);
-    } catch {
-      // L'icona resta normale (sul telefono sono attive): il salvataggio
-      // sul server viene riprovato in background.
-      mostraPopUp('notifiche attivate', 'Sincronizzazione col server in corso.');
-      clearTimeout(timerRiprova.current);
-      timerRiprova.current = setTimeout(() => sincronizza(), 15000);
-    }
   };
 
   const disattiva = async () => {
@@ -308,7 +315,7 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
     const registrazione = await registrazioneSW();
     const subscription = await registrazione.pushManager.getSubscription();
     if (subscription) {
-      try { await chiamaApi({ azione: 'disattiva', endpoint: subscription.endpoint }); } catch { /* si disiscrive comunque */ }
+      try { await chiamaApi({ azione: 'disattiva', endpoint: subscription.endpoint }, userId); } catch { /* si disiscrive comunque */ }
       await subscription.unsubscribe();
     }
   };
@@ -329,19 +336,14 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
       if (vuoleAttive) await attiva();
       else await disattiva();
     } catch (e) {
-      // Non rimettere la barra a prescindere: se il cliente ha scelto di
-      // attivarle e il permesso è concesso, l'icona segue la scelta e il
-      // riallineamento riprova; sbarrata solo se davvero disattive.
-      const restanoAttive = vuoleAttive && leggiPreferenza(userId) === 'attive' && permessoConcesso();
-      setAttive(restanoAttive);
+      // Qualunque errore in attivazione (auth, subscription, salvataggio
+      // server non confermato): sbarrata e "notifiche disattivate" con
+      // il motivo. Mai "attivate" senza subscription salvata sul server.
+      applicaStato(false);
       mostraPopUp(
-        restanoAttive ? 'notifiche attivate' : 'notifiche disattivate',
+        'notifiche disattivate',
         String(e?.message || e).slice(0, 120),
       );
-      if (restanoAttive) {
-        clearTimeout(timerRiprova.current);
-        timerRiprova.current = setTimeout(() => sincronizza(), 15000);
-      }
     } finally {
       inCorsoRef.current = false;
       setInCorso(false);
@@ -350,15 +352,16 @@ export default function CampanellaNotifiche({ richiediIniziale = false, userId =
 
   const alClick = () => eseguiScelta(!attive);
 
-  // Risposta al riquadro SI/NO: si segna subito sul server (in parallelo,
-  // senza ritardare la richiesta di permesso del SI) e si applica la
-  // scelta. NO disattiva anche un'eventuale subscription già attiva su
-  // questo telefono. Se la segnatura fallisce, la domanda ricomparirà
-  // al prossimo accesso invece di restare senza risposta registrata.
+  // Risposta al riquadro SI/NO: si accoda subito la segnatura sul
+  // server senza ritardare la richiesta di permesso del SI; le chiamate
+  // notifiche sono serializzate, quindi stato/attiva partono dopo la
+  // segnatura e mai in parallelo con lo stesso token. NO disattiva
+  // anche un'eventuale subscription già attiva su questo telefono. Se
+  // la segnatura fallisce, la domanda ricomparirà al prossimo accesso.
   const rispondiRichiesta = (si) => {
     if (inCorsoRef.current) return;
     setRichiestaAperta(false);
-    chiamaApi({ azione: 'risposta-richiesta' }).catch(() => { /* si richiede al prossimo accesso */ });
+    chiamaApi({ azione: 'risposta-richiesta' }, userId).catch(() => { /* si richiede al prossimo accesso */ });
     eseguiScelta(si);
   };
 
