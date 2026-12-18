@@ -87,7 +87,7 @@ assert.match(css, /@media \(max-width:600px\)\{\.pannello-coach>\.barra-fissa\{m
 // schermo (::before/::after larghi metà schermo meno metà barra,
 // colore dei bordi del gradiente), barra e resto invariati.
 assert.match(css, /html,body\{overflow-x:clip\}/);
-assert.match(css, /\.pannello-coach>\.barra-fissa::before,\.pannello-coach>\.barra-fissa::after\{content:"";position:absolute;top:0;bottom:-1px;width:calc\(50vw - 50%\);background:#3a0000;pointer-events:none\}/);
+assert.match(css, /\.pannello-coach>\.barra-fissa::before,\.pannello-coach>\.barra-fissa::after\{content:"";position:absolute;top:0;bottom:0;width:calc\(50vw - 50%\);background:#3a0000;pointer-events:none\}/);
 assert.match(css, /\.pannello-coach>\.barra-fissa::before\{right:100%\}/);
 assert.match(css, /\.pannello-coach>\.barra-fissa::after\{left:100%\}/);
 
@@ -106,6 +106,10 @@ assert.match(rottaEvento, /invio-in-corso/);
 assert.match(rottaEvento, /url: '\/coach'/);
 assert.match(rottaEvento, /eq\('autore', 'cliente'\)/);
 assert.match(rottaEvento, /feedbackMacro/);
+// Reclamo atomico retry: una sola chiamata concorrente vince.
+assert.match(rottaEvento, /\.eq\('updated_at', log\.updated_at\)/);
+assert.match(rottaEvento, /\.is\('push_inviata_at', null\)/);
+assert.match(rottaEvento, /errore-lettura-coach/);
 
 // Cliente: avvisa dopo salvataggio messaggio/peso, accoda se
 // transitorio; scheda: feedback con id proprio, avviso dopo save.
