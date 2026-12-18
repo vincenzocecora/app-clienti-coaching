@@ -13,6 +13,7 @@ import TestoMessaggioChat from '../../components/TestoMessaggioChat';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import CalendarioCoach from '../../components/CalendarioCoach';
 import { fetchAutenticata } from '../../lib/sessione-api';
+import { nomeCalendarioValido, normalizzaNomeCalendario } from '../../lib/calendario-coach';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 
 export default function Coach() {
@@ -170,7 +171,7 @@ export default function Coach() {
         // Tabelle calendario/promemoria: se la migrazione non è ancora
         // attiva il pannello resta quello di sempre (calendario con
         // scheda funzionante, avviso dai messaggi già in chat).
-        caricaTutteLeRighe(() => supabase.from('appuntamenti_calendario_coach').select('*').order('data_check', { ascending: true }).order('cliente_id', { ascending: true }))
+        caricaTutteLeRighe(() => supabase.from('appuntamenti_calendario_coach').select('*').order('data_check', { ascending: true }).order('id', { ascending: true }))
           .catch(() => ({ data: null, error: true })),
         caricaTutteLeRighe(() => supabase.from('promemoria_check_log').select('cliente_id, data_check, messaggio_id').order('data_check', { ascending: true }).order('cliente_id', { ascending: true }))
           .catch(() => ({ data: null, error: true })),
@@ -624,14 +625,21 @@ export default function Coach() {
   // avvisare lui il cliente in chat.
   const salvaCheckCalendario = async (voce, prossimoCheck) => {
     const clienteId = voce?.cliente?.id;
-    if (!clienteId) { setMessaggio('Errore: cliente non trovato.'); return false; }
+    const nomeManuale = nomeCalendarioValido(
+      voce?.nomeManuale || (voce?.manuale ? voce?.cliente?.nome : ''),
+    );
+    if (!clienteId && !nomeManuale) { setMessaggio('Errore: cliente non trovato.'); return false; }
+    const rigaSoloCalendario = voce?.appuntamentoSenzaScheda || null;
     const rimuoviSenzaScheda = async () => {
-      const { error } = await supabase
-        .from('appuntamenti_calendario_coach')
-        .delete()
-        .eq('cliente_id', clienteId);
+      let query = supabase.from('appuntamenti_calendario_coach').delete();
+      query = rigaSoloCalendario?.id
+        ? query.eq('id', rigaSoloCalendario.id)
+        : query.eq('cliente_id', clienteId);
+      const { error } = await query;
       if (error) return false;
-      setAppuntamentiSenzaScheda((attuali) => attuali.filter((a) => a.cliente_id !== clienteId));
+      setAppuntamentiSenzaScheda((attuali) => attuali.filter((a) => (
+        rigaSoloCalendario?.id ? a.id !== rigaSoloCalendario.id : a.cliente_id !== clienteId
+      )));
       return true;
     };
     if (!voce.scheda) {
@@ -643,25 +651,67 @@ export default function Coach() {
         setMessaggio('Appuntamento eliminato dal calendario.');
         return true;
       }
-      const { data: salvato, error } = await supabase
-        .from('appuntamenti_calendario_coach')
-        .upsert({
-          cliente_id: clienteId,
+      let salvato; let error;
+      if (nomeManuale) {
+        // Persona non presente/omonimo non registrato: riga solo
+        // calendario con nome e cognome, cliente_id nullo. Se la
+        // stessa persona si registra, il trigger associa la riga.
+        const valori = {
+          cliente_id: null,
+          nome_calendario: nomeManuale,
           data_check: prossimoCheck.data,
           ora_check: prossimoCheck.ora,
           updated_at: new Date().toISOString(),
-        }, { onConflict: 'cliente_id' })
-        .select('*')
-        .maybeSingle();
+        };
+        if (rigaSoloCalendario?.id) {
+          ({ data: salvato, error } = await supabase
+            .from('appuntamenti_calendario_coach')
+            .update(valori).eq('id', rigaSoloCalendario.id).select('*').maybeSingle());
+        } else {
+          const { data: esistente, error: erroreLettura } = await supabase
+            .from('appuntamenti_calendario_coach')
+            .select('*')
+            .is('cliente_id', null)
+            .eq('nome_normalizzato', normalizzaNomeCalendario(nomeManuale))
+            .maybeSingle();
+          if (erroreLettura) error = erroreLettura;
+          else if (esistente?.id) {
+            ({ data: salvato, error } = await supabase
+              .from('appuntamenti_calendario_coach')
+              .update(valori).eq('id', esistente.id).select('*').maybeSingle());
+          } else {
+            ({ data: salvato, error } = await supabase
+              .from('appuntamenti_calendario_coach')
+              .insert(valori).select('*').maybeSingle());
+          }
+        }
+      } else {
+        ({ data: salvato, error } = await supabase
+          .from('appuntamenti_calendario_coach')
+          .upsert({
+            cliente_id: clienteId,
+            nome_calendario: null,
+            data_check: prossimoCheck.data,
+            ora_check: prossimoCheck.ora,
+            updated_at: new Date().toISOString(),
+          }, { onConflict: 'cliente_id' })
+          .select('*')
+          .maybeSingle());
+      }
       if (error || !salvato || String(salvato.data_check).slice(0, 10) !== prossimoCheck.data || salvato.ora_check !== prossimoCheck.ora) {
         setMessaggio('Errore: appuntamento non salvato. Controlla la connessione e riprova.');
         return false;
       }
       setAppuntamentiSenzaScheda((attuali) => [
-        ...attuali.filter((a) => a.cliente_id !== clienteId),
+        ...attuali.filter((a) => a.id !== salvato.id
+          && (nomeManuale
+            ? !(a.cliente_id == null && a.nome_normalizzato === salvato.nome_normalizzato)
+            : a.cliente_id !== clienteId)),
         salvato,
       ]);
-      setMessaggio('Appuntamento salvato nel calendario (cliente senza programmazione).');
+      setMessaggio(nomeManuale
+        ? 'Appuntamento salvato solo nel calendario (persona non registrata).'
+        : 'Appuntamento salvato nel calendario (cliente senza programmazione).');
       return true;
     }
     // Scheda creata dopo un appuntamento solo-calendario: in

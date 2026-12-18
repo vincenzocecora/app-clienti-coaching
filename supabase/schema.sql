@@ -14,7 +14,9 @@
 -- current_user, completata_at log coach, SI/NO da Cestino/lease) e
 -- per ultimissima 20261218_calendario_coach_senza_scheda.sql
 -- (appuntamenti calendario clienti senza programmazione + lettura
--- coach del log promemoria per l'avviso solo-coach).
+-- coach del log promemoria per l'avviso solo-coach) e
+-- 20261218_calendario_nome_non_registrato.sql (nome e cognome non
+-- presente/omonimo solo calendario, associazione alla registrazione).
 -- Questo file da solo non è lo stato
 -- finale di sicurezza e non va usato per ripristinare vecchie policy.
 
@@ -101,15 +103,40 @@ create table if not exists public.promemoria_check_log (
   unique (cliente_id, data_check)
 );
 
--- Calendario COACH senza programmazione: una riga per cliente,
--- solo coach. Con scheda la fonte resta prossimoCheck.
+-- Calendario COACH senza programmazione / nome non registrato:
+-- una riga per cliente registrato o per nome manuale, solo coach.
+-- Con scheda la fonte resta prossimoCheck. Funzione, trigger di
+-- associazione alla registrazione e indici: migrazione
+-- 20261218_calendario_nome_non_registrato.sql.
+create or replace function public.nome_calendario_normalizzato(testo text)
+returns text language sql immutable set search_path = public, pg_temp as $$
+  select trim(regexp_replace(
+    translate(lower(coalesce(testo, '')),
+      'àáâäãåèéêëìíîïòóôöõùúûüçñÿ', 'aaaaaaeeeeiiiiooooouuuucny'),
+    '[^a-z0-9]+', ' ', 'g'))
+$$;
 create table if not exists public.appuntamenti_calendario_coach (
-  cliente_id uuid primary key references public.profiles(id) on delete cascade,
+  id uuid primary key default gen_random_uuid(),
+  cliente_id uuid references public.profiles(id) on delete set null,
+  nome_calendario text,
+  nome_normalizzato text generated always as (public.nome_calendario_normalizzato(nome_calendario)) stored,
   data_check date not null,
   ora_check text not null check (ora_check ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  check (
+    (cliente_id is not null and nome_calendario is null)
+    or (cliente_id is null and nome_calendario is not null
+      and char_length(trim(nome_calendario)) between 3 and 120
+      and position(' ' in trim(nome_calendario)) > 0)
+    or (cliente_id is not null and nome_calendario is not null)
+  )
 );
+create unique index if not exists appuntamenti_calendario_coach_cliente_uidx
+  on public.appuntamenti_calendario_coach (cliente_id);
+create unique index if not exists appuntamenti_calendario_coach_nome_uidx
+  on public.appuntamenti_calendario_coach (nome_normalizzato)
+  where cliente_id is null and nome_normalizzato is not null and nome_normalizzato <> '';
 
 alter table public.profiles enable row level security;
 alter table public.schede enable row level security;
