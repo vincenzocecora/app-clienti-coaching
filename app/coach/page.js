@@ -10,12 +10,14 @@ import { nuovaSchedaVuota, formattaData, kcalDaMacro, ordinaSchedePerDataProgram
 import { diarioCanonico } from '../../lib/diario-condiviso';
 import Tendina from '../../components/Tendina';
 import TestoMessaggioChat from '../../components/TestoMessaggioChat';
+import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import { fetchAutenticata } from '../../lib/sessione-api';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 
 export default function Coach() {
   const router = useRouter();
   const [caricamento, setCaricamento] = useState(true);
+  const [coachId, setCoachId] = useState(null);
   const [clienti, setClienti] = useState([]);
   const [schede, setSchede] = useState([]);
   const [checks, setChecks] = useState([]);
@@ -124,6 +126,7 @@ export default function Coach() {
       router.replace('/login');
       return;
     }
+    setCoachId(user.id);
     let c; let s; let k; let m;
     try {
       // Pagine complete oltre il tetto 1000 righe di PostgREST:
@@ -784,6 +787,7 @@ export default function Coach() {
           <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
           <button className="btn secondario" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
           <button className="btn secondario" onClick={() => setMenuOrdina(!menuOrdina)} title="Ordina clienti" aria-label="Ordina clienti" style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 3l4 4H9v9H7V7H4zM16 21l-4-4h3V8h2v9h3z"/></svg></button>
+          {coachId && <CampanellaNotifiche userId={coachId} endpoint="/api/coach/notifiche" altezza={34} />}
           <button className="btn secondario" onClick={esci} style={{ height: 34, minHeight: 34, padding: '0 10px', display: 'flex', alignItems: 'center' }}>Esci</button>
         </div>
       </div>
