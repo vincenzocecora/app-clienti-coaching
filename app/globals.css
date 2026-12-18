@@ -22,6 +22,9 @@ input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var
 .tabella input.input-kg-rep, .tabella textarea.input-kg-rep { font-size: 11px; min-height: 26px; padding: 6px 5px; width: 100%; min-width: 0; box-sizing: border-box; text-align: left; line-height: 1.35; vertical-align: middle; }
 /* Kg e Rep chiuse: testo a sinistra e centrato in verticale nel riquadro, editor e scheda cliente */
 .tabella td:has(> textarea.input-kg-rep) { vertical-align: middle; }
+/* Solo editor: Kg e REPC allineati in alto agli altri riquadri della riga,
+   non centrati più in basso. Scheda cliente invariata. */
+.tabella.tabella-editor-programma td:has(> textarea.input-kg-rep) { vertical-align: top; }
 /* Mentre si scrive Kg / Rep chiuse: carattere 16px, così l'iPhone non fa
    zoom quando si tocca il riquadro (sotto i 16px Safari ingrandisce da
    solo). Il riquadro resta piccolo (58x26), cresce solo il testo dentro. */
