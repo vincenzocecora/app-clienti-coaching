@@ -22,6 +22,17 @@ input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var
 .tabella input.input-kg-rep, .tabella textarea.input-kg-rep { font-size: 11px; min-height: 26px; padding: 6px 5px; width: 100%; min-width: 0; box-sizing: border-box; text-align: left; line-height: 1.35; vertical-align: middle; }
 /* Kg e Rep chiuse: testo a sinistra e centrato in verticale nel riquadro, editor e scheda cliente */
 .tabella td:has(> textarea.input-kg-rep) { vertical-align: middle; }
+/* Solo editor: Kg e Rep chiuse allineati in alto agli altri riquadri
+   della riga, non centrati più in basso. Scheda cliente invariata. */
+.tabella.tabella-editor-programma td:has(> textarea.input-kg-rep) { vertical-align: top; }
+/* Solo editor: righe ANAGRAFICA assottigliate, carattere interno ridotto.
+   Plicometria, circonferenze, BIA e scheda cliente invariati. */
+.griglia-anagrafica-editor { row-gap: 6px; }
+.griglia-anagrafica-editor input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; }
+/* Solo editor: righe macro Kcal/Carboidrati/Proteine/Grassi assottigliate,
+   in linea con i riquadri ON/OFF, carattere interno ridotto. */
+.tabella.tabella-macro-editor td { padding: 2px 4px; vertical-align: middle; }
+.tabella.tabella-macro-editor input, .tabella.tabella-macro-editor textarea { font-size: 12px; min-height: 28px; padding: 3px 5px; }
 /* Mentre si scrive Kg / Rep chiuse: carattere 16px, così l'iPhone non fa
    zoom quando si tocca il riquadro (sotto i 16px Safari ingrandisce da
    solo). Il riquadro resta piccolo (58x26), cresce solo il testo dentro. */
