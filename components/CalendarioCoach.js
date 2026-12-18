@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import {
   appuntamentiCalendario, celleMese, clientiCalendario, dataIsoValida,
   isoDaData, oraValida, promemoriaGiaInviato,
-  suggerimentiClientiCalendario, spostaMese,
+  nomeCalendarioValido, suggerimentiClientiCalendario, spostaMese,
 } from '../lib/calendario-coach';
 
 const MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
@@ -34,7 +34,7 @@ export default function CalendarioCoach({
   const [menuClienteId, setMenuClienteId] = useState(null);
   const [confermaEliminaId, setConfermaEliminaId] = useState(null);
   const [modifica, setModifica] = useState(null); // { clienteId, data, ora }
-  const [aggiunta, setAggiunta] = useState({ clienteId: '', testo: '', data: isoDaData(oggi), ora: '' });
+  const [aggiunta, setAggiunta] = useState({ clienteId: '', nomeManuale: '', testo: '', data: isoDaData(oggi), ora: '' });
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState(false);
   const toccoRef = useRef(null);
@@ -59,9 +59,10 @@ export default function CalendarioCoach({
   // Suggerimenti man mano che scrive; dopo la scelta spariscono e
   // ricompaiono solo se modifica il testo (la scelta si azzera).
   const suggerimenti = useMemo(
-    () => (aggiunta.clienteId ? [] : suggerimentiClientiCalendario(vociClienti, aggiunta.testo)),
-    [vociClienti, aggiunta.clienteId, aggiunta.testo],
+    () => (aggiunta.clienteId || aggiunta.nomeManuale ? [] : suggerimentiClientiCalendario(vociClienti, aggiunta.testo)),
+    [vociClienti, aggiunta.clienteId, aggiunta.nomeManuale, aggiunta.testo],
   );
+  const nomeManuale = nomeCalendarioValido(aggiunta.testo);
   const delGiorno = perGiorno.get(giornoSel) || [];
   const celle = celleMese(meseVista.anno, meseVista.mese);
   const oggiIso = isoDaData(oggi);
@@ -89,7 +90,7 @@ export default function CalendarioCoach({
   };
 
   const salva = async (voce, data, ora, dopo) => {
-    if (!voce) { setErrore('Scegli il cliente dai suggerimenti.'); return; }
+    if (!voce) { setErrore('Scegli il cliente dai suggerimenti o inserisci nome e cognome solo nel calendario.'); return; }
     if (!dataIsoValida(data)) { setErrore('Scegli una data valida.'); return; }
     if (!oraValida(ora)) { setErrore("Scegli anche l'orario."); return; }
     setErrore(''); setSalvataggio(true);
@@ -185,30 +186,32 @@ export default function CalendarioCoach({
             )
           )}
           {modifica?.clienteId === a.cliente.id && (
-            <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap', marginTop: 5 }}>
-              <input type="date" aria-label="Nuova data check" value={modifica.data} onChange={(e) => setModifica({ ...modifica, data: e.target.value })} className="no-zoom" style={stileInput} />
-              <input type="time" aria-label="Nuovo orario check" value={modifica.ora} onChange={(e) => setModifica({ ...modifica, ora: e.target.value })} className="no-zoom" style={stileInput} />
-              <button type="button" className="btn" disabled={salvataggio} onClick={() => salva(a, modifica.data, modifica.ora, () => { setModifica(null); setMenuClienteId(null); })}>{salvataggio ? 'Salvataggio…' : 'Salva'}</button>
-              <button type="button" className="btn secondario" disabled={salvataggio} onClick={() => setModifica(null)}>Annulla</button>
+            <div style={{ marginTop: 5 }}>
+              <div style={{ display: 'flex', gap: 5, alignItems: 'center', width: '100%' }}>
+                <input type="date" aria-label="Nuova data check" value={modifica.data} onChange={(e) => setModifica({ ...modifica, data: e.target.value })} className="no-zoom" style={{ ...stileInput, flex: '1 1 auto' }} />
+                <input type="time" aria-label="Nuovo orario check" value={modifica.ora} onChange={(e) => setModifica({ ...modifica, ora: e.target.value })} className="no-zoom" style={{ ...stileInput, marginLeft: 'auto' }} />
+              </div>
+              <div style={{ display: 'flex', gap: 5, marginTop: 5 }}>
+                <button type="button" className="btn" disabled={salvataggio} onClick={() => salva(a, modifica.data, modifica.ora, () => { setModifica(null); setMenuClienteId(null); })}>{salvataggio ? 'Salvataggio…' : 'Salva'}</button>
+                <button type="button" className="btn secondario" disabled={salvataggio} onClick={() => setModifica(null)}>Annulla</button>
+              </div>
             </div>
           )}
         </div>
       ))}
 
       <h4 style={{ margin: '14px 0 6px', color: '#4d0000' }}>Aggiungi appuntamento</h4>
-      {vociClienti.length === 0 ? (
-        <p className="etichetta">Nessun cliente disponibile.</p>
-      ) : (
+      {(
         <div>
           <input
             type="text"
             aria-label="Cliente"
             value={aggiunta.testo}
-            onChange={(e) => setAggiunta({ ...aggiunta, testo: e.target.value, clienteId: '' })}
-            placeholder="Scrivi il nome del cliente"
+            onChange={(e) => setAggiunta({ ...aggiunta, testo: e.target.value, clienteId: '', nomeManuale: '' })}
+            placeholder="Scrivi nome e cognome"
             autoComplete="off"
             className="no-zoom"
-            style={{ ...stileInput, width: '100%', boxSizing: 'border-box' }}
+            style={{ ...stileInput, width: '100%', boxSizing: 'border-box', height: 32, padding: '3px 8px', lineHeight: 1.1 }}
           />
           {suggerimenti.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
@@ -216,38 +219,56 @@ export default function CalendarioCoach({
                 <button
                   key={voce.cliente.id}
                   type="button"
-                  onClick={() => { setAggiunta({ ...aggiunta, clienteId: voce.cliente.id, testo: nomeCliente(voce.cliente) }); setErrore(''); }}
+                  onClick={() => { setAggiunta({ ...aggiunta, clienteId: voce.cliente.id, nomeManuale: '', testo: nomeCliente(voce.cliente) }); setErrore(''); }}
                   style={{ width: '100%', textAlign: 'left', background: '#fff', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000' }}
                 >
                   <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{nomeCliente(voce.cliente)}</span>
                   <span style={{ display: 'block', fontSize: 11, color: '#666', marginTop: 1 }}>
-                    {voce.scheda ? 'Scheda presente · sincronizza Prossimo check' : 'Senza programmazione · solo calendario'}
+                    {voce.manuale ? 'Non registrato · solo calendario' : voce.scheda ? 'Scheda presente · sincronizza Prossimo check' : 'Senza programmazione · solo calendario'}
                     {dataIsoValida(voce.data) ? ' · check già presente' : ''}
                   </span>
                 </button>
               ))}
             </div>
           )}
-          {aggiunta.testo.trim() && !aggiunta.clienteId && suggerimenti.length === 0 && (
-            <p className="etichetta" style={{ margin: '5px 0 0' }}>Nessun cliente trovato.</p>
+          {nomeManuale && !aggiunta.clienteId && !aggiunta.nomeManuale && (
+            <button
+              type="button"
+              onClick={() => { setAggiunta({ ...aggiunta, clienteId: '', nomeManuale, testo: nomeManuale }); setErrore(''); }}
+              style={{ width: '100%', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000', marginTop: 5 }}
+            >
+              <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>Inserisci “{nomeManuale}” solo nel calendario</span>
+              <span style={{ display: 'block', fontSize: 11, color: '#666', marginTop: 1 }}>Persona non presente o omonimo non registrato · se si registra con lo stesso nome e cognome, l’appuntamento si associa al suo profilo</span>
+            </button>
           )}
-          <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap', marginTop: 6 }}>
-            <input type="date" aria-label="Data check" value={aggiunta.data} onChange={(e) => setAggiunta({ ...aggiunta, data: e.target.value })} className="no-zoom" style={stileInput} />
-            <input type="time" aria-label="Orario check" value={aggiunta.ora} onChange={(e) => setAggiunta({ ...aggiunta, ora: e.target.value })} className="no-zoom" style={stileInput} />
+          {aggiunta.nomeManuale && (
+            <p className="etichetta" style={{ margin: '5px 0 0' }}>Solo calendario, nessuna scheda creata.</p>
+          )}
+          {aggiunta.testo.trim() && !nomeManuale && !aggiunta.clienteId && suggerimenti.length === 0 && (
+            <p className="etichetta" style={{ margin: '5px 0 0' }}>Scrivi nome e cognome.</p>
+          )}
+          <div style={{ display: 'flex', gap: 5, alignItems: 'center', width: '100%', marginTop: 6 }}>
+            <input type="date" aria-label="Data check" value={aggiunta.data} onChange={(e) => setAggiunta({ ...aggiunta, data: e.target.value })} className="no-zoom" style={{ ...stileInput, flex: '1 1 auto' }} />
+            <input type="time" aria-label="Orario check" value={aggiunta.ora} onChange={(e) => setAggiunta({ ...aggiunta, ora: e.target.value })} className="no-zoom" style={{ ...stileInput, marginLeft: 'auto' }} />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 5 }}>
             <button
               type="button"
               className="btn"
               disabled={salvataggio}
               onClick={() => {
-                if (!aggiunta.clienteId) { setErrore('Scegli il cliente dai suggerimenti.'); return; }
-                salva(vocePerCliente.get(aggiunta.clienteId), aggiunta.data, aggiunta.ora, () => setAggiunta({ clienteId: '', testo: '', data: aggiunta.data, ora: '' }));
+                const voce = aggiunta.nomeManuale
+                  ? { cliente: { id: `calendario:${aggiunta.nomeManuale}`, nome: aggiunta.nomeManuale }, scheda: null, manuale: true, nomeManuale: aggiunta.nomeManuale }
+                  : vocePerCliente.get(aggiunta.clienteId);
+                if (!voce) { setErrore('Scegli il cliente dai suggerimenti o inserisci nome e cognome solo nel calendario.'); return; }
+                salva(voce, aggiunta.data, aggiunta.ora, () => setAggiunta({ clienteId: '', nomeManuale: '', testo: '', data: aggiunta.data, ora: '' }));
               }}
             >{salvataggio ? 'Salvataggio…' : 'Aggiungi'}</button>
           </div>
         </div>
       )}
       {errore && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginTop: 8 }}>{errore}</div>}
-      <p className="etichetta" style={{ margin: '8px 0 0' }}>Con scheda si sincronizza con il Prossimo check; senza programmazione resta solo nel calendario.</p>
+      <p className="etichetta" style={{ margin: '8px 0 0' }}>Con scheda si sincronizza con il Prossimo check; senza programmazione o non registrato resta solo nel calendario.</p>
     </div>
   );
 }
