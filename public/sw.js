@@ -3,7 +3,7 @@
    consultabili offline. I dati personali NON passano di qui: Supabase e
    /api/ non vengono mai messi in cache (li gestisce lib/offline.js con
    snapshot per utente, cancellati al logout). */
-const VERSIONE = 'v5';
+const VERSIONE = 'v6';
 const CACHE_PAGINE = `vincenzo-app-pagine-${VERSIONE}`;
 const CACHE_RISORSE = `vincenzo-app-risorse-${VERSIONE}`;
 const SHELL = ['/', '/login', '/cliente', '/coach', '/manifest.webmanifest', '/logo-black.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
