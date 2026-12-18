@@ -445,12 +445,22 @@ export default function Coach() {
       chiaviChatRef.current[clienteId] = voceChiave;
     }
     try {
-      const risposta = await fetchAutenticata('/api/coach/messaggio', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clienteId, testo, chiaveIdempotenza: voceChiave.chiave }),
-      }, { timeoutMs: 30000 });
-      const dati = await risposta.json().catch(() => ({}));
+      // Invio idempotente (stessa chiave a ogni riprova): rete/500/503
+      // si riprovano da soli, e un 409 "invio in corso" aspetta e
+      // rilegge lo stesso messaggio invece di mostrare un errore
+      // mentre il messaggio è già salvato in chat.
+      let risposta;
+      let dati = {};
+      for (let tentativo = 0; tentativo < 4; tentativo += 1) {
+        risposta = await fetchAutenticata('/api/coach/messaggio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clienteId, testo, chiaveIdempotenza: voceChiave.chiave }),
+        }, { timeoutMs: 30000, riprovaServer: true });
+        dati = await risposta.json().catch(() => ({}));
+        if (risposta.status !== 409 || dati.motivo !== 'invio-in-corso' || tentativo === 3) break;
+        await new Promise((risolvi) => setTimeout(risolvi, 3000));
+      }
       if (!risposta.ok) {
         // Bozza e chiave restano: riprovare non duplica.
         setMessaggio(`Errore: ${dati.errore || 'Invio non riuscito.'}`);
