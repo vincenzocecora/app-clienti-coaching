@@ -36,9 +36,18 @@ assert.ok(!coach.includes("background: '#6b0f0f'"), 'anteprime non più bordeaux
 assert.ok(coach.includes("background: k.letto ? 'transparent' : '#e6e6e6', color: '#000'"));
 assert.ok(!coach.includes('#fff8e1'), 'pesata non più giallina');
 
+// Riga pesata assottigliata, carattere piccolo, X bordeaux senza
+// riquadro a destra; conferma eliminazione sul posto.
+assert.ok(coach.includes("padding: '2px 4px', borderRadius: 6, fontSize: 12, lineHeight: 1.2"), 'riga pesata sottile carattere piccolo');
+assert.ok(coach.includes('aria-label="Elimina pesata"'), 'X elimina pesata');
+assert.ok(coach.includes("background: 'none', border: 'none', padding: '0 2px', cursor: 'pointer', fontSize: 15"), 'X senza riquadro');
+assert.ok(!coach.includes('onClick={() => setConfermaEliminaPesata(k.id)}>Elimina</button>'), 'niente tasto Elimina pesata');
+assert.ok(coach.includes('onClick={() => eliminaPesata(k.id)}'), 'conferma elimina sul posto');
+assert.ok(coach.includes('>Conferma elimina</button>'), 'conferma sul posto invariata');
+
 // Apertura: chat/note lette; chiusura: tutto il resto, pesi inclusi.
 // Persistenza dispositivo + server, macro visti su localStorage.
-assert.ok(coach.includes('(aprendo ? chk.note : true)'), 'chiusura segna letti anche i pesi');
+assert.ok(coach.includes('(aprendo ? (chk.note && chk.peso == null) : true)'), 'apertura non segna letto peso+nota, chiusura sì');
 assert.ok(coach.includes("await supabase.from('checks').update({ letto: true }).in('id', idsCheck).eq('letto', false)"));
 assert.ok(coach.includes("await supabase.from('messaggi').update({ letto: true }).in('id', idsMsg).eq('letto', false)"));
 // Solo ID visti al click: eventi arrivati dopo non vengono marcati letti.
@@ -49,5 +58,14 @@ assert.ok(coach.includes("window.localStorage.setItem('macro-feedback-visti'"));
 assert.ok(coach.includes("window.localStorage.setItem('macro-anteprima-visti'"));
 assert.ok(coach.includes("window.localStorage.setItem('novita-clienti-viste'"));
 assert.ok(coach.includes('if (!aprendo) segnaVisti();'), 'chiusura aggiorna i visti macro/novità');
+
+// Macro visti per ID (non conteggio) e anteprima cronologica.
+assert.ok(coach.includes('const macroNonVisti ='));
+assert.ok(coach.includes('[cliente.id]: idsMacro'));
+assert.ok(coach.includes('macroAnteprimaNuovi.map'));
+assert.ok(!coach.includes('mieiMacro.slice(-nuoviMacroAnteprima)'));
+// Carica sovrapposte: solo la più recente aggiorna stato/avvisi.
+assert.ok(coach.includes('sequenzaCaricaRef'));
+assert.ok(coach.includes('if (sequenza !== sequenzaCaricaRef.current) return;'));
 
 console.log('test-notifiche-pannello-coach: ok');
