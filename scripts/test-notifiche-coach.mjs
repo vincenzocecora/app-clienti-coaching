@@ -80,6 +80,13 @@ const css = leggi('app/globals.css');
 assert.equal(css.includes('.pannello-coach .barra-fissa{width:100vw'), false);
 assert.match(css, /\.pannello-coach>\.barra-fissa\{position:sticky;top:calc\(103px \+ env\(safe-area-inset-top\)\);z-index:55;width:auto;margin:-12px 0 0;box-sizing:border-box\}/);
 assert.match(css, /@media \(max-width:600px\)\{\.pannello-coach>\.barra-fissa\{margin-top:-9px\}\}/);
+// Solo i lati della barra: riempimenti bordeaux fino ai bordi dello
+// schermo (::before/::after larghi metà schermo meno metà barra,
+// colore dei bordi del gradiente), barra e resto invariati.
+assert.match(css, /html,body\{overflow-x:clip\}/);
+assert.match(css, /\.pannello-coach>\.barra-fissa::before,\.pannello-coach>\.barra-fissa::after\{content:"";position:absolute;top:0;bottom:-1px;width:calc\(50vw - 50%\);background:#3a0000;pointer-events:none\}/);
+assert.match(css, /\.pannello-coach>\.barra-fissa::before\{right:100%\}/);
+assert.match(css, /\.pannello-coach>\.barra-fissa::after\{left:100%\}/);
 
 // Rotta campanella coach: solo coach approvato, niente SI/NO.
 const rottaCoach = leggi('app/api/coach/notifiche/route.js');

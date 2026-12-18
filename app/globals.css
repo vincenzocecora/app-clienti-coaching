@@ -215,6 +215,21 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
    striscia chiara sopra e senza muoversi quando si sale. */
 .pannello-coach>.barra-fissa{position:sticky;top:calc(103px + env(safe-area-inset-top));z-index:55;width:auto;margin:-12px 0 0;box-sizing:border-box}
 @media (max-width:600px){.pannello-coach>.barra-fissa{margin-top:-9px}}
+/* Solo i lati della barra PANNELLO COACH: gli spazi chiari ai due
+   fianchi (padding di .container su telefono, margini su PC) sono
+   riempiti in bordeaux fino ai bordi dello schermo. La barra resta
+   larga come i riquadri clienti e tutto il resto è invariato.
+   Larghezza lato = metà schermo meno metà barra (barra centrata);
+   colore #3a0000, stesso tono ai bordi del gradiente della barra e
+   dell'header, così non si vede cucitura. bottom:-1px copre anche
+   il bordo inferiore della barra. overflow-x:clip (non crea un
+   contenitore di scorrimento, lo sticky resta intatto) ferma i
+   riempimenti al bordo schermo anche su PC con scrollbar classica,
+   senza far comparire lo scroll orizzontale. */
+html,body{overflow-x:clip}
+.pannello-coach>.barra-fissa::before,.pannello-coach>.barra-fissa::after{content:"";position:absolute;top:0;bottom:-1px;width:calc(50vw - 50%);background:#3a0000;pointer-events:none}
+.pannello-coach>.barra-fissa::before{right:100%}
+.pannello-coach>.barra-fissa::after{left:100%}
 
 /* INFO: pulsante alto Esplorazione APP, titolo sopra e video sotto. */
 .pagina-login .esplorazione-app{display:block;width:100%;margin:0 0 12px;padding:14px 12px 12px;border:none;border-radius:12px;background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%);color:#4d0000!important;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
