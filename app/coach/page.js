@@ -9,6 +9,7 @@ import { salvaCache, leggiCache } from '../../lib/offline';
 import { nuovaSchedaVuota, formattaData, kcalDaMacro, ordinaSchedePerDataProgrammazione } from '../../lib/scheda';
 import { diarioCanonico } from '../../lib/diario-condiviso';
 import Tendina from '../../components/Tendina';
+import TestoMessaggioChat from '../../components/TestoMessaggioChat';
 import { fetchAutenticata } from '../../lib/sessione-api';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 
@@ -647,7 +648,7 @@ export default function Coach() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 8 }}>
             {novita.map((n) => (
               <div key={n.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#6b0f0f', border: '1px solid #4d0000', color: '#fff', borderRadius: 10, padding: '6px 9px', fontSize: 12 }}>
-                <div>{n.testo}</div>
+                <div><TestoMessaggioChat testo={n.testo} coloreEvidenziazione="#ffd9d9" /></div>
                 <div style={{ fontSize: 9, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(n.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
               </div>
             ))}
@@ -711,7 +712,7 @@ export default function Coach() {
                   <div ref={(el) => { threadRefs.current[cliente.id] = el; }} style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6, maxHeight: 220, overflowY: 'auto' }}>
                     {mieiThread.map((msg) => (
                       <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? '#4d0000' : '#e6e6e6', color: msg.lato === 'coach' ? '#fff' : '#000', borderRadius: 10, padding: '6px 9px', fontSize: 11, lineHeight: msg.lato === 'coach' ? 'normal' : 1.25 }}>
-                        <div>{msg.testo}</div>
+                        <div><TestoMessaggioChat testo={msg.testo} coloreEvidenziazione={msg.lato === 'coach' ? '#ffd9d9' : '#4d0000'} /></div>
                         <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end', marginTop: msg.lato === 'coach' ? 2 : 1, lineHeight: 1 }}>
                           {msg.id.startsWith('m-') && (
                             confermaEliminaMsg === msg.id ? (
