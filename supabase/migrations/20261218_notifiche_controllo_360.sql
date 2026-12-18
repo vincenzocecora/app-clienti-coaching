@@ -39,7 +39,8 @@ end $$;
 drop table if exists public.promemoria_check cascade;
 drop index if exists public.messaggi_chiave_promemoria_unica;
 alter table public.messaggi drop constraint if exists messaggi_tipo_check;
-alter table public.messaggi drop column if exists chiave_promemoria;
+drop policy if exists "cliente invia propri messaggi"
+ on public.messaggi;alter table public.messaggi drop column if exists chiave_promemoria;
 alter table public.messaggi drop column if exists tipo;
 
 -- ------------------------------------------------------------------
