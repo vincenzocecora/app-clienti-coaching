@@ -212,8 +212,10 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
    Il margine superiore negativo annulla il padding-top di
    .container (12px, 9px su telefono): anche in cima alla pagina,
    a scroll zero, la barra è già attaccata all'header, senza la
-   striscia chiara sopra e senza muoversi quando si sale. */
-.pannello-coach>.barra-fissa{position:sticky;top:calc(103px + env(safe-area-inset-top));z-index:55;width:auto;margin:-12px 0 0;box-sizing:border-box}
+   striscia chiara sopra e senza muoversi quando si sale.
+   border-bottom/box-shadow none: niente righetto beige sotto la
+   barra, il bordeaux prevale fino al bordo inferiore. */
+.pannello-coach>.barra-fissa{position:sticky;top:calc(103px + env(safe-area-inset-top));z-index:55;width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none}
 @media (max-width:600px){.pannello-coach>.barra-fissa{margin-top:-9px}}
 /* Solo i lati della barra PANNELLO COACH: gli spazi chiari ai due
    fianchi (padding di .container su telefono, margini su PC) sono
