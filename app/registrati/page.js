@@ -45,11 +45,24 @@ export default function Registrati() {
       password: passwordInserita,
     });
     if (!erroreAccesso && accesso.user) {
-      const { data: profiloEsistente } = await supabase
+      let { data: profiloEsistente } = await supabase
         .from('profiles')
         .select('ruolo, stato')
         .eq('id', accesso.user.id)
         .maybeSingle();
+      if (!profiloEsistente) {
+        // Recupero account orfano: Auth creato ma profilo non salvato
+        // in un tentativo precedente. Ricrea il profilo pending.
+        const { error: errProfilo } = await supabase.from('profiles').insert({
+          id: accesso.user.id, email: emailPulita, nome: nomeInserito.trim(), ruolo: 'cliente', stato: 'pending',
+        });
+        if (!errProfilo) profiloEsistente = { ruolo: 'cliente', stato: 'pending' };
+      }
+      if (profiloEsistente?.stato === 'pending') {
+        // Recupero notifica approvazione se la prima chiamata si era
+        // persa: log server anti-duplicati, mai secondo banner.
+        await avvisaCoachNuovoCliente(accesso.session?.access_token);
+      }
       // Solo locale: la verifica non deve buttare fuori l'account da altri
       // dispositivi (per esempio il coach che prova la registrazione).
       try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* sessione già rimossa */ }
