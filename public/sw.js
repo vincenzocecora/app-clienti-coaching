@@ -3,7 +3,7 @@
    consultabili offline. I dati personali NON passano di qui: Supabase e
    /api/ non vengono mai messi in cache (li gestisce lib/offline.js con
    snapshot per utente, cancellati al logout). */
-const VERSIONE = 'v4';
+const VERSIONE = 'v5';
 const CACHE_PAGINE = `vincenzo-app-pagine-${VERSIONE}`;
 const CACHE_RISORSE = `vincenzo-app-risorse-${VERSIONE}`;
 const SHELL = ['/', '/login', '/cliente', '/coach', '/manifest.webmanifest', '/logo-black.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
@@ -83,8 +83,8 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Notifiche push/banner (campanella in home cliente): promemoria check
-// e nuovi messaggi del coach, anche ad app aperta, in background,
+// Notifiche push/banner (campanella in home cliente): nuovi
+// messaggi del coach, anche ad app aperta, in background,
 // chiusa e da sloggato (la subscription è del dispositivo).
 self.addEventListener('push', (event) => {
   let dati = {};
@@ -92,11 +92,18 @@ self.addEventListener('push', (event) => {
   // iOS aggiunge "from VINCENZO CECORA APP COACHING" dal nome Home:
   // se il payload ripete il nome app, usa un titolo contestuale.
   const titoloGrezzo = String(dati.titolo || '').trim();
-  const titolo = !titoloGrezzo || titoloGrezzo.toLocaleLowerCase('it') === 'vincenzo cecora app coaching'
+  const titolo = (!titoloGrezzo || titoloGrezzo.toLocaleLowerCase('it') === 'vincenzo cecora app coaching'
     ? 'Nuovo avviso'
-    : titoloGrezzo;
-  const corpo = String(dati.corpo || 'Apri l\'app per leggere l\'avviso.');
-  const url = typeof dati.url === 'string' && dati.url.startsWith('/') ? dati.url : '/cliente';
+    : titoloGrezzo).slice(0, 120);
+  const corpo = String(dati.corpo || 'Apri l\'app per leggere l\'avviso.').slice(0, 300);
+  // Solo destinazioni interne note: un payload manomesso non deve
+  // aprire URL esterni (//host) al tocco sulla notifica.
+  const url = typeof dati.url === 'string' && /^\/(cliente|login)([/?#]|$)/.test(dati.url)
+    ? dati.url
+    : '/cliente';
+  const tag = typeof dati.tag === 'string' && dati.tag.length <= 120
+    ? dati.tag
+    : 'vincenzo-cecora-app';
   // userVisibleOnly: una push senza notifica visibile può far
   // revocare la subscription. Se le opzioni complete vengono
   // rifiutate (icona/badge/tag su qualche browser), ripiega sulla
@@ -106,7 +113,7 @@ self.addEventListener('push', (event) => {
       body: corpo,
       icon: '/icon-192.png',
       badge: '/icon-192.png',
-      tag: dati.tag || 'vincenzo-cecora-app',
+      tag,
       renotify: true,
       silent: false,
       data: { url },
@@ -133,20 +140,31 @@ self.addEventListener('pushsubscriptionchange', (event) => {
       nuova = await self.registration.pushManager.subscribe(opzioni);
     }
     if (!vecchia?.endpoint || !nuova?.endpoint || vecchia.endpoint === nuova.endpoint) return;
-    await fetch('/api/cliente/notifiche-rotazione', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        vecchioEndpoint: vecchia.endpoint,
-        subscription: nuova.toJSON(),
-      }),
+    const corpo = JSON.stringify({
+      vecchioEndpoint: vecchia.endpoint,
+      subscription: nuova.toJSON(),
     });
+    // Una riprova su rete/5xx: senza, la rotazione restava persa
+    // fino alla prossima apertura app.
+    for (let tentativo = 0; tentativo < 2; tentativo += 1) {
+      try {
+        const risposta = await fetch('/api/cliente/notifiche-rotazione', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: corpo,
+        });
+        if (risposta.ok || risposta.status < 500) return;
+      } catch { /* riprova una volta */ }
+    }
   })().catch(() => { /* la sincronizzazione campanella alla riapertura riallinea */ }));
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || '/cliente';
+  const urlGrezzo = event.notification.data && event.notification.data.url;
+  const url = typeof urlGrezzo === 'string' && /^\/(cliente|login)([/?#]|$)/.test(urlGrezzo)
+    ? urlGrezzo
+    : '/cliente';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (finestre) => {
       for (const finestra of finestre) {
