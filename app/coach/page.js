@@ -1011,13 +1011,15 @@ export default function Coach() {
             <Tendina aperto={!!pesiAperti[cliente.id]}>
             {mieiPesi.length === 0 && <p className="etichetta">Nessun peso inviato.</p>}
             {mieiPesi.map((k) => (
-              <div key={k.id} style={{ marginBottom: 4, background: k.letto ? 'transparent' : '#e6e6e6', color: '#000', padding: 4, borderRadius: 6 }}>
-                <strong>{new Date(k.created_at).toLocaleString('it-IT')}</strong> — Peso: {k.peso} kg
+              <div key={k.id} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2, background: k.letto ? 'transparent' : '#e6e6e6', color: '#000', padding: '2px 4px', borderRadius: 6, fontSize: 12, lineHeight: 1.2 }}>
+                <span style={{ flex: 1, minWidth: 0 }}><strong>{new Date(k.created_at).toLocaleString('it-IT')}</strong> — Peso: {k.peso} kg</span>
                 {confermaEliminaPesata === k.id ? (
-                  <span style={{ marginLeft: 5 }}><button type="button" className="btn secondario" onClick={() => eliminaPesata(k.id)}>Conferma elimina</button>{' '}
-                  <button type="button" className="btn secondario" onClick={() => setConfermaEliminaPesata(null)}>Annulla</button></span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <button type="button" onClick={() => eliminaPesata(k.id)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 700, textDecoration: 'underline', color: '#4d0000' }}>Conferma elimina</button>
+                    <button type="button" onClick={() => setConfermaEliminaPesata(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, opacity: 0.7, color: '#000' }}>Annulla</button>
+                  </span>
                 ) : (
-                  <button type="button" className="btn secondario" style={{ marginLeft: 5 }} onClick={() => setConfermaEliminaPesata(k.id)}>Elimina</button>
+                  <button type="button" aria-label="Elimina pesata" title="Elimina pesata" onClick={() => setConfermaEliminaPesata(k.id)} style={{ background: 'none', border: 'none', padding: '0 2px', cursor: 'pointer', fontSize: 15, fontWeight: 700, lineHeight: 1, color: '#4d0000' }}>×</button>
                 )}
               </div>
             ))}
