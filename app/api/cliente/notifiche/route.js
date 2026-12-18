@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { utenteAutorizzato } from '../../../../lib/api-auth';
-import { chiavePubblicaVapid } from '../../../../lib/push-server';
+import { chiavePubblicaVapid, statoConfigurazionePush } from '../../../../lib/push-server';
 
 // POST /api/cliente/notifiche
 // { azione: 'stato', dispositivoId, endpoint }
@@ -223,9 +223,11 @@ export async function POST(req) {
     } catch (e) {
       return NextResponse.json({ errore: e.message }, { status: 500 });
     }
+    const configPush = statoConfigurazionePush();
     if (!endpointValido(body.endpoint)) {
       return NextResponse.json({
         attiva: false, preferenza, preferenzaAggiornataIl, subscriptionPropria: false, chiavePubblica,
+        pushConfigurata: configPush.configurata, motivoPush: configPush.motivo,
       });
     }
     const { data, error } = await conRipiegoAdmin(utente, admin, (client) => client
@@ -241,12 +243,24 @@ export async function POST(req) {
       preferenzaAggiornataIl,
       subscriptionPropria: Boolean(data),
       chiavePubblica,
+      pushConfigurata: configPush.configurata,
+      motivoPush: configPush.motivo,
     });
   }
 
   if (body?.azione === 'attiva') {
-    if (!chiavePubblica || !String(process.env.VAPID_PRIVATE_KEY || '').trim()) {
-      return NextResponse.json({ errore: 'Notifiche non ancora configurate sul server.' }, { status: 503 });
+    // Coppia VAPID validata per intero (formato + corrispondenza
+    // pubblica/privata): prima bastava che la privata esistesse e
+    // la campanella risultava attiva con consegna zero, perché il
+    // push service rifiutava ogni invio firmato con la chiave
+    // sbagliata. Ora l'attivazione fallisce in modo visibile.
+    const configPush = statoConfigurazionePush();
+    if (!configPush.configurata) {
+      console.error('Attivazione notifiche bloccata, configurazione push:', configPush.motivo);
+      return NextResponse.json({
+        errore: 'Chiavi notifiche del server non valide: avvisa il coach.',
+        motivo: configPush.motivo,
+      }, { status: 503 });
     }
     const sub = body.subscription || {};
     if (!endpointValido(sub.endpoint) || !chiaveValida(sub.keys?.p256dh) || !chiaveValida(sub.keys?.auth)) {
