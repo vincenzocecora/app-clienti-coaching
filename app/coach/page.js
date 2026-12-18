@@ -9,6 +9,7 @@ import { salvaCache, leggiCache } from '../../lib/offline';
 import { nuovaSchedaVuota, formattaData, kcalDaMacro, ordinaSchedePerDataProgrammazione } from '../../lib/scheda';
 import { diarioCanonico } from '../../lib/diario-condiviso';
 import Tendina from '../../components/Tendina';
+import { sessioneApi } from '../../lib/sessione-api';
 
 export default function Coach() {
   const router = useRouter();
@@ -411,20 +412,28 @@ export default function Coach() {
     // si ripiega sull'inserimento diretto (messaggio senza push).
     let inviato = false;
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const risposta = await fetch('/api/coach/messaggio', {
+      // Token fresco (rinnovo single-flight): con un token scaduto la
+      // rotta rispondeva 401 e il vecchio ripiego diretto salvava il
+      // messaggio in chat SENZA banner push, in silenzio.
+      const invia = async (session) => fetch('/api/coach/messaggio', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ clienteId, testo }),
       });
+      let session = await sessioneApi();
+      let risposta = await invia(session);
+      if (risposta.status === 401) {
+        session = await sessioneApi({ tokenRifiutato: session.access_token });
+        risposta = await invia(session);
+      }
       if (risposta.ok) inviato = true;
       else {
         const dati = await risposta.json().catch(() => ({}));
-        // Cliente non approvato/inesistente: errore vero, niente ripiego.
-        if (risposta.status === 400 || risposta.status === 404) {
-          setMessaggio(`Errore: ${dati.errore || 'Invio non riuscito.'}`);
-          return;
-        }
+        // Errore vero della rotta (auth, cliente, server): niente
+        // ripiego diretto silenzioso senza push; il coach vede
+        // l'errore e puo riprovare.
+        setMessaggio(`Errore: ${dati.errore || 'Invio non riuscito.'}`);
+        return;
       }
     } catch { /* rete assente: ripiego sotto */ }
     if (!inviato) {
