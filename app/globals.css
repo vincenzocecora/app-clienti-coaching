@@ -241,3 +241,14 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
   border-color: #969696 !important;
   transition: background-color 5000s ease-in-out 0s;
 }
+
+/* Riquadro pop-up notifiche al primo accesso / dopo riapprovazione:
+   sta dentro la home bordeaux, che forza testo bianco ovunque; qui il
+   fondo è bianco, quindi titolo bordeaux, testo piccolo grigio, SI
+   bordeaux con testo bianco e NO grigio chiaro con testo bordeaux. */
+.home-trasparente .richiesta-notifiche,
+.home-trasparente .richiesta-notifiche * { color: #000 !important; }
+.home-trasparente .richiesta-notifiche .richiesta-notifiche-titolo { color: #4d0000 !important; }
+.home-trasparente .richiesta-notifiche .richiesta-notifiche-testo { color: #555 !important; }
+.home-trasparente>div>div:first-child .richiesta-notifiche .richiesta-notifiche-si { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%) !important; color: #fff !important; border: none !important; }
+.home-trasparente>div>div:first-child .richiesta-notifiche .richiesta-notifiche-no { background: #e6e6e6 !important; color: #4d0000 !important; border: 1px solid #4d0000 !important; }

@@ -1,0 +1,106 @@
+import { NextResponse } from 'next/server';
+import { utenteAutorizzato } from '../../../../lib/api-auth';
+import { chiavePubblicaVapid } from '../../../../lib/push-server';
+
+// POST /api/cliente/notifiche
+// { azione: 'stato', endpoint }  -> { attiva, chiavePubblica }
+// { azione: 'attiva', subscription, userAgent } -> salva/riassegna il dispositivo
+// { azione: 'disattiva', endpoint } -> disattiva il dispositivo
+// { azione: 'risposta-richiesta' } -> segna risposta al riquadro SI/NO
+//   del primo accesso / riapprovazione (profiles.richiedi_notifiche)
+// Solo cliente approvato, solo per se stesso. L'endpoint è unico: se lo
+// stesso telefono passa a un altro account, la subscription si sposta.
+
+function endpointValido(endpoint) {
+  if (typeof endpoint !== 'string' || endpoint.length > 2000) return false;
+  try {
+    const url = new URL(endpoint);
+    return url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function chiaveValida(valore) {
+  return typeof valore === 'string' && valore.length >= 20 && valore.length <= 300
+    && /^[A-Za-z0-9\-_=]+$/.test(valore);
+}
+
+export async function POST(req) {
+  const { user, admin, errore } = await utenteAutorizzato(req, { ruoli: ['cliente'], stati: ['approved'] });
+  if (errore) return errore;
+
+  let body;
+  try { body = await req.json(); } catch {
+    return NextResponse.json({ errore: 'Richiesta non valida.' }, { status: 400 });
+  }
+  const chiavePubblica = chiavePubblicaVapid();
+
+  if (body?.azione === 'risposta-richiesta') {
+    // La domanda SI/NO è stata posta e risposta (qualunque esito abbia
+    // poi l'attivazione sul telefono): non deve ricomparire a ogni
+    // accesso. Torna true solo se il coach disattiva e riapprova
+    // l'account (trigger in migrazione richiesta notifiche).
+    const { error } = await admin
+      .from('profiles')
+      .update({ richiedi_notifiche: false })
+      .eq('id', user.id)
+      .eq('ruolo', 'cliente')
+      .eq('stato', 'approved');
+    if (error) return NextResponse.json({ errore: error.message }, { status: 500 });
+    return NextResponse.json({ ok: true, richiediNotifiche: false, chiavePubblica });
+  }
+
+  if (body?.azione === 'stato') {
+    if (!endpointValido(body.endpoint)) {
+      return NextResponse.json({ attiva: false, chiavePubblica });
+    }
+    const { data, error } = await admin
+      .from('push_subscriptions')
+      .select('id, attiva')
+      .eq('cliente_id', user.id)
+      .eq('endpoint', body.endpoint)
+      .maybeSingle();
+    if (error) return NextResponse.json({ errore: error.message }, { status: 500 });
+    return NextResponse.json({ attiva: Boolean(data?.attiva), chiavePubblica });
+  }
+
+  if (body?.azione === 'attiva') {
+    if (!chiavePubblica || !process.env.VAPID_PRIVATE_KEY) {
+      return NextResponse.json({ errore: 'Notifiche non ancora configurate sul server.' }, { status: 503 });
+    }
+    const sub = body.subscription || {};
+    if (!endpointValido(sub.endpoint) || !chiaveValida(sub.keys?.p256dh) || !chiaveValida(sub.keys?.auth)) {
+      return NextResponse.json({ errore: 'Subscription non valida.' }, { status: 400 });
+    }
+    const adesso = new Date().toISOString();
+    const { error } = await admin.from('push_subscriptions').upsert({
+      cliente_id: user.id,
+      endpoint: sub.endpoint,
+      p256dh: sub.keys.p256dh,
+      auth: sub.keys.auth,
+      user_agent: String(body.userAgent || '').slice(0, 300) || null,
+      attiva: true,
+      ultimo_errore: null,
+      updated_at: adesso,
+      ultimo_visto_at: adesso,
+    }, { onConflict: 'endpoint' });
+    if (error) return NextResponse.json({ errore: error.message }, { status: 500 });
+    return NextResponse.json({ ok: true, attiva: true, chiavePubblica });
+  }
+
+  if (body?.azione === 'disattiva') {
+    if (!endpointValido(body.endpoint)) {
+      return NextResponse.json({ ok: true, attiva: false, chiavePubblica });
+    }
+    const { error } = await admin
+      .from('push_subscriptions')
+      .update({ attiva: false, updated_at: new Date().toISOString() })
+      .eq('cliente_id', user.id)
+      .eq('endpoint', body.endpoint);
+    if (error) return NextResponse.json({ errore: error.message }, { status: 500 });
+    return NextResponse.json({ ok: true, attiva: false, chiavePubblica });
+  }
+
+  return NextResponse.json({ errore: 'Azione non valida.' }, { status: 400 });
+}
