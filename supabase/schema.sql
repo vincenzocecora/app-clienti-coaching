@@ -9,6 +9,7 @@ create table if not exists public.profiles (
   nome text,
   ruolo text check (ruolo in ('coach','cliente')) default 'cliente',
   stato text check (stato in ('pending','approved','disabled')) default 'pending',
+  richiedi_notifiche boolean not null default true,
   created_at timestamptz default now()
 );
 
@@ -88,6 +89,37 @@ drop policy if exists "coach segna check letti" on public.checks;
 create policy "coach segna check letti" on public.checks
   for update using (public.is_coach());
 
+-- messaggi (chat coach-cliente: feedback e domande come conversazione)
+create table if not exists public.messaggi (
+  id uuid primary key default gen_random_uuid(),
+  cliente_id uuid not null references public.profiles(id) on delete cascade,
+  autore text not null check (autore in ('cliente', 'coach')),
+  testo text not null,
+  letto boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.messaggi enable row level security;
+
+drop policy if exists "cliente legge propri messaggi" on public.messaggi;
+create policy "cliente legge propri messaggi" on public.messaggi
+  for select using (cliente_id = auth.uid() or public.is_coach());
+
+drop policy if exists "cliente invia propri messaggi" on public.messaggi;
+create policy "cliente invia propri messaggi" on public.messaggi
+  for insert with check (cliente_id = auth.uid() and autore = 'cliente');
+
+drop policy if exists "coach gestisce messaggi" on public.messaggi;
+create policy "coach gestisce messaggi" on public.messaggi
+  for all using (public.is_coach()) with check (public.is_coach());
+
 -- BOOTSTRAP COACH (eseguire dopo la prima registrazione del coach, con il suo UUID):
 --   update public.profiles set ruolo = 'coach', stato = 'approved' where email = 'vcecora@gmail.com';
 -- Il coach va creato registrandosi dall'app come un normale utente, poi promosso con questa riga.
+
+-- Promemoria check + push/banner: vedi
+-- supabase/migrations/20261218_promemoria_push.sql (messaggi.tipo,
+-- messaggi.chiave_promemoria, push_subscriptions, promemoria_check,
+-- policy e GRANT authenticated).
+-- Riquadro SI/NO notifiche al primo accesso e dopo riapprovazione da
+-- disattivato: vedi supabase/migrations/20261218_richiesta_notifiche.sql
+-- (profiles.richiedi_notifiche + trigger su stato disabled -> approved).
