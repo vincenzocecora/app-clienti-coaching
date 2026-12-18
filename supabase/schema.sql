@@ -81,3 +81,24 @@ alter table public.notifiche_dispositivi enable row level security;
 --   where email = 'vcecora@gmail.com';
 -- La registrazione dall'app crea sempre cliente pending: nessuna
 -- auto-promozione è possibile dal client.
+
+-- Dispositivi notifiche: cliente proprio + coach legge/aggiorna
+-- esito push (migrazione 20261218_messaggio_coach_push.sql).
+drop policy if exists "dispositivi propri cliente approvato" on public.notifiche_dispositivi;
+create policy "dispositivi propri cliente approvato" on public.notifiche_dispositivi
+  for all using (
+    cliente_id = auth.uid() and public.is_cliente_approvato(cliente_id)
+  )
+  with check (
+    cliente_id = auth.uid() and public.is_cliente_approvato(cliente_id)
+  );
+drop policy if exists "dispositivi coach legge aggiorna" on public.notifiche_dispositivi;
+create policy "dispositivi coach legge aggiorna" on public.notifiche_dispositivi
+  for select using (public.is_coach());
+drop policy if exists "dispositivi coach aggiorna esito" on public.notifiche_dispositivi;
+create policy "dispositivi coach aggiorna esito" on public.notifiche_dispositivi
+  for update using (public.is_coach()) with check (public.is_coach());
+grant select, insert, update, delete on public.notifiche_dispositivi to authenticated;
+grant select, insert, update, delete on public.notifiche_dispositivi to service_role;
+grant select, insert, update, delete on public.messaggi to authenticated;
+grant select, insert, update, delete on public.messaggi to service_role;
