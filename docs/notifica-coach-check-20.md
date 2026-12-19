@@ -9,6 +9,16 @@ cliente o promemoria peso.
 - Cron Vercel **ogni minuto** su
   `GET /api/cron/notifica-coach-check-20`, protetto dallo stesso
   `CRON_SECRET` (env Vercel Production, valore mai in chat/repo).
+- Niente cache sulle letture del modulo: cron e ripiego pannello
+  usano il client dedicato
+  `lib/notifica-coach-check-20-admin.js`, che forza
+  `cache: 'no-store'` su ogni fetch Supabase. Next.js 14 altrimenti
+  può riusare dalla Data Cache la prima risposta GET con la stessa
+  query (appuntamenti manuali, profili, log, dispositivi) e non
+  vedere un check appena inserito. Le rotte dichiarano anche
+  `fetchCache = 'force-no-store'`, `revalidate = 0` e rispondono
+  con `Cache-Control: no-store, max-age=0`. Il client admin
+  condiviso e le altre notifiche restano invariati.
 - Ripiego pannello (2026-12-19, dopo prova senza banner): il
   pannello coach aperto chiama in silenzio
   `POST /api/coach/notifica-check-20` all'apertura e ogni
@@ -45,8 +55,20 @@ cliente o promemoria peso.
     per distinguere subito fonte vuota e filtro finestra.
 - Solo **notifica push** sullo schermo e nella barra notifiche
   del telefono, agli account coach approvati con campanella
-  attiva, tramite `inviaPushAccount` esistente. Nessun messaggio
-  in chat e nessun avviso dentro l'app. Contenuto:
+  attiva. Rifatta per **app chiusa e sloggato** (2026-12-19
+  sera): la subscription coach viene specchiata nella tabella
+  dedicata `notifica_coach_check_20_dispositivi` a ogni
+  attivazione/scelta dalla campanella coach
+  (`lib/notifica-coach-check-20-dispositivi.js`) e il cron legge
+  **solo quella**. Nella tabella condivisa
+  `notifiche_dispositivi` un unico endpoint per telefono viene
+  riassegnato all'ultimo account sincronizzato: logout seguito da
+  altro account poteva cancellare la riga coach e lasciare il
+  cron senza destinatario. La riga dedicata non viene toccata da
+  logout, chiusura app o cambio account; spegnere la campanella
+  coach la spegne, la rotazione subscription dal service worker
+  la aggiorna anche ad app chiusa. Nessun messaggio in chat e
+  nessun avviso dentro l'app. Contenuto:
 
   - titolo: `VINCENZO CECORA APP COACHING`
   - corpo: `{nome e cognome} · {hh:mm} · check`
@@ -73,9 +95,12 @@ cliente o promemoria peso.
 1. Migrazioni
    `supabase/migrations/20261219_notifica_coach_check_20_separata.sql`,
    poi
-   `supabase/migrations/20261219_notifica_coach_check_20_nome_manuale.sql`
-   e
+   `supabase/migrations/20261219_notifica_coach_check_20_nome_manuale.sql`,
    `supabase/migrations/20261219_notifica_coach_check_20_riparazione.sql`
+   e per ultima
+   `supabase/migrations/20261219_notifica_coach_check_20_app_chiusa.sql`
+   (tabella dispositivi dedicati + backfill immediato delle righe
+   coach attuali: nessuna riattivazione campanella necessaria)
    in Supabase SQL Editor, prima del deploy. Idempotenti.
 2. Env Vercel Production: `CRON_SECRET` già presente per gli
    altri promemoria, oltre a VAPID/Supabase per la campanella.
@@ -95,6 +120,12 @@ cliente o promemoria peso.
    `app/api/coach/notifica-check-20/route.js`, la chiamata
    `controllaNotificaCoachCheck20` in `app/coach/page.js`,
    `lib/notifica-coach-check-20-client.js`,
+   `lib/notifica-coach-check-20-dispositivi.js`,
+   `lib/notifica-coach-check-20-admin.js`, la chiamata
+   `specchiaDispositivoCoachCheck20` in
+   `app/api/coach/notifiche/route.js`, la chiamata
+   `ruotaDispositivoCoachCheck20` in
+   `app/api/cliente/notifiche-rotazione/route.js`,
    `lib/notifica-coach-check-20.js`,
    `scripts/test-notifica-coach-check-20.mjs`, questo file e la
    migrazione dal repo.
@@ -104,6 +135,7 @@ cliente o promemoria peso.
    drop function if exists
      public.notifica_coach_check_20_candidati(date, date);
    drop table if exists public.notifica_coach_check_20_log;
+   drop table if exists public.notifica_coach_check_20_dispositivi;
    ```
 
 Campanella, chat, calendario, promemoria check cliente e
