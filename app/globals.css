@@ -187,6 +187,26 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
    ruota in landscape: text-size-adjust: 100% lo impedisce. */
 .testo-tecniche { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font-size: 12.5px; }
 .titolo-programma { color: var(--bordeaux); }
+/* Programma e selezione settimana sulla stessa riga (scheda cliente,
+   anteprima cliente ed editor): PROGRAMMA da solo a sinistra,
+   SELEZIONA SETTIMANA centrata in alto alla barra nello stesso
+   grigio delle intestazioni della tabella (.tabella th: #666),
+   numeri scorrevoli col dito anche oltre la 6, separatori tra i
+   numeri e nessun bordo esterno attorno alla selezione. */
+.riga-programma-settimana { display: flex; align-items: flex-end; gap: 10px; min-width: 0; }
+.riga-programma-settimana .titolo-programma { flex: 0 0 auto; display: flex; align-items: center; height: 30px; white-space: nowrap; }
+.selezione-settimana { flex: 1 1 auto; min-width: 0; max-width: 260px; margin-left: auto; }
+.selezione-settimana-titolo { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #666; text-align: center; line-height: 1.2; white-space: nowrap; }
+.selezione-settimana-barra { position: relative; display: flex; overflow-x: auto; overflow-y: hidden; border: none; background: transparent; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
+.selezione-settimana-barra::-webkit-scrollbar { display: none; }
+.selezione-settimana-numero { flex: 0 0 15.8%; min-width: 28px; height: 30px; min-height: 30px; padding: 0; border: none; background: transparent; color: var(--testo); font-size: 12.5px; font-weight: 700; line-height: 1; scroll-snap-align: start; -webkit-tap-highlight-color: transparent; }
+.selezione-settimana-numero + .selezione-settimana-numero { border-left: 1px solid var(--bordo); }
+.selezione-settimana-numero.attiva { background: var(--bordeaux); color: #fff; border-radius: 7px; }
+.selezione-settimana-numero:focus-visible { outline: 2px solid var(--bordeaux); outline-offset: -2px; }
+@media print {
+  .selezione-settimana-barra { overflow: visible; flex-wrap: wrap; }
+  .selezione-settimana-numero { flex: 0 0 auto; }
+}
 .anagrafica { display: grid; grid-template-columns: auto auto; column-gap: 24px; row-gap: 8px; justify-content: start; }
 @media (min-width: 600px) {
   .anagrafica { grid-template-columns: repeat(4, auto); column-gap: 36px; }
