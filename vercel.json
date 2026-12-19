@@ -1,1 +1,1 @@
-{"crons":[{"path":"/api/cron/promemoria-check","schedule":"0 * * * *"},{"path":"/api/cron/promemoria-peso","schedule":"*/15 * * * *"}],"framework":"nextjs"}
+{"crons":[{"path":"/api/cron/promemoria-check","schedule":"0 * * * *"},{"path":"/api/cron/promemoria-peso","schedule":"*/15 * * * *"},{"path":"/api/cron/notifica-coach-check-20","schedule":"* * * * *"}],"framework":"nextjs"}
