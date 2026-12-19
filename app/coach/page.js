@@ -1061,9 +1061,9 @@ export default function Coach() {
             <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
               <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}>
                 {cliente.stato === 'disabled' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Riattiva</button>}
+                <button className="btn secondario btn-bianco-coach" onClick={() => nuovaScheda(cliente)}>Nuova</button>
               </div>
               <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'flex-end', marginLeft: 'auto' }}>
-                <button className="btn secondario btn-bianco-coach" onClick={() => nuovaScheda(cliente)}>Nuova scheda</button>
                 <button type="button" className="btn secondario" onClick={() => { setRinominaAperta({ ...rinominaAperta, [cliente.id]: !rinominaAperta[cliente.id] }); setNuovoNome({ ...nuovoNome, [cliente.id]: cliente.nome || '' }); }}>Rinomina</button>
                 {cliente.stato === 'pending' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Approva</button>}
                 {cliente.stato === 'approved' && <button className="btn secondario" onClick={() => impostaStato(cliente.id, 'disabled')}>Disattiva</button>}
@@ -1090,7 +1090,7 @@ export default function Coach() {
                 <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'nowrap' }}>
                     <Link href={`/coach/scheda/${s.id}`} className="btn secondario btn-bianco-coach" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>Apri</Link>
-                    <span>{formattaData(s.dati?.dataScheda)}</span>
+                    <span style={{ fontWeight: 700 }}>{formattaData(s.dati?.dataScheda)}</span>
                   </div>
                   <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
                     <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
