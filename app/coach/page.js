@@ -14,6 +14,7 @@ import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import CalendarioCoach from '../../components/CalendarioCoach';
 import PromemoriaPesoCoach from '../../components/PromemoriaPesoCoach';
 import { fetchAutenticata } from '../../lib/sessione-api';
+import { controllaNotificaCoachCheck20 } from '../../lib/notifica-coach-check-20-client';
 import { dataIsoValida, nomeCalendarioValido, normalizzaNomeCalendario, oraValida } from '../../lib/calendario-coach';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 
@@ -325,9 +326,18 @@ export default function Coach() {
 
   useEffect(() => {
     carica();
+    // Ripiego notifica coach 20 minuti prima del check: stessa
+    // corsa separata del cron ogni minuto, in silenzio, così
+    // l'avviso push parte anche se il cron non scatta. Solo
+    // banner push: nessun avviso nel pannello, anti-duplicati
+    // sul server.
+    controllaNotificaCoachCheck20();
     // Aggiorna l'elenco ogni 60 secondi, così il pallino verde dei clienti
     // online si accende e si spegne senza ricaricare la pagina.
-    const timer = setInterval(carica, 60 * 1000);
+    const timer = setInterval(() => {
+      carica();
+      controllaNotificaCoachCheck20();
+    }, 60 * 1000);
     return () => clearInterval(timer);
   }, []);
 
