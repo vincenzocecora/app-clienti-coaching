@@ -9,6 +9,16 @@ cliente o promemoria peso.
 - Cron Vercel **ogni minuto** su
   `GET /api/cron/notifica-coach-check-20`, protetto dallo stesso
   `CRON_SECRET` (env Vercel Production, valore mai in chat/repo).
+- Ripiego pannello (2026-12-19, dopo prova senza banner): il
+  pannello coach aperto chiama in silenzio
+  `POST /api/coach/notifica-check-20` all'apertura e ogni
+  60 secondi (`lib/notifica-coach-check-20-client.js`, solo coach
+  approvato autenticato), eseguendo la stessa corsa separata.
+  Anti-duplicati nel log dedicato: cron e pannello insieme non
+  duplicano mai. Nessun avviso dentro l'app: solo banner push.
+  Nei log Vercel ogni corsa riporta conteggi e motivi di mancata
+  consegna (es. `nessuna-subscription-attiva`), senza nomi/orari.
+  TTL push limitato ai minuti rimanenti fino al check.
 - Finestra vera in `lib/notifica-coach-check-20.js`: il primo
   tentativo parte alla **prima corsa utile da 20 minuti prima**
   del check in poi (0 < minuti <= 20), **Europe/Rome** (ora
@@ -52,9 +62,11 @@ cliente o promemoria peso.
 ## Deploy
 
 1. Migrazioni
-   `supabase/migrations/20261219_notifica_coach_check_20_separata.sql`
-   e poi
+   `supabase/migrations/20261219_notifica_coach_check_20_separata.sql`,
+   poi
    `supabase/migrations/20261219_notifica_coach_check_20_nome_manuale.sql`
+   e
+   `supabase/migrations/20261219_notifica_coach_check_20_riparazione.sql`
    in Supabase SQL Editor, prima del deploy. Idempotenti.
 2. Env Vercel Production: `CRON_SECRET` già presente per gli
    altri promemoria, oltre a VAPID/Supabase per la campanella.
@@ -71,6 +83,9 @@ cliente o promemoria peso.
    `/api/cron/notifica-coach-check-20` (il `CRON_SECRET` resta
    per gli altri promemoria).
 2. Eliminare `app/api/cron/notifica-coach-check-20/route.js`,
+   `app/api/coach/notifica-check-20/route.js`, la chiamata
+   `controllaNotificaCoachCheck20` in `app/coach/page.js`,
+   `lib/notifica-coach-check-20-client.js`,
    `lib/notifica-coach-check-20.js`,
    `scripts/test-notifica-coach-check-20.mjs`, questo file e la
    migrazione dal repo.
