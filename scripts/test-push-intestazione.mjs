@@ -27,4 +27,9 @@ const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 assert.match(sw, /from VINCENZO CECORA APP COACHING/);
 assert.doesNotMatch(sw, /dati\.titolo \|\| 'Vincenzo Cecora app coaching'/);
 
+// Le notifiche verso il coach devono aprire /coach, non ripiegare
+// sulla home cliente: allowlist SW allineata alle rotte push.
+assert.equal((sw.match(/cliente\|coach\|login/g) || []).length, 2);
+assert.match(sw, /const VERSIONE = 'v8'/);
+
 console.log('test-push-intestazione: ok');

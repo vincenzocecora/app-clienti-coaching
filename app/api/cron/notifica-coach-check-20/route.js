@@ -43,13 +43,20 @@ export async function GET(req) {
   try {
     const esito = await eseguiNotificaCoachCheck20({ admin, inviaPush: inviaPushAccount });
     const conteggi = {};
-    for (const r of esito.risultati) conteggi[r.esito] = (conteggi[r.esito] || 0) + 1;
+    const motivi = {};
+    for (const r of esito.risultati) {
+      conteggi[r.esito] = (conteggi[r.esito] || 0) + 1;
+      for (const push of r.push || []) {
+        if (push?.motivo) motivi[push.motivo] = (motivi[push.motivo] || 0) + 1;
+      }
+    }
     // Solo conteggi nei log/risposta: niente nomi, orari o endpoint.
     console.log('Notifica coach check 20:', JSON.stringify({
       dataInizio: esito.dataInizio,
       dataFine: esito.dataFine,
       candidati: esito.candidati,
       conteggi,
+      motivi,
     }));
     return NextResponse.json({
       ok: esito.ok,
@@ -57,6 +64,7 @@ export async function GET(req) {
       dataFine: esito.dataFine,
       candidati: esito.candidati,
       conteggi,
+      motivi,
       ...(esito.errore ? { errore: esito.errore } : {}),
     }, { status: esito.ok ? 200 : 503 });
   } catch (e) {
