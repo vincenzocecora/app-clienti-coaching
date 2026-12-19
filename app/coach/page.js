@@ -1061,7 +1061,7 @@ export default function Coach() {
             <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
               <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}>
                 {cliente.stato === 'disabled' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Riattiva</button>}
-                <button className="btn secondario btn-bianco-coach" onClick={() => nuovaScheda(cliente)}>Nuova</button>
+                <button className="btn secondario btn-nuova-coach" onClick={() => nuovaScheda(cliente)}>+ Nuova</button>
               </div>
               <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'flex-end', marginLeft: 'auto' }}>
                 <button type="button" className="btn secondario" onClick={() => { setRinominaAperta({ ...rinominaAperta, [cliente.id]: !rinominaAperta[cliente.id] }); setNuovoNome({ ...nuovoNome, [cliente.id]: cliente.nome || '' }); }}>Rinomina</button>
