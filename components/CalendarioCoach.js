@@ -122,6 +122,9 @@ function TastoOrarioScroll({ valore, onCambia, disabilitato, etichetta, stile, t
 // scheda si sincronizza sul Prossimo check, senza scheda resta
 // solo nel calendario sotto quel cliente. Il pull-refresh lascia
 // il calendario aperto sullo stesso mese e giorno selezionato.
+// Passate data e ora dell'appuntamento, solo il carattere del
+// nome cliente diventa grigio (#555, sfondo invariato); gli
+// appuntamenti futuri restano con nome nero.
 export default function CalendarioCoach({
   clienti, schede, appuntamentiSenzaScheda = [], promemoriaInviati = [], onSalvaCheck, onAssociaCheck,
 }) {
@@ -138,6 +141,11 @@ export default function CalendarioCoach({
   const [slideMese, setSlideMese] = useState(0); // direzione effetto slide cambio mese
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState(false);
+  const [adesso, setAdesso] = useState(() => new Date()); // per il nome grigio degli appuntamenti passati
+  useEffect(() => {
+    const timer = setInterval(() => setAdesso(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
   const toccoRef = useRef(null);
   const oraTimerRef = useRef(new Map());
   const oraInAttesaRef = useRef(new Map());
@@ -489,6 +497,12 @@ export default function CalendarioCoach({
       {delGiorno.map((a) => {
         const interagendo = menuClienteId === a.cliente.id || a.cliente.id in oraLocale
           || confermaEliminaId === a.cliente.id || popupData?.appuntamento?.cliente?.id === a.cliente.id;
+        // Appuntamento passato (data+ora): solo il carattere del
+        // nome diventa grigio, sfondo e resto invariati. Senza
+        // orario conta la fine della giornata.
+        const oraEffettiva = oraLocale[a.cliente.id] || a.ora;
+        const passato = new Date(`${a.data}T${oraEffettiva || '23:59'}:00`) < adesso;
+        const coloreNome = passato ? '#555' : '#000';
         return (
         <div key={a.cliente.id} style={{ marginBottom: 5 }}>
           <div style={{ display: 'flex', alignItems: 'stretch', gap: 5 }}>
@@ -501,7 +515,7 @@ export default function CalendarioCoach({
             />
             {a.manuale ? (
               <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 8, padding: '0 4px 0 10px', color: '#000' }}>
-                <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
+                <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: 13, fontWeight: 700, color: coloreNome, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
                 <button
                   type="button"
                   aria-label={`Associa cliente ${nomeCliente(a.cliente)}`}
@@ -527,7 +541,7 @@ export default function CalendarioCoach({
                 aria-expanded={menuClienteId === a.cliente.id}
                 style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000' }}
               >
-                <span style={{ fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: coloreNome, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
               </button>
             )}
             <button
