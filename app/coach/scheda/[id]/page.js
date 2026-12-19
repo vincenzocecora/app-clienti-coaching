@@ -16,6 +16,7 @@ export default function EditorScheda() {
   const [salvataggio, setSalvataggio] = useState('');
   const [errore, setErrore] = useState('');
   const [modificato, setModificato] = useState(false);
+  const [anteprimaClienteVisibile, setAnteprimaClienteVisibile] = useState(false);
   // Cronologia delle versioni precedenti della scheda (solo in memoria,
   // si azzera uscendo dall'editor): il tasto ↩ Annulla operazione
   // riporta la scheda alla versione precedente, ad esempio dopo aver
@@ -188,14 +189,19 @@ export default function EditorScheda() {
         <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} />
       </div>
       <div style={{ marginTop: 16, position: 'relative' }}>
-        <h3 className="no-stampa">Anteprima come la vede il cliente</h3>
-        <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.28, pointerEvents: 'none', zIndex: 0 }} />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ marginBottom: 12 }}>
-            {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
-            {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
+        <div className="no-stampa" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
+          <h3 style={{ margin: 0, color: '#4d0000' }}>ANTEPRIMA CLIENTE</h3>
+          <button type="button" className="btn" aria-expanded={anteprimaClienteVisibile} aria-controls="anteprima-cliente-editor" onClick={() => setAnteprimaClienteVisibile((v) => !v)}>{anteprimaClienteVisibile ? 'Nascondi' : 'Mostra'}</button>
+        </div>
+        <div id="anteprima-cliente-editor" className={anteprimaClienteVisibile ? undefined : 'anteprima-cliente-nascosta'}>
+          <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.28, pointerEvents: 'none', zIndex: 0 }} />
+          <div style={{ position: 'relative', zIndex: 1 }}>
+            <div style={{ marginBottom: 12 }}>
+              {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
+              {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
+            </div>
+            <SchedaView dati={dati} senzaIntestazione />
           </div>
-          <SchedaView dati={dati} senzaIntestazione />
         </div>
       </div>
       <div className="no-stampa" style={{ display: 'flex', gap: 8, marginTop: 24, flexWrap: 'wrap', alignItems: 'center' }}>
