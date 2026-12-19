@@ -97,7 +97,8 @@ function TastoOrarioScroll({ valore, onCambia, disabilitato, etichetta, stile, t
 // click data -> elenco del giorno (orario a sinistra). Sugli
 // appuntamenti già segnati: scroll direttamente sul tasto orario
 // come nella barra di aggiunta, 30 minuti per scatto (modifica
-// diretta salvata a fine scorrimento); a destra tasto calendario
+// diretta salvata dopo 5 secondi dall'ultimo cambio, così il
+// cliente switcha posizione solo dopo quell'attesa); a destra tasto calendario
 // con cerchietto = pop-up cambia data (con elenco appuntamenti del
 // giorno scelto, orario a sinistra) e tasto X = piccolo pop-up di
 // rimozione sul posto, ancorato alla X stessa, senza rigo sotto e
@@ -287,8 +288,9 @@ export default function CalendarioCoach({
 
   // Scroll orario appuntamento fissato uguale alla barra di
   // aggiunta: il tasto mostra subito il nuovo orario e il
-  // salvataggio parte a fine scorrimento (ultimo orario scelto),
-  // in coda se un salvataggio precedente è ancora in corso.
+  // salvataggio (con lo switch del cliente nella lista) parte
+  // dopo 5 secondi dall'ultimo cambio, in coda se un
+  // salvataggio precedente è ancora in corso.
   const eseguiSalvaOra = async (id) => {
     if (oraSalvataggioRef.current.has(id)) return;
     const inAttesa = oraInAttesaRef.current.get(id);
@@ -311,7 +313,7 @@ export default function CalendarioCoach({
     setOraLocale((v) => ({ ...v, [id]: ora }));
     oraInAttesaRef.current.set(id, { appuntamento, ora });
     clearTimeout(oraTimerRef.current.get(id));
-    oraTimerRef.current.set(id, setTimeout(() => eseguiSalvaOra(id), 450));
+    oraTimerRef.current.set(id, setTimeout(() => eseguiSalvaOra(id), 5000));
     setConfermaEliminaId(null); setErrore('');
   };
   const annullaOraInAttesa = (id) => {

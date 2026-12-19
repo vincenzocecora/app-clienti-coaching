@@ -101,14 +101,16 @@ assert.ok(pullRefresh.indexOf("window.dispatchEvent(new CustomEvent('prima-pull-
 
 // Appuntamenti segnati: scroll orario direttamente sul tasto,
 // uguale alla barra di aggiunta (stesso componente, 30 minuti per
-// scatto, salvataggio a fine scorrimento); destra tasto calendario
+// scatto, salvataggio/switch cliente dopo 5 secondi dall'ultimo
+// cambio orario); destra tasto calendario
 // con cerchietto (pop-up cambia data) e tasto X con piccolo
 // pop-up di rimozione sul posto, niente rigo sotto.
 assert.ok(calendario.includes('etichetta={`Modifica orario ${nomeCliente(a.cliente)}, scorri sul tasto'), 'scroll orario fissato sul tasto');
 assert.equal(calendario.split('<TastoOrarioScroll').length - 1, 2, 'stesso tasto scroll aggiunta e fissati');
 assert.ok(!calendario.includes('RotellaOrario'), 'niente rotella separata appuntamenti fissati');
 assert.ok(calendario.includes('onCambia={(ora) => cambiaOraFissata(a, ora)}'), 'scroll fissato modifica diretta');
-assert.ok(calendario.includes('setTimeout(() => eseguiSalvaOra(id), 450)'), 'salvataggio a fine scorrimento');
+assert.ok(calendario.includes('setTimeout(() => eseguiSalvaOra(id), 5000)'), 'attesa 5 secondi prima di salvataggio/switch cliente al cambio orario');
+assert.ok(!calendario.includes('setTimeout(() => eseguiSalvaOra(id), 450)'), 'vecchia attesa 450 ms rimossa');
 assert.ok(calendario.includes('salva(inAttesa.appuntamento, inAttesa.appuntamento.data, inAttesa.ora)'), 'ultimo orario sincronizza scheda/calendario');
 assert.ok(calendario.includes('annullaOraInAttesa(appuntamento.cliente.id)'), 'elimina annulla salvataggio orario in attesa');
 assert.ok(calendario.includes('const ora = await completaOraInAttesa(a)'), 'cambia data completa prima orario in attesa');
