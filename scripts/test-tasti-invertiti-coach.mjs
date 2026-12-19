@@ -28,15 +28,18 @@ assert.ok(pannello.includes("style={{ opacity: chatInInvio[cliente.id] ? 0.6 : 1
 assert.ok(!pannello.includes("background: '#4d0000', color: '#fff', opacity: chatInInvio"), 'Invia non più bordeaux');
 assert.equal(pannello.split("{ background: '#fff', color: '#4d0000', border: '1px solid #4d0000' }").length - 1, 3, 'calendario/bilancia/ordina aperti bianchi');
 
-// Editor: Salva invariato, Mostra/Copia/Incolla bianchi,
-// Aggiungi secondari dentro scheda-editor quindi bordeaux.
+// Editor: Salva invariato, Mostra/Copia/Incolla bianchi. Eccezione
+// approvata: gli Aggiungi hanno colore e stile del tasto
+// "+ Crea alimento" della Calcolatrice Macro, non l'inversione
+// secondaria bordeaux.
 assert.ok(editorPagina.includes('className="btn btn-salva-invariato" onClick={salva}>Salva</button>'), 'Salva con classe invariata');
 assert.ok(css.includes('.barra-editor .btn.btn-salva-invariato { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%); color: #fff; border: none; }'), 'Salva colori originali');
 assert.ok(editorPagina.includes('className="btn btn-invertito-coach" aria-expanded={anteprimaClienteVisibile}'), 'Mostra/Nascondi bianco');
 assert.ok(editorPagina.includes('className="btn btn-invertito-coach" onClick={copiaProgrammi}>Copia programma</button>'), 'Copia programma bianco');
 assert.ok(editorPagina.includes('className="btn btn-invertito-coach" onClick={incollaProgrammi}'), 'Incolla programma bianco');
 assert.ok(editor.includes('<div className="scheda-editor">'), 'editor scoped');
-assert.ok(editor.includes('className="btn secondario btn-aggiungi-editor"'), 'Aggiungi secondari editor');
+assert.ok(editor.includes('className="btn secondario btn-aggiungi-editor"'), 'Aggiungi editor');
+assert.ok(css.includes('.scheda-editor .btn.secondario.btn-aggiungi-editor { background: rgba(255,255,255,.55); color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; font-weight: 700; }'), 'Aggiungi stile crea alimento, eccezione all inversione');
 
 // Conferma nota/feedback: invertita solo in editor (compatta),
 // intestazione Note generali invariata anche lato cliente.
