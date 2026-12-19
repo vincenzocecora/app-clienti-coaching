@@ -25,6 +25,7 @@ import {
 const radice = new URL('../', import.meta.url);
 const coach = readFileSync(new URL('app/coach/page.js', radice), 'utf8');
 const calendario = readFileSync(new URL('components/CalendarioCoach.js', radice), 'utf8');
+const pullRefresh = readFileSync(new URL('components/PullRefresh.js', radice), 'utf8');
 const migrazione = readFileSync(new URL('supabase/migrations/20261218_calendario_coach_senza_scheda.sql', radice), 'utf8');
 const migrazioneNome = readFileSync(new URL('supabase/migrations/20261218_calendario_nome_non_registrato.sql', radice), 'utf8');
 const schema = readFileSync(new URL('supabase/schema.sql', radice), 'utf8');
@@ -56,6 +57,20 @@ assert.ok(calendario.includes("touchAction: 'pan-y'"), 'scroll verticale libero 
 assert.ok(calendario.includes('cambiaMese(dx < 0 ? 1 : -1)'), 'swipe sinistra mese successivo, destra precedente');
 assert.ok(calendario.includes('onClick={() => { setGiornoSel(iso);'), 'click data seleziona il giorno');
 assert.ok(calendario.indexOf('testo={oraLocale[a.cliente.id]') < calendario.indexOf('{nomeCliente(a.cliente)}</span>'), 'orario a sinistra del cliente');
+
+// Pull-to-refresh nella zona calendario: la card non lo blocca
+// più; restano esclusi solo tasti orario (scroll verticale sul
+// tasto), elenchi interni scorrevoli e pop-up cambia data. Lo
+// swipe mese-mese orizzontale non lo attiva (serve gesto
+// verticale dominante dalla cima), scroll pagina invariato.
+assert.ok(calendario.includes('<div className="card calendario-coach">'), 'pull-refresh attivo sulla zona calendario');
+assert.ok(!calendario.includes('<div className="card calendario-coach" data-no-pull-refresh>'), 'card calendario non blocca il pull-refresh');
+assert.ok(pullRefresh.includes("closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh]')"), 'pull-refresh rispetta le zone escluse');
+assert.ok(pullRefresh.includes('Math.abs(dy) > Math.abs(dx)'), 'pull-refresh solo gesto verticale dominante, swipe mese libero');
+assert.ok(calendario.includes("aria-label={etichetta || \"Orario check"), 'tasto orario presente');
+assert.ok(calendario.slice(calendario.indexOf('function TastoOrarioScroll'), calendario.indexOf('// Calendario appuntamenti')).includes('data-no-pull-refresh'), 'scroll orario sul tasto senza pull-refresh');
+assert.ok(calendario.includes("maxHeight: 260, overflowY: 'auto'"), 'elenchi interni scorrevoli presenti');
+assert.ok(calendario.includes('aria-label="Cambia data appuntamento"\n            data-no-pull-refresh'), 'pop-up cambia data senza pull-refresh');
 
 // Appuntamenti segnati: scroll orario direttamente sul tasto,
 // uguale alla barra di aggiunta (stesso componente, 30 minuti per
@@ -273,17 +288,25 @@ assert.deepEqual(
 
 // Associazione manuale nome inserito -> cliente elenco: icona
 // omino con + all'estrema destra della barra nome, solo sulle
-// righe manuali; ricerca libera con suggerimenti (solo clienti
-// registrati), conferma sul posto se il cliente ha già un check
-// diverso, sync scheda se presente altrimenti solo calendario
-// sotto quel cliente, riga manuale rimossa.
+// righe manuali; al click si apre solo la barra di ricerca del
+// cliente da associare (suggerimenti mentre scrive, nessuna
+// lista completa, mai righe manuali), conferma sul posto se il
+// cliente ha già un check diverso, sync scheda se presente
+// altrimenti solo calendario sotto quel cliente, riga manuale
+// rimossa.
 assert.ok(calendario.includes('aria-label={`Associa cliente ${nomeCliente(a.cliente)}`}'), 'icona associa nella barra nome manuale');
 assert.ok(calendario.includes('<path d="M18 3v6M15 6h6" />'), 'più in alto a destra dell’omino');
 assert.ok(!calendario.includes('>Associa cliente</button>'), 'nessun tasto Associa cliente separato sotto la riga');
 assert.ok(calendario.includes('menuClienteId === a.cliente.id && a.manuale &&'), 'associazione solo per nomi inseriti a mano');
 assert.ok(calendario.includes('aria-label="Cerca cliente da associare"'));
 assert.ok(calendario.includes('placeholder="Cerca cliente da associare"'));
-assert.ok(calendario.includes('vociClienti.filter((voce) => !voce.manuale)'), 'suggerimenti associazione solo clienti registrati');
+assert.ok(calendario.includes('vociClienti.filter((voce) => !voce.manuale)'), 'ricerca associazione solo clienti registrati');
+assert.ok(calendario.includes('const suggerimentiAssocia = useMemo'), 'click omino: solo ricerca nome con suggerimenti');
+assert.ok(calendario.includes('suggerimentiClientiCalendario(registrati, associa.testo)'), 'suggerimenti associazione mentre scrive');
+assert.ok(!calendario.includes('listaAssocia'), 'niente lista completa associazione');
+assert.ok(!calendario.includes('associaAttivi') && !calendario.includes('associaDisattivati'), 'niente gruppi attivi/disattivati in associazione');
+assert.ok(!calendario.includes('aria-label="Elenco clienti da associare"'), 'niente elenco clienti da associare');
+assert.ok(calendario.includes('onClick={() => scegliAssociazione(a, voce)}'), 'tocco suggerimento: associa');
 assert.ok(calendario.includes('ha già un check il'), 'conferma sul posto se check già presente');
 assert.ok(calendario.includes('Sostituirlo con questo appuntamento?'));
 assert.ok(calendario.includes('onAssociaCheck(appuntamento, voce)'));
