@@ -24,6 +24,7 @@
 -- (banner coach 20 minuti prima del check, modulo separato con
 -- log anti-duplicati + RPC candidati calendario, resto intatto)
 -- seguita da 20261219_notifica_coach_check_20_nome_manuale.sql
+-- e da 20261219_notifica_coach_check_20_riparazione.sql
 -- (RPC candidati: nome manuale calendario incluso, ora HH:MM).
 -- Questo file da solo non è lo stato
 -- finale di sicurezza e non va usato per ripristinare vecchie policy.
