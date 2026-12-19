@@ -99,8 +99,9 @@ function TastoOrarioScroll({ valore, onCambia, disabilitato, etichetta, stile, t
 // come nella barra di aggiunta, 30 minuti per scatto (modifica
 // diretta salvata a fine scorrimento); a destra tasto calendario
 // con cerchietto = pop-up cambia data (con elenco appuntamenti del
-// giorno scelto, orario a sinistra) e tasto X = elimina con
-// conferma sul posto. Nuovo appuntamento: nessuna selezione
+// giorno scelto, orario a sinistra) e tasto X = piccolo pop-up di
+// rimozione sul posto, ancorato alla X stessa, senza rigo sotto e
+// senza spostare il layout. Nuovo appuntamento: nessuna selezione
 // giorno sotto, il cliente viene aggiunto nel giorno selezionato
 // sopra; ricerca nome, orario preset 09:00 e tasto + stretto
 // affiancati, carattere piccolo, scroll orari 30 minuti
@@ -554,24 +555,39 @@ export default function CalendarioCoach({
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
               <span aria-hidden="true" style={{ position: 'absolute', top: 3, right: 3, width: 7, height: 7, borderRadius: '50%', background: '#4d0000', border: '1px solid #fff' }} />
             </button>
-            <button
-              type="button"
-              aria-label={`Elimina appuntamento ${nomeCliente(a.cliente)}`}
-              disabled={salvataggio}
-              onClick={() => { setConfermaEliminaId(confermaEliminaId === a.cliente.id ? null : a.cliente.id); setAssocia(null); }}
-              style={{ width: 36, minWidth: 36, background: '#4d0000', border: 'none', borderRadius: 8, cursor: 'pointer', color: '#fff', fontSize: 15, fontWeight: 800, padding: 0 }}
-            >×</button>
+            <div style={{ position: 'relative', flex: '0 0 auto', display: 'flex' }}>
+              <button
+                type="button"
+                aria-label={`Elimina appuntamento ${nomeCliente(a.cliente)}`}
+                aria-haspopup="dialog"
+                aria-expanded={confermaEliminaId === a.cliente.id}
+                disabled={salvataggio}
+                onClick={() => { setConfermaEliminaId(confermaEliminaId === a.cliente.id ? null : a.cliente.id); setAssocia(null); }}
+                style={{ width: 36, minWidth: 36, background: '#4d0000', border: 'none', borderRadius: 8, cursor: 'pointer', color: '#fff', fontSize: 15, fontWeight: 800, padding: 0 }}
+              >×</button>
+              {confermaEliminaId === a.cliente.id && (
+                <div
+                  role="alertdialog"
+                  aria-label={`Rimuovere appuntamento ${nomeCliente(a.cliente)}`}
+                  data-no-pull-refresh
+                  style={{ position: 'absolute', top: 'calc(100% + 7px)', right: 0, zIndex: 40, width: 220, maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box', background: '#fff', border: '1px solid #4d0000', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.28)', padding: 10, color: '#000' }}
+                >
+                  <span aria-hidden="true" style={{ position: 'absolute', top: -6, right: 12, width: 10, height: 10, background: '#fff', borderTop: '1px solid #4d0000', borderLeft: '1px solid #4d0000', transform: 'rotate(45deg)' }} />
+                  <div style={{ fontSize: 13, fontWeight: 800, color: '#4d0000' }}>Rimuovere appuntamento?</div>
+                  <div style={{ fontSize: 12, marginTop: 3, overflowWrap: 'anywhere' }}>
+                    {nomeCliente(a.cliente)}{oraEffettiva ? ` · ${oraEffettiva}` : ''}
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', marginTop: 9 }}>
+                    <button type="button" className="btn secondario" disabled={salvataggio} onClick={() => setConfermaEliminaId(null)}>Annulla</button>
+                    <button type="button" className="btn pericolo" disabled={salvataggio} onClick={() => elimina(a)}>{salvataggio ? 'Rimozione…' : 'Rimuovi'}</button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
           {interagendo && promemoriaGiaInviato(promemoriaInviati, a.cliente.id, a.data) && (
             <div role="note" style={{ background: '#e6e6e6', border: '1px solid #b4b4b4', color: '#000', borderRadius: 8, padding: '7px 10px', fontSize: 12, marginTop: 5 }}>
               <strong>Avviso solo coach: promemoria già inviato</strong> — Se modifichi o elimini questo check, avvisa tu il cliente in chat: nessun messaggio automatico.
-            </div>
-          )}
-          {confermaEliminaId === a.cliente.id && (
-            <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap', marginTop: 5 }}>
-              <span style={{ fontSize: 12, fontWeight: 700 }}>Rimuovere questo appuntamento?</span>
-              <button type="button" className="btn secondario" disabled={salvataggio} onClick={() => setConfermaEliminaId(null)}>Annulla</button>
-              <button type="button" className="btn pericolo" disabled={salvataggio} onClick={() => elimina(a)}>{salvataggio ? 'Eliminazione…' : 'Elimina'}</button>
             </div>
           )}
           {menuClienteId === a.cliente.id && a.manuale && associa?.id === a.cliente.id && confermaEliminaId !== a.cliente.id && (
