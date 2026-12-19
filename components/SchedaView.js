@@ -7,6 +7,7 @@ import {
 } from '../lib/scheda';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
+import SelezioneSettimana from './SelezioneSettimana';
 import { useState } from 'react';
 
 // Vista in sola lettura della scheda (cliente) + stampa PDF via window.print().
@@ -162,11 +163,9 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNota
               const tecnicaPx = Math.max(64, ...pr.esercizi.map((e) => Math.ceil(((e.tecnica || '—').length) * 7.6) + 18));
               return (
               <div key={pi} style={{ marginBottom: 16 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <div className="riga-programma-settimana">
                   <h3 className="titolo-programma" style={{ margin: 0 }}>PROGRAMMA {pr.nome}</h3>
-                  <select aria-label={`Settimana Programma ${pr.nome}`} value={settimane[pi] || settimanaCorrente} onChange={(ev) => setSettimane((v) => ({ ...v, [pi]: Number(ev.target.value) }))} style={{ fontSize: 12.5, padding: '3px 6px', border: '1px solid #4d0000', borderRadius: 6, color: '#4d0000', background: '#fff', fontWeight: 700 }}>
-                    {Array.from({ length: numeroSettimane }, (_, n) => <option key={n + 1} value={n + 1}>Settimana {n + 1}</option>)}
-                  </select>
+                  <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />
                 </div>
                 <div className="tabella-scroll"><table className="tabella centrata-verticale" style={{ tableLayout: 'fixed', minWidth: 403 + tecnicaPx }}>
                   <colgroup><col style={{ width: 123 }} /><col style={{ width: 53 }} /><col style={{ width: 53 }} /><col style={{ width: 44 }} /><col style={{ width: 53 }} /><col style={{ width: 78 }} /><col style={{ width: tecnicaPx }} /></colgroup>
