@@ -65,7 +65,7 @@ assert.ok(editor.includes('<th>Rec</th><th>Note</th>'), 'intestazione Note');
 assert.ok(!editor.includes('nota-btn'), 'niente tasto + Nota sotto esercizio');
 assert.ok(!editor.includes('<td>{r.nota'), 'niente scritta nera non modificabile');
 assert.ok(
-  editor.includes('<td><textarea rows={2} value={r.nota || \'\'} onChange={(e) => aggiornaRiga(sezione, i, { nota: e.target.value, notaAperta: true })} placeholder="Nota" aria-label="Nota" /></td>'),
+  editor.includes('<td><textarea className="nota-attivazione-editor" rows={1} value={r.nota || \'\'} onChange={(e) => aggiornaRiga(sezione, i, { nota: e.target.value, notaAperta: true })} placeholder="Nota" aria-label="Nota" /></td>'),
   'nota modificabile direttamente in colonna NOTE',
 );
 

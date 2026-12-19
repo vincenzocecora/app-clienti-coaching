@@ -15,7 +15,7 @@ const css = readFileSync(new URL('app/globals.css', radice), 'utf8');
 // solo checkbox e nome. La dose standard continua a precompilare il
 // dosaggio modificabile alla selezione, come prima.
 assert.ok(!editor.includes('<span className="etichetta">{supp.dose}</span>'), 'niente doppione fisso sotto il nome');
-assert.ok(editor.includes('<span>{supp.nome}</span>'), 'solo nome integratore');
+assert.ok(editor.includes('<span className="nome-integratore-editor">{supp.nome}</span>'), 'solo nome integratore, in grassetto');
 assert.ok(
   editor.includes("if (selezionato) return { ...r, selezionato: true, note: r.note || dose };"),
   'dose standard precompilata nel dosaggio modificabile come prima',
@@ -54,8 +54,8 @@ assert.ok(css.indexOf('textarea.dosaggio-integrazione-editor') < css.indexOf('@m
 
 // Nota Attivazione/Defaticamento invariata (il riferimento resta quello).
 assert.ok(
-  editor.includes('<td><textarea rows={2} value={r.nota || \'\'} onChange={(e) => aggiornaRiga(sezione, i, { nota: e.target.value, notaAperta: true })} placeholder="Nota" aria-label="Nota" /></td>'),
-  'nota attivazione/defaticamento invariata',
+  editor.includes('<td><textarea className="nota-attivazione-editor" rows={1} value={r.nota || \'\'} onChange={(e) => aggiornaRiga(sezione, i, { nota: e.target.value, notaAperta: true })} placeholder="Nota" aria-label="Nota" /></td>'),
+  'nota attivazione/defaticamento una riga, si adatta allo spessore del resto',
 );
 
 // Scheda cliente invariata: integrazione in sola lettura come prima.
