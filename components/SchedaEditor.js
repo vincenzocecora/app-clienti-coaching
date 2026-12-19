@@ -69,7 +69,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
   };
 
   return (
-    <div>
+    <div className="scheda-editor">
       {/* Solo la striscia di separazione bordeaux, niente intestazione */}
       <div style={{ height: 3, background: '#4d0000', borderRadius: 2, margin: '4px 0 14px' }} />
 
@@ -171,7 +171,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                     <td><input inputMode="decimal" value={r.carboidrati || ''} onChange={(e) => aggiornaRiga('kcal', i, { carboidrati: e.target.value })} placeholder="•" /></td>
                     <td><input inputMode="decimal" value={r.proteine || ''} onChange={(e) => aggiornaRiga('kcal', i, { proteine: e.target.value })} placeholder="•" /></td>
                     <td><input inputMode="decimal" value={r.grassi || ''} onChange={(e) => aggiornaRiga('kcal', i, { grassi: e.target.value })} placeholder="•" /></td>
-                    <td>{dati.kcal.length > 1 && <button type="button" className="x" onClick={() => rimuoviRiga('kcal', i)} aria-label="Rimuovi riga">×</button>}</td>
+                    <td>{dati.kcal.length > 1 && <button type="button" className="x x-riga-editor" onClick={() => rimuoviRiga('kcal', i)} aria-label="Rimuovi riga">×</button>}</td>
                   </tr>
                 );
               })}
@@ -198,9 +198,9 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
             const riga = (dati.integrazione || []).find((r) => r.nome === supp.nome) || { selezionato: false, note: '' };
             return (
               <div key={supp.nome} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginBottom: 10 }}>
-                <label style={{ display: 'flex', gap: 8, flex: '1 1 0', minWidth: 0, fontWeight: 400, cursor: 'pointer' }}>
-                  <input type="checkbox" style={{ width: 'auto' }} checked={!!riga.selezionato} onChange={(e) => toggleIntegratore(supp.nome, e.target.checked)} />
-                  <span>{supp.nome}</span>
+                <label className="integratore-editor">
+                  <input type="checkbox" className="casella-integratore-editor" checked={!!riga.selezionato} onChange={(e) => toggleIntegratore(supp.nome, e.target.checked)} />
+                  <span className="nome-integratore-editor">{supp.nome}</span>
                 </label>
                 {riga.selezionato && (
                   /* Dosaggio modificabile come le note di Attivazione e
@@ -250,7 +250,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                   {Array.from({ length: numeroSettimane }, (_, n) => <option key={n + 1} value={n + 1}>Settimana {n + 1}</option>)}
                 </select>
                 {dati.programmi.length > 1 && (
-                  <button type="button" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi) })} style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 20, fontWeight: 800, lineHeight: 1, padding: 2, cursor: 'pointer', marginLeft: 'auto' }}>×</button>
+                  <button type="button" className="x x-riga-editor" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi) })} style={{ color: '#4d0000', marginLeft: 'auto' }}>×</button>
                 )}
               </div>
               {/* Colonne a sinistra di REP CHIUSE fisse come prima: REP CHIUSE
@@ -389,8 +389,11 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                   </>
                 )}
                 {/* Nota modificabile direttamente nella colonna NOTE,
-                    niente scritta nera non modificabile duplicata. */}
-                <td><textarea rows={2} value={r.nota || ''} onChange={(e) => aggiornaRiga(sezione, i, { nota: e.target.value, notaAperta: true })} placeholder="Nota" aria-label="Nota" /></td>
+                    niente scritta nera non modificabile duplicata. Una
+                    riga sola: e la nota ad adattarsi allo spessore del
+                    resto della riga, mai il contrario; il resto del
+                    testo si vede con lo swipe dentro il riquadro. */}
+                <td><textarea className="nota-attivazione-editor" rows={1} value={r.nota || ''} onChange={(e) => aggiornaRiga(sezione, i, { nota: e.target.value, notaAperta: true })} placeholder="Nota" aria-label="Nota" /></td>
                 <td><button type="button" className="x x-riga-editor" aria-label="Rimuovi riga" onClick={() => rimuoviRiga(sezione, i)}>×</button></td>
               </tr>
             ))}
