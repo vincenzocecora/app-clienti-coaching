@@ -52,7 +52,7 @@ assert.equal(istanteCheckRoma('2026-02-31', '18:00'), null);
 assert.equal(minutiAlCheck({ data_check: '2026-12-19', ora_check: '25:00' }), null);
 
 // --- Admin finto: RPC candidati, profili coach, log dedicato ---
-function creaAdmin(candidati) {
+function creaAdmin(candidati, righeCalendario = [], opzioni = {}) {
   const log = [];
   const chiamateRpc = [];
   let prossimoId = 1;
@@ -70,11 +70,24 @@ function creaAdmin(candidati) {
     update(patch) { this.operazione = 'update'; this.patch = patch; return this; }
     eq(colonna, valore) { this.filtri.push([colonna, valore]); return this; }
     is(colonna, valore) { this.filtri.push([colonna, valore]); return this; }
+    gte() { return this; }
+    lte() { return this; }
+    not() { return this; }
+    in() { return this; }
     corrisponde(riga) {
       return this.filtri.every(([colonna, valore]) => (riga[colonna] ?? null) === valore);
     }
     esegui() {
-      if (this.tabella === 'profiles') return { data: [{ id: 'coach-1' }], error: null };
+      if (this.tabella === 'appuntamenti_calendario_coach') {
+        return { data: righeCalendario, error: opzioni.erroreCalendario || null };
+      }
+      if (this.tabella === 'profiles') {
+        // Lettura profili dei manuali diretti (select id, ruolo,
+        // stato) distinta dalla lettura coach (select id).
+        return this.filtri.length
+          ? { data: [{ id: 'coach-1' }], error: null }
+          : { data: opzioni.profiliManuali || [], error: null };
+      }
       if (this.operazione === 'insert') {
         const duplicato = log.some((r) => r.chiave === this.riga.chiave
           || (r.soggetto_chiave === this.riga.soggetto_chiave
@@ -116,7 +129,9 @@ function creaAdmin(candidati) {
     async rpc(nome, argomenti) {
       chiamateRpc.push({ nome, argomenti });
       assert.equal(nome, 'notifica_coach_check_20_candidati');
-      return { data: candidati, error: null };
+      return opzioni.erroreRpc
+        ? { data: null, error: opzioni.erroreRpc }
+        : { data: candidati, error: null };
     },
   };
 }
@@ -268,6 +283,54 @@ for (const adesso of [new Date('2026-12-19T16:39:00Z'), new Date('2026-12-19T17:
   assert.equal(admin.log[0].nome, 'Luca Verdi');
 }
 
+
+// Ripiego diretto manuali: RPC a zero (vecchia/lenta/errore) ma
+// riga manuale "Prova test" 20:00 nel calendario: alle 19:40
+// Europe/Rome entra in finestra e il banner parte. Era il caso
+// segnalato: appuntamento presente, candidati sempre 0.
+for (const opzioni of [{}, { erroreRpc: { code: 'PGRST202' } }]) {
+  const admin = creaAdmin([], [{
+    id: 'appuntamento-prova', cliente_id: null,
+    nome_calendario: 'Prova test', data_check: '2026-12-19', ora_check: '20:00',
+  }], opzioni);
+  const corpi = [];
+  const esito = await eseguiNotificaCoachCheck20({
+    admin,
+    adesso: new Date('2026-12-19T18:40:00Z'), // Roma 19:40
+    inviaPush: async (client, coachId, o) => { corpi.push(o.corpo); return { inviate: 1 }; },
+  });
+  assert.equal(esito.candidatiRpc, 0);
+  assert.equal(esito.candidatiManualiDiretti, 1);
+  assert.equal(esito.candidati, 1);
+  assert.equal(esito.risultati[0].esito, 'inviato');
+  assert.deepEqual(corpi, ['Prova test · 20:00 · check']);
+  assert.equal(admin.log[0].soggetto_chiave, 'manuale:appuntamento-prova');
+  assert.equal(admin.log[0].cliente_id, null);
+}
+// Dedupe: stessa riga da RPC e da lettura diretta = un solo
+// candidato, un solo banner. Formati data/ora con timestamp e
+// secondi normalizzati.
+{
+  const riga = {
+    id: 'appuntamento-1', cliente_id: null, nome_calendario: 'Luca Verdi',
+    data_check: '2026-12-19', ora_check: '18:00',
+  };
+  const admin = creaAdmin([{
+    soggetto_chiave: 'manuale:appuntamento-1', cliente_id: null,
+    nome: 'Luca Verdi', data_check: '2026-12-19T00:00:00.000Z',
+    ora_check: '18:00:00', fonte: 'manuale',
+  }], [riga]);
+  let push = 0;
+  const esito = await eseguiNotificaCoachCheck20({
+    admin,
+    adesso: new Date('2026-12-19T16:50:00Z'),
+    inviaPush: async () => { push += 1; return { inviate: 1 }; },
+  });
+  assert.equal(esito.candidatiGrezzi, 1);
+  assert.equal(esito.candidati, 1);
+  assert.equal(push, 1);
+}
+
 // --- Integrazione separata: cron, rotta, migrazione, docs ---
 const radice = new URL('../', import.meta.url);
 const leggi = (file) => readFileSync(new URL(file, radice), 'utf8');
@@ -290,6 +353,8 @@ assert.equal(lib.includes('notifiche_dispositivi'), false);
 assert.match(lib, /titolo: 'VINCENZO CECORA APP COACHING'/);
 assert.match(lib, /corpo: `\$\{nome\} · \$\{ora\} · check`/);
 assert.match(lib, /titoloEsatto: true/);
+assert.match(lib, /candidatiManualiDiretti/);
+assert.match(lib, /from\('appuntamenti_calendario_coach'\)/);
 assert.equal(lib.includes('inserito-meno-20'), false);
 assert.equal(lib.includes('Check tra 20 minuti —'), false);
 assert.equal(lib.includes('Orario check:'), false);
