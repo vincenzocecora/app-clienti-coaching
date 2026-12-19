@@ -12,12 +12,15 @@ import Tendina from '../../components/Tendina';
 import TestoMessaggioChat from '../../components/TestoMessaggioChat';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import CalendarioCoach from '../../components/CalendarioCoach';
+import PromemoriaPesoCoach from '../../components/PromemoriaPesoCoach';
 import { fetchAutenticata } from '../../lib/sessione-api';
 import { dataIsoValida, nomeCalendarioValido, normalizzaNomeCalendario, oraValida } from '../../lib/calendario-coach';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 
 const CHIAVE_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-aperto';
 const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
+const CHIAVE_PROMEMORIA_PESO_APERTO = 'promemoria-peso-aperto';
+const CHIAVE_VISTA_PROMEMORIA_PESO = 'promemoria-peso-vista';
 
 export default function Coach() {
   const router = useRouter();
@@ -29,6 +32,10 @@ export default function Coach() {
   // programmazione e promemoria già inviati (avviso solo-coach).
   const [appuntamentiSenzaScheda, setAppuntamentiSenzaScheda] = useState([]);
   const [promemoriaInviati, setPromemoriaInviati] = useState([]);
+  // Promemoria peso separato: assegnazioni giorno/orario impostate
+  // dal pulsante bilancia, modulo cancellabile senza intaccare
+  // campanella, chat e promemoria check.
+  const [promemoriaPeso, setPromemoriaPeso] = useState([]);
   const [checks, setChecks] = useState([]);
   const [messaggi, setMessaggi] = useState([]);
   const [chatDraft, setChatDraft] = useState({});
@@ -67,6 +74,27 @@ export default function Coach() {
   const [ordinamento, setOrdinamento] = useState('iscrizione');
   const [menuOrdina, setMenuOrdina] = useState(false);
   const [calendarioAperto, setCalendarioAperto] = useState(false);
+  const [promemoriaPesoAperto, setPromemoriaPesoAperto] = useState(false);
+  const promemoriaPesoRipristinatoRef = useRef(false);
+  // Aggiornamento pagina/pull-refresh: tendina bilancia e selezione
+  // giorno/orario (in PromemoriaPesoCoach) non vanno via finché la
+  // tendina resta aperta; chiusura manuale le azzera.
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(CHIAVE_PROMEMORIA_PESO_APERTO) === '1') setPromemoriaPesoAperto(true);
+    } catch (e) {}
+    promemoriaPesoRipristinatoRef.current = true;
+  }, []);
+  useEffect(() => {
+    if (!promemoriaPesoRipristinatoRef.current) return;
+    try {
+      if (promemoriaPesoAperto) window.sessionStorage.setItem(CHIAVE_PROMEMORIA_PESO_APERTO, '1');
+      else {
+        window.sessionStorage.removeItem(CHIAVE_PROMEMORIA_PESO_APERTO);
+        window.sessionStorage.removeItem(CHIAVE_VISTA_PROMEMORIA_PESO);
+      }
+    } catch (e) {}
+  }, [promemoriaPesoAperto]);
   // Pull-refresh: la pagina si ricarica davvero, quindi prima del
   // reload salviamo in sessionStorage se il calendario era aperto;
   // CalendarioCoach salva mese e giorno selezionato. Al rientro
@@ -215,12 +243,12 @@ export default function Coach() {
       return;
     }
     setCoachId(user.id);
-    let c; let s; let k; let m; let appCal; let promLog;
+    let c; let s; let k; let m; let appCal; let promLog; let promPeso;
     try {
       // Pagine complete oltre il tetto 1000 righe di PostgREST:
       // senza, messaggi/check vecchi sparivano e anteprime/notifiche
       // del pannello risultavano sbagliate in silenzio.
-      [c, s, k, m, appCal, promLog] = await Promise.all([
+      [c, s, k, m, appCal, promLog, promPeso] = await Promise.all([
         caricaTutteLeRighe(() => supabase.from('profiles').select('*').order('created_at', { ascending: false }).order('id', { ascending: false })),
         caricaTutteLeRighe(() => supabase.from('schede').select('*').order('updated_at', { ascending: false }).order('id', { ascending: false })),
         caricaTutteLeRighe(() => supabase.from('checks').select('*').order('created_at', { ascending: false }).order('id', { ascending: false })),
@@ -232,8 +260,13 @@ export default function Coach() {
           .catch(() => ({ data: null, error: true })),
         caricaTutteLeRighe(() => supabase.from('promemoria_check_log').select('cliente_id, data_check, messaggio_id').order('data_check', { ascending: true }).order('cliente_id', { ascending: true }))
           .catch(() => ({ data: null, error: true })),
+        // Assegnazioni promemoria peso: se la migrazione non è ancora
+        // attiva il pannello resta quello di sempre e la tendina
+        // bilancia segnala errore solo al salvataggio.
+        caricaTutteLeRighe(() => supabase.from('promemoria_peso_clienti').select('*').order('giorno', { ascending: true }).order('ora', { ascending: true }).order('id', { ascending: true }))
+          .catch(() => ({ data: null, error: true })),
       ]);
-    } catch { c = s = k = m = { data: null, error: true }; appCal = promLog = { data: null, error: true }; }
+    } catch { c = s = k = m = { data: null, error: true }; appCal = promLog = promPeso = { data: null, error: true }; }
     // Una carica più recente ha già vinto: questa non deve far
     // ricomparire avvisi/badge appena spariti.
     if (sequenza !== sequenzaCaricaRef.current) return;
@@ -241,7 +274,7 @@ export default function Coach() {
     if (!online) {
       const cache = leggiCache(`coach:${user.id}`) || {};
       c = { data: cache.clienti || [] }; s = { data: cache.schede || [] }; k = { data: cache.checks || [] }; m = { data: cache.messaggi || [] };
-      appCal = { data: cache.appuntamentiSenzaScheda || [] }; promLog = { data: cache.promemoriaInviati || [], daCache: true };
+      appCal = { data: cache.appuntamentiSenzaScheda || [] }; promLog = { data: cache.promemoriaInviati || [], daCache: true }; promPeso = { data: cache.promemoriaPeso || [] };
     }
     const lettiDispositivo = leggiLettiDispositivo();
     const idsMsgLetti = new Set(lettiDispositivo.messaggi);
@@ -261,6 +294,7 @@ export default function Coach() {
         .filter((chiave) => typeof chiave === 'string' && chiave.startsWith('promemoria-check:')),
     ];
     const appuntamentiSenzaSchedaData = appCal?.error ? [] : (appCal?.data || []);
+    const promemoriaPesoData = promPeso?.error ? [] : (promPeso?.data || []);
     if (online) {
       // Ripulisce gli id di messaggi/check eliminati e riallinea il
       // server per quelli letti solo sul dispositivo (vecchio bug o
@@ -277,12 +311,13 @@ export default function Coach() {
           try { if (daSyncCheck.length > 0) await supabase.from('checks').update({ letto: true }).in('id', daSyncCheck); } catch (e) {}
         })();
       }
-      salvaCache(`coach:${user.id}`, { clienti: c.data || [], schede: s.data || [], checks: checksData, messaggi: messaggiData, appuntamentiSenzaScheda: appuntamentiSenzaSchedaData, promemoriaInviati: promemoriaInviatiData });
+      salvaCache(`coach:${user.id}`, { clienti: c.data || [], schede: s.data || [], checks: checksData, messaggi: messaggiData, appuntamentiSenzaScheda: appuntamentiSenzaSchedaData, promemoriaInviati: promemoriaInviatiData, promemoriaPeso: promemoriaPesoData });
     }
     setClienti(c.data || []);
     setSchede(s.data || []);
     setAppuntamentiSenzaScheda(appuntamentiSenzaSchedaData);
     setPromemoriaInviati(promemoriaInviatiData);
+    setPromemoriaPeso(promemoriaPesoData);
     setChecks(checksData);
     setMessaggi(messaggiData);
     setCaricamento(false);
@@ -878,6 +913,38 @@ export default function Coach() {
     return true;
   };
 
+  // Promemoria peso separato: aggiunta/rimozione scrivono solo
+  // nella tabella dedicata (RLS solo coach). Nessun messaggio parte
+  // da qui: l'invio automatico è del cron separato nel giorno e
+  // all'ora selezionati, chat sempre e banner solo campanella attiva.
+  const aggiungiPromemoriaPeso = async (clienteId, giorno, ora) => {
+    const cliente = clienti.find((c) => c.id === clienteId);
+    if (!cliente || cliente.ruolo !== 'cliente' || cliente.stato !== 'approved') return false;
+    const { data: salvata, error } = await supabase
+      .from('promemoria_peso_clienti')
+      .insert({ cliente_id: clienteId, giorno, ora, updated_at: new Date().toISOString() })
+      .select('*')
+      .maybeSingle();
+    if (error || !salvata || salvata.cliente_id !== clienteId
+      || Number(salvata.giorno) !== giorno || salvata.ora !== ora) return false;
+    setPromemoriaPeso((attuali) => [
+      ...attuali.filter((a) => a.id !== salvata.id
+        && !(a.cliente_id === clienteId && Number(a.giorno) === giorno && a.ora === ora)),
+      salvata,
+    ]);
+    return true;
+  };
+  const rimuoviPromemoriaPeso = async (assegnazione) => {
+    if (!assegnazione?.id) return false;
+    const { error } = await supabase
+      .from('promemoria_peso_clienti')
+      .delete()
+      .eq('id', assegnazione.id);
+    if (error) return false;
+    setPromemoriaPeso((attuali) => attuali.filter((a) => a.id !== assegnazione.id));
+    return true;
+  };
+
   if (caricamento) return <p>Caricamento…</p>;
 
   const clientiFiltrati = clienti
@@ -1123,6 +1190,7 @@ export default function Coach() {
       <div className="barra-fissa" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button type="button" className="btn secondario" onClick={() => setCalendarioAperto(!calendarioAperto)} title="Calendario appuntamenti" aria-label="Calendario appuntamenti" aria-expanded={calendarioAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(calendarioAperto ? { background: '#4d0000', color: '#fff', border: '1px solid #fff' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></button>
+          <button type="button" className="btn secondario" onClick={() => setPromemoriaPesoAperto(!promemoriaPesoAperto)} title="Promemoria peso" aria-label="Promemoria peso" aria-expanded={promemoriaPesoAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(promemoriaPesoAperto ? { background: '#4d0000', color: '#fff', border: '1px solid #fff' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M7.5 10a5 5 0 0 1 9 0" /><path d="M12 10l2.4-2.4" /><circle cx="8" cy="16.5" r="1.15" fill="currentColor" stroke="none" /><circle cx="16" cy="16.5" r="1.15" fill="currentColor" stroke="none" /></svg></button>
           <h1 style={{ margin: 0, fontWeight: 800, textTransform: 'uppercase', color: '#fff' }}>COACH</h1>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -1144,6 +1212,7 @@ export default function Coach() {
       </div>}
       {messaggio && <div className="ok">{messaggio}</div>}
       {calendarioAperto && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} />}
+      {promemoriaPesoAperto && <PromemoriaPesoCoach clienti={clienti} assegnazioni={promemoriaPeso} onAggiungi={aggiungiPromemoriaPeso} onRimuovi={rimuoviPromemoriaPeso} />}
       {chatNonLette.length > 0 && (
         <div style={{ background: '#e6e6e6', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
           {chatNonLette.length} {chatNonLette.length === 1 ? 'chat nuova da leggere' : 'chat nuove da leggere'}: {nomiClienti(chatNonLette.map((x) => x.cliente_id))}

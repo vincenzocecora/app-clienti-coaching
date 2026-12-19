@@ -1,6 +1,7 @@
-// Pannello coach: tasto calendario e tasto ordina clienti invertiti
-// (fondo bordeaux, bordo e icona/frecce bianchi) solo mentre calendario
-// o tendina ordina sono aperti; alla chiusura tornano normali.
+// Pannello coach: tasto calendario, tasto bilancia promemoria peso
+// e tasto ordina clienti invertiti (fondo bordeaux, bordo e
+// icona/frecce bianchi) solo mentre calendario, tendina peso o
+// tendina ordina sono aperti; alla chiusura tornano normali.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -18,7 +19,11 @@ assert.ok(
   pagina.includes(`aria-expanded={menuOrdina} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(menuOrdina ? ${invertito} : {}) }}`),
   'tasto ordina invertito solo a tendina aperta',
 );
-assert.equal(pagina.split(invertito).length - 1, 2, 'inversione solo sui due tasti');
+assert.ok(
+  pagina.includes(`aria-expanded={promemoriaPesoAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(promemoriaPesoAperto ? ${invertito} : {}) }}`),
+  'tasto bilancia invertito solo a tendina peso aperta',
+);
+assert.equal(pagina.split(invertito).length - 1, 3, 'inversione solo sui tre tasti');
 assert.ok(
   css.includes('.btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }'),
   'alla chiusura i tasti tornano normali',

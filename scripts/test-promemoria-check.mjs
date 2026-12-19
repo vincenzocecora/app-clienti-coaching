@@ -67,6 +67,7 @@ function creaAdmin(candidati) {
         update(patch) { operazione = 'update'; payload = patch; return builder; },
         select() { if (!operazione) operazione = 'select'; return builder; },
         eq(colonna, valore) { filtri.push([colonna, valore]); return builder; },
+        is(colonna, valore) { filtri.push([colonna, valore]); return builder; },
         single: async () => esegui(true),
         maybeSingle: async () => esegui(false),
         then(risolvi) { risolvi(esegui(false)); },
@@ -89,19 +90,19 @@ function creaAdmin(candidati) {
             ...payload,
           };
           righe.push(riga);
-          return { data: riga, error: null };
+          return { data: { ...riga }, error: null };
         }
         const trovate = righe.filter((r) => filtri.every(([c, v]) => r[c] === v));
         if (operazione === 'update') {
           for (const r of trovate) Object.assign(r, payload);
-          return { data: null, error: null };
+          return { data: trovate[0] ? { ...trovate[0] } : null, error: null };
         }
         if (singola) {
           return trovate[0]
-            ? { data: trovate[0], error: null }
+            ? { data: { ...trovate[0] }, error: null }
             : { data: null, error: { code: 'PGRST116' } };
         }
-        return { data: trovate[0] || null, error: null };
+        return { data: trovate[0] ? { ...trovate[0] } : null, error: null };
       }
       return builder;
     },
@@ -166,6 +167,29 @@ const alle10 = new Date('2026-12-19T09:00:00Z');
   assert.ok(admin.log[0].push_inviata_at);
 }
 
+// Due retry paralleli sullo stesso log: reclamo atomico, un banner.
+{
+  const admin = creaAdmin([candidato]);
+  let attiva = false;
+  let chiamate = 0;
+  const inviaPush = async () => {
+    chiamate += 1;
+    await new Promise((r) => setTimeout(r, 10));
+    return attiva
+      ? { inviate: 1, fallite: 0, configurata: true }
+      : { inviate: 0, fallite: 0, configurata: true, motivo: 'nessuna-subscription-attiva' };
+  };
+  await eseguiPromemoriaCheck({ admin, adesso: alle9, inviaPush });
+  attiva = true;
+  const esiti = await Promise.all([
+    eseguiPromemoriaCheck({ admin, adesso: alle10, inviaPush }),
+    eseguiPromemoriaCheck({ admin, adesso: alle10, inviaPush }),
+  ]);
+  assert.equal(admin.messaggi.length, 1);
+  assert.equal(chiamate, 2); // 9:00 senza banner + un solo retry parallelo
+  assert.deepEqual(esiti.map((e) => e.risultati[0].esito).sort(), ['in-corso', 'inviato']);
+}
+
 // Fuori finestra: nessuna lettura candidati, nessun messaggio.
 {
   const admin = creaAdmin([candidato]);
@@ -192,7 +216,10 @@ for (const file of ['app/cliente/page.js', 'app/coach/page.js']) {
 const layout = readFileSync(new URL('app/layout.js', radice), 'utf8');
 assert.match(layout, /format-detection.*date=no/);
 const vercel = JSON.parse(readFileSync(new URL('vercel.json', radice), 'utf8'));
-assert.deepEqual(vercel.crons, [{ path: '/api/cron/promemoria-check', schedule: '0 * * * *' }]);
+assert.deepEqual(vercel.crons, [
+  { path: '/api/cron/promemoria-check', schedule: '0 * * * *' },
+  { path: '/api/cron/promemoria-peso', schedule: '*/15 * * * *' },
+]);
 const rotta = readFileSync(new URL('app/api/cron/promemoria-check/route.js', radice), 'utf8');
 assert.match(rotta, /CRON_SECRET/);
 assert.match(rotta, /inviaPushCliente/);
