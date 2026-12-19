@@ -295,8 +295,21 @@ assert.match(schema, /create table if not exists public\.notifica_coach_check_20
 assert.match(leggi('app/privacy/page.js'), /check è tra 20 minuti/);
 const pushServer = leggi('lib/push-server.js');
 assert.match(pushServer, /titoloEsatto \? String\(titolo \|\| ''\)\.trim\(\) : titoloPush\(titolo\)/);
+// Solo push: il flag titoloEsatto viaggia nel payload solo per
+// questa notifica, così il service worker mostra il titolo esatto
+// sullo schermo/barra notifiche invece di "Nuovo avviso"; le altre
+// push non portano il flag e restano invariate.
+assert.match(pushServer, /\.\.\.\(titoloEsatto \? \{ titoloEsatto: true \} : \{\}\)/);
+const serviceWorker = leggi('public/sw.js');
+assert.match(serviceWorker, /dati\.titoloEsatto === true && titoloGrezzo/);
+assert.match(serviceWorker, /showNotification\(titolo/);
+assert.match(serviceWorker, /silent: false/);
+assert.match(lib, /SOLO una notifica push/);
+assert.match(lib, /nessun avviso dentro l'app/);
 assert.match(leggi('docs/notifica-coach-check-20.md'), /Rimozione completa/);
 assert.match(leggi('docs/notifica-coach-check-20.md'), /VINCENZO CECORA APP COACHING/);
 assert.match(leggi('docs/notifica-coach-check-20.md'), /nessun avviso in ritardo/);
+assert.match(leggi('docs/notifica-coach-check-20.md'), /Solo \*\*notifica push\*\*/);
+assert.match(leggi('docs/notifica-coach-check-20.md'), /nessun avviso dentro l'app/);
 
 console.log('test-notifica-coach-check-20: ok');
