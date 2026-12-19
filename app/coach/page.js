@@ -436,15 +436,6 @@ export default function Coach() {
     else router.push(`/coach/scheda/${data.id}`);
   };
 
-  const duplicaScheda = async (scheda) => {
-    const datiBase = { ...(scheda.dati || {}) };
-    delete datiBase.cestinata;
-    const dati = { ...datiBase, clienteNome: `${scheda.dati?.clienteNome || ''} (copia)` };
-    const { data, error } = await supabase.from('schede').insert({ cliente_id: scheda.cliente_id, dati }).select().single();
-    if (error) setMessaggio(`Errore: ${error.message}`);
-    else { registraAzione({ tipo: 'duplica', etichetta: `duplicazione di ${scheda.dati?.clienteNome || 'scheda'}`, schedaId: data.id }); setMessaggio('Scheda duplicata.'); carica(); }
-  };
-
   // "Elimina" non cancella subito: sposta la scheda nel Cestino,
   // da dove si può ripristinare. Solo dal Cestino si elimina
   // definitivamente. Le schede cestinate non sono visibili al cliente.
@@ -478,7 +469,7 @@ export default function Coach() {
   };
 
   // Annulla l'ultima operazione registrata (cestina, ripristina,
-  // elimina definitiva, duplica, cambio stato cliente). Non registra
+  // elimina definitiva, cambio stato cliente). Non registra
   // a sua volta nulla: un secondo tocco annulla l'operazione prima.
   const annullaUltima = async () => {
     const ultima = cronologia[0];
@@ -499,10 +490,6 @@ export default function Coach() {
         const { error } = await supabase.from('schede').insert({ id: ultima.scheda.id, cliente_id: ultima.scheda.cliente_id, dati: ultima.scheda.dati });
         if (error) throw error;
         setMessaggio('Operazione annullata: scheda ripristinata dal Cestino.');
-      } else if (ultima.tipo === 'duplica') {
-        const { error } = await supabase.from('schede').delete().eq('id', ultima.schedaId);
-        if (error) throw error;
-        setMessaggio('Operazione annullata: copia eliminata.');
       } else if (ultima.tipo === 'stato-cliente') {
         const { error } = await supabase.from('profiles').update({ stato: ultima.statoPrecedente }).eq('id', ultima.clienteId);
         if (error) throw error;
@@ -1093,7 +1080,6 @@ export default function Coach() {
                     <span style={{ fontWeight: 700 }}>{formattaData(s.dati?.dataScheda)}</span>
                   </div>
                   <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
-                    <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
                     {confermaElimina === s.id ? (
                       <span style={{ display: 'flex', gap: 5 }}><button type="button" className="btn pericolo" onClick={() => eliminaScheda(s)}>→ Cestino</button>
                       <button type="button" className="btn secondario" onClick={() => setConfermaElimina(null)}>Annulla</button></span>

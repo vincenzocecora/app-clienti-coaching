@@ -39,6 +39,11 @@ assert.ok(pannello.includes('className="btn secondario btn-bianco-coach" style={
 // stessa dimensione/colore/posizione, nessun altro testo toccato.
 assert.ok(pannello.includes('<span style={{ fontWeight: 700 }}>{formattaData(s.dati?.dataScheda)}</span>'), 'data scheda accanto ad Apri in grassetto');
 assert.ok(pannello.includes("{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}"), 'data nel Cestino invariata');
+// Tasto Duplica eliminato dalle righe scheda (anteprima approvata):
+// Apri, data in grassetto ed Elimina restano invariati.
+assert.ok(!pannello.includes('>Duplica</button>'), 'tasto Duplica rimosso');
+assert.ok(!pannello.includes('duplicaScheda'), 'funzione duplicaScheda rimossa');
+assert.ok(pannello.includes('>Elimina</button>'), 'Elimina scheda invariato');
 assert.ok(pannello.includes("style={{ opacity: chatInInvio[cliente.id] ? 0.6 : 1 }}"), 'Invia senza colori inline');
 assert.ok(!pannello.includes("background: '#4d0000', color: '#fff', opacity: chatInInvio"), 'Invia non più bordeaux');
 assert.equal(pannello.split("{ background: '#fff', color: '#4d0000', border: '1px solid #4d0000' }").length - 1, 3, 'calendario/bilancia/ordina aperti bianchi');
