@@ -458,7 +458,7 @@ export default function Cliente() {
                 {schedeOrdinate.map((s) => (
                   <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: schedeOrdinate.length > 1 ? 8 : 0 }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: '#1a1a1a' }}>Programma {formattaData(s.dati?.dataScheda)}</span>
-                    <Link href={`/cliente/scheda/${s.id}`} style={{ display: 'inline-block', background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', borderRadius: 6, padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}>Apri la scheda</Link>
+                    <Link href={`/cliente/scheda/${s.id}`} aria-label="Apri la scheda" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', borderRadius: 6, padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}><svg aria-hidden="true" width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h5l2 2.5H20.5A1.5 1.5 0 0 1 22 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 14.5v-10Z" /></svg>Apri</Link>
                   </div>
                 ))}
               </div>
