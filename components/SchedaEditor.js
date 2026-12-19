@@ -288,7 +288,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                 </tbody>
               </table></div>
               <button type="button" className="btn secondario btn-aggiungi-editor" style={{ marginTop: 8 }} onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
-              <NoteGenerali compatta note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={(testo, settimana) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), { settimana, testo }] } : p)) })} onElimina={(i) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: (p.noteGenerali || []).filter((_, j) => j !== i) } : p)) })} />
+              <NoteGenerali compatta coachInAlto note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={(testo, settimana) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), { settimana, testo, autore: 'coach' }] } : p)) })} onElimina={(i) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: (p.noteGenerali || []).filter((_, j) => j !== i) } : p)) })} />
             </div>
           ))}
           <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => {
