@@ -39,12 +39,18 @@ export async function POST(req) {
     // Solo conteggi nei log/risposta: niente nomi, orari o endpoint.
     console.log('Notifica coach check 20 (pannello):', JSON.stringify({
       candidati: esito.candidati,
+      candidatiRpc: esito.candidatiRpc ?? null,
+      candidatiManualiDiretti: esito.candidatiManualiDiretti ?? null,
+      candidatiGrezzi: esito.candidatiGrezzi ?? null,
       conteggi,
       motivi,
     }));
     return NextResponse.json({
       ok: esito.ok,
       candidati: esito.candidati,
+      candidatiRpc: esito.candidatiRpc ?? null,
+      candidatiManualiDiretti: esito.candidatiManualiDiretti ?? null,
+      candidatiGrezzi: esito.candidatiGrezzi ?? null,
       conteggi,
       motivi,
       ...(esito.errore ? { errore: esito.errore } : {}),

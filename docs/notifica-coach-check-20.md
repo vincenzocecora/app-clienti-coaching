@@ -34,6 +34,15 @@ cliente o promemoria peso.
     per tutti, anche se la riga conserva `nome_calendario` dopo
     un'associazione a un profilo poi cestinato; orario
     normalizzato `HH:MM` in RPC.
+  - Ripiego candidati manuali (2026-12-19 sera, appuntamento
+    "Prova test" presente ma candidati 0): le righe con
+    `nome_calendario` vengono anche lette **direttamente** da
+    `appuntamenti_calendario_coach` e unite ai candidati RPC con
+    dedupe soggetto+data+ora e normalizzazione data/ora in JS.
+    RPC vecchia, lenta o in errore non azzera più i nomi manuali.
+    Nei log ogni corsa riporta `candidatiRpc`,
+    `candidatiManualiDiretti` e `candidatiGrezzi` (solo conteggi)
+    per distinguere subito fonte vuota e filtro finestra.
 - Solo **notifica push** sullo schermo e nella barra notifiche
   del telefono, agli account coach approvati con campanella
   attiva, tramite `inviaPushAccount` esistente. Nessun messaggio
