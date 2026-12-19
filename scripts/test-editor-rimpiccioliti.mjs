@@ -55,16 +55,25 @@ assert.ok(editor.includes('className="x x-riga-editor" aria-label="Rimuovi riga"
 assert.ok(css.includes('button.x.x-riga-editor { background: none; border: none; font-size: 11px; font-weight: 800; line-height: 1; width: auto; min-width: 0; height: 1em; min-height: 0; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }'), 'x si adatta allo spessore della riga, senza riquadro');
 assert.ok(editor.includes('<button type="button" className="x x-riga-editor" onClick={() => rimuoviRiga(\'kcal\', i)}'), 'anche x macro si adatta alla riga');
 
-// Bottoni Aggiungi riga/cardio/esercizio piccoli; Aggiungi programma invariato.
-assert.equal(conta(editor, 'btn-aggiungi-editor'), 4, 'aggiungi riga macro, esercizio, riga, cardio');
+// Bottoni Aggiungi riga/cardio/esercizio/programma piccoli, carattere
+// interno ridotto insieme.
+assert.equal(conta(editor, 'btn-aggiungi-editor'), 5, 'aggiungi riga macro, esercizio, riga, cardio, programma');
 assert.ok(css.includes('.btn.btn-aggiungi-editor { font-size: 11.5px; line-height: 1.2; min-height: 30px; padding: 4px 8px; }'), 'bottoni aggiungi piccoli');
-assert.ok(editor.includes('className="btn secondario" onClick={() => {\n            const lettere'), 'aggiungi programma invariato');
+assert.ok(editor.includes('className="btn secondario btn-aggiungi-editor" onClick={() => {\n            const lettere'), 'aggiungi programma come gli altri aggiungi');
 
 // Prossimo check e orario stessa riga come anagrafica, x senza
 // riquadro a destra dell'orario, stesso stile x riga, cancella entrambi.
 assert.ok(editor.includes('className="griglia-prossimo-check-editor"'), 'prossimo check editor dedicato');
-assert.ok(css.includes('.griglia-prossimo-check-editor { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 24px; gap: 6px; align-items: end; }'), 'data orario x stessa riga');
-assert.ok(css.includes('.griglia-prossimo-check-editor input { font-size: 12.5px; line-height: 1.35; min-height: 30px; padding: 3px 6px; min-width: 0; }'), 'prossimo/orario come anagrafica');
+// Data accorciata, colonne fisse: Data e Orario non si sovrappongono.
+assert.ok(css.includes('.griglia-prossimo-check-editor { display: grid; grid-template-columns: 138px 96px 24px; gap: 6px; align-items: end; justify-content: start; }'), 'data accorciata, orario e x stessa riga senza sovrapposizione');
+assert.ok(css.includes('.griglia-prossimo-check-editor input, .griglia-prossimo-check-editor select { font-size: 12.5px; line-height: 1.35; min-height: 30px; padding: 3px 6px; min-width: 0; }'), 'prossimo/orario come anagrafica');
+// Orario a intervalli di 30 minuti; un orario esistente fuori
+// intervallo resta selezionabile, non viene perso.
+assert.ok(editor.includes('const ORARI_CHECK_30_MINUTI = Array.from({ length: 48 }'), '48 orari ogni 30 minuti');
+assert.ok(editor.includes("i % 2 ? '30' : '00'"), 'minuti 00 e 30');
+assert.ok(editor.includes('<select value={dati.prossimoCheck?.ora'), 'orario a scelta');
+assert.ok(!editor.includes('<input type="time" value={dati.prossimoCheck?.ora'), 'niente orario libero');
+assert.ok(editor.includes('!ORARI_CHECK_30_MINUTI.includes(dati.prossimoCheck.ora)'), 'orario esistente fuori intervallo preservato');
 const iData = editor.indexOf('<label>Data prossimo check</label>');
 const iOra = editor.indexOf('<label>Orario del check</label>');
 const iX = editor.indexOf('x-prossimo-check-editor');

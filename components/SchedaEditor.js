@@ -9,6 +9,10 @@ import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
 import { useState } from 'react';
 
+// Orario del prossimo check (solo editor): intervalli di 30 minuti.
+const ORARI_CHECK_30_MINUTI = Array.from({ length: 48 }, (_, i) =>
+  `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+
 // Editor completo della scheda. `dati` è l'oggetto JSON, `onChange(nuoviDati)` lo aggiorna.
 // Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
 // `programmiCopiati` è il programma copiato da un'altra scheda (solo sezione 6),
@@ -288,7 +292,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
               <NoteGenerali compatta note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={(testo, settimana) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), { settimana, testo }] } : p)) })} onElimina={(i) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: (p.noteGenerali || []).filter((_, j) => j !== i) } : p)) })} />
             </div>
           ))}
-          <button type="button" className="btn secondario" onClick={() => {
+          <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => {
             const lettere = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
             const prossimo = lettere[(dati.programmi || []).length] || `P${(dati.programmi || []).length + 1}`;
             set({ programmi: [...(dati.programmi || []), { nome: prossimo, esercizi: [] }] });
@@ -320,7 +324,13 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
               <input type="date" value={dati.prossimoCheck?.data || ''} onChange={(e) => setSotto('prossimoCheck', { data: e.target.value })} />
             </div>
             <div><label>Orario del check</label>
-              <input type="time" value={dati.prossimoCheck?.ora || ''} onChange={(e) => setSotto('prossimoCheck', { ora: e.target.value })} />
+              <select value={dati.prossimoCheck?.ora || ''} onChange={(e) => setSotto('prossimoCheck', { ora: e.target.value })}>
+                <option value="">—</option>
+                {dati.prossimoCheck?.ora && !ORARI_CHECK_30_MINUTI.includes(dati.prossimoCheck.ora) && (
+                  <option value={dati.prossimoCheck.ora}>{dati.prossimoCheck.ora}</option>
+                )}
+                {ORARI_CHECK_30_MINUTI.map((ora) => <option key={ora} value={ora}>{ora}</option>)}
+              </select>
             </div>
             <button type="button" className="x x-riga-editor x-prossimo-check-editor" aria-label="Cancella data e orario del prossimo check" title="Cancella data e orario" onClick={() => set({ prossimoCheck: { data: '', ora: '' } })}>×</button>
           </div>
