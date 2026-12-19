@@ -180,6 +180,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const [erroreData, setErroreData] = useState('');
   const [scostamentoCalendario, setScostamentoCalendario] = useState(0);
   const [animazioneCalendario, setAnimazioneCalendario] = useState(false);
+  const [slideMeseCalendario, setSlideMeseCalendario] = useState(0); // direzione effetto slide cambio mese (tasti e swipe)
   const [creaAperto, setCreaAperto] = useState(false);
   const [reportAperto, setReportAperto] = useState(false);
   const [databaseAperto, setDatabaseAperto] = useState(false);
@@ -466,6 +467,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   };
 
   const cambiaMeseCalendario = (delta) => {
+    setSlideMeseCalendario(delta);
     const base = dataDaIso(meseCalendario);
     setMeseCalendario(isoData(new Date(base.getFullYear(), base.getMonth() + delta, 1)));
   };
@@ -857,7 +859,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
             <button type="button" onClick={() => setCalendarioAperto(false)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
             <span style={{ color: '#fff', fontWeight: 700, fontSize: 12 }}>CALENDARIO</span>
           </div>
-          <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
+          <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 12px' }}>
             {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
             {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', margin: '1px 0 12px' }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
             <div style={riquadro}>
@@ -885,6 +887,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                   style={{ touchAction: 'pan-y', overflow: 'hidden' }}
                 >
                 <div style={{ transform: `translateX(${scostamentoCalendario}px)`, transition: animazioneCalendario ? 'transform .22s ease' : 'none' }}>
+                <div key={meseCalendario} className={slideMeseCalendario > 0 ? 'slide-mese-avanti' : slideMeseCalendario < 0 ? 'slide-mese-indietro' : undefined}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '12px 0 6px' }}>
                   <button type="button" aria-label="Mese precedente" onClick={() => cambiaMeseCalendario(-1)} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, fontSize: 22, cursor: 'pointer', padding: '0 4px' }}>‹</button>
                   <div style={{ flex: 1, textAlign: 'center', fontWeight: 800, fontSize: 16, color: '#4d0000', textTransform: 'capitalize' }}>{meseCalendarioTesto}</div>
@@ -895,7 +898,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                     <div key={giorno} style={{ flex: 1, textAlign: 'center', fontSize: 10, fontWeight: 700, color: '#666' }}>{giorno}</div>
                   ))}
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
                   {celleCalendario.map((data) => {
                     const iso = isoData(data);
                     const altroMese = data.getMonth() !== meseCalendarioData.getMonth();
@@ -907,15 +910,15 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                         type="button"
                         onClick={() => apriDataCalendario(iso)}
                         style={{
-                          flex: '1 0 calc((100% - 30px) / 7)',
+                          flex: '1 0 calc((100% - 18px) / 7)',
                           minWidth: 0,
-                          height: 52,
+                          height: 40,
                           background: selezionata ? GRADIENTE : compilata ? '#e6e6e6' : '#fff',
                           color: selezionata ? '#fff' : altroMese ? '#aaa' : '#000',
                           border: selezionata || iso === oggi ? '2px solid #4d0000' : '1px solid #ccc',
                           borderRadius: 7,
                           cursor: 'pointer',
-                          fontSize: 15,
+                          fontSize: 13,
                           fontWeight: selezionata ? 800 : 400,
                           position: 'relative',
                           padding: 0,
@@ -923,11 +926,12 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                       >
                         {data.getDate()}
                         {compilata && (
-                          <span style={{ position: 'absolute', left: '50%', bottom: 6, transform: 'translateX(-50%)', width: 6, height: 6, borderRadius: '50%', background: selezionata ? '#fff' : '#4d0000' }} />
+                          <span style={{ position: 'absolute', left: '50%', bottom: 3, transform: 'translateX(-50%)', width: 5, height: 5, borderRadius: '50%', background: selezionata ? '#fff' : '#4d0000' }} />
                         )}
                       </button>
                     );
                   })}
+                </div>
                 </div>
                 </div>
                 </div>
