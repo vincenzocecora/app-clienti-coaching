@@ -25,8 +25,8 @@ assert.ok(
 
 // Coach in alto solo nelle Note generali del programma, cliente ed
 // editor (quindi anche ANTEPRIMA CLIENTE); Feedback macro invariato.
-assert.ok(cliente.includes('<NoteGenerali coachInAlto note={pr.noteGenerali}'), 'scheda cliente: coach in alto');
-assert.ok(editor.includes('<NoteGenerali compatta coachInAlto note={pr.noteGenerali}'), 'editor: coach in alto');
+assert.ok(cliente.includes('<NoteGenerali titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali}'), 'scheda cliente: Note generali con lettera programma e coach in alto');
+assert.ok(editor.includes('<NoteGenerali compatta titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali}'), 'editor: Note generali con lettera programma e coach in alto');
 assert.equal(conta(cliente, 'coachInAlto'), 1, 'cliente: solo note generali programma');
 assert.equal(conta(editor, 'coachInAlto'), 1, 'editor: solo note generali programma');
 
