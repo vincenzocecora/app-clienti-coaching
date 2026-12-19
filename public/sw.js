@@ -94,10 +94,14 @@ self.addEventListener('push', (event) => {
   try { dati = event.data ? event.data.json() : {}; } catch { dati = { corpo: event.data ? event.data.text() : '' }; }
   // iOS aggiunge "from VINCENZO CECORA APP COACHING" dal nome Home:
   // se il payload ripete il nome app, usa un titolo contestuale.
+  // Eccezione: la notifica coach 20 minuti prima del check è solo
+  // push e porta titoloEsatto: il titolo va mostrato così com'è.
   const titoloGrezzo = String(dati.titolo || '').trim();
-  const titolo = (!titoloGrezzo || titoloGrezzo.toLocaleLowerCase('it') === 'vincenzo cecora app coaching'
-    ? 'Nuovo avviso'
-    : titoloGrezzo).slice(0, 120);
+  const titolo = (dati.titoloEsatto === true && titoloGrezzo
+    ? titoloGrezzo
+    : (!titoloGrezzo || titoloGrezzo.toLocaleLowerCase('it') === 'vincenzo cecora app coaching'
+      ? 'Nuovo avviso'
+      : titoloGrezzo)).slice(0, 120);
   const corpo = String(dati.corpo || 'Apri l\'app per leggere l\'avviso.').slice(0, 300);
   // Solo destinazioni interne note: un payload manomesso non deve
   // aprire URL esterni (//host) al tocco sulla notifica.
