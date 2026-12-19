@@ -102,8 +102,8 @@ assert.ok(pullRefresh.indexOf("window.dispatchEvent(new CustomEvent('prima-pull-
 // Appuntamenti segnati: scroll orario direttamente sul tasto,
 // uguale alla barra di aggiunta (stesso componente, 30 minuti per
 // scatto, salvataggio a fine scorrimento); destra tasto calendario
-// con cerchietto (pop-up cambia data) e tasto X elimina con
-// conferma sul posto.
+// con cerchietto (pop-up cambia data) e tasto X con piccolo
+// pop-up di rimozione sul posto, niente rigo sotto.
 assert.ok(calendario.includes('etichetta={`Modifica orario ${nomeCliente(a.cliente)}, scorri sul tasto'), 'scroll orario fissato sul tasto');
 assert.equal(calendario.split('<TastoOrarioScroll').length - 1, 2, 'stesso tasto scroll aggiunta e fissati');
 assert.ok(!calendario.includes('RotellaOrario'), 'niente rotella separata appuntamenti fissati');
@@ -116,7 +116,12 @@ assert.ok(calendario.includes('aria-label={`Cambia data ${nomeCliente(a.cliente)
 assert.ok(calendario.includes("position: 'absolute', top: 3, right: 3"), 'cerchietto in alto a destra sul tasto calendario');
 assert.ok(calendario.includes('aria-label={`Elimina appuntamento ${nomeCliente(a.cliente)}`}'), 'tasto X elimina destra');
 assert.ok(calendario.includes('>×</button>'));
-assert.ok(calendario.includes('Rimuovere questo appuntamento?'), 'conferma elimina sul posto');
+assert.ok(calendario.includes('role="alertdialog"'), 'rimozione in piccolo pop-up');
+assert.ok(calendario.includes("position: 'absolute', top: 'calc(100% + 7px)', right: 0"), 'pop-up ancorato alla X, layout fermo');
+assert.ok(calendario.includes('Rimuovere appuntamento?'), 'titolo pop-up rimozione');
+assert.ok(calendario.includes("{nomeCliente(a.cliente)}{oraEffettiva ? ` · ${oraEffettiva}` : ''}"), 'pop-up con nome e orario');
+assert.ok(calendario.includes("salvataggio ? 'Rimozione…' : 'Rimuovi'"), 'tasto Rimuovi nel pop-up');
+assert.ok(!calendario.includes('Rimuovere questo appuntamento?'), 'niente rigo di conferma sotto');
 assert.ok(!calendario.includes('>Modifica</button>'), 'niente menu Modifica sotto la riga');
 assert.ok(!calendario.includes('type="time"'), 'niente campo orario libero');
 
