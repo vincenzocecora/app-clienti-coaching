@@ -16,7 +16,7 @@ function RotellaFame({ valore, onChange }) {
     </span>
   );
 }
-export default function NoteGenerali({ note, settimana, onInvia, onElimina, titolo, conFame, compatta, coachInAlto }) {
+export default function NoteGenerali({ note, settimana, onInvia, onElimina, titolo, conFame, compatta, coachInAlto, recentiInAlto }) {
   const [aperto, setAperto] = useState(false);
   const [testo, setTesto] = useState('');
   const [fame, setFame] = useState(5);
@@ -28,7 +28,9 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
   const elenco = (note || []).map((n, i) => ({ n, i }));
   const ordinate = coachInAlto
     ? [...elenco.filter(({ n }) => n?.autore === 'coach'), ...elenco.filter(({ n }) => n?.autore !== 'coach')]
-    : elenco;
+    : recentiInAlto
+      ? [...elenco].reverse()
+      : elenco;
   const haNoteCoach = coachInAlto && ordinate.some(({ n }) => n?.autore === 'coach');
   const invia = () => { const t = testo.trim(); if (!onInvia) return; if (!conFame && !t) return; onInvia(conFame ? `Fame ${fame}/10${t ? ` — ${t}` : ''}` : t, settimana); setTesto(''); };
   return (

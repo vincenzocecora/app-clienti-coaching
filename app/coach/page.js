@@ -56,6 +56,7 @@ export default function Coach() {
   }, []);
   const [confermaEliminaMsg, setConfermaEliminaMsg] = useState(null);
   const [confermaEliminaPesata, setConfermaEliminaPesata] = useState(null);
+  const [confermaEliminaMacroFeedback, setConfermaEliminaMacroFeedback] = useState(null);
   const threadRefs = useRef({});
   const threadLen = useRef({});
   const chatApertePrec = useRef({});
@@ -169,6 +170,33 @@ export default function Coach() {
     .flatMap((sch) => (sch.dati?.feedbackMacro || []).map((f, idx) => ({
       ...f, scheda: sch, idx, chiave: chiaveMacro(sch, f, idx),
     })));
+  // Pannello coach, Macro feedback compatto: s{n} attaccato a F,
+  // macro neri con K/C/P/G in grassetto. Con più schemi nella scheda
+  // mostra la media dei valori e (M) subito a destra.
+  const numeroMacro = (valore) => {
+    const n = parseFloat(String(valore ?? '').replace(',', '.'));
+    return Number.isFinite(n) ? n : null;
+  };
+  const macroFeedbackPannello = (scheda) => {
+    const righe = (scheda.dati?.kcal || []).filter((r) => [r.target, r.carboidrati, r.proteine, r.grassi].some((v) => numeroMacro(v) !== null));
+    const media = (valori) => {
+      const presenti = valori.filter((v) => v !== null);
+      return presenti.length ? Math.round(presenti.reduce((somma, v) => somma + v, 0) / presenti.length) : '—';
+    };
+    return {
+      media: righe.length > 1,
+      k: media(righe.map((r) => { const c = numeroMacro(r.carboidrati); const proteine = numeroMacro(r.proteine); const g = numeroMacro(r.grassi); return c === null && proteine === null && g === null ? numeroMacro(r.target) : (c || 0) * 4 + (proteine || 0) * 4 + (g || 0) * 9; })),
+      c: media(righe.map((r) => numeroMacro(r.carboidrati))),
+      p: media(righe.map((r) => numeroMacro(r.proteine))),
+      g: media(righe.map((r) => numeroMacro(r.grassi))),
+    };
+  };
+  const partiFeedbackMacro = (testo) => {
+    const corrispondenza = String(testo || '').match(/^Fame\s+(\d+(?:[.,]\d+)?)\s*\/\s*10(?:\s*[—-]\s*([\s\S]*))?$/i);
+    return corrispondenza
+      ? { fame: corrispondenza[1], commento: (corrispondenza[2] || '').trim() }
+      : { fame: null, commento: String(testo || '').trim() };
+  };
   const macroNonVisti = (voci, visto) => {
     if (Array.isArray(visto)) {
       const visti = new Set(visto);
@@ -600,7 +628,7 @@ export default function Coach() {
     const dati = { ...scheda.dati, feedbackMacro: (scheda.dati?.feedbackMacro || []).filter((_, j) => j !== idx) };
     const { error } = await supabase.from('schede').update({ dati, updated_at: new Date().toISOString() }).eq('id', scheda.id);
     if (error) setMessaggio(`Errore: ${error.message}`);
-    else carica();
+    else { setConfermaEliminaMacroFeedback(null); carica(); }
   };
 
   const eliminaPesata = async (id) => {
@@ -1058,14 +1086,30 @@ export default function Coach() {
             </button>
             <Tendina aperto={!!macroAperti[cliente.id]}>
               {mieiMacro.length === 0 && <p className="etichetta">Nessun macro feedback.</p>}
-              {mieiMacro.map((f, i) => (
-                <div key={i} style={{ marginBottom: 8 }}>
-                  {(f.scheda.dati?.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).map((r, j) => (
-                    <div key={j} style={{ color: '#000', fontSize: 8 }}>{r.nome ? <><strong>{r.nome}</strong>{'  '}</> : ''}<strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}/<strong>P</strong>{r.proteine || '—'}/<strong>G</strong>{r.grassi || '—'}</div>
-                  ))}
-                  <div style={{ fontSize: 13 }}>{f.testo} <button type="button" onClick={() => eliminaMacroFeedback(f.scheda, f.idx)} aria-label="Elimina macro feedback" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, lineHeight: 1, padding: 0, cursor: 'pointer' }}>×</button></div>
-                </div>
-              ))}
+              {[...mieiMacroCronologici].reverse().map((f) => {
+                const macro = macroFeedbackPannello(f.scheda);
+                const parti = partiFeedbackMacro(f.testo);
+                return (
+                  <div key={f.chiave} style={{ display: 'flex', alignItems: 'flex-start', gap: 6, marginBottom: 8, color: '#000', fontSize: 13, lineHeight: 1.25 }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div>
+                        <strong style={{ color: '#4d0000' }}>s{f.settimana ?? '—'}</strong>{' '}
+                        {parti.fame !== null && <><strong>F</strong> {parti.fame}/10{' · '}</>}
+                        <strong>K</strong>{macro.k}{' '}<strong>C</strong>{macro.c}{' '}<strong>P</strong>{macro.p}{' '}<strong>G</strong>{macro.g}{macro.media ? ' (M)' : ''}
+                      </div>
+                      {parti.commento && <div style={{ marginLeft: 28, color: '#777', fontSize: 11, lineHeight: 1.25, whiteSpace: 'pre-wrap' }}>{parti.commento}</div>}
+                    </div>
+                    {confermaEliminaMacroFeedback === f.chiave ? (
+                      <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
+                        <button type="button" onClick={() => eliminaMacroFeedback(f.scheda, f.idx)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 700, textDecoration: 'underline', color: '#4d0000', whiteSpace: 'nowrap' }}>Conferma elimina</button>
+                        <button type="button" onClick={() => setConfermaEliminaMacroFeedback(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, opacity: 0.7, color: '#000' }}>Annulla</button>
+                      </span>
+                    ) : (
+                      <button type="button" aria-label="Elimina macro feedback" title="Elimina macro feedback" onClick={() => setConfermaEliminaMacroFeedback(f.chiave)} style={{ background: 'none', border: 'none', padding: '0 2px', cursor: 'pointer', fontSize: 15, fontWeight: 700, lineHeight: 1, color: '#4d0000' }}>×</button>
+                    )}
+                  </div>
+                );
+              })}
             </Tendina>
           </div>
         </Tendina>
