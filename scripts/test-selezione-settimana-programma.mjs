@@ -1,5 +1,6 @@
-// Scheda cliente ed editor: PROGRAMMA da solo, SELEZIONA SETTIMANA
-// grigia centrata in alto alla barra sulla stessa riga, numeri
+// Scheda cliente ed editor: PROGRAMMA piccolo sulla stessa riga di
+// SELEZIONA SETTIMANA, lettera grande centrata rispetto a PROGRAMMA,
+// numeri
 // scorrevoli oltre la 6, separatori tra i numeri, niente bordi
 // esterni e niente dicitura "Settimana n" visibile. Resto invariato.
 import assert from 'node:assert/strict';
@@ -22,9 +23,10 @@ for (const [nome, sorgente] of [['cliente', cliente], ['editor', editor]]) {
   );
   assert.ok(!sorgente.includes('aria-label={`Settimana Programma ${pr.nome}`}'), `${nome}: vecchia tendina eliminata`);
   assert.ok(!sorgente.includes('>Settimana {n + 1}</option>'), `${nome}: niente dicitura Settimana n visibile`);
-  const iTitolo = sorgente.indexOf('PROGRAMMA {pr.nome}');
+  assert.ok(sorgente.includes('<span className="titolo-programma-parola">PROGRAMMA</span><span className="titolo-programma-lettera">{pr.nome}</span>'), `${nome}: PROGRAMMA piccolo e lettera grande`);
+  const iTitolo = sorgente.indexOf('titolo-programma-parola');
   const iBarra = sorgente.indexOf('<SelezioneSettimana');
-  assert.ok(iTitolo > -1 && iTitolo < iBarra, `${nome}: PROGRAMMA da solo prima della barra`);
+  assert.ok(iTitolo > -1 && iTitolo < iBarra, `${nome}: programma prima della barra`);
 }
 // Editor: x rimozione programma conservata sulla stessa riga.
 assert.ok(editor.includes('aria-label={`Rimuovi programma ${pr.nome}`}'), 'editor: x programma conservata');
@@ -47,6 +49,9 @@ assert.ok(!barra.includes('Settimana {valore}'), 'niente dicitura Settimana n vi
 assert.ok(css.includes('.tabella th { font-size: 10px; text-transform: uppercase; color: #666; }'), 'grigio intestazioni riferimento');
 assert.ok(css.includes('.riga-programma-settimana { display: flex; align-items: flex-end; gap: 10px; min-width: 0; }'), 'programma e barra stessa riga');
 assert.ok(css.includes('.selezione-settimana-titolo { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #666; text-align: center;'), 'SELEZIONA SETTIMANA grigia centrata come intestazioni');
+assert.ok(css.includes('.riga-programma-settimana .titolo-programma { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center;'), 'lettera centrata rispetto a PROGRAMMA');
+assert.ok(css.includes('.titolo-programma-parola { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #666; line-height: 1.2; }'), 'PROGRAMMA piccolo stesso carattere di SELEZIONA SETTIMANA');
+assert.ok(css.includes('.titolo-programma-lettera { display: flex; align-items: center; justify-content: center; height: 30px; font-size: 24px; font-weight: 800; line-height: 1; color: var(--bordeaux); }'), 'lettera grande bordeaux allineata ai numeri');
 assert.ok(css.includes('.selezione-settimana-barra { position: relative; display: flex; overflow-x: auto; overflow-y: hidden; border: none; background: transparent;'), 'barra scorrevole senza bordi esterni');
 assert.ok(css.includes('.selezione-settimana-numero + .selezione-settimana-numero { border-left: 1px solid var(--bordo); }'), 'separatori solo tra i numeri');
 assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--bordeaux); color: #fff; border-radius: 7px; }'), 'settimana attiva bordeaux');
