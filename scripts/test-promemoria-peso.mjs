@@ -239,6 +239,7 @@ const vercel = JSON.parse(leggi('vercel.json'));
 assert.deepEqual(vercel.crons, [
   { path: '/api/cron/promemoria-check', schedule: '0 * * * *' },
   { path: '/api/cron/promemoria-peso', schedule: '*/15 * * * *' },
+  { path: '/api/cron/notifica-coach-check-20', schedule: '* * * * *' },
 ]);
 const rotta = leggi('app/api/cron/promemoria-peso/route.js');
 assert.match(rotta, /CRON_SECRET/);

@@ -20,6 +20,9 @@
 -- per ultimissima 20261219_promemoria_peso_separato.sql (promemoria
 -- peso settimanale separato: assegnazioni coach giorno/orario + log
 -- anti-duplicati + RPC candidati, campanella/chat/check intatti).
+-- e per ultimissima 20261219_notifica_coach_check_20_separata.sql
+-- (banner coach 20 minuti prima del check, modulo separato con
+-- log anti-duplicati + RPC candidati calendario, resto intatto).
 -- Questo file da solo non è lo stato
 -- finale di sicurezza e non va usato per ripristinare vecchie policy.
 
@@ -210,12 +213,36 @@ create index if not exists promemoria_peso_log_retry_idx
   on public.promemoria_peso_log (data_invito, ora)
   where push_inviata_at is null;
 
+-- Notifica coach 20 minuti prima del check separata: claim
+-- anti-duplicati ed esito banner. Solo service_role vi accede;
+-- vedi migrazione dedicata per RPC candidati e rimozione.
+create table if not exists public.notifica_coach_check_20_log (
+  id uuid primary key default gen_random_uuid(),
+  soggetto_chiave text not null
+    check (char_length(soggetto_chiave) between 1 and 200),
+  cliente_id uuid references public.profiles(id) on delete set null,
+  nome text not null check (char_length(nome) between 1 and 120),
+  data_check date not null,
+  ora_check text not null check (ora_check ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+  chiave text not null unique check (char_length(chiave) between 1 and 300),
+  tentativi integer not null default 0 check (tentativi >= 0),
+  push_esito jsonb,
+  push_inviata_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (soggetto_chiave, data_check, ora_check)
+);
+create index if not exists notifica_coach_check_20_log_retry_idx
+  on public.notifica_coach_check_20_log (data_check, ora_check)
+  where push_inviata_at is null;
+
 alter table public.appuntamenti_calendario_coach enable row level security;
 alter table public.promemoria_check_log enable row level security;
 alter table public.notifiche_coach_log enable row level security;
 alter table public.notifiche_nuovo_cliente_log enable row level security;
 alter table public.promemoria_peso_clienti enable row level security;
 alter table public.promemoria_peso_log enable row level security;
+alter table public.notifica_coach_check_20_log enable row level security;
 drop policy if exists "promemoria peso solo coach" on public.promemoria_peso_clienti;
 create policy "promemoria peso solo coach" on public.promemoria_peso_clienti
   for all using (public.is_coach()) with check (public.is_coach());
@@ -224,6 +251,8 @@ grant select, insert, update, delete on public.promemoria_peso_clienti to authen
 grant select, insert, update, delete on public.promemoria_peso_clienti to service_role;
 revoke all on public.promemoria_peso_log from public, anon, authenticated;
 grant select, insert, update, delete on public.promemoria_peso_log to service_role;
+revoke all on public.notifica_coach_check_20_log from public, anon, authenticated;
+grant select, insert, update, delete on public.notifica_coach_check_20_log to service_role;
 revoke all on public.notifiche_coach_log from public, anon, authenticated;
 grant select, insert, update, delete on public.notifiche_coach_log to service_role;
 revoke all on public.promemoria_check_log from public, anon, authenticated;
