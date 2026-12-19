@@ -10,8 +10,8 @@ cliente o promemoria peso.
   `GET /api/cron/notifica-coach-check-20`, protetto dallo stesso
   `CRON_SECRET` (env Vercel Production, valore mai in chat/repo).
 - Finestra vera in `lib/notifica-coach-check-20.js`: il primo
-  tentativo parte solo nella corsa dei **20 minuti prima** del
-  check (oltre 19 e fino a 20 minuti), **Europe/Rome** (ora
+  tentativo parte alla **prima corsa utile da 20 minuti prima**
+  del check in poi (0 < minuti <= 20), **Europe/Rome** (ora
   legale/solare gestita, anche check dopo mezzanotte).
 - Appuntamenti letti con la stessa fonte del calendario coach
   (RPC `notifica_coach_check_20_candidati`):
@@ -19,7 +19,11 @@ cliente o promemoria peso.
     data valida (ora non valida = nessun avviso);
   - altrimenti appuntamento solo-calendario del cliente
     registrato (approvato, disattivato o in attesa, mai cestinato);
-  - nome manuale non registrato presente solo in calendario.
+  - nome manuale non registrato presente solo in calendario
+    (persona non presente tra attivi/disattivati): avviso come
+    per tutti, anche se la riga conserva `nome_calendario` dopo
+    un'associazione a un profilo poi cestinato; orario
+    normalizzato `HH:MM` in RPC.
 - Solo **notifica push** sullo schermo e nella barra notifiche
   del telefono, agli account coach approvati con campanella
   attiva, tramite `inviaPushAccount` esistente. Nessun messaggio
@@ -37,19 +41,21 @@ cliente o promemoria peso.
   fallita) riprova **ogni minuto fino all'ora del check**: se la
   campanella viene attivata in quel frattempo, il banner arriva
   comunque prima del check. Dopo l'ora del check nessuna azione.
-- Appuntamento inserito o spostato quando mancano già 19 minuti
-  o meno al check: **nessun avviso in ritardo**. Solo il retry di
-  un tentativo già partito nella corsa dei 20 minuti può avvenire
-  nei minuti successivi.
+- Appuntamento inserito o spostato già dentro i 20 minuti
+  (anche nome manuale di prova) o corsa cron saltata/ritardata:
+  l'avviso parte **alla prima corsa successiva**, comunque prima
+  del check; anti-duplicati nel log, mai dopo l'ora del check.
   Appuntamento spostato a un nuovo orario dopo un avviso già
   consegnato: nuovo avviso 20 minuti prima del nuovo orario.
   Appuntamento eliminato prima della finestra: nessun avviso.
 
 ## Deploy
 
-1. Migrazione
+1. Migrazioni
    `supabase/migrations/20261219_notifica_coach_check_20_separata.sql`
-   in Supabase SQL Editor, prima del deploy. Idempotente.
+   e poi
+   `supabase/migrations/20261219_notifica_coach_check_20_nome_manuale.sql`
+   in Supabase SQL Editor, prima del deploy. Idempotenti.
 2. Env Vercel Production: `CRON_SECRET` già presente per gli
    altri promemoria, oltre a VAPID/Supabase per la campanella.
 3. Deploy con `vercel.json` che dichiara anche il cron
