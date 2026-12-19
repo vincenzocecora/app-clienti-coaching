@@ -189,26 +189,37 @@ const adesso20 = new Date('2026-12-19T16:40:00Z'); // Roma 17:40
   assert.equal(admin.log[0].tentativi, 2);
 }
 
-// Inserito quando mancano già 19 minuti o meno: nessun primo
-// invio in ritardo e nessun claim (17:41, 17:50 e 17:59 Roma
-// per check 18:00). Il retry sopra resta possibile solo perché
-// il log del tentativo delle 17:40 esiste già.
+// Inserito/spostato già dentro i 20 minuti (19, 10 e 1 minuto
+// prima) o prima corsa utile dopo un cron saltato: l'avviso parte
+// subito alla prima corsa, comunque prima del check, e la corsa
+// successiva non duplica. Era il caso del nome manuale di prova
+// inserito dentro la finestra: nessun avviso mai.
 for (const adesso of [
-  new Date('2026-12-19T16:41:00Z'),
-  new Date('2026-12-19T16:50:00Z'),
-  new Date('2026-12-19T16:59:00Z'),
+  new Date('2026-12-19T16:41:00Z'), // Roma 17:41, check 18:00
+  new Date('2026-12-19T16:50:00Z'), // Roma 17:50
+  new Date('2026-12-19T16:59:00Z'), // Roma 17:59
 ]) {
   const admin = creaAdmin([candidato]);
   let push = 0;
-  const esito = await eseguiNotificaCoachCheck20({
-    admin,
-    adesso,
-    inviaPush: async () => { push += 1; return { inviate: 1, fallite: 0, configurata: true }; },
-  });
+  const inviaPush = async () => { push += 1; return { inviate: 1, fallite: 0, configurata: true }; };
+  const esito = await eseguiNotificaCoachCheck20({ admin, adesso, inviaPush });
   assert.equal(esito.candidati, 1);
-  assert.equal(esito.risultati[0].esito, 'inserito-meno-20');
-  assert.equal(push, 0);
-  assert.equal(admin.log.length, 0);
+  assert.equal(esito.risultati[0].esito, 'inviato');
+  assert.equal(push, 1);
+  assert.equal(admin.log.length, 1);
+  const secondo = await eseguiNotificaCoachCheck20({
+    admin,
+    adesso: new Date(adesso.getTime() + 60000),
+    inviaPush,
+  });
+  // A check iniziato (17:59 + 1 minuto) nessun candidato; prima
+  // del check il log anti-duplicati blocca il secondo banner.
+  if (adesso.getTime() < new Date('2026-12-19T16:59:00Z').getTime()) {
+    assert.equal(secondo.risultati[0].esito, 'gia-inviato');
+  } else {
+    assert.equal(secondo.candidati, 0);
+  }
+  assert.equal(push, 1);
 }
 
 // Fuori finestra: 21 minuti prima e check già iniziato = niente.
@@ -225,7 +236,9 @@ for (const adesso of [new Date('2026-12-19T16:39:00Z'), new Date('2026-12-19T17:
   assert.equal(admin.log.length, 0);
 }
 
-// Nome manuale solo-calendario: stesso avviso, cliente_id nullo.
+// Nome manuale solo-calendario (non presente tra attivi/
+// disattivati): stesso avviso, cliente_id nullo, anche inserito
+// già dentro i 20 minuti.
 {
   const manuale = {
     soggetto_chiave: 'manuale:appuntamento-1',
@@ -237,17 +250,21 @@ for (const adesso of [new Date('2026-12-19T16:39:00Z'), new Date('2026-12-19T17:
   };
   const admin = creaAdmin([manuale]);
   const titoli = [];
+  const corpi = [];
   const esito = await eseguiNotificaCoachCheck20({
     admin,
-    adesso: adesso20,
+    adesso: new Date('2026-12-19T16:50:00Z'), // Roma 17:50, check 18:00
     inviaPush: async (client, coachId, opzioni) => {
       titoli.push(opzioni.titolo);
+      corpi.push(opzioni.corpo);
       return { inviate: 1, fallite: 0, configurata: true };
     },
   });
   assert.equal(esito.risultati[0].esito, 'inviato');
   assert.deepEqual(titoli, ['VINCENZO CECORA APP COACHING']);
+  assert.deepEqual(corpi, ['Luca Verdi · 18:00 · check']);
   assert.equal(admin.log[0].cliente_id, null);
+  assert.equal(admin.log[0].nome, 'Luca Verdi');
 }
 
 // --- Integrazione separata: cron, rotta, migrazione, docs ---
@@ -272,7 +289,7 @@ assert.equal(lib.includes('notifiche_dispositivi'), false);
 assert.match(lib, /titolo: 'VINCENZO CECORA APP COACHING'/);
 assert.match(lib, /corpo: `\$\{nome\} · \$\{ora\} · check`/);
 assert.match(lib, /titoloEsatto: true/);
-assert.match(lib, /inserito-meno-20/);
+assert.equal(lib.includes('inserito-meno-20'), false);
 assert.equal(lib.includes('Check tra 20 minuti —'), false);
 assert.equal(lib.includes('Orario check:'), false);
 
@@ -289,8 +306,20 @@ assert.match(migrazione, /not like 'trashed%'/);
 assert.match(migrazione, /grant execute on function public\.notifica_coach_check_20_candidati\(date, date\)/);
 assert.equal(/(create|alter|drop) table[^;]*(notifiche_dispositivi|messaggi|promemoria_check_log|promemoria_peso_log)/i.test(migrazione), false);
 
+const migrazioneManuale = leggi('supabase/migrations/20261219_notifica_coach_check_20_nome_manuale.sql');
+assert.match(migrazioneManuale, /create or replace function public\.notifica_coach_check_20_candidati\(date, date\)|create or replace function public\.notifica_coach_check_20_candidati\(/);
+assert.match(migrazioneManuale, /a\.nome_calendario is not null/);
+assert.match(migrazioneManuale, /char_length\(trim\(a\.nome_calendario\)\) between 1 and 120/);
+assert.equal(migrazioneManuale.includes("position(' ' in trim(a.nome_calendario))"), false);
+assert.match(migrazioneManuale, /left join public\.profiles p on p\.id = a\.cliente_id/);
+assert.match(migrazioneManuale, /coalesce\(p\.stato, ''\) like 'trashed%'/);
+assert.match(migrazioneManuale, /substring\(ora_check from 1 for 5\)/);
+assert.match(migrazioneManuale, /grant execute on function public\.notifica_coach_check_20_candidati\(date, date\)/);
+assert.equal(/(create|alter|drop) table/i.test(migrazioneManuale), false);
+
 const schema = leggi('supabase/schema.sql');
 assert.match(schema, /20261219_notifica_coach_check_20_separata\.sql/);
+assert.match(schema, /20261219_notifica_coach_check_20_nome_manuale\.sql/);
 assert.match(schema, /create table if not exists public\.notifica_coach_check_20_log/);
 assert.match(leggi('app/privacy/page.js'), /check è tra 20 minuti/);
 const pushServer = leggi('lib/push-server.js');
@@ -308,7 +337,8 @@ assert.match(lib, /SOLO una notifica push/);
 assert.match(lib, /nessun avviso dentro l'app/);
 assert.match(leggi('docs/notifica-coach-check-20.md'), /Rimozione completa/);
 assert.match(leggi('docs/notifica-coach-check-20.md'), /VINCENZO CECORA APP COACHING/);
-assert.match(leggi('docs/notifica-coach-check-20.md'), /nessun avviso in ritardo/);
+assert.match(leggi('docs/notifica-coach-check-20.md'), /prima corsa successiva/);
+assert.equal(leggi('docs/notifica-coach-check-20.md').includes('nessun avviso in ritardo'), false);
 assert.match(leggi('docs/notifica-coach-check-20.md'), /Solo \*\*notifica push\*\*/);
 assert.match(leggi('docs/notifica-coach-check-20.md'), /nessun avviso dentro l'app/);
 
