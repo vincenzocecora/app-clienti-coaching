@@ -129,7 +129,10 @@ function TastoOrarioScroll({ valore, onCambia, disabilitato, etichetta, stile, t
 // il calendario aperto sullo stesso mese e giorno selezionato.
 // Passate data e ora dell'appuntamento, solo il carattere del
 // nome cliente diventa grigio (#555, sfondo invariato); gli
-// appuntamenti futuri restano con nome nero.
+// appuntamenti futuri restano con nome nero. Riquadri omogenei:
+// celle giorno (vuote incluse) identiche, riga aggiunta e righe
+// appuntamento su colonne fisse (orario/nome/azioni), così la
+// lunghezza del nome non cambia larghezza o altezza dei riquadri.
 export default function CalendarioCoach({
   clienti, schede, appuntamentiSenzaScheda = [], promemoriaInviati = [], onSalvaCheck, onAssociaCheck,
 }) {
@@ -362,6 +365,16 @@ export default function CalendarioCoach({
   // Ricerca cliente nel calendario: carattere, padding e altezza
   // ridotti; orario e tasto + affiancati con la stessa altezza.
   const stileInput = { fontSize: 13, color: '#000', minWidth: 0 };
+  // Riquadri omogenei, grandezza attuale: celle giorno identiche
+  // (vuote incluse), righe su colonne fisse così orari, nomi e
+  // azioni hanno sempre la stessa dimensione tra loro.
+  const stileCellaGiorno = { width: '100%', height: 40, minHeight: 40, maxHeight: 40, boxSizing: 'border-box', borderRadius: 8 };
+  const stileCellaVuota = { ...stileCellaGiorno, background: '#f2f2f2', border: '1px solid #e3e3e3' };
+  const stileRigaAggiunta = { display: 'grid', gridTemplateColumns: '36px minmax(0, 1fr) 58px 36px', gap: 5, alignItems: 'stretch', width: '100%' };
+  const stileRigaAppuntamento = { display: 'grid', gridTemplateColumns: '58px minmax(0, 1fr) 36px 36px', gap: 5, alignItems: 'stretch', height: 36 };
+  const stileRiquadroRiga = { height: 36, minHeight: 36, maxHeight: 36, boxSizing: 'border-box', borderRadius: 8 };
+  const stileVoceElenco = { width: '100%', height: 48, minHeight: 48, maxHeight: 48, boxSizing: 'border-box', textAlign: 'left', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000', overflow: 'hidden' };
+  const stileTestoVoce = { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
 
   return (
     // Pull-to-refresh attivo su tutta la zona calendario: restano
@@ -380,12 +393,12 @@ export default function CalendarioCoach({
       <div
         onTouchStart={inizioTocco}
         onTouchEnd={fineTocco}
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 3, marginTop: 8, touchAction: 'pan-y' }}
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 3, marginTop: 8, touchAction: 'pan-y' }}
       >
         {GIORNI.map((g) => (
           <div key={g} style={{ textAlign: 'center', fontSize: 10, fontWeight: 700, color: '#666', padding: '2px 0' }}>{g}</div>
         ))}
-        {celle.map((iso, i) => (iso === null ? <div key={`vuota-${i}`} /> : (
+        {celle.map((iso, i) => (iso === null ? <div key={`vuota-${i}`} aria-hidden="true" style={stileCellaVuota} /> : (
           <button
             key={iso}
             type="button"
@@ -393,7 +406,7 @@ export default function CalendarioCoach({
             aria-label={titoloGiorno(iso)}
             aria-pressed={iso === giornoSel}
             style={{
-              minHeight: 40, padding: '3px 0 2px', borderRadius: 8, cursor: 'pointer',
+              ...stileCellaGiorno, padding: '3px 0 2px', cursor: 'pointer',
               border: iso === giornoSel ? '2px solid #4d0000' : '1px solid #d8d8d8',
               background: iso === giornoSel ? '#4d0000' : iso === oggiIso ? '#e6e6e6' : '#fff',
               color: iso === giornoSel ? '#fff' : '#000',
@@ -415,14 +428,14 @@ export default function CalendarioCoach({
       <h4 style={{ margin: '12px 0 6px', color: '#4d0000' }}>{titoloGiorno(giornoSel)}</h4>
       {(
         <div style={{ marginBottom: 6 }}>
-          <div style={{ display: 'flex', gap: 5, alignItems: 'center', width: '100%' }}>
+          <div style={stileRigaAggiunta}>
             <button
               type="button"
               aria-label="Elenco clienti attivi e disattivati"
               aria-expanded={elencoAperto}
               disabled={salvataggio}
               onClick={() => setElencoAperto(!elencoAperto)}
-              style={{ width: 36, minWidth: 36, height: 28, minHeight: 28, background: '#fff', border: '1px solid #b4b4b4', borderRadius: 6, cursor: 'pointer', color: '#4d0000', fontSize: 15, fontWeight: 800, lineHeight: 1, padding: 0 }}
+              style={{ width: 36, minWidth: 36, maxWidth: 36, height: 32, minHeight: 32, maxHeight: 32, boxSizing: 'border-box', background: '#fff', border: '1px solid #b4b4b4', borderRadius: 6, cursor: 'pointer', color: '#4d0000', fontSize: 15, fontWeight: 800, lineHeight: 1, padding: 0 }}
             >☰</button>
             <input
               type="text"
@@ -432,9 +445,10 @@ export default function CalendarioCoach({
               placeholder="Scrivi nome e cognome"
               autoComplete="off"
               className="no-zoom"
-              style={{ ...stileInput, flex: '1 1 auto', boxSizing: 'border-box', height: 28, minHeight: 28, padding: '2px 6px', lineHeight: 1 }}
+              style={{ ...stileInput, width: '100%', boxSizing: 'border-box', height: 32, minHeight: 32, maxHeight: 32, padding: '2px 6px', lineHeight: 1 }}
             />
             <TastoOrarioScroll
+              stile={{ width: 58, minWidth: 58, maxWidth: 58, height: 32, minHeight: 32, maxHeight: 32, boxSizing: 'border-box', padding: '2px 6px' }}
               valore={aggiunta.ora}
               disabilitato={salvataggio}
               onCambia={(ora) => { setAggiunta((v) => ({ ...v, ora })); setErrore(''); }}
@@ -453,7 +467,7 @@ export default function CalendarioCoach({
                 // giorno selezionato sopra nel calendario.
                 salva(voce, giornoSel, aggiunta.ora, () => setAggiunta({ clienteId: '', nomeManuale: '', testo: '', ora: '09:00' }));
               }}
-              style={{ width: 36, minWidth: 36, height: 28, minHeight: 28, padding: 0, fontSize: 16, lineHeight: 1 }}
+              style={{ width: 36, minWidth: 36, maxWidth: 36, height: 32, minHeight: 32, maxHeight: 32, boxSizing: 'border-box', padding: 0, fontSize: 16, lineHeight: 1 }}
             >+</button>
           </div>
           {elencoAperto && (
@@ -469,10 +483,10 @@ export default function CalendarioCoach({
                         type="button"
                         disabled={salvataggio}
                         onClick={() => { setAggiunta({ ...aggiunta, clienteId: voce.cliente.id, nomeManuale: '', testo: nomeCliente(voce.cliente) }); setElencoAperto(false); setErrore(''); }}
-                        style={{ width: '100%', textAlign: 'left', background: '#fff', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000' }}
+                        style={{ ...stileVoceElenco, background: '#fff' }}
                       >
-                        <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{nomeCliente(voce.cliente)}</span>
-                        <span style={{ display: 'block', fontSize: 11, color: '#666', marginTop: 1 }}>
+                        <span style={{ ...stileTestoVoce, fontSize: 13, fontWeight: 700 }}>{nomeCliente(voce.cliente)}</span>
+                        <span style={{ ...stileTestoVoce, fontSize: 11, color: '#666', marginTop: 1 }}>
                           {voce.scheda ? 'Scheda presente · sincronizza Prossimo check' : 'Senza programmazione · solo calendario'}
                           {dataIsoValida(voce.data) ? ' · check già presente' : ''}
                         </span>
@@ -490,10 +504,10 @@ export default function CalendarioCoach({
                   key={voce.cliente.id}
                   type="button"
                   onClick={() => { setAggiunta({ ...aggiunta, clienteId: voce.cliente.id, nomeManuale: '', testo: nomeCliente(voce.cliente) }); setElencoAperto(false); setErrore(''); }}
-                  style={{ width: '100%', textAlign: 'left', background: '#fff', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000' }}
+                  style={{ ...stileVoceElenco, background: '#fff' }}
                 >
-                  <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{nomeCliente(voce.cliente)}</span>
-                  <span style={{ display: 'block', fontSize: 11, color: '#666', marginTop: 1 }}>
+                  <span style={{ ...stileTestoVoce, fontSize: 13, fontWeight: 700 }}>{nomeCliente(voce.cliente)}</span>
+                  <span style={{ ...stileTestoVoce, fontSize: 11, color: '#666', marginTop: 1 }}>
                     {voce.manuale ? 'Non registrato · solo calendario' : `${voce.cliente.stato === 'disabled' ? 'Disattivato' : 'Attivo'} · ${voce.scheda ? 'Scheda presente · sincronizza Prossimo check' : 'Senza programmazione · solo calendario'}`}
                     {dataIsoValida(voce.data) ? ' · check già presente' : ''}
                   </span>
@@ -505,10 +519,10 @@ export default function CalendarioCoach({
             <button
               type="button"
               onClick={() => { setAggiunta({ ...aggiunta, clienteId: '', nomeManuale, testo: nomeManuale }); setErrore(''); }}
-              style={{ width: '100%', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000', marginTop: 5 }}
+              style={{ ...stileVoceElenco, background: '#e6e6e6', marginTop: 5 }}
             >
-              <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>Inserisci “{nomeManuale}” solo nel calendario</span>
-              <span style={{ display: 'block', fontSize: 11, color: '#666', marginTop: 1 }}>Persona non presente o omonimo non registrato · se si registra con lo stesso nome e cognome, l’appuntamento si associa al suo profilo</span>
+              <span style={{ ...stileTestoVoce, fontSize: 13, fontWeight: 700 }}>Inserisci “{nomeManuale}” solo nel calendario</span>
+              <span style={{ ...stileTestoVoce, fontSize: 11, color: '#666', marginTop: 1 }}>Persona non presente o omonimo non registrato · se si registra con lo stesso nome e cognome, l’appuntamento si associa al suo profilo</span>
             </button>
           )}
         </div>
@@ -525,16 +539,16 @@ export default function CalendarioCoach({
         const coloreNome = passato ? '#555' : '#000';
         return (
         <div key={a.cliente.id} style={{ marginBottom: 5 }}>
-          <div style={{ display: 'flex', alignItems: 'stretch', gap: 5 }}>
+          <div style={stileRigaAppuntamento}>
             <TastoOrarioScroll
               valore={oraLocale[a.cliente.id] || a.ora || '09:00'}
               testo={oraLocale[a.cliente.id] || a.ora || '--:--'}
               etichetta={`Modifica orario ${nomeCliente(a.cliente)}, scorri sul tasto per cambiarlo a intervalli di 30 minuti`}
               onCambia={(ora) => cambiaOraFissata(a, ora)}
-              stile={{ background: '#e6e6e6', borderRadius: 8, padding: '7px 8px', minWidth: 52, height: 'auto', minHeight: 0 }}
+              stile={{ ...stileRiquadroRiga, background: '#e6e6e6', padding: '0 6px', width: 58, minWidth: 58, maxWidth: 58 }}
             />
             {a.manuale ? (
-              <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 8, padding: '0 4px 0 10px', color: '#000' }}>
+              <div style={{ ...stileRiquadroRiga, minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', padding: '0 4px 0 10px', color: '#000', overflow: 'hidden' }}>
                 <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: 13, fontWeight: 700, color: coloreNome, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
                 <button
                   type="button"
@@ -545,7 +559,7 @@ export default function CalendarioCoach({
                     if (associa?.id === a.cliente.id) { setAssocia(null); setMenuClienteId(null); }
                     else { setMenuClienteId(a.cliente.id); setConfermaEliminaId(null); setAssocia({ id: a.cliente.id, testo: '', confermaId: '' }); setErrore(''); }
                   }}
-                  style={{ flex: '0 0 auto', alignSelf: 'stretch', width: 34, minWidth: 34, background: 'transparent', border: 'none', cursor: 'pointer', color: '#4d0000', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+                  style={{ flex: '0 0 auto', alignSelf: 'stretch', width: 34, minWidth: 34, maxWidth: 34, height: '100%', background: 'transparent', border: 'none', cursor: 'pointer', color: '#4d0000', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
                 >
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="9" cy="8" r="3.2" />
@@ -559,9 +573,9 @@ export default function CalendarioCoach({
                 type="button"
                 onClick={() => { setMenuClienteId(menuClienteId === a.cliente.id ? null : a.cliente.id); setConfermaEliminaId(null); setAssocia(null); }}
                 aria-expanded={menuClienteId === a.cliente.id}
-                style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000' }}
+                style={{ ...stileRiquadroRiga, width: '100%', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', padding: '0 10px', cursor: 'pointer', color: '#000', overflow: 'hidden' }}
               >
-                <span style={{ fontSize: 13, fontWeight: 700, color: coloreNome, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
+                <span style={{ minWidth: 0, fontSize: 13, fontWeight: 700, color: coloreNome, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
               </button>
             )}
             <button
@@ -569,12 +583,12 @@ export default function CalendarioCoach({
               aria-label={`Cambia data ${nomeCliente(a.cliente)}`}
               disabled={salvataggio}
               onClick={async () => { const ora = await completaOraInAttesa(a); setPopupData({ appuntamento: { ...a, ora }, meseVista: { anno: Number(a.data.slice(0, 4)), mese: Number(a.data.slice(5, 7)) - 1 }, dataSel: a.data }); setConfermaEliminaId(null); setErrore(''); }}
-              style={{ position: 'relative', width: 36, minWidth: 36, background: '#fff', border: '1px solid #4d0000', borderRadius: 8, cursor: 'pointer', color: '#4d0000', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+              style={{ ...stileRiquadroRiga, position: 'relative', width: 36, minWidth: 36, maxWidth: 36, background: '#fff', border: '1px solid #4d0000', cursor: 'pointer', color: '#4d0000', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
               <span aria-hidden="true" style={{ position: 'absolute', top: 3, right: 3, width: 7, height: 7, borderRadius: '50%', background: '#4d0000', border: '1px solid #fff' }} />
             </button>
-            <div style={{ position: 'relative', flex: '0 0 auto', display: 'flex' }}>
+            <div style={{ position: 'relative', width: 36, minWidth: 36, maxWidth: 36, height: 36, display: 'flex' }}>
               <button
                 type="button"
                 aria-label={`Elimina appuntamento ${nomeCliente(a.cliente)}`}
@@ -599,7 +613,7 @@ export default function CalendarioCoach({
                   }
                   setAssocia(null);
                 }}
-                style={{ width: 36, minWidth: 36, background: '#4d0000', border: 'none', borderRadius: 8, cursor: 'pointer', color: '#fff', fontSize: 15, fontWeight: 800, padding: 0 }}
+                style={{ ...stileRiquadroRiga, width: 36, minWidth: 36, maxWidth: 36, background: '#4d0000', border: 'none', cursor: 'pointer', color: '#fff', fontSize: 15, fontWeight: 800, padding: 0 }}
               >×</button>
               {confermaEliminaId === a.cliente.id && (
                 <div
@@ -651,7 +665,7 @@ export default function CalendarioCoach({
                     placeholder="Cerca cliente da associare"
                     autoComplete="off"
                     className="no-zoom"
-                    style={{ ...stileInput, width: '100%', boxSizing: 'border-box', height: 28, minHeight: 28, padding: '2px 6px', lineHeight: 1 }}
+                    style={{ ...stileInput, width: '100%', boxSizing: 'border-box', height: 32, minHeight: 32, maxHeight: 32, padding: '2px 6px', lineHeight: 1 }}
                   />
                   {associa.testo.trim() && suggerimentiAssocia.length === 0 && (
                     <p className="etichetta" style={{ margin: '5px 0 0' }}>Nessun cliente trovato.</p>
@@ -664,10 +678,10 @@ export default function CalendarioCoach({
                           type="button"
                           disabled={salvataggio}
                           onClick={() => scegliAssociazione(a, voce)}
-                          style={{ width: '100%', textAlign: 'left', background: '#fff', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000' }}
+                          style={{ ...stileVoceElenco, background: '#fff' }}
                         >
-                          <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{nomeCliente(voce.cliente)}</span>
-                          <span style={{ display: 'block', fontSize: 11, color: '#666', marginTop: 1 }}>
+                          <span style={{ ...stileTestoVoce, fontSize: 13, fontWeight: 700 }}>{nomeCliente(voce.cliente)}</span>
+                          <span style={{ ...stileTestoVoce, fontSize: 11, color: '#666', marginTop: 1 }}>
                             {voce.scheda ? 'Scheda presente · sincronizza Prossimo check' : 'Senza programmazione · solo calendario'}
                             {dataIsoValida(voce.data) ? ' · check già presente' : ''}
                           </span>
@@ -730,12 +744,12 @@ export default function CalendarioCoach({
                   const dy = t.clientY - inizio.y;
                   if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.5) spostaPopup(dx < 0 ? 1 : -1);
                 }}
-                style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 3, marginTop: 8, touchAction: 'pan-y' }}
+                style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 3, marginTop: 8, touchAction: 'pan-y' }}
               >
                 {GIORNI.map((g) => (
                   <div key={g} style={{ textAlign: 'center', fontSize: 10, fontWeight: 700, color: '#666', padding: '2px 0' }}>{g}</div>
                 ))}
-                {cellePopup.map((iso, i) => (iso === null ? <div key={`vuota-popup-${i}`} /> : (
+                {cellePopup.map((iso, i) => (iso === null ? <div key={`vuota-popup-${i}`} aria-hidden="true" style={stileCellaVuota} /> : (
                   <button
                     key={iso}
                     type="button"
@@ -743,7 +757,7 @@ export default function CalendarioCoach({
                     aria-label={titoloGiorno(iso)}
                     aria-pressed={iso === popupData.dataSel}
                     style={{
-                      minHeight: 40, padding: '3px 0 2px', borderRadius: 8, cursor: 'pointer',
+                      ...stileCellaGiorno, padding: '3px 0 2px', cursor: 'pointer',
                       border: iso === popupData.dataSel ? '2px solid #4d0000' : '1px solid #d8d8d8',
                       background: iso === popupData.dataSel ? '#4d0000' : iso === oggiIso ? '#e6e6e6' : '#fff',
                       color: iso === popupData.dataSel ? '#fff' : '#000',
@@ -762,9 +776,9 @@ export default function CalendarioCoach({
               <h4 style={{ margin: '12px 0 6px', color: '#4d0000' }}>Appuntamenti di {titoloGiorno(popupData.dataSel).toLowerCase()}</h4>
               {elencoSel.length === 0 && <p className="etichetta">Nessun appuntamento.</p>}
               {elencoSel.map((altro) => (
-                <div key={altro.cliente.id} style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', marginBottom: 5 }}>
-                  <strong style={{ color: '#4d0000', fontSize: 13, minWidth: 44 }}>{altro.ora || '--:--'}</strong>
-                  <span style={{ fontSize: 13, fontWeight: 700 }}>{nomeCliente(altro.cliente)}{altro.cliente.id === a.cliente.id ? ' (questo appuntamento)' : ''}</span>
+                <div key={altro.cliente.id} style={{ ...stileRiquadroRiga, display: 'grid', gridTemplateColumns: '52px minmax(0, 1fr)', alignItems: 'center', gap: 10, background: '#e6e6e6', border: '1px solid #b4b4b4', padding: '0 10px', marginBottom: 5, overflow: 'hidden' }}>
+                  <strong style={{ color: '#4d0000', fontSize: 13, width: 52, minWidth: 52, maxWidth: 52 }}>{altro.ora || '--:--'}</strong>
+                  <span style={{ minWidth: 0, fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(altro.cliente)}{altro.cliente.id === a.cliente.id ? ' (questo appuntamento)' : ''}</span>
                 </div>
               ))}
               {errore && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginTop: 8 }}>{errore}</div>}
