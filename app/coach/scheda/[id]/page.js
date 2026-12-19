@@ -163,13 +163,13 @@ export default function EditorScheda() {
       <div>
         <div className="errore">Questa scheda è nel Cestino e non è visibile al cliente.</div>
         <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-          <button className="btn" onClick={async () => {
+          <button className="btn btn-invertito-coach" onClick={async () => {
             const rest = { ...dati };
             delete rest.cestinata;
             await supabase.from('schede').update({ dati: rest, updated_at: new Date().toISOString() }).eq('id', params.id);
             setDati(rest);
           }}>Ripristina scheda</button>
-          <button className="btn secondario" onClick={() => router.push('/coach')}>← Torna al pannello</button>
+          <button className="btn secondario btn-invertito-coach" onClick={() => router.push('/coach')}>← Torna al pannello</button>
         </div>
       </div>
     );
@@ -178,7 +178,7 @@ export default function EditorScheda() {
   return (
     <div>
       <div className="no-stampa barra-fissa barra-editor" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button className="btn" onClick={salva}>Salva</button>
+        <button className="btn btn-salva-invariato" onClick={salva}>Salva</button>
         <button className="btn secondario" onClick={annullaUltima} disabled={storia.length === 0} title="Annulla operazione" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
         <button className="btn secondario" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
         <button className="btn secondario" onClick={() => router.push('/coach')}>← Torna al pannello</button>
@@ -192,7 +192,7 @@ export default function EditorScheda() {
         <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.28, pointerEvents: 'none', zIndex: 0 }} />
         <div className="no-stampa" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
           <h3 style={{ margin: 0, color: '#4d0000' }}>ANTEPRIMA CLIENTE</h3>
-          <button type="button" className="btn" aria-expanded={anteprimaClienteVisibile} aria-controls="anteprima-cliente-editor" onClick={() => setAnteprimaClienteVisibile((v) => !v)}>{anteprimaClienteVisibile ? 'Nascondi' : 'Mostra'}</button>
+          <button type="button" className="btn btn-invertito-coach" aria-expanded={anteprimaClienteVisibile} aria-controls="anteprima-cliente-editor" onClick={() => setAnteprimaClienteVisibile((v) => !v)}>{anteprimaClienteVisibile ? 'Nascondi' : 'Mostra'}</button>
         </div>
         <div id="anteprima-cliente-editor" className={anteprimaClienteVisibile ? undefined : 'anteprima-cliente-nascosta'}>
           <div style={{ position: 'relative', zIndex: 1 }}>
@@ -205,8 +205,8 @@ export default function EditorScheda() {
         </div>
       </div>
       <div className="no-stampa" style={{ display: 'flex', gap: 8, marginTop: 24, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button className="btn" onClick={copiaProgrammi}>Copia programma</button>
-        <button className="btn" onClick={incollaProgrammi} disabled={!programmiCopiati} title={programmiCopiati ? `Incolla i programmi ${(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')}` : 'Prima copia un programma da un\'altra scheda'}>Incolla programma</button>
+        <button className="btn btn-invertito-coach" onClick={copiaProgrammi}>Copia programma</button>
+        <button className="btn btn-invertito-coach" onClick={incollaProgrammi} disabled={!programmiCopiati} title={programmiCopiati ? `Incolla i programmi ${(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')}` : 'Prima copia un programma da un\'altra scheda'}>Incolla programma</button>
         {programmiCopiati && <span className="etichetta">Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi)</span>}
       </div>
     </div>
