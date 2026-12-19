@@ -1,8 +1,8 @@
-// Editor, Integrazione: dosaggi modificabili con lo stesso carattere e
-// la stessa impostazione dei riquadri di Attivazione e Defaticamento
-// (carattere piccolo, poche righe visibili, swipe col dito dentro il
-// riquadro per vedere il resto), niente doppione fisso sotto il nome
-// degli integratori. Scheda cliente e resto invariati.
+// Editor, Integrazione: righe assottigliate con carattere di nomi e
+// dosaggi ridotto insieme allo spessore; dosaggio basso con una riga
+// visibile e swipe col dito dentro il riquadro per vedere il resto,
+// niente doppione fisso sotto il nome degli integratori. Scheda
+// cliente e resto invariati.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -21,11 +21,12 @@ assert.ok(
   'dose standard precompilata nel dosaggio modificabile come prima',
 );
 
-// Dosaggio modificabile: textarea a poche righe (2, come le note di
-// Attivazione/Defaticamento), non piu campo che si allunga da solo.
+// Riga assottigliata dedicata, dosaggio modificabile a una riga
+// visibile, non piu campo che si allunga da solo.
+assert.ok(editor.includes('<div key={supp.nome} className="riga-integrazione-editor">'), 'riga integrazione dedicata');
 assert.ok(
-  editor.includes('<textarea className="dosaggio-integrazione-editor" rows={2} value={riga.note || \'\'}'),
-  'dosaggio in textarea rows=2 come le note attivazione/defaticamento',
+  editor.includes('<textarea className="dosaggio-integrazione-editor" rows={1} value={riga.note || \'\'}'),
+  'dosaggio in textarea rows=1, una riga visibile',
 );
 assert.ok(editor.includes('placeholder="Quantità e modalità"'), 'placeholder dosaggio invariato');
 assert.ok(editor.includes('aria-label={`Dosaggio ${supp.nome}`}'), 'aria dosaggio');
@@ -34,19 +35,20 @@ assert.ok(
   'dosaggio mostrato solo se integratore selezionato, come prima',
 );
 
-// Stesso carattere e stessa impostazione dei riquadri di Attivazione e
-// Defaticamento: textarea delle tabelle 12.5px, padding 5px 6px,
-// min-height 0; swipe verticale dentro il riquadro per il resto.
+// Spessore ridotto e carattere ridotto insieme: riga compatta,
+// nome 11.5px in grassetto allineato alla casella da 14px, dosaggio
+// alto 28px con carattere 11.5px e swipe verticale per il resto.
 assert.ok(
-  css.includes('.tabella input, .tabella select, .tabella textarea { font-size: 12.5px; }'),
-  'riferimento carattere attivazione/defaticamento',
+  css.includes('.riga-integrazione-editor { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }'),
+  'riga integrazione assottigliata e compatta',
 );
-assert.ok(css.includes('.tabella textarea { min-height: 0; padding: 5px 6px; }'), 'riferimento riquadro attivazione/defaticamento');
+assert.ok(css.includes('input.casella-integratore-editor { flex: 0 0 auto; width: 14px; height: 14px; min-height: 0; margin: 0; padding: 0; }'), 'casella integratore ridotta');
+assert.ok(css.includes('.nome-integratore-editor { font-size: 11.5px; font-weight: 700; line-height: 1.2; }'), 'nome integratore carattere ridotto in grassetto');
 assert.ok(
   css.includes(
-    'textarea.dosaggio-integrazione-editor { flex: 1 1 0; min-width: 0; width: auto; font-size: 12.5px; line-height: 1.35; min-height: 0; padding: 5px 6px; resize: none; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }',
+    'textarea.dosaggio-integrazione-editor { flex: 1 1 0; min-width: 0; width: auto; height: 28px; font-size: 11.5px; line-height: 1.2; min-height: 0; padding: 3px 6px; resize: none; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }',
   ),
-  'dosaggio carattere piccolo, poche righe, swipe dentro il riquadro',
+  'dosaggio basso, carattere ridotto, swipe dentro il riquadro',
 );
 // La regola mobile generale (16px) non deve ingrandire il dosaggio:
 // il selettore con classe batte quello per elemento.
@@ -61,5 +63,6 @@ assert.ok(
 // Scheda cliente invariata: integrazione in sola lettura come prima.
 assert.ok(cliente.includes('<h2>Integrazione</h2>'), 'integrazione cliente invariata');
 assert.ok(!cliente.includes('dosaggio-integrazione-editor'), 'classe dosaggio solo editor');
+assert.ok(!cliente.includes('riga-integrazione-editor'), 'riga assottigliata solo editor');
 
 console.log('test-editor-integrazione: ok');

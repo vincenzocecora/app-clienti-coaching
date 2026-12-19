@@ -33,12 +33,12 @@ input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var
    in linea con i riquadri ON/OFF, carattere interno ridotto. */
 .tabella.tabella-macro-editor td { padding: 2px 4px; vertical-align: middle; }
 .tabella.tabella-macro-editor input, .tabella.tabella-macro-editor textarea { font-size: 12px; min-height: 28px; padding: 3px 5px; }
-/* Solo editor, Integrazione: dosaggi modificabili con lo stesso carattere
-   e la stessa impostazione dei riquadri di Attivazione e Defaticamento
-   (textarea delle tabelle: 12.5px, padding 5px 6px). Poche righe
-   visibili, il resto del testo si vede con lo swipe col dito dentro il
-   riquadro, senza allungare la riga. */
-textarea.dosaggio-integrazione-editor { flex: 1 1 0; min-width: 0; width: auto; font-size: 12.5px; line-height: 1.35; min-height: 0; padding: 5px 6px; resize: none; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+/* Solo editor, Integrazione: righe assottigliate, carattere di nomi e
+   dosaggi ridotto insieme allo spessore. Dosaggio basso con una riga
+   visibile, il resto del testo si vede con lo swipe col dito dentro
+   il riquadro, senza allungare la riga. */
+.riga-integrazione-editor { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+textarea.dosaggio-integrazione-editor { flex: 1 1 0; min-width: 0; width: auto; height: 28px; font-size: 11.5px; line-height: 1.2; min-height: 0; padding: 3px 6px; resize: none; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 /* Solo editor: Cliente/Data scheda, intere Plicometria/Circonferenze/BIA
    e Prossimo check/Orario con riquadri e carattere interno come
    ANAGRAFICA (12.5px, min-height 30px, padding 3px 6px). Cliente e
@@ -83,8 +83,13 @@ textarea.note-macro-editor { font-size: 12.5px; line-height: 1.35; padding: 5px 
 button.x.x-riga-editor { background: none; border: none; font-size: 11px; font-weight: 800; line-height: 1; width: auto; min-width: 0; height: 1em; min-height: 0; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
 button.x.x-riga-editor.x-prossimo-check-editor { align-self: end; height: 30px; margin-bottom: 0; }
 /* Solo editor: bottoni Aggiungi riga/cardio/esercizio/programma
-   rimpiccioliti, carattere interno ridotto insieme. */
+   rimpiccioliti, carattere interno ridotto insieme. Colore e stile
+   come il tasto "+ Crea alimento" della Calcolatrice Macro: fondo
+   bianco semitrasparente, testo bordeaux in grassetto e bordo
+   bordeaux tratteggiato. Il selettore completo batte l'inversione
+   colori dei tasti secondari dell'editor; dimensione invariata. */
 .btn.btn-aggiungi-editor { font-size: 11.5px; line-height: 1.2; min-height: 30px; padding: 4px 8px; }
+.scheda-editor .btn.secondario.btn-aggiungi-editor { background: rgba(255,255,255,.55); color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; font-weight: 700; }
 /* Solo editor: tutti i caratteri dentro i riquadri allineati a sinistra
    e centrati in verticale rispetto all'altezza del riquadro. Input e
    select centrano il testo da soli; nelle textarea align-content
@@ -95,9 +100,9 @@ button.x.x-riga-editor.x-prossimo-check-editor { align-self: end; height: 30px; 
 .scheda-editor textarea { align-content: center; }
 /* Solo editor, Integrazione: nome integratore in grassetto, allineato
    in verticale alla sua casella a spunta. */
-label.integratore-editor { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; margin-bottom: 0; cursor: pointer; }
-input.casella-integratore-editor { flex: 0 0 auto; width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; }
-.nome-integratore-editor { font-weight: 700; line-height: 1.35; }
+label.integratore-editor { display: flex; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; margin-bottom: 0; cursor: pointer; }
+input.casella-integratore-editor { flex: 0 0 auto; width: 14px; height: 14px; min-height: 0; margin: 0; padding: 0; }
+.nome-integratore-editor { font-size: 11.5px; font-weight: 700; line-height: 1.2; }
 /* Solo editor, Attivazione e Defaticamento: la nota si adatta allo
    spessore del resto della riga (una riga, stessa altezza degli altri
    riquadri), mai il contrario. Il resto del testo si vede con lo

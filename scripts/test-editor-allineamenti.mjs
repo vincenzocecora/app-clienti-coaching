@@ -36,14 +36,14 @@ assert.ok(editor.includes('<label className="integratore-editor">'), 'riga integ
 assert.ok(editor.includes('<input type="checkbox" className="casella-integratore-editor"'), 'casella integratore dedicata');
 assert.ok(editor.includes('<span className="nome-integratore-editor">{supp.nome}</span>'), 'nome integratore dedicato');
 assert.ok(
-  css.includes('label.integratore-editor { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; margin-bottom: 0; cursor: pointer; }'),
+  css.includes('label.integratore-editor { display: flex; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; margin-bottom: 0; cursor: pointer; }'),
   'nome allineato in verticale alla casella',
 );
 assert.ok(
-  css.includes('input.casella-integratore-editor { flex: 0 0 auto; width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; }'),
+  css.includes('input.casella-integratore-editor { flex: 0 0 auto; width: 14px; height: 14px; min-height: 0; margin: 0; padding: 0; }'),
   'casella a spunta senza altezza che sposti il nome',
 );
-assert.ok(css.includes('.nome-integratore-editor { font-weight: 700; line-height: 1.35; }'), 'nome integratore in grassetto');
+assert.ok(css.includes('.nome-integratore-editor { font-size: 11.5px; font-weight: 700; line-height: 1.2; }'), 'nome integratore carattere ridotto in grassetto');
 assert.ok(!cliente.includes('nome-integratore-editor'), 'cliente senza nome integratore editor');
 
 // Note Attivazione/Defaticamento: una riga, si adattano allo spessore
