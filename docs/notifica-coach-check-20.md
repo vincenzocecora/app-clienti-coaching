@@ -20,9 +20,10 @@ cliente o promemoria peso.
   - altrimenti appuntamento solo-calendario del cliente
     registrato (approvato, disattivato o in attesa, mai cestinato);
   - nome manuale non registrato presente solo in calendario.
-- Solo **banner push** agli account coach approvati con
-  campanella attiva, tramite `inviaPushAccount` esistente.
-  Nessun messaggio in chat. Contenuto:
+- Solo **notifica push** sullo schermo e nella barra notifiche
+  del telefono, agli account coach approvati con campanella
+  attiva, tramite `inviaPushAccount` esistente. Nessun messaggio
+  in chat e nessun avviso dentro l'app. Contenuto:
 
   - titolo: `VINCENZO CECORA APP COACHING`
   - corpo: `{nome e cognome} · {hh:mm} · check`
