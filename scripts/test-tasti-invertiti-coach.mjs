@@ -1,0 +1,57 @@
+// Pannello ed editor coach: inversione dei soli colori dei tasti.
+// Primari bordeaux/bianchi -> bianchi/bordeaux, secondari
+// bianchi/bordeaux -> bordeaux/bianchi, pericolo -> bordeaux/bianco.
+// Salva e campanella invariati; anteprima/scheda cliente non toccate.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const radice = new URL('../', import.meta.url);
+const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
+const css = leggi('app/globals.css');
+const pannello = leggi('app/coach/page.js');
+const editorPagina = leggi('app/coach/scheda/[id]/page.js');
+const editor = leggi('components/SchedaEditor.js');
+const note = leggi('components/NoteGenerali.js');
+const campanella = leggi('components/CampanellaNotifiche.js');
+const schedaCliente = leggi('components/SchedaView.js');
+
+assert.ok(css.includes('.pannello-coach .btn, .barra-editor .btn, .scheda-editor .btn, .btn.btn-invertito-coach { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }'), 'primari pannello/editor bianchi/bordeaux');
+assert.ok(css.includes('.pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%); color: #fff; border: 1px solid #fff; }'), 'secondari pannello/editor bordeaux/bianchi');
+assert.ok(css.includes('.pannello-coach .btn.pericolo, .barra-editor .btn.pericolo, .scheda-editor .btn.pericolo, .btn.btn-invertito-coach.pericolo { background: #4d0000; color: #fff; border: 1px solid #fff; }'), 'pericolo pannello bordeaux/bianco');
+assert.ok(css.includes('.btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }'), 'base cliente/resto invariata');
+
+// Anteprima approvata pannello: Nuova scheda e Apri bianchi,
+// Invia bianco senza più fondo bordeaux inline.
+assert.ok(pannello.includes('className="btn secondario btn-bianco-coach" onClick={() => nuovaScheda(cliente)}>Nuova scheda</button>'), 'Nuova scheda bianca');
+assert.ok(pannello.includes('className="btn secondario btn-bianco-coach" style={{ textDecoration:'), 'Apri bianco');
+assert.ok(pannello.includes("style={{ opacity: chatInInvio[cliente.id] ? 0.6 : 1 }}"), 'Invia senza colori inline');
+assert.ok(!pannello.includes("background: '#4d0000', color: '#fff', opacity: chatInInvio"), 'Invia non più bordeaux');
+assert.equal(pannello.split("{ background: '#fff', color: '#4d0000', border: '1px solid #4d0000' }").length - 1, 3, 'calendario/bilancia/ordina aperti bianchi');
+
+// Editor: Salva invariato, Mostra/Copia/Incolla bianchi,
+// Aggiungi secondari dentro scheda-editor quindi bordeaux.
+assert.ok(editorPagina.includes('className="btn btn-salva-invariato" onClick={salva}>Salva</button>'), 'Salva con classe invariata');
+assert.ok(css.includes('.barra-editor .btn.btn-salva-invariato { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%); color: #fff; border: none; }'), 'Salva colori originali');
+assert.ok(editorPagina.includes('className="btn btn-invertito-coach" aria-expanded={anteprimaClienteVisibile}'), 'Mostra/Nascondi bianco');
+assert.ok(editorPagina.includes('className="btn btn-invertito-coach" onClick={copiaProgrammi}>Copia programma</button>'), 'Copia programma bianco');
+assert.ok(editorPagina.includes('className="btn btn-invertito-coach" onClick={incollaProgrammi}'), 'Incolla programma bianco');
+assert.ok(editor.includes('<div className="scheda-editor">'), 'editor scoped');
+assert.ok(editor.includes('className="btn secondario btn-aggiungi-editor"'), 'Aggiungi secondari editor');
+
+// Conferma nota/feedback: invertita solo in editor (compatta),
+// intestazione Note generali invariata anche lato cliente.
+assert.ok(note.includes("className={compatta ? 'conferma-nota-editor' : undefined}"), 'conferma solo editor');
+assert.ok(css.includes('.conferma-nota-editor .btn-conferma-annulla { background: #4d0000 !important; color: #fff !important; border-color: #fff !important; }'), 'Annulla conferma bordeaux');
+assert.ok(css.includes('.conferma-nota-editor .btn-conferma-elimina { background: #fff !important; color: #4d0000 !important; border-color: #4d0000 !important; }'), 'Elimina conferma bianco');
+assert.ok(note.includes("background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff'"), 'intestazione note invariata');
+
+// Campanella invariata: tasto senza classe btn, stessi stili inline;
+// eventuale SI/NO ripristinato ai colori originali nel pannello.
+assert.ok(campanella.includes("style={{ background: 'none', border: '1px solid rgba(255,255,255,.5)', color: '#fff'"), 'campanella stili originali');
+assert.ok(css.includes('.pannello-coach .richiesta-notifiche .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }'), 'richiesta notifiche invariata');
+
+// Anteprima cliente/scheda cliente fuori dallo scope invertito.
+assert.ok(!schedaCliente.includes('btn-invertito-coach'), 'scheda cliente non invertita');
+assert.ok(!css.includes('.scheda-view .btn'), 'nessuno scope scheda cliente');
+
+console.log('test-tasti-invertiti-coach: ok');

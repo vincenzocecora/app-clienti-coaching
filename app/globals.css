@@ -125,6 +125,24 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .btn { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 .btn.pericolo { background: #8a1a1a; }
+/* Pannello ed editor coach: inversione dei soli colori dei tasti.
+   Primari bordeaux/bianchi -> bianchi/bordeaux; secondari
+   bianchi/bordeaux -> bordeaux/bianchi; pericolo -> bordeaux/bianco.
+   Campanella e Salva restano invariati (regole dedicate sotto);
+   anteprima cliente e scheda cliente non sono toccate. */
+.pannello-coach .btn, .barra-editor .btn, .scheda-editor .btn, .btn.btn-invertito-coach { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
+.pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%); color: #fff; border: 1px solid #fff; }
+.pannello-coach .btn.pericolo, .barra-editor .btn.pericolo, .scheda-editor .btn.pericolo, .btn.btn-invertito-coach.pericolo { background: #4d0000; color: #fff; border: 1px solid #fff; }
+/* Come anteprima approvata: Nuova scheda e Apri restano bianchi/bordeaux. */
+.pannello-coach .btn.btn-bianco-coach { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
+/* Salva invariato: stesso fondo, testo e bordo di prima. */
+.barra-editor .btn.btn-salva-invariato { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%); color: #fff; border: none; }
+/* Campanella invariata, compresa l'eventuale richiesta SI/NO. */
+.pannello-coach .richiesta-notifiche .btn { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%); color: #fff; border: none; }
+.pannello-coach .richiesta-notifiche .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
+/* Conferma eliminazione nota/feedback solo nell'editor: colori invertiti. */
+.conferma-nota-editor .btn-conferma-annulla { background: #4d0000 !important; color: #fff !important; border-color: #fff !important; }
+.conferma-nota-editor .btn-conferma-elimina { background: #fff !important; color: #4d0000 !important; border-color: #4d0000 !important; }
 .btn:disabled { opacity: .55; cursor: default; }
 .card { background: #fff; border: 1px solid var(--bordo); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
 .sezione { border: 2px solid var(--bordeaux); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
