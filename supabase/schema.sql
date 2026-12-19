@@ -16,7 +16,10 @@
 -- (appuntamenti calendario clienti senza programmazione + lettura
 -- coach del log promemoria per l'avviso solo-coach) e
 -- 20261218_calendario_nome_non_registrato.sql (nome e cognome non
--- presente/omonimo solo calendario, associazione alla registrazione).
+-- presente/omonimo solo calendario, associazione alla registrazione) e
+-- per ultimissima 20261219_promemoria_peso_separato.sql (promemoria
+-- peso settimanale separato: assegnazioni coach giorno/orario + log
+-- anti-duplicati + RPC candidati, campanella/chat/check intatti).
 -- Questo file da solo non è lo stato
 -- finale di sicurezza e non va usato per ripristinare vecchie policy.
 
@@ -172,10 +175,55 @@ create table if not exists public.notifiche_nuovo_cliente_log (
   updated_at timestamptz not null default now()
 );
 
+-- Promemoria peso separato: assegnazioni coach (giorno settimana
+-- 1=lunedì..7=domenica, ora 06:00/14:00/20:00) e log
+-- anti-duplicati del cron. RPC candidati e rimozione completa:
+-- migrazione 20261219_promemoria_peso_separato.sql.
+create table if not exists public.promemoria_peso_clienti (
+  id uuid primary key default gen_random_uuid(),
+  cliente_id uuid not null references public.profiles(id) on delete cascade,
+  giorno smallint not null check (giorno between 1 and 7),
+  ora text not null check (ora in ('06:00', '14:00', '20:00')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (cliente_id, giorno, ora)
+);
+create index if not exists promemoria_peso_clienti_giorno_ora_idx
+  on public.promemoria_peso_clienti (giorno, ora);
+create table if not exists public.promemoria_peso_log (
+  id uuid primary key default gen_random_uuid(),
+  cliente_id uuid not null references public.profiles(id) on delete cascade,
+  data_invito date not null,
+  giorno smallint not null check (giorno between 1 and 7),
+  ora text not null check (ora in ('06:00', '14:00', '20:00')),
+  chiave text not null unique,
+  testo text not null check (char_length(testo) between 1 and 4000),
+  messaggio_id uuid references public.messaggi(id) on delete set null,
+  tentativi integer not null default 0 check (tentativi >= 0),
+  push_esito jsonb,
+  push_inviata_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (cliente_id, data_invito, ora)
+);
+create index if not exists promemoria_peso_log_retry_idx
+  on public.promemoria_peso_log (data_invito, ora)
+  where push_inviata_at is null;
+
 alter table public.appuntamenti_calendario_coach enable row level security;
 alter table public.promemoria_check_log enable row level security;
 alter table public.notifiche_coach_log enable row level security;
 alter table public.notifiche_nuovo_cliente_log enable row level security;
+alter table public.promemoria_peso_clienti enable row level security;
+alter table public.promemoria_peso_log enable row level security;
+drop policy if exists "promemoria peso solo coach" on public.promemoria_peso_clienti;
+create policy "promemoria peso solo coach" on public.promemoria_peso_clienti
+  for all using (public.is_coach()) with check (public.is_coach());
+revoke all on public.promemoria_peso_clienti from public, anon;
+grant select, insert, update, delete on public.promemoria_peso_clienti to authenticated;
+grant select, insert, update, delete on public.promemoria_peso_clienti to service_role;
+revoke all on public.promemoria_peso_log from public, anon, authenticated;
+grant select, insert, update, delete on public.promemoria_peso_log to service_role;
 revoke all on public.notifiche_coach_log from public, anon, authenticated;
 grant select, insert, update, delete on public.notifiche_coach_log to service_role;
 revoke all on public.promemoria_check_log from public, anon, authenticated;
