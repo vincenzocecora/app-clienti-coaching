@@ -101,7 +101,10 @@ function TastoOrarioScroll({ valore, onCambia, disabilitato, etichetta, stile, t
 // con cerchietto = pop-up cambia data (con elenco appuntamenti del
 // giorno scelto, orario a sinistra) e tasto X = piccolo pop-up di
 // rimozione sul posto, ancorato alla X stessa, senza rigo sotto e
-// senza spostare il layout. Nuovo appuntamento: nessuna selezione
+// senza spostare il layout. Il pop-up è in posizione fissa, così
+// va oltre il riquadro del calendario senza essere tagliato dai
+// bordi o coperto dal contenuto sotto; se sotto la X non c'è
+// spazio sufficiente si apre verso l'alto. Nuovo appuntamento: nessuna selezione
 // giorno sotto, il cliente viene aggiunto nel giorno selezionato
 // sopra; ricerca nome, orario preset 09:00 e tasto + stretto
 // affiancati, carattere piccolo, scroll orari 30 minuti
@@ -134,6 +137,7 @@ export default function CalendarioCoach({
   const [giornoSel, setGiornoSel] = useState(isoDaData(oggi));
   const [menuClienteId, setMenuClienteId] = useState(null);
   const [confermaEliminaId, setConfermaEliminaId] = useState(null);
+  const [posizioneConfermaElimina, setPosizioneConfermaElimina] = useState(null); // { left, top/bottom, sopra } pop-up rimozione oltre il riquadro
   const [oraLocale, setOraLocale] = useState({}); // orario fissato mentre si scorre sul tasto
   const [popupData, setPopupData] = useState(null); // { appuntamento, meseVista, dataSel }
   const [associa, setAssocia] = useState(null); // { id, testo, confermaId } nome manuale -> cliente elenco
@@ -147,6 +151,19 @@ export default function CalendarioCoach({
     const timer = setInterval(() => setAdesso(new Date()), 30000);
     return () => clearInterval(timer);
   }, []);
+  // Pop-up rimozione in posizione fissa: se la pagina scorre o la
+  // finestra cambia dimensione, si chiude invece di restare
+  // staccato dalla X a cui era ancorato.
+  useEffect(() => {
+    if (!confermaEliminaId) return undefined;
+    const chiudi = () => { setConfermaEliminaId(null); setPosizioneConfermaElimina(null); };
+    window.addEventListener('scroll', chiudi, true);
+    window.addEventListener('resize', chiudi);
+    return () => {
+      window.removeEventListener('scroll', chiudi, true);
+      window.removeEventListener('resize', chiudi);
+    };
+  }, [confermaEliminaId]);
   const toccoRef = useRef(null);
   const oraTimerRef = useRef(new Map());
   const oraInAttesaRef = useRef(new Map());
@@ -562,7 +579,24 @@ export default function CalendarioCoach({
                 aria-haspopup="dialog"
                 aria-expanded={confermaEliminaId === a.cliente.id}
                 disabled={salvataggio}
-                onClick={() => { setConfermaEliminaId(confermaEliminaId === a.cliente.id ? null : a.cliente.id); setAssocia(null); }}
+                onClick={(e) => {
+                  if (confermaEliminaId === a.cliente.id) {
+                    setConfermaEliminaId(null); setPosizioneConfermaElimina(null);
+                  } else {
+                    // Posizione fissa calcolata dalla X: il pop-up
+                    // esce oltre il riquadro del calendario e, se
+                    // sotto non c'è spazio, si apre verso l'alto.
+                    const r = e.currentTarget.getBoundingClientRect();
+                    const larghezza = Math.min(220, window.innerWidth - 24);
+                    const left = Math.max(12, Math.min(r.right - larghezza, window.innerWidth - larghezza - 12));
+                    const sopra = r.bottom + 7 + 140 > window.innerHeight - 12 && r.top > 140;
+                    setPosizioneConfermaElimina(sopra
+                      ? { left, bottom: window.innerHeight - r.top + 7, sopra: true }
+                      : { left, top: r.bottom + 7, sopra: false });
+                    setConfermaEliminaId(a.cliente.id);
+                  }
+                  setAssocia(null);
+                }}
                 style={{ width: 36, minWidth: 36, background: '#4d0000', border: 'none', borderRadius: 8, cursor: 'pointer', color: '#fff', fontSize: 15, fontWeight: 800, padding: 0 }}
               >×</button>
               {confermaEliminaId === a.cliente.id && (
@@ -570,9 +604,9 @@ export default function CalendarioCoach({
                   role="alertdialog"
                   aria-label={`Rimuovere appuntamento ${nomeCliente(a.cliente)}`}
                   data-no-pull-refresh
-                  style={{ position: 'absolute', top: 'calc(100% + 7px)', right: 0, zIndex: 40, width: 220, maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box', background: '#fff', border: '1px solid #4d0000', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.28)', padding: 10, color: '#000' }}
+                  style={{ position: 'fixed', left: posizioneConfermaElimina?.left ?? 12, ...(posizioneConfermaElimina?.sopra ? { bottom: posizioneConfermaElimina.bottom } : { top: posizioneConfermaElimina?.top ?? 12 }), zIndex: 1000, width: 220, maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box', background: '#fff', border: '1px solid #4d0000', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.28)', padding: 10, color: '#000' }}
                 >
-                  <span aria-hidden="true" style={{ position: 'absolute', top: -6, right: 12, width: 10, height: 10, background: '#fff', borderTop: '1px solid #4d0000', borderLeft: '1px solid #4d0000', transform: 'rotate(45deg)' }} />
+                  <span aria-hidden="true" style={{ position: 'absolute', ...(posizioneConfermaElimina?.sopra ? { bottom: -6, borderBottom: '1px solid #4d0000', borderRight: '1px solid #4d0000' } : { top: -6, borderTop: '1px solid #4d0000', borderLeft: '1px solid #4d0000' }), right: 12, width: 10, height: 10, background: '#fff', transform: 'rotate(45deg)' }} />
                   <div style={{ fontSize: 13, fontWeight: 800, color: '#4d0000' }}>Rimuovere appuntamento?</div>
                   <div style={{ fontSize: 12, marginTop: 3, overflowWrap: 'anywhere' }}>
                     {nomeCliente(a.cliente)}{oraEffettiva ? ` · ${oraEffettiva}` : ''}
