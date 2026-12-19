@@ -7,6 +7,7 @@ import {
   nomeCalendarioValido, suggerimentiClientiCalendario, spostaMese,
 } from '../lib/calendario-coach';
 
+const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
 const MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
 const nomeCliente = (c) => c?.nome || c?.email || 'Cliente';
@@ -119,7 +120,8 @@ function TastoOrarioScroll({ valore, onCambia, disabilitato, etichetta, stile, t
 // nome apre solo la barra di ricerca del cliente da associare
 // (suggerimenti mentre scrive, nessuna lista completa); con
 // scheda si sincronizza sul Prossimo check, senza scheda resta
-// solo nel calendario sotto quel cliente.
+// solo nel calendario sotto quel cliente. Il pull-refresh lascia
+// il calendario aperto sullo stesso mese e giorno selezionato.
 export default function CalendarioCoach({
   clienti, schede, appuntamentiSenzaScheda = [], promemoriaInviati = [], onSalvaCheck, onAssociaCheck,
 }) {
@@ -141,6 +143,42 @@ export default function CalendarioCoach({
   const oraInAttesaRef = useRef(new Map());
   const oraSalvataggioRef = useRef(new Set());
   useEffect(() => () => { oraTimerRef.current.forEach((timer) => clearTimeout(timer)); }, []);
+
+  // Pull-refresh con calendario aperto: prima del reload salviamo
+  // mese visualizzato e giorno selezionato; al rientro li
+  // ripristiniamo una sola volta. La scadenza breve evita che una
+  // vista vecchia ricompaia a un'apertura manuale successiva.
+  useEffect(() => {
+    try {
+      const grezza = window.sessionStorage.getItem(CHIAVE_VISTA_CALENDARIO_PULL_REFRESH);
+      window.sessionStorage.removeItem(CHIAVE_VISTA_CALENDARIO_PULL_REFRESH);
+      const vista = JSON.parse(grezza || 'null');
+      const eta = Date.now() - Number(vista?.salvataIl);
+      if (
+        Number.isInteger(vista?.anno) && vista.anno >= 2000 && vista.anno <= 2100
+        && Number.isInteger(vista?.mese) && vista.mese >= 0 && vista.mese <= 11
+        && dataIsoValida(vista?.giorno)
+        && eta >= 0 && eta <= 30 * 60 * 1000
+      ) {
+        setMeseVista({ anno: vista.anno, mese: vista.mese });
+        setGiornoSel(vista.giorno);
+      }
+    } catch (e) {}
+  }, []);
+  useEffect(() => {
+    const salvaVista = () => {
+      try {
+        window.sessionStorage.setItem(CHIAVE_VISTA_CALENDARIO_PULL_REFRESH, JSON.stringify({
+          anno: meseVista.anno,
+          mese: meseVista.mese,
+          giorno: giornoSel,
+          salvataIl: Date.now(),
+        }));
+      } catch (e) {}
+    };
+    window.addEventListener('prima-pull-refresh', salvaVista);
+    return () => window.removeEventListener('prima-pull-refresh', salvaVista);
+  }, [meseVista, giornoSel]);
 
   const appuntamenti = useMemo(
     () => appuntamentiCalendario(clienti, schede, appuntamentiSenzaScheda),
