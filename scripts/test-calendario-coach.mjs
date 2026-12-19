@@ -271,12 +271,15 @@ assert.deepEqual(
   'nome non registrato in elenco, nome senza cognome escluso',
 );
 
-// Associazione manuale nome inserito -> cliente elenco: tasto solo
-// sulle righe manuali, ricerca libera con suggerimenti (solo
-// clienti registrati), conferma sul posto se il cliente ha già un
-// check diverso, sync scheda se presente altrimenti solo
-// calendario sotto quel cliente, riga manuale rimossa.
-assert.ok(calendario.includes('>Associa cliente</button>'));
+// Associazione manuale nome inserito -> cliente elenco: icona
+// omino con + all'estrema destra della barra nome, solo sulle
+// righe manuali; ricerca libera con suggerimenti (solo clienti
+// registrati), conferma sul posto se il cliente ha già un check
+// diverso, sync scheda se presente altrimenti solo calendario
+// sotto quel cliente, riga manuale rimossa.
+assert.ok(calendario.includes('aria-label={`Associa cliente ${nomeCliente(a.cliente)}`}'), 'icona associa nella barra nome manuale');
+assert.ok(calendario.includes('<path d="M18 3v6M15 6h6" />'), 'più in alto a destra dell’omino');
+assert.ok(!calendario.includes('>Associa cliente</button>'), 'nessun tasto Associa cliente separato sotto la riga');
 assert.ok(calendario.includes('menuClienteId === a.cliente.id && a.manuale &&'), 'associazione solo per nomi inseriti a mano');
 assert.ok(calendario.includes('aria-label="Cerca cliente da associare"'));
 assert.ok(calendario.includes('placeholder="Cerca cliente da associare"'));
