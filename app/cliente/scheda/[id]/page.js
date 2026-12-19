@@ -243,7 +243,7 @@ export default function SchedaCliente() {
     }
   };
 
-  // Salvataggi serializzati: autosave, tasto Salva e pull-refresh in
+  // Salvataggi serializzati: autosave e pull-refresh in
   // parallelo potevano scrivere snapshot vecchi sopra quelli nuovi.
   // Se arriva una richiesta durante un salvataggio, alla fine si
   // ripete una volta con i dati più recenti.
@@ -411,10 +411,11 @@ export default function SchedaCliente() {
             <>
               {sezione === 'allenamento' && (
                 <>
-                  <div className="no-stampa" style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <button className="btn" onClick={salva}>Salva kg e rep chiuse</button>
-                    <span className="etichetta">{salvataggio}</span>
-                  </div>
+                  {salvataggio && (
+                    <div className="no-stampa" style={{ marginBottom: 12 }}>
+                      <span className="etichetta">{salvataggio}</span>
+                    </div>
+                  )}
                   <p className="messaggio no-stampa" style={{ background: '#6b0f0f', borderColor: '#ccc' }}>
                     • Segna i carichi e le ripetizioni chiuse (Kg; Rep chiuse) nella settimana di riferimento tramite la barra selettrice (Seleziona settimana).<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
                     • Usa la sezione "Note generali" per appuntare tutto ciò che ti interessa; ogni nota verrà salvata con un riferimento alla settimana in corso.<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
@@ -461,10 +462,12 @@ export default function SchedaCliente() {
             { sezione: 'macro', testo: <>Macro &amp;<br />Integrazione</>, icona: <IconaPiatto /> },
             { sezione: 'allenamento', testo: 'Allenamento', icona: <IconaBilanciere /> },
           ].map(({ sezione: nomeSezione, testo, icona }) => (
-            <button key={nomeSezione} type="button" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ flex: 1, minWidth: 0, aspectRatio: '1 / 1', background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', outline: 'none', boxShadow: '0 3px 8px rgba(0,0,0,.28)', borderRadius: '50%', padding: '10% 4% 8%', fontWeight: 700, fontSize: 'clamp(11px, 3.6vw, 15px)', lineHeight: 1.12, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5%' }}>
-              <span aria-hidden="true" style={{ width: '72%', height: '48%', display: 'flex', alignItems: 'center', justifyContent: 'center', filter: 'drop-shadow(1.5px 2px 1px rgba(0,0,0,.55))' }}>{icona}</span>
-              <span>{testo}</span>
-            </button>
+            <div key={nomeSezione} style={{ flex: 1, minWidth: 0, aspectRatio: '1 / 1', position: 'relative' }}>
+              <button type="button" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', minWidth: 0, minHeight: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', outline: 'none', boxShadow: '0 3px 8px rgba(0,0,0,.28)', borderRadius: '50%', padding: '10% 4% 8%', fontWeight: 700, fontSize: 'clamp(11px, 3.6vw, 15px)', lineHeight: 1.12, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5%' }}>
+                <span aria-hidden="true" style={{ width: '72%', flex: '0 1 48%', minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', filter: 'drop-shadow(1.5px 2px 1px rgba(0,0,0,.55))' }}>{icona}</span>
+                <span style={{ flex: '0 0 auto' }}>{testo}</span>
+              </button>
+            </div>
           ))}
         </div>
         <div style={{ marginTop: 16 }}>
