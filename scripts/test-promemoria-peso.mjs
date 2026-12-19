@@ -226,7 +226,7 @@ const coach = leggi('app/coach/page.js');
 assert.match(coach, /PromemoriaPesoCoach/);
 assert.match(coach, /aria-label="Promemoria peso"/);
 assert.match(coach, /aria-expanded=\{promemoriaPesoAperto\}/);
-assert.match(coach, /promemoriaPesoAperto \? \{ background: '#4d0000', color: '#fff', border: '1px solid #fff' \}/);
+assert.match(coach, /promemoriaPesoAperto \? \{ background: '#fff', color: '#4d0000', border: '1px solid #4d0000' \}/);
 assert.match(coach, /promemoria-peso-aperto/);
 assert.match(coach, /from\('promemoria_peso_clienti'\)/);
 assert.match(coach, /promemoriaPeso: promemoriaPesoData/);
