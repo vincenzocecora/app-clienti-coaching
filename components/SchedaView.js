@@ -180,7 +180,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNota
                     ))}
                   </tbody>
                 </table></div>
-                <NoteGenerali coachInAlto note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={onNotaChange ? (testo, settimana) => onNotaChange(pi, testo, settimana) : undefined} onElimina={onEliminaNota ? (i) => onEliminaNota(pi, i) : undefined} />
+                <NoteGenerali titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={onNotaChange ? (testo, settimana) => onNotaChange(pi, testo, settimana) : undefined} onElimina={onEliminaNota ? (i) => onEliminaNota(pi, i) : undefined} />
               </div>
               );
             })}
