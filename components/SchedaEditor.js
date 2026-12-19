@@ -205,17 +205,17 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
           {INTEGRATORI.map((supp) => {
             const riga = (dati.integrazione || []).find((r) => r.nome === supp.nome) || { selezionato: false, note: '' };
             return (
-              <div key={supp.nome} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginBottom: 10 }}>
+              <div key={supp.nome} className="riga-integrazione-editor">
                 <label className="integratore-editor">
                   <input type="checkbox" className="casella-integratore-editor" checked={!!riga.selezionato} onChange={(e) => toggleIntegratore(supp.nome, e.target.checked)} />
                   <span className="nome-integratore-editor">{supp.nome}</span>
                 </label>
                 {riga.selezionato && (
-                  /* Dosaggio modificabile come le note di Attivazione e
-                     Defaticamento: carattere piccolo, poche righe visibili
-                     e swipe col dito dentro il riquadro per il resto.
-                     Niente doppione fisso sotto il nome dell'integratore. */
-                  <textarea className="dosaggio-integrazione-editor" rows={2} value={riga.note || ''} onChange={(e) => set({ integrazione: (dati.integrazione || []).map((r) => (r.nome === supp.nome ? { ...r, note: e.target.value } : r)) })} placeholder="Quantità e modalità" aria-label={`Dosaggio ${supp.nome}`} />
+                  /* Dosaggio modificabile in riga assottigliata:
+                     carattere ridotto, una riga visibile e swipe col
+                     dito dentro il riquadro per il resto. Niente
+                     doppione fisso sotto il nome dell'integratore. */
+                  <textarea className="dosaggio-integrazione-editor" rows={1} value={riga.note || ''} onChange={(e) => set({ integrazione: (dati.integrazione || []).map((r) => (r.nome === supp.nome ? { ...r, note: e.target.value } : r)) })} placeholder="Quantità e modalità" aria-label={`Dosaggio ${supp.nome}`} />
                 )}
               </div>
             );
