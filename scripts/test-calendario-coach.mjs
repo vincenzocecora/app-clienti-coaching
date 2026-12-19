@@ -353,4 +353,13 @@ assert.ok(promemoriaGiaInviato(['promemoria-check:c1:2026-12-19'], 'c1', '2026-1
 assert.ok(!promemoriaGiaInviato([{ cliente_id: 'c1', data_check: '2026-12-19' }], 'c1', '2026-12-20'));
 assert.ok(!promemoriaGiaInviato([], 'c1', '2026-12-19'));
 
+// Appuntamento passato: solo il carattere del nome cliente
+// diventa grigio #555 (sfondo #e6e6e6 invariato), futuro nome
+// nero; vale per righe registrate e manuali, orario invariato.
+assert.ok(calendario.includes("const passato = new Date(`${a.data}T${oraEffettiva || '23:59'}:00`) < adesso;"), 'passato da data+ora appuntamento');
+assert.ok(calendario.includes("const coloreNome = passato ? '#555' : '#000';"), 'nome passato grigio, futuro nero');
+assert.equal((calendario.match(/color: coloreNome/g) || []).length, 2, 'colore nome su riga manuale e registrata');
+assert.ok(calendario.includes('setInterval(() => setAdesso(new Date()), 30000)'), 'aggiornamento orario per passaggio a grigio');
+assert.ok(calendario.includes("background: '#e6e6e6', border: '1px solid #b4b4b4'"), 'sfondo barra nome invariato');
+
 console.log('test-calendario-coach: ok');
