@@ -1070,13 +1070,12 @@ export default function Coach() {
                 <button type="button" className="btn" onClick={() => rinominaCliente(cliente)} aria-label="Conferma rinomina">✓</button>
               </div>
             )}
-            <h4>Schede</h4>
             {mieSchede.length === 0 && <p className="etichetta">Nessuna scheda.</p>}
             {mieSchede.map((s) => (
               <div key={s.id} style={{ marginBottom: 8 }}>
                 <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'nowrap' }}>
-                    <Link href={`/coach/scheda/${s.id}`} className="btn secondario btn-bianco-coach" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>Apri</Link>
+                    <Link href={`/coach/scheda/${s.id}`} className="btn secondario btn-bianco-coach" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>Programmazione</Link>
                     <span style={{ fontWeight: 700 }}>{formattaData(s.dati?.dataScheda)}</span>
                   </div>
                   <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'flex-end' }}>

@@ -21,8 +21,9 @@ assert.ok(css.includes('.pannello-coach .btn.pericolo, .barra-editor .btn.perico
 assert.ok(css.includes('.btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }'), 'base cliente/resto invariata');
 
 // Anteprima approvata pannello: "+ Nuova" a sinistra con fondo
-// trasparente, testo bordeaux e bordo bordeaux tratteggiato; Apri
-// bianco, Invia bianco senza più fondo bordeaux inline. "+ Nuova"
+// trasparente, testo bordeaux e bordo bordeaux tratteggiato;
+// Programmazione bianco, Invia bianco senza più fondo bordeaux
+// inline. "+ Nuova"
 // sta nel gruppo sinistro (dopo Riattiva per i disattivati), mentre
 // Rinomina/Disattiva/Elimina restano nel gruppo destro.
 assert.ok(pannello.includes('className="btn secondario btn-nuova-coach" onClick={() => nuovaScheda(cliente)}>+ Nuova</button>'), '+ Nuova con classe dedicata');
@@ -34,13 +35,19 @@ const tastoNuova = pannello.indexOf('onClick={() => nuovaScheda(cliente)}>+ Nuov
 const gruppoDestro = pannello.indexOf("justifyContent: 'flex-end', marginLeft: 'auto'", tastoNuova);
 const tastoRinomina = pannello.indexOf('>Rinomina</button>', gruppoDestro);
 assert.ok(gruppoSinistro !== -1 && gruppoSinistro < tastoNuova && tastoNuova < gruppoDestro && gruppoDestro < tastoRinomina, '+ Nuova a sinistra, Rinomina a destra');
-assert.ok(pannello.includes('className="btn secondario btn-bianco-coach" style={{ textDecoration:'), 'Apri bianco');
-// Solo le date delle schede accanto ad Apri sono in grassetto:
-// stessa dimensione/colore/posizione, nessun altro testo toccato.
-assert.ok(pannello.includes('<span style={{ fontWeight: 700 }}>{formattaData(s.dati?.dataScheda)}</span>'), 'data scheda accanto ad Apri in grassetto');
+assert.ok(pannello.includes('className="btn secondario btn-bianco-coach" style={{ textDecoration:'), 'Programmazione bianco');
+// Titolo "Schede" eliminato e tasto "Apri" rinominato
+// "Programmazione" (anteprima approvata); resto invariato.
+assert.ok(!pannello.includes('<h4>Schede</h4>'), 'titolo Schede rimosso');
+assert.ok(pannello.includes('lineHeight: 1 }}>Programmazione</Link>'), 'tasto Programmazione');
+assert.ok(!pannello.includes('>Apri</Link>'), 'vecchia dicitura Apri rimossa');
+// Solo le date delle schede accanto a Programmazione sono in
+// grassetto: stessa dimensione/colore/posizione, nessun altro
+// testo toccato.
+assert.ok(pannello.includes('<span style={{ fontWeight: 700 }}>{formattaData(s.dati?.dataScheda)}</span>'), 'data scheda accanto a Programmazione in grassetto');
 assert.ok(pannello.includes("{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}"), 'data nel Cestino invariata');
 // Tasto Duplica eliminato dalle righe scheda (anteprima approvata):
-// Apri, data in grassetto ed Elimina restano invariati.
+// Programmazione, data in grassetto ed Elimina restano invariati.
 assert.ok(!pannello.includes('>Duplica</button>'), 'tasto Duplica rimosso');
 assert.ok(!pannello.includes('duplicaScheda'), 'funzione duplicaScheda rimossa');
 assert.ok(pannello.includes('>Elimina</button>'), 'Elimina scheda invariato');
