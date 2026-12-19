@@ -45,8 +45,20 @@ textarea.dosaggio-integrazione-editor { flex: 1 1 0; min-width: 0; width: auto; 
    Data scheda sulla stessa riga; data e orario del prossimo check
    sulla stessa riga, con la x senza riquadro a destra dell'orario,
    stesso stile delle x che cancellano una riga. */
-.griglia2.griglia-cliente-data-editor { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
-.griglia-cliente-data-editor input, .griglia-cliente-data-editor textarea { font-size: 12.5px; line-height: 1.35; min-height: 30px; padding: 3px 6px; min-width: 0; }
+/* Cliente flessibile, Data scheda fissa quanto basta per la data:
+   il tasto data non esce mai fuori dallo schermo (iOS gli dà una
+   larghezza minima propria, qui contenuta da min-width: 0). */
+.griglia2.griglia-cliente-data-editor { grid-template-columns: minmax(0, 1fr) minmax(0, 138px); gap: 8px; width: 100%; max-width: 100%; }
+.griglia-cliente-data-editor > div { min-width: 0; }
+.griglia-cliente-data-editor input, .griglia-cliente-data-editor textarea { font-size: 12.5px; line-height: 1.35; height: 30px; min-height: 30px; padding: 3px 6px; min-width: 0; width: 100%; max-width: 100%; overflow: hidden; }
+.griglia-cliente-data-editor input[type="date"] { -webkit-appearance: none; appearance: none; }
+/* Effetto slide al cambio mese (calendario coach e calendario
+   storico Calcolatrice): il mese nuovo entra dal lato verso cui
+   si sta andando, sia con lo swipe col dito sia coi tasti ‹ ›. */
+@keyframes slide-mese-avanti { from { transform: translateX(48px); opacity: .35; } to { transform: translateX(0); opacity: 1; } }
+@keyframes slide-mese-indietro { from { transform: translateX(-48px); opacity: .35; } to { transform: translateX(0); opacity: 1; } }
+.slide-mese-avanti { animation: slide-mese-avanti .26s ease; }
+.slide-mese-indietro { animation: slide-mese-indietro .26s ease; }
 .griglia-compatta-editor { row-gap: 6px; }
 .griglia-compatta-editor input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; }
 .sesso-plicometria-editor { margin-bottom: 8px; font-size: 12.5px; }
@@ -54,11 +66,15 @@ textarea.dosaggio-integrazione-editor { flex: 1 1 0; min-width: 0; width: auto; 
 .risultato-jp.risultato-jp-editor { padding: 6px 8px; margin-top: 8px; font-size: 12.5px; line-height: 1.35; }
 .risultato-jp.risultato-jp-editor strong { font-size: 13px; }
 textarea.note-macro-editor { font-size: 12.5px; line-height: 1.35; padding: 5px 6px; }
-/* Solo editor, Prossimo check: riquadro Data accorciato quanto basta
-   per la data, colonne fisse così Data e Orario non si sovrappongono
-   mai; Orario a intervalli di 30 minuti. */
-.griglia-prossimo-check-editor { display: grid; grid-template-columns: 138px 96px 24px; gap: 6px; align-items: end; justify-content: start; }
-.griglia-prossimo-check-editor input, .griglia-prossimo-check-editor select { font-size: 12.5px; line-height: 1.35; min-height: 30px; padding: 3px 6px; min-width: 0; }
+/* Solo editor, Prossimo check: Data e Orario della stessa identica
+   dimensione (stessa larghezza massima e stessa altezza), colonne
+   contenute così non si sovrappongono mai; Orario a intervalli di
+   30 minuti. */
+.griglia-prossimo-check-editor { display: grid; grid-template-columns: minmax(0, 138px) minmax(0, 138px) 24px; gap: 6px; align-items: end; justify-content: start; width: 100%; max-width: 100%; }
+.griglia-prossimo-check-editor > div { min-width: 0; }
+.griglia-prossimo-check-editor label { white-space: nowrap; overflow: hidden; }
+.griglia-prossimo-check-editor input, .griglia-prossimo-check-editor select { font-size: 12.5px; line-height: 1.35; height: 30px; min-height: 30px; padding: 3px 6px; min-width: 0; width: 100%; max-width: 100%; overflow: hidden; }
+.griglia-prossimo-check-editor input[type="date"] { -webkit-appearance: none; appearance: none; }
 /* Solo editor: x accanto a ogni riga di Attivazione, Defaticamento e
    programma di allenamento rimpicciolita, senza riquadro. */
 /* Solo editor: tutte le x per cancellare un elemento si adattano allo
