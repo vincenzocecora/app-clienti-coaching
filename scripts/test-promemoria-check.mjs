@@ -219,6 +219,7 @@ const vercel = JSON.parse(readFileSync(new URL('vercel.json', radice), 'utf8'));
 assert.deepEqual(vercel.crons, [
   { path: '/api/cron/promemoria-check', schedule: '0 * * * *' },
   { path: '/api/cron/promemoria-peso', schedule: '*/15 * * * *' },
+  { path: '/api/cron/notifica-coach-check-20', schedule: '* * * * *' },
 ]);
 const rotta = readFileSync(new URL('app/api/cron/promemoria-check/route.js', radice), 'utf8');
 assert.match(rotta, /CRON_SECRET/);
