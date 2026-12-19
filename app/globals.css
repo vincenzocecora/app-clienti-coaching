@@ -58,10 +58,32 @@ textarea.note-macro-editor { font-size: 12.5px; line-height: 1.35; padding: 5px 
 .griglia-prossimo-check-editor input { font-size: 12.5px; line-height: 1.35; min-height: 30px; padding: 3px 6px; min-width: 0; }
 /* Solo editor: x accanto a ogni riga di Attivazione, Defaticamento e
    programma di allenamento rimpicciolita, senza riquadro. */
-button.x.x-riga-editor { background: none; border: none; font-size: 11px; font-weight: 800; line-height: 1; min-width: 22px; min-height: 22px; padding: 1px 3px; }
+/* Solo editor: tutte le x per cancellare un elemento si adattano allo
+   spessore della riga di riferimento (altezza 1em, niente minimi che
+   allunghino la riga), centrate in verticale. Mai la riga alla x. */
+button.x.x-riga-editor { background: none; border: none; font-size: 11px; font-weight: 800; line-height: 1; width: auto; min-width: 0; height: 1em; min-height: 0; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
 button.x.x-riga-editor.x-prossimo-check-editor { align-self: end; height: 30px; margin-bottom: 0; }
 /* Solo editor: bottoni Aggiungi riga/cardio/esercizio rimpiccioliti. */
 .btn.btn-aggiungi-editor { font-size: 11.5px; line-height: 1.2; min-height: 30px; padding: 4px 8px; }
+/* Solo editor: tutti i caratteri dentro i riquadri allineati a sinistra
+   e centrati in verticale rispetto all'altezza del riquadro. Input e
+   select centrano il testo da soli; nelle textarea align-content
+   centra le righe presenti quando sono meno dell'altezza del riquadro.
+   Scheda cliente invariata. */
+.scheda-editor input, .scheda-editor select, .scheda-editor textarea { text-align: left; }
+.scheda-editor input, .scheda-editor select { vertical-align: middle; }
+.scheda-editor textarea { align-content: center; }
+/* Solo editor, Integrazione: nome integratore in grassetto, allineato
+   in verticale alla sua casella a spunta. */
+label.integratore-editor { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; margin-bottom: 0; cursor: pointer; }
+input.casella-integratore-editor { flex: 0 0 auto; width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; }
+.nome-integratore-editor { font-weight: 700; line-height: 1.35; }
+/* Solo editor, Attivazione e Defaticamento: la nota si adatta allo
+   spessore del resto della riga (una riga, stessa altezza degli altri
+   riquadri), mai il contrario. Il resto del testo si vede con lo
+   swipe col dito dentro il riquadro, senza allungare la riga. */
+textarea.nota-attivazione-editor { font-size: 12.5px; line-height: 1.2; height: calc(1.2em + 12px); min-height: 0; padding: 5px 6px; resize: none; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.scheda-editor .tabella td:has(> textarea.nota-attivazione-editor), .scheda-editor .tabella td:has(> button.x.x-riga-editor) { vertical-align: middle; }
 /* Mentre si scrive Kg / Rep chiuse: carattere 16px, così l'iPhone non fa
    zoom quando si tocca il riquadro (sotto i 16px Safari ingrandisce da
    solo). Il riquadro resta piccolo (58x26), cresce solo il testo dentro. */
