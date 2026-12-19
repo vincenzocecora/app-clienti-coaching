@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { clientAdmin, configurazioneSupabase } from '../../../../lib/api-auth';
 import { endpointPushValido, subscriptionPushValida } from '../../../../lib/push-endpoint';
+import { ruotaDispositivoCoachCheck20 } from '../../../../lib/notifica-coach-check-20-dispositivi';
 
 // POST /api/cliente/notifiche-rotazione { vecchioEndpoint, subscription }
 // Service worker su pushsubscriptionchange, anche app chiusa/logout.
@@ -26,6 +27,14 @@ export async function POST(req) {
     || vecchioEndpoint === sub.endpoint) {
     return NextResponse.json({ errore: 'Rotazione non valida.' }, { status: 400 });
   }
+
+  // Modulo separato check 20: la riga dedicata coach segue la
+  // rotazione anche se nella tabella condivisa l'endpoint è già
+  // stato riassegnato a un altro account sullo stesso telefono.
+  await ruotaDispositivoCoachCheck20(admin, {
+    vecchioEndpoint,
+    subscription: sub,
+  });
 
   const { data: riga, error } = await admin
     .from('notifiche_dispositivi')
