@@ -1,7 +1,7 @@
 // Note generali allenamento: le note inserite dal coach dall'editor
 // restano fissate in alto con etichetta "Coach" al posto di
 // sett1/sett2/ecc.; sotto, in ordine, le note del cliente con
-// sett{n}. Feedback macro e resto invariati.
+// sett{n}. Feedback macro editor recente in alto; resto invariato.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -17,14 +17,14 @@ assert.ok(
   editor.includes("noteGenerali: [...(p.noteGenerali || []), { settimana, testo, autore: 'coach' }]"),
   'editor: nota generale marcata Coach',
 );
-assert.equal(conta(editor, "autore: 'coach'"), 1, 'solo note generali, feedback macro invariato');
+assert.equal(conta(editor, "autore: 'coach'"), 1, 'solo note generali marcate Coach');
 assert.ok(
   paginaCliente.includes('noteGenerali: [...(pr.noteGenerali || []), { settimana, testo }]'),
   'cliente: nota senza autore, resta sett{n}',
 );
 
 // Coach in alto solo nelle Note generali del programma, cliente ed
-// editor (quindi anche ANTEPRIMA CLIENTE); Feedback macro invariato.
+// editor (quindi anche ANTEPRIMA CLIENTE).
 assert.ok(cliente.includes('<NoteGenerali titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali}'), 'scheda cliente: Note generali con lettera programma e coach in alto');
 assert.ok(editor.includes('<NoteGenerali compatta titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali}'), 'editor: Note generali con lettera programma e coach in alto');
 assert.equal(conta(cliente, 'coachInAlto'), 1, 'cliente: solo note generali programma');

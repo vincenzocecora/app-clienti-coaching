@@ -70,10 +70,18 @@ assert.ok(editor.includes('className="griglia-prossimo-check-editor"'), 'prossim
 assert.ok(css.includes('.griglia-prossimo-check-editor { display: grid; grid-template-columns: minmax(0, 138px) minmax(0, 138px) 24px; gap: 6px; align-items: end; justify-content: start; width: 100%; max-width: 100%; }'), 'data/orario stessa larghezza, x stessa riga senza sovrapposizione');
 assert.ok(css.includes('.griglia-prossimo-check-editor input, .griglia-prossimo-check-editor select { font-size: 12.5px; line-height: 1.35; height: 30px; min-height: 30px; padding: 3px 6px; min-width: 0; width: 100%; max-width: 100%; overflow: hidden; }'), 'prossimo/orario stessa altezza come anagrafica');
 assert.ok(css.includes('.griglia-prossimo-check-editor input[type="date"] { -webkit-appearance: none; appearance: none; }'), 'data prossimo contenuta su iOS');
-// Orario a intervalli di 30 minuti; un orario esistente fuori
-// intervallo resta selezionabile, non viene perso.
-assert.ok(editor.includes('const ORARI_CHECK_30_MINUTI = Array.from({ length: 48 }'), '48 orari ogni 30 minuti');
-assert.ok(editor.includes("i % 2 ? '30' : '00'"), 'minuti 00 e 30');
+// Orario dalle 07:00 alle 21:00 a intervalli di 30 minuti; un
+// orario esistente fuori fascia resta selezionabile, non viene perso.
+assert.ok(editor.includes('const ORARI_CHECK_30_MINUTI = Array.from({ length: 29 }'), '29 orari dalle 07:00 alle 21:00 ogni 30 minuti');
+assert.ok(editor.includes('const minuti = 7 * 60 + i * 30;'), 'primo orario 07:00, intervalli di 30 minuti');
+const orariCheck = Array.from({ length: 29 }, (_, i) => {
+  const minuti = 7 * 60 + i * 30;
+  return `${String(Math.floor(minuti / 60)).padStart(2, '0')}:${String(minuti % 60).padStart(2, '0')}`;
+});
+assert.equal(orariCheck[0], '07:00', 'primo orario 07:00');
+assert.equal(orariCheck[1], '07:30', 'secondo orario 07:30');
+assert.equal(orariCheck.at(-2), '20:30', 'penultimo orario 20:30');
+assert.equal(orariCheck.at(-1), '21:00', 'ultimo orario 21:00');
 assert.ok(editor.includes('<select value={dati.prossimoCheck?.ora'), 'orario a scelta');
 assert.ok(!editor.includes('<input type="time" value={dati.prossimoCheck?.ora'), 'niente orario libero');
 assert.ok(editor.includes('!ORARI_CHECK_30_MINUTI.includes(dati.prossimoCheck.ora)'), 'orario esistente fuori intervallo preservato');
