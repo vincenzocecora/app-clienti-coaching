@@ -11,7 +11,9 @@ for (const nome of ['IconaGrafico', 'IconaPiatto', 'IconaBilanciere', 'IconaPagi
   assert.ok(scheda.includes(`<${nome} />`), `${nome} usata`);
 }
 
-assert.ok(scheda.includes("aspectRatio: '1 / 1'"), 'tasti principali tondi');
+assert.ok(scheda.includes("flex: 1, minWidth: 0, aspectRatio: '1 / 1', position: 'relative'"), 'contenitore quadrato dei tasti principali');
+assert.ok(scheda.includes("position: 'absolute', inset: 0, width: '100%', height: '100%', minWidth: 0, minHeight: 0"), 'tasto ancorato al quadrato: larghezza e altezza identiche, niente ovale');
+assert.ok(scheda.includes("flex: '0 1 48%', minHeight: 0"), 'icona si adatta senza allungare il cerchio');
 assert.ok(scheda.includes("borderRadius: '50%'"), 'cerchio completo');
 assert.ok(scheda.includes("border: 'none', outline: 'none'"), 'nessun contorno sui tondi');
 assert.ok(scheda.includes("filter: 'drop-shadow(1.5px 2px 1px rgba(0,0,0,.55))'"), 'icone tondi in rilievo');
