@@ -10,9 +10,12 @@ import NoteGenerali from './NoteGenerali';
 import SelezioneSettimana from './SelezioneSettimana';
 import { useState } from 'react';
 
-// Orario del prossimo check (solo editor): intervalli di 30 minuti.
-const ORARI_CHECK_30_MINUTI = Array.from({ length: 48 }, (_, i) =>
-  `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+// Orario del prossimo check (solo editor): dalle 07:00 alle 21:00,
+// a intervalli di 30 minuti.
+const ORARI_CHECK_30_MINUTI = Array.from({ length: 29 }, (_, i) => {
+  const minuti = 7 * 60 + i * 30;
+  return `${String(Math.floor(minuti / 60)).padStart(2, '0')}:${String(minuti % 60).padStart(2, '0')}`;
+});
 
 // Editor completo della scheda. `dati` è l'oggetto JSON, `onChange(nuoviDati)` lo aggiorna.
 // Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
@@ -191,7 +194,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
         <h2>Note</h2>
         <div className="corpo">
           <textarea className="note-macro-editor" value={dati.noteMacro || ''} onChange={(e) => set({ noteMacro: e.target.value })} placeholder="Scrivi qui le note sui macro…" rows={3} style={{ width: '100%' }} />
-          <NoteGenerali compatta titolo="Feedback su macro e kcal" conFame note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={(testo, settimana) => set({ feedbackMacro: [...(dati.feedbackMacro || []), { settimana, testo }] })} onElimina={(i) => set({ feedbackMacro: (dati.feedbackMacro || []).filter((_, j) => j !== i) })} />
+          <NoteGenerali compatta titolo="Feedback su macro e kcal" conFame recentiInAlto note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={(testo, settimana) => set({ feedbackMacro: [...(dati.feedbackMacro || []), { settimana, testo }] })} onElimina={(i) => set({ feedbackMacro: (dati.feedbackMacro || []).filter((_, j) => j !== i) })} />
         </div>
       </section>
 
