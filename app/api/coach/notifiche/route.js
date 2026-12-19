@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { utenteAutorizzato } from '../../../../lib/api-auth';
 import { chiavePubblicaVapid, statoConfigurazionePush } from '../../../../lib/push-server';
 import { subscriptionPushValida } from '../../../../lib/push-endpoint';
+import { specchiaDispositivoCoachCheck20 } from '../../../../lib/notifica-coach-check-20-dispositivi';
 
 // POST /api/coach/notifiche — campanella del profilo coach.
 // Stesso sistema del cliente, stessa tabella notifiche_dispositivi
@@ -125,6 +126,17 @@ export async function POST(req) {
         .eq('dispositivo_id', riga.dispositivo_id);
       if (errSpegni) return erroreDb(errSpegni);
     }
+    // Specchio dedicato notifica check 20: resta valido ad app
+    // chiusa e da sloggato anche se un altro account sullo stesso
+    // telefono riassegna l'endpoint nella tabella condivisa.
+    await specchiaDispositivoCoachCheck20(admin, {
+      coachId: user.id,
+      dispositivoId,
+      attive: true,
+      subscription: sub,
+      userAgent: body.userAgent,
+      adesso,
+    });
     return NextResponse.json({ ok: true, attiva: true, salvata: true, chiavePubblica });
   }
 
@@ -149,6 +161,15 @@ export async function POST(req) {
       .select('cliente_id')
       .single();
     if (error) return erroreDb(error);
+    // Scelta specchiata anche nel modulo separato: spegnere la
+    // campanella coach spegne pure l'avviso check 20.
+    await specchiaDispositivoCoachCheck20(admin, {
+      coachId: user.id,
+      dispositivoId,
+      attive: body.attive,
+      userAgent: body.userAgent,
+      adesso,
+    });
     return NextResponse.json({ ok: true, scelta: body.attive, chiavePubblica });
   }
 

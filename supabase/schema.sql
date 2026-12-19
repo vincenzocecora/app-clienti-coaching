@@ -25,7 +25,9 @@
 -- log anti-duplicati + RPC candidati calendario, resto intatto)
 -- seguita da 20261219_notifica_coach_check_20_nome_manuale.sql
 -- e da 20261219_notifica_coach_check_20_riparazione.sql
--- (RPC candidati: nome manuale calendario incluso, ora HH:MM).
+-- (RPC candidati: nome manuale calendario incluso, ora HH:MM)
+-- e da 20261219_notifica_coach_check_20_app_chiusa.sql
+-- (dispositivi dedicati coach: app chiusa/sloggato, backfill).
 -- Questo file da solo non è lo stato
 -- finale di sicurezza e non va usato per ripristinare vecchie policy.
 
@@ -239,6 +241,34 @@ create index if not exists notifica_coach_check_20_log_retry_idx
   on public.notifica_coach_check_20_log (data_check, ora_check)
   where push_inviata_at is null;
 
+-- Dispositivi dedicati notifica coach check 20: specchio della
+-- subscription coach, separato dalla campanella condivisa così
+-- logout/app chiusa/cambio account non lo cancellano. Solo
+-- service_role; vedi migrazione app_chiusa per backfill/rimozione.
+create table if not exists public.notifica_coach_check_20_dispositivi (
+  coach_id uuid not null references public.profiles(id) on delete cascade,
+  dispositivo_id text not null
+    check (char_length(dispositivo_id) between 8 and 100),
+  attive boolean not null default false,
+  endpoint text unique,
+  p256dh text,
+  auth text,
+  user_agent text,
+  ultimo_errore text,
+  ultimo_invio_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (coach_id, dispositivo_id),
+  check (
+    (attive and endpoint is not null and p256dh is not null and auth is not null)
+    or (endpoint is null and p256dh is null and auth is null)
+    or (attive and endpoint is null)
+  )
+);
+create index if not exists notifica_coach_check_20_dispositivi_attivi_idx
+  on public.notifica_coach_check_20_dispositivi (coach_id)
+  where attive and endpoint is not null;
+
 alter table public.appuntamenti_calendario_coach enable row level security;
 alter table public.promemoria_check_log enable row level security;
 alter table public.notifiche_coach_log enable row level security;
@@ -246,6 +276,7 @@ alter table public.notifiche_nuovo_cliente_log enable row level security;
 alter table public.promemoria_peso_clienti enable row level security;
 alter table public.promemoria_peso_log enable row level security;
 alter table public.notifica_coach_check_20_log enable row level security;
+alter table public.notifica_coach_check_20_dispositivi enable row level security;
 drop policy if exists "promemoria peso solo coach" on public.promemoria_peso_clienti;
 create policy "promemoria peso solo coach" on public.promemoria_peso_clienti
   for all using (public.is_coach()) with check (public.is_coach());
@@ -256,6 +287,8 @@ revoke all on public.promemoria_peso_log from public, anon, authenticated;
 grant select, insert, update, delete on public.promemoria_peso_log to service_role;
 revoke all on public.notifica_coach_check_20_log from public, anon, authenticated;
 grant select, insert, update, delete on public.notifica_coach_check_20_log to service_role;
+revoke all on public.notifica_coach_check_20_dispositivi from public, anon, authenticated;
+grant select, insert, update, delete on public.notifica_coach_check_20_dispositivi to service_role;
 revoke all on public.notifiche_coach_log from public, anon, authenticated;
 grant select, insert, update, delete on public.notifiche_coach_log to service_role;
 revoke all on public.promemoria_check_log from public, anon, authenticated;

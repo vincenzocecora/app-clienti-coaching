@@ -2,6 +2,7 @@
 // finestra Europe/Rome, nome/orario nel banner, anti-duplicati,
 // retry fino al check, nomi manuali, migrazione/cron separati.
 import assert from 'node:assert/strict';
+import { createECDH } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import {
   MINUTI_PRIMA_CHECK,
@@ -331,6 +332,193 @@ for (const opzioni of [{}, { erroreRpc: { code: 'PGRST202' } }]) {
   assert.equal(push, 1);
 }
 
+// --- Dispositivi dedicati: app chiusa e sloggato ---
+// La subscription coach specchiata resta nella tabella separata
+// anche se la riga condivisa viene riassegnata a un altro account:
+// il cron invia da lì, senza sessione e senza pannello aperto.
+{
+  const ecdh = createECDH('prime256v1');
+  ecdh.setPrivateKey(Buffer.alloc(32, 9));
+  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY =
+    ecdh.getPublicKey(null, 'uncompressed').toString('base64url');
+  process.env.VAPID_PRIVATE_KEY = Buffer.alloc(32, 9).toString('base64url');
+  process.env.VAPID_SUBJECT = 'mailto:vcecora@gmail.com';
+  const {
+    inviaPushCoachCheck20,
+    ruotaDispositivoCoachCheck20,
+    specchiaDispositivoCoachCheck20,
+  } = await import('../lib/notifica-coach-check-20-dispositivi.js');
+
+  const p256dh = Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString('base64url');
+  const auth = Buffer.alloc(16, 3).toString('base64url');
+  const subscription = {
+    endpoint: 'https://web.push.apple.com/coach-check-20',
+    keys: { p256dh, auth },
+  };
+  const righe = [];
+  class QueryDedicata {
+    constructor() { this.op = 'select'; this.filtri = []; this.patch = null; this.riga = null; }
+    select() { return this; }
+    delete() { this.op = 'delete'; return this; }
+    update(patch) { this.op = 'update'; this.patch = patch; return this; }
+    upsert(riga) { this.op = 'upsert'; this.riga = riga; return this; }
+    eq(c, v) { this.filtri.push(['eq', c, v]); return this; }
+    neq(c, v) { this.filtri.push(['neq', c, v]); return this; }
+    or(espressione) {
+      const alternative = espressione.split(',').map((parte) => {
+        const [c, , v] = parte.split('.');
+        return [c, v];
+      });
+      this.filtri.push(['or-neq', alternative]);
+      return this;
+    }
+    not() { return this; }
+    corrisponde(r) {
+      return this.filtri.every(([tipo, c, v]) => {
+        if (tipo === 'or-neq') return c.some(([colonna, valore]) => r[colonna] !== valore);
+        return tipo === 'eq' ? r[c] === v : r[c] !== v;
+      });
+    }
+    esegui() {
+      if (this.op === 'delete') {
+        for (let i = righe.length - 1; i >= 0; i -= 1) {
+          if (this.corrisponde(righe[i])) righe.splice(i, 1);
+        }
+        return { data: null, error: null };
+      }
+      if (this.op === 'upsert') {
+        const i = righe.findIndex((r) => r.coach_id === this.riga.coach_id
+          && r.dispositivo_id === this.riga.dispositivo_id);
+        if (i >= 0) righe[i] = { ...righe[i], ...this.riga };
+        else righe.push({ ...this.riga });
+        return { data: { coach_id: this.riga.coach_id }, error: null };
+      }
+      if (this.op === 'update') {
+        righe.filter((r) => this.corrisponde(r))
+          .forEach((r) => Object.assign(r, this.patch));
+        return { data: null, error: null };
+      }
+      return { data: righe.filter((r) => this.corrisponde(r)), error: null };
+    }
+    async single() { return this.esegui(); }
+    then(risolvi, rifiuta) { return Promise.resolve(this.esegui()).then(risolvi, rifiuta); }
+  }
+  const adminDedicato = {
+    from(tabella) {
+      assert.equal(tabella, 'notifica_coach_check_20_dispositivi');
+      return new QueryDedicata();
+    },
+  };
+
+  assert.equal(await specchiaDispositivoCoachCheck20(adminDedicato, {
+    coachId: 'coach-1', dispositivoId: 'iphone-coach', attive: true,
+    subscription, userAgent: 'iPhone',
+  }), true);
+  assert.equal(righe.length, 1);
+  assert.equal(righe[0].attive, true);
+  assert.equal(righe[0].endpoint, subscription.endpoint);
+
+  // Invio server-only dalla riga dedicata: payload titolo esatto,
+  // TTL fino al check, nessuna lettura della tabella condivisa.
+  const invii = [];
+  const esitoInvio = await inviaPushCoachCheck20(adminDedicato, 'coach-1', {
+    titolo: 'VINCENZO CECORA APP COACHING',
+    corpo: 'Prova test · 20:30 · check',
+    url: '/coach',
+    tag: 'notifica-coach-check-20:manuale:x:2026-12-19:20:30',
+    ttlSecondi: 1200,
+  }, async (sub, payload, opzioni) => {
+    invii.push({ sub, payload: JSON.parse(payload), opzioni });
+  });
+  assert.deepEqual(esitoInvio, { inviate: 1, fallite: 0, configurata: true });
+  assert.equal(invii[0].sub.endpoint, subscription.endpoint);
+  assert.equal(invii[0].payload.titolo, 'VINCENZO CECORA APP COACHING');
+  assert.equal(invii[0].payload.titoloEsatto, true);
+  assert.equal(invii[0].payload.corpo, 'Prova test · 20:30 · check');
+  assert.equal(invii[0].opzioni.TTL, 1200);
+  assert.equal(invii[0].opzioni.urgency, 'high');
+  assert.ok(righe[0].ultimo_invio_at);
+
+  // Rotazione ad app chiusa/sloggato aggiorna la riga dedicata.
+  const nuovaSubscription = {
+    endpoint: 'https://web.push.apple.com/coach-check-20-nuova',
+    keys: { p256dh, auth },
+  };
+  assert.equal(await ruotaDispositivoCoachCheck20(adminDedicato, {
+    vecchioEndpoint: subscription.endpoint,
+    subscription: nuovaSubscription,
+  }), true);
+  assert.equal(righe[0].endpoint, nuovaSubscription.endpoint);
+
+  // Campanella coach spenta: specchio spento, nessun invio.
+  await specchiaDispositivoCoachCheck20(adminDedicato, {
+    coachId: 'coach-1', dispositivoId: 'iphone-coach', attive: false,
+  });
+  assert.equal(righe[0].attive, false);
+  assert.equal(righe[0].endpoint, null);
+  const esitoSpento = await inviaPushCoachCheck20(adminDedicato, 'coach-1', {
+    titolo: 'VINCENZO CECORA APP COACHING', corpo: 'x · 20:30 · check',
+  }, async () => { throw new Error('non deve inviare'); });
+  assert.equal(esitoSpento.inviate, 0);
+  assert.equal(esitoSpento.motivo, 'nessuna-subscription-attiva');
+}
+
+
+// --- Cache cron: letture Supabase sempre fresche ---
+// Next.js 14 può servire dalla Data Cache la prima risposta GET
+// con la stessa query: il client dedicato del modulo deve forzare
+// no-store su ogni fetch, preservando metodo/header/body.
+{
+  const {
+    clientAdminNotificaCoachCheck20,
+    fetchSenzaCacheNotificaCoachCheck20,
+  } = await import('../lib/notifica-coach-check-20-admin.js');
+
+  const chiamate = [];
+  const fetchFinta = async (input, init) => {
+    chiamate.push({ input, init });
+    return new Response('[]', {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  };
+  const fetchSenzaCache = fetchSenzaCacheNotificaCoachCheck20(fetchFinta);
+  await fetchSenzaCache('https://esempio.invalid/rest/v1/x', {
+    method: 'POST',
+    headers: { 'x-prova': '1' },
+    body: '{"a":1}',
+    cache: 'force-cache',
+  });
+  assert.equal(chiamate[0].init.cache, 'no-store');
+  assert.equal(chiamate[0].init.method, 'POST');
+  assert.deepEqual(chiamate[0].init.headers, { 'x-prova': '1' });
+  assert.equal(chiamate[0].init.body, '{"a":1}');
+
+  // Stessa query GET due volte tramite il client dedicato: due
+  // fetch reali, entrambe no-store (nessuna risposta riusata).
+  const adminSenzaCache = clientAdminNotificaCoachCheck20(
+    { url: 'https://esempio.invalid', serviceKey: 'chiave-prova' },
+    fetchFinta,
+  );
+  assert.ok(adminSenzaCache);
+  for (let i = 0; i < 2; i += 1) {
+    const { data, error } = await adminSenzaCache
+      .from('appuntamenti_calendario_coach')
+      .select('id, nome_calendario, data_check, ora_check')
+      .gte('data_check', '2026-12-19')
+      .lte('data_check', '2026-12-20')
+      .not('nome_calendario', 'is', null);
+    assert.equal(error, null);
+    assert.deepEqual(data, []);
+  }
+  assert.equal(chiamate.length, 3);
+  assert.equal(chiamate[1].input, chiamate[2].input);
+  assert.equal(chiamate[1].init.cache, 'no-store');
+  assert.equal(chiamate[2].init.cache, 'no-store');
+  assert.equal(clientAdminNotificaCoachCheck20(null), null);
+  assert.equal(clientAdminNotificaCoachCheck20({ url: 'x' }), null);
+}
+
 // --- Integrazione separata: cron, rotta, migrazione, docs ---
 const radice = new URL('../', import.meta.url);
 const leggi = (file) => readFileSync(new URL(file, radice), 'utf8');
@@ -343,7 +531,13 @@ assert.deepEqual(vercel.crons, [
 ]);
 const rotta = leggi('app/api/cron/notifica-coach-check-20/route.js');
 assert.match(rotta, /CRON_SECRET/);
-assert.match(rotta, /inviaPushAccount/);
+assert.match(rotta, /inviaPushCoachCheck20/);
+assert.match(rotta, /clientAdminNotificaCoachCheck20\(configurazioneSupabase\(\)\)/);
+assert.equal(rotta.includes('clientAdmin()'), false);
+assert.match(rotta, /export const fetchCache = 'force-no-store';/);
+assert.match(rotta, /export const revalidate = 0;/);
+assert.match(rotta, /'Cache-Control': 'no-store, max-age=0'/);
+assert.equal(rotta.includes('inviaPushAccount'), false);
 assert.match(rotta, /eseguiNotificaCoachCheck20/);
 assert.equal(rotta.includes('messaggi'), false);
 
@@ -414,7 +608,12 @@ assert.match(leggi('docs/notifica-coach-check-20.md'), /Ripiego pannello/);
 const rottaPannello = leggi('app/api/coach/notifica-check-20/route.js');
 assert.match(rottaPannello, /utenteAutorizzato\(req, \{\s*ruoli: \['coach'\],\s*stati: \['approved'\],?\s*\}\)/);
 assert.match(rottaPannello, /eseguiNotificaCoachCheck20/);
-assert.match(rottaPannello, /inviaPushAccount/);
+assert.match(rottaPannello, /inviaPushCoachCheck20/);
+assert.match(rottaPannello, /clientAdminNotificaCoachCheck20\(config\)/);
+assert.match(rottaPannello, /export const fetchCache = 'force-no-store';/);
+assert.match(rottaPannello, /export const revalidate = 0;/);
+assert.match(rottaPannello, /'Cache-Control': 'no-store, max-age=0'/);
+assert.equal(rottaPannello.includes('inviaPushAccount'), false);
 assert.equal(rottaPannello.includes("from('messaggi')"), false);
 const clientRipiego = leggi('lib/notifica-coach-check-20-client.js');
 assert.match(clientRipiego, /\/api\/coach\/notifica-check-20/);
@@ -423,7 +622,7 @@ assert.match(paginaCoach, /controllaNotificaCoachCheck20\(\);/);
 assert.match(paginaCoach, /setInterval\(\(\) => \{\s*carica\(\);\s*controllaNotificaCoachCheck20\(\);/);
 assert.match(rotta, /motivi/);
 assert.match(pushServer, /ttlSecondi/);
-assert.match(serviceWorker, /const VERSIONE = 'v8';/);
+assert.match(serviceWorker, /const VERSIONE = 'v9';/);
 const migrazioneRiparazione = leggi('supabase/migrations/20261219_notifica_coach_check_20_riparazione.sql');
 assert.match(migrazioneRiparazione, /grant select, insert, update, delete\s+on public\.notifica_coach_check_20_log to service_role/);
 assert.match(migrazioneRiparazione, /grant select, update on public\.notifiche_dispositivi to service_role/);
@@ -431,5 +630,39 @@ assert.match(migrazioneRiparazione, /create or replace function public\.notifica
 assert.match(migrazioneRiparazione, /a\.nome_calendario is not null/);
 assert.equal(/(create|alter|drop) table/i.test(migrazioneRiparazione), false);
 assert.match(schema, /20261219_notifica_coach_check_20_riparazione\.sql/);
+assert.match(schema, /20261219_notifica_coach_check_20_app_chiusa\.sql/);
+assert.match(schema, /create table if not exists public\.notifica_coach_check_20_dispositivi/);
+assert.match(schema, /grant select, insert, update, delete on public\.notifica_coach_check_20_dispositivi to service_role/);
+
+// App chiusa/sloggato: dispositivi dedicati, specchio campanella
+// coach, rotazione service worker, backfill migrazione.
+const dispositivi = leggi('lib/notifica-coach-check-20-dispositivi.js');
+assert.match(dispositivi, /notifica_coach_check_20_dispositivi/);
+assert.equal(dispositivi.includes("from('notifiche_dispositivi')"), false);
+assert.match(dispositivi, /app chiusa e sloggato/);
+assert.match(dispositivi, /titoloEsatto: true/);
+const rottaCampanellaCoach = leggi('app/api/coach/notifiche/route.js');
+assert.match(rottaCampanellaCoach, /specchiaDispositivoCoachCheck20/);
+const rottaRotazione = leggi('app/api/cliente/notifiche-rotazione/route.js');
+assert.match(rottaRotazione, /ruotaDispositivoCoachCheck20/);
+const migrazioneAppChiusa = leggi(
+  'supabase/migrations/20261219_notifica_coach_check_20_app_chiusa.sql',
+);
+assert.match(migrazioneAppChiusa, /create table if not exists public\.notifica_coach_check_20_dispositivi/);
+assert.match(migrazioneAppChiusa, /enable row level security/);
+assert.match(migrazioneAppChiusa, /revoke all on public\.notifica_coach_check_20_dispositivi/);
+assert.match(migrazioneAppChiusa, /grant select, insert, update, delete/);
+assert.match(migrazioneAppChiusa, /insert into public\.notifica_coach_check_20_dispositivi/);
+assert.match(migrazioneAppChiusa, /from public\.notifiche_dispositivi d/);
+assert.match(migrazioneAppChiusa, /p\.ruolo = 'coach'/);
+assert.match(migrazioneAppChiusa, /on conflict \(coach_id, dispositivo_id\) do update/);
+assert.equal(/(create|alter|drop) table[^;]*(notifiche_dispositivi|messaggi|promemoria_check_log|promemoria_peso_log)/i.test(migrazioneAppChiusa), false);
+assert.match(leggi('docs/notifica-coach-check-20.md'), /app chiusa e sloggato/);
+assert.match(leggi('docs/notifica-coach-check-20.md'), /cache: 'no-store'/);
+assert.match(leggi('docs/notifica-coach-check-20.md'), /notifica-coach-check-20-admin\.js/);
+const adminDedicato = leggi('lib/notifica-coach-check-20-admin.js');
+assert.match(adminDedicato, /cache: 'no-store'/);
+assert.match(adminDedicato, /global: \{ fetch: fetchSenzaCacheNotificaCoachCheck20\(fetchImpl\) \}/);
+assert.match(leggi('docs/notifica-coach-check-20.md'), /20261219_notifica_coach_check_20_app_chiusa\.sql/);
 
 console.log('test-notifica-coach-check-20: ok');

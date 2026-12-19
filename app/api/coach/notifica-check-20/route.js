@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { utenteAutorizzato } from '../../../../lib/api-auth';
-import { inviaPushAccount } from '../../../../lib/push-server';
+import { inviaPushCoachCheck20 } from '../../../../lib/notifica-coach-check-20-dispositivi';
+import { clientAdminNotificaCoachCheck20 } from '../../../../lib/notifica-coach-check-20-admin';
 import { eseguiNotificaCoachCheck20 } from '../../../../lib/notifica-coach-check-20';
 
 // POST /api/coach/notifica-check-20
@@ -15,19 +16,31 @@ import { eseguiNotificaCoachCheck20 } from '../../../../lib/notifica-coach-check
 // cron, lib, test e docs ferma tutto senza toccare campanella,
 // chat, promemoria check cliente e promemoria peso.
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
+export const revalidate = 0;
 export const maxDuration = 60;
 
+const INTESTAZIONI_SENZA_CACHE = {
+  'Cache-Control': 'no-store, max-age=0',
+};
+
 export async function POST(req) {
-  const { admin, errore } = await utenteAutorizzato(req, {
+  const { config, errore } = await utenteAutorizzato(req, {
     ruoli: ['coach'],
     stati: ['approved'],
   });
   if (errore) return errore;
+  // Stesso client dedicato senza Data Cache del cron: il ripiego
+  // pannello non deve riusare letture Supabase salvate da Next.
+  const admin = clientAdminNotificaCoachCheck20(config);
   if (!admin) {
-    return NextResponse.json({ errore: 'Configurazione server mancante.' }, { status: 503 });
+    return NextResponse.json(
+      { errore: 'Configurazione server mancante.' },
+      { status: 503, headers: INTESTAZIONI_SENZA_CACHE },
+    );
   }
   try {
-    const esito = await eseguiNotificaCoachCheck20({ admin, inviaPush: inviaPushAccount });
+    const esito = await eseguiNotificaCoachCheck20({ admin, inviaPush: inviaPushCoachCheck20 });
     const conteggi = {};
     const motivi = {};
     for (const r of esito.risultati) {
@@ -54,9 +67,12 @@ export async function POST(req) {
       conteggi,
       motivi,
       ...(esito.errore ? { errore: esito.errore } : {}),
-    }, { status: esito.ok ? 200 : 503 });
+    }, { status: esito.ok ? 200 : 503, headers: INTESTAZIONI_SENZA_CACHE });
   } catch (e) {
     console.error('Notifica coach check 20 (pannello) fallita:', e?.name || 'errore');
-    return NextResponse.json({ errore: 'Notifica coach check 20 non riuscita.' }, { status: 503 });
+    return NextResponse.json(
+      { errore: 'Notifica coach check 20 non riuscita.' },
+      { status: 503, headers: INTESTAZIONI_SENZA_CACHE },
+    );
   }
 }

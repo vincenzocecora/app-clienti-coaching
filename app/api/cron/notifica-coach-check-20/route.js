@@ -1,7 +1,8 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { clientAdmin } from '../../../../lib/api-auth';
-import { inviaPushAccount } from '../../../../lib/push-server';
+import { configurazioneSupabase } from '../../../../lib/api-auth';
+import { clientAdminNotificaCoachCheck20 } from '../../../../lib/notifica-coach-check-20-admin';
+import { inviaPushCoachCheck20 } from '../../../../lib/notifica-coach-check-20-dispositivi';
 import { eseguiNotificaCoachCheck20 } from '../../../../lib/notifica-coach-check-20';
 
 // GET /api/cron/notifica-coach-check-20
@@ -12,7 +13,13 @@ import { eseguiNotificaCoachCheck20 } from '../../../../lib/notifica-coach-check
 // ferma tutto senza toccare campanella, chat, promemoria check
 // cliente e promemoria peso.
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
+export const revalidate = 0;
 export const maxDuration = 60;
+
+const INTESTAZIONI_SENZA_CACHE = {
+  'Cache-Control': 'no-store, max-age=0',
+};
 
 const pulisci = (valore) => String(valore || '').trim().replace(/^['"]|['"]$/g, '');
 
@@ -29,19 +36,21 @@ function cronAutorizzato(req) {
 export async function GET(req) {
   if (!pulisci(process.env.CRON_SECRET)) {
     console.error('Notifica coach check 20: CRON_SECRET mancante, nessuna azione.');
-    return NextResponse.json({ errore: 'Cron non configurato.' }, { status: 503 });
+    return NextResponse.json({ errore: 'Cron non configurato.' }, { status: 503, headers: INTESTAZIONI_SENZA_CACHE });
   }
   if (!cronAutorizzato(req)) {
-    return NextResponse.json({ errore: 'Non autorizzato.' }, { status: 401 });
+    return NextResponse.json({ errore: 'Non autorizzato.' }, { status: 401, headers: INTESTAZIONI_SENZA_CACHE });
   }
 
-  const admin = clientAdmin();
+  // Client dedicato senza Data Cache: ogni corsa rilegge davvero
+  // appuntamenti, log e dispositivi da Supabase.
+  const admin = clientAdminNotificaCoachCheck20(configurazioneSupabase());
   if (!admin) {
-    return NextResponse.json({ errore: 'Configurazione Supabase mancante.' }, { status: 503 });
+    return NextResponse.json({ errore: 'Configurazione Supabase mancante.' }, { status: 503, headers: INTESTAZIONI_SENZA_CACHE });
   }
 
   try {
-    const esito = await eseguiNotificaCoachCheck20({ admin, inviaPush: inviaPushAccount });
+    const esito = await eseguiNotificaCoachCheck20({ admin, inviaPush: inviaPushCoachCheck20 });
     const conteggi = {};
     const motivi = {};
     for (const r of esito.risultati) {
@@ -72,9 +81,9 @@ export async function GET(req) {
       conteggi,
       motivi,
       ...(esito.errore ? { errore: esito.errore } : {}),
-    }, { status: esito.ok ? 200 : 503 });
+    }, { status: esito.ok ? 200 : 503, headers: INTESTAZIONI_SENZA_CACHE });
   } catch (e) {
     console.error('Notifica coach check 20 fallita:', e?.name || 'errore');
-    return NextResponse.json({ errore: 'Notifica coach check 20 non riuscita.' }, { status: 503 });
+    return NextResponse.json({ errore: 'Notifica coach check 20 non riuscita.' }, { status: 503, headers: INTESTAZIONI_SENZA_CACHE });
   }
 }
