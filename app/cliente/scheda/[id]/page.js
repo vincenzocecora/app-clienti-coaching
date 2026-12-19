@@ -443,21 +443,91 @@ export default function SchedaCliente() {
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-          <button type="button" onClick={() => apriSezione('consigli')} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Consigli<br />Elenchi</button>
-          <button type="button" onClick={() => apriSezione('generatore')} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Generatore<br />alimentare</button>
-          <button type="button" onClick={() => apriSezione('calcolatrice')} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>Calcolatrice<br />macro</button>
+          {[
+            { sezione: 'consigli', testo: <>Consigli<br />Elenchi</>, icona: <IconaPagina /> },
+            { sezione: 'generatore', testo: <>Generatore<br />alimentare</>, icona: <IconaSpiaMotore /> },
+            { sezione: 'calcolatrice', testo: <>Calcolatrice<br />macro</>, icona: <IconaCalcolatrice /> },
+          ].map(({ sezione: nomeSezione, testo, icona }) => (
+            <div key={nomeSezione} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <button type="button" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ width: '100%', minWidth: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>{testo}</button>
+              <div aria-hidden="true" style={{ height: 24, marginTop: 2, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', color: '#4d0000', pointerEvents: 'none' }}>{icona}</div>
+            </div>
+          ))}
         </div>
         <NomeData dati={dati} />
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" onClick={() => apriSezione('dati')} style={{ flex: 1, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Dati</button>
-          <button type="button" onClick={() => apriSezione('macro')} style={{ flex: 1, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Macro &amp; Integrazione</button>
-          <button type="button" onClick={() => apriSezione('allenamento')} style={{ flex: 1, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Allenamento</button>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+          {[
+            { sezione: 'dati', testo: 'Dati', icona: <IconaGrafico /> },
+            { sezione: 'macro', testo: <>Macro &amp;<br />Integrazione</>, icona: <IconaPiatto /> },
+            { sezione: 'allenamento', testo: 'Allenamento', icona: <IconaBilanciere /> },
+          ].map(({ sezione: nomeSezione, testo, icona }) => (
+            <button key={nomeSezione} type="button" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ flex: 1, minWidth: 0, aspectRatio: '1 / 1', background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', outline: 'none', boxShadow: '0 3px 8px rgba(0,0,0,.28)', borderRadius: '50%', padding: '10% 4% 8%', fontWeight: 700, fontSize: 'clamp(11px, 3.6vw, 15px)', lineHeight: 1.12, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5%' }}>
+              <span aria-hidden="true" style={{ width: '72%', height: '48%', display: 'flex', alignItems: 'center', justifyContent: 'center', filter: 'drop-shadow(1.5px 2px 1px rgba(0,0,0,.55))' }}>{icona}</span>
+              <span>{testo}</span>
+            </button>
+          ))}
         </div>
         <div style={{ marginTop: 16 }}>
           <SchedaView dati={dati} sezioni={[8]} senzaIntestazione />
         </div>
       </div>
     </div>
+  );
+}
+
+function IconaGrafico() {
+  return (
+    <svg viewBox="0 0 64 48" width="100%" height="100%" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 4v38h52" />
+      <path d="M15 42V29M28 42V21M41 42V25M54 42V13" strokeWidth="7" />
+      <path d="m14 28 13-9 13 5 14-14" />
+      <circle cx="14" cy="28" r="3" fill="#fff" stroke="none" /><circle cx="27" cy="19" r="3" fill="#fff" stroke="none" /><circle cx="40" cy="24" r="3" fill="#fff" stroke="none" /><circle cx="54" cy="10" r="3" fill="#fff" stroke="none" />
+    </svg>
+  );
+}
+
+function IconaPiatto() {
+  return (
+    <svg viewBox="0 0 72 48" width="100%" height="100%" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 5v12M13 5v12M7 11h6M10 17v26" />
+      <circle cx="36" cy="24" r="19" /><circle cx="36" cy="24" r="11" />
+      <path d="M63 5c5 7 5 15 0 20v18M63 5v38" />
+    </svg>
+  );
+}
+
+function IconaBilanciere() {
+  return (
+    <svg viewBox="0 0 72 48" width="100%" height="100%" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" aria-hidden="true">
+      <path d="M4 24h64" />
+      <path d="M13 14v20M21 8v32M51 8v32M59 14v20" strokeWidth="7" />
+    </svg>
+  );
+}
+
+const trattoIconaSotto = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' };
+
+function IconaPagina() {
+  return (
+    <svg viewBox="0 0 24 24" width="21" height="23" {...trattoIconaSotto} aria-hidden="true">
+      <path d="M6 2.5h8L19 7v14.5H6z" /><path d="M14 2.5V7h5M9 11h7M9 14.5h7M9 18h5" />
+    </svg>
+  );
+}
+
+function IconaSpiaMotore() {
+  return (
+    <svg viewBox="0 0 36 24" width="29" height="20" {...trattoIconaSotto} aria-hidden="true">
+      <path d="M13 3h10M16 3v3H11l-2 3H5v3H2.5v5H5v2.5h4l3 2.5h13l2-2.5h2V14h4v-5h-4l-1.5-3H20V3" />
+    </svg>
+  );
+}
+
+function IconaCalcolatrice() {
+  return (
+    <svg viewBox="0 0 24 24" width="21" height="23" {...trattoIconaSotto} aria-hidden="true">
+      <rect x="5" y="2.5" width="14" height="19" rx="1.5" /><path d="M8.5 6h7M8.5 11h.1M12 11h.1M15.5 11h.1M8.5 14.5h.1M12 14.5h.1M15.5 14.5h.1M8.5 18h.1M12 18h.1M15.5 18h.1" strokeWidth="2.2" />
+    </svg>
   );
 }
 
