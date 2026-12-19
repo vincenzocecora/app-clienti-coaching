@@ -3,7 +3,7 @@
 import {
   BIA_CAMPI, BIA_LABEL, CIRCONFERENZE, CIRCONFERENZE_LABEL,
   PLICHE, PLICHE_LABEL, TECNICHE_SPIEGAZIONE,
-  calcolaEta, calcoloSettimane, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
+  calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
 } from '../lib/scheda';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
@@ -173,9 +173,9 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNota
                   <tbody>
                     {pr.esercizi.map((e, i) => (
                       <tr key={i}><td><span className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{maiuscolaIniziale(e.nome)}</span></td><td><span className="tecnica-scorrevole">{e.set || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rep || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rec || '—'}</span></td><td>{onKgChange ? (
-                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value, settimane[pi] || settimanaCorrente)} placeholder={(e.settimane?.[((settimane[pi] || settimanaCorrente) === 1 && !dati.prossimoCheck?.data ? 6 : (settimane[pi] || settimanaCorrente) - 1)]?.kg ?? ((settimane[pi] || settimanaCorrente) === 2 ? e.kg : "")) || "—"} ariaLabel={`Kg ${e.nome || ''}`} />
+                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value, settimane[pi] || settimanaCorrente)} placeholder={suggerimentoCaricoSettimana(e, 'kg', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || "—"} ariaLabel={`Kg ${e.nome || ''}`} />
                       ) : (<span className="tecnica-scorrevole">{(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || '—'}</span>)}</td><td>{onRepChiuseChange ? (
-                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value, settimane[pi] || settimanaCorrente)} placeholder={(e.settimane?.[((settimane[pi] || settimanaCorrente) === 1 && !dati.prossimoCheck?.data ? 6 : (settimane[pi] || settimanaCorrente) - 1)]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 2 ? e.repChiuse : "")) || "—"} ariaLabel={`Rep chiuse ${e.nome || ''}`} />
+                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value, settimane[pi] || settimanaCorrente)} placeholder={suggerimentoCaricoSettimana(e, 'repChiuse', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || "—"} ariaLabel={`Rep chiuse ${e.nome || ''}`} />
                       ) : (<span className="tecnica-scorrevole">{(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || '—'}</span>)}</td><td><span className="tecnica-scorrevole">{e.tecnica || '—'}</span></td></tr>
                     ))}
                   </tbody>
