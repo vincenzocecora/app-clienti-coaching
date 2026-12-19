@@ -70,12 +70,12 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
       </Tendina>
     </div>
     {notaDaEliminare !== null && (
-      <div role="dialog" aria-modal="true" aria-label={conFame ? 'Conferma eliminazione feedback' : 'Conferma eliminazione nota'} style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
+      <div role="dialog" aria-modal="true" className={compatta ? 'conferma-nota-editor' : undefined} aria-label={conFame ? 'Conferma eliminazione feedback' : 'Conferma eliminazione nota'} style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
         <div style={{ width: '100%', maxWidth: 420, background: '#fff', border: '2px solid #4d0000', borderRadius: 14, padding: 20, boxSizing: 'border-box', textAlign: 'center' }}>
           <div style={{ fontSize: 18, fontWeight: 800, color: '#000', marginBottom: 18 }}>{conFame ? 'Eliminare il feedback?' : 'Eliminare la nota?'}</div>
           <div style={{ display: 'flex', gap: 10 }}>
-            <button type="button" onClick={() => setNotaDaEliminare(null)} style={{ flex: 1, background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Annulla</button>
-            <button type="button" onClick={() => { const indice = notaDaEliminare; setNotaDaEliminare(null); if (onElimina) onElimina(indice); }} style={{ flex: 1, background: '#4d0000', color: '#fff', border: '2px solid #4d0000', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Elimina</button>
+            <button type="button" className={compatta ? 'btn-conferma-annulla' : undefined} onClick={() => setNotaDaEliminare(null)} style={{ flex: 1, background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Annulla</button>
+            <button type="button" className={compatta ? 'btn-conferma-elimina' : undefined} onClick={() => { const indice = notaDaEliminare; setNotaDaEliminare(null); if (onElimina) onElimina(indice); }} style={{ flex: 1, background: '#4d0000', color: '#fff', border: '2px solid #4d0000', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Elimina</button>
           </div>
         </div>
       </div>
