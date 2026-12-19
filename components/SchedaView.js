@@ -164,7 +164,7 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNota
               return (
               <div key={pi} style={{ marginBottom: 16 }}>
                 <div className="riga-programma-settimana">
-                  <h3 className="titolo-programma" style={{ margin: 0 }}>PROGRAMMA {pr.nome}</h3>
+                  <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span className="titolo-programma-lettera">{pr.nome}</span></h3>
                   <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />
                 </div>
                 <div className="tabella-scroll"><table className="tabella centrata-verticale" style={{ tableLayout: 'fixed', minWidth: 403 + tecnicaPx }}>
