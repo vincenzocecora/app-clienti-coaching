@@ -10,7 +10,7 @@ import CercaSulWeb from './CercaSulWeb';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import SwipeElimina from './SwipeElimina';
 import { cercaAlimenti } from '../lib/ricerca-alimenti';
-import { PASTI, limitiAlimento, generaGiornata } from '../lib/generatore-giornata';
+import { PASTI, limitiAlimento, generaGiornata, eliminaAlimentoGenerato } from '../lib/generatore-giornata';
 
 export { cercaAlimenti };
 
@@ -258,23 +258,19 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
     const generati = generaGiornata(perPasto, target);
     setRisultato({ generati, totali: calcolaTotali(generati) });
   };
-  const rimuovi = (pasto, nome) => setScelti({ ...scelti, [pasto]: scelti[pasto].filter((n) => n !== nome) });
-
-  // Swipe-elimina su un alimento della giornata generata: esce sia
-  // dalla selezione sia dal risultato, totali ricalcolati sugli altri.
-  const rimuoviGenerato = (pasto, nome) => {
-    rimuovi(pasto, nome);
-    if (!risultato) return;
-    const generati = risultato.generati.filter((a) => !(a.pasto === pasto && a.nome === nome));
-    if (!generati.length) { setRisultato(null); return; }
-    const totali = generati.reduce((t, a) => ({
-      kcal: t.kcal + a.kcal * a.grammi / 100,
-      c: t.c + a.c * a.grammi / 100,
-      p: t.p + a.p * a.grammi / 100,
-      g: t.g + a.g * a.grammi / 100,
-    }), { kcal: 0, c: 0, p: 0, g: 0 });
-    setRisultato({ generati, totali });
+  // Eliminazione alimento: scompare dalla selezione in alto e, se
+  // la giornata è già generata, anche dalla lista generata; le
+  // grammature degli alimenti rimasti vengono subito ricalcolate
+  // per riequilibrare la giornata sui macro target (fissati esatti).
+  const rimuovi = (pasto, nome) => {
+    setScelti({ ...scelti, [pasto]: scelti[pasto].filter((n) => n !== nome) });
+    if (!risultato || !risultato.generati.some((a) => a.pasto === pasto && a.nome === nome)) return;
+    setRisultato(eliminaAlimentoGenerato(risultato.generati, pasto, nome, target));
   };
+
+  // Swipe-elimina su un alimento della giornata generata: stesso
+  // percorso, così selezione e risultato restano sempre allineati.
+  const rimuoviGenerato = (pasto, nome) => rimuovi(pasto, nome);
 
   const calcola = () => {
     const perPasto = {};
