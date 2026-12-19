@@ -7,6 +7,7 @@ import {
 } from '../lib/scheda';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
+import SelezioneSettimana from './SelezioneSettimana';
 import { useState } from 'react';
 
 // Orario del prossimo check (solo editor): intervalli di 30 minuti.
@@ -248,13 +249,11 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
           )}
           {(dati.programmi || []).map((pr, pi) => (
             <div key={pi} style={{ marginBottom: 20 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div className="riga-programma-settimana">
                 <h3 className="titolo-programma" style={{ margin: 0 }}>PROGRAMMA {pr.nome}</h3>
-                <select aria-label={`Settimana Programma ${pr.nome}`} value={settimane[pi] || settimanaCorrente} onChange={(ev) => setSettimane((v) => ({ ...v, [pi]: Number(ev.target.value) }))} style={{ fontSize: 11, padding: '1px 4px', width: 92, border: '1px solid #4d0000', borderRadius: 6, color: '#4d0000', background: '#fff', fontWeight: 700 }}>
-                  {Array.from({ length: numeroSettimane }, (_, n) => <option key={n + 1} value={n + 1}>Settimana {n + 1}</option>)}
-                </select>
+                <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />
                 {dati.programmi.length > 1 && (
-                  <button type="button" className="x x-riga-editor" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi) })} style={{ color: '#4d0000', marginLeft: 'auto' }}>×</button>
+                  <button type="button" className="x x-riga-editor" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi) })} style={{ color: '#4d0000', marginLeft: 'auto', marginBottom: 9 }}>×</button>
                 )}
               </div>
               {/* Colonne a sinistra di REP CHIUSE fisse come prima: REP CHIUSE
