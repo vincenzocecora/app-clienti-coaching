@@ -114,9 +114,12 @@ function TastoOrarioScroll({ valore, onCambia, disabilitato, etichetta, stile, t
 // creata. Se il promemoria di quel check è già stato inviato,
 // compare l'avviso solo-coach: nessun messaggio automatico di
 // correzione, avvisa lui il cliente in chat. Un nome inserito a
-// mano si può associare manualmente a un cliente dell'elenco
-// (tocco sul nome): con scheda si sincronizza sul Prossimo check,
-// senza scheda resta solo nel calendario sotto quel cliente.
+// mano si può associare manualmente a un cliente dell'elenco:
+// click sull'icona omino con + all'estrema destra della barra
+// nome apre solo la barra di ricerca del cliente da associare
+// (suggerimenti mentre scrive, nessuna lista completa); con
+// scheda si sincronizza sul Prossimo check, senza scheda resta
+// solo nel calendario sotto quel cliente.
 export default function CalendarioCoach({
   clienti, schede, appuntamentiSenzaScheda = [], promemoriaInviati = [], onSalvaCheck, onAssociaCheck,
 }) {
@@ -163,14 +166,15 @@ export default function CalendarioCoach({
     [vociClienti, aggiunta.clienteId, aggiunta.nomeManuale, aggiunta.testo],
   );
   const nomeManuale = nomeCalendarioValido(aggiunta.testo);
-  // Suggerimenti associazione: solo clienti registrati dell'elenco
-  // (mai altre righe manuali), man mano che il coach scrive.
-  const suggerimentiAssocia = useMemo(
-    () => (associa && !associa.confermaId
-      ? suggerimentiClientiCalendario(vociClienti.filter((voce) => !voce.manuale), associa.testo)
-      : []),
-    [vociClienti, associa],
-  );
+  // Associazione: al click sull'icona omino si apre solo la barra
+  // di ricerca; i suggerimenti compaiono mentre scrive (clienti
+  // registrati attivi e disattivati, mai righe manuali, in attesa
+  // o cestinate), nessuna lista completa.
+  const suggerimentiAssocia = useMemo(() => {
+    if (!associa || associa.confermaId || !associa.testo.trim()) return [];
+    const registrati = vociClienti.filter((voce) => !voce.manuale);
+    return suggerimentiClientiCalendario(registrati, associa.testo);
+  }, [vociClienti, associa]);
   const delGiorno = perGiorno.get(giornoSel) || [];
   // Elenco tasto tre lineette: tutti gli utenti registrati, attivi
   // e disattivati (mai righe manuali non registrate).
@@ -294,7 +298,12 @@ export default function CalendarioCoach({
   const stileInput = { fontSize: 13, color: '#000', minWidth: 0 };
 
   return (
-    <div className="card calendario-coach" data-no-pull-refresh>
+    // Pull-to-refresh attivo su tutta la zona calendario: restano
+    // esclusi solo i controlli con gesto verticale proprio (tasti
+    // orario), gli elenchi interni scorrevoli e il pop-up cambia
+    // data, che portano data-no-pull-refresh. Lo swipe mese-mese
+    // è orizzontale (touchAction pan-y) e non attiva il refresh.
+    <div className="card calendario-coach">
       <div style={{ overflow: 'hidden' }}>
       <div key={`${meseVista.anno}-${meseVista.mese}`} className={slideMese > 0 ? 'slide-mese-avanti' : slideMese < 0 ? 'slide-mese-indietro' : undefined}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
@@ -540,6 +549,9 @@ export default function CalendarioCoach({
                     className="no-zoom"
                     style={{ ...stileInput, width: '100%', boxSizing: 'border-box', height: 28, minHeight: 28, padding: '2px 6px', lineHeight: 1 }}
                   />
+                  {associa.testo.trim() && suggerimentiAssocia.length === 0 && (
+                    <p className="etichetta" style={{ margin: '5px 0 0' }}>Nessun cliente trovato.</p>
+                  )}
                   {suggerimentiAssocia.length > 0 && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
                       {suggerimentiAssocia.map((voce) => (
@@ -558,9 +570,6 @@ export default function CalendarioCoach({
                         </button>
                       ))}
                     </div>
-                  )}
-                  {associa.testo.trim() && suggerimentiAssocia.length === 0 && (
-                    <p className="etichetta" style={{ margin: '5px 0 0' }}>Nessun cliente trovato.</p>
                   )}
                 </>
               )}
