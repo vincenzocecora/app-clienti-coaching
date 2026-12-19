@@ -47,13 +47,13 @@ assert.ok(note.includes("compatta ? { minHeight: 30, padding: '3px 10px', fontSi
 assert.ok(note.includes("{ flex: 1, fontSize: 16, padding: '5px 8px'"), 'inserimento cliente invariato');
 assert.ok(!cliente.includes('compatta'), 'cliente senza compatta');
 
-// x righe Attivazione/Defaticamento/programma piccole senza riquadro;
-// x riga macro non richiesta e resta invariata.
-assert.equal(conta(editor, 'className="x x-riga-editor"'), 2, 'x esercizio e x attivazione/defaticamento');
+// Tutte le x di cancellazione si adattano allo spessore della riga di
+// riferimento, senza riquadro e senza mai allungare la riga.
+assert.equal(conta(editor, 'className="x x-riga-editor"'), 4, 'x macro, programma, esercizio e attivazione/defaticamento');
 assert.ok(editor.includes('className="x x-riga-editor" aria-label="Rimuovi esercizio"'), 'x programma piccola');
 assert.ok(editor.includes('className="x x-riga-editor" aria-label="Rimuovi riga" onClick={() => rimuoviRiga(sezione, i)}'), 'x attivazione/defaticamento piccola');
-assert.ok(css.includes('button.x.x-riga-editor { background: none; border: none; font-size: 11px; font-weight: 800; line-height: 1; min-width: 22px; min-height: 22px; padding: 1px 3px; }'), 'x riga piccola senza riquadro');
-assert.ok(editor.includes('<button type="button" className="x" onClick={() => rimuoviRiga(\'kcal\', i)}'), 'x macro invariata');
+assert.ok(css.includes('button.x.x-riga-editor { background: none; border: none; font-size: 11px; font-weight: 800; line-height: 1; width: auto; min-width: 0; height: 1em; min-height: 0; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }'), 'x si adatta allo spessore della riga, senza riquadro');
+assert.ok(editor.includes('<button type="button" className="x x-riga-editor" onClick={() => rimuoviRiga(\'kcal\', i)}'), 'anche x macro si adatta alla riga');
 
 // Bottoni Aggiungi riga/cardio/esercizio piccoli; Aggiungi programma invariato.
 assert.equal(conta(editor, 'btn-aggiungi-editor'), 4, 'aggiungi riga macro, esercizio, riga, cardio');

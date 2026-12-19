@@ -34,7 +34,7 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
             <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 6 }}>
               <strong style={{ color: '#4d0000', whiteSpace: 'nowrap' }}>sett{n.settimana}</strong>
               <span style={{ color: '#000', whiteSpace: 'pre-wrap', flex: 1 }}>{n.testo}</span>
-              {onElimina && <button type="button" aria-label="Elimina nota" onClick={() => setNotaDaEliminare(i)} style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, lineHeight: 1, padding: 0, width: 16, height: 16, cursor: 'pointer', flex: '0 0 auto' }}>×</button>}
+              {onElimina && <button type="button" className={compatta ? 'x x-riga-editor' : undefined} aria-label="Elimina nota" onClick={() => setNotaDaEliminare(i)} style={compatta ? { color: '#888', cursor: 'pointer', flex: '0 0 auto' } : { background: 'none', border: 'none', color: '#888', fontSize: 13, lineHeight: 1, padding: 0, width: 16, height: 16, cursor: 'pointer', flex: '0 0 auto' }}>×</button>}
             </div>
           ))}
           {onInvia && conFame && (
