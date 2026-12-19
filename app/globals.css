@@ -188,13 +188,15 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .testo-tecniche { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font-size: 12.5px; }
 .titolo-programma { color: var(--bordeaux); }
 /* Programma e selezione settimana sulla stessa riga (scheda cliente,
-   anteprima cliente ed editor): PROGRAMMA da solo a sinistra,
-   SELEZIONA SETTIMANA centrata in alto alla barra nello stesso
-   grigio delle intestazioni della tabella (.tabella th: #666),
-   numeri scorrevoli col dito anche oltre la 6, separatori tra i
-   numeri e nessun bordo esterno attorno alla selezione. */
+   anteprima cliente ed editor): PROGRAMMA piccolo sulla stessa riga
+   e con lo stesso carattere grigio di SELEZIONA SETTIMANA, lettera
+   grande sotto centrata rispetto alla parola PROGRAMMA e allineata
+   ai numeri; numeri scorrevoli col dito anche oltre la 6,
+   separatori tra i numeri e nessun bordo esterno. */
 .riga-programma-settimana { display: flex; align-items: flex-end; gap: 10px; min-width: 0; }
-.riga-programma-settimana .titolo-programma { flex: 0 0 auto; display: flex; align-items: center; height: 30px; white-space: nowrap; }
+.riga-programma-settimana .titolo-programma { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; margin: 0; white-space: nowrap; }
+.titolo-programma-parola { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #666; line-height: 1.2; }
+.titolo-programma-lettera { display: flex; align-items: center; justify-content: center; height: 30px; font-size: 24px; font-weight: 800; line-height: 1; color: var(--bordeaux); }
 .selezione-settimana { flex: 1 1 auto; min-width: 0; max-width: 260px; margin-left: auto; }
 .selezione-settimana-titolo { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #666; text-align: center; line-height: 1.2; white-space: nowrap; }
 .selezione-settimana-barra { position: relative; display: flex; overflow-x: auto; overflow-y: hidden; border: none; background: transparent; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
