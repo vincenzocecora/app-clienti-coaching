@@ -41,7 +41,7 @@ assert.ok(!editor.includes("placeholder=\"Scrivi qui le note sui macro…\" rows
 
 // Inserimento Feedback macro e Note generali compatto solo editor.
 assert.ok(editor.includes('<NoteGenerali compatta titolo="Feedback su macro e kcal" conFame'), 'feedback editor compatto');
-assert.ok(editor.includes('<NoteGenerali compatta coachInAlto note={pr.noteGenerali}'), 'note generali editor compatte');
+assert.ok(editor.includes('<NoteGenerali compatta titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali}'), 'note generali editor compatte con lettera programma');
 assert.ok(note.includes('conFame, compatta'), 'prop compatta');
 assert.ok(note.includes("compatta ? { flex: 1, minWidth: 0, fontSize: 12.5, lineHeight: 1.35, minHeight: 30, padding: '3px 6px'"), 'rigo inserimento compatto');
 assert.ok(note.includes("compatta ? { minHeight: 30, padding: '3px 10px', fontSize: 12.5 } : undefined"), 'tasto invio rigo compatto');
