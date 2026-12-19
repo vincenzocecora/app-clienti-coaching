@@ -14,6 +14,8 @@
 // avviso solo-coach se il promemoria è già stato inviato (nessun
 // messaggio automatico di correzione), associazione manuale del
 // nome inserito a un cliente dell'elenco con sync scheda.
+// Pull-refresh: calendario aperto resta aperto, stesso mese e
+// stesso giorno selezionato dopo il ricaricamento pagina.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -71,6 +73,31 @@ assert.ok(calendario.includes("aria-label={etichetta || \"Orario check"), 'tasto
 assert.ok(calendario.slice(calendario.indexOf('function TastoOrarioScroll'), calendario.indexOf('// Calendario appuntamenti')).includes('data-no-pull-refresh'), 'scroll orario sul tasto senza pull-refresh');
 assert.ok(calendario.includes("maxHeight: 260, overflowY: 'auto'"), 'elenchi interni scorrevoli presenti');
 assert.ok(calendario.includes('aria-label="Cambia data appuntamento"\n            data-no-pull-refresh'), 'pop-up cambia data senza pull-refresh');
+
+// Pull-refresh con calendario aperto: prima del reload si salvano
+// apertura, mese visualizzato e giorno selezionato in
+// sessionStorage; al rientro si ripristinano una sola volta e le
+// chiavi vengono cancellate. Se era chiuso, nessuna riapertura e
+// nessuna vista vecchia da ripristinare.
+assert.ok(coach.includes("const CHIAVE_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-aperto';"));
+assert.ok(coach.includes("window.sessionStorage.getItem(CHIAVE_CALENDARIO_PULL_REFRESH) === '1'"), 'riapre solo se era aperto prima del pull-refresh');
+assert.ok(coach.includes('window.sessionStorage.removeItem(CHIAVE_CALENDARIO_PULL_REFRESH);'), 'stato apertura consumato una sola volta');
+assert.ok(coach.includes('if (riapri) setCalendarioAperto(true);'), 'calendario resta aperto dopo pull-refresh');
+assert.ok(coach.includes('else window.sessionStorage.removeItem(CHIAVE_VISTA_CALENDARIO_PULL_REFRESH);'), 'chiuso prima del refresh: nessuna vista vecchia');
+assert.ok(coach.includes("window.addEventListener('prima-pull-refresh', salvaCalendario);"), 'salva apertura prima del reload');
+assert.ok(coach.includes("if (calendarioAperto) window.sessionStorage.setItem(CHIAVE_CALENDARIO_PULL_REFRESH, '1');"));
+assert.ok(calendario.includes("const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';"));
+assert.ok(calendario.includes("window.addEventListener('prima-pull-refresh', salvaVista);"), 'salva vista prima del reload');
+assert.ok(calendario.includes('anno: meseVista.anno,'), 'mese visualizzato salvato');
+assert.ok(calendario.includes('mese: meseVista.mese,'));
+assert.ok(calendario.includes('giorno: giornoSel,'), 'giorno selezionato salvato');
+assert.ok(calendario.includes('window.sessionStorage.removeItem(CHIAVE_VISTA_CALENDARIO_PULL_REFRESH);'), 'vista consumata una sola volta');
+assert.ok(calendario.includes('dataIsoValida(vista?.giorno)'), 'giorno ripristinato solo se valido');
+assert.ok(calendario.includes('eta <= 30 * 60 * 1000'), 'vista vecchia non ripristinata');
+assert.ok(calendario.includes('setMeseVista({ anno: vista.anno, mese: vista.mese });'), 'stesso mese dopo pull-refresh');
+assert.ok(calendario.includes('setGiornoSel(vista.giorno);'), 'stesso giorno dopo pull-refresh');
+assert.ok(pullRefresh.includes("window.dispatchEvent(new CustomEvent('prima-pull-refresh'"), 'evento salvataggio prima del reload');
+assert.ok(pullRefresh.indexOf("window.dispatchEvent(new CustomEvent('prima-pull-refresh'") < pullRefresh.indexOf('window.location.reload()'), 'salvataggio prima del reload effettivo');
 
 // Appuntamenti segnati: scroll orario direttamente sul tasto,
 // uguale alla barra di aggiunta (stesso componente, 30 minuti per

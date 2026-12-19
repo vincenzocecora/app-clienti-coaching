@@ -16,6 +16,9 @@ import { fetchAutenticata } from '../../lib/sessione-api';
 import { dataIsoValida, nomeCalendarioValido, normalizzaNomeCalendario, oraValida } from '../../lib/calendario-coach';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 
+const CHIAVE_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-aperto';
+const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
+
 export default function Coach() {
   const router = useRouter();
   const [caricamento, setCaricamento] = useState(true);
@@ -63,6 +66,32 @@ export default function Coach() {
   const [ordinamento, setOrdinamento] = useState('iscrizione');
   const [menuOrdina, setMenuOrdina] = useState(false);
   const [calendarioAperto, setCalendarioAperto] = useState(false);
+  // Pull-refresh: la pagina si ricarica davvero, quindi prima del
+  // reload salviamo in sessionStorage se il calendario era aperto;
+  // CalendarioCoach salva mese e giorno selezionato. Al rientro
+  // riapriamo una sola volta e cancelliamo le chiavi: apertura e
+  // chiusura manuali restano quelle di sempre.
+  useEffect(() => {
+    try {
+      const riapri = window.sessionStorage.getItem(CHIAVE_CALENDARIO_PULL_REFRESH) === '1';
+      window.sessionStorage.removeItem(CHIAVE_CALENDARIO_PULL_REFRESH);
+      if (riapri) setCalendarioAperto(true);
+      else window.sessionStorage.removeItem(CHIAVE_VISTA_CALENDARIO_PULL_REFRESH);
+    } catch (e) {}
+  }, []);
+  useEffect(() => {
+    const salvaCalendario = () => {
+      try {
+        if (calendarioAperto) window.sessionStorage.setItem(CHIAVE_CALENDARIO_PULL_REFRESH, '1');
+        else {
+          window.sessionStorage.removeItem(CHIAVE_CALENDARIO_PULL_REFRESH);
+          window.sessionStorage.removeItem(CHIAVE_VISTA_CALENDARIO_PULL_REFRESH);
+        }
+      } catch (e) {}
+    };
+    window.addEventListener('prima-pull-refresh', salvaCalendario);
+    return () => window.removeEventListener('prima-pull-refresh', salvaCalendario);
+  }, [calendarioAperto]);
   const [nuovaPassword, setNuovaPassword] = useState({});
   const [rinominaAperta, setRinominaAperta] = useState({});
   const [nuovoNome, setNuovoNome] = useState({});
