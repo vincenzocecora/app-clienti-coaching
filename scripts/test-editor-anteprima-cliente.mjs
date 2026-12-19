@@ -1,5 +1,6 @@
 // Editor: titolo ANTEPRIMA CLIENTE con tasto Mostra/Nascondi accanto.
-// Anteprima nascosta all'apertura, stampa/export invariati, resto uguale.
+// Anteprima nascosta all'apertura, filigrana sempre visibile anche ad
+// anteprima chiusa, stampa/export invariati, resto uguale.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -19,6 +20,12 @@ assert.ok(
   'contenuto mostrato/nascosto dal tasto',
 );
 assert.ok(pagina.includes('<SchedaView dati={dati} senzaIntestazione />'), 'anteprima scheda invariata');
+const filigrana = '<img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: \'fixed\', top: \'50%\', left: \'50%\', transform: \'translate(-50%, -50%)\', width: \'min(72vw, 420px)\', opacity: 0.28, pointerEvents: \'none\', zIndex: 0 }} />';
+assert.equal(pagina.split(filigrana).length - 1, 1, 'una sola filigrana editor');
+assert.ok(
+  pagina.indexOf(filigrana) < pagina.indexOf('id="anteprima-cliente-editor"'),
+  'filigrana fuori dal contenuto nascosto: visibile anche ad anteprima chiusa',
+);
 assert.ok(
   css.includes('@media screen {\n  .anteprima-cliente-nascosta { display: none; }\n}'),
   'nascosta solo a schermo, stampa/export invariati',
