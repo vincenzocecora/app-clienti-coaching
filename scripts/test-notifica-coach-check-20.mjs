@@ -153,6 +153,7 @@ const adesso20 = new Date('2026-12-19T16:40:00Z'); // Roma 17:40
   assert.equal(push[0].opzioni.corpo, 'Mario Rossi · 18:00 · check');
   assert.equal(push[0].opzioni.url, '/coach');
   assert.equal(push[0].opzioni.tag, 'notifica-coach-check-20:cliente:cliente-1:2026-12-19:18:00');
+  assert.equal(push[0].opzioni.ttlSecondi, 1200);
   assert.equal(admin.log.length, 1);
   assert.equal(admin.log[0].tentativi, 1);
   assert.ok(admin.log[0].push_inviata_at);
@@ -341,5 +342,29 @@ assert.match(leggi('docs/notifica-coach-check-20.md'), /prima corsa successiva/)
 assert.equal(leggi('docs/notifica-coach-check-20.md').includes('nessun avviso in ritardo'), false);
 assert.match(leggi('docs/notifica-coach-check-20.md'), /Solo \*\*notifica push\*\*/);
 assert.match(leggi('docs/notifica-coach-check-20.md'), /nessun avviso dentro l'app/);
+assert.match(leggi('docs/notifica-coach-check-20.md'), /Ripiego pannello/);
+
+// Ripiego pannello coach aperto: stessa corsa separata ogni
+// 60 secondi, solo coach approvato, anti-duplicati sul server.
+const rottaPannello = leggi('app/api/coach/notifica-check-20/route.js');
+assert.match(rottaPannello, /utenteAutorizzato\(req, \{\s*ruoli: \['coach'\],\s*stati: \['approved'\],?\s*\}\)/);
+assert.match(rottaPannello, /eseguiNotificaCoachCheck20/);
+assert.match(rottaPannello, /inviaPushAccount/);
+assert.equal(rottaPannello.includes("from('messaggi')"), false);
+const clientRipiego = leggi('lib/notifica-coach-check-20-client.js');
+assert.match(clientRipiego, /\/api\/coach\/notifica-check-20/);
+const paginaCoach = leggi('app/coach/page.js');
+assert.match(paginaCoach, /controllaNotificaCoachCheck20\(\);/);
+assert.match(paginaCoach, /setInterval\(\(\) => \{\s*carica\(\);\s*controllaNotificaCoachCheck20\(\);/);
+assert.match(rotta, /motivi/);
+assert.match(pushServer, /ttlSecondi/);
+assert.match(serviceWorker, /const VERSIONE = 'v8';/);
+const migrazioneRiparazione = leggi('supabase/migrations/20261219_notifica_coach_check_20_riparazione.sql');
+assert.match(migrazioneRiparazione, /grant select, insert, update, delete\s+on public\.notifica_coach_check_20_log to service_role/);
+assert.match(migrazioneRiparazione, /grant select, update on public\.notifiche_dispositivi to service_role/);
+assert.match(migrazioneRiparazione, /create or replace function public\.notifica_coach_check_20_candidati\(/);
+assert.match(migrazioneRiparazione, /a\.nome_calendario is not null/);
+assert.equal(/(create|alter|drop) table/i.test(migrazioneRiparazione), false);
+assert.match(schema, /20261219_notifica_coach_check_20_riparazione\.sql/);
 
 console.log('test-notifica-coach-check-20: ok');
