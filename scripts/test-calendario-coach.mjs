@@ -159,7 +159,7 @@ assert.ok(calendario.includes('const stileInput = { fontSize: 13'), 'ricerca cli
 assert.ok(calendario.includes("height: 28, minHeight: 28, minWidth: 58"), 'tasto orario piccolo affiancato');
 assert.ok(calendario.includes("fontSize: 13, fontWeight: 800, padding: '2px 6px'"), 'carattere orario piccolo');
 assert.ok(calendario.includes('aria-label="Aggiungi appuntamento"'));
-assert.ok(calendario.includes("width: 36, minWidth: 36, height: 28"), 'tasto + stretto stessa altezza');
+assert.ok(calendario.includes("width: 36, minWidth: 36, maxWidth: 36, height: 32"), 'tasto + stretto stessa altezza della riga');
 assert.ok(calendario.includes('>+</button>'), 'Aggiungi rinominato +');
 assert.ok(!calendario.includes('>Aggiungi</button>'));
 assert.ok(calendario.indexOf('aria-label="Cliente"') < calendario.indexOf('<TastoOrarioScroll'), 'ricerca nome prima dell\'orario');
@@ -169,7 +169,7 @@ assert.ok(!calendario.includes('Con scheda si sincronizza con il Prossimo check;
 // Ricerca libera aggiungi: scrittura libera, suggerimenti sotto con
 // stato scheda/senza programmazione, niente più select.
 assert.ok(calendario.includes('placeholder="Scrivi nome e cognome"'));
-assert.ok(calendario.includes("height: 28, minHeight: 28, padding: '2px 6px'"), 'barra ricerca cliente carattere padding altezza diminuiti');
+assert.ok(calendario.includes("height: 32, minHeight: 32, maxHeight: 32, padding: '2px 6px'"), 'barra ricerca cliente stessa altezza della riga aggiunta');
 assert.ok(calendario.includes('solo nel calendario'), 'inserimento nome non presente solo calendario');
 assert.ok(calendario.includes('omonimo non registrato'));
 assert.ok(calendario.includes('se si registra con lo stesso nome e cognome, l’appuntamento si associa al suo profilo'));
@@ -372,5 +372,23 @@ assert.ok(calendario.includes("const coloreNome = passato ? '#555' : '#000';"), 
 assert.equal((calendario.match(/color: coloreNome/g) || []).length, 2, 'colore nome su riga manuale e registrata');
 assert.ok(calendario.includes('setInterval(() => setAdesso(new Date()), 30000)'), 'aggiornamento orario per passaggio a grigio');
 assert.ok(calendario.includes("background: '#e6e6e6', border: '1px solid #b4b4b4'"), 'sfondo barra nome invariato');
+
+
+// Riquadri omogenei, grandezza attuale: celle giorno identiche
+// (vuote incluse, grigio chiarissimo), riga aggiunta e righe
+// appuntamento su colonne fisse (orario/nome/azioni), così la
+// lunghezza del nome non cambia larghezza o altezza dei riquadri;
+// voci elenco/suggerimenti stessa altezza con testo su una riga.
+assert.ok(calendario.includes("gridTemplateColumns: 'repeat(7, minmax(0, 1fr))'"), 'colonne giorni uguali');
+assert.equal((calendario.match(/stileCellaVuota/g) || []).length, 3, 'celle vuote omogenee in calendario e pop-up');
+assert.ok(calendario.includes("background: '#f2f2f2', border: '1px solid #e3e3e3'"), 'cella vuota grigio chiarissimo');
+assert.ok(calendario.includes('height: 40, minHeight: 40, maxHeight: 40'), 'celle giorno stessa altezza');
+assert.ok(calendario.includes("gridTemplateColumns: '36px minmax(0, 1fr) 58px 36px'"), 'riga aggiunta colonne fisse');
+assert.ok(calendario.includes("gridTemplateColumns: '58px minmax(0, 1fr) 36px 36px'"), 'riga appuntamento orario/nome/azioni fissi');
+assert.ok(calendario.includes('height: 36, minHeight: 36, maxHeight: 36'), 'riquadri appuntamento stessa altezza');
+assert.ok(calendario.includes('width: 58, minWidth: 58, maxWidth: 58'), 'orari stessa larghezza');
+assert.ok(!calendario.includes("flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6'"), 'nome non più dimensionato dal contenuto');
+assert.ok(calendario.includes('height: 48, minHeight: 48, maxHeight: 48'), 'voci elenco stessa altezza');
+assert.ok(calendario.includes("gridTemplateColumns: '52px minmax(0, 1fr)'"), 'elenco pop-up orario/nome fissi');
 
 console.log('test-calendario-coach: ok');
