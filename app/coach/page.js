@@ -1059,7 +1059,7 @@ export default function Coach() {
                 {cliente.stato === 'approved' && <button className="btn secondario" onClick={() => impostaStato(cliente.id, 'disabled')}>Disattiva</button>}
                 {cliente.ruolo !== 'coach' && (confermaEliminaCliente === cliente.id ? (
                   <span style={{ display: 'flex', gap: 5 }}>
-                    <button type="button" className="btn pericolo" onClick={() => spostaClienteCestino(cliente)}>Sposta nel Cestino</button>
+                    <button type="button" className="btn pericolo" onClick={() => spostaClienteCestino(cliente)}>→ Cestino</button>
                     <button type="button" className="btn secondario" onClick={() => setConfermaEliminaCliente(null)}>Annulla</button>
                   </span>
                 ) : (
@@ -1085,7 +1085,7 @@ export default function Coach() {
                   <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
                     <button type="button" className="btn secondario" onClick={() => duplicaScheda(s)}>Duplica</button>
                     {confermaElimina === s.id ? (
-                      <span style={{ display: 'flex', gap: 5 }}><button type="button" className="btn pericolo" onClick={() => eliminaScheda(s)}>Sposta nel Cestino</button>
+                      <span style={{ display: 'flex', gap: 5 }}><button type="button" className="btn pericolo" onClick={() => eliminaScheda(s)}>→ Cestino</button>
                       <button type="button" className="btn secondario" onClick={() => setConfermaElimina(null)}>Annulla</button></span>
                     ) : (
                       <button type="button" className="btn pericolo" onClick={() => setConfermaElimina(s.id)}>Elimina</button>
