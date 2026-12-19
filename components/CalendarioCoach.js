@@ -452,14 +452,37 @@ export default function CalendarioCoach({
               onCambia={(ora) => cambiaOraFissata(a, ora)}
               stile={{ background: '#e6e6e6', borderRadius: 8, padding: '7px 8px', minWidth: 52, height: 'auto', minHeight: 0 }}
             />
-            <button
-              type="button"
-              onClick={() => { setMenuClienteId(menuClienteId === a.cliente.id ? null : a.cliente.id); setConfermaEliminaId(null); setAssocia(null); }}
-              aria-expanded={menuClienteId === a.cliente.id}
-              style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000' }}
-            >
-              <span style={{ fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
-            </button>
+            {a.manuale ? (
+              <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 8, padding: '0 4px 0 10px', color: '#000' }}>
+                <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
+                <button
+                  type="button"
+                  aria-label={`Associa cliente ${nomeCliente(a.cliente)}`}
+                  aria-expanded={associa?.id === a.cliente.id}
+                  disabled={salvataggio}
+                  onClick={() => {
+                    if (associa?.id === a.cliente.id) { setAssocia(null); setMenuClienteId(null); }
+                    else { setMenuClienteId(a.cliente.id); setConfermaEliminaId(null); setAssocia({ id: a.cliente.id, testo: '', confermaId: '' }); setErrore(''); }
+                  }}
+                  style={{ flex: '0 0 auto', alignSelf: 'stretch', width: 34, minWidth: 34, background: 'transparent', border: 'none', cursor: 'pointer', color: '#4d0000', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+                >
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="9" cy="8" r="3.2" />
+                    <path d="M3.5 19c.7-3.2 2.8-4.8 5.5-4.8s4.8 1.6 5.5 4.8" />
+                    <path d="M18 3v6M15 6h6" />
+                  </svg>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => { setMenuClienteId(menuClienteId === a.cliente.id ? null : a.cliente.id); setConfermaEliminaId(null); setAssocia(null); }}
+                aria-expanded={menuClienteId === a.cliente.id}
+                style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000' }}
+              >
+                <span style={{ fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
+              </button>
+            )}
             <button
               type="button"
               aria-label={`Cambia data ${nomeCliente(a.cliente)}`}
@@ -488,11 +511,6 @@ export default function CalendarioCoach({
               <span style={{ fontSize: 12, fontWeight: 700 }}>Rimuovere questo appuntamento?</span>
               <button type="button" className="btn secondario" disabled={salvataggio} onClick={() => setConfermaEliminaId(null)}>Annulla</button>
               <button type="button" className="btn pericolo" disabled={salvataggio} onClick={() => elimina(a)}>{salvataggio ? 'Eliminazione…' : 'Elimina'}</button>
-            </div>
-          )}
-          {menuClienteId === a.cliente.id && a.manuale && confermaEliminaId !== a.cliente.id && (
-            <div style={{ display: 'flex', gap: 5, marginTop: 5, flexWrap: 'wrap' }}>
-              <button type="button" className="btn secondario" aria-expanded={associa?.id === a.cliente.id} onClick={() => { setAssocia(associa?.id === a.cliente.id ? null : { id: a.cliente.id, testo: '', confermaId: '' }); setErrore(''); }}>Associa cliente</button>
             </div>
           )}
           {menuClienteId === a.cliente.id && a.manuale && associa?.id === a.cliente.id && confermaEliminaId !== a.cliente.id && (
