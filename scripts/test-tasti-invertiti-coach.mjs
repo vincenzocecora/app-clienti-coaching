@@ -27,6 +27,9 @@ assert.ok(pannello.includes('className="btn secondario btn-bianco-coach" style={
 assert.ok(pannello.includes("style={{ opacity: chatInInvio[cliente.id] ? 0.6 : 1 }}"), 'Invia senza colori inline');
 assert.ok(!pannello.includes("background: '#4d0000', color: '#fff', opacity: chatInInvio"), 'Invia non più bordeaux');
 assert.equal(pannello.split("{ background: '#fff', color: '#4d0000', border: '1px solid #4d0000' }").length - 1, 3, 'calendario/bilancia/ordina aperti bianchi');
+// Conferma Elimina: dicitura "→ Cestino" sia cliente sia scheda.
+assert.equal(pannello.split('>→ Cestino</button>').length - 1, 2, '→ Cestino cliente e scheda');
+assert.ok(!pannello.includes('>Sposta nel Cestino</button>'), 'vecchia dicitura rimossa');
 
 // Editor: Salva invariato, Mostra/Copia/Incolla bianchi. Eccezione
 // approvata: gli Aggiungi hanno colore e stile del tasto
