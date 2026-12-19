@@ -138,8 +138,12 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .pannello-coach .btn, .barra-editor .btn, .scheda-editor .btn, .btn.btn-invertito-coach { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 .pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%); color: #fff; border: 1px solid #fff; }
 .pannello-coach .btn.pericolo, .barra-editor .btn.pericolo, .scheda-editor .btn.pericolo, .btn.btn-invertito-coach.pericolo { background: #4d0000; color: #fff; border: 1px solid #fff; }
-/* Come anteprima approvata: Nuova scheda e Apri restano bianchi/bordeaux. */
+/* Come anteprima approvata: Apri resta bianco/bordeaux. */
+/* Solo pannello coach: "+ Nuova" a sinistra con fondo trasparente,
+   testo bordeaux e bordo bordeaux tratteggiato; dimensione e
+   funzione invariate, nessun altro tasto toccato. */
 .pannello-coach .btn.btn-bianco-coach { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
+.pannello-coach .btn.secondario.btn-nuova-coach { background: transparent; color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; }
 /* Salva invariato: stesso fondo, testo e bordo di prima. */
 .barra-editor .btn.btn-salva-invariato { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%); color: #fff; border: none; }
 /* Campanella invariata, compresa l'eventuale richiesta SI/NO. */

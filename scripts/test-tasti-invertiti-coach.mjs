@@ -20,10 +20,25 @@ assert.ok(css.includes('.pannello-coach .btn.secondario, .barra-editor .btn.seco
 assert.ok(css.includes('.pannello-coach .btn.pericolo, .barra-editor .btn.pericolo, .scheda-editor .btn.pericolo, .btn.btn-invertito-coach.pericolo { background: #4d0000; color: #fff; border: 1px solid #fff; }'), 'pericolo pannello bordeaux/bianco');
 assert.ok(css.includes('.btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }'), 'base cliente/resto invariata');
 
-// Anteprima approvata pannello: Nuova scheda e Apri bianchi,
-// Invia bianco senza più fondo bordeaux inline.
-assert.ok(pannello.includes('className="btn secondario btn-bianco-coach" onClick={() => nuovaScheda(cliente)}>Nuova scheda</button>'), 'Nuova scheda bianca');
+// Anteprima approvata pannello: "+ Nuova" a sinistra con fondo
+// trasparente, testo bordeaux e bordo bordeaux tratteggiato; Apri
+// bianco, Invia bianco senza più fondo bordeaux inline. "+ Nuova"
+// sta nel gruppo sinistro (dopo Riattiva per i disattivati), mentre
+// Rinomina/Disattiva/Elimina restano nel gruppo destro.
+assert.ok(pannello.includes('className="btn secondario btn-nuova-coach" onClick={() => nuovaScheda(cliente)}>+ Nuova</button>'), '+ Nuova con classe dedicata');
+assert.ok(css.includes('.pannello-coach .btn.secondario.btn-nuova-coach { background: transparent; color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; }'), '+ Nuova trasparente bordeaux tratteggiata');
+assert.ok(!pannello.includes('>Nuova scheda</button>'), 'vecchia dicitura Nuova scheda rimossa');
+assert.ok(!pannello.includes('>Nuova</button>'), 'dicitura Nuova senza + rimossa');
+const gruppoSinistro = pannello.indexOf("{cliente.stato === 'disabled' && <button className=\"btn\" onClick={() => impostaStato(cliente.id, 'approved')}>Riattiva</button>}");
+const tastoNuova = pannello.indexOf('onClick={() => nuovaScheda(cliente)}>+ Nuova</button>');
+const gruppoDestro = pannello.indexOf("justifyContent: 'flex-end', marginLeft: 'auto'", tastoNuova);
+const tastoRinomina = pannello.indexOf('>Rinomina</button>', gruppoDestro);
+assert.ok(gruppoSinistro !== -1 && gruppoSinistro < tastoNuova && tastoNuova < gruppoDestro && gruppoDestro < tastoRinomina, '+ Nuova a sinistra, Rinomina a destra');
 assert.ok(pannello.includes('className="btn secondario btn-bianco-coach" style={{ textDecoration:'), 'Apri bianco');
+// Solo le date delle schede accanto ad Apri sono in grassetto:
+// stessa dimensione/colore/posizione, nessun altro testo toccato.
+assert.ok(pannello.includes('<span style={{ fontWeight: 700 }}>{formattaData(s.dati?.dataScheda)}</span>'), 'data scheda accanto ad Apri in grassetto');
+assert.ok(pannello.includes("{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}"), 'data nel Cestino invariata');
 assert.ok(pannello.includes("style={{ opacity: chatInInvio[cliente.id] ? 0.6 : 1 }}"), 'Invia senza colori inline');
 assert.ok(!pannello.includes("background: '#4d0000', color: '#fff', opacity: chatInInvio"), 'Invia non più bordeaux');
 assert.equal(pannello.split("{ background: '#fff', color: '#4d0000', border: '1px solid #4d0000' }").length - 1, 3, 'calendario/bilancia/ordina aperti bianchi');
