@@ -21,8 +21,9 @@ assert.ok(css.includes('.griglia-anagrafica-editor input { font-size: 12.5px; mi
 // Cliente e Data scheda stessa riga, riquadri come anagrafica.
 assert.ok(editor.includes('className="griglia2 griglia-cliente-data-editor"'), 'cliente/data editor dedicati');
 assert.ok(editor.indexOf('<label>Cliente</label>') < editor.indexOf('<label>Data scheda</label>'), 'cliente prima di data scheda');
-assert.ok(css.includes('.griglia2.griglia-cliente-data-editor { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }'), 'cliente/data stessa riga');
-assert.ok(css.includes('.griglia-cliente-data-editor input, .griglia-cliente-data-editor textarea { font-size: 12.5px; line-height: 1.35; min-height: 30px; padding: 3px 6px; min-width: 0; }'), 'cliente/data come anagrafica');
+assert.ok(css.includes('.griglia2.griglia-cliente-data-editor { grid-template-columns: minmax(0, 1fr) minmax(0, 138px); gap: 8px; width: 100%; max-width: 100%; }'), 'cliente/data stessa riga, data dentro schermo');
+assert.ok(css.includes('.griglia-cliente-data-editor input, .griglia-cliente-data-editor textarea { font-size: 12.5px; line-height: 1.35; height: 30px; min-height: 30px; padding: 3px 6px; min-width: 0; width: 100%; max-width: 100%; overflow: hidden; }'), 'cliente/data come anagrafica dentro schermo');
+assert.ok(css.includes('.griglia-cliente-data-editor input[type="date"] { -webkit-appearance: none; appearance: none; }'), 'data scheda contenuta su iOS');
 
 // Intere Plicometria, Circonferenze e BIA compatte.
 assert.equal(conta(editor, 'className="griglia griglia-compatta-editor"'), 3, 'plicometria circonferenze BIA compatte');
@@ -64,9 +65,11 @@ assert.ok(editor.includes('className="btn secondario btn-aggiungi-editor" onClic
 // Prossimo check e orario stessa riga come anagrafica, x senza
 // riquadro a destra dell'orario, stesso stile x riga, cancella entrambi.
 assert.ok(editor.includes('className="griglia-prossimo-check-editor"'), 'prossimo check editor dedicato');
-// Data accorciata, colonne fisse: Data e Orario non si sovrappongono.
-assert.ok(css.includes('.griglia-prossimo-check-editor { display: grid; grid-template-columns: 138px 96px 24px; gap: 6px; align-items: end; justify-content: start; }'), 'data accorciata, orario e x stessa riga senza sovrapposizione');
-assert.ok(css.includes('.griglia-prossimo-check-editor input, .griglia-prossimo-check-editor select { font-size: 12.5px; line-height: 1.35; min-height: 30px; padding: 3px 6px; min-width: 0; }'), 'prossimo/orario come anagrafica');
+// Data e Orario stessa identica dimensione, colonne contenute:
+// nessuna sovrapposizione.
+assert.ok(css.includes('.griglia-prossimo-check-editor { display: grid; grid-template-columns: minmax(0, 138px) minmax(0, 138px) 24px; gap: 6px; align-items: end; justify-content: start; width: 100%; max-width: 100%; }'), 'data/orario stessa larghezza, x stessa riga senza sovrapposizione');
+assert.ok(css.includes('.griglia-prossimo-check-editor input, .griglia-prossimo-check-editor select { font-size: 12.5px; line-height: 1.35; height: 30px; min-height: 30px; padding: 3px 6px; min-width: 0; width: 100%; max-width: 100%; overflow: hidden; }'), 'prossimo/orario stessa altezza come anagrafica');
+assert.ok(css.includes('.griglia-prossimo-check-editor input[type="date"] { -webkit-appearance: none; appearance: none; }'), 'data prossimo contenuta su iOS');
 // Orario a intervalli di 30 minuti; un orario esistente fuori
 // intervallo resta selezionabile, non viene perso.
 assert.ok(editor.includes('const ORARI_CHECK_30_MINUTI = Array.from({ length: 48 }'), '48 orari ogni 30 minuti');

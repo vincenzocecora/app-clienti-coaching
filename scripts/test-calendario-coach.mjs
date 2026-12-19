@@ -1,6 +1,7 @@
 // Test calendario appuntamenti COACH: titolo rinominato, tasto
 // calendario a sinistra, swipe mese-mese, click data -> elenco giorno
-// orario a sinistra con rotella scroll 30 minuti diretta, destra
+// orario a sinistra con scroll 30 minuti diretto sul tasto come
+// nella barra di aggiunta, destra
 // tasto calendario cerchietto (pop-up cambia data con elenco del
 // giorno, orario a sinistra) e tasto X elimina con conferma sul
 // posto; aggiungi senza selezione giorno sotto (cliente aggiunto
@@ -54,16 +55,21 @@ assert.ok(calendario.includes('onTouchEnd={fineTocco}'));
 assert.ok(calendario.includes("touchAction: 'pan-y'"), 'scroll verticale libero durante swipe');
 assert.ok(calendario.includes('cambiaMese(dx < 0 ? 1 : -1)'), 'swipe sinistra mese successivo, destra precedente');
 assert.ok(calendario.includes('onClick={() => { setGiornoSel(iso);'), 'click data seleziona il giorno');
-assert.ok(calendario.indexOf(">{a.ora || '--:--'}</button>") < calendario.indexOf('{nomeCliente(a.cliente)}</span>'), 'orario a sinistra del cliente');
+assert.ok(calendario.indexOf('testo={oraLocale[a.cliente.id]') < calendario.indexOf('{nomeCliente(a.cliente)}</span>'), 'orario a sinistra del cliente');
 
-// Appuntamenti segnati: orario click = rotella scroll 30 minuti
-// diretta; destra tasto calendario con cerchietto (pop-up cambia
-// data) e tasto X elimina con conferma sul posto.
-assert.ok(calendario.includes('aria-label={`Modifica orario ${nomeCliente(a.cliente)}`}'), 'tocco orario modifica diretta');
-assert.ok(calendario.includes('function RotellaOrario'), 'rotella orari sul posto');
-assert.ok(calendario.includes('ORARI_MEZZORA.map'), 'intervalli 30 minuti');
-assert.ok(calendario.includes("scrollSnapType: 'y mandatory'"), 'scroll sul posto con snap');
-assert.ok(calendario.includes('onScegli={(ora) => salva(a, a.data, ora'), 'orario scelto sincronizza subito');
+// Appuntamenti segnati: scroll orario direttamente sul tasto,
+// uguale alla barra di aggiunta (stesso componente, 30 minuti per
+// scatto, salvataggio a fine scorrimento); destra tasto calendario
+// con cerchietto (pop-up cambia data) e tasto X elimina con
+// conferma sul posto.
+assert.ok(calendario.includes('etichetta={`Modifica orario ${nomeCliente(a.cliente)}, scorri sul tasto'), 'scroll orario fissato sul tasto');
+assert.equal(calendario.split('<TastoOrarioScroll').length - 1, 2, 'stesso tasto scroll aggiunta e fissati');
+assert.ok(!calendario.includes('RotellaOrario'), 'niente rotella separata appuntamenti fissati');
+assert.ok(calendario.includes('onCambia={(ora) => cambiaOraFissata(a, ora)}'), 'scroll fissato modifica diretta');
+assert.ok(calendario.includes('setTimeout(() => eseguiSalvaOra(id), 450)'), 'salvataggio a fine scorrimento');
+assert.ok(calendario.includes('salva(inAttesa.appuntamento, inAttesa.appuntamento.data, inAttesa.ora)'), 'ultimo orario sincronizza scheda/calendario');
+assert.ok(calendario.includes('annullaOraInAttesa(appuntamento.cliente.id)'), 'elimina annulla salvataggio orario in attesa');
+assert.ok(calendario.includes('const ora = await completaOraInAttesa(a)'), 'cambia data completa prima orario in attesa');
 assert.ok(calendario.includes('aria-label={`Cambia data ${nomeCliente(a.cliente)}`}'), 'tasto calendario destra');
 assert.ok(calendario.includes("position: 'absolute', top: 3, right: 3"), 'cerchietto in alto a destra sul tasto calendario');
 assert.ok(calendario.includes('aria-label={`Elimina appuntamento ${nomeCliente(a.cliente)}`}'), 'tasto X elimina destra');
@@ -84,12 +90,12 @@ assert.ok(calendario.includes("'Conferma'}"));
 // giorno selezionato sopra; ricerca nome + orario preset 09:00 +
 // tasto + stretto affiancati, carattere piccolo, scroll orari
 // 30 minuti direttamente sul tasto orario (niente tendina).
-assert.ok(calendario.includes('Aggiungi appuntamento'));
+assert.ok(!calendario.includes('>Aggiungi appuntamento</h4>'), 'titolo Aggiungi appuntamento eliminato');
 assert.ok(calendario.includes('aria-label="Cliente"'));
 assert.ok(!calendario.includes('aria-label="Data check"'), 'eliminata selezione giorno sotto');
 assert.ok(!calendario.includes('type="date"'), 'niente campo data sotto');
 assert.ok(calendario.includes('salva(voce, giornoSel, aggiunta.ora'), 'cliente aggiunto nel giorno selezionato sopra');
-assert.ok(calendario.includes('Nel giorno selezionato sopra:'), 'giorno di aggiunta indicato');
+assert.ok(!calendario.includes('Nel giorno selezionato sopra:'), 'diciture grigie eliminate');
 assert.ok(calendario.includes("ora: '09:00'"), 'orario preimpostato 09:00');
 assert.ok(calendario.includes('function TastoOrarioScroll'), 'scroll direttamente sul tasto orario');
 assert.ok(calendario.includes("addEventListener('touchmove'"), 'scroll dito sul tasto');
@@ -105,7 +111,7 @@ assert.ok(calendario.includes('>+</button>'), 'Aggiungi rinominato +');
 assert.ok(!calendario.includes('>Aggiungi</button>'));
 assert.ok(calendario.indexOf('aria-label="Cliente"') < calendario.indexOf('<TastoOrarioScroll'), 'ricerca nome prima dell\'orario');
 assert.ok(calendario.indexOf('<TastoOrarioScroll') < calendario.indexOf('aria-label="Aggiungi appuntamento"'), 'tasto + a destra di ricerca e orario');
-assert.ok(calendario.includes('Con scheda si sincronizza con il Prossimo check; senza programmazione o non registrato resta solo nel calendario.'));
+assert.ok(!calendario.includes('Con scheda si sincronizza con il Prossimo check; senza programmazione o non registrato resta solo nel calendario.'), 'dicitura grigia finale eliminata');
 
 // Ricerca libera aggiungi: scrittura libera, suggerimenti sotto con
 // stato scheda/senza programmazione, niente più select.
