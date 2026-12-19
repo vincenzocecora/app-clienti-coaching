@@ -1,0 +1,50 @@
+// Note generali allenamento: le note inserite dal coach dall'editor
+// restano fissate in alto con etichetta "Coach" al posto di
+// sett1/sett2/ecc.; sotto, in ordine, le note del cliente con
+// sett{n}. Feedback macro e resto invariati.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const radice = new URL('../', import.meta.url);
+const note = readFileSync(new URL('components/NoteGenerali.js', radice), 'utf8');
+const editor = readFileSync(new URL('components/SchedaEditor.js', radice), 'utf8');
+const cliente = readFileSync(new URL('components/SchedaView.js', radice), 'utf8');
+const paginaCliente = readFileSync(new URL('app/cliente/scheda/[id]/page.js', radice), 'utf8');
+const conta = (testo, ago) => testo.split(ago).length - 1;
+
+// Solo l'inserimento dall'editor marca la nota come del coach.
+assert.ok(
+  editor.includes("noteGenerali: [...(p.noteGenerali || []), { settimana, testo, autore: 'coach' }]"),
+  'editor: nota generale marcata Coach',
+);
+assert.equal(conta(editor, "autore: 'coach'"), 1, 'solo note generali, feedback macro invariato');
+assert.ok(
+  paginaCliente.includes('noteGenerali: [...(pr.noteGenerali || []), { settimana, testo }]'),
+  'cliente: nota senza autore, resta sett{n}',
+);
+
+// Coach in alto solo nelle Note generali del programma, cliente ed
+// editor (quindi anche ANTEPRIMA CLIENTE); Feedback macro invariato.
+assert.ok(cliente.includes('<NoteGenerali coachInAlto note={pr.noteGenerali}'), 'scheda cliente: coach in alto');
+assert.ok(editor.includes('<NoteGenerali compatta coachInAlto note={pr.noteGenerali}'), 'editor: coach in alto');
+assert.equal(conta(cliente, 'coachInAlto'), 1, 'cliente: solo note generali programma');
+assert.equal(conta(editor, 'coachInAlto'), 1, 'editor: solo note generali programma');
+
+// Ordinamento: prima le note Coach, poi le altre in ordine originale;
+// eliminazione sempre sull'indice originale della nota.
+assert.ok(
+  note.includes("...elenco.filter(({ n }) => n?.autore === 'coach'), ...elenco.filter(({ n }) => n?.autore !== 'coach')"),
+  'note Coach fissate in alto, cliente sotto',
+);
+assert.ok(note.includes('ordinate.map(({ n, i }, posizione)'), 'indice originale conservato');
+assert.ok(note.includes('onClick={() => setNotaDaEliminare(i)}'), 'eliminazione nota giusta anche da riordinata');
+
+// Etichetta "Coach" al posto di sett{n} solo per le note del coach;
+// linea di separazione tra note Coach e note del cliente.
+assert.ok(
+  note.includes("{coachInAlto && n?.autore === 'coach' ? 'Coach' : `sett${n.settimana}`}"),
+  'etichetta Coach, cliente sett{n}',
+);
+assert.ok(note.includes("borderTop: '1px solid #e3d5d5'"), 'linea tra note Coach e cliente');
+
+console.log('test-note-generali-coach: ok');
