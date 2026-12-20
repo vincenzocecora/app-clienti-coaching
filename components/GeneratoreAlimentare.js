@@ -390,12 +390,12 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                 ))}
               </div>
               <div style={{ display: 'flex', gap: 5 }}>
-                <select value="" onChange={(e) => aggiungi(pasto, e.target.value)} style={{ fontSize: 16, padding: '2px 4px', width: 40, flex: '0 0 40px', height: 40, fontWeight: 800, textAlign: 'center', background: '#fff', color: '#000' }} aria-label={`Aggiungi alimento ${pasto}`}>
+                <select value="" onChange={(e) => aggiungi(pasto, e.target.value)} style={{ fontSize: 14, padding: '2px 4px', width: 36, flex: '0 0 36px', height: 31, fontWeight: 800, textAlign: 'center', background: '#fff', color: '#000' }} aria-label={`Aggiungi alimento ${pasto}`}>
                   <option value="">+</option>
                   {[...tutti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => <option key={a.nome} value={a.nome}>{a.nome} — K{a.kcal} C{a.c} P{a.p} G{a.g}</option>)}
                 </select>
                 <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-                  <input placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onFocus={selezionaGrammatura} onClick={selezionaGrammatura} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ fontSize: 16, padding: '2px 42px 2px 8px', width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#fff', color: '#000', fontWeight: 700 }} aria-label={`Cerca alimento ${pasto}`} />
+                  <input placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onFocus={selezionaGrammatura} onClick={selezionaGrammatura} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ fontSize: 13, padding: '2px 42px 2px 8px', width: '100%', minWidth: 0, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000', fontWeight: 700 }} aria-label={`Cerca alimento ${pasto}`} />
                   <IconaCodiceABarre label={`Codice a barre ${pasto}`} onClick={() => setCodiceAperto(codiceAperto[pasto] ? {} : { [pasto]: true })} />
                 </div>
               </div>
@@ -421,11 +421,11 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
           ))}
           <div style={{ fontSize: 12, color: '#666', marginTop: 8 }}>Alimento non in lista? Aggiungilo con i valori per 100g:</div>
           <div style={{ display: 'flex', gap: 5, marginTop: 5 }}>
-            <input placeholder="Nome" value={personalizzato.nome} onChange={(e) => setPersonalizzato({ ...personalizzato, nome: e.target.value })} style={{ fontSize: 16, padding: '2px 6px', flex: 1, minWidth: 0, background: '#fff', color: '#000' }} />
+            <input placeholder="Nome" value={personalizzato.nome} onChange={(e) => setPersonalizzato({ ...personalizzato, nome: e.target.value })} style={{ fontSize: 13, padding: '2px 6px', flex: 1, minWidth: 0, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000' }} />
             {['c', 'p', 'g'].map((k) => (
-              <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={personalizzato[k]} onChange={(e) => setPersonalizzato({ ...personalizzato, [k]: e.target.value })} style={{ fontSize: 16, padding: '2px 4px', width: 44, background: '#fff', color: '#000' }} />
+              <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={personalizzato[k]} onChange={(e) => setPersonalizzato({ ...personalizzato, [k]: e.target.value })} style={{ fontSize: 13, padding: '2px 4px', width: 44, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000' }} />
             ))}
-            <button type="button" aria-label="Aggiungi alimento" style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', fontWeight: 800, cursor: 'pointer' }} onClick={() => {
+            <button type="button" aria-label="Aggiungi alimento" style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', height: 31, fontSize: 13, fontWeight: 800, cursor: 'pointer' }} onClick={() => {
               const c = parseFloat(String(personalizzato.c).replace(',', '.')) || 0, p = parseFloat(String(personalizzato.p).replace(',', '.')) || 0, g = parseFloat(String(personalizzato.g).replace(',', '.')) || 0;
               if (!personalizzato.nome.trim()) return;
               const nome = personalizzato.nome.trim();

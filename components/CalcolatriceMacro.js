@@ -728,7 +728,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                   <select
                     value=""
                     onChange={(e) => scegliAlimento(indicePasto, e.target.value)}
-                    style={{ ...campo, padding: '2px 4px', width: 40, flex: '0 0 40px', height: 40, fontWeight: 800, textAlign: 'center' }}
+                    style={{ ...campo, padding: '2px 4px', width: 36, flex: '0 0 36px', height: 31, fontSize: 14, fontWeight: 800, textAlign: 'center' }}
                     aria-label={`Aggiungi alimento ${pasto.nome}`}
                   >
                     <option value="">+</option>
@@ -743,7 +743,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                       onFocus={selezionaGrammatura}
                       onClick={selezionaGrammatura}
                       onChange={(e) => setRicerca({ ...ricerca, [indicePasto]: e.target.value })}
-                      style={{ ...campo, width: '100%', minWidth: 0, boxSizing: 'border-box', paddingRight: 42, fontWeight: 700 }}
+                      style={{ ...campo, width: '100%', minWidth: 0, boxSizing: 'border-box', paddingRight: 42, fontWeight: 700, height: 31, fontSize: 13 }}
                       aria-label={`Cerca alimento ${pasto.nome}`}
                     />
                     <IconaCodiceABarre label={`Codice a barre ${pasto.nome}`} onClick={() => setCodiceAperto(codiceAperto[indicePasto] ? {} : { [indicePasto]: true })} />
@@ -808,9 +808,9 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
             color: '#4d0000',
             border: '2px dashed #4d0000',
             borderRadius: 8,
-            padding: '8px 10px',
+            padding: '3px 10px',
             fontWeight: 700,
-            fontSize: 13,
+            fontSize: 12,
             cursor: 'pointer',
           }}
         >
@@ -826,9 +826,9 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
             color: '#4d0000',
             border: '2px dashed #4d0000',
             borderRadius: 8,
-            padding: '8px 10px',
+            padding: '3px 10px',
             fontWeight: 700,
-            fontSize: 13,
+            fontSize: 12,
             cursor: 'pointer',
           }}
         >
