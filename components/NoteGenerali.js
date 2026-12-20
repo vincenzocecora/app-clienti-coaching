@@ -53,7 +53,7 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
         </div>
       )}
       <Tendina aperto={aperto}>
-        <div style={{ border: conFame ? 'none' : '1px solid #e3d5d5', borderTop: 'none', borderRadius: '0 0 6px 6px', padding: 7, background: coachInAlto ? 'transparent' : '#fff' }}>
+        <div style={{ border: conFame ? 'none' : '1px solid #e3d5d5', borderTop: 'none', borderRadius: '0 0 6px 6px', padding: 7, background: 'transparent' }}>
           {noteTendina.map(rigaNota)}
           {onInvia && conFame && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
