@@ -377,8 +377,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                             boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box',
                           }}
                         >
-                          <div style={{ background: '#4d0000', color: '#fff', fontWeight: 800, fontSize: 13, padding: '7px 10px', lineHeight: 1.2 }}>
-                            PROGRAMMA {pr.nome} PRECEDENTE · ULTIMA SETTIMANA FATTA: {vista.settimana}
+                          <div style={{ color: '#4d0000', fontWeight: 800, fontSize: 10, letterSpacing: '.04em', padding: '6px 10px 2px', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
+                            ULTIMI KG E REP CHIUSE DELLA PROGRAMMAZIONE PRECEDENTE.
                           </div>
                           <table style={{ width: 'max-content', minWidth: '100%', borderCollapse: 'collapse', tableLayout: 'auto', fontSize: carattere, whiteSpace: 'nowrap' }}>
                             <colgroup><col style={{ width: '27%' }} /><col style={{ width: '7%' }} /><col style={{ width: '8%' }} /><col style={{ width: '8%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '18%' }} /></colgroup>
