@@ -13,6 +13,7 @@ import TestoMessaggioChat from '../../components/TestoMessaggioChat';
 import { fetchAutenticata } from '../../lib/sessione-api';
 import { avvisaCoach } from '../../lib/notifica-coach-client';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
+import { impostaNumerino } from '../../lib/numerino-client';
 
 import { formattaData, ordinaSchedePerDataProgrammazione } from '../../lib/scheda';
 
@@ -234,6 +235,12 @@ export default function Cliente() {
       setCaricamento(false);
     });
   }, [router]);
+
+  // Numerino cliente: messaggi coach non letti sull'icona app.
+  useEffect(() => {
+    if (!userId) return;
+    impostaNumerino(messaggi.filter((m) => m.autore === 'coach' && !m.letto && !nuoviVisti.includes(m.id)).length);
+  }, [userId, messaggi, nuoviVisti]);
 
   // Appena la tendina chat è aperta, i messaggi coach visibili sono letti:
   // aggiorna subito anteprima/cache/dispositivo e poi il server. Se la

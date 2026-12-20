@@ -3,7 +3,7 @@
    consultabili offline. I dati personali NON passano di qui: Supabase e
    /api/ non vengono mai messi in cache (li gestisce lib/offline.js con
    snapshot per utente, cancellati al logout). */
-const VERSIONE = 'v9';
+const VERSIONE = 'v10';
 const CACHE_PAGINE = `vincenzo-app-pagine-${VERSIONE}`;
 const CACHE_RISORSE = `vincenzo-app-risorse-${VERSIONE}`;
 const SHELL = ['/', '/login', '/cliente', '/coach', '/manifest.webmanifest', '/logo-black.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
@@ -115,7 +115,18 @@ self.addEventListener('push', (event) => {
   // revocare la subscription. Se le opzioni complete vengono
   // rifiutate (icona/badge/tag su qualche browser), ripiega sulla
   // notifica minima invece di non mostrare nulla.
-  event.waitUntil(
+  const aggiornaNumerino = (async () => {
+    try {
+      if (Number.isInteger(dati.numerino) && dati.numerino >= 0) {
+        if (dati.numerino > 0 && typeof self.navigator?.setAppBadge === 'function') {
+          await self.navigator.setAppBadge(dati.numerino);
+        } else if (typeof self.navigator?.clearAppBadge === 'function') {
+          await self.navigator.clearAppBadge();
+        }
+      }
+    } catch { /* Badging API non disponibile su questo telefono */ }
+  })();
+  event.waitUntil(Promise.all([aggiornaNumerino,
     self.registration.showNotification(titolo, {
       body: corpo,
       icon: '/icon-192.png',
@@ -127,7 +138,7 @@ self.addEventListener('push', (event) => {
     }).catch(() => self.registration.showNotification(titolo, {
       body: corpo,
       data: { url },
-    })),
+    }))]),
   );
 });
 

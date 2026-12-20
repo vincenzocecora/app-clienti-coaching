@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { utenteAutorizzato } from '../../../../lib/api-auth';
 import { inviaPushCliente } from '../../../../lib/push-server';
+import { conteggioNumerinoCliente } from '../../../../lib/numerino-cliente';
 
 // POST /api/coach/messaggio { clienteId, testo, chiaveIdempotenza }
 // Salva il messaggio coach in chat e invia il banner push ai dispositivi
@@ -144,6 +145,7 @@ async function completaPush(utente, admin, cliente, messaggio) {
         corpo: messaggio.testo.length > 140 ? `${messaggio.testo.slice(0, 137)}…` : messaggio.testo,
         url: '/cliente',
         tag: `messaggio-${messaggio.id}`,
+        numerino: await conteggioNumerinoCliente(admin, messaggio.cliente_id),
       });
   } catch (e) {
     // Messaggio già salvato in chat: un errore push non deve mai

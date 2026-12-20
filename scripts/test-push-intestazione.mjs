@@ -30,6 +30,6 @@ assert.doesNotMatch(sw, /dati\.titolo \|\| 'Vincenzo Cecora app coaching'/);
 // Le notifiche verso il coach devono aprire /coach, non ripiegare
 // sulla home cliente: allowlist SW allineata alle rotte push.
 assert.equal((sw.match(/cliente\|coach\|login/g) || []).length, 2);
-assert.match(sw, /const VERSIONE = 'v8'/);
+assert.match(sw, /const VERSIONE = 'v10'/);
 
 console.log('test-push-intestazione: ok');

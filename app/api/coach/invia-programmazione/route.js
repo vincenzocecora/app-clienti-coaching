@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { utenteAutorizzato } from '../../../../lib/api-auth';
 import { inviaPushCliente } from '../../../../lib/push-server';
+import { conteggioNumerinoCliente } from '../../../../lib/numerino-cliente';
 import {
   classificaPushNuovaProgrammazione,
   contenutoNotificaNuovaProgrammazione,
@@ -244,6 +245,7 @@ async function gestisci(req) {
         corpo: contenuto.corpo,
         url: '/cliente',
         tag: `nuova-programmazione-${chiave}`,
+        numerino: await conteggioNumerinoCliente(admin, clienteId),
       });
   } catch (e) {
     console.error('Notifica nuova programmazione, push:', e?.name || 'errore');
