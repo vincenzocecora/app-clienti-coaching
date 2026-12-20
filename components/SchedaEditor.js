@@ -291,8 +291,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                   ))}
                 </tbody>
               </table></div>
-              <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'stretch' }}>
-                <button type="button" className="btn secondario btn-aggiungi-editor" style={{ flex: '1 1 0', minWidth: 0 }} onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
+              <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center' }}>
+                <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
                 {(() => {
                   const precedente = (programmiPrecedenti || []).find((p) => p.nome === pr.nome) || (programmiPrecedenti || [])[pi];
                   if (!precedente) return null;
@@ -308,7 +308,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                         type="button"
                         className="btn"
                         aria-label={`Tieni premuto per vedere il Programma ${pr.nome} precedente`}
-                        style={{ flex: '1 1 0', minWidth: 0, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(precedenteAperto?.pi === pi ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: '#4d0000', color: '#fff', border: '2px solid #4d0000' }) }}
+                        style={{ marginLeft: 'auto', width: 30, height: 30, minWidth: 30, minHeight: 30, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(precedenteAperto?.pi === pi ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: '#4d0000', color: '#fff', border: '2px solid #4d0000' }) }}
                         onPointerDown={apri}
                         onPointerUp={chiudi}
                         onPointerLeave={chiudi}
@@ -317,7 +317,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                         onKeyDown={(ev) => { if (ev.key === ' ' || ev.key === 'Enter') apri(ev); }}
                         onKeyUp={chiudi}
                         onBlur={chiudi}
-                      >P ↩</button>
+                      ><span aria-hidden="true">P</span><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style={{ display: 'block', filter: 'drop-shadow(1px 1px 0 rgba(0,0,0,.45)) drop-shadow(-.5px -.5px 0 rgba(255,255,255,.35))' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
                       {precedenteAperto?.pi === pi && (
                         <div
                           className="no-stampa"
