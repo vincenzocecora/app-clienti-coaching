@@ -45,7 +45,7 @@ assert.ok(editor.includes('<NoteGenerali compatta titolo={`Note generali ${pr.no
 assert.ok(note.includes('conFame, compatta'), 'prop compatta');
 assert.ok(note.includes("compatta ? { flex: 1, minWidth: 0, fontSize: 12.5, lineHeight: 1.35, minHeight: 30, padding: '3px 6px'"), 'rigo inserimento compatto');
 assert.ok(note.includes("compatta ? { minHeight: 30, padding: '3px 10px', fontSize: 12.5 } : undefined"), 'tasto invio rigo compatto');
-assert.ok(note.includes("{ flex: 1, fontSize: 16, padding: '5px 8px'"), 'inserimento cliente invariato');
+assert.ok(note.includes("{ flex: 1, fontSize: 13, minHeight: 31, padding: '3px 8px'"), 'inserimento cliente sottile ON/OFF');
 assert.ok(!cliente.includes('compatta'), 'cliente senza compatta');
 
 // Tutte le x di cancellazione si adattano allo spessore della riga di
