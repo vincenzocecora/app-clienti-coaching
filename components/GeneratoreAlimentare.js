@@ -233,17 +233,25 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
     return () => window.removeEventListener('generatore-reset', resetta);
   }, []);
 
+  // Preciso senza virgola: totali e scarto sempre interi.
   const formattaPreciso = (valore) => {
     const numero = Number(valore);
     if (!Number.isFinite(numero)) return String(valore ?? '');
-    return numero.toFixed(2).replace('.', ',');
+    return String(Math.round(numero));
   };
 
   const formattaScartoPreciso = (valore) => {
-    const numero = Number(valore);
+    const numero = Math.round(Number(valore));
     if (!Number.isFinite(numero)) return String(valore ?? '');
-    const segno = numero > 0 ? '+' : numero < 0 ? '-' : '';
-    return `${segno}${formattaPreciso(Math.abs(numero))}`;
+    return numero > 0 ? `+${numero}` : String(numero);
+  };
+
+  // Grammatura generata intera; un fissato inserito con decimali
+  // resta mostrato esattamente come inserito.
+  const formattaGrammi = (grammi) => {
+    const numero = Number(grammi);
+    if (!Number.isFinite(numero)) return String(grammi ?? '');
+    return Number.isInteger(numero) ? String(numero) : String(numero).replace('.', ',');
   };
 
   const calcolaTotali = (generati) => generati.reduce((t, a) => ({
@@ -454,13 +462,13 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                       <input
                         type="text"
                         inputMode="decimal"
-                        defaultValue={formattaPreciso(a.grammi)}
+                        defaultValue={formattaGrammi(a.grammi)}
                         aria-label={`Grammi ${a.nome}`}
                         onFocus={selezionaGrammatura}
                         onClick={selezionaGrammatura}
                         onBlur={(e) => modificaGrammiGenerati(pasto, a.nome, e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                        style={{ width: 56, height: 16, lineHeight: 1, fontSize: 11, padding: '0 3px', textAlign: 'right', background: 'transparent', color: '#000', border: a.fissato ? '2px solid #b4b4b4' : '1px solid #aaa', borderRadius: 3, boxSizing: 'border-box', fontWeight: 800 }}
+                        style={{ width: 44, height: 16, lineHeight: 1, fontSize: 11, padding: '0 3px', textAlign: 'right', background: 'transparent', color: '#000', border: a.fissato ? '2px solid #b4b4b4' : '1px solid #aaa', borderRadius: 3, boxSizing: 'border-box', fontWeight: 800 }}
                       />
                       <span style={{ fontSize: 11 }}>g</span>
                     </SwipeElimina>
@@ -491,7 +499,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                 <div key={i} style={{ marginBottom: 8, fontSize: 12.5 }}>
                   <strong style={{ color: '#4d0000' }}>{giornata.riga || 'Giornata'}</strong> — <strong>K</strong>{formattaPreciso(giornata.totali?.kcal)} <strong>C</strong>{formattaPreciso(giornata.totali?.c)}{'  '}<strong>P</strong>{formattaPreciso(giornata.totali?.p)}{'  '}<strong>G</strong>{formattaPreciso(giornata.totali?.g)}
                   {onElimina && <button type="button" onClick={() => setGiornataDaEliminare(i)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', marginLeft: 6, padding: 0 }}>×</button>}
-                  {(giornata.pasti || []).map((x, j) => <div key={j}><strong>{x.pasto}:</strong> {(x.alimenti || []).map((a) => `${a.nome} ${formattaPreciso(a.grammi)}g`).join(' · ')}</div>)}
+                  {(giornata.pasti || []).map((x, j) => <div key={j}><strong>{x.pasto}:</strong> {(x.alimenti || []).map((a) => `${a.nome} ${formattaGrammi(a.grammi)}g`).join(' · ')}</div>)}
                 </div>
               ))}
             </div>
