@@ -44,7 +44,7 @@ assert.ok(editor.includes('<NoteGenerali compatta titolo="Feedback su macro e kc
 assert.ok(editor.includes('<NoteGenerali compatta titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali}'), 'note generali editor compatte con lettera programma');
 assert.ok(note.includes('conFame, compatta'), 'prop compatta');
 assert.ok(note.includes("compatta ? { flex: 1, minWidth: 0, fontSize: 12.5, lineHeight: 1.35, minHeight: 30, padding: '3px 6px'"), 'rigo inserimento compatto');
-assert.ok(note.includes("compatta ? { minHeight: 30, padding: '3px 10px', fontSize: 12.5 } : undefined"), 'tasto invio rigo compatto');
+assert.ok(note.includes("{ minHeight: 31, height: 31, padding: '3px 10px', fontSize: 13 }"), 'tasto invio rigo compatto');
 assert.ok(note.includes("{ flex: 1, fontSize: 13, minHeight: 31, padding: '3px 8px'"), 'inserimento cliente sottile ON/OFF');
 assert.ok(!cliente.includes('compatta'), 'cliente senza compatta');
 
