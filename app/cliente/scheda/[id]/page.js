@@ -444,7 +444,7 @@ export default function SchedaCliente() {
             <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
           </div>
         </div>
-        <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#969696 0%,#ffffff 50%,#969696 100%)', margin: '0 -12px 12px' }} />
+        <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', margin: '0 -12px 12px' }} />
         <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
           {[
             { sezione: 'consigli', testo: <>Consigli<br />Elenchi</>, icona: <IconaPagina /> },
@@ -457,7 +457,7 @@ export default function SchedaCliente() {
             </div>
           ))}
         </div>
-        <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#969696 0%,#ffffff 50%,#969696 100%)', margin: '0 -12px 12px' }} />
+        <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', margin: '0 -12px 12px' }} />
         <NomeData dati={dati} centro />
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
           {[
@@ -474,8 +474,14 @@ export default function SchedaCliente() {
           ))}
         </div>
         <div style={{ marginTop: 16 }}>
-          <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#969696 0%,#ffffff 50%,#969696 100%)', margin: '0 -12px 12px' }} />
-          <SchedaView dati={dati} sezioni={[8]} senzaIntestazione />
+          <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', margin: '0 -12px 12px' }} />
+          {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '1px', background: 'linear-gradient(90deg,#2d0000 0%,#6e0000 50%,#2d0000 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>PROSSIMO CHECK</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 10, color: '#666', fontWeight: 700 }}><span>DATA</span><span>ORA</span></div>
+              <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 2, fontWeight: 700 }}><span>{formattaData(dati.prossimoCheck?.data) || '—'}</span><span>{dati.prossimoCheck?.ora || '—'}</span></div>
+            </div>
+          )}
         </div>
       </div>
     </div>
