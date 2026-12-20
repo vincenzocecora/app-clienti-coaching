@@ -193,7 +193,6 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         <h2>Kcal e macronutrienti</h2>
         <div className="corpo">
           <table className="tabella tabella-macro-editor" style={{ tableLayout: 'fixed' }}>
-            <colgroup><col style={{ width: '10%' }} /><col style={{ width: '16%' }} /><col style={{ width: '22%' }} /><col style={{ width: '22%' }} /><col style={{ width: '22%' }} /><col style={{ width: '8%' }} /></colgroup>
             <thead><tr><th /><th>Kcal</th><th>Carboidrati</th><th>Proteine</th><th>Grassi</th><th /></tr></thead>
             <tbody>
               {(dati.kcal || []).map((r, i) => {
@@ -343,8 +342,13 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                   if (!precedente) return null;
                   const vista = programmaPrecedenteUltimaSettimana(precedente);
                   const righe = Math.max(1, vista.esercizi.length);
-                  const carattere = righe <= 6 ? 12 : righe <= 8 ? 11 : righe <= 10 ? 10 : righe <= 13 ? 9 : 8;
-                  const cella = { padding: '2px 3px', borderBottom: '1px solid #e5e5e5', overflowWrap: 'anywhere', wordBreak: 'break-word', lineHeight: 1.15, verticalAlign: 'top' };
+                  const baseCarattere = righe <= 6 ? 12 : righe <= 8 ? 11 : righe <= 10 ? 10 : righe <= 13 ? 9 : 8;
+                  // Niente a capo nelle colonne: tutto su una riga e
+                  // sempre visibile. Testi lunghi = caratteri e
+                  // tabella rimpiccioliti/schiacciati quanto serve.
+                  const lunghezzaMax = Math.max(34, ...vista.esercizi.map((e) => String(e.nome || '').length + String(e.tecnica || '').length * 0.8));
+                  const carattere = Math.max(6, Math.floor(baseCarattere * (34 / lunghezzaMax) * 10) / 10);
+                  const cella = { padding: '1px 2px', borderBottom: '1px solid #e5e5e5', whiteSpace: 'nowrap', lineHeight: 1.05, verticalAlign: 'middle' };
                   const apri = (ev) => { const r = ev.currentTarget.getBoundingClientRect(); setPrecedenteAperto({ pi, alto: r.top }); };
                   const chiudi = () => setPrecedenteAperto(null);
                   return (
@@ -369,7 +373,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                           style={{
                             position: 'fixed', left: '50%', transform: 'translateX(-50%)',
                             bottom: `calc(100dvh - ${precedenteAperto.alto}px + 8px)`,
-                            width: 'min(98vw, 920px)', maxHeight: `calc(${precedenteAperto.alto}px - 16px)`,
+                            width: 'min(99vw, 1100px)', maxHeight: `calc(${precedenteAperto.alto}px - 16px)`,
                             overflow: 'hidden', zIndex: 1000, pointerEvents: 'none',
                             background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 14,
                             boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box',
@@ -378,7 +382,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                           <div style={{ background: '#4d0000', color: '#fff', fontWeight: 800, fontSize: 13, padding: '7px 10px', lineHeight: 1.2 }}>
                             PROGRAMMA {pr.nome} PRECEDENTE · ULTIMA SETTIMANA FATTA: {vista.settimana}
                           </div>
-                          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', fontSize: carattere }}>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'auto', fontSize: carattere, whiteSpace: 'nowrap' }}>
                             <colgroup><col style={{ width: '27%' }} /><col style={{ width: '7%' }} /><col style={{ width: '8%' }} /><col style={{ width: '8%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '18%' }} /></colgroup>
                             <thead><tr>{['Esercizio', 'Set', 'Rep', 'Rec', 'Kg', 'Rep chiuse', 'Tecnica'].map((h, i) => <th key={h} style={{ ...cella, textAlign: i === 0 ? 'left' : 'center', color: '#666' }}>{h}</th>)}</tr></thead>
                             <tbody>
