@@ -77,7 +77,7 @@ assert.ok(css.includes('.scheda-editor .btn.secondario.btn-aggiungi-editor { bac
 assert.ok(note.includes("className={compatta ? 'conferma-nota-editor' : undefined}"), 'conferma solo editor');
 assert.ok(css.includes('.conferma-nota-editor .btn-conferma-annulla { background: #4d0000 !important; color: #fff !important; border-color: #fff !important; }'), 'Annulla conferma bordeaux');
 assert.ok(css.includes('.conferma-nota-editor .btn-conferma-elimina { background: #fff !important; color: #4d0000 !important; border-color: #4d0000 !important; }'), 'Elimina conferma bianco');
-assert.ok(note.includes("background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff'"), 'intestazione note invariata');
+assert.ok(note.includes("coachInAlto ? '#fff'"), 'barra note generali bianca bordeaux');
 
 // Campanella invariata: tasto senza classe btn, stessi stili inline;
 // eventuale SI/NO ripristinato ai colori originali nel pannello.
