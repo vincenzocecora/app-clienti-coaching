@@ -170,6 +170,8 @@ export default function CalendarioCoach({
     };
   }, [confermaEliminaId]);
   const toccoRef = useRef(null);
+  const grigliaMeseRef = useRef(null);
+  const ruotaXRef = useRef({ accumulo: 0, ultimo: 0 });
   const oraTimerRef = useRef(new Map());
   const oraInAttesaRef = useRef(new Map());
   const oraSalvataggioRef = useRef(new Set());
@@ -274,6 +276,27 @@ export default function CalendarioCoach({
     const dy = t.clientY - inizio.y;
     if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.5) cambiaMese(dx < 0 ? 1 : -1);
   };
+
+  // PC touchpad due dita destra/sinistra sulla griglia mese:
+  // sinistra = mese successivo, destra = precedente, come swipe
+  // telefono. Solo gesto orizzontale netto, scroll verticale libero.
+  useEffect(() => {
+    const el = grigliaMeseRef.current;
+    if (!el) return undefined;
+    const suRuota = (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const adesso = Date.now();
+      if (adesso - ruotaXRef.current.ultimo > 250) ruotaXRef.current.accumulo = 0;
+      ruotaXRef.current.accumulo += e.deltaX;
+      if (Math.abs(ruotaXRef.current.accumulo) >= 60) {
+        cambiaMese(ruotaXRef.current.accumulo > 0 ? 1 : -1);
+        ruotaXRef.current = { accumulo: 0, ultimo: adesso + 350 };
+      }
+    };
+    el.addEventListener('wheel', suRuota, { passive: false });
+    return () => el.removeEventListener('wheel', suRuota);
+  });
 
   const salva = async (voce, data, ora, dopo) => {
     if (!voce) { setErrore('Scegli il cliente dai suggerimenti o inserisci nome e cognome solo nel calendario.'); return false; }
@@ -391,6 +414,7 @@ export default function CalendarioCoach({
         <button type="button" className="btn secondario" aria-label="Mese successivo" onClick={() => cambiaMese(1)} style={{ width: 34, height: 34, minWidth: 34, padding: 0 }}>›</button>
       </div>
       <div
+        ref={grigliaMeseRef}
         onTouchStart={inizioTocco}
         onTouchEnd={fineTocco}
         style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 3, marginTop: 8, touchAction: 'pan-y' }}
