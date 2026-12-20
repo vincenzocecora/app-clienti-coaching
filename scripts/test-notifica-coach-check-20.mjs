@@ -622,7 +622,7 @@ assert.match(paginaCoach, /controllaNotificaCoachCheck20\(\);/);
 assert.match(paginaCoach, /setInterval\(\(\) => \{\s*carica\(\);\s*controllaNotificaCoachCheck20\(\);/);
 assert.match(rotta, /motivi/);
 assert.match(pushServer, /ttlSecondi/);
-assert.match(serviceWorker, /const VERSIONE = 'v9';/);
+assert.match(serviceWorker, /const VERSIONE = 'v10';/);
 const migrazioneRiparazione = leggi('supabase/migrations/20261219_notifica_coach_check_20_riparazione.sql');
 assert.match(migrazioneRiparazione, /grant select, insert, update, delete\s+on public\.notifica_coach_check_20_log to service_role/);
 assert.match(migrazioneRiparazione, /grant select, update on public\.notifiche_dispositivi to service_role/);
