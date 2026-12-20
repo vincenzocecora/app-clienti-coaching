@@ -1054,7 +1054,7 @@ export default function Coach() {
     ].filter((n) => n.tipo === 'macro' || !novitaViste[cliente.id] || new Date(n.data) > new Date(novitaViste[cliente.id])).sort((a, b) => new Date(a.data) - new Date(b.data));
     const aperta = sezioniAperte[cliente.id] === true;
     return (
-      <div key={cliente.id} className="card" style={aperta ? { border: '2px solid #4d0000' } : undefined}>
+      <div key={cliente.id} className="card" style={aperta ? { border: '2px solid #4d0000', background: '#f7f7f7' } : undefined}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
             <button type="button" onClick={() => segnaDaSviluppare(cliente)} title={cliente.programmazione_da_sviluppare ? 'Programmazione da sviluppare: tocca per togliere il segno' : 'Segna: programmazione da sviluppare'} aria-label="Programmazione da sviluppare" style={{ width: 13, height: 13, minWidth: 13, minHeight: 13, padding: 0, borderRadius: 3, border: cliente.programmazione_da_sviluppare ? '2px solid #4d0000' : '2px solid #bbb', background: cliente.programmazione_da_sviluppare ? '#4d0000' : '#fff', color: '#fff', fontSize: 9, fontWeight: 700, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>{cliente.programmazione_da_sviluppare ? '✓' : ''}</button>
@@ -1123,7 +1123,7 @@ export default function Coach() {
               <span style={{ fontSize: 13, fontWeight: 700 }}>{chatAperte[cliente.id] ? '▾' : '▸'} Chat</span>
             </button>
             <Tendina aperto={!!chatAperte[cliente.id]}>
-              <>
+              <div style={{ background: '#f2f2f2', border: '1px solid #d9d9d9', borderRadius: 10, padding: 8 }}>
                 {mieiThread.length === 0 && <p className="etichetta">Nessun messaggio.</p>}
                 {mieiThread.length > 0 && (
                   <div ref={(el) => { threadRefs.current[cliente.id] = el; }} style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6, maxHeight: 220, overflowY: 'auto' }}>
@@ -1152,7 +1152,7 @@ export default function Coach() {
                   <button type="submit" className="btn" data-bounce="1" disabled={!!chatInInvio[cliente.id]} style={{ opacity: chatInInvio[cliente.id] ? 0.6 : 1 }}>{chatInInvio[cliente.id] ? 'Invio…' : 'Invia'}</button>
                 </form>
                 {chatErrore[cliente.id] && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginBottom: 6 }}>{chatErrore[cliente.id]}</div>}
-              </>
+              </div>
             </Tendina>
             <button type="button" onClick={() => setPesiAperti({ ...pesiAperti, [cliente.id]: !pesiAperti[cliente.id] })} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
               <span style={{ fontSize: 13, fontWeight: 700 }}>{pesiAperti[cliente.id] ? '▾' : '▸'} Pesi inviati</span>
