@@ -447,6 +447,8 @@ export default function Coach() {
       if (precedente.dati.noteMacro) dati.noteMacro = precedente.dati.noteMacro;
       if (Array.isArray(precedente.dati.alimentiPersonalizzati) && precedente.dati.alimentiPersonalizzati.length > 0) dati.alimentiPersonalizzati = copia(precedente.dati.alimentiPersonalizzati);
       if (Array.isArray(precedente.dati.programmi) && precedente.dati.programmi.length > 0) dati.programmi = programmiSenzaCarichi(copia(precedente.dati.programmi));
+      if (Array.isArray(precedente.dati.attivazione) && precedente.dati.attivazione.length > 0) dati.attivazione = copia(precedente.dati.attivazione);
+      if (Array.isArray(precedente.dati.defaticamento) && precedente.dati.defaticamento.length > 0) dati.defaticamento = copia(precedente.dati.defaticamento);
     }
     // Diario Calcolatrice unico del cliente: la nuova programmazione
     // nasce già con la stessa copia condivisa dalle altre.
