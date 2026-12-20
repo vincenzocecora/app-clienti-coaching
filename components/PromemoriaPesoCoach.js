@@ -168,8 +168,8 @@ export default function PromemoriaPesoCoach({
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
                 padding: '5px 6px 5px 10px', borderRadius: 8, marginBottom: 3,
-                background: selezionato ? '#f7ecec' : 'transparent',
-                border: selezionato ? '1px solid #d8b4b4' : '1px solid transparent',
+                background: selezionato ? '#f7f7f7' : 'transparent',
+                border: selezionato ? '1px solid #e0e0e0' : '1px solid transparent',
               }}
             >
               <span style={{ fontSize: 15, fontWeight: selezionato ? 800 : 500, color: '#000', minWidth: 86 }}>{nome}</span>
