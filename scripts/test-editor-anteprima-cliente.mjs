@@ -20,7 +20,7 @@ assert.ok(
   'contenuto mostrato/nascosto dal tasto',
 );
 assert.ok(pagina.includes('<SchedaView dati={dati} senzaIntestazione />'), 'anteprima scheda invariata');
-const filigrana = '<img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: \'fixed\', top: \'50%\', left: \'50%\', transform: \'translate(-50%, -50%)\', width: \'min(72vw, 420px)\', opacity: 0.28, pointerEvents: \'none\', zIndex: 0 }} />';
+const filigrana = '<img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: \'fixed\', top: \'50%\', left: \'50%\', transform: \'translate(-50%, -50%)\', width: \'min(72vw, 420px)\', opacity: 0.09, pointerEvents: \'none\', zIndex: 0 }} />';
 assert.equal(pagina.split(filigrana).length - 1, 1, 'una sola filigrana editor');
 assert.ok(
   pagina.indexOf(filigrana) < pagina.indexOf('id="anteprima-cliente-editor"'),
