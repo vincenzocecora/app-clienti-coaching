@@ -854,7 +854,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       </div>
 
       {calendarioAperto && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 20, overflowY: 'auto', background: '#fff' }}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 120, overflowY: 'auto', background: '#fff' }}>
           <div style={{ background: GRADIENTE, padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
             <button type="button" onClick={() => setCalendarioAperto(false)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
             <span style={{ color: '#fff', fontWeight: 700, fontSize: 12 }}>CALENDARIO</span>
@@ -950,51 +950,35 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       )}
 
       {reportAperto && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 22, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)' }}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 120, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)' }}>
           <div style={{ background: GRADIENTE, padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
             <button type="button" onClick={() => setReportAperto(false)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
-            <span style={{ color: '#fff', fontWeight: 700, fontSize: 12 }}>REPORT GENERALE</span>
             <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
           </div>
           <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
             {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
             {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', margin: '1px 0 12px' }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
             <ReportGenerale dati={dati} dataIso={dataSelezionata} />
-            <button
-              type="button"
-              onClick={() => setReportAperto(false)}
-              style={{ width: '100%', marginTop: 12, background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
-            >
-              Torna ai macro
-            </button>
           </div>
         </div>
       )}
 
       {databaseAperto && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 22, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)' }}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 120, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)' }}>
           <div style={{ background: GRADIENTE, padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
             <button type="button" onClick={() => setDatabaseAperto(false)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
-            <span style={{ color: '#fff', fontWeight: 700, fontSize: 12 }}>DATABASE ALIMENTI</span>
             <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
           </div>
           <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
             {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
             {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', margin: '1px 0 12px' }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
-            <button
-              type="button"
-              onClick={() => setDatabaseAperto(false)}
-              style={{ width: '100%', marginBottom: 10, background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
-            >
-              Torna ai macro
-            </button>
             <input
               placeholder="Cerca alimento..."
               value={ricercaDatabase}
               onChange={(e) => setRicercaDatabase(e.target.value)}
               onFocus={selezionaGrammatura}
               onClick={selezionaGrammatura}
-              style={{ ...campo, width: '100%', marginBottom: 10, fontWeight: 700 }}
+              style={{ ...campo, width: '100%', marginBottom: 10, fontWeight: 700, height: 31, fontSize: 13 }}
               aria-label="Cerca alimento nel database"
             />
             {(() => {
@@ -1012,19 +996,12 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                 </>
               );
             })()}
-            <button
-              type="button"
-              onClick={() => setDatabaseAperto(false)}
-              style={{ width: '100%', marginTop: 12, background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
-            >
-              Torna ai macro
-            </button>
           </div>
         </div>
       )}
 
       {creaAperto && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 21, overflowY: 'auto', background: '#fff' }}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 120, overflowY: 'auto', background: '#fff' }}>
           <div style={{ background: GRADIENTE, padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
             <button type="button" onClick={() => setCreaAperto(false)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
             <span style={{ color: '#fff', fontWeight: 700, fontSize: 12 }}>CREA ALIMENTO</span>

@@ -241,7 +241,7 @@ export default function PromemoriaPesoCoach({
             style={{
               flex: '1 1 auto', minWidth: 0, height: 40, minHeight: 40, boxSizing: 'border-box',
               background: '#fff', color: '#000', border: '1px solid #4d0000', borderRadius: 8,
-              fontSize: 16, padding: '2px 8px',
+              fontSize: 13, height: 31, padding: '2px 8px',
             }}
           >
             <option value="">Seleziona cliente attivo</option>

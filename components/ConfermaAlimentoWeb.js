@@ -58,7 +58,7 @@ export default function ConfermaAlimentoWeb({ scelto, onUsa, notaSalvataggio = '
                   inputMode="decimal"
                   placeholder={chiave === 'kcal' ? 'Aggiungi o automatico' : obbligatorio ? 'Mancante: aggiungi' : 'Mancante: aggiungi'}
                   aria-label={`${etichetta} mancante dal web, aggiungi manualmente`}
-                  style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: 31, fontSize: 16, padding: '3px 6px', background: '#fff', color: '#000', border: '1px solid #999', borderRadius: 5 }}
+                  style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: 31, fontSize: 13, padding: '3px 6px', background: '#fff', color: '#000', border: '1px solid #999', borderRadius: 5 }}
                 />
               )}
             </label>

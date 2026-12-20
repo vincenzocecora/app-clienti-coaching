@@ -64,7 +64,7 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
           )}
           {onInvia && (
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-              <textarea value={testo} onChange={(e) => setTesto(e.target.value)} placeholder="Scrivi una nota…" rows={1} style={compatta ? { flex: 1, minWidth: 0, fontSize: 12.5, lineHeight: 1.35, minHeight: 30, padding: '3px 6px', border: '1px solid #ccc', borderRadius: 6, resize: 'none' } : { flex: 1, fontSize: 16, padding: '5px 8px', border: '1px solid #ccc', borderRadius: 6, resize: 'none' }} />
+              <textarea value={testo} onChange={(e) => setTesto(e.target.value)} placeholder="Scrivi una nota…" rows={1} style={compatta ? { flex: 1, minWidth: 0, fontSize: 12.5, lineHeight: 1.35, minHeight: 30, padding: '3px 6px', border: '1px solid #ccc', borderRadius: 6, resize: 'none' } : { flex: 1, fontSize: 13, minHeight: 31, padding: '3px 8px', border: '1px solid #ccc', borderRadius: 6, resize: 'none' }} />
               <button type="button" className="btn" aria-label="Invia nota" onClick={invia} style={compatta ? { minHeight: 30, padding: '3px 10px', fontSize: 12.5 } : undefined}>✓</button>
             </div>
           )}
