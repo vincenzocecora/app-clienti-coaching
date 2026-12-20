@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
 import { salvaCache, leggiCache } from '../../lib/offline';
-import { nuovaSchedaVuota, formattaData, kcalDaMacro, ordinaSchedePerDataProgrammazione } from '../../lib/scheda';
+import { nuovaSchedaVuota, formattaData, kcalDaMacro, ordinaSchedePerDataProgrammazione, programmiSenzaCarichi } from '../../lib/scheda';
 import { diarioCanonico } from '../../lib/diario-condiviso';
 import Tendina from '../../components/Tendina';
 import TestoMessaggioChat from '../../components/TestoMessaggioChat';
@@ -446,7 +446,7 @@ export default function Coach() {
       if (Array.isArray(precedente.dati.integrazione) && precedente.dati.integrazione.length > 0) dati.integrazione = copia(precedente.dati.integrazione);
       if (precedente.dati.noteMacro) dati.noteMacro = precedente.dati.noteMacro;
       if (Array.isArray(precedente.dati.alimentiPersonalizzati) && precedente.dati.alimentiPersonalizzati.length > 0) dati.alimentiPersonalizzati = copia(precedente.dati.alimentiPersonalizzati);
-      if (Array.isArray(precedente.dati.programmi) && precedente.dati.programmi.length > 0) dati.programmi = copia(precedente.dati.programmi);
+      if (Array.isArray(precedente.dati.programmi) && precedente.dati.programmi.length > 0) dati.programmi = programmiSenzaCarichi(copia(precedente.dati.programmi));
     }
     // Diario Calcolatrice unico del cliente: la nuova programmazione
     // nasce già con la stessa copia condivisa dalle altre.
