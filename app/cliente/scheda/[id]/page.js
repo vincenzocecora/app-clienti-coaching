@@ -439,10 +439,12 @@ export default function SchedaCliente() {
       <div className="no-stampa" style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <button className="btn secondario" style={{ background: 'transparent', height: 30, minHeight: 30, padding: '4px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center' }} onClick={() => router.push('/cliente')}>← TORNA AD HOME</button>
+          <div aria-hidden="true" style={{ flex: 1, textAlign: 'center', color: '#4d0000', fontSize: 26, fontWeight: 800, lineHeight: 1 }}>MENÙ</div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
           </div>
         </div>
+        <div aria-hidden="true" style={{ height: 10, background: '#969696', margin: '0 -12px 12px' }} />
         <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
           {[
             { sezione: 'consigli', testo: <>Consigli<br />Elenchi</>, icona: <IconaPagina /> },
@@ -455,7 +457,8 @@ export default function SchedaCliente() {
             </div>
           ))}
         </div>
-        <NomeData dati={dati} />
+        <div aria-hidden="true" style={{ height: 10, background: '#969696', margin: '0 -12px 12px' }} />
+        <NomeData dati={dati} centro />
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
           {[
             { sezione: 'dati', testo: 'Dati', icona: <IconaGrafico /> },
@@ -471,6 +474,7 @@ export default function SchedaCliente() {
           ))}
         </div>
         <div style={{ marginTop: 16 }}>
+          <div aria-hidden="true" style={{ height: 10, background: '#969696', margin: '0 -12px 12px' }} />
           <SchedaView dati={dati} sezioni={[8]} senzaIntestazione />
         </div>
       </div>
@@ -542,12 +546,12 @@ function Filigrana() {
 }
 
 // Nome e cognome del cliente e data della programmazione, sempre in alto.
-function NomeData({ dati, destra }) {
+function NomeData({ dati, destra, centro }) {
   return (
-    <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+    <div style={{ marginBottom: 12, display: 'flex', justifyContent: centro ? 'center' : 'space-between', alignItems: 'flex-start', gap: 8, textAlign: centro ? 'center' : 'left' }}>
       <div style={{ minWidth: 0 }}>
         {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
-        {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
+        {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', marginTop: 1 }}>{centro ? formattaData(dati.dataScheda) : `Programmazione del ${formattaData(dati.dataScheda)}`}</div>}
       </div>
       {destra}
     </div>
