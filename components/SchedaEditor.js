@@ -349,26 +349,30 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                   const lunghezzaMax = Math.max(34, ...vista.esercizi.map((e) => String(e.nome || '').length + String(e.tecnica || '').length * 0.8));
                   const carattere = Math.max(6, Math.floor(baseCarattere * (34 / lunghezzaMax) * 10) / 10);
                   const cella = { padding: '1px 2px', borderBottom: '1px solid #e5e5e5', whiteSpace: 'nowrap', lineHeight: 1.05, verticalAlign: 'middle' };
-                  const alterna = (ev) => { if (precedenteAperto?.pi === pi) { setPrecedenteAperto(null); return; } const r = ev.currentTarget.getBoundingClientRect(); setPrecedenteAperto({ pi, alto: r.top }); };
+                  const apri = (ev) => { ev.currentTarget.setPointerCapture?.(ev.pointerId); ev.currentTarget.dataset.xInizio = ev.clientX; const r = ev.currentTarget.getBoundingClientRect(); setPrecedenteAperto({ pi, alto: r.top }); };
+                  const scorri = (ev) => { const inizio = Number(ev.currentTarget.dataset.xInizio); if (!Number.isFinite(inizio)) return; const popup = document.getElementById('popup-precedente-editor-' + pi); if (popup) popup.scrollLeft = Math.max(0, inizio - ev.clientX); };
                   const chiudi = () => setPrecedenteAperto(null);
                   return (
                     <>
                       <button
                         type="button"
                         className="btn"
-                        aria-label={`Apri o chiudi il Programma ${pr.nome} precedente`}
+                        aria-label={`Tieni premuto e scorri a sinistra per vedere il Programma ${pr.nome} precedente`}
                         style={{ marginLeft: 'auto', width: 30, height: 30, minWidth: 30, minHeight: 30, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(precedenteAperto?.pi === pi ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: '#4d0000', color: '#fff', border: '2px solid #4d0000' }) }}
-                        onClick={alterna}
+                        onPointerDown={apri}
+                        onPointerMove={scorri}
+                        onPointerUp={chiudi}
+                        onPointerCancel={chiudi}
                         onContextMenu={(ev) => ev.preventDefault()}
                       ><span aria-hidden="true">P</span><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style={{ display: 'block', filter: 'drop-shadow(1px 1px 0 rgba(0,0,0,.45)) drop-shadow(-.5px -.5px 0 rgba(255,255,255,.35))' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
                       {precedenteAperto?.pi === pi && (
-                        <div
+                        <div id={`popup-precedente-editor-${pi}`}
                           className="no-stampa"
                           style={{
                             position: 'fixed', left: '50%', transform: 'translateX(-50%)',
                             bottom: `calc(100dvh - ${precedenteAperto.alto}px + 8px)`,
                             width: 'min(99vw, 1100px)', maxHeight: `calc(${precedenteAperto.alto}px - 16px)`,
-                            overflowX: 'auto', overflowY: 'hidden', zIndex: 1000, pointerEvents: 'auto', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y',
+                            overflowX: 'auto', overflowY: 'hidden', zIndex: 1000, pointerEvents: 'none',
                             background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 14,
                             boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box',
                           }}
@@ -376,7 +380,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                           <div style={{ background: '#4d0000', color: '#fff', fontWeight: 800, fontSize: 13, padding: '7px 10px', lineHeight: 1.2 }}>
                             PROGRAMMA {pr.nome} PRECEDENTE · ULTIMA SETTIMANA FATTA: {vista.settimana}
                           </div>
-                          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'auto', fontSize: carattere, whiteSpace: 'nowrap' }}>
+                          <table style={{ width: 'max-content', minWidth: '100%', borderCollapse: 'collapse', tableLayout: 'auto', fontSize: carattere, whiteSpace: 'nowrap' }}>
                             <colgroup><col style={{ width: '27%' }} /><col style={{ width: '7%' }} /><col style={{ width: '8%' }} /><col style={{ width: '8%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '18%' }} /></colgroup>
                             <thead><tr>{['Esercizio', 'Set', 'Rep', 'Rec', 'Kg', 'Rep chiuse', 'Tecnica'].map((h, i) => <th key={h} style={{ ...cella, textAlign: i === 0 ? 'left' : 'center', color: '#666' }}>{h}</th>)}</tr></thead>
                             <tbody>
