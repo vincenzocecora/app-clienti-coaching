@@ -17,7 +17,7 @@ assert.ok(editor.includes('<NoteGenerali compatta titolo="Feedback su macro e kc
 assert.equal(conta(editor, 'recentiInAlto'), 1, 'editor: recentiInAlto solo feedback macro');
 assert.equal(conta(cliente, 'recentiInAlto'), 0, 'scheda cliente invariata');
 assert.ok(note.includes('? [...elenco].reverse()'), 'elenco invertito recente->vecchio');
-assert.ok(note.includes('ordinate.map(({ n, i }, posizione)'), 'indice originale conservato per eliminazione');
+assert.ok(note.includes('noteTendina.map(rigaNota)') && note.includes('noteCoach.map(rigaNota)'), 'indice originale conservato per eliminazione');
 
 // Pannello: cronologici invertiti, recente in alto.
 assert.ok(coach.includes('{[...mieiMacroCronologici].reverse().map((f) => {'), 'pannello feedback recente in alto');

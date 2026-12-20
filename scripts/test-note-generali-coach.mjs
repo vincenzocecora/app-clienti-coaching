@@ -36,7 +36,7 @@ assert.ok(
   note.includes("...elenco.filter(({ n }) => n?.autore === 'coach'), ...elenco.filter(({ n }) => n?.autore !== 'coach')"),
   'note Coach fissate in alto, cliente sotto',
 );
-assert.ok(note.includes('ordinate.map(({ n, i }, posizione)'), 'indice originale conservato');
+assert.ok(note.includes('noteTendina.map(rigaNota)') && note.includes('noteCoach.map(rigaNota)'), 'indice originale conservato');
 assert.ok(note.includes('onClick={() => setNotaDaEliminare(i)}'), 'eliminazione nota giusta anche da riordinata');
 
 // Etichetta "Coach" al posto di sett{n} solo per le note del coach;
@@ -45,6 +45,6 @@ assert.ok(
   note.includes("{coachInAlto && n?.autore === 'coach' ? 'Coach' : `sett${n.settimana}`}"),
   'etichetta Coach, cliente sett{n}',
 );
-assert.ok(note.includes("borderTop: '1px solid #e3d5d5'"), 'linea tra note Coach e cliente');
+assert.ok(note.includes("border: '1px solid #e3d5d5'"), 'linea tra note Coach e cliente');
 
 console.log('test-note-generali-coach: ok');
