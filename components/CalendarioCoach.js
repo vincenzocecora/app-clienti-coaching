@@ -172,7 +172,7 @@ export default function CalendarioCoach({
   const toccoRef = useRef(null);
   const grigliaMeseRef = useRef(null);
   const meseAnimRef = useRef(null);
-  const ruotaXRef = useRef({ accumulo: 0, ultimo: 0, bloccatoFino: 0 });
+  const ruotaXRef = useRef({ accumulo: 0, ultimo: 0 });
   const oraTimerRef = useRef(new Map());
   const oraInAttesaRef = useRef(new Map());
   const oraSalvataggioRef = useRef(new Set());
@@ -294,18 +294,13 @@ export default function CalendarioCoach({
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
       const adesso = Date.now();
-      // Uno swipe = un mese: dopo il cambio resta bloccato finché
-      // il gesto non finisce (700 ms senza eventi orizzontali).
-      if (adesso < ruotaXRef.current.bloccatoFino) {
-        ruotaXRef.current.bloccatoFino = adesso + 700;
-        return;
-      }
+      // Nessun timer tra swipe e swipe: solo soglia del gesto.
       if (adesso - ruotaXRef.current.ultimo > 250) ruotaXRef.current.accumulo = 0;
       ruotaXRef.current.ultimo = adesso;
       ruotaXRef.current.accumulo += e.deltaX;
-      if (Math.abs(ruotaXRef.current.accumulo) >= 90) {
+      if (Math.abs(ruotaXRef.current.accumulo) >= 120) {
         cambiaMese(ruotaXRef.current.accumulo > 0 ? 1 : -1);
-        ruotaXRef.current = { accumulo: 0, ultimo: adesso, bloccatoFino: adesso + 700 };
+        ruotaXRef.current = { accumulo: 0, ultimo: adesso };
       }
     };
     el.addEventListener('wheel', suRuota, { passive: false });
