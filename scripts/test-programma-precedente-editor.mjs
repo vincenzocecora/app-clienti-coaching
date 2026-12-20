@@ -13,10 +13,10 @@ assert.ok(editor.includes("marginLeft: 'auto'"));
 assert.ok(editor.includes('drop-shadow(1px 1px 0'));
 assert.ok(!editor.includes('P ↩</button>'));
 assert.ok(editor.includes("precedenteAperto?.pi === pi ? { background: '#fff', color: '#4d0000'"));
-assert.ok(editor.includes("width: 'min(98vw, 920px)'"));
+assert.ok(editor.includes("width: 'min(99vw, 1100px)'"));
 assert.ok(editor.includes('onPointerDown={apri}'));
 assert.ok(editor.includes('onPointerUp={chiudi}'));
-assert.ok(editor.includes("overflowWrap: 'anywhere'"));
+assert.ok(editor.includes("whiteSpace: 'nowrap'"));
 assert.ok(pagina.includes('programmiPrecedenti={programmiPrecedenti}'));
 
 const vista = programmaPrecedenteUltimaSettimana({
@@ -36,3 +36,6 @@ assert.deepEqual(vista.esercizi[2].kg, { valore: '15', precedente: true });
 assert.deepEqual(vista.esercizi[2].repChiuse, { valore: '12,12,11', precedente: true });
 
 console.log('test-programma-precedente-editor: ok');
+
+assert.ok(editor.includes("whiteSpace: 'nowrap'"));
+assert.ok(!editor.includes("overflowWrap: 'anywhere', wordBreak: 'break-word'"));
