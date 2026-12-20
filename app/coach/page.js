@@ -1096,7 +1096,7 @@ export default function Coach() {
             </div>
             {rinominaAperta[cliente.id] && (
               <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginBottom: 6 }}>
-                <input value={nuovoNome[cliente.id] || ''} onChange={(e) => setNuovoNome({ ...nuovoNome, [cliente.id]: e.target.value })} placeholder="Nuovo nome" className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, color: '#000' }} />
+                <input value={nuovoNome[cliente.id] || ''} onChange={(e) => setNuovoNome({ ...nuovoNome, [cliente.id]: e.target.value })} placeholder="Nuovo nome" className="no-zoom" style={{ flex: 1, padding: '3px 6px', fontSize: 13, height: 31, boxSizing: 'border-box', color: '#000' }} />
                 <button type="button" className="btn" onClick={() => rinominaCliente(cliente)} aria-label="Conferma rinomina">✓</button>
               </div>
             )}
@@ -1148,7 +1148,7 @@ export default function Coach() {
                   </div>
                 )}
                 <form onSubmit={(e) => { e.preventDefault(); inviaChat(cliente.id); }} style={{ display: 'flex', gap: 5, alignItems: 'flex-end', marginBottom: 6 }}>
-                  <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); inviaChat(cliente.id); } }} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ flex: 1, padding: 6, fontSize: 16, minHeight: 30, color: '#000' }} />
+                  <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); inviaChat(cliente.id); } }} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ flex: 1, padding: '3px 6px', fontSize: 13, minHeight: 31, color: '#000' }} />
                   <button type="submit" className="btn" data-bounce="1" disabled={!!chatInInvio[cliente.id]} style={{ opacity: chatInInvio[cliente.id] ? 0.6 : 1 }}>{chatInInvio[cliente.id] ? 'Invio…' : 'Invia'}</button>
                 </form>
                 {chatErrore[cliente.id] && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginBottom: 6 }}>{chatErrore[cliente.id]}</div>}
