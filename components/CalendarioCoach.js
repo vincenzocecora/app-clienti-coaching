@@ -396,13 +396,13 @@ export default function CalendarioCoach({
 
   // Ricerca cliente nel calendario: carattere, padding e altezza
   // ridotti; orario e tasto + affiancati con la stessa altezza.
-  const stileInput = { fontSize: 13, color: '#000', minWidth: 0 };
+  const stileInput = { fontSize: 13, color: '#000', minWidth: 0, outline: 'none', flex: 'none' };
   // Riquadri omogenei, grandezza attuale: celle giorno identiche
   // (vuote incluse), righe su colonne fisse così orari, nomi e
   // azioni hanno sempre la stessa dimensione tra loro.
   const stileCellaGiorno = { width: '100%', height: 40, minHeight: 40, maxHeight: 40, boxSizing: 'border-box', borderRadius: 8 };
   const stileCellaVuota = { ...stileCellaGiorno, background: '#f2f2f2', border: '1px solid #e3e3e3' };
-  const stileRigaAggiunta = { display: 'grid', gridTemplateColumns: '36px minmax(0, 1fr) 58px 36px', gap: 5, alignItems: 'stretch', width: '100%' };
+  const stileRigaAggiunta = { display: 'grid', gridTemplateColumns: '36px minmax(0, 1fr) 58px 36px', gap: 5, alignItems: 'center', width: '100%', height: 32, minHeight: 32, maxHeight: 32, boxSizing: 'border-box' };
   const stileRigaAppuntamento = { display: 'grid', gridTemplateColumns: '58px minmax(0, 1fr) 36px 36px', gap: 5, alignItems: 'stretch', height: 36 };
   const stileRiquadroRiga = { height: 36, minHeight: 36, maxHeight: 36, boxSizing: 'border-box', borderRadius: 8 };
   const stileVoceElenco = { width: '100%', height: 48, minHeight: 48, maxHeight: 48, boxSizing: 'border-box', textAlign: 'left', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', cursor: 'pointer', color: '#000', overflow: 'hidden' };
