@@ -556,8 +556,8 @@ function NomeData({ dati, destra, centro }) {
   return (
     <div style={{ marginBottom: 12, display: 'flex', justifyContent: centro ? 'center' : 'space-between', alignItems: 'flex-start', gap: 8, textAlign: centro ? 'center' : 'left' }}>
       <div style={{ minWidth: 0 }}>
-        {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
-        {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', marginTop: 1 }}>{centro ? formattaData(dati.dataScheda) : `Programmazione del ${formattaData(dati.dataScheda)}`}</div>}
+        {dati.clienteNome && <div style={{ fontSize: centro ? 24 : 19, fontWeight: 800, color: '#4d0000', textTransform: centro ? 'uppercase' : 'none' }}>{dati.clienteNome}</div>}
+        {dati.dataScheda && <div style={{ fontSize: centro ? 14 : 12.5, color: '#666', marginTop: 1, fontWeight: centro ? 700 : 400 }}>{centro ? formattaData(dati.dataScheda) : `Programmazione del ${formattaData(dati.dataScheda)}`}</div>}
       </div>
       {destra}
     </div>
