@@ -32,7 +32,7 @@ export default function RootLayout({ children }) {
         </header>
         <main className="container">{children}</main>
         <footer className="container no-stampa">
-          <Contatti />
+          <Contatti centro />
         </footer>
       </body>
     </html>
