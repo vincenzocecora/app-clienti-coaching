@@ -24,6 +24,7 @@ export default function EditorScheda() {
   // idempotenza resta uguale nelle riprove dello stesso invio, così un
   // timeout non duplica messaggio e notifica.
   const [popUpInvia, setPopUpInvia] = useState(null);
+  const [confermaEliminaProgrammazione, setConfermaEliminaProgrammazione] = useState(false);
   // Cronologia delle versioni precedenti della scheda (solo in memoria,
   // si azzera uscendo dall'editor): il tasto ↩ Annulla operazione
   // riporta la scheda alla versione precedente, ad esempio dopo aver
@@ -338,7 +339,7 @@ export default function EditorScheda() {
         <span className="etichetta">{salvataggio}</span>
       </div>
       <div className="no-stampa">
-        <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} programmiPrecedenti={programmiPrecedenti} />
+        <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} programmiPrecedenti={programmiPrecedenti} onEliminaProgrammazione={() => setConfermaEliminaProgrammazione(true)} />
       </div>
       <div style={{ marginTop: 16, position: 'relative' }}>
         <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.28, pointerEvents: 'none', zIndex: 0 }} />
@@ -362,6 +363,17 @@ export default function EditorScheda() {
         <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0 }} onClick={apriPopUpInvia} disabled={popUpInvia?.fase === 'invio'} aria-label="Invia notifica nuova programmazione al cliente" title="Invia notifica nuova programmazione al cliente">Invia</button>
         {programmiCopiati && <span className="etichetta" style={{ flexBasis: '100%' }}>Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi)</span>}
       </div>
+      {confermaEliminaProgrammazione && (
+        <div className="no-stampa" style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box' }} onClick={() => setConfermaEliminaProgrammazione(false)}>
+          <div role="dialog" aria-modal="true" aria-label="Elimina programmazione" style={{ width: 'min(100%, 420px)', background: '#fff', color: '#000', border: '1px solid #b4b4b4', borderRadius: 14, padding: 20, boxSizing: 'border-box', boxShadow: '0 12px 36px rgba(0,0,0,.28)' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ fontSize: 20, fontWeight: 800, color: '#4d0000', textAlign: 'center', marginBottom: 20 }}>Eliminare la programmazione?</div>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0 }} onClick={() => setConfermaEliminaProgrammazione(false)}>Annulla</button>
+              <button type="button" className="btn" style={{ flex: '1 1 0', minWidth: 0 }} onClick={async () => { const { error } = await supabase.from('schede').update({ dati: { ...(datiRef.current || {}), cestinata: true }, updated_at: new Date().toISOString() }).eq('id', params.id); if (!error) router.push('/coach'); else setConfermaEliminaProgrammazione(false); }}>Elimina</button>
+            </div>
+          </div>
+        </div>
+      )}
       {popUpInvia && (
         <div
           className="no-stampa"
