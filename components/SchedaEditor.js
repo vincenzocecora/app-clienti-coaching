@@ -3,7 +3,7 @@
 import {
   ATTREZZI_CARDIO, BIA_CAMPI, BIA_LABEL, CIRCONFERENZE, CIRCONFERENZE_LABEL,
   INTEGRATORI, PEN_RES, PLICHE, PLICHE_LABEL, TECNICHE, TECNICHE_SPIEGAZIONE,
-  TEMPI_CARDIO, VELOCITA, calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate,
+  TEMPI_CARDIO, VELOCITA, calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate,
 } from '../lib/scheda';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
@@ -21,8 +21,9 @@ const ORARI_CHECK_30_MINUTI = Array.from({ length: 29 }, (_, i) => {
 // Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
 // `programmiCopiati` è il programma copiato da un'altra scheda (solo sezione 6),
 // mostrato come appunto: i tasti Copia/Incolla stanno a fondo pagina.
-export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
+export default function SchedaEditor({ dati, onChange, programmiCopiati, programmiPrecedenti }) {
   const [settimane, setSettimane] = useState({});
+  const [precedenteAperto, setPrecedenteAperto] = useState(null);
   const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
   const set = (patch) => onChange({ ...dati, ...patch });
   const setSotto = (chiave, patch) => set({ [chiave]: { ...dati[chiave], ...patch } });
@@ -290,7 +291,75 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
                   ))}
                 </tbody>
               </table></div>
-              <button type="button" className="btn secondario btn-aggiungi-editor" style={{ marginTop: 8 }} onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
+              <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'stretch' }}>
+                <button type="button" className="btn secondario btn-aggiungi-editor" style={{ flex: '1 1 0', minWidth: 0 }} onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
+                {(() => {
+                  const precedente = (programmiPrecedenti || []).find((p) => p.nome === pr.nome) || (programmiPrecedenti || [])[pi];
+                  if (!precedente) return null;
+                  const vista = programmaPrecedenteUltimaSettimana(precedente);
+                  const righe = Math.max(1, vista.esercizi.length);
+                  const carattere = righe <= 6 ? 12 : righe <= 8 ? 11 : righe <= 10 ? 10 : righe <= 13 ? 9 : 8;
+                  const cella = { padding: '2px 3px', borderBottom: '1px solid #e5e5e5', overflowWrap: 'anywhere', wordBreak: 'break-word', lineHeight: 1.15, verticalAlign: 'top' };
+                  const apri = (ev) => { const r = ev.currentTarget.getBoundingClientRect(); setPrecedenteAperto({ pi, alto: r.top }); };
+                  const chiudi = () => setPrecedenteAperto(null);
+                  return (
+                    <>
+                      <button
+                        type="button"
+                        className="btn"
+                        aria-label={`Tieni premuto per vedere il Programma ${pr.nome} precedente`}
+                        style={{ flex: '1 1 0', minWidth: 0, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}
+                        onPointerDown={apri}
+                        onPointerUp={chiudi}
+                        onPointerLeave={chiudi}
+                        onPointerCancel={chiudi}
+                        onContextMenu={(ev) => ev.preventDefault()}
+                        onKeyDown={(ev) => { if (ev.key === ' ' || ev.key === 'Enter') apri(ev); }}
+                        onKeyUp={chiudi}
+                        onBlur={chiudi}
+                      >Programma {pr.nome} ↩</button>
+                      {precedenteAperto?.pi === pi && (
+                        <div
+                          className="no-stampa"
+                          style={{
+                            position: 'fixed', left: '50%', transform: 'translateX(-50%)',
+                            bottom: `calc(100dvh - ${precedenteAperto.alto}px + 8px)`,
+                            width: 'min(98vw, 920px)', maxHeight: `calc(${precedenteAperto.alto}px - 16px)`,
+                            overflow: 'hidden', zIndex: 1000, pointerEvents: 'none',
+                            background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 14,
+                            boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box',
+                          }}
+                        >
+                          <div style={{ background: '#4d0000', color: '#fff', fontWeight: 800, fontSize: 13, padding: '7px 10px', lineHeight: 1.2 }}>
+                            PROGRAMMA {pr.nome} PRECEDENTE · ULTIMA SETTIMANA FATTA: {vista.settimana}
+                          </div>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', fontSize: carattere }}>
+                            <colgroup><col style={{ width: '27%' }} /><col style={{ width: '7%' }} /><col style={{ width: '8%' }} /><col style={{ width: '8%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '18%' }} /></colgroup>
+                            <thead><tr>{['Esercizio', 'Set', 'Rep', 'Rec', 'Kg', 'Rep chiuse', 'Tecnica'].map((h, i) => <th key={h} style={{ ...cella, textAlign: i === 0 ? 'left' : 'center', color: '#666' }}>{h}</th>)}</tr></thead>
+                            <tbody>
+                              {vista.esercizi.map((e, ei) => (
+                                <tr key={ei}>
+                                  <td style={{ ...cella, fontWeight: 700 }}>{e.nome || '—'}</td>
+                                  <td style={{ ...cella, textAlign: 'center' }}>{e.set || '—'}</td>
+                                  <td style={{ ...cella, textAlign: 'center' }}>{e.rep || '—'}</td>
+                                  <td style={{ ...cella, textAlign: 'center' }}>{e.rec || '—'}</td>
+                                  <td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.kg.precedente ? '#888' : '#000' }}>{e.kg.valore || '—'}</td>
+                                  <td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.repChiuse.precedente ? '#888' : '#000' }}>{e.repChiuse.valore || '—'}</td>
+                                  <td style={{ ...cella, textAlign: 'center' }}>{e.tecnica || '—'}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                          <div style={{ fontSize: Math.max(9, carattere - 1), color: '#666', padding: '5px 10px 7px', lineHeight: 1.25, overflowWrap: 'anywhere' }}>
+                            In grigio: casella vuota nell’ultima settimana, ultimo valore precedente.
+                            {(vista.noteGenerali || []).length > 0 && <> Note generali {pr.nome}: {vista.noteGenerali.map((n) => n.testo).filter(Boolean).join(' · ')}</>}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
               <NoteGenerali compatta titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={(testo, settimana) => { const nota = { settimana, testo, autore: 'coach' }; set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), nota] } : p)) }); }} onElimina={(i) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: (p.noteGenerali || []).filter((_, j) => j !== i) } : p)) })} />
             </div>
           ))}
