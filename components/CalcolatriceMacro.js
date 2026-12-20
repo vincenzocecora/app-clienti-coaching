@@ -167,8 +167,14 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   // Tendine pasti aperte/chiuse per giornata: restano come lasciate
   // anche dopo refresh (salvate in locale, vedi stato sotto). Senza
   // stato salvato per quella giornata, il primo pasto parte aperto.
-  const [apertiPerGiorno, setApertiPerGiorno] = useState({});
-  const aperti = apertiPerGiorno[dataSelezionata] || { 0: true };
+  const [apertiPerGiorno, setApertiPerGiorno] = useState(() => {
+    try {
+      const chiave = chiaveCondivisa ? `cliente:${chiaveCondivisa}` : window.location.pathname;
+      const salvato = JSON.parse(window.localStorage.getItem(`calcolatrice-stato:${chiave}`) || window.localStorage.getItem(`calcolatrice-stato:${window.location.pathname}`) || 'null');
+      return (salvato && typeof salvato.apertiPerGiorno === 'object' && salvato.apertiPerGiorno) || {};
+    } catch { return {}; }
+  });
+  const aperti = apertiPerGiorno[dataSelezionata] || {};
   const setAperti = (nuovi) => setApertiPerGiorno((prec) => ({ ...prec, [dataSelezionata]: nuovi }));
   const [ricerca, setRicerca] = useState({});
   const [codiceAperto, setCodiceAperto] = useState({});
@@ -840,14 +846,14 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
         <button
           type="button"
           onClick={() => setReportAperto(true)}
-          style={{ flex: 1, minWidth: 0, background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
+          style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
         >
           Report generale
         </button>
         <button
           type="button"
           onClick={() => setDatabaseAperto(true)}
-          style={{ flex: 1, minWidth: 0, background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
+          style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
         >
           Database alimenti
         </button>
