@@ -6,8 +6,11 @@ import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente } from '../../../../lib/auth';
 import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
 import { nuovaSchedaVuota, pulisciScheda, formattaData } from '../../../../lib/scheda';
+import { fetchAutenticata } from '../../../../lib/sessione-api';
+import { TESTO_NUOVA_PROGRAMMAZIONE } from '../../../../lib/messaggio-nuova-programmazione';
 import SchedaEditor from '../../../../components/SchedaEditor';
 import SchedaView from '../../../../components/SchedaView';
+import TestoMessaggioChat from '../../../../components/TestoMessaggioChat';
 
 export default function EditorScheda() {
   const params = useParams();
@@ -17,6 +20,10 @@ export default function EditorScheda() {
   const [errore, setErrore] = useState('');
   const [modificato, setModificato] = useState(false);
   const [anteprimaClienteVisibile, setAnteprimaClienteVisibile] = useState(false);
+  // Pop-up del tasto Invia: conferma prima, esito dopo. La chiave di
+  // idempotenza resta uguale nelle riprove dello stesso invio, così un
+  // timeout non duplica messaggio e notifica.
+  const [popUpInvia, setPopUpInvia] = useState(null);
   // Cronologia delle versioni precedenti della scheda (solo in memoria,
   // si azzera uscendo dall'editor): il tasto ↩ Annulla operazione
   // riporta la scheda alla versione precedente, ad esempio dopo aver
@@ -54,6 +61,10 @@ export default function EditorScheda() {
   const datiRef = useRef(null);
   const baseUpdatedAtRef = useRef(null);
   const userIdRef = useRef(null);
+  const clienteIdRef = useRef(null);
+  const salvataggioInCorsoRef = useRef(null);
+  const chiaveInviaRef = useRef(null);
+  const invioProgrammazioneInCorsoRef = useRef(false);
   useEffect(() => { datiRef.current = dati; }, [dati]);
 
   useEffect(() => {
@@ -74,13 +85,14 @@ export default function EditorScheda() {
       }
       if (!data) { setErrore('Scheda non trovata.'); return; }
       baseUpdatedAtRef.current = data.updated_at || null;
+      clienteIdRef.current = data.cliente_id || null;
       setDati(data.dati || nuovaSchedaVuota());
     });
   }, [params.id, router]);
 
-  const salva = async () => {
+  const eseguiSalvataggio = async () => {
     const snapshot = datiRef.current;
-    if (!snapshot) return;
+    if (!snapshot) return false;
     setSalvataggio('Salvataggio…');
     const pulita = pulisciScheda(snapshot);
     if (userIdRef.current) {
@@ -108,16 +120,137 @@ export default function EditorScheda() {
     if (error) {
       setSalvataggio('Offline: modifiche salvate sul telefono, sincronizzate al ritorno della rete.');
       if (datiRef.current === snapshot) setModificato(false); else setModificato(true);
+      return false;
     }
-    else {
-      setSalvataggio('Salvata.');
-      // Non fare setDati(pulita): la pulizia toglie le righe vuote e
-      // una riga appena aggiunta sparirebbe dall'editor. Lo stato
-      // locale resta com'è; solo il dato salvato è pulito.
-      // Se i dati sono cambiati durante il salvataggio, resta
-      // modificato così parte un altro autosave con i dati nuovi.
-      if (datiRef.current === snapshot) setModificato(false);
-      else setModificato(true);
+    setSalvataggio('Salvata.');
+    // Non fare setDati(pulita): la pulizia toglie le righe vuote e
+    // una riga appena aggiunta sparirebbe dall'editor. Lo stato
+    // locale resta com'è; solo il dato salvato è pulito.
+    // Se i dati sono cambiati durante il salvataggio, resta
+    // modificato così parte un altro autosave con i dati nuovi.
+    if (datiRef.current === snapshot) setModificato(false);
+    else setModificato(true);
+    return true;
+  };
+
+  // Un solo salvataggio alla volta: autosave, Salva e Invia non devono
+  // scrivere la stessa scheda in parallelo. Chi arriva mentre uno è in
+  // corso aspetta lo stesso esito; Invia ricontrolla poi se nel
+  // frattempo i dati sono cambiati e salva di nuovo.
+  const salva = () => {
+    if (salvataggioInCorsoRef.current) return salvataggioInCorsoRef.current;
+    const promessa = eseguiSalvataggio().finally(() => {
+      if (salvataggioInCorsoRef.current === promessa) salvataggioInCorsoRef.current = null;
+    });
+    salvataggioInCorsoRef.current = promessa;
+    return promessa;
+  };
+
+  const nuovaChiaveInvia = () => (window.crypto?.randomUUID
+    ? window.crypto.randomUUID()
+    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+      const r = Math.floor(Math.random() * 16);
+      return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+    }));
+
+  const apriPopUpInvia = () => {
+    if (invioProgrammazioneInCorsoRef.current) return;
+    if (!chiaveInviaRef.current) chiaveInviaRef.current = nuovaChiaveInvia();
+    setPopUpInvia({ fase: 'conferma', testo: '' });
+  };
+
+  const chiudiPopUpInvia = () => {
+    if (invioProgrammazioneInCorsoRef.current) return;
+    setPopUpInvia(null);
+  };
+
+  // Percorso separato e rimovibile: rotta dedicata
+  // /api/coach/invia-programmazione, log dedicato e testo esatto.
+  // Non usa la rotta della chat normale; condivide solo la consegna
+  // push esistente, quindi la campanella del cliente resta il controllo.
+  const confermaInviaProgrammazione = async () => {
+    if (invioProgrammazioneInCorsoRef.current) return;
+    const clienteId = clienteIdRef.current;
+    if (!clienteId) {
+      setPopUpInvia({ fase: 'errore', testo: 'Cliente della scheda non trovato. Ricarica la pagina e riprova.' });
+      return;
+    }
+    invioProgrammazioneInCorsoRef.current = true;
+    setPopUpInvia({ fase: 'invio', testo: '' });
+    try {
+      // Prima la scheda deve essere salvata online: mai annunciare una
+      // programmazione pronta se le ultime modifiche sono solo sul
+      // telefono o in coda offline.
+      let salvata = false;
+      for (let tentativo = 0; tentativo < 3; tentativo += 1) {
+        const snapshot = datiRef.current;
+        salvata = await salva();
+        if (!salvata) break;
+        if (datiRef.current === snapshot) break;
+        salvata = false;
+      }
+      if (!salvata) {
+        setPopUpInvia({
+          fase: 'errore',
+          testo: 'Scheda non salvata online: messaggio non inviato. Controlla la connessione e riprova.',
+        });
+        return;
+      }
+
+      if (!chiaveInviaRef.current) chiaveInviaRef.current = nuovaChiaveInvia();
+      let risposta;
+      let esito = {};
+      for (let tentativo = 0; tentativo < 8; tentativo += 1) {
+        risposta = await fetchAutenticata('/api/coach/invia-programmazione', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            schedaId: params.id,
+            clienteId,
+            chiaveIdempotenza: chiaveInviaRef.current,
+          }),
+        }, { timeoutMs: 15000, riprovaServer: true });
+        esito = await risposta.json().catch(() => ({}));
+        if (risposta.status !== 409 || esito.motivo !== 'invio-in-corso' || tentativo === 7) break;
+        await new Promise((risolvi) => setTimeout(risolvi, 3000));
+      }
+      if (!risposta.ok) {
+        setPopUpInvia({ fase: 'errore', testo: esito.errore || 'Invio non riuscito. Riprova.' });
+        return;
+      }
+
+      chiaveInviaRef.current = null;
+      const push = esito.push || {};
+      if (Number(push.inviate || 0) > 0) {
+        setPopUpInvia({ fase: 'esito', testo: 'Messaggio inviato.' });
+      } else {
+        const motivi = {
+          'nessuna-subscription-attiva': 'il cliente non ha le notifiche attive sul telefono',
+          'cliente-non-approvato': 'il cliente non è approvato',
+          'vapid-mancanti': 'chiavi notifiche mancanti sul server',
+          'vapid-non-valide': 'chiavi notifiche del server non valide',
+          'vapid-non-corrispondenti': 'chiavi notifiche del server non corrispondenti',
+          'vapid-subject-non-valido': 'configurazione notifiche del server non valida',
+          'errore-lettura-subscription': 'lettura dispositivi del cliente non riuscita',
+        };
+        const motivo = motivi[push.motivo]
+          || (String(push.motivo || '').startsWith('push-service-')
+            ? `il servizio notifiche ha rifiutato l'invio (${String(push.motivo).replace('push-service-', '')})`
+            : 'motivo sconosciuto');
+        setPopUpInvia({
+          fase: 'esito',
+          testo: `Messaggio salvato in chat, ma notifica non consegnata: ${motivo}.`,
+        });
+      }
+    } catch (e) {
+      // Chiave conservata: riprovare ritrova lo stesso invio e non
+      // duplica messaggio o notifica.
+      setPopUpInvia({
+        fase: 'errore',
+        testo: e?.message || 'Invio non riuscito. Riprova: il messaggio non verrà duplicato.',
+      });
+    } finally {
+      invioProgrammazioneInCorsoRef.current = false;
     }
   };
 
@@ -205,10 +338,56 @@ export default function EditorScheda() {
         </div>
       </div>
       <div className="no-stampa" style={{ display: 'flex', gap: 8, marginTop: 24, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button className="btn btn-invertito-coach" onClick={copiaProgrammi}>Copia programma</button>
-        <button className="btn btn-invertito-coach" onClick={incollaProgrammi} disabled={!programmiCopiati} title={programmiCopiati ? `Incolla i programmi ${(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')}` : 'Prima copia un programma da un\'altra scheda'}>Incolla programma</button>
-        {programmiCopiati && <span className="etichetta">Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi)</span>}
+        <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0 }} onClick={copiaProgrammi} aria-label="Copia programma" title="Copia programma">Copia</button>
+        <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0 }} onClick={incollaProgrammi} disabled={!programmiCopiati} aria-label="Incolla programma" title={programmiCopiati ? `Incolla i programmi ${(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')}` : 'Prima copia un programma da un\'altra scheda'}>Incolla</button>
+        <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0 }} onClick={apriPopUpInvia} disabled={popUpInvia?.fase === 'invio'} aria-label="Invia notifica nuova programmazione al cliente" title="Invia notifica nuova programmazione al cliente">Invia</button>
+        {programmiCopiati && <span className="etichetta" style={{ flexBasis: '100%' }}>Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi)</span>}
       </div>
+      {popUpInvia && (
+        <div
+          className="no-stampa"
+          style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box' }}
+          onClick={chiudiPopUpInvia}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Invia notifica nuova programmazione"
+            style={{ width: 'min(100%, 420px)', background: '#fff', color: '#000', border: '1px solid #b4b4b4', borderRadius: 14, padding: 20, boxSizing: 'border-box', boxShadow: '0 12px 36px rgba(0,0,0,.28)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {popUpInvia.fase === 'conferma' || popUpInvia.fase === 'invio' ? (
+              <>
+                <div style={{ fontSize: 20, fontWeight: 800, color: '#4d0000', textAlign: 'center', marginBottom: 14 }}>Inviare al cliente?</div>
+                <div style={{ fontSize: 16, lineHeight: 1.45, textAlign: 'center', marginBottom: 20 }}>
+                  <TestoMessaggioChat testo={TESTO_NUOVA_PROGRAMMAZIONE} />
+                </div>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0 }} onClick={chiudiPopUpInvia} disabled={popUpInvia.fase === 'invio'}>Annulla</button>
+                  <button type="button" className="btn" style={{ flex: '1 1 0', minWidth: 0 }} onClick={confermaInviaProgrammazione} disabled={popUpInvia.fase === 'invio'}>
+                    {popUpInvia.fase === 'invio' ? 'Invio…' : 'Invia'}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div style={{ fontSize: 20, fontWeight: 800, color: '#4d0000', textAlign: 'center', marginBottom: 12 }}>
+                  {popUpInvia.fase === 'esito' ? 'Invio completato' : 'Invio non riuscito'}
+                </div>
+                <div role={popUpInvia.fase === 'errore' ? 'alert' : undefined} style={{ fontSize: 15, lineHeight: 1.45, textAlign: 'center', marginBottom: 20 }}>{popUpInvia.testo}</div>
+                {popUpInvia.fase === 'errore' ? (
+                  <div style={{ display: 'flex', gap: 10 }}>
+                    <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0 }} onClick={chiudiPopUpInvia}>Chiudi</button>
+                    <button type="button" className="btn" style={{ flex: '1 1 0', minWidth: 0 }} onClick={confermaInviaProgrammazione}>Riprova</button>
+                  </div>
+                ) : (
+                  <button type="button" className="btn" style={{ width: '100%' }} onClick={chiudiPopUpInvia}>Ok</button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
