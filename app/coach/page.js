@@ -1096,8 +1096,8 @@ export default function Coach() {
             </div>
             {rinominaAperta[cliente.id] && (
               <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginBottom: 6 }}>
-                <input value={nuovoNome[cliente.id] || ''} onChange={(e) => setNuovoNome({ ...nuovoNome, [cliente.id]: e.target.value })} placeholder="Nuovo nome" className="no-zoom" style={{ flex: 1, padding: '3px 6px', fontSize: 13, height: 31, boxSizing: 'border-box', color: '#000' }} />
-                <button type="button" className="btn" onClick={() => rinominaCliente(cliente)} aria-label="Conferma rinomina">✓</button>
+                <input value={nuovoNome[cliente.id] || ''} onChange={(e) => setNuovoNome({ ...nuovoNome, [cliente.id]: e.target.value })} placeholder="Nuovo nome" className="no-zoom" style={{ flex: 1, minWidth: 0, width: '100%', padding: '3px 6px', fontSize: 13, height: 31, minHeight: 31, boxSizing: 'border-box', color: '#000' }} />
+                <button type="button" className="btn" onClick={() => rinominaCliente(cliente)} aria-label="Conferma rinomina" style={{ height: 31, minHeight: 31, padding: '3px 10px', fontSize: 13, flexShrink: 0 }}>✓</button>
               </div>
             )}
             {mieSchede.length === 0 && <p className="etichetta">Nessuna scheda.</p>}
