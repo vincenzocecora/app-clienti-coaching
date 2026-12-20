@@ -9,6 +9,7 @@ import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
 import SelezioneSettimana from './SelezioneSettimana';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 // Orario del prossimo check (solo editor): dalle 07:00 alle 21:00,
 // a intervalli di 30 minuti.
@@ -417,7 +418,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         </div>
       </section>
 
-      {popUpPennello && (
+      {popUpPennello && typeof document !== 'undefined' && createPortal(
         <div
           className="no-stampa"
           role="menu"
@@ -451,8 +452,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
             });
             chiudiPopUpPennello();
           }}>Incolla</button>
-        </div>
-      )}
+        </div>, document.body)}
 
       {/* 7. Tecniche selezionate */}
       <section className="sezione">
