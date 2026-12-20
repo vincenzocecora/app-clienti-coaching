@@ -442,10 +442,11 @@ export default function CalendarioCoach({
               border: iso === giornoSel ? '2px solid #4d0000' : '1px solid #d8d8d8',
               background: iso === giornoSel ? '#4d0000' : iso === oggiIso ? '#e6e6e6' : '#fff',
               color: iso === giornoSel ? '#fff' : '#000',
-              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1,
+              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, position: 'relative',
             }}
           >
             <span style={{ fontSize: 13, fontWeight: iso === oggiIso || iso === giornoSel ? 800 : 500, lineHeight: 1 }}>{Number(iso.slice(8, 10))}</span>
+            {(perGiorno.get(iso) || []).length > 0 && <span aria-hidden="true" style={{ position: 'absolute', top: 2, right: 4, fontSize: 15, fontWeight: 400, lineHeight: 1, color: iso === giornoSel ? '#fff' : '#000' }}>{(perGiorno.get(iso) || []).length}</span>}
             <span aria-hidden="true" style={{ display: 'flex', gap: 2, minHeight: 5 }}>
               {(perGiorno.get(iso) || []).slice(0, 3).map((a) => (
                 <span key={a.cliente.id} style={{ width: 5, height: 5, borderRadius: '50%', background: iso === giornoSel ? '#fff' : '#4d0000' }} />
@@ -815,7 +816,7 @@ export default function CalendarioCoach({
                       border: iso === popupData.dataSel ? '2px solid #4d0000' : '1px solid #d8d8d8',
                       background: iso === popupData.dataSel ? '#4d0000' : iso === oggiIso ? '#e6e6e6' : '#fff',
                       color: iso === popupData.dataSel ? '#fff' : '#000',
-                      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1,
+                      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, position: 'relative',
                     }}
                   >
                     <span style={{ fontSize: 13, fontWeight: iso === oggiIso || iso === popupData.dataSel ? 800 : 500, lineHeight: 1 }}>{Number(iso.slice(8, 10))}</span>
