@@ -233,6 +233,27 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
     return () => window.removeEventListener('generatore-reset', resetta);
   }, []);
 
+  // Preciso senza virgola: totali e scarto sempre interi.
+  const formattaPreciso = (valore) => {
+    const numero = Number(valore);
+    if (!Number.isFinite(numero)) return String(valore ?? '');
+    return String(Math.round(numero));
+  };
+
+  const formattaScartoPreciso = (valore) => {
+    const numero = Math.round(Number(valore));
+    if (!Number.isFinite(numero)) return String(valore ?? '');
+    return numero > 0 ? `+${numero}` : String(numero);
+  };
+
+  // Grammatura generata intera; un fissato inserito con decimali
+  // resta mostrato esattamente come inserito.
+  const formattaGrammi = (grammi) => {
+    const numero = Number(grammi);
+    if (!Number.isFinite(numero)) return String(grammi ?? '');
+    return Number.isInteger(numero) ? String(numero) : String(numero).replace('.', ',');
+  };
+
   const calcolaTotali = (generati) => generati.reduce((t, a) => ({
     kcal: t.kcal + a.kcal * a.grammi / 100,
     c: t.c + a.c * a.grammi / 100,
@@ -441,7 +462,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
                       <input
                         type="text"
                         inputMode="decimal"
-                        defaultValue={a.grammi}
+                        defaultValue={formattaGrammi(a.grammi)}
                         aria-label={`Grammi ${a.nome}`}
                         onFocus={selezionaGrammatura}
                         onClick={selezionaGrammatura}
@@ -456,14 +477,15 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               );
             })}
             <div style={{ background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 6, padding: 9, marginTop: 10, fontSize: 13, color: '#000' }}>
-              <span style={{ color: '#000' }}><strong>Totali:</strong> <strong>K</strong>{Math.round(risultato.totali.kcal)}{'  '}<strong>C</strong>{Math.round(risultato.totali.c)}{'  '}<strong>P</strong>{Math.round(risultato.totali.p)}{'  '}<strong>G</strong>{Math.round(risultato.totali.g)}</span><br />
-              Target: K{target.kcal}  C{target.c}  P{target.p}  G{target.g} · scarto {Math.round(risultato.totali.kcal - target.kcal)} kcal
+              <span style={{ color: '#000' }}><strong>Totali:</strong> <strong>K</strong>{formattaPreciso(risultato.totali.kcal)}{'  '}<strong>C</strong>{formattaPreciso(risultato.totali.c)}{'  '}<strong>P</strong>{formattaPreciso(risultato.totali.p)}{'  '}<strong>G</strong>{formattaPreciso(risultato.totali.g)}</span><br />
+              Target: K{target.kcal}  C{target.c}  P{target.p}  G{target.g}<br />
+              <strong>Scarto:</strong> <strong>K</strong>{formattaScartoPreciso(risultato.totali.kcal - target.kcal)}{'  '}<strong>C</strong>{formattaScartoPreciso(risultato.totali.c - target.c)}{'  '}<strong>P</strong>{formattaScartoPreciso(risultato.totali.p - target.p)}{'  '}<strong>G</strong>{formattaScartoPreciso(risultato.totali.g - target.g)}
               {Math.abs(risultato.totali.kcal - target.kcal) > 80 && <div style={{ marginTop: 6 }}>Con questi alimenti i macro non tornano del tutto: prova ad aggiungere una fonte di {risultato.totali.c < target.c ? 'carboidrati' : risultato.totali.p < target.p ? 'proteine' : 'grassi'} o a cambiare qualche alimento, poi rigenera.</div>}
             </div>
             {onSalva && <button type="button" className="btn" style={{ marginTop: 12 }} onClick={() => onSalva({
               riga: riga.nome || '', target,
               pasti: PASTI.map((pasto) => ({ pasto, alimenti: risultato.generati.filter((a) => a.pasto === pasto).map((a) => ({ nome: a.nome, grammi: a.grammi })) })).filter((x) => x.alimenti.length),
-              totali: { kcal: Math.round(risultato.totali.kcal), c: Math.round(risultato.totali.c), p: Math.round(risultato.totali.p), g: Math.round(risultato.totali.g) },
+              totali: { kcal: risultato.totali.kcal, c: risultato.totali.c, p: risultato.totali.p, g: risultato.totali.g },
             })}>Salva giornata</button>}
           </div>
         </div>
@@ -475,9 +497,9 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
             <div style={corpo}>
               {(dati.giornateAlimentari || []).map((giornata, i) => (
                 <div key={i} style={{ marginBottom: 8, fontSize: 12.5 }}>
-                  <strong style={{ color: '#4d0000' }}>{giornata.riga || 'Giornata'}</strong> — <strong>K</strong>{giornata.totali?.kcal} <strong>C</strong>{giornata.totali?.c}{'  '}<strong>P</strong>{giornata.totali?.p}{'  '}<strong>G</strong>{giornata.totali?.g}
+                  <strong style={{ color: '#4d0000' }}>{giornata.riga || 'Giornata'}</strong> — <strong>K</strong>{formattaPreciso(giornata.totali?.kcal)} <strong>C</strong>{formattaPreciso(giornata.totali?.c)}{'  '}<strong>P</strong>{formattaPreciso(giornata.totali?.p)}{'  '}<strong>G</strong>{formattaPreciso(giornata.totali?.g)}
                   {onElimina && <button type="button" onClick={() => setGiornataDaEliminare(i)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', marginLeft: 6, padding: 0 }}>×</button>}
-                  {(giornata.pasti || []).map((x, j) => <div key={j}><strong>{x.pasto}:</strong> {(x.alimenti || []).map((a) => `${a.nome} ${a.grammi}g`).join(' · ')}</div>)}
+                  {(giornata.pasti || []).map((x, j) => <div key={j}><strong>{x.pasto}:</strong> {(x.alimenti || []).map((a) => `${a.nome} ${formattaGrammi(a.grammi)}g`).join(' · ')}</div>)}
                 </div>
               ))}
             </div>
