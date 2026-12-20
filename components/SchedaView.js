@@ -238,10 +238,12 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
           <div className="corpo">
             {(dati.programmi || []).map((pr, pi) => {
               if ((pr.esercizi || []).length === 0) return null;
+              const primoVisibile = (dati.programmi || []).findIndex((x) => (x.esercizi || []).length > 0);
               // Colonna Tecnica allungata in base ai caratteri: testo sempre completo.
               const tecnicaPx = Math.max(64, ...pr.esercizi.map((e) => Math.ceil(((e.tecnica || '—').length) * 7.6) + 18));
               return (
               <div key={pi} style={{ marginBottom: 16 }}>
+                {pi > primoVisibile && <div aria-hidden="true" style={{ height: 10, background: '#4d0000', margin: '4px -11px 16px' }} />}
                 <div className="riga-programma-settimana">
                   <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span className="titolo-programma-lettera">{pr.nome}</span></h3>
                   <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />
