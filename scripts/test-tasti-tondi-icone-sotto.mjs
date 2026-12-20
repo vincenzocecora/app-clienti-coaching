@@ -25,6 +25,6 @@ assert.ok(scheda.includes('strokeWidth: 1.7'), 'stesso spessore linea per pagina
 assert.ok(scheda.includes('width="29" height="20"'), 'spia motore piccola');
 assert.ok(scheda.includes('width="21" height="23"'), 'pagina e calcolatrice piccole');
 assert.ok(!scheda.includes('cosciotta') && !scheda.includes('mela'), 'niente mela o cosciotta');
-assert.equal((scheda.match(/data-bounce="1"/g) || []).length, 1, 'bounce rettangolari, pressione Macro');
+assert.equal((scheda.match(/data-bounce="1"/g) || []).length, 2, 'bounce rettangolari e tondi');
 
 console.log('test-tasti-tondi-icone-sotto: ok');
