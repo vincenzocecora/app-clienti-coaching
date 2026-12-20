@@ -8,6 +8,13 @@ import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
 import { nuovaSchedaVuota, pulisciScheda, formattaData } from '../../../../lib/scheda';
 import { fetchAutenticata } from '../../../../lib/sessione-api';
 import { TESTO_NUOVA_PROGRAMMAZIONE } from '../../../../lib/messaggio-nuova-programmazione';
+import { notaCoachDaNotificare } from '../../../../lib/notifica-nota-coach';
+import {
+  accodaNotaCoach,
+  inviaNotificaNotaCoach,
+  leggiNoteCoachPendenti,
+  rimuoviNotaCoachPendente,
+} from '../../../../lib/notifica-nota-coach-client';
 import SchedaEditor from '../../../../components/SchedaEditor';
 import SchedaView from '../../../../components/SchedaView';
 import TestoMessaggioChat from '../../../../components/TestoMessaggioChat';
@@ -65,6 +72,9 @@ export default function EditorScheda() {
   const salvataggioInCorsoRef = useRef(null);
   const chiaveInviaRef = useRef(null);
   const invioProgrammazioneInCorsoRef = useRef(false);
+  const schedaCreataIlRef = useRef(null);
+  const processoNoteCoachRef = useRef(null);
+  const noteCoachInizialiProcessateRef = useRef(false);
   useEffect(() => { datiRef.current = dati; }, [dati]);
 
   useEffect(() => {
@@ -86,6 +96,7 @@ export default function EditorScheda() {
       if (!data) { setErrore('Scheda non trovata.'); return; }
       baseUpdatedAtRef.current = data.updated_at || null;
       clienteIdRef.current = data.cliente_id || null;
+      schedaCreataIlRef.current = data.created_at || null;
       setDati(data.dati || nuovaSchedaVuota());
     });
   }, [params.id, router]);
@@ -254,6 +265,86 @@ export default function EditorScheda() {
     }
   };
 
+  // Percorso separato notifica nota coach: la nota deve prima
+  // risultare salvata online nella scheda; il server ricontrolla
+  // giorno di creazione, autore e anti-duplicati. Note inserite il
+  // giorno di creazione scheda non vengono accodate.
+  const notaCoachPresente = (notaId) => (datiRef.current?.programmi || [])
+    .some((programma) => (programma.noteGenerali || []).some((nota) => nota?.id === notaId));
+
+  const processaNoteCoachPendenti = () => {
+    if (processoNoteCoachRef.current) return processoNoteCoachRef.current;
+    const promessa = (async () => {
+      const clienteId = clienteIdRef.current;
+      if (!clienteId || !datiRef.current) return;
+      for (const pendente of leggiNoteCoachPendenti(params.id)) {
+        // Attendi che React abbia aggiornato datiRef dopo l'inserimento.
+        for (let attesa = 0; attesa < 50 && !notaCoachPresente(pendente.notaId); attesa += 1) {
+          await new Promise((risolvi) => setTimeout(risolvi, 100));
+        }
+        if (!notaCoachPresente(pendente.notaId)) {
+          rimuoviNotaCoachPendente(params.id, pendente.notaId);
+          continue;
+        }
+        let salvata = false;
+        for (let tentativo = 0; tentativo < 3; tentativo += 1) {
+          const snapshot = datiRef.current;
+          salvata = await salva();
+          if (!salvata) break;
+          if (datiRef.current === snapshot) break;
+          salvata = false;
+        }
+        if (!salvata) break;
+        if (!notaCoachPresente(pendente.notaId)) {
+          rimuoviNotaCoachPendente(params.id, pendente.notaId);
+          continue;
+        }
+        try {
+          const { risposta } = await inviaNotificaNotaCoach({
+            schedaId: params.id,
+            clienteId,
+            notaId: pendente.notaId,
+          });
+          if (risposta.ok || risposta.status === 404 || risposta.status === 409) {
+            rimuoviNotaCoachPendente(params.id, pendente.notaId);
+          } else {
+            break;
+          }
+        } catch {
+          break;
+        }
+      }
+    })().finally(() => {
+      if (processoNoteCoachRef.current === promessa) processoNoteCoachRef.current = null;
+    });
+    processoNoteCoachRef.current = promessa;
+    return promessa;
+  };
+
+  const onNotaCoachInserita = (nota) => {
+    if (!nota?.id) return;
+    if (schedaCreataIlRef.current && !notaCoachDaNotificare({
+      schedaCreataIl: schedaCreataIlRef.current,
+      notaCreataIl: nota.creataIl,
+    })) return;
+    accodaNotaCoach(params.id, nota.id);
+    window.setTimeout(() => { processaNoteCoachPendenti(); }, 0);
+  };
+
+  useEffect(() => {
+    if (!dati || noteCoachInizialiProcessateRef.current) return;
+    noteCoachInizialiProcessateRef.current = true;
+    processaNoteCoachPendenti();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dati]);
+
+  useEffect(() => {
+    const riprova = () => { processaNoteCoachPendenti(); };
+    window.addEventListener('online', riprova);
+    return () => window.removeEventListener('online', riprova);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.id]);
+
   // Salvataggio automatico 2 secondi dopo l'ultima modifica.
   // Dipende da dati e modificato: ogni battitura azzera e riavvia il timer.
   useEffect(() => {
@@ -319,7 +410,7 @@ export default function EditorScheda() {
         <span className="etichetta">{salvataggio}</span>
       </div>
       <div className="no-stampa">
-        <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} />
+        <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} onNotaCoachInserita={onNotaCoachInserita} />
       </div>
       <div style={{ marginTop: 16, position: 'relative' }}>
         <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.28, pointerEvents: 'none', zIndex: 0 }} />
