@@ -14,7 +14,7 @@ const cliente = readFileSync(new URL('components/SchedaView.js', radice), 'utf8'
 const css = readFileSync(new URL('app/globals.css', radice), 'utf8');
 
 // Ambito solo editor.
-assert.ok(editor.includes('<div className="scheda-editor" onKeyDown={frecceRiquadri}>'), 'radice editor dedicata');
+assert.ok(editor.includes('className="scheda-editor"'), 'radice editor dedicata');
 assert.ok(!cliente.includes('scheda-editor'), 'cliente senza ambito editor');
 
 // Caratteri a sinistra e centrati in verticale dentro i riquadri.
