@@ -68,7 +68,7 @@ assert.ok(editorPagina.includes('className="btn btn-invertito-coach" aria-expand
 assert.match(editorPagina, /className="btn btn-invertito-coach"[^>]*onClick=\{copiaProgrammi\}[^>]*>Copia<\/button>/, 'Copia bianco');
 assert.ok(editorPagina.includes('className="btn btn-invertito-coach"') && editorPagina.includes('onClick={incollaProgrammi}') && editorPagina.includes('>Incolla</button>'), 'Incolla bianco');
 assert.match(editorPagina, /className="btn btn-invertito-coach"[^>]*onClick=\{apriPopUpInvia\}[^>]*>Invia<\/button>/, 'Invia bianco');
-assert.ok(editor.includes('<div className="scheda-editor">'), 'editor scoped');
+assert.ok(editor.includes('<div className="scheda-editor" onKeyDown={frecceRiquadri}>'), 'editor scoped');
 assert.ok(editor.includes('className="btn secondario btn-aggiungi-editor"'), 'Aggiungi editor');
 assert.ok(css.includes('.scheda-editor .btn.secondario.btn-aggiungi-editor { background: rgba(255,255,255,.55); color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; font-weight: 700; }'), 'Aggiungi stile crea alimento, eccezione all inversione');
 
