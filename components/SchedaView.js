@@ -39,7 +39,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
     (r) => (r.tipo === 'cardio' ? r.attrezzo || r.tempo : r.nome || r.set || r.rep || r.rec) || r.nota,
   );
 
-  const tastoUndo = (lettera, tipo, titolo, righe) => {
+  const tastoUndo = (lettera, tipo, titolo, contenuto) => {
     if (!datiPrecedenti) return null;
     const aperto = undoAperto?.tipo === tipo;
     return (
@@ -53,33 +53,65 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
         {aperto && (
           <div className="no-stampa" style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: `calc(100dvh - ${undoAperto.alto}px + 8px)`, width: 'min(96vw, 720px)', maxHeight: `calc(${undoAperto.alto}px - 16px)`, overflowY: 'auto', zIndex: 1000, pointerEvents: 'none', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 14, boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box', padding: '8px 12px 10px' }}>
             <div style={{ color: '#4d0000', fontWeight: 800, fontSize: 10, letterSpacing: '.04em', lineHeight: 1.2, marginBottom: 6 }}>{titolo}</div>
-            {righe.length === 0 ? <div style={{ fontSize: 13 }}>Nessun dato nella programmazione precedente.</div> : righe.map((r, i) => <div key={i} style={{ fontSize: 13, lineHeight: 1.45, whiteSpace: 'pre-wrap' }}>{r}</div>)}
+            {contenuto}
           </div>
         )}
       </div>
     );
   };
-  const righeDatiPrecedenti = () => {
-    const d = datiPrecedenti || {}; const righe = [];
-    const an = d.anagrafica || {};
-    const anagrafica = [an.dataNascita && `Data di nascita: ${formattaData(an.dataNascita)}`, an.altezza && `Altezza: ${an.altezza} cm`, an.peso && `Peso: ${an.peso} kg`].filter(Boolean).join(' · ');
-    if (anagrafica) righe.push(anagrafica);
-    const pliche = PLICHE.filter((k) => d.pliche?.[k]).map((k) => `${PLICHE_LABEL[k]}: ${d.pliche[k]} mm`).join(' · ');
-    if (pliche) righe.push(`Plicometria: ${pliche}`);
-    const circ = CIRCONFERENZE.filter((k) => d.circonferenze?.[k]).map((k) => `${CIRCONFERENZE_LABEL[k]}: ${d.circonferenze[k]} cm`).join(' · ');
-    if (circ) righe.push(`Circonferenze: ${circ}`);
-    const bia = BIA_CAMPI.filter((k) => d.bia?.[k]).map((k) => `${BIA_LABEL[k]}: ${d.bia[k]}`).join(' · ');
-    if (bia) righe.push(`BIA: ${bia}`);
-    return righe;
+  const voceUndo = (etichetta, valore) => (
+    <div key={etichetta} style={{ fontSize: 13, lineHeight: 1.45 }}><strong>{etichetta}:</strong> {valore}</div>
+  );
+  const sezioneUndo = (titolo, voci) => voci.length === 0 ? null : (
+    <div key={titolo}>
+      <div style={{ borderTop: '1px solid #ccc', margin: '7px 0' }} />
+      <div style={{ color: '#4d0000', fontWeight: 800, fontSize: 11, letterSpacing: '.04em', lineHeight: 1.3, marginBottom: 3 }}>{titolo}</div>
+      {voci}
+    </div>
+  );
+  const contenutoDatiPrecedenti = () => {
+    const d = datiPrecedenti || {}; const an = d.anagrafica || {};
+    const anagrafica = [
+      an.dataNascita && voceUndo('Data di nascita', formattaData(an.dataNascita)),
+      an.altezza && voceUndo('Altezza', `${an.altezza} cm`),
+      an.peso && voceUndo('Peso', `${an.peso} kg`),
+    ].filter(Boolean);
+    const pliche = PLICHE.filter((k) => d.pliche?.[k]).map((k) => voceUndo(PLICHE_LABEL[k], `${d.pliche[k]} mm`));
+    const circ = CIRCONFERENZE.filter((k) => d.circonferenze?.[k]).map((k) => voceUndo(CIRCONFERENZE_LABEL[k], `${d.circonferenze[k]} cm`));
+    const bia = BIA_CAMPI.filter((k) => d.bia?.[k]).map((k) => voceUndo(BIA_LABEL[k], d.bia[k]));
+    if (!anagrafica.length && !pliche.length && !circ.length && !bia.length) return <div style={{ fontSize: 13 }}>Nessun dato nella programmazione precedente.</div>;
+    return <>{anagrafica}{sezioneUndo('PLICOMETRIA', pliche)}{sezioneUndo('CIRCONFERENZE', circ)}{sezioneUndo('BIA', bia)}</>;
   };
-  const righeMacroPrecedenti = () => {
-    const d = datiPrecedenti || {}; const righe = [];
-    (d.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).forEach((r) => {
-      righe.push(`${r.nome || 'Macro'}: K${kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'} C${r.carboidrati || '—'} P${r.proteine || '—'} G${r.grassi || '—'}`);
-    });
-    if (d.noteMacro?.trim()) righe.push(`Note: ${d.noteMacro.trim()}`);
-    (d.integrazione || []).filter((r) => r.selezionato).forEach((r) => righe.push(r.note ? `${r.nome} — ${r.note}` : r.nome));
-    return righe;
+  const contenutoMacroPrecedenti = () => {
+    const d = datiPrecedenti || {};
+    const schemi = (d.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi);
+    const integratori = (d.integrazione || []).filter((r) => r.selezionato);
+    if (!schemi.length && !d.noteMacro?.trim() && !integratori.length) return <div style={{ fontSize: 13 }}>Nessun dato nella programmazione precedente.</div>;
+    return (
+      <>
+        {schemi.map((r, i) => (
+          <div key={i} style={{ fontSize: 13, lineHeight: 1.5 }}>
+            <strong style={{ color: '#4d0000' }}>{schemi.length === 1 ? '•' : (r.nome || '•').toUpperCase()}</strong>{' '}
+            <strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{' '}
+            <strong>C</strong>{r.carboidrati || '—'} <strong>P</strong>{r.proteine || '—'} <strong>G</strong>{r.grassi || '—'}
+          </div>
+        ))}
+        {d.noteMacro?.trim() && (
+          <div style={{ fontSize: 13, lineHeight: 1.45, marginTop: 6 }}>
+            <strong>Note</strong>
+            <div style={{ whiteSpace: 'pre-wrap' }}>{d.noteMacro.trim()}</div>
+          </div>
+        )}
+        {integratori.length > 0 && (
+          <div style={{ marginTop: 8 }}>
+            <div style={{ color: '#4d0000', fontWeight: 800, fontSize: 11, letterSpacing: '.04em', lineHeight: 1.3, marginBottom: 3 }}>INTEGRAZIONE</div>
+            {integratori.map((r, i) => (
+              <div key={i} style={{ fontSize: 13, lineHeight: 1.45 }}><strong>{r.nome}</strong>{r.note ? ` — ${r.note}` : ''}</div>
+            ))}
+          </div>
+        )}
+      </>
+    );
   };
 
   return (
@@ -127,7 +159,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
           <div className="griglia">
             {BIA_CAMPI.map((k) => campo(BIA_LABEL[k], dati.bia?.[k]))}
           </div>
-          {tastoUndo('D', 'dati', 'DATI DELLA PROGRAMMAZIONE PRECEDENTE.', righeDatiPrecedenti())}
+          {tastoUndo('D', 'dati', 'DATI DELLA PROGRAMMAZIONE PRECEDENTE.', contenutoDatiPrecedenti())}
         </div>
       </section>
       )}
@@ -172,7 +204,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
       {mostra(2) && (
         <NoteGenerali titolo="Feedback su macro e kcal" conFame note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={onFeedbackMacro} onElimina={onEliminaFeedbackMacro} />
       )}
-      {mostra(2) && tastoUndo('M', 'macro', 'MACRO & INTEGRAZIONE DELLA PROGRAMMAZIONE PRECEDENTE.', righeMacroPrecedenti())}
+      {mostra(2) && tastoUndo('M', 'macro', 'MACRO & INTEGRAZIONE DELLA PROGRAMMAZIONE PRECEDENTE.', contenutoMacroPrecedenti())}
 
       {[
         [4, 'Attivazione / mobilità', righeAttive(dati.attivazione)],
