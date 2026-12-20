@@ -248,7 +248,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
         <h2>Programma di allenamento</h2>
         <div className="corpo">
           {programmiCopiati && (
-            <p className="etichetta" style={{ marginTop: 0 }}>Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi) — a fondo pagina premi “Incolla programma” per metterlo in questa scheda. La copia resta su questo dispositivo.</p>
+            <p className="etichetta" style={{ marginTop: 0 }}>Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi) — a fondo pagina premi “Incolla” per metterlo in questa scheda. La copia resta su questo dispositivo.</p>
           )}
           {(dati.programmi || []).map((pr, pi) => (
             <div key={pi} style={{ marginBottom: 20 }}>
