@@ -14,8 +14,8 @@ assert.ok(editor.includes('drop-shadow(1px 1px 0'));
 assert.ok(!editor.includes('P ↩</button>'));
 assert.ok(editor.includes("precedenteAperto?.pi === pi ? { background: '#fff', color: '#4d0000'"));
 assert.ok(editor.includes("width: 'min(99vw, 1100px)'"));
-assert.ok(editor.includes('onPointerDown={apri}'));
-assert.ok(editor.includes('onPointerUp={chiudi}'));
+assert.ok(editor.includes('onClick={alterna}'));
+assert.ok(editor.includes("overflowX: 'auto'"));
 assert.ok(editor.includes("whiteSpace: 'nowrap'"));
 assert.ok(pagina.includes('programmiPrecedenti={programmiPrecedenti}'));
 
