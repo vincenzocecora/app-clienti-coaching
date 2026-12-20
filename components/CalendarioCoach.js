@@ -413,7 +413,7 @@ export default function CalendarioCoach({
     // data, che portano data-no-pull-refresh. Lo swipe mese-mese
     // è orizzontale (touchAction pan-y) e non attiva il refresh.
     <div className="card calendario-coach">
-      <div style={{ overflow: 'hidden' }}>
+      <div ref={grigliaMeseRef} style={{ overflow: 'hidden' }}>
       <div key={`${meseVista.anno}-${meseVista.mese}`} className={slideMese > 0 ? 'slide-mese-avanti' : slideMese < 0 ? 'slide-mese-indietro' : undefined}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <button type="button" className="btn secondario" aria-label="Mese precedente" onClick={() => cambiaMese(-1)} style={{ width: 34, height: 34, minWidth: 34, padding: 0 }}>‹</button>
@@ -421,7 +421,6 @@ export default function CalendarioCoach({
         <button type="button" className="btn secondario" aria-label="Mese successivo" onClick={() => cambiaMese(1)} style={{ width: 34, height: 34, minWidth: 34, padding: 0 }}>›</button>
       </div>
       <div
-        ref={grigliaMeseRef}
         onTouchStart={inizioTocco}
         onTouchEnd={fineTocco}
         style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 3, marginTop: 8, touchAction: 'pan-y' }}
