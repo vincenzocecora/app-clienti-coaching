@@ -14,7 +14,7 @@ const calcolatrice = readFileSync(new URL('components/CalcolatriceMacro.js', rad
 // Editor: data scheda contenuta nello schermo.
 assert.ok(css.includes('grid-template-columns: minmax(0, 1fr) minmax(0, 138px)'), 'data scheda contenuta dentro schermo');
 assert.ok(css.includes('grid-template-columns: minmax(0, 138px) minmax(0, 138px) 24px'), 'prossimo data/orario stessa dimensione');
-assert.equal(calendario.split('<TastoOrarioScroll').length - 1, 2, 'scroll orario fissati uguale aggiunta');
+assert.equal(calendario.split('<TastoOrarioScroll').length - 1, 1, 'scroll solo aggiunta, pop-up elenco');
 assert.ok(!calendario.includes('RotellaOrario'), 'niente rotella orario fissati');
 assert.ok(css.includes('.griglia-cliente-data-editor > div { min-width: 0; }'), 'colonne cliente/data contenute');
 

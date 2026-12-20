@@ -105,11 +105,11 @@ assert.ok(pullRefresh.indexOf("window.dispatchEvent(new CustomEvent('prima-pull-
 // cambio orario); destra tasto calendario
 // con cerchietto (pop-up cambia data) e tasto X con piccolo
 // pop-up di rimozione sul posto, niente rigo sotto.
-assert.ok(calendario.includes('etichetta={`Modifica orario ${nomeCliente(a.cliente)}, scorri sul tasto'), 'scroll orario fissato sul tasto');
-assert.equal(calendario.split('<TastoOrarioScroll').length - 1, 2, 'stesso tasto scroll aggiunta e fissati');
+assert.ok(calendario.includes('aria-label={`Modifica orario ${nomeCliente(a.cliente)}`}'), 'pop-up orario fissato sul posto');
+assert.equal(calendario.split('<TastoOrarioScroll').length - 1, 1, 'scroll solo nuovo appuntamento');
 assert.ok(!calendario.includes('RotellaOrario'), 'niente rotella separata appuntamenti fissati');
-assert.ok(calendario.includes('onCambia={(ora) => cambiaOraFissata(a, ora)}'), 'scroll fissato modifica diretta');
-assert.ok(calendario.includes('setTimeout(() => eseguiSalvaOra(id), 5000)'), 'attesa 5 secondi prima di salvataggio/switch cliente al cambio orario');
+assert.ok(calendario.includes('cambiaOraFissata(a, ora)'), 'pop-up fissato modifica diretta');
+assert.ok(!calendario.includes('5000'), 'niente timer 5 secondi cambio orario'); assert.ok(calendario.includes('popupOra'), 'pop-up orario sul posto elenco');
 assert.ok(!calendario.includes('setTimeout(() => eseguiSalvaOra(id), 450)'), 'vecchia attesa 450 ms rimossa');
 assert.ok(calendario.includes('salva(inAttesa.appuntamento, inAttesa.appuntamento.data, inAttesa.ora)'), 'ultimo orario sincronizza scheda/calendario');
 assert.ok(calendario.includes('annullaOraInAttesa(appuntamento.cliente.id)'), 'elimina annulla salvataggio orario in attesa');
@@ -229,8 +229,8 @@ assert.ok(!dataIsoValida('19-12-2026'));
 assert.ok(oraValida('09:30'));
 assert.ok(!oraValida('24:00'));
 assert.ok(!oraValida(''));
-assert.equal(ORARI_MEZZORA.length, 48);
-assert.deepEqual(ORARI_MEZZORA.slice(18, 22), ['09:00', '09:30', '10:00', '10:30'], 'intervalli 30 minuti');
+assert.equal(ORARI_MEZZORA.length, 29); assert.equal(ORARI_MEZZORA[0], '07:00'); assert.equal(ORARI_MEZZORA[28], '21:00');
+assert.deepEqual(ORARI_MEZZORA.slice(4, 8), ['09:00', '09:30', '10:00', '10:30'], 'intervalli 30 minuti');
 assert.ok(oraMezzoraValida('10:30'));
 assert.ok(!oraMezzoraValida('10:15'));
 
