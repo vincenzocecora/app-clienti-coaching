@@ -457,3 +457,5 @@ html,body{overflow-x:clip}
    !important perché la home bordeaux forza il testo bianco ovunque. */
 .home-trasparente .anteprima-messaggio-coach,
 .home-trasparente .anteprima-messaggio-coach * { color: #000 !important; opacity: 1 !important; }
+
+.home-trasparente .riquadro-home:first-child>div:last-child span.nessuna-scheda-nera{color:#000!important;font-size:10px;display:block;margin:4px 0}
