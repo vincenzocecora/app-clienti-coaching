@@ -8,7 +8,7 @@ import {
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
 import SelezioneSettimana from './SelezioneSettimana';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // Orario del prossimo check (solo editor): dalle 07:00 alle 21:00,
 // a intervalli di 30 minuti.
@@ -24,6 +24,27 @@ const ORARI_CHECK_30_MINUTI = Array.from({ length: 29 }, (_, i) => {
 export default function SchedaEditor({ dati, onChange, programmiCopiati, programmiPrecedenti }) {
   const [settimane, setSettimane] = useState({});
   const [precedenteAperto, setPrecedenteAperto] = useState(null);
+  const [popUpPennello, setPopUpPennello] = useState(null);
+  const [rigaCopiata, setRigaCopiata] = useState(null);
+  const timerPennelloRef = useRef(null);
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem('app-clienti-coaching-riga-esercizio-copiata');
+      if (raw) setRigaCopiata(JSON.parse(raw));
+    } catch { /* copia illeggibile: si ignora */ }
+    return () => { if (timerPennelloRef.current) clearTimeout(timerPennelloRef.current); };
+  }, []);
+  const chiudiPopUpPennello = () => {
+    if (timerPennelloRef.current) clearTimeout(timerPennelloRef.current);
+    timerPennelloRef.current = null;
+    setPopUpPennello(null);
+  };
+  const apriPopUpPennello = (pi, ei, ev) => {
+    const r = ev.currentTarget.getBoundingClientRect();
+    if (timerPennelloRef.current) clearTimeout(timerPennelloRef.current);
+    setPopUpPennello({ pi, ei, x: r.left, y: r.bottom });
+    timerPennelloRef.current = setTimeout(() => setPopUpPennello(null), 3000);
+  };
   const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
   const set = (patch) => onChange({ ...dati, ...patch });
   const setSotto = (chiave, patch) => set({ [chiave]: { ...dati[chiave], ...patch } });
@@ -264,9 +285,9 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                   allargata verso destra quanto basta per il nome intero e
                   Tecnica dinamica verso destra per leggere tutta la tecnica
                   selezionata. La tabella si allunga a destra (scroll). */}
-              <div className="tabella-scroll"><table className="tabella tabella-editor-programma" style={{ tableLayout: 'fixed', minWidth: 543 + larghezzaTecnica(pr) }}>
-                <colgroup><col style={{ width: 28 }} /><col style={{ width: 223 }} /><col style={{ width: 48 }} /><col style={{ width: 48 }} /><col style={{ width: 43 }} /><col style={{ width: 48 }} /><col style={{ width: 84 }} /><col style={{ width: larghezzaTecnica(pr) }} /><col style={{ width: 21 }} /></colgroup>
-                <thead><tr><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th style={{ whiteSpace: 'nowrap' }}>REP CHIUSE</th><th>Tecnica</th><th /></tr></thead>
+              <div className="tabella-scroll"><table className="tabella tabella-editor-programma" style={{ tableLayout: 'fixed', minWidth: 571 + larghezzaTecnica(pr) }}>
+                <colgroup><col style={{ width: 28 }} /><col style={{ width: 28 }} /><col style={{ width: 223 }} /><col style={{ width: 48 }} /><col style={{ width: 48 }} /><col style={{ width: 43 }} /><col style={{ width: 48 }} /><col style={{ width: 84 }} /><col style={{ width: larghezzaTecnica(pr) }} /><col style={{ width: 21 }} /></colgroup>
+                <thead><tr><th /><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th style={{ whiteSpace: 'nowrap' }}>REP CHIUSE</th><th>Tecnica</th><th /></tr></thead>
                 <tbody>
                   {(pr.esercizi || []).map((e, ei) => (
                     <tr key={ei} style={trascinata && trascinata.pi === pi && trascinata.ei === ei ? { background: '#f3e6e6' } : undefined}>
@@ -274,6 +295,26 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                         onPointerDown={(ev) => { ev.preventDefault(); setTrascinata({ pi, ei, y: ev.clientY }); }}
                         onPointerMove={(ev) => { if (!trascinata || trascinata.pi !== pi) return; const dy = ev.clientY - trascinata.y; if (Math.abs(dy) > 36) { const nuovo = trascinata.ei + (dy > 0 ? 1 : -1); spostaRiga(pi, trascinata.ei, nuovo); setTrascinata({ pi, ei: nuovo, y: ev.clientY }); } }}
                         onPointerUp={() => setTrascinata(null)} onPointerCancel={() => setTrascinata(null)} aria-label="Tieni premuto e sposta riga">≡</td>
+                      <td style={{ width: 28, textAlign: 'center', verticalAlign: 'middle' }}>
+                        <button
+                          type="button"
+                          aria-label={`Copia o incolla la riga ${e.nome || ''} senza nome`}
+                          onClick={(ev) => apriPopUpPennello(pi, ei, ev)}
+                          style={{
+                            width: 26, height: 26, minWidth: 26, minHeight: 26, padding: 0,
+                            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                            background: popUpPennello?.pi === pi && popUpPennello?.ei === ei ? '#fff' : '#4d0000',
+                            color: popUpPennello?.pi === pi && popUpPennello?.ei === ei ? '#4d0000' : '#fff',
+                            border: '2px solid #4d0000', borderRadius: 7, cursor: 'pointer',
+                          }}
+                        >
+                          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style={{ display: 'block', filter: 'drop-shadow(1px 1px 0 rgba(0,0,0,.45)) drop-shadow(-.5px -.5px 0 rgba(255,255,255,.35))' }}>
+                            <path d="M17.2 2.6c.9.3 1.5 1.2 1.3 2.2-.3 1.7-1.7 3.2-3.6 3.9l-2.2-2.2c.7-1.9 2.2-3.3 3.9-3.8.2-.1.4-.1.6-.1z" />
+                            <path d="M11.8 7.3l3 3-2.1 2.1-3-3z" />
+                            <path d="M9.2 12.9l2 2-4.7 6.2c-.4.5-1.2.6-1.7.1-.5-.5-.4-1.3.1-1.7z" />
+                          </svg>
+                        </button>
+                      </td>
                       <td><CampoMultiriga scorrevole style={{ fontWeight: 700 }} value={e.nome || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { nome: maiuscolaIniziale(ev.target.value) })} placeholder="•" /></td>
                       <td><CampoMultiriga scorrevole value={e.set || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { set: ev.target.value })} placeholder="•" /></td>
                       <td><CampoMultiriga scorrevole value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
@@ -371,6 +412,43 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         </div>
       </section>
 
+      {popUpPennello && (
+        <div
+          className="no-stampa"
+          role="menu"
+          aria-label="Copia o incolla riga esercizio"
+          style={{
+            position: 'fixed', zIndex: 1000,
+            left: Math.max(8, Math.min(popUpPennello.x, (typeof window !== 'undefined' ? window.innerWidth : 400) - 132)),
+            top: Math.min(popUpPennello.y + 4, (typeof window !== 'undefined' ? window.innerHeight : 700) - 96),
+            width: 124, background: '#fff', border: '2px solid #4d0000', borderRadius: 12,
+            boxShadow: '0 12px 32px rgba(0,0,0,.32)', padding: 8, boxSizing: 'border-box',
+            display: 'flex', flexDirection: 'column', gap: 8,
+          }}
+        >
+          <button type="button" className="btn" style={{ width: '100%' }} onClick={() => {
+            const esercizio = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei] || {};
+            const { nome, kg, repChiuse, settimane, ...resto } = esercizio;
+            const copia = JSON.parse(JSON.stringify(resto));
+            setRigaCopiata(copia);
+            try { window.localStorage.setItem('app-clienti-coaching-riga-esercizio-copiata', JSON.stringify(copia)); } catch { /* spazio non disponibile */ }
+            chiudiPopUpPennello();
+          }}>Copia</button>
+          <button type="button" className="btn btn-invertito-coach" style={{ width: '100%' }} disabled={!rigaCopiata} onClick={() => {
+            if (!rigaCopiata) return;
+            const nomeAttuale = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei]?.nome || '';
+            const incollata = JSON.parse(JSON.stringify(rigaCopiata));
+            const { nome, kg, repChiuse, settimane, ...valoriRiga } = incollata;
+            aggiornaEsercizio(popUpPennello.pi, popUpPennello.ei, {
+              set: '', rep: '', rec: '', tecnica: '',
+              ...valoriRiga,
+              nome: nomeAttuale,
+            });
+            chiudiPopUpPennello();
+          }}>Incolla</button>
+        </div>
+      )}
+
       {/* 7. Tecniche selezionate */}
       <section className="sezione">
         <h2>Tecniche di intensità</h2>
@@ -428,7 +506,7 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
       <div className="corpo">
         <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed', minWidth: 520 }}>
           <colgroup><col style={{ width: 28 }} /><col style={{ width: '42%' }} /><col style={{ width: '11%' }} /><col style={{ width: '11%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '4%' }} /></colgroup>
-          <thead><tr><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th><th /></tr></thead>
+          <thead><tr><th /><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th><th /></tr></thead>
           <tbody>
             {righe.map((r, i) => (
               <tr key={i} style={trascinata && trascinata.i === i ? { background: '#f3e6e6' } : undefined}>

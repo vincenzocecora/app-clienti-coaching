@@ -32,11 +32,11 @@ assert.ok(editor.includes('ariaLabel={`Rep chiuse ${e.nome || \'\'}`}'), 'aria R
 // Tecnica dinamica verso destra, tabella allungata a destra.
 assert.ok(
   editor.includes(
-    '<colgroup><col style={{ width: 28 }} /><col style={{ width: 223 }} /><col style={{ width: 48 }} /><col style={{ width: 48 }} /><col style={{ width: 43 }} /><col style={{ width: 48 }} /><col style={{ width: 84 }} /><col style={{ width: larghezzaTecnica(pr) }} /><col style={{ width: 21 }} /></colgroup>',
+    '<colgroup><col style={{ width: 28 }} /><col style={{ width: 28 }} /><col style={{ width: 223 }} /><col style={{ width: 48 }} /><col style={{ width: 48 }} /><col style={{ width: 43 }} /><col style={{ width: 48 }} /><col style={{ width: 84 }} /><col style={{ width: larghezzaTecnica(pr) }} /><col style={{ width: 21 }} /></colgroup>',
   ),
   'colonne sinistra fisse, REP CHIUSE allargata, Tecnica dinamica',
 );
-assert.ok(editor.includes('minWidth: 543 + larghezzaTecnica(pr)'), 'tabella si allunga verso destra');
+assert.ok(editor.includes('minWidth: 571 + larghezzaTecnica(pr)'), 'tabella si allunga verso destra');
 assert.ok(editor.includes('return Math.max(48, Math.ceil(piuLunga * 7.2) + 36);'), 'Tecnica si dilata col nome selezionato');
 // La tecnica piu lunga (Time-Constrast, 14) deve dare spazio al nome intero.
 assert.ok(Math.max(48, Math.ceil(14 * 7.2) + 36) >= 130, 'nome tecnica intero leggibile');
