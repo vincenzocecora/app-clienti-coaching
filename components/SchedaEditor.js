@@ -415,7 +415,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                             bottom: `calc(100dvh - ${precedenteAperto.alto}px + 8px)`,
                             width: 'min(99vw, 1100px)', maxHeight: `calc(${precedenteAperto.alto}px - 16px)`,
                             overflowX: 'auto', overflowY: 'hidden', zIndex: 1000, pointerEvents: 'none',
-                            background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 14,
+                            background: '#f7f7f7', color: '#000', border: '2px solid #4d0000', borderRadius: 14,
                             boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box',
                           }}
                         >
