@@ -398,7 +398,6 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                             </tbody>
                           </table>
                           <div style={{ fontSize: Math.max(9, carattere - 1), color: '#666', padding: '5px 10px 7px', lineHeight: 1.25, overflowWrap: 'anywhere' }}>
-                            In grigio: casella vuota nell’ultima settimana, ultimo valore precedente.
                             {(vista.noteGenerali || []).length > 0 && <> Note generali {pr.nome}: {vista.noteGenerali.map((n) => n.testo).filter(Boolean).join(' · ')}</>}
                           </div>
                         </div>
