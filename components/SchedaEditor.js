@@ -47,7 +47,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
     }
     const r = ev.currentTarget.getBoundingClientRect();
     if (timerPennelloRef.current) clearTimeout(timerPennelloRef.current);
-    setPopUpPennello({ pi, ei, x: r.left, y: r.bottom });
+    setPopUpPennello({ pi, ei, x: r.left + window.scrollX, y: r.bottom + window.scrollY });
     timerPennelloRef.current = setTimeout(() => setPopUpPennello(null), 3000);
   };
   const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
@@ -464,9 +464,9 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           role="menu"
           aria-label="Copia o incolla riga esercizio"
           style={{
-            position: 'fixed', zIndex: 1000,
-            left: Math.max(8, Math.min(popUpPennello.x, (typeof window !== 'undefined' ? window.innerWidth : 400) - 132)),
-            top: Math.min(popUpPennello.y + 4, (typeof window !== 'undefined' ? window.innerHeight : 700) - 96),
+            position: 'absolute', zIndex: 1000,
+            left: Math.max(8, Math.min(popUpPennello.x, (typeof window !== 'undefined' ? window.scrollX + window.innerWidth : 400) - 132)),
+            top: popUpPennello.y + 4,
             width: 124, background: '#fff', border: '2px solid #4d0000', borderRadius: 12,
             boxShadow: '0 12px 32px rgba(0,0,0,.32)', padding: 8, boxSizing: 'border-box',
             display: 'flex', flexDirection: 'column', gap: 8,
