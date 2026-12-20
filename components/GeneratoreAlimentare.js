@@ -372,6 +372,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               </button>
             ))}
           </div>
+          <div aria-hidden="true" style={{ borderTop: '2px solid #4d0000', margin: '14px -8px 0' }} />
           <div style={{ fontWeight: 700, fontSize: 13, margin: '14px 0 6px' }}>SELEZIONE ALIMENTI</div>
           {PASTI.map((pasto) => (
             <div key={pasto} style={{ marginBottom: 10 }}>
