@@ -45,7 +45,7 @@ for (const dicitura of ['Nel giorno selezionato sopra:', 'Con scheda si sincroni
 // Slide mese calendario coach: swipe e tasti laterali stessa via.
 assert.ok(css.includes('@keyframes slide-mese-avanti') && css.includes('@keyframes slide-mese-indietro'), 'animazioni slide mese');
 assert.ok(calendario.includes('setSlideMese(delta)'), 'slide da cambiaMese (swipe e tasti)');
-assert.ok(calendario.includes("slideMese > 0 ? 'slide-mese-avanti'"), 'classe slide coach');
+assert.ok(calendario.includes("meseAnimRef.current?.animate"), 'slide coach senza ricreare griglia');
 assert.ok(calendario.includes('onClick={() => cambiaMese(-1)}') && calendario.includes('cambiaMese(dx < 0 ? 1 : -1)'), 'tasti e swipe coach');
 
 // Calcolatrice storico: slide tasti e scorrimento, tasti piccoli
