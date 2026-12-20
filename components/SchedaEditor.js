@@ -103,8 +103,49 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
     set({ integrazione });
   };
 
+  const frecceRiquadri = (ev) => {
+    if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(ev.key)) return;
+    const campo = ev.target;
+    if (!campo || !['INPUT', 'TEXTAREA'].includes(campo.tagName)) return;
+    if (['date', 'time', 'checkbox', 'radio', 'file'].includes(campo.type)) return;
+    const inizio = campo.selectionStart ?? 0;
+    const fine = campo.selectionEnd ?? inizio;
+    if (inizio !== fine) return;
+    const valore = campo.value || '';
+    const alLimite = ev.key === 'ArrowRight' ? fine >= valore.length
+      : ev.key === 'ArrowLeft' ? inizio <= 0
+      : ev.key === 'ArrowDown' ? !valore.slice(fine).includes('\n')
+      : !valore.slice(0, inizio).includes('\n');
+    if (!alLimite) return;
+    const contenitore = ev.currentTarget;
+    const r = campo.getBoundingClientRect();
+    const cx = r.left + r.width / 2; const cy = r.top + r.height / 2;
+    const candidati = [...contenitore.querySelectorAll('input, textarea')]
+      .filter((el) => el !== campo && !el.disabled && !el.readOnly && el.offsetParent !== null && !['date', 'time', 'checkbox', 'radio', 'file', 'hidden'].includes(el.type))
+      .map((el) => ({ el, b: el.getBoundingClientRect() }))
+      .filter(({ b }) => b.width > 0 && b.height > 0);
+    let scelto = null; let punteggio = Infinity;
+    for (const { el, b } of candidati) {
+      const bx = b.left + b.width / 2; const by = b.top + b.height / 2;
+      let primario; let secondario;
+      if (ev.key === 'ArrowRight') { if (bx <= cx + 2) continue; primario = bx - cx; secondario = Math.abs(by - cy); }
+      else if (ev.key === 'ArrowLeft') { if (bx >= cx - 2) continue; primario = cx - bx; secondario = Math.abs(by - cy); }
+      else if (ev.key === 'ArrowDown') { if (by <= cy + 2) continue; primario = by - cy; secondario = Math.abs(bx - cx); }
+      else { if (by >= cy - 2) continue; primario = cy - by; secondario = Math.abs(bx - cx); }
+      const score = secondario * 4 + primario;
+      if (score < punteggio) { punteggio = score; scelto = el; }
+    }
+    if (!scelto) return;
+    ev.preventDefault();
+    scelto.focus();
+    try {
+      const pos = (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') ? (scelto.value || '').length : 0;
+      scelto.setSelectionRange(pos, pos);
+    } catch { /* campo senza selezione testo */ }
+  };
+
   return (
-    <div className="scheda-editor">
+    <div className="scheda-editor" onKeyDown={frecceRiquadri}>
       {/* Solo la striscia di separazione bordeaux, niente intestazione */}
       <div style={{ height: 3, background: '#4d0000', borderRadius: 2, margin: '4px 0 14px' }} />
 
