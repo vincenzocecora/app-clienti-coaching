@@ -307,12 +307,12 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                           style={{
                             width: 26, height: 26, minWidth: 26, minHeight: 26, padding: 0,
                             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                            background: popUpPennello?.pi === pi && popUpPennello?.ei === ei ? '#fff' : '#4d0000',
-                            color: popUpPennello?.pi === pi && popUpPennello?.ei === ei ? '#4d0000' : '#fff',
-                            border: '2px solid #4d0000', borderRadius: 7, cursor: 'pointer',
+                            background: 'transparent',
+                            color: '#4d0000',
+                            border: 'none', boxShadow: 'none', cursor: 'pointer',
                           }}
                         >
-                          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style={{ display: 'block', filter: 'drop-shadow(1px 1px 0 rgba(0,0,0,.45)) drop-shadow(-.5px -.5px 0 rgba(255,255,255,.35))' }}>
+                          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill={popUpPennello?.pi === pi && popUpPennello?.ei === ei ? '#fff' : '#4d0000'} stroke="#4d0000" strokeWidth="1.4" strokeLinejoin="round" style={{ display: 'block', filter: 'drop-shadow(1px 1px 0 rgba(0,0,0,.35)) drop-shadow(-.5px -.5px 0 rgba(255,255,255,.5))' }}>
                             <path d="M17.2 2.6c.9.3 1.5 1.2 1.3 2.2-.3 1.7-1.7 3.2-3.6 3.9l-2.2-2.2c.7-1.9 2.2-3.3 3.9-3.8.2-.1.4-.1.6-.1z" />
                             <path d="M11.8 7.3l3 3-2.1 2.1-3-3z" />
                             <path d="M9.2 12.9l2 2-4.7 6.2c-.4.5-1.2.6-1.7.1-.5-.5-.4-1.3.1-1.7z" />
