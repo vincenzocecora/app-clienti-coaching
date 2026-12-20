@@ -17,6 +17,7 @@ import { fetchAutenticata } from '../../lib/sessione-api';
 import { controllaNotificaCoachCheck20 } from '../../lib/notifica-coach-check-20-client';
 import { dataIsoValida, nomeCalendarioValido, normalizzaNomeCalendario, oraValida } from '../../lib/calendario-coach';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
+import { impostaNumerino } from '../../lib/numerino-client';
 
 const CHIAVE_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-aperto';
 const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
@@ -340,6 +341,33 @@ export default function Coach() {
     }, 60 * 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // Numerino coach: riallinea l'icona a ogni aggiornamento del
+  // pannello (messaggi + pesi + feedback macro + pending).
+  useEffect(() => {
+    if (!coachId || caricamento || !macroVistiCaricati) return;
+    const approvati = new Set(clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'approved').map((c) => c.id));
+    const messaggiNonLetti = messaggi.filter((m) => m.autore === 'cliente' && !m.letto && approvati.has(m.cliente_id)).length;
+    const pesiNonVisti = checks.filter((k) => !k.letto && k.peso != null && approvati.has(k.cliente_id)).length;
+    const feedbackNuovi = clienti
+      .filter((c) => approvati.has(c.id))
+      .reduce((n, c) => n + macroNonVisti(
+        macroCronologici(schede.filter((sch) => sch.cliente_id === c.id && !sch.dati?.cestinata)),
+        macroVisti[c.id],
+      ).length, 0);
+    const pending = clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'pending').length;
+    impostaNumerino(messaggiNonLetti + pesiNonVisti + feedbackNuovi + pending);
+    if (feedbackNuovi === 0 && Date.now() - (window.__numerinoFeedbackSync || 0) > 5 * 60 * 1000) {
+      window.__numerinoFeedbackSync = Date.now();
+      fetchAutenticata('/api/coach/numerino', {
+        method: 'POST', cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ feedbackVisti: true }),
+      }, { userId: coachId }).catch(() => {});
+    }
+    // macroCronologici/macroNonVisti ricreate a ogni render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coachId, caricamento, macroVistiCaricati, clienti, messaggi, checks, schede, macroVisti]);
 
   const impostaStato = async (id, stato, registra = true) => {
     const cliente = clienti.find((c) => c.id === id);
