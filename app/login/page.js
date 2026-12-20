@@ -34,7 +34,7 @@ function ModuloLogin() {
   // deve restare loggato né vedere il messaggio di registrazione ricevuta:
   // chiudiamo la sessione e mostriamo solo "Accesso non riuscito".
   const chiudiSessioneNonValida = async () => {
-    try { await supabase.auth.signOut(); } catch { /* rete assente */ }
+    try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* rete assente */ }
     try {
       const { data } = await supabase.auth.getSession();
       if (data?.session) await supabase.auth.signOut({ scope: 'local' });
