@@ -48,12 +48,12 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
         {aperto ? '▾' : '▸'} {titolo || 'Note generali'}
       </button>
       {noteCoach.length > 0 && (
-        <div style={{ border: '1px solid #e3d5d5', borderTop: 'none', borderRadius: aperto ? '0' : '0 0 6px 6px', padding: '7px 7px 1px', background: '#fff' }}>
+        <div style={{ border: '1px solid #e3d5d5', borderTop: 'none', borderRadius: aperto ? '0' : '0 0 6px 6px', padding: '7px 7px 1px', background: 'transparent' }}>
           {noteCoach.map(rigaNota)}
         </div>
       )}
       <Tendina aperto={aperto}>
-        <div style={{ border: conFame ? 'none' : '1px solid #e3d5d5', borderTop: 'none', borderRadius: '0 0 6px 6px', padding: 7, background: '#fff' }}>
+        <div style={{ border: conFame ? 'none' : '1px solid #e3d5d5', borderTop: 'none', borderRadius: '0 0 6px 6px', padding: 7, background: coachInAlto ? 'transparent' : '#fff' }}>
           {noteTendina.map(rigaNota)}
           {onInvia && conFame && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
