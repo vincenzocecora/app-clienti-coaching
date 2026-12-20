@@ -19,9 +19,10 @@ import { useState } from 'react';
 // numerica non ha il trattino, e serve poter scrivere anche 140-120 o 10-8.
 // Con la prop opzionale sezioni (es. [1] o [2, 3]) mostra solo quelle
 // sezioni, con la stessa grafica; senza, mostra la scheda intera.
-export default function SchedaView({ dati, programmiPrecedenti, onKgChange, onRepChiuseChange, onNotaChange, onEliminaNota, onFeedbackMacro, onEliminaFeedbackMacro, sezioni, senzaIntestazione }) {
+export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, onKgChange, onRepChiuseChange, onNotaChange, onEliminaNota, onFeedbackMacro, onEliminaFeedbackMacro, sezioni, senzaIntestazione }) {
   const [settimane, setSettimane] = useState({});
   const [precedenteAperto, setPrecedenteAperto] = useState(null);
+  const [undoAperto, setUndoAperto] = useState(null);
   const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
   const mostra = (n) => !sezioni || sezioni.includes(n);
   const eta = calcolaEta(dati.anagrafica?.dataNascita);
@@ -37,6 +38,49 @@ export default function SchedaView({ dati, programmiPrecedenti, onKgChange, onRe
   const righeAttive = (righe) => (righe || []).filter(
     (r) => (r.tipo === 'cardio' ? r.attrezzo || r.tempo : r.nome || r.set || r.rep || r.rec) || r.nota,
   );
+
+  const tastoUndo = (lettera, tipo, titolo, righe) => {
+    if (!datiPrecedenti) return null;
+    const aperto = undoAperto?.tipo === tipo;
+    return (
+      <div className="no-stampa" style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10 }}>
+        <button type="button" className="btn" aria-label={`Tieni premuto per vedere ${titolo.toLowerCase()}`}
+          style={{ width: 34, height: 27, minWidth: 34, minHeight: 27, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(aperto ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: '#4d0000', color: '#fff', border: '2px solid #4d0000' }) }}
+          onPointerDown={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); setUndoAperto({ tipo, alto: r.top }); }}
+          onPointerUp={() => setUndoAperto(null)} onPointerLeave={() => setUndoAperto(null)} onPointerCancel={() => setUndoAperto(null)}
+          onContextMenu={(ev) => ev.preventDefault()}
+        ><span aria-hidden="true">{lettera}</span><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style={{ display: 'block', filter: 'drop-shadow(1px 1px 0 rgba(0,0,0,.45)) drop-shadow(-.5px -.5px 0 rgba(255,255,255,.35))' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+        {aperto && (
+          <div className="no-stampa" style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: `calc(100dvh - ${undoAperto.alto}px + 8px)`, width: 'min(96vw, 720px)', maxHeight: `calc(${undoAperto.alto}px - 16px)`, overflowY: 'auto', zIndex: 1000, pointerEvents: 'none', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 14, boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box', padding: '8px 12px 10px' }}>
+            <div style={{ color: '#4d0000', fontWeight: 800, fontSize: 10, letterSpacing: '.04em', lineHeight: 1.2, marginBottom: 6 }}>{titolo}</div>
+            {righe.length === 0 ? <div style={{ fontSize: 13 }}>Nessun dato nella programmazione precedente.</div> : righe.map((r, i) => <div key={i} style={{ fontSize: 13, lineHeight: 1.45, whiteSpace: 'pre-wrap' }}>{r}</div>)}
+          </div>
+        )}
+      </div>
+    );
+  };
+  const righeDatiPrecedenti = () => {
+    const d = datiPrecedenti || {}; const righe = [];
+    const an = d.anagrafica || {};
+    const anagrafica = [an.dataNascita && `Data di nascita: ${formattaData(an.dataNascita)}`, an.altezza && `Altezza: ${an.altezza} cm`, an.peso && `Peso: ${an.peso} kg`].filter(Boolean).join(' · ');
+    if (anagrafica) righe.push(anagrafica);
+    const pliche = PLICHE.filter((k) => d.pliche?.[k]).map((k) => `${PLICHE_LABEL[k]}: ${d.pliche[k]} mm`).join(' · ');
+    if (pliche) righe.push(`Plicometria: ${pliche}`);
+    const circ = CIRCONFERENZE.filter((k) => d.circonferenze?.[k]).map((k) => `${CIRCONFERENZE_LABEL[k]}: ${d.circonferenze[k]} cm`).join(' · ');
+    if (circ) righe.push(`Circonferenze: ${circ}`);
+    const bia = BIA_CAMPI.filter((k) => d.bia?.[k]).map((k) => `${BIA_LABEL[k]}: ${d.bia[k]}`).join(' · ');
+    if (bia) righe.push(`BIA: ${bia}`);
+    return righe;
+  };
+  const righeMacroPrecedenti = () => {
+    const d = datiPrecedenti || {}; const righe = [];
+    (d.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).forEach((r) => {
+      righe.push(`${r.nome || 'Macro'}: K${kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'} C${r.carboidrati || '—'} P${r.proteine || '—'} G${r.grassi || '—'}`);
+    });
+    if (d.noteMacro?.trim()) righe.push(`Note: ${d.noteMacro.trim()}`);
+    (d.integrazione || []).filter((r) => r.selezionato).forEach((r) => righe.push(r.note ? `${r.nome} — ${r.note}` : r.nome));
+    return righe;
+  };
 
   return (
     <div>
@@ -83,6 +127,7 @@ export default function SchedaView({ dati, programmiPrecedenti, onKgChange, onRe
           <div className="griglia">
             {BIA_CAMPI.map((k) => campo(BIA_LABEL[k], dati.bia?.[k]))}
           </div>
+          {tastoUndo('D', 'dati', 'DATI DELLA PROGRAMMAZIONE PRECEDENTE.', righeDatiPrecedenti())}
         </div>
       </section>
       )}
@@ -127,6 +172,7 @@ export default function SchedaView({ dati, programmiPrecedenti, onKgChange, onRe
       {mostra(2) && (
         <NoteGenerali titolo="Feedback su macro e kcal" conFame note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={onFeedbackMacro} onElimina={onEliminaFeedbackMacro} />
       )}
+      {mostra(2) && tastoUndo('M', 'macro', 'MACRO E INTEGRAZIONE DELLA PROGRAMMAZIONE PRECEDENTE.', righeMacroPrecedenti())}
 
       {[
         [4, 'Attivazione / mobilità', righeAttive(dati.attivazione)],
@@ -223,7 +269,6 @@ export default function SchedaView({ dati, programmiPrecedenti, onKgChange, onRe
                                 ))}
                               </tbody>
                             </table>
-                            <div style={{ fontSize: Math.max(9, carattere - 1), color: '#666', padding: '5px 10px 7px', lineHeight: 1.25 }}>In grigio: casella vuota nell’ultima settimana, ultimo valore precedente.</div>
                           </div>
                         )}
                       </>
