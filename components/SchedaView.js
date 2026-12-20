@@ -3,7 +3,7 @@
 import {
   BIA_CAMPI, BIA_LABEL, CIRCONFERENZE, CIRCONFERENZE_LABEL,
   PLICHE, PLICHE_LABEL, TECNICHE_SPIEGAZIONE,
-  calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
+  calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
 } from '../lib/scheda';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
@@ -19,8 +19,9 @@ import { useState } from 'react';
 // numerica non ha il trattino, e serve poter scrivere anche 140-120 o 10-8.
 // Con la prop opzionale sezioni (es. [1] o [2, 3]) mostra solo quelle
 // sezioni, con la stessa grafica; senza, mostra la scheda intera.
-export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNotaChange, onEliminaNota, onFeedbackMacro, onEliminaFeedbackMacro, sezioni, senzaIntestazione }) {
+export default function SchedaView({ dati, programmiPrecedenti, onKgChange, onRepChiuseChange, onNotaChange, onEliminaNota, onFeedbackMacro, onEliminaFeedbackMacro, sezioni, senzaIntestazione }) {
   const [settimane, setSettimane] = useState({});
+  const [precedenteAperto, setPrecedenteAperto] = useState(null);
   const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
   const mostra = (n) => !sezioni || sezioni.includes(n);
   const eta = calcolaEta(dati.anagrafica?.dataNascita);
@@ -166,6 +167,50 @@ export default function SchedaView({ dati, onKgChange, onRepChiuseChange, onNota
                 <div className="riga-programma-settimana">
                   <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span className="titolo-programma-lettera">{pr.nome}</span></h3>
                   <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />
+                  {(settimane[pi] || settimanaCorrente) === 1 && (() => {
+                    const precedente = (programmiPrecedenti || []).find((p) => p.nome === pr.nome) || (programmiPrecedenti || [])[pi];
+                    if (!precedente) return null;
+                    const vista = programmaPrecedenteUltimaSettimana(precedente);
+                    const righe = Math.max(1, vista.esercizi.length);
+                    const baseCarattere = righe <= 6 ? 12 : righe <= 8 ? 11 : righe <= 10 ? 10 : righe <= 13 ? 9 : 8;
+                    const lunghezzaMax = Math.max(34, ...vista.esercizi.map((e) => String(e.nome || '').length + String(e.tecnica || '').length * 0.8));
+                    const carattere = Math.max(6, Math.floor(baseCarattere * (34 / lunghezzaMax) * 10) / 10);
+                    const cella = { padding: '1px 2px', borderBottom: '1px solid #e5e5e5', whiteSpace: 'nowrap', lineHeight: 1.05, verticalAlign: 'middle' };
+                    const apri = (ev) => { const r = ev.currentTarget.getBoundingClientRect(); setPrecedenteAperto({ pi, alto: r.top }); };
+                    const chiudi = () => setPrecedenteAperto(null);
+                    return (
+                      <>
+                        <button type="button" className="btn no-stampa" aria-label={`Tieni premuto per vedere il Programma ${pr.nome} precedente`}
+                          style={{ marginLeft: 'auto', width: 30, height: 30, minWidth: 30, minHeight: 30, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(precedenteAperto?.pi === pi ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: '#4d0000', color: '#fff', border: '2px solid #4d0000' }) }}
+                          onPointerDown={apri} onPointerUp={chiudi} onPointerLeave={chiudi} onPointerCancel={chiudi}
+                          onContextMenu={(ev) => ev.preventDefault()}
+                          onKeyDown={(ev) => { if (ev.key === ' ' || ev.key === 'Enter') apri(ev); }} onKeyUp={chiudi} onBlur={chiudi}
+                        ><span aria-hidden="true">P</span><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style={{ display: 'block', filter: 'drop-shadow(1px 1px 0 rgba(0,0,0,.45)) drop-shadow(-.5px -.5px 0 rgba(255,255,255,.35))' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+                        {precedenteAperto?.pi === pi && (
+                          <div className="no-stampa" style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: `calc(100dvh - ${precedenteAperto.alto}px + 8px)`, width: 'min(99vw, 1100px)', maxHeight: `calc(${precedenteAperto.alto}px - 16px)`, overflow: 'hidden', zIndex: 1000, pointerEvents: 'none', background: '#fff', color: '#000', border: '2px solid #4d0000', borderRadius: 14, boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box' }}>
+                            <div style={{ background: '#4d0000', color: '#fff', fontWeight: 800, fontSize: 13, padding: '7px 10px', lineHeight: 1.2 }}>PROGRAMMA {pr.nome} PRECEDENTE · ULTIMA SETTIMANA FATTA: {vista.settimana}</div>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'auto', fontSize: carattere, whiteSpace: 'nowrap' }}>
+                              <thead><tr>{['Esercizio', 'Set', 'Rep', 'Rec', 'Kg', 'Rep chiuse', 'Tecnica'].map((h, i) => <th key={h} style={{ ...cella, textAlign: i === 0 ? 'left' : 'center', color: '#666' }}>{h}</th>)}</tr></thead>
+                              <tbody>
+                                {vista.esercizi.map((e, ei) => (
+                                  <tr key={ei}>
+                                    <td style={{ ...cella, fontWeight: 700 }}>{e.nome || '—'}</td>
+                                    <td style={{ ...cella, textAlign: 'center' }}>{e.set || '—'}</td>
+                                    <td style={{ ...cella, textAlign: 'center' }}>{e.rep || '—'}</td>
+                                    <td style={{ ...cella, textAlign: 'center' }}>{e.rec || '—'}</td>
+                                    <td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.kg.precedente ? '#888' : '#000' }}>{e.kg.valore || '—'}</td>
+                                    <td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.repChiuse.precedente ? '#888' : '#000' }}>{e.repChiuse.valore || '—'}</td>
+                                    <td style={{ ...cella, textAlign: 'center' }}>{e.tecnica || '—'}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                            <div style={{ fontSize: Math.max(9, carattere - 1), color: '#666', padding: '5px 10px 7px', lineHeight: 1.25 }}>In grigio: casella vuota nell’ultima settimana, ultimo valore precedente.</div>
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
                 <div className="tabella-scroll"><table className="tabella centrata-verticale" style={{ tableLayout: 'fixed', minWidth: 403 + tecnicaPx }}>
                   <colgroup><col style={{ width: 123 }} /><col style={{ width: 53 }} /><col style={{ width: 53 }} /><col style={{ width: 44 }} /><col style={{ width: 53 }} /><col style={{ width: 78 }} /><col style={{ width: tecnicaPx }} /></colgroup>

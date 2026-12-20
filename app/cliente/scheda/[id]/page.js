@@ -424,7 +424,7 @@ export default function SchedaCliente() {
                   </p>
                 </>
               )}
-              <SchedaView dati={dati} onKgChange={sezione === 'allenamento' ? aggiornaKg : undefined} onRepChiuseChange={sezione === 'allenamento' ? aggiornaRepChiuse : undefined} onNotaChange={sezione === 'allenamento' ? aggiornaNota : undefined} onEliminaNota={sezione === 'allenamento' ? eliminaNota : undefined} onFeedbackMacro={sezione === 'macro' ? aggiornaFeedbackMacro : undefined} onEliminaFeedbackMacro={sezione === 'macro' ? eliminaFeedbackMacro : undefined} sezioni={numeri[sezione]} senzaIntestazione />
+              <SchedaView dati={dati} programmiPrecedenti={(() => { const ordinate = ordinaSchedePerDataProgrammazione((schedeCliente || []).filter((x) => !x.dati?.cestinata)); const idx = ordinate.findIndex((x) => String(x.id) === String(params.id)); return idx >= 0 && ordinate[idx + 1] ? (ordinate[idx + 1].dati?.programmi || []) : []; })()} onKgChange={sezione === 'allenamento' ? aggiornaKg : undefined} onRepChiuseChange={sezione === 'allenamento' ? aggiornaRepChiuse : undefined} onNotaChange={sezione === 'allenamento' ? aggiornaNota : undefined} onEliminaNota={sezione === 'allenamento' ? eliminaNota : undefined} onFeedbackMacro={sezione === 'macro' ? aggiornaFeedbackMacro : undefined} onEliminaFeedbackMacro={sezione === 'macro' ? eliminaFeedbackMacro : undefined} sezioni={numeri[sezione]} senzaIntestazione />
             </>
           )}
         </div>
