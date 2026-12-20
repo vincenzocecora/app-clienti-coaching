@@ -39,6 +39,7 @@ export default function EditorScheda() {
   // altro cliente e la si incolla lì. I due tasti stanno a fondo pagina.
   const CHIAVE_COPIA = 'app-clienti-coaching-programma-copiato';
   const [programmiCopiati, setProgrammiCopiati] = useState(null);
+  const [programmiPrecedenti, setProgrammiPrecedenti] = useState(null);
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(CHIAVE_COPIA);
@@ -87,6 +88,24 @@ export default function EditorScheda() {
       baseUpdatedAtRef.current = data.updated_at || null;
       clienteIdRef.current = data.cliente_id || null;
       setDati(data.dati || nuovaSchedaVuota());
+      // Programmazione precedente dello stesso cliente (per il tasto
+      // Programma A/B/C ↩ in editor): ultima scheda non cestinata
+      // prima di questa, per data programmazione e creazione.
+      try {
+        let schedeCliente = [];
+        if (data.cliente_id) {
+          const r = await supabase.from('schede').select('id, cliente_id, dati, created_at').eq('cliente_id', data.cliente_id);
+          if (!r.error && Array.isArray(r.data)) schedeCliente = r.data;
+        }
+        if (!schedeCliente.length) {
+          schedeCliente = (leggiCache(`coach:${user.id}`)?.schede || []).filter((x) => String(x.cliente_id) === String(data.cliente_id));
+        }
+        const chiave = (x) => `${x.dati?.dataScheda || ''}|${x.created_at || ''}`;
+        const precedente = schedeCliente
+          .filter((x) => String(x.id) !== String(data.id) && !x.dati?.cestinata && chiave(x) < chiave(data))
+          .sort((a, b) => chiave(b).localeCompare(chiave(a)))[0];
+        if (precedente?.dati?.programmi) setProgrammiPrecedenti(precedente.dati.programmi);
+      } catch { /* precedente non disponibile: niente tasto */ }
     });
   }, [params.id, router]);
 
@@ -319,7 +338,7 @@ export default function EditorScheda() {
         <span className="etichetta">{salvataggio}</span>
       </div>
       <div className="no-stampa">
-        <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} />
+        <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} programmiPrecedenti={programmiPrecedenti} />
       </div>
       <div style={{ marginTop: 16, position: 'relative' }}>
         <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.28, pointerEvents: 'none', zIndex: 0 }} />
