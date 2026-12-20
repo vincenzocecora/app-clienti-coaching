@@ -461,7 +461,7 @@ export default function Cliente() {
             </button>
             <Tendina aperto={progAperto}>
               <div style={{ borderTop: '1px solid #eee', padding: '10px 14px 14px' }}>
-                {schedeOrdinate.length === 0 && <p className="etichetta">Nessuna scheda ancora: il coach la preparerà per te.</p>}
+                {schedeOrdinate.length === 0 && <p className="etichetta" style={{ color: '#000' }}>Nessuna scheda ancora: il coach la preparerà per te.</p>}
                 {schedeOrdinate.map((s) => (
                   <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: schedeOrdinate.length > 1 ? 8 : 0 }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: '#1a1a1a' }}>Programma {formattaData(s.dati?.dataScheda)}</span>
