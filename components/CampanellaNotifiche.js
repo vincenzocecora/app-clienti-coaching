@@ -176,6 +176,9 @@ export default function CampanellaNotifiche({
   utenteRef.current = userId;
 
   const mostraPopUp = useCallback((testo, dettaglio = '') => {
+    if (testo === 'notifiche disattivate') {
+      try { navigator.clearAppBadge?.().catch(() => {}); } catch { /* non supportato */ }
+    }
     setPopUp({ testo, dettaglio });
     clearTimeout(timerPopUp.current);
     timerPopUp.current = setTimeout(() => setPopUp(null), dettaglio ? 4500 : 2500);
