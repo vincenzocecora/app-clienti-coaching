@@ -308,7 +308,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                         type="button"
                         className="btn"
                         aria-label={`Tieni premuto per vedere il Programma ${pr.nome} precedente`}
-                        style={{ flex: '1 1 0', minWidth: 0, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}
+                        style={{ flex: '1 1 0', minWidth: 0, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(precedenteAperto?.pi === pi ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: '#4d0000', color: '#fff', border: '2px solid #4d0000' }) }}
                         onPointerDown={apri}
                         onPointerUp={chiudi}
                         onPointerLeave={chiudi}
@@ -317,7 +317,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                         onKeyDown={(ev) => { if (ev.key === ' ' || ev.key === 'Enter') apri(ev); }}
                         onKeyUp={chiudi}
                         onBlur={chiudi}
-                      >Programma {pr.nome} ↩</button>
+                      >P ↩</button>
                       {precedenteAperto?.pi === pi && (
                         <div
                           className="no-stampa"
