@@ -103,7 +103,9 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
     set({ integrazione });
   };
 
+  const navigazioneTastieraRef = useRef(false);
   const frecceRiquadri = (ev) => {
+    if (ev.key === 'Tab') { navigazioneTastieraRef.current = true; return; }
     if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(ev.key)) return;
     const campo = ev.target;
     if (!campo || !['INPUT', 'TEXTAREA'].includes(campo.tagName)) return;
@@ -138,14 +140,11 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
     if (!scelto) return;
     ev.preventDefault();
     scelto.focus();
-    try {
-      const pos = (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') ? (scelto.value || '').length : 0;
-      scelto.setSelectionRange(pos, pos);
-    } catch { /* campo senza selezione testo */ }
+    try { scelto.select(); } catch { /* campo senza selezione testo */ }
   };
 
   return (
-    <div className="scheda-editor" onKeyDown={frecceRiquadri}>
+    <div className="scheda-editor" onKeyDown={frecceRiquadri} onFocus={(ev) => { if (navigazioneTastieraRef.current && ['INPUT', 'TEXTAREA'].includes(ev.target.tagName)) { navigazioneTastieraRef.current = false; try { ev.target.select(); } catch { /* campo senza selezione testo */ } } }}>
       {/* Solo la striscia di separazione bordeaux, niente intestazione */}
       <div style={{ height: 3, background: '#4d0000', borderRadius: 2, margin: '4px 0 14px' }} />
 
