@@ -15,3 +15,5 @@ assert.ok(editor.includes('>Copia</button>'));
 assert.ok(editor.includes('>Incolla</button>'));
 
 console.log('test-pennello-copia-incolla-riga: ok');
+
+assert.ok(editor.includes('if (popUpPennello?.pi === pi && popUpPennello?.ei === ei)'));
