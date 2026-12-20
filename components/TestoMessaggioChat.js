@@ -1,17 +1,28 @@
 import { analizzaTestoPromemoriaCheck } from '../lib/promemoria-check-testo';
 import { analizzaTestoPromemoriaPeso } from '../lib/promemoria-peso-testo';
+import { isMessaggioNuovaProgrammazione } from '../lib/messaggio-nuova-programmazione';
 
-// Rendering chat condiviso cliente/coach. Solo i promemoria esatti
-// evidenziano in grassetto bordeaux (#4d0000): check nome, data e
-// ora; peso PESO e ANDAMENTO PESO maiuscoli. Su fondo bordeaux del
-// pannello coach si usa un rosa chiarissimo per restare leggibile.
-// Sono span di testo, mai link.
+// Rendering chat condiviso cliente/coach. Solo i messaggi automatici
+// esatti evidenziano in grassetto bordeaux (#4d0000): check nome, data
+// e ora; peso PESO e ANDAMENTO PESO maiuscoli; nuova programmazione
+// e APP. Su fondo bordeaux del pannello coach si usa un rosa
+// chiarissimo per restare leggibile. Sono span di testo, mai link.
 export default function TestoMessaggioChat({ testo, coloreEvidenziazione = '#4d0000' }) {
   const evidenziato = {
     color: coloreEvidenziazione,
     fontWeight: 800,
     textDecoration: 'none',
   };
+  if (isMessaggioNuovaProgrammazione(testo)) {
+    return (
+      <>
+        <strong style={evidenziato}>Nuova programmazione</strong>
+        {' pronta in '}
+        <strong style={evidenziato}>APP</strong>
+        {'! 💪🏻📲'}
+      </>
+    );
+  }
   if (analizzaTestoPromemoriaPeso(testo)) {
     return (
       <>

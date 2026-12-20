@@ -65,8 +65,9 @@ assert.ok(!pannello.includes('>Sposta nel Cestino</button>'), 'vecchia dicitura 
 assert.ok(editorPagina.includes('className="btn btn-salva-invariato" onClick={salva}>Salva</button>'), 'Salva con classe invariata');
 assert.ok(css.includes('.barra-editor .btn.btn-salva-invariato { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%); color: #fff; border: none; }'), 'Salva colori originali');
 assert.ok(editorPagina.includes('className="btn btn-invertito-coach" aria-expanded={anteprimaClienteVisibile}'), 'Mostra/Nascondi bianco');
-assert.ok(editorPagina.includes('className="btn btn-invertito-coach" onClick={copiaProgrammi}>Copia programma</button>'), 'Copia programma bianco');
-assert.ok(editorPagina.includes('className="btn btn-invertito-coach" onClick={incollaProgrammi}'), 'Incolla programma bianco');
+assert.match(editorPagina, /className="btn btn-invertito-coach"[^>]*onClick=\{copiaProgrammi\}[^>]*>Copia<\/button>/, 'Copia bianco');
+assert.ok(editorPagina.includes('className="btn btn-invertito-coach"') && editorPagina.includes('onClick={incollaProgrammi}') && editorPagina.includes('>Incolla</button>'), 'Incolla bianco');
+assert.match(editorPagina, /className="btn btn-invertito-coach"[^>]*onClick=\{apriPopUpInvia\}[^>]*>Invia<\/button>/, 'Invia bianco');
 assert.ok(editor.includes('<div className="scheda-editor">'), 'editor scoped');
 assert.ok(editor.includes('className="btn secondario btn-aggiungi-editor"'), 'Aggiungi editor');
 assert.ok(css.includes('.scheda-editor .btn.secondario.btn-aggiungi-editor { background: rgba(255,255,255,.55); color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; font-weight: 700; }'), 'Aggiungi stile crea alimento, eccezione all inversione');
