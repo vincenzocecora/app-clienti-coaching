@@ -171,6 +171,7 @@ export default function CalendarioCoach({
   }, [confermaEliminaId]);
   const toccoRef = useRef(null);
   const grigliaMeseRef = useRef(null);
+  const meseAnimRef = useRef(null);
   const ruotaXRef = useRef({ accumulo: 0, ultimo: 0, bloccatoFino: 0 });
   const oraTimerRef = useRef(new Map());
   const oraInAttesaRef = useRef(new Map());
@@ -256,6 +257,12 @@ export default function CalendarioCoach({
 
   const cambiaMese = (delta) => {
     setSlideMese(delta);
+    // Animazione senza ricreare la griglia: il touchpad continua
+    // a funzionare swipe dopo swipe senza ricliccare.
+    meseAnimRef.current?.animate?.([
+      { transform: `translateX(${delta > 0 ? 48 : -48}px)`, opacity: 0.35 },
+      { transform: 'translateX(0)', opacity: 1 },
+    ], { duration: 260, easing: 'ease' });
     setMeseVista((v) => spostaMese(v.anno, v.mese, delta));
     setMenuClienteId(null); setConfermaEliminaId(null); setAssocia(null);
   };
@@ -414,7 +421,7 @@ export default function CalendarioCoach({
     // è orizzontale (touchAction pan-y) e non attiva il refresh.
     <div className="card calendario-coach">
       <div ref={grigliaMeseRef} style={{ overflow: 'hidden' }}>
-      <div key={`${meseVista.anno}-${meseVista.mese}`} className={slideMese > 0 ? 'slide-mese-avanti' : slideMese < 0 ? 'slide-mese-indietro' : undefined}>
+      <div ref={meseAnimRef}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <button type="button" className="btn secondario" aria-label="Mese precedente" onClick={() => cambiaMese(-1)} style={{ width: 34, height: 34, minWidth: 34, padding: 0 }}>‹</button>
         <strong style={{ color: '#4d0000', fontSize: 15 }}>{MESI[meseVista.mese]} {meseVista.anno}</strong>
