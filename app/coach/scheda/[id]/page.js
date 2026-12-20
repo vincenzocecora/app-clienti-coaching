@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente } from '../../../../lib/auth';
 import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
-import { nuovaSchedaVuota, pulisciScheda, formattaData } from '../../../../lib/scheda';
+import { nuovaSchedaVuota, pulisciScheda, formattaData, programmiSenzaCarichi } from '../../../../lib/scheda';
 import { fetchAutenticata } from '../../../../lib/sessione-api';
 import { TESTO_NUOVA_PROGRAMMAZIONE } from '../../../../lib/messaggio-nuova-programmazione';
 import SchedaEditor from '../../../../components/SchedaEditor';
@@ -46,13 +46,13 @@ export default function EditorScheda() {
     } catch { /* clipboard illeggibile: si ignora */ }
   }, []);
   const copiaProgrammi = () => {
-    const copia = { programmi: JSON.parse(JSON.stringify((datiRef.current || {}).programmi || [])) };
+    const copia = { programmi: programmiSenzaCarichi((datiRef.current || {}).programmi || []) };
     try { window.localStorage.setItem(CHIAVE_COPIA, JSON.stringify(copia)); } catch { /* spazio non disponibile */ }
     setProgrammiCopiati(copia);
   };
   const incollaProgrammi = () => {
     if (!programmiCopiati) return;
-    const programmi = JSON.parse(JSON.stringify(programmiCopiati.programmi || []));
+    const programmi = programmiSenzaCarichi(programmiCopiati.programmi || []);
     // Passa da cambiaDati così l'incolla si può annullare con ↩.
     cambiaDati({ ...(datiRef.current || {}), programmi });
   };
