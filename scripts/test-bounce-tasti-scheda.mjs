@@ -24,7 +24,9 @@ assert.ok(home.includes('</svg>Apri</Link>'), 'dicitura cartella Apri invariata'
 for (const sezione of ['consigli', 'generatore', 'calcolatrice', 'dati', 'macro', 'allenamento']) {
   assert.ok(scheda.includes(`sezione: '${sezione}'`), `tasto ${sezione} presente`);
 }
-assert.equal((scheda.match(/data-bounce="1"/g) || []).length, 2, 'bounce su rettangolari e tondi');
+assert.equal((scheda.match(/data-bounce="1"/g) || []).length, 1, 'bounce rettangolari');
+assert.ok(scheda.includes("nomeSezione === 'macro' ? 'tasto-pressione'"), 'pressione solo Macro');
+assert.ok(css.includes('.tasto-pressione:active'), 'pressione attiva');
 assert.ok(scheda.includes('Consigli<br />Elenchi'), 'Consigli Elenchi invariato');
 assert.ok(scheda.includes('Generatore<br />alimentare'), 'Generatore alimentare invariato');
 assert.ok(scheda.includes('Calcolatrice<br />macro'), 'Calcolatrice macro invariata');
