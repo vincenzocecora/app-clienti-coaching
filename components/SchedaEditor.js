@@ -21,7 +21,7 @@ const ORARI_CHECK_30_MINUTI = Array.from({ length: 29 }, (_, i) => {
 // Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
 // `programmiCopiati` è il programma copiato da un'altra scheda (solo sezione 6),
 // mostrato come appunto: i tasti Copia/Incolla stanno a fondo pagina.
-export default function SchedaEditor({ dati, onChange, programmiCopiati, onNotaCoachInserita }) {
+export default function SchedaEditor({ dati, onChange, programmiCopiati }) {
   const [settimane, setSettimane] = useState({});
   const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
   const set = (patch) => onChange({ ...dati, ...patch });
@@ -291,7 +291,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, onNotaC
                 </tbody>
               </table></div>
               <button type="button" className="btn secondario btn-aggiungi-editor" style={{ marginTop: 8 }} onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
-              <NoteGenerali compatta titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={(testo, settimana) => { const nota = { id: window.crypto?.randomUUID ? window.crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.floor(Math.random() * 16); return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); }), settimana, testo, autore: 'coach', creataIl: new Date().toISOString() }; set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), nota] } : p)) }); if (onNotaCoachInserita) onNotaCoachInserita(nota); }} onElimina={(i) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: (p.noteGenerali || []).filter((_, j) => j !== i) } : p)) })} />
+              <NoteGenerali compatta titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={(testo, settimana) => { const nota = { settimana, testo, autore: 'coach' }; set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), nota] } : p)) }); }} onElimina={(i) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: (p.noteGenerali || []).filter((_, j) => j !== i) } : p)) })} />
             </div>
           ))}
           <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => {
