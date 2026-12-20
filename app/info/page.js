@@ -14,7 +14,7 @@ export default function Info() {
         <a href="/info/chi-sono" className="btn" style={{ display: 'block', textDecoration: 'none', marginBottom: 12, background: '#fff', color: '#4d0000' }}>Chi sono</a>
         <a href="/info/panoramica-app" className="btn" style={{ display: 'block', textDecoration: 'none', marginBottom: 12, background: '#fff', color: '#4d0000' }}>Panoramica APP</a>
         <VideoEsplorazioneApp />
-        <p style={{ margin: '14px 0 0' }}><Link href="/login">Torna alla Home</Link></p>
+        <p style={{ margin: '14px 0 0' }}><Link href="/login">Torna ad Home</Link></p>
       </div>
       <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
     </div>
