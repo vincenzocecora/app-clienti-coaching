@@ -22,7 +22,7 @@ const ORARI_CHECK_30_MINUTI = Array.from({ length: 29 }, (_, i) => {
 // Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
 // `programmiCopiati` è il programma copiato da un'altra scheda (solo sezione 6),
 // mostrato come appunto: i tasti Copia/Incolla stanno a fondo pagina.
-export default function SchedaEditor({ dati, onChange, programmiCopiati, programmiPrecedenti }) {
+export default function SchedaEditor({ dati, onChange, programmiCopiati, programmiPrecedenti, onEliminaProgrammazione }) {
   const [settimane, setSettimane] = useState({});
   const [precedenteAperto, setPrecedenteAperto] = useState(null);
   const [popUpPennello, setPopUpPennello] = useState(null);
@@ -150,7 +150,10 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
 
       <div className="griglia2 griglia-cliente-data-editor" style={{ marginBottom: 16 }}>
         <div>
-          <label>Cliente</label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {onEliminaProgrammazione && <button type="button" onClick={onEliminaProgrammazione} aria-label="Elimina programmazione" title="Elimina programmazione" style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 16, fontWeight: 800, lineHeight: 1, padding: 0, cursor: 'pointer' }}>✕</button>}
+            Cliente
+          </label>
           <CampoMultiriga value={dati.clienteNome || ''} onChange={(e) => set({ clienteNome: e.target.value })} placeholder="•" />
         </div>
         <div>
