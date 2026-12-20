@@ -479,8 +479,8 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
             })}
             <div style={{ background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 6, padding: 9, marginTop: 10, fontSize: 13, color: '#000' }}>
               <span style={{ color: '#000' }}><strong>Totali:</strong> <strong>K</strong>{formattaPreciso(risultato.totali.kcal)}{'  '}<strong>C</strong>{formattaPreciso(risultato.totali.c)}{'  '}<strong>P</strong>{formattaPreciso(risultato.totali.p)}{'  '}<strong>G</strong>{formattaPreciso(risultato.totali.g)}</span><br />
-              Target: K{target.kcal}  C{target.c}  P{target.p}  G{target.g}<br />
-              <strong>Scarto:</strong> <strong>K</strong>{formattaScartoPreciso(risultato.totali.kcal - target.kcal)}{'  '}<strong>C</strong>{formattaScartoPreciso(risultato.totali.c - target.c)}{'  '}<strong>P</strong>{formattaScartoPreciso(risultato.totali.p - target.p)}{'  '}<strong>G</strong>{formattaScartoPreciso(risultato.totali.g - target.g)}
+              <span style={{ color: '#4d0000' }}><strong>Target:</strong> <strong>K</strong>{target.kcal}{'  '}<strong>C</strong>{target.c}{'  '}<strong>P</strong>{target.p}{'  '}<strong>G</strong>{target.g}</span><br />
+              <span style={{ color: '#888', fontWeight: 400 }}>Scarto: K{formattaScartoPreciso(risultato.totali.kcal - target.kcal)}{'  '}C{formattaScartoPreciso(risultato.totali.c - target.c)}{'  '}P{formattaScartoPreciso(risultato.totali.p - target.p)}{'  '}G{formattaScartoPreciso(risultato.totali.g - target.g)}</span>
               {Math.abs(risultato.totali.kcal - target.kcal) > 80 && <div style={{ marginTop: 6 }}>Con questi alimenti i macro non tornano del tutto: prova ad aggiungere una fonte di {risultato.totali.c < target.c ? 'carboidrati' : risultato.totali.p < target.p ? 'proteine' : 'grassi'} o a cambiare qualche alimento, poi rigenera.</div>}
             </div>
             {onSalva && <button type="button" className="btn" style={{ marginTop: 12 }} onClick={() => onSalva({
