@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { utenteAutorizzato } from '../../../../lib/api-auth';
 import { inviaPushAccount } from '../../../../lib/push-server';
+import { conteggioNumerinoCoach } from '../../../../lib/numerino-coach';
 import {
   TIPI_NOTIFICA_COACH,
   chiaveNotificaCoach,
@@ -206,6 +207,7 @@ async function gestisci(req) {
       corpo: contenuto.corpo,
       url: '/coach',
       tag: chiave,
+      numerino: await conteggioNumerinoCoach(admin, profiloCoach.id),
     }));
   }
   const classificazione = classificaEsitiPushCoach(esiti);
