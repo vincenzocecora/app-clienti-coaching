@@ -14,7 +14,7 @@ const conta = (testo, ago) => testo.split(ago).length - 1;
 
 // Solo l'inserimento dall'editor marca la nota come del coach.
 assert.ok(
-  editor.includes("noteGenerali: [...(p.noteGenerali || []), { settimana, testo, autore: 'coach' }]"),
+  editor.includes("noteGenerali: [...(p.noteGenerali || []), nota]") && editor.includes("autore: 'coach', creataIl:"),
   'editor: nota generale marcata Coach',
 );
 assert.equal(conta(editor, "autore: 'coach'"), 1, 'solo note generali marcate Coach');
