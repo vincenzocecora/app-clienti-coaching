@@ -40,6 +40,10 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
     setPopUpPennello(null);
   };
   const apriPopUpPennello = (pi, ei, ev) => {
+    if (popUpPennello?.pi === pi && popUpPennello?.ei === ei) {
+      chiudiPopUpPennello();
+      return;
+    }
     const r = ev.currentTarget.getBoundingClientRect();
     if (timerPennelloRef.current) clearTimeout(timerPennelloRef.current);
     setPopUpPennello({ pi, ei, x: r.left, y: r.bottom });
