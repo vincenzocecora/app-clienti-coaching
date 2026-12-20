@@ -55,13 +55,13 @@ assert.equal(suggerimentoCaricoSettimana({}, 'kg', 3), '');
 assert.equal(suggerimentoCaricoSettimana({ settimane: {} }, 'repChiuse', 6), '');
 assert.equal(suggerimentoCaricoSettimana(null, 'kg', 3), '');
 
-// Senza prossimo check, ripartenza ciclo 6 settimane: la settimana 1
-// suggerisce l'ultimo valore del ciclo precedente anche se la 6 è vuota.
+// Settimana 1: mai suggerimenti grigi, con o senza prossimo check.
+// Il cliente vede la penultima col tasto P solo in settimana 1.
 const ciclo = { settimane: { 4: { kg: '90', repChiuse: '8' } } };
-assert.equal(suggerimentoCaricoSettimana(ciclo, 'kg', 1, true), '90');
-assert.equal(suggerimentoCaricoSettimana(ciclo, 'repChiuse', 1, true), '8');
-assert.equal(suggerimentoCaricoSettimana({ settimane: { 6: { kg: '95' }, 4: { kg: '90' } } }, 'kg', 1, true), '95');
-assert.equal(suggerimentoCaricoSettimana(ciclo, 'kg', 1, false), '', 'con prossimo check la settimana 1 non suggerisce');
+assert.equal(suggerimentoCaricoSettimana(ciclo, 'kg', 1, true), '');
+assert.equal(suggerimentoCaricoSettimana(ciclo, 'repChiuse', 1, true), '');
+assert.equal(suggerimentoCaricoSettimana({ settimane: { 6: { kg: '95' }, 4: { kg: '90' } } }, 'kg', 1, true), '');
+assert.equal(suggerimentoCaricoSettimana(ciclo, 'kg', 1, false), '');
 assert.equal(suggerimentoCaricoSettimana({}, 'kg', 1, true), '');
 
 // Stesso helper in scheda cliente ed editor, per Kg e Rep chiuse,
