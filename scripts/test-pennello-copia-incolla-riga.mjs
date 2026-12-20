@@ -17,3 +17,7 @@ assert.ok(editor.includes('>Incolla</button>'));
 console.log('test-pennello-copia-incolla-riga: ok');
 
 assert.ok(editor.includes('if (popUpPennello?.pi === pi && popUpPennello?.ei === ei)'));
+
+assert.ok(editor.includes("background: 'transparent'"));
+assert.ok(editor.includes("border: 'none', boxShadow: 'none'"));
+assert.ok(editor.includes("fill={popUpPennello?.pi === pi"));
