@@ -142,7 +142,8 @@ export default function CalendarioCoach({
   const [menuClienteId, setMenuClienteId] = useState(null);
   const [confermaEliminaId, setConfermaEliminaId] = useState(null);
   const [posizioneConfermaElimina, setPosizioneConfermaElimina] = useState(null); // { left, top/bottom, sopra } pop-up rimozione oltre il riquadro
-  const [oraLocale, setOraLocale] = useState({}); // orario fissato mentre si scorre sul tasto
+  const [oraLocale, setOraLocale] = useState({}); // orario fissato scelto dal pop-up
+  const [popupOra, setPopupOra] = useState(null); // { id, left, top/bottom } pop-up orario sul posto
   const [popupData, setPopupData] = useState(null); // { appuntamento, meseVista, dataSel }
   const [associa, setAssocia] = useState(null); // { id, testo, confermaId } nome manuale -> cliente elenco
   const [aggiunta, setAggiunta] = useState({ clienteId: '', nomeManuale: '', testo: '', ora: '09:00' });
@@ -315,8 +316,7 @@ export default function CalendarioCoach({
     const id = appuntamento.cliente.id;
     setOraLocale((v) => ({ ...v, [id]: ora }));
     oraInAttesaRef.current.set(id, { appuntamento, ora });
-    clearTimeout(oraTimerRef.current.get(id));
-    oraTimerRef.current.set(id, setTimeout(() => eseguiSalvaOra(id), 5000));
+    eseguiSalvaOra(id);
     setConfermaEliminaId(null); setErrore('');
   };
   const annullaOraInAttesa = (id) => {
@@ -540,13 +540,35 @@ export default function CalendarioCoach({
         return (
         <div key={a.cliente.id} style={{ marginBottom: 5 }}>
           <div style={stileRigaAppuntamento}>
-            <TastoOrarioScroll
-              valore={oraLocale[a.cliente.id] || a.ora || '09:00'}
-              testo={oraLocale[a.cliente.id] || a.ora || '--:--'}
-              etichetta={`Modifica orario ${nomeCliente(a.cliente)}, scorri sul tasto per cambiarlo a intervalli di 30 minuti`}
-              onCambia={(ora) => cambiaOraFissata(a, ora)}
-              stile={{ ...stileRiquadroRiga, background: '#e6e6e6', padding: '0 6px', width: 58, minWidth: 58, maxWidth: 58 }}
-            />
+            <div style={{ position: 'relative', width: 58, minWidth: 58, maxWidth: 58, height: 36 }}>
+              <button
+                type="button"
+                aria-label={`Modifica orario ${nomeCliente(a.cliente)}`}
+                aria-expanded={popupOra?.id === a.cliente.id}
+                disabled={salvataggio}
+                onClick={(e) => {
+                  if (popupOra?.id === a.cliente.id) { setPopupOra(null); return; }
+                  const r = e.currentTarget.getBoundingClientRect();
+                  const sopra = r.bottom + 7 + 220 > window.innerHeight - 12 && r.top > 220;
+                  setPopupOra(sopra
+                    ? { id: a.cliente.id, left: r.left, bottom: window.innerHeight - r.top + 7 }
+                    : { id: a.cliente.id, left: r.left, top: r.bottom + 7 });
+                  setConfermaEliminaId(null); setErrore('');
+                }}
+                style={{ ...stileRiquadroRiga, background: '#e6e6e6', border: '1px solid #b4b4b4', padding: '0 6px', width: 58, minWidth: 58, maxWidth: 58, color: '#4d0000', fontSize: 13, fontWeight: 800, cursor: 'pointer' }}
+              >{oraLocale[a.cliente.id] || a.ora || '--:--'}</button>
+              {popupOra?.id === a.cliente.id && (
+                <div style={{ position: 'fixed', left: popupOra.left, top: popupOra.top, bottom: popupOra.bottom, zIndex: 1000, width: 92, maxHeight: 220, overflowY: 'auto', background: '#fff', border: '2px solid #4d0000', borderRadius: 10, padding: 4, boxSizing: 'border-box', boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
+                  {ORARI_MEZZORA.map((ora) => {
+                    const scelta = (oraLocale[a.cliente.id] || a.ora) === ora;
+                    return (
+                      <button key={ora} type="button" onClick={() => { setPopupOra(null); cambiaOraFissata(a, ora); }}
+                        style={{ display: 'block', width: '100%', height: 32, border: 'none', borderRadius: 7, background: scelta ? '#4d0000' : '#fff', color: scelta ? '#fff' : '#000', fontSize: 14, fontWeight: scelta ? 800 : 600, cursor: 'pointer' }}>{ora}</button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
             {a.manuale ? (
               <div style={{ ...stileRiquadroRiga, minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', padding: '0 4px 0 10px', color: '#000', overflow: 'hidden' }}>
                 <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: 13, fontWeight: 700, color: coloreNome, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
