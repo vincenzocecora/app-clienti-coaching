@@ -31,7 +31,15 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
     : recentiInAlto
       ? [...elenco].reverse()
       : elenco;
-  const haNoteCoach = coachInAlto && ordinate.some(({ n }) => n?.autore === 'coach');
+  const noteCoach = coachInAlto ? ordinate.filter(({ n }) => n?.autore === 'coach') : [];
+  const noteTendina = coachInAlto ? ordinate.filter(({ n }) => n?.autore !== 'coach') : ordinate;
+  const rigaNota = ({ n, i }) => (
+    <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 6 }}>
+      <strong style={{ color: '#4d0000', whiteSpace: 'nowrap' }}>{coachInAlto && n?.autore === 'coach' ? 'Coach' : `sett${n.settimana}`}</strong>
+      <span style={{ color: '#000', whiteSpace: 'pre-wrap', flex: 1 }}>{n.testo}</span>
+      {onElimina && <button type="button" className={compatta ? 'x x-riga-editor' : undefined} aria-label="Elimina nota" onClick={() => setNotaDaEliminare(i)} style={compatta ? { color: '#888', cursor: 'pointer', flex: '0 0 auto' } : { background: 'none', border: 'none', color: '#888', fontSize: 13, lineHeight: 1, padding: 0, width: 16, height: 16, cursor: 'pointer', flex: '0 0 auto' }}>×</button>}
+    </div>
+  );
   const invia = () => { const t = testo.trim(); if (!onInvia) return; if (!conFame && !t) return; onInvia(conFame ? `Fame ${fame}/10${t ? ` — ${t}` : ''}` : t, settimana); setTesto(''); };
   return (
     <>
@@ -39,20 +47,14 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
       <button type="button" onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '5px 10px', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
         {aperto ? '▾' : '▸'} {titolo || 'Note generali'}
       </button>
+      {noteCoach.length > 0 && (
+        <div style={{ border: '1px solid #e3d5d5', borderTop: 'none', borderRadius: aperto ? '0' : '0 0 6px 6px', padding: '7px 7px 1px', background: '#fff' }}>
+          {noteCoach.map(rigaNota)}
+        </div>
+      )}
       <Tendina aperto={aperto}>
         <div style={{ border: conFame ? 'none' : '1px solid #e3d5d5', borderTop: 'none', borderRadius: '0 0 6px 6px', padding: 7, background: '#fff' }}>
-          {ordinate.map(({ n, i }, posizione) => (
-            <div key={i}>
-              {haNoteCoach && n?.autore !== 'coach' && posizione > 0 && ordinate[posizione - 1].n?.autore === 'coach' && (
-                <div style={{ borderTop: '1px solid #e3d5d5', margin: '2px 0 8px' }} />
-              )}
-              <div style={{ display: 'flex', gap: 10, marginBottom: 6 }}>
-                <strong style={{ color: '#4d0000', whiteSpace: 'nowrap' }}>{coachInAlto && n?.autore === 'coach' ? 'Coach' : `sett${n.settimana}`}</strong>
-                <span style={{ color: '#000', whiteSpace: 'pre-wrap', flex: 1 }}>{n.testo}</span>
-                {onElimina && <button type="button" className={compatta ? 'x x-riga-editor' : undefined} aria-label="Elimina nota" onClick={() => setNotaDaEliminare(i)} style={compatta ? { color: '#888', cursor: 'pointer', flex: '0 0 auto' } : { background: 'none', border: 'none', color: '#888', fontSize: 13, lineHeight: 1, padding: 0, width: 16, height: 16, cursor: 'pointer', flex: '0 0 auto' }}>×</button>}
-              </div>
-            </div>
-          ))}
+          {noteTendina.map(rigaNota)}
           {onInvia && conFame && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
               <span style={{ fontSize: 13, lineHeight: 1.25 }}>Sensazione<br />di fame</span>
