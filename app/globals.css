@@ -118,16 +118,14 @@ textarea.nota-attivazione-editor { font-size: 12.5px; line-height: 1.2; height: 
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--bordeaux); outline-offset: 0; }
 label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .container { max-width: 960px; margin: 0 auto; padding: 12px; }
-.header { background: linear-gradient(90deg, #3a0000 0%, #4d0000 22%, #4d0000 78%, #3a0000 100%); border-bottom: 3px solid #1a0000; padding: calc(14px + env(safe-area-inset-top)) 12px 14px; text-align: center; position: sticky; top: 0; z-index: 60; }
+/* Niente barra logo in tutta l'app: il contenuto parte sotto la
+   safe-area del telefono (schermate di caricamento incluse). */
+main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 /* Barra con Salva / Annulla operazione: resta fissa in alto mentre si scorre.
    position: sticky si blocca se un antenato ha overflow nascosto: su telefono
    serve overflow-x: clip (non crea un contenitore di scorrimento), con hidden
    solo come ripiego per i browser vecchi. */
-.barra-fissa { position: sticky; top: calc(103px + env(safe-area-inset-top)); z-index: 55; background: linear-gradient(90deg, #3a0000 0%, #4d0000 22%, #4d0000 78%, #3a0000 100%); padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
-.header img { height: 72px; display: block; margin: 0 auto; }
-/* MENÙ scheda senza barra logo: il contenuto parte in alto,
-   sotto la safe-area del telefono. */
-.menu-scheda { padding-top: env(safe-area-inset-top); }
+.barra-fissa { position: sticky; top: env(safe-area-inset-top); z-index: 55; background: linear-gradient(90deg, #3a0000 0%, #4d0000 22%, #4d0000 78%, #3a0000 100%); padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
 .btn { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 .btn.pericolo { background: #8a1a1a; }
@@ -164,8 +162,7 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
   .griglia2 { grid-template-columns: 1fr; }
   html, body { overflow-x: hidden; overflow-x: clip; }
   .container { padding: 9px 8px; }
-  .header { padding: calc(14px + env(safe-area-inset-top)) 12px 14px; }
-  .header img { height: 72px; }
+  main.container { padding-top: calc(9px + env(safe-area-inset-top)); }
   .scheda-intestazione { padding: 8px 0; }
   .scheda-intestazione img { height: 31px; }
   .scheda-titolo { font-size: 14px; }
@@ -270,8 +267,8 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 }
 
 /* Nuova login: sfondo bordeaux a tutto schermo con logo nero e card chiara.
-   La pagina è un overlay fisso: copre header e footer del layout senza
-   toccarli, così il resto dell'app resta invariato. */
+   La pagina è un overlay fisso: copre il footer del layout senza
+   toccarlo, così il resto dell'app resta invariato. */
 .pagina-login { position: fixed; inset: 0; z-index: 100; overflow-y: auto; background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); padding: 28px 18px 24px; }
 .pagina-login .login-logo { width: 190px; max-width: 60%; height: auto; display: block; margin: 0 auto 14px; }
 .pagina-login .login-titolo { color: #fff; font-weight: 700; letter-spacing: 2px; font-size: 11px; line-height: 1.3; text-align: center; opacity: 0.75; white-space: nowrap; }
@@ -356,17 +353,18 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:300;background:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%);pointer-events:none}
 
 /* Barra PANNELLO COACH: stessa larghezza dei riquadri clienti
-   (entrambi pieni dentro .container), bordi allineati. Nel
-   pannello non c'è la barra logo: la barra COACH è la prima
-   cosa in alto e resta immobile attaccata alla safe-area
-   durante lo scroll. Il margine superiore annulla il
-   padding-top di .container (12px, 9px su telefono) lasciando
-   solo la safe-area: anche a scroll zero è già in cima, senza
+   (entrambi pieni dentro .container), bordi allineati. Niente
+   barra logo in tutta l'app: la barra COACH è la prima cosa in
+   alto e resta immobile attaccata alla safe-area durante lo
+   scroll (sticky/top dalla regola unica .barra-fissa). Il
+   margine superiore annulla il padding-top di .container
+   (12px, 9px su telefono; la safe-area è già nel padding di
+   main.container): anche a scroll zero è già in cima, senza
    striscia chiara sopra e senza muoversi quando si sale.
    border-bottom/box-shadow none: niente righetto beige sotto la
    barra, il bordeaux prevale fino al bordo inferiore. */
-.pannello-coach>.barra-fissa{position:sticky;top:env(safe-area-inset-top);z-index:55;width:auto;margin:calc(env(safe-area-inset-top) - 12px) 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none}
-@media (max-width:600px){.pannello-coach>.barra-fissa{margin-top:calc(env(safe-area-inset-top) - 9px)}}
+.pannello-coach>.barra-fissa{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none}
+@media (max-width:600px){.pannello-coach>.barra-fissa{margin-top:-9px}}
 /* Solo i lati della barra PANNELLO COACH: gli spazi chiari ai due
    fianchi (padding di .container su telefono, margini su PC) sono
    riempiti in bordeaux fino ai bordi dello schermo. La barra resta
@@ -383,29 +381,27 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
 .pannello-coach>.barra-fissa::before,.pannello-coach>.barra-fissa::after{content:"";position:absolute;top:0;bottom:0;width:calc(50vw - 50%);background:#3a0000;pointer-events:none}
 .pannello-coach>.barra-fissa::before{right:100%}
 .pannello-coach>.barra-fissa::after{left:100%}
-/* Barra editor scheda: l'editor mantiene la barra logo, quindi
-   resta fissa immobile attaccata sotto l'header durante lo scroll
-   (103px + safe-area), già attaccata a scroll zero grazie al
-   margine superiore negativo pari al padding-top di .container
-   (12px, 9px su telefono): niente striscia chiara sopra e la
-   barra non si muove salendo. border-bottom/box-shadow none:
-   niente righetto sotto, il bordeaux prevale fino al bordo
-   inferiore. Lati riempiti in bordeaux fino ai bordi dello
-   schermo, allineati con taglio dritto (bottom:0). Pulsanti e
-   resto dell'editor invariati. */
-.barra-editor{position:sticky;top:calc(103px + env(safe-area-inset-top));z-index:55;width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none}
+/* Barra editor scheda: niente barra logo in tutta l'app, la
+   barra editor è la prima cosa in alto e resta fissa immobile
+   attaccata alla safe-area durante lo scroll (sticky/top dalla
+   regola unica .barra-fissa), già attaccata a scroll zero
+   grazie al margine superiore negativo pari al padding-top di
+   .container (12px, 9px su telefono; la safe-area è già nel
+   padding di main.container): niente striscia chiara sopra e
+   la barra non si muove salendo. border-bottom/box-shadow
+   none: niente righetto sotto, il bordeaux prevale fino al
+   bordo inferiore. Lati riempiti in bordeaux fino ai bordi
+   dello schermo, allineati con taglio dritto (bottom:0).
+   Pulsanti e resto dell'editor invariati. */
+.barra-editor{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none}
 @media (max-width:600px){.barra-editor{margin-top:-9px}}
 .barra-editor::before,.barra-editor::after{content:"";position:absolute;top:0;bottom:0;width:calc(50vw - 50%);background:#3a0000;pointer-events:none}
 .barra-editor::before{right:100%}
 .barra-editor::after{left:100%}
-/* Solo PC: barra editor un pelino più in alto (1px), così
-   l'arrotondamento del browser non lascia il righino bianco tra
-   header e barra editor. Telefono invariato. */
-@media (min-width:601px){.barra-editor{top:calc(102px + env(safe-area-inset-top));margin-top:-13px}}
 /* Blocco "Cerca cliente" + numero in attesa di approvazione:
    fisso attaccato sotto la barra PANNELLO COACH durante lo
-   scroll. Barra alta 50px (padding 8+8, tasti 34) in cima
-   senza barra logo: il blocco si ferma a 50px + safe-area,
+   scroll. Barra alta 50px (padding 8+8, tasti 34) in cima:
+   il blocco si ferma a 50px + safe-area,
    senza spazi né righini tra barra e ricerca. Il fondo è lo
    stesso gradiente della pagina, esteso a tutta la larghezza
    dello schermo dal ::before (gradiente dimensionato 100vw e
