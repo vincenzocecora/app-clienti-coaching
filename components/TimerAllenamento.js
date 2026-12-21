@@ -1,12 +1,14 @@
 'use client';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import {
   alternaTimer,
   caricaTimer,
   formattaTimer,
   fotoTimer,
+  impostaPosizionePopupTimer,
   impostaTimer,
   iscriviTimer,
+  posizionePopupDaSwipe,
   resettaTimer,
   segnaNormaleVisibile,
 } from '../lib/timer-allenamento';
@@ -42,14 +44,20 @@ function RotellaTimer({ valore, valori, onChange, etichetta }) {
 
 const btn = { background: '#fff', color: '#4d0000', border: 'none', borderRadius: 5, width: 30, height: 28, fontWeight: 800, cursor: 'pointer', padding: 0, flexShrink: 0 };
 
-// Unico tasto switch ▶/⏸, uguale in barra e pop-up: play parte e
-// compare pausa (due lineette); pausa ferma ai secondi rimasti e
-// compare play. Niente tasto stop.
+// Unico tasto switch play/pausa, uguale in barra e pop-up: play
+// parte e compare pausa (due lineette); pausa ferma ai secondi
+// rimasti e compare play. Niente tasto stop. Icone SVG con lo
+// stesso rilievo: pausa in rilievo esattamente come play.
+const rilievoIcona = 'drop-shadow(1px 1.5px 1px rgba(0,0,0,.45)) drop-shadow(-.5px -.5px 0 rgba(255,255,255,.55))';
 function TastoPlayPausa({ stato }) {
   const inPausa = stato === 'in-corso' || stato === 'finito';
   return (
-    <button type="button" data-bounce="0" onClick={alternaTimer} style={btn} aria-label={inPausa ? 'Pausa timer' : 'Start timer'}>
-      {inPausa ? '⏸' : '▶'}
+    <button type="button" data-bounce="0" onClick={alternaTimer} style={{ ...btn, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} aria-label={inPausa ? 'Pausa timer' : 'Start timer'}>
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="#4d0000" style={{ display: 'block', filter: rilievoIcona }}>
+        {inPausa
+          ? <><rect x="5" y="4" width="5" height="16" rx="1" /><rect x="14" y="4" width="5" height="16" rx="1" /></>
+          : <path d="M7 4.5v15l13-7.5z" />}
+      </svg>
     </button>
   );
 }
@@ -74,58 +82,82 @@ export default function TimerAllenamento() {
   );
 }
 
-// Fuori dalla programmazione: piccolo pop-up appena sotto la barra
-// superiore, sopra ogni cosa, finché il timer è attivo/finito.
-// In pausa il pop-up resta; col reset (stato fermo) scompare.
-// Sulla programmazione non compare (lì c'è quello normale).
+// Fuori dalla programmazione: piccolo pop-up sopra ogni cosa,
+// finché il timer è attivo/finito. Sta al bordo superiore o
+// inferiore dell'app, senza riferimento ad alcuna barra: swipe
+// col dito sul pop-up verso il basso lo sposta sul bordo
+// inferiore, swipe verso l'alto lo riporta sotto il bordo
+// superiore. La posizione resta salvata. In pausa il pop-up
+// resta; col reset (stato fermo) scompare. Sulla programmazione
+// non compare (lì c'è quello normale).
 export function TimerAllenamentoPopup() {
   const timer = useTimer();
-  const [alto, setAlto] = useState(null);
+  const gesto = useRef(null);
   const attivo = timer.stato === 'in-corso' || timer.stato === 'pausa' || timer.stato === 'finito';
   const mostra = attivo && !timer.normaleVisibile;
-
-  useEffect(() => {
-    if (!mostra) return undefined;
-    const misura = () => {
-      const barraSezione = document.querySelector('[data-barra-sezione]');
-      const barra = barraSezione || document.querySelector('header.header');
-      const login = document.querySelector('.pagina-login');
-      if (login && !barraSezione) { setAlto(6); return; }
-      if (barra) setAlto(Math.round(barra.getBoundingClientRect().bottom) + 6);
-    };
-    misura();
-    const id = setInterval(misura, 500);
-    window.addEventListener('resize', misura);
-    window.addEventListener('scroll', misura, { passive: true, capture: true });
-    return () => {
-      clearInterval(id);
-      window.removeEventListener('resize', misura);
-      window.removeEventListener('scroll', misura, { capture: true });
-    };
-  }, [mostra]);
-
   if (!mostra) return null;
   const finito = timer.stato === 'finito';
+  const basso = timer.posizionePopup === 'basso';
+
+  const inizioGesto = (e) => {
+    gesto.current = { id: e.pointerId, x: e.clientX, y: e.clientY, swipe: false };
+  };
+  const muoviGesto = (e) => {
+    const g = gesto.current;
+    if (!g || g.id !== e.pointerId || g.swipe) return;
+    const dy = e.clientY - g.y;
+    const dx = e.clientX - g.x;
+    // Solo swipe verticale: quello orizzontale resta alle pagine.
+    if (Math.abs(dy) <= Math.abs(dx)) return;
+    const posizione = posizionePopupDaSwipe(dy);
+    if (!posizione) return;
+    g.swipe = true;
+    impostaPosizionePopupTimer(posizione);
+  };
+  const fineGesto = (e) => {
+    const g = gesto.current;
+    if (!g || g.id !== e.pointerId) return;
+    // Lo swipe non deve premere play/pausa o reset al rilascio.
+    if (g.swipe && e.type !== 'pointercancel') gesto.current = { ...g, bloccaClick: true };
+    else gesto.current = null;
+  };
+  const bloccaClickDopoSwipe = (e) => {
+    if (!gesto.current?.bloccaClick) return;
+    gesto.current = null;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
   return (
     <div
       role="timer"
       aria-label={`Timer allenamento ${formattaTimer(timer.rimasti)}`}
-      className={`no-stampa${finito ? ' timer-allenamento-finito' : ''}`}
+      data-posizione-popup-timer={basso ? 'basso' : 'alto'}
+      className={`no-stampa timer-allenamento-popup${basso ? ' timer-allenamento-popup-basso' : ''}${finito ? ' timer-allenamento-finito' : ''}`}
+      onPointerDown={inizioGesto}
+      onPointerMove={muoviGesto}
+      onPointerUp={fineGesto}
+      onPointerCancel={fineGesto}
+      onClickCapture={bloccaClickDopoSwipe}
       style={{
         position: 'fixed',
-        top: alto == null ? 'calc(109px + env(safe-area-inset-top))' : alto,
         left: '50%',
         transform: 'translateX(-50%)',
         zIndex: 1000,
         display: 'inline-flex',
         alignItems: 'center',
         gap: 6,
+        height: 40,
+        boxSizing: 'border-box',
         background: finito ? undefined : 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)',
         color: '#fff',
         borderRadius: 10,
         padding: '6px 8px',
         boxShadow: '0 6px 18px rgba(0,0,0,.35)',
         whiteSpace: 'nowrap',
+        touchAction: 'none',
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
       }}
     >
       <span style={{ fontWeight: 800, fontSize: 15, minWidth: 44, textAlign: 'center' }}>{formattaTimer(timer.rimasti)}</span>

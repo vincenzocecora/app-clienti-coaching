@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // Testo su una riga: se esce dal riquadro (overflow reale) scorre da
 // solo, pausa 500ms a fine testo, torna all'inizio, pausa 500ms e
@@ -8,7 +8,10 @@ import { useEffect, useRef } from 'react';
 // premuto, anche fermo, lo scorrimento automatico non riprende; al
 // rilascio pausa 500ms, poi riprende dalla posizione in cui si trova
 // la scritta (se è a fine testo: torna all'inizio, pausa 500ms e
-// riparte). Il requestAnimationFrame gira solo in fase di
+// riparte). Regola Vincenzo 2026-12-21: dito premuto = automatico
+// totalmente annullato, fermo/direzione/limiti inclusi; solo il
+// rilascio (pointerup) fa ripartire dopo 500ms. pointercancel e
+// perdita cattura NON sono rilascio. Il requestAnimationFrame gira solo in fase di
 // scorrimento, con attivo e overflow: le pause sono timer e senza
 // overflow (o con attivo=false) non gira nulla.
 const PAUSA_MS = 500;
@@ -17,6 +20,7 @@ const VELOCITA_PX_MS = 0.035;
 export default function TestoScorrevole({ children, attivo = true, style, className }) {
   const contenitoreRef = useRef(null);
   const testoRef = useRef(null);
+  const [scorrevole, setScorrevole] = useState(false);
   const statoRef = useRef({
     posizione: 0,
     massimo: 0,
@@ -25,8 +29,7 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
     timer: 0,
     ultimoFrame: 0,
     pointerId: null,
-    xInizio: 0,
-    posizioneInizio: 0,
+    ultimoX: 0,
   });
 
   const applica = () => {
@@ -137,6 +140,7 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
     const stato = statoRef.current;
     const eccedenza = testo.scrollWidth - contenitore.clientWidth;
     stato.massimo = attivo && eccedenza > 1 ? eccedenza : 0;
+    setScorrevole((prima) => (prima === stato.massimo > 0 ? prima : stato.massimo > 0));
     testo.style.willChange = stato.massimo > 0 ? 'transform' : 'auto';
     contenitore.style.cursor = stato.massimo > 0 ? 'grab' : '';
     if (stato.posizione > stato.massimo) {
@@ -179,17 +183,43 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attivo, children]);
 
+  // Rilascio anche se la cattura si perde: solo pointerup chiude
+  // il controllo manuale. touchmove non passivo: mentre il dito e'
+  // sul testo la pagina non prende il gesto (niente pointercancel
+  // da scroll/direzione) e il testo segue il dito.
+  useEffect(() => {
+    const contenitore = contenitoreRef.current;
+    if (!contenitore) return undefined;
+    const rilascia = (e) => {
+      const stato = statoRef.current;
+      if (stato.fase !== 'trascinamento' || e.pointerId !== stato.pointerId) return;
+      stato.pointerId = null;
+      vaiRipresa();
+    };
+    const bloccaScroll = (e) => {
+      if (statoRef.current.fase === 'trascinamento') e.preventDefault();
+    };
+    window.addEventListener('pointerup', rilascia);
+    contenitore.addEventListener('touchmove', bloccaScroll, { passive: false });
+    return () => {
+      window.removeEventListener('pointerup', rilascia);
+      contenitore.removeEventListener('touchmove', bloccaScroll);
+    };
+    // vaiRipresa legge ref e prop attivo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attivo]);
+
   const iniziaTrascinamento = (e) => {
     const stato = statoRef.current;
     if (!attivo || stato.massimo <= 0 || !e.isPrimary) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     // Sotto controllo manuale finché non viene rilasciato: niente
     // rAF né timer, quindi anche tenuto fermo non riprende da solo.
+    e.preventDefault();
     fermaAnimazione();
     stato.fase = 'trascinamento';
     stato.pointerId = e.pointerId;
-    stato.xInizio = e.clientX;
-    stato.posizioneInizio = stato.posizione;
+    stato.ultimoX = e.clientX;
     try {
       e.currentTarget.setPointerCapture?.(e.pointerId);
     } catch {
@@ -201,10 +231,11 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
   const trascina = (e) => {
     const stato = statoRef.current;
     if (stato.fase !== 'trascinamento' || e.pointerId !== stato.pointerId) return;
-    stato.posizione = Math.min(
-      stato.massimo,
-      Math.max(0, stato.posizioneInizio + stato.xInizio - e.clientX),
-    );
+    // Incrementale: ai limiti il testo resta fermo, ma appena il
+    // dito inverte direzione lo segue subito, senza zona morta.
+    const delta = stato.ultimoX - e.clientX;
+    stato.ultimoX = e.clientX;
+    stato.posizione = Math.min(stato.massimo, Math.max(0, stato.posizione + delta));
     applica();
   };
 
@@ -223,17 +254,18 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
       onPointerDown={iniziaTrascinamento}
       onPointerMove={trascina}
       onPointerUp={fineTrascinamento}
-      onPointerCancel={fineTrascinamento}
-      onLostPointerCapture={fineTrascinamento}
+      onContextMenu={(e) => e.preventDefault()}
+      draggable={false}
       style={{
         display: 'block',
         maxWidth: '100%',
         minWidth: 0,
         overflow: 'hidden',
         whiteSpace: 'nowrap',
-        touchAction: 'pan-y',
+        touchAction: scorrevole ? 'none' : 'pan-y',
         userSelect: 'none',
         WebkitUserSelect: 'none',
+        WebkitTouchCallout: 'none',
         ...style,
       }}
     >

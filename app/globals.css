@@ -472,6 +472,12 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
 .btn.calendario-giorno { background: #e6e6e6; color: #000; border: 1px solid #4d0000; }
 .btn.calendario-giorno.calendario-oggi { background: #4d0000; color: #fff; }
 
+/* Pop-up timer fuori programmazione: bordo superiore o inferiore
+   dell'app, senza riferimento ad alcuna barra. Swipe giù/su sul
+   pop-up lo sposta; altezza fissa 40px, margine 6px dal bordo. */
+.timer-allenamento-popup { top: calc(env(safe-area-inset-top) + 6px); transition: top .28s ease; }
+.timer-allenamento-popup-basso { top: calc(100vh - 46px - env(safe-area-inset-bottom)); top: calc(100dvh - 46px - env(safe-area-inset-bottom)); }
+
 /* Timer Allenamento finito: flash bordeaux/bianco finché non si
    ferma/resetta, sia normale in programmazione sia pop-up fuori. */
 @keyframes timer-allenamento-flash { 0%, 100% { background: #4d0000; color: #fff; } 50% { background: #fff; color: #4d0000; } }
