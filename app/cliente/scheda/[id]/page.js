@@ -18,7 +18,7 @@ import FiligranaLogo from '../../../../components/FiligranaLogo';
 import PulsanteRefresh from '../../../../components/PulsanteRefresh';
 import { caricaTutteLeRighe } from '../../../../lib/paginazione-supabase';
 import { risolutoreAlimenti, unisciDatabaseAlimenti } from '../../../../lib/alimenti';
-import { giornataPerDiario, giornateSalvateCanoniche, normalizzaGiornataSalvata, normalizzaGiornateSalvate, nuovaMetaGiornateSalvate, revisioneGiornateSalvate } from '../../../../lib/giornate-salvate';
+import { giornataPerDiario, giornataRinominata, giornateSalvateCanoniche, normalizzaGiornataSalvata, normalizzaGiornateSalvate, nuovaMetaGiornateSalvate, revisioneGiornateSalvate } from '../../../../lib/giornate-salvate';
 import { avvisaCoach } from '../../../../lib/notifica-coach-client';
 import {
   alimentiPersonalizzatiCanonici,
@@ -483,7 +483,8 @@ export default function SchedaCliente() {
   const rinominaGiornataSalvata = (indice, nome) => {
     const base = datiRef.current || dati;
     if (!base) return;
-    aggiornaGiornateSalvate((base.giornateAlimentari || []).map((g, j) => (j === indice ? { ...g, riga: nome } : g)));
+    // Rinomina: solo il titolo, la riga macro collegata resta.
+    aggiornaGiornateSalvate((base.giornateAlimentari || []).map((g, j) => (j === indice ? giornataRinominata(g, nome) : g)));
   };
   const salvaGiornataNelDiario = (giornata, data) => {
     const base = datiRef.current || dati;
