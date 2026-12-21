@@ -149,6 +149,72 @@ create unique index if not exists appuntamenti_calendario_coach_nome_uidx
   on public.appuntamenti_calendario_coach (nome_normalizzato)
   where cliente_id is null and nome_normalizzato is not null and nome_normalizzato <> '';
 
+-- Sync check editor -> calendario: con programmazione la fonte è
+-- prossimoCheck della scheda più recente; cambiando/cancellando il
+-- check in editor la vecchia riga solo-calendario viene eliminata.
+-- Dettaglio e RPC allineate: migrazione
+-- 20261221_sync_check_editor_calendario.sql.
+create or replace function public.sincronizza_calendario_da_scheda()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  cliente uuid;
+  ultima_id uuid;
+  ultima_dati jsonb;
+  check_cambiato boolean := false;
+begin
+  if tg_op = 'UPDATE' then
+    check_cambiato := (old.dati -> 'prossimoCheck') is distinct from (new.dati -> 'prossimoCheck');
+  end if;
+  foreach cliente in array array(
+    select distinct c from unnest(array[
+      case when tg_op in ('UPDATE', 'DELETE') then old.cliente_id end,
+      case when tg_op in ('INSERT', 'UPDATE') then new.cliente_id end
+    ]) c where c is not null
+  ) loop
+  select s.id, s.dati into ultima_id, ultima_dati
+  from public.schede s
+  where s.cliente_id = cliente
+    and coalesce(s.dati ->> 'cestinata', 'false') <> 'true'
+  order by
+    case
+      when s.dati ->> 'dataScheda' ~ '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])'
+        then substring(s.dati ->> 'dataScheda' from 1 for 10)::date
+      when s.dati ->> 'dataScheda' ~ '^(0[1-9]|[12][0-9]|3[01])[-/](0[1-9]|1[0-2])[-/][0-9]{4}$'
+        then make_date(
+          substring(s.dati ->> 'dataScheda' from 7 for 4)::integer,
+          substring(s.dati ->> 'dataScheda' from 4 for 2)::integer,
+          substring(s.dati ->> 'dataScheda' from 1 for 2)::integer
+        )
+    end desc nulls last,
+    s.created_at desc nulls last,
+    s.id desc
+  limit 1;
+  if ultima_id is not null and (
+    (ultima_dati -> 'prossimoCheck' ->> 'data')
+      ~ '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+    or (tg_op = 'UPDATE' and cliente = new.cliente_id and ultima_id = new.id and check_cambiato)
+  ) then
+    delete from public.appuntamenti_calendario_coach
+    where cliente_id = cliente;
+  end if;
+  end loop;
+  return case when tg_op = 'DELETE' then old else new end;
+end;
+$$;
+drop trigger if exists sincronizza_calendario_da_scheda on public.schede;
+create trigger sincronizza_calendario_da_scheda
+  after insert or update of dati, cliente_id or delete on public.schede
+  for each row
+  execute function public.sincronizza_calendario_da_scheda();
+revoke all on function public.sincronizza_calendario_da_scheda()
+  from public, anon, authenticated;
+grant execute on function public.sincronizza_calendario_da_scheda()
+  to service_role;
+
 alter table public.profiles enable row level security;
 alter table public.schede enable row level security;
 alter table public.checks enable row level security;
