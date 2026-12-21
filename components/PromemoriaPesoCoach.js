@@ -62,6 +62,11 @@ export default function PromemoriaPesoCoach({
   const [posizioneConferma, setPosizioneConferma] = useState(null);
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState(false);
+  useEffect(() => {
+    const chiudi = (e) => { if (!e.target.closest('[data-popup-sul-posto]')) setConfermaRimuoviId(null); };
+    document.addEventListener('mousedown', chiudi); document.addEventListener('touchstart', chiudi);
+    return () => { document.removeEventListener('mousedown', chiudi); document.removeEventListener('touchstart', chiudi); };
+  }, []);
   const vistaRipristinataRef = useRef(false);
   const toccoRotellaRef = useRef(null);
 
@@ -302,7 +307,7 @@ export default function PromemoriaPesoCoach({
                   <div
                     role="alertdialog"
                     aria-label={`Rimuovere ${nomeCliente(cliente)} dal promemoria`}
-                    data-no-pull-refresh
+                    data-no-pull-refresh data-popup-sul-posto
                     style={{ position: 'absolute', right: 0, top: 'calc(100% + 7px)', zIndex: 1000, width: 260, maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box', background: '#fff', border: '1px solid #4d0000', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.28)', padding: 10, color: '#000' }}
                   >
                     <span aria-hidden="true" style={{ position: 'absolute', ...(posizioneConferma?.sopra ? { bottom: -6, borderBottom: '1px solid #4d0000', borderRight: '1px solid #4d0000' } : { top: -6, borderTop: '1px solid #4d0000', borderLeft: '1px solid #4d0000' }), right: 12, width: 10, height: 10, background: '#fff', transform: 'rotate(45deg)' }} />
