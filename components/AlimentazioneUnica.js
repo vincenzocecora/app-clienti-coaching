@@ -38,7 +38,7 @@ const isoOggi = () => {
 // Card Alimentazione nella HOME, stessi colori di Programmazioni:
 // testata su fondo bordeaux con bordo bianco, titolo bianco e logo
 // in rilievo a destra; sotto, riquadro bianco/argento a menu
-// tendina con tasti GENERATORE/CALCOLATRICE e target macro della
+// tendina con tasti GENERATORE MACRO/CALCOLATRICE MACRO e target macro della
 // programmazione attiva oggi. A tendina chiusa resta solo la
 // testata bordeaux, come Programmazioni.
 export function CardAlimentazioneHome({ schede, onApri }) {
@@ -58,8 +58,9 @@ export function CardAlimentazioneHome({ schede, onApri }) {
     borderRadius: 8,
     padding: '10px 4px',
     fontWeight: 800,
-    fontSize: 12,
-    letterSpacing: '0.5px',
+    fontSize: 11,
+    letterSpacing: '0.2px',
+    whiteSpace: 'nowrap',
     color: '#4d0000',
     cursor: scaduta ? 'not-allowed' : 'pointer',
     opacity: scaduta ? 0.5 : 1,
@@ -75,8 +76,8 @@ export function CardAlimentazioneHome({ schede, onApri }) {
       <Tendina aperto={aperto}>
         <div className="contenuto-alimentazione" style={{ margin: '0 10px 10px', borderRadius: 12, padding: 10 }}>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('generatore')} style={tasto}>GENERATORE</button>
-            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}>CALCOLATRICE</button>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('generatore')} style={tasto}>GENERATORE MACRO</button>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}>CALCOLATRICE MACRO</button>
           </div>
           <div className="target-alimentazione" style={{ marginTop: 10, borderRadius: 8, padding: '10px 12px' }}>
             <div className="titolo-target-alimentazione" style={{ fontSize: 14.5, letterSpacing: '0.5px' }}>
