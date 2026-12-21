@@ -199,7 +199,6 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
         if (salvato.risultato && Array.isArray(salvato.risultato.generati) && salvato.risultato.totali) setRisultato(salvato.risultato);
         if (Array.isArray(salvato.temporanei)) setTemporanei(salvato.temporanei.filter((a) => a && a.nome));
         if (salvato.personalizzato && typeof salvato.personalizzato === 'object') setPersonalizzato({ nome: '', c: '', p: '', g: '', ...salvato.personalizzato });
-        if (typeof salvato.salvateAperte === 'boolean') setSalvateAperte(salvato.salvateAperte);
       }
     } catch { /* stato locale illeggibile: si riparte dai valori iniziali */ }
     setStatoCaricato(true);
@@ -209,10 +208,10 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
     try {
       window.localStorage.setItem(
         `generatore-stato:${window.location.pathname}`,
-        JSON.stringify({ rigaIdx, scelti, risultato, temporanei, personalizzato, salvateAperte }),
+        JSON.stringify({ rigaIdx, scelti, risultato, temporanei, personalizzato }),
       );
     } catch { /* spazio locale pieno o non disponibile: i dati restano in pagina */ }
-  }, [statoCaricato, rigaIdx, scelti, risultato, temporanei, personalizzato, salvateAperte]);
+  }, [statoCaricato, rigaIdx, scelti, risultato, temporanei, personalizzato]);
 
   const riga = righe[Math.min(rigaIdx, Math.max(0, righe.length - 1))] || {};
   const target = {

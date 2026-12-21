@@ -161,7 +161,7 @@ function ValoriDatabase({ alimento }) {
   );
 }
 
-export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati, onSalvaGiornate }) {
+export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati, onSalvaGiornate, onEliminaGiornate, onSalvaDiario }) {
   const oggi = isoData(new Date());
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
   // Tendine pasti aperte/chiuse per giornata: restano come lasciate
@@ -190,6 +190,11 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const [creaAperto, setCreaAperto] = useState(false);
   const [reportAperto, setReportAperto] = useState(false);
   const [databaseAperto, setDatabaseAperto] = useState(false);
+  const [giornateAperte, setGiornateAperte] = useState(false);
+  const [giornataDiario, setGiornataDiario] = useState(null);
+  const [calendarioDiario, setCalendarioDiario] = useState(null);
+  const [confermaDiario, setConfermaDiario] = useState(null);
+  const [giornataDaEliminare, setGiornataDaEliminare] = useState(null);
   const [ricercaDatabase, setRicercaDatabase] = useState('');
   const [temporanei, setTemporanei] = useState([]);
   const [scostamentoGiorni, setScostamentoGiorni] = useState(0);
@@ -849,14 +854,61 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       </div>
       {(dati.giornateAlimentari || []).length > 0 && (
         <div style={{ ...riquadro, marginTop: 8 }}>
-          <div style={titolo}>GIORNATE SALVATE ({(dati.giornateAlimentari || []).length})</div>
+          <button type="button" onClick={() => setGiornateAperte(!giornateAperte)} style={{ ...titolo, width: '100%', textAlign: 'left', border: 'none', cursor: 'pointer' }}>{giornateAperte ? '▾' : '▸'} GIORNATE SALVATE ({(dati.giornateAlimentari || []).length})</button>
+          <Tendina aperto={giornateAperte}>
           <div style={corpo}>
             {(dati.giornateAlimentari || []).map((giornata, i) => (
               <div key={i} style={{ marginBottom: 8, fontSize: 12.5, ...(i > 0 ? { borderTop: '1px solid #b4b4b4', paddingTop: 8 } : {}) }}>
-                <strong style={{ color: '#4d0000' }}>{giornata.riga || 'Giornata'}</strong> — <strong>K</strong>{Math.round(giornata.totali?.kcal || 0)} <strong>C</strong>{Math.round(giornata.totali?.c || 0)} <strong>P</strong>{Math.round(giornata.totali?.p || 0)} <strong>G</strong>{Math.round(giornata.totali?.g || 0)}
+                <strong style={{ color: '#4d0000' }}>{giornata.riga || 'Giornata'}</strong> — <strong>K</strong>{Math.round(giornata.totali?.kcal || 0)} <strong>C</strong>{Math.round(giornata.totali?.c || 0)} <strong>P</strong>{Math.round(giornata.totali?.p || 0)} <strong>G</strong>{Math.round(giornata.totali?.g || 0)} {onSalvaDiario && ['OGGI','DATA'].map((etichetta) => <button key={etichetta} type="button" aria-label={`Salva diario ${etichetta.toLowerCase()}`} onClick={() => { setGiornataDiario(giornata); if (etichetta === 'OGGI') setConfermaDiario(new Date().toLocaleDateString('en-CA')); else setCalendarioDiario(new Date()); }} style={{ background: 'none', border: 'none', padding: 0, marginLeft: 6, cursor: 'pointer', verticalAlign: 'middle' }}><svg width="34" height="34" viewBox="0 0 34 34"><rect x="2" y="4" width="30" height="27" rx="4" fill="#4d0000"/><rect x="5" y="11" width="24" height="17" fill="#fff"/><text x="17" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#000">{etichetta}</text></svg></button>)}{onEliminaGiornate && <button type="button" onClick={() => setGiornataDaEliminare(i)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', marginLeft: 6, padding: 0 }}>×</button>}
                 {(giornata.pasti || []).map((x, j) => <div key={j}><strong>{x.pasto}:</strong> {(x.alimenti || []).map((a) => `${a.nome} ${a.grammi}g`).join(' · ')}</div>)}
               </div>
             ))}
+          </div>
+          </Tendina>
+        </div>
+      )}
+
+      {calendarioDiario && (
+        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
+          <div onTouchStart={(e) => { e.currentTarget.dataset.x = e.touches[0].clientX; }} onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - Number(e.currentTarget.dataset.x || 0); if (Math.abs(dx) > 40) setCalendarioDiario(new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() + (dx < 0 ? 1 : -1), 1)); }} style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 800, color: '#4d0000' }}>
+              <button type="button" className="btn calendario-mese" onClick={() => setCalendarioDiario(new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() - 1, 1))}>‹</button>
+              <span>{calendarioDiario.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</span>
+              <button type="button" className="btn calendario-mese" onClick={() => setCalendarioDiario(new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() + 1, 1))}>›</button>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, marginTop: 14 }}>
+              {['LUN','MAR','MER','GIO','VEN','SAB','DOM'].map((giorno) => <div key={giorno} style={{ fontSize: 11, fontWeight: 800, color: '#888' }}>{giorno}</div>)}
+              {Array.from({ length: (new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth(), 1).getDay() + 6) % 7 }).map((_, i) => <div key={`vuoto-${i}`} />)}
+              {Array.from({ length: new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() + 1, 0).getDate() }, (_, i) => i + 1).map((giorno) => {
+                const data = new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth(), giorno).toLocaleDateString('en-CA');
+                const oggi = data === new Date().toLocaleDateString('en-CA');
+                return <button key={giorno} type="button" className={`btn calendario-giorno${oggi ? ' calendario-oggi' : ''}`} style={{ padding: '8px 0' }} onClick={() => { setCalendarioDiario(null); setConfermaDiario(data); }}>{giorno}</button>;
+              })}
+            </div>
+            <button type="button" className="btn calendario-annulla" style={{ width: '100%', marginTop: 14 }} onClick={() => setCalendarioDiario(null)}>Annulla</button>
+          </div>
+        </div>
+      )}
+      {confermaDiario && (
+        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
+          <div style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center' }}>
+            <div style={{ fontWeight: 800, color: '#4d0000' }}>Salvare nel diario del {confermaDiario.split('-').reverse().join('-')}?</div>
+            <div style={{ fontSize: 12, color: '#888', marginTop: 8 }}>Il salvataggio sostituisce tutte le cose segnate.</div>
+            <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+              <button type="button" className="btn secondario" style={{ flex: 1 }} onClick={() => setConfermaDiario(null)}>Annulla</button>
+              <button type="button" className="btn" style={{ flex: 1 }} onClick={() => { const data = confermaDiario; setConfermaDiario(null); onSalvaDiario(giornataDiario, data); setGiornataDiario(null); }}>Conferma</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {giornataDaEliminare !== null && (
+        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
+          <div style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center' }}>
+            <div style={{ fontWeight: 800, color: '#4d0000' }}>Eliminare la giornata salvata?</div>
+            <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+              <button type="button" onClick={() => setGiornataDaEliminare(null)} style={{ flex: 1, background: '#fff', color: '#000', border: '1px solid #4d0000', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Annulla</button>
+              <button type="button" onClick={() => { const indice = giornataDaEliminare; setGiornataDaEliminare(null); onEliminaGiornate(indice); }} style={{ flex: 1, background: 'linear-gradient(90deg,#3a0000,#4d0000 50%,#3a0000)', color: '#fff', border: 'none', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Elimina</button>
+            </div>
           </div>
         </div>
       )}
