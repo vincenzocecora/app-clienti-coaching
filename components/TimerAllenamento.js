@@ -83,11 +83,12 @@ export default function TimerAllenamento() {
 }
 
 // Fuori dalla programmazione: piccolo pop-up sopra ogni cosa,
-// finché il timer è attivo/finito. Sta al bordo superiore o
-// inferiore dell'app, senza riferimento ad alcuna barra: swipe
-// col dito sul pop-up verso il basso lo sposta sul bordo
-// inferiore, swipe verso l'alto lo riporta sotto il bordo
-// superiore. La posizione resta salvata. In pausa il pop-up
+// finché il timer è attivo/finito. Parte dal bordo inferiore
+// dell'app, senza riferimento ad alcuna barra: swipe col dito
+// sul pop-up verso l'alto lo sposta sotto il bordo superiore,
+// swipe verso il basso lo riporta sul bordo inferiore. Dito sul
+// pop-up: niente pull-to-refresh (data-no-pull-refresh); fuori
+// dal pop-up il refresh tirando giù resta quello di sempre. In pausa il pop-up
 // resta; col reset (stato fermo) scompare. Sulla programmazione
 // non compare (lì c'è quello normale).
 export function TimerAllenamentoPopup() {
@@ -133,6 +134,7 @@ export function TimerAllenamentoPopup() {
       role="timer"
       aria-label={`Timer allenamento ${formattaTimer(timer.rimasti)}`}
       data-posizione-popup-timer={basso ? 'basso' : 'alto'}
+      data-no-pull-refresh="1"
       className={`no-stampa timer-allenamento-popup${basso ? ' timer-allenamento-popup-basso' : ''}${finito ? ' timer-allenamento-finito' : ''}`}
       onPointerDown={inizioGesto}
       onPointerMove={muoviGesto}
@@ -156,6 +158,7 @@ export function TimerAllenamentoPopup() {
         boxShadow: '0 6px 18px rgba(0,0,0,.35)',
         whiteSpace: 'nowrap',
         touchAction: 'none',
+        overscrollBehavior: 'none',
         userSelect: 'none',
         WebkitUserSelect: 'none',
       }}
