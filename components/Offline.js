@@ -33,14 +33,14 @@ export default function Offline() {
     setOnline(navigator.onLine);
     if (navigator.onLine) sincronizzaCoda();
 
-    // Il pop-up ⚠️ Offline compare fisso al centro appena sotto la barra
-    // solo se la rete manca da più di 30 secondi (dall'apertura, se già
+    // Il pop-up ⚠️ Offline compare fisso al centro appena sotto le
+    // barre sticky solo se la rete manca da più di 30 secondi (dall'apertura, se già
     // offline, o da quando la rete cade) e sparisce appena si torna online.
     // L'inizio del periodo offline resta nella sessione: refresh, Indietro
     // (anche da cache del browser) e passaggio pannello coach/editor non
     // fanno ripartire i 30 secondi. Il componente è nel layout radice,
     // quindi vale anche su /coach e /coach/scheda/[id], sopra le loro
-    // barre sticky (z-index 500 contro 55 della barra e 60 dell'header).
+    // barre sticky (z-index 500 contro 55 delle barre).
     const CHIAVE_OFFLINE_DA = 'offline-da';
     const leggiOfflineDa = () => {
       try {
@@ -107,11 +107,12 @@ export default function Offline() {
       role="status"
       className="no-stampa"
       style={{
-        // Pop-up in sovrimpressione fisso al centro appena sotto la barra
-        // (alta 103px + safe-area): resta visibile scrollando, dopo
-        // refresh e tornando indietro, finché la rete non torna.
+        // Pop-up in sovrimpressione fisso al centro appena sotto le
+        // barre sticky (alte 50px + safe-area): resta visibile
+        // scrollando, dopo refresh e tornando indietro, finché la
+        // rete non torna.
         position: 'fixed', left: '50%', transform: 'translateX(-50%)',
-        top: 'calc(113px + env(safe-area-inset-top))', zIndex: 500,
+        top: 'calc(60px + env(safe-area-inset-top))', zIndex: 500,
         background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 22%, #4d0000 78%, #3a0000 100%)',
         color: '#fff', fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap',
         border: '1px solid #1a0000', borderRadius: 999, padding: '8px 22px',
