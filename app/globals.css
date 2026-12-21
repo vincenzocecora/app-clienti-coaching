@@ -453,7 +453,12 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
    centrale eredita questa regola senza correzioni locali. Nessuna
    regola globale sui dialog e nessun bounce sui tasti dentro i
    pop-up. */
-.popup-centrale { position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.popup-centrale { position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 20px; overscroll-behavior: none; }
+/* Scroll pop-up centrali, vecchi e futuri: pagina dietro bloccata
+   (hook unico), scorre solo l'interno del riquadro centrale, mai
+   oltre lo schermo e senza trascinare la pagina al limite. */
+[data-popup-centrale="1"] { overscroll-behavior: none; }
+[data-popup-centrale="1"] > * { max-height: calc(100dvh - 36px); overflow-y: auto; overscroll-behavior: contain; }
 .popup-centrale-riquadro { background: #fff; border: none; border-radius: 16px; padding: 20px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,.32); }
 .popup-centrale-titolo { font-size: 18px; font-weight: 800; color: #000; }
 .popup-centrale-sottotitolo { font-size: 12px; color: #888; margin-top: 8px; }
