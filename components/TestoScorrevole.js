@@ -255,6 +255,7 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
       onPointerMove={trascina}
       onPointerUp={fineTrascinamento}
       onContextMenu={(e) => e.preventDefault()}
+      data-no-pull-refresh={scorrevole ? '1' : undefined}
       draggable={false}
       style={{
         display: 'block',

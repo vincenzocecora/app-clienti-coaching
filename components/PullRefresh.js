@@ -7,6 +7,11 @@ import { useEffect, useRef, useState } from 'react';
 // freccette; rilasciando oltre la soglia la pagina si ricarica.
 // Vale per tutte le pagine, anche quelle che scorrono in un riquadro
 // a tutto schermo (home cliente, sezioni, andamento peso).
+// Regola Vincenzo 2026-12-21: il refresh non parte mai con click/dito
+// attivo su pop-up centrali (vecchi e futuri, marcati
+// data-popup-centrale="1" o .popup-centrale) ne' sulle zone marcate
+// data-no-pull-refresh (testo scorrevole con overflow, tasti P/D/M,
+// timer). Fuori da queste zone resta invariato.
 export default function PullRefresh() {
   const [distanza, setDistanza] = useState(0);
   const [ricarica, setRicarica] = useState(false);
@@ -25,10 +30,17 @@ export default function PullRefresh() {
       return document.scrollingElement || document.documentElement;
     };
 
+    const annulla = () => {
+      const s = statoRef.current;
+      s.attivo = false;
+      s.dy = 0;
+      setDistanza(0);
+    };
+
     const inizio = (e) => {
-      if (e.touches.length !== 1) return;
+      if (e.touches.length !== 1) { annulla(); return; }
       const bersaglio = e.target;
-      if (bersaglio.closest && bersaglio.closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh]')) return;
+      if (bersaglio.closest && bersaglio.closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh], [data-popup-centrale="1"], .popup-centrale')) { annulla(); return; }
       // Pull-to-refresh anche in Generatore e Calcolatrice: i dati inseriti
       // restano sempre (stato Generatore salvato in locale, diario
       // Calcolatrice salvato nella scheda), quindi ricaricare non li perde.
@@ -42,7 +54,8 @@ export default function PullRefresh() {
 
     const muovi = (e) => {
       const s = statoRef.current;
-      if (!s.attivo || e.touches.length !== 1) return;
+      if (e.touches.length !== 1) { annulla(); return; }
+      if (!s.attivo) return;
       const dy = e.touches[0].clientY - s.inizioY;
       const dx = e.touches[0].clientX - s.inizioX;
       if (dy > 0 && Math.abs(dy) > Math.abs(dx) && s.contenitore.scrollTop <= 0) {
