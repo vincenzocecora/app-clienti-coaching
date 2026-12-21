@@ -45,6 +45,7 @@ export default function TestoMessaggioChat({ testo, coloreEvidenziazione = '#4d0
       {' | '}
       <strong style={evidenziato}>{promemoria.ora}</strong>
       {'. Conferma il tuo appuntamento quì in chat. 💪🏻'}
+      {promemoria.aggiunta.split('*').map((parte, i) => i % 2 ? <strong key={i} style={evidenziato}>{parte}</strong> : parte)}
     </>
   );
 }
