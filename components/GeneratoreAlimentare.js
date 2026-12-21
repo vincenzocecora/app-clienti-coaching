@@ -494,7 +494,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
             <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
               {onSalva && <button type="button" className="btn" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => onSalva(giornataGenerata())}>Salva giornata</button>}
               {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => setConfermaDiario(new Date().toLocaleDateString('en-CA'))}>Salva diario oggi</button>}
-              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => { setDataDiario(''); const campo = document.getElementById('data-diario-generatore'); if (campo) { campo.value = ''; try { campo.showPicker(); } catch { campo.focus(); campo.click(); } } }}>Salva diario data</button>}
+              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => setCalendarioDiario(new Date())}>Salva diario data</button>}
             </div>
           </div>
         </div>
