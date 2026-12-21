@@ -17,7 +17,7 @@ import FiligranaLogo from '../../../../components/FiligranaLogo';
 import PulsanteRefresh from '../../../../components/PulsanteRefresh';
 import { caricaTutteLeRighe } from '../../../../lib/paginazione-supabase';
 import { risolutoreAlimenti, unisciDatabaseAlimenti } from '../../../../lib/alimenti';
-import { giornataPerDiario, normalizzaGiornataSalvata } from '../../../../lib/giornate-salvate';
+import { giornataPerDiario, giornateSalvateCanoniche, normalizzaGiornataSalvata, normalizzaGiornateSalvate, nuovaMetaGiornateSalvate, revisioneGiornateSalvate } from '../../../../lib/giornate-salvate';
 import { avvisaCoach } from '../../../../lib/notifica-coach-client';
 import {
   alimentiPersonalizzatiCanonici,
@@ -126,11 +126,14 @@ export default function SchedaCliente() {
       // stessa copia in ogni programmazione, precedenti e successive,
       // Cestino incluso, con revisione anti-resurrezione.
       const personalizzatiCanonici = alimentiPersonalizzatiCanonici(priorita);
+      const giornateCanoniche = giornateSalvateCanoniche(priorita, risolutoreAlimenti(unisciDatabaseAlimenti(personalizzatiCanonici.alimenti, [])));
       const condivisi = {
         diarioAlimentare: canonico.diario,
         diarioAlimentareMeta: canonico.meta,
         alimentiPersonalizzati: personalizzatiCanonici.alimenti,
         alimentiPersonalizzatiMeta: personalizzatiCanonici.meta,
+        giornateAlimentari: giornateCanoniche.giornate,
+        giornateAlimentariMeta: giornateCanoniche.meta,
       };
       schedeRef.current = (tutte || []).map((x) => ({
         ...x,
@@ -139,7 +142,7 @@ export default function SchedaCliente() {
       setSchedeCliente(schedeRef.current);
       salvaCache(`cliente:${user.id}`, { ...(leggiCache(`cliente:${user.id}`) || {}), schede: schedeRef.current });
       setDati({ ...data.dati, ...condivisi });
-      if (canonico.daPropagare || personalizzatiCanonici.daPropagare) {
+      if (canonico.daPropagare || personalizzatiCanonici.daPropagare || giornateCanoniche.daPropagare) {
         condivisiDaSincronizzareRef.current = true;
         setModificato(true);
       }
@@ -181,6 +184,11 @@ export default function SchedaCliente() {
           if (revisioneAlimentiPersonalizzati(attuale.dati) <= (condivisi.alimentiPersonalizzatiMeta?.revisione || 0)) {
             datiAggiornati.alimentiPersonalizzati = condivisi.alimentiPersonalizzati;
             datiAggiornati.alimentiPersonalizzatiMeta = condivisi.alimentiPersonalizzatiMeta;
+            daScrivere = true;
+          }
+          if (revisioneGiornateSalvate(attuale.dati) <= (condivisi.giornateAlimentariMeta?.revisione || 0)) {
+            datiAggiornati.giornateAlimentari = condivisi.giornateAlimentari;
+            datiAggiornati.giornateAlimentariMeta = condivisi.giornateAlimentariMeta;
             daScrivere = true;
           }
           if (!daScrivere) { riuscita = true; break; }
@@ -225,6 +233,8 @@ export default function SchedaCliente() {
       diarioAlimentareMeta: d.diarioAlimentareMeta,
       alimentiPersonalizzati: d.alimentiPersonalizzati,
       alimentiPersonalizzatiMeta: d.alimentiPersonalizzatiMeta,
+      giornateAlimentari: d.giornateAlimentari,
+      giornateAlimentariMeta: d.giornateAlimentariMeta,
     });
     // Snapshot locale sempre aggiornato: riaprendo offline si vede l'ultima versione.
     const cache = leggiCache(`cliente:${userId}`);
@@ -251,6 +261,14 @@ export default function SchedaCliente() {
               ...pulita,
               alimentiPersonalizzati: attuale.dati.alimentiPersonalizzati || [],
               alimentiPersonalizzatiMeta: attuale.dati.alimentiPersonalizzatiMeta,
+            };
+            adottati = true;
+          }
+          if (revisioneGiornateSalvate(attuale.dati) > revisioneGiornateSalvate(pulita)) {
+            pulita = {
+              ...pulita,
+              giornateAlimentari: attuale.dati.giornateAlimentari || [],
+              giornateAlimentariMeta: attuale.dati.giornateAlimentariMeta,
             };
             adottati = true;
           }
@@ -431,40 +449,40 @@ export default function SchedaCliente() {
     setModificato(true);
   };
   // Handler giornate salvate condivisi e nominati: Generatore e
-  // Calcolatrice ricevono gli stessi, con lo stesso schema unico
+  // Calcolatrice ricevono gli stessi, giornate uniche per cliente
+  // in tutte le programmazioni, con lo stesso schema unico
   // (snapshot nutrizionale + grammi esatti) normalizzato qui una
   // volta sola, anche per le vecchie giornate senza snapshot.
   const risolviAlimentoScheda = (base) => risolutoreAlimenti(
     unisciDatabaseAlimenti(base?.alimentiPersonalizzati || [], []),
   );
+  const aggiornaGiornateSalvate = (elenco) => {
+    const base = datiRef.current || dati;
+    if (!base) return;
+    const giornateAlimentari = normalizzaGiornateSalvate(elenco, risolviAlimentoScheda(base));
+    const giornateAlimentariMeta = nuovaMetaGiornateSalvate(base.giornateAlimentariMeta);
+    schedeRef.current = schedeRef.current.map((x) => ({
+      ...x,
+      dati: { ...(x.dati || {}), giornateAlimentari, giornateAlimentariMeta },
+    }));
+    condivisiDaSincronizzareRef.current = true;
+    setDati({ ...base, giornateAlimentari, giornateAlimentariMeta });
+    setModificato(true);
+  };
   const salvaGiornataSalvata = (giornata) => {
     const base = datiRef.current || dati;
     if (!base) return;
-    setDati({
-      ...base,
-      giornateAlimentari: [
-        ...(base.giornateAlimentari || []),
-        normalizzaGiornataSalvata(giornata, risolviAlimentoScheda(base)),
-      ],
-    });
-    setModificato(true);
+    aggiornaGiornateSalvate([...(base.giornateAlimentari || []), giornata]);
   };
   const eliminaGiornataSalvata = (indice) => {
     const base = datiRef.current || dati;
     if (!base) return;
-    setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== indice) });
-    setModificato(true);
+    aggiornaGiornateSalvate((base.giornateAlimentari || []).filter((_, j) => j !== indice));
   };
   const rinominaGiornataSalvata = (indice, nome) => {
     const base = datiRef.current || dati;
     if (!base) return;
-    setDati({
-      ...base,
-      giornateAlimentari: (base.giornateAlimentari || []).map((g, j) => (j === indice
-        ? normalizzaGiornataSalvata({ ...g, riga: nome }, risolviAlimentoScheda(base))
-        : g)),
-    });
-    setModificato(true);
+    aggiornaGiornateSalvate((base.giornateAlimentari || []).map((g, j) => (j === indice ? { ...g, riga: nome } : g)));
   };
   const salvaGiornataNelDiario = (giornata, data) => {
     const base = datiRef.current || dati;

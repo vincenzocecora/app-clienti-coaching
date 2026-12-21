@@ -148,6 +148,8 @@ export default function EditorScheda() {
           if (attuale.dati.diarioAlimentareMeta !== undefined) pulita.diarioAlimentareMeta = attuale.dati.diarioAlimentareMeta;
           if (attuale.dati.alimentiPersonalizzati !== undefined) pulita.alimentiPersonalizzati = attuale.dati.alimentiPersonalizzati;
           if (attuale.dati.alimentiPersonalizzatiMeta !== undefined) pulita.alimentiPersonalizzatiMeta = attuale.dati.alimentiPersonalizzatiMeta;
+          if (attuale.dati.giornateAlimentari !== undefined) pulita.giornateAlimentari = attuale.dati.giornateAlimentari;
+          if (attuale.dati.giornateAlimentariMeta !== undefined) pulita.giornateAlimentariMeta = attuale.dati.giornateAlimentariMeta;
         }
       } catch { /* lettura fallita: si salva come prima */ }
       ({ error } = await supabase.from('schede').update({ dati: pulita, updated_at: new Date().toISOString() }).eq('id', params.id));

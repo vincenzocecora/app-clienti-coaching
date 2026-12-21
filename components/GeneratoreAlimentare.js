@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
 import { kcalDaMacro } from '../lib/scheda';
 import { arricchisciAlimento } from '../lib/nutrienti';
 import {
@@ -319,7 +320,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
           <div style={{ display: 'flex', gap: 5, marginTop: 5 }}>
             <input placeholder="Nome" value={personalizzato.nome} onChange={(e) => { setPersonalizzato({ ...personalizzato, nome: e.target.value }); setErrorePersonalizzato(''); }} style={{ fontSize: 13, padding: '2px 6px', flex: 1, minWidth: 0, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000' }} />
             {['c', 'p', 'g'].map((k) => (
-              <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={personalizzato[k]} onChange={(e) => setPersonalizzato({ ...personalizzato, [k]: e.target.value })} style={{ fontSize: 13, padding: '2px 4px', width: 44, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000' }} />
+              <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={personalizzato[k]} onChange={(e) => setPersonalizzato({ ...personalizzato, [k]: pulisciNumeroNonNegativo(e.target.value) })} style={{ fontSize: 13, padding: '2px 4px', width: 44, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000' }} />
             ))}
             <button type="button" aria-label="Aggiungi alimento" style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', height: 31, fontSize: 13, fontWeight: 800, cursor: 'pointer' }} onClick={() => {
               const errore = erroreNomeAlimentoCreato(personalizzato.nome, extra);
@@ -363,7 +364,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
                         aria-label={`Grammi ${a.nome}`}
                         onFocus={selezionaGrammatura}
                         onClick={selezionaGrammatura}
-                        onBlur={(e) => modificaGrammiGenerati(pasto, a.nome, e.target.value)}
+                        onBlur={(e) => modificaGrammiGenerati(pasto, a.nome, pulisciNumeroNonNegativo(e.target.value))}
                         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
                         style={{ width: 44, height: 16, lineHeight: 1, fontSize: 11, padding: '0 3px', textAlign: 'right', background: 'transparent', color: '#000', border: a.fissato ? '2px solid #b4b4b4' : '1px solid #aaa', borderRadius: 3, boxSizing: 'border-box', fontWeight: 800 }}
                       />
