@@ -25,19 +25,19 @@ function RotellaTimer({ valore, valori, onChange, etichetta }) {
   // valore coincidono già e non si combatte col dito.
   useEffect(() => {
     if (!ref.current) return;
-    const idx = Math.round(ref.current.scrollTop / 21);
-    if (valori[idx] !== valore) ref.current.scrollTop = Math.max(0, valori.indexOf(valore)) * 21;
+    const idx = Math.round(ref.current.scrollTop / 17);
+    if (valori[idx] !== valore) ref.current.scrollTop = Math.max(0, valori.indexOf(valore)) * 17;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valore]);
   return (
     <span data-rotella-timer="1" ref={ref} aria-label={etichetta}
-      onScroll={(e) => { const idx = Math.max(0, Math.min(valori.length - 1, Math.round(e.currentTarget.scrollTop / 21))); const v = valori[idx]; if (v !== valore) onChange(v); }}
-      style={{ display: 'inline-block', width: 42, height: 42, overflowY: 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain', touchAction: 'pan-y', background: '#fff', borderRadius: 6, scrollbarWidth: 'none', verticalAlign: 'middle' }}>
-      <span style={{ display: 'block', height: 10.5 }} />
+      onScroll={(e) => { const idx = Math.max(0, Math.min(valori.length - 1, Math.round(e.currentTarget.scrollTop / 17))); const v = valori[idx]; if (v !== valore) onChange(v); }}
+      style={{ display: 'inline-block', width: 42, height: 34, overflowY: 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain', touchAction: 'pan-y', background: '#fff', borderRadius: 6, scrollbarWidth: 'none', verticalAlign: 'middle' }}>
+      <span style={{ display: 'block', height: 8.5 }} />
       {valori.map((n) => (
-        <span key={n} style={{ display: 'block', height: 21, lineHeight: '21px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: 11, fontWeight: 800, color: n === valore ? '#4d0000' : '#bbb' }}>{String(n).padStart(2, '0')}</span>
+        <span key={n} style={{ display: 'block', height: 17, lineHeight: '17px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: 9.5, fontWeight: 800, color: n === valore ? '#4d0000' : '#bbb' }}>{String(n).padStart(2, '0')}</span>
       ))}
-      <span style={{ display: 'block', height: 10.5 }} />
+      <span style={{ display: 'block', height: 8.5 }} />
     </span>
   );
 }
@@ -63,9 +63,9 @@ function TastoPlayPausa({ stato, altezza = 28, dimensioneIcona = 15 }) {
 }
 
 // Visualizzazione normale sulla programmazione (barra Allenamento).
-// Riquadri alti quanto la barra (42px: icona refresh 22 + padding
-// 10+10), font interno ridotto insieme; margine verticale -10
-// compensa il padding della barra così i riquadri la riempiono
+// Riquadri e tasti alti 34px, centrati nella barra (42px: icona
+// refresh 22 + padding 10+10), font interno ridotto insieme a
+// 9.5; margine verticale -10 compensa il padding della barra
 // senza allungarla. Pop-up fuori programmazione invariato.
 export default function TimerAllenamento() {
   const timer = useTimer();
@@ -77,11 +77,11 @@ export default function TimerAllenamento() {
   return (
     <span className={finito ? 'timer-allenamento-finito' : undefined} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 42, margin: '-10px 0', borderRadius: 6, padding: '0 2px', background: finito ? undefined : 'transparent' }}>
       <RotellaTimer valore={timer.minuti} valori={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} etichetta="Minuti timer" onChange={(v) => impostaTimer(v, timer.secondi)} />
-      <span style={{ color: '#fff', fontWeight: 800, fontSize: 11, lineHeight: 1 }}>:</span>
+      <span style={{ color: '#fff', fontWeight: 800, fontSize: 9.5, lineHeight: 1 }}>:</span>
       <RotellaTimer valore={timer.secondi} valori={[0, 15, 30, 45]} etichetta="Secondi timer" onChange={(v) => impostaTimer(timer.minuti, v)} />
-      <span style={{ color: '#fff', fontWeight: 800, fontSize: 11, minWidth: 42, textAlign: 'center' }}>{formattaTimer(timer.rimasti)}</span>
-      <TastoPlayPausa stato={timer.stato} altezza={42} dimensioneIcona={13} />
-      <button type="button" data-bounce="0" onClick={resettaTimer} style={{ ...btn, height: 42, fontSize: 11 }} aria-label="Reset timer">↺</button>
+      <span style={{ color: '#fff', fontWeight: 800, fontSize: 9.5, minWidth: 42, textAlign: 'center' }}>{formattaTimer(timer.rimasti)}</span>
+      <TastoPlayPausa stato={timer.stato} altezza={34} dimensioneIcona={11} />
+      <button type="button" data-bounce="0" onClick={resettaTimer} style={{ ...btn, height: 34, fontSize: 9.5 }} aria-label="Reset timer">↺</button>
     </span>
   );
 }
