@@ -13,6 +13,10 @@ import TestoMessaggioChat from '../../components/TestoMessaggioChat';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import CalendarioCoach from '../../components/CalendarioCoach';
 import PromemoriaPesoCoach from '../../components/PromemoriaPesoCoach';
+import FiligranaLogo from '../../components/FiligranaLogo';
+import PulsanteRefresh from '../../components/PulsanteRefresh';
+import { useChiusuraClickFuori } from '../../lib/chiusura-click-fuori';
+import { motivoPushNonConsegnata } from '../../lib/testo-errori-push';
 import { fetchAutenticata } from '../../lib/sessione-api';
 import { controllaNotificaCoachCheck20 } from '../../lib/notifica-coach-check-20-client';
 import { dataIsoValida, nomeCalendarioValido, normalizzaNomeCalendario, oraValida } from '../../lib/calendario-coach';
@@ -76,11 +80,7 @@ export default function Coach() {
   const [ricerca, setRicerca] = useState('');
   const [ordinamento, setOrdinamento] = useState('iscrizione');
   const [menuOrdina, setMenuOrdina] = useState(false);
-  useEffect(() => {
-    const chiudi = (e) => { if (!e.target.closest('[data-popup-sul-posto]')) { setSessoPopupId(null); setMenuOrdina(false); } };
-    document.addEventListener('mousedown', chiudi); document.addEventListener('touchstart', chiudi);
-    return () => { document.removeEventListener('mousedown', chiudi); document.removeEventListener('touchstart', chiudi); };
-  }, []);
+  useChiusuraClickFuori(() => { setSessoPopupId(null); setMenuOrdina(false); });
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [promemoriaPesoAperto, setPromemoriaPesoAperto] = useState(false);
   const promemoriaPesoRipristinatoRef = useRef(false);
@@ -661,19 +661,7 @@ export default function Coach() {
       setChatDraft((correnti) => (correnti[clienteId] === bozza ? { ...correnti, [clienteId]: '' } : correnti));
       const push = dati?.push;
       if (push && !push.inviate) {
-        const motivi = {
-          'nessuna-subscription-attiva': 'il cliente non ha le notifiche attive sul telefono',
-          'vapid-mancanti': 'chiavi notifiche mancanti sul server',
-          'vapid-non-valide': 'chiavi notifiche del server non valide',
-          'vapid-non-corrispondenti': 'chiavi notifiche del server non corrispondenti',
-          'vapid-subject-non-valido': 'configurazione notifiche del server non valida',
-          'errore-lettura-subscription': 'lettura dispositivi del cliente non riuscita',
-          'cliente-non-approvato': 'cliente non approvato',
-        };
-        const motivo = motivi[push.motivo]
-          || (String(push.motivo || '').startsWith('push-service-')
-            ? `il servizio notifiche ha rifiutato l'invio (${String(push.motivo).replace('push-service-', '')})`
-            : 'motivo sconosciuto');
+        const motivo = motivoPushNonConsegnata(push.motivo);
         setChatErrore((correnti) => ({ ...correnti, [clienteId]: `Messaggio salvato in chat, ma banner non consegnato: ${motivo}.` }));
       }
       carica();
@@ -1236,7 +1224,7 @@ export default function Coach() {
 
   return (
     <div className="pannello-coach">
-      <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.09, pointerEvents: 'none', zIndex: 0 }} />
+      <FiligranaLogo />
       <div className="barra-fissa" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button type="button" className="btn secondario" onClick={() => { if (calendarioAperto) setCalendarioAperto(false); else if (promemoriaPesoAperto) { setPromemoriaPesoAperto(false); setTimeout(() => setCalendarioAperto(true), 280); } else setCalendarioAperto(true); }} title="Calendario appuntamenti" aria-label="Calendario appuntamenti" aria-expanded={calendarioAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(calendarioAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></button>
@@ -1245,7 +1233,7 @@ export default function Coach() {
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
-          <button className="btn secondario" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
+          <PulsanteRefresh className="btn secondario" dimensioneIcona={26} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
           <button data-popup-sul-posto className="btn secondario" onClick={() => setMenuOrdina(!menuOrdina)} title="Ordina clienti" aria-label="Ordina clienti" aria-expanded={menuOrdina} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(menuOrdina ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 3l4 4H9v9H7V7H4zM16 21l-4-4h3V8h2v9h3z"/></svg></button>
           {coachId && <CampanellaNotifiche userId={coachId} endpoint="/api/coach/notifiche" altezza={34} />}
           <button className="btn secondario" onClick={esci} style={{ height: 34, minHeight: 34, padding: '0 10px', display: 'flex', alignItems: 'center' }}>Esci</button>
