@@ -476,43 +476,61 @@ export default function SchedaCliente() {
     );
   }
 
-  // Menu della scheda: tre bottoni affiancati + prossimo check sotto.
+  // Menu della scheda: titolo sopra il nome, triangolo Dati/Macro/Allenamento.
+  const separatoreMenu = <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', margin: '0 -12px' }} />;
+  const sfondoBordeauxMenu = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
+  const testoBiancoSfumato = (grigio) => ({ background: `linear-gradient(90deg,${grigio} 0%,#ffffff 50%,${grigio} 100%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' });
+  const tastiMenu = [
+    { sezione: 'dati', testo: 'Dati', icona: <IconaGrafico /> },
+    { sezione: 'macro', testo: <>Macro &amp;<br />Integrazione</>, icona: <IconaPiatto /> },
+    { sezione: 'allenamento', testo: 'Allenamento', icona: <IconaBilanciere /> },
+  ];
+  const tastoMenu = ({ sezione: nomeSezione, testo, icona }) => (
+    <div key={nomeSezione} style={{ width: '42%', minWidth: 0, aspectRatio: '1 / 1', position: 'relative' }}>
+      <button type="button" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', minWidth: 0, minHeight: 0, background: sfondoBordeauxMenu, color: '#fff', border: 'none', outline: 'none', boxShadow: '0 3px 8px rgba(0,0,0,.28)', borderRadius: '50%', padding: '13% 7% 10%', fontWeight: 700, fontSize: 'clamp(11px, 3.6vw, 15px)', lineHeight: 1.12, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5%' }}>
+        <span aria-hidden="true" style={{ width: '58%', flex: '0 1 40%', minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', filter: 'drop-shadow(1.5px 2px 1px rgba(0,0,0,.55))' }}>{icona}</span>
+        <span style={{ flex: '0 0 auto' }}>{testo}</span>
+      </button>
+    </div>
+  );
   return (
     <div>
       <FiligranaLogo />
       <div className="no-stampa" style={{ position: 'relative', zIndex: 1 }}>
-        <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 16, alignItems: 'center', justifyContent: 'space-between' }}>
           <button className="btn secondario" style={{ background: 'transparent', height: 30, minHeight: 30, padding: '4px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center' }} onClick={() => router.push('/cliente')}>← TORNA AD HOME</button>
-          <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.push('/info')} style={{ flex: 1, textAlign: 'center', lineHeight: 1.05, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}><div style={{ fontSize: 17, fontWeight: 800, letterSpacing: 0.5, background: 'linear-gradient(90deg,#2d0000,#6e0000,#2d0000)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>VINCENZO CECORA</div><div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 2, background: 'linear-gradient(90deg,#787878,#d2d2d2,#787878)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>APP COACHING</div></button>
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <PulsanteRefresh style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }} />
+          <PulsanteRefresh style={{ background: sfondoBordeauxMenu, color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }} />
+        </div>
+        {separatoreMenu}
+        <div style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '14px 12px 12px' }}>
+          <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.push('/info')} style={{ width: '100%', textAlign: 'center', lineHeight: 1.08, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}>
+            <div style={{ fontSize: 21, fontWeight: 800, letterSpacing: 0.5, ...testoBiancoSfumato('#9a9a9a') }}>VINCENZO CECORA</div>
+            <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 3, marginTop: 3, ...testoBiancoSfumato('#bcbcbc') }}>APP COACHING</div>
+          </button>
+        </div>
+        {separatoreMenu}
+        <div style={{ marginTop: 14 }}>
+          <NomeData dati={dati} centro />
+        </div>
+        <div style={{ maxWidth: 560, margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'center', gap: '7%' }}>
+            {tastiMenu.slice(0, 2).map(tastoMenu)}
+          </div>
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '-3%' }}>
+            {tastoMenu(tastiMenu[2])}
           </div>
         </div>
-        <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', margin: '0 -12px 12px' }} />
-        <NomeData dati={dati} centro />
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-          {[
-            { sezione: 'dati', testo: 'Dati', icona: <IconaGrafico /> },
-            { sezione: 'macro', testo: <>Macro &amp;<br />Integrazione</>, icona: <IconaPiatto /> },
-            { sezione: 'allenamento', testo: 'Allenamento', icona: <IconaBilanciere /> },
-          ].map(({ sezione: nomeSezione, testo, icona }) => (
-            <div key={nomeSezione} style={{ flex: 1, minWidth: 0, aspectRatio: '1 / 1', position: 'relative' }}>
-              <button type="button" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', minWidth: 0, minHeight: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', outline: 'none', boxShadow: '0 3px 8px rgba(0,0,0,.28)', borderRadius: '50%', padding: '10% 4% 8%', fontWeight: 700, fontSize: 'clamp(11px, 3.6vw, 15px)', lineHeight: 1.12, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5%' }}>
-                <span aria-hidden="true" style={{ width: '72%', flex: '0 1 48%', minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', filter: 'drop-shadow(1.5px 2px 1px rgba(0,0,0,.55))' }}>{icona}</span>
-                <span style={{ flex: '0 0 auto' }}>{testo}</span>
-              </button>
-            </div>
-          ))}
-        </div>
         <div style={{ marginTop: 16 }}>
-          <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', margin: '0 -12px 12px' }} />
-          {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 17, fontWeight: 800, letterSpacing: '1px', background: 'linear-gradient(90deg,#2d0000 0%,#6e0000 50%,#2d0000 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>PROSSIMO CHECK</div>
-              <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 10, color: '#666', fontWeight: 700 }}><span>DATA</span><span>ORA</span></div>
-              <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 2, fontWeight: 700 }}><span>{formattaData(dati.prossimoCheck?.data) || '—'}</span><span>{oraValidaOvuota(dati.prossimoCheck?.ora) || '—'}</span></div>
-            </div>
-          )}
+          {separatoreMenu}
+          <div style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '16px 12px 34px', minHeight: 112, boxSizing: 'border-box' }}>
+            {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato('#9a9a9a') }}>PROSSIMO CHECK</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 12, color: '#d9d9d9', fontWeight: 700 }}><span>DATA</span><span>ORA</span></div>
+                <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 3, color: '#fff', fontWeight: 700 }}><span>{formattaData(dati.prossimoCheck?.data) || '—'}</span><span>{oraValidaOvuota(dati.prossimoCheck?.ora) || '—'}</span></div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
