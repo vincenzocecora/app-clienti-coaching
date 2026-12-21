@@ -161,7 +161,7 @@ function ValoriDatabase({ alimento }) {
   );
 }
 
-export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati }) {
+export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati, onSalvaGiornate }) {
   const oggi = isoData(new Date());
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
   // Tendine pasti aperte/chiuse per giornata: restano come lasciate
@@ -857,6 +857,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
         >
           Database alimenti
         </button>
+        {onSalvaGiornate && <button type="button" onClick={() => onSalvaGiornate({ riga: nomeRigaGiorno, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })), totali: totaleGiornata })} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Salva in giornate</button>}
       </div>
 
       {calendarioAperto && (
