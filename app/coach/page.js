@@ -1287,7 +1287,7 @@ export default function Coach() {
       </div>
       <div className="card">
         <button type="button" onClick={() => setAttiviAperti(!attiviAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
-          {attiviAperti ? '▾' : '▸'} Clienti attivi ({clientiAttivi.length} | <span style={{ display: 'inline-flex', flexDirection: 'column', verticalAlign: 'middle', fontSize: 9, lineHeight: 1.05, textAlign: 'center' }}><span>M{maschiAttivi}</span><span style={{ borderTop: '1px solid #666' }}>F{femmineAttive}</span></span>)
+          {attiviAperti ? '▾' : '▸'} Clienti attivi ({clientiAttivi.length} <span style={{ display: 'inline-flex', flexDirection: 'column', verticalAlign: 'middle', fontSize: 9, lineHeight: 1.05, textAlign: 'center' }}><span>M{maschiAttivi}</span><span style={{ borderTop: '1px solid #666' }}>F{femmineAttive}</span></span>)
         </button>
         <Tendina aperto={attiviAperti}><div style={{ marginTop: 8 }}>{clientiAttivi.map(sezioneCliente)}</div></Tendina>
       </div>
