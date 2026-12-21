@@ -71,7 +71,7 @@ for (const testo of ['+ Aggiungi riga', '+ Aggiungi cardio', '+ Aggiungi eserciz
 }
 assert.ok(css.includes('.btn.btn-aggiungi-editor { font-size: 11.5px; line-height: 1.2; min-height: 30px; padding: 4px 8px; }'), 'bottoni aggiungi piccoli');
 assert.ok(css.includes('.scheda-editor .btn.secondario.btn-aggiungi-editor { background: rgba(255,255,255,.55); color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; font-weight: 700; }'), 'aggiungi stile crea alimento calcolatrice');
-assert.ok(editor.includes('className="btn secondario btn-aggiungi-editor" onClick={() => {\n            const lettere'), 'aggiungi programma come gli altri aggiungi');
+assert.ok(editor.includes('className="btn secondario btn-aggiungi-editor" onClick={() => {\n            const prossimo'), 'aggiungi programma come gli altri aggiungi');
 
 // Prossimo check e orario stessa riga come anagrafica, x senza
 // riquadro a destra dell'orario, stesso stile x riga, cancella entrambi.
