@@ -81,7 +81,9 @@ export default function EditorScheda() {
   // Macro com'erano all'ultimo salvataggio (o al caricamento): se il
   // coach li cambia durante la programmazione, lo storico target
   // registra il cambio dalla data di salvataggio, così le giornate
-  // di diario già compilate restano sui macro di allora.
+  // di diario già compilate restano sui macro di allora. Nei primi
+  // 7 giorni dalla data programmazione niente checkpoint: sono
+  // correzioni/prove e valgono da inizio programmazione.
   const macroBaseRef = useRef(null);
   const salvataggioInCorsoRef = useRef(null);
   const chiaveInviaRef = useRef(null);
