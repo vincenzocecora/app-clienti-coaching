@@ -16,6 +16,7 @@ import ConfermaCentrale from '../../../../components/ConfermaCentrale';
 import FiligranaLogo from '../../../../components/FiligranaLogo';
 import PulsanteRefresh from '../../../../components/PulsanteRefresh';
 import { motivoPushNonConsegnata } from '../../../../lib/testo-errori-push';
+import { useBloccoScrollPopupCentrale } from '../../../../lib/blocco-scroll-popup-centrale';
 
 export default function EditorScheda() {
   const params = useParams();
@@ -29,6 +30,7 @@ export default function EditorScheda() {
   // idempotenza resta uguale nelle riprove dello stesso invio, così un
   // timeout non duplica messaggio e notifica.
   const [popUpInvia, setPopUpInvia] = useState(null);
+  useBloccoScrollPopupCentrale(Boolean(popUpInvia));
   const [confermaEliminaProgrammazione, setConfermaEliminaProgrammazione] = useState(false);
   // Cronologia delle versioni precedenti della scheda (solo in memoria,
   // si azzera uscendo dall'editor): il tasto ↩ Annulla operazione
@@ -405,7 +407,7 @@ export default function EditorScheda() {
       )}
       {popUpInvia && (
         <div
-          className="no-stampa popup-invia-coach-sfondo"
+          className="no-stampa popup-invia-coach-sfondo" data-popup-centrale="1"
           style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box' }}
           onClick={chiudiPopUpInvia}
         >

@@ -1,5 +1,7 @@
 'use client';
 
+import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
+
 // Unico pop-up centrale di conferma dell'app, stile fisso approvato
 // "Salvare nel diario" (regola Vincenzo 2026-12-21): titolo sempre
 // nero e in grassetto, didascalia/sottotitolo sempre grigio,
@@ -27,10 +29,12 @@ export default function ConfermaCentrale({
   disabilitato = false,
   children,
 }) {
+  useBloccoScrollPopupCentrale();
   return (
     <div
       role="dialog"
       aria-modal="true"
+      data-popup-centrale="1"
       aria-label={titolo}
       className={className ? `popup-centrale ${className}` : 'popup-centrale'}
       onClick={onSfondo ? (e) => { if (e.target === e.currentTarget) onSfondo(); } : undefined}

@@ -5,6 +5,8 @@ import { fetchAutenticata } from '../lib/sessione-api';
 import { registrazioneServiceWorker } from '../lib/notifiche-service-worker';
 import { attivaSubscriptionSicura } from '../lib/notifiche-subscription-client';
 import { azzeraNumerino } from '../lib/numerino-client';
+import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
+import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 
 // Campanella notifiche ricostruita da zero (2026-12-18).
 // Home cliente, destra di Aggiorna: bounce al tocco, attiva normale,
@@ -172,6 +174,7 @@ export default function CampanellaNotifiche({
   const [popUp, setPopUp] = useState(null);
   const [bounce, setBounce] = useState(0);
   const [richiestaAperta, setRichiestaAperta] = useState(false);
+  useBloccoScrollPopupCentrale(richiestaAperta);
   const [richiestaErrore, setRichiestaErrore] = useState('');
   const [rispondendo, setRispondendo] = useState(false);
   const timerPopUp = useRef(null);
@@ -191,6 +194,9 @@ export default function CampanellaNotifiche({
   }, []);
 
   useEffect(() => () => clearTimeout(timerPopUp.current), []);
+  // Tooltip campanella (pop-up a comparsa): premendo fuori scompare
+  // subito, senza aspettare il timer; regola unica hook.
+  useChiusuraClickFuori(() => { clearTimeout(timerPopUp.current); setPopUp(null); });
 
   // Cambio account stesso telefono: icona dalla scelta del nuovo.
   const utentePrecedenteRef = useRef(userId);
@@ -438,7 +444,7 @@ export default function CampanellaNotifiche({
   };
 
   return (
-    <span style={{ position: 'relative', display: 'inline-flex' }}>
+    <span data-popup-sul-posto style={{ position: 'relative', display: 'inline-flex' }}>
       {/* Bounce locale, fuori dal gestore globale (data-bounce="0"):
           l'attivazione chiama Notification.requestPermission() e
           deve partire dal tocco vero, senza il ritardo di 320ms e
@@ -474,6 +480,7 @@ export default function CampanellaNotifiche({
       {richiestaAperta && (
         <span
           className="richiesta-notifiche-sfondo"
+          data-popup-centrale="1"
           data-no-pull-refresh="1"
           style={{ position: 'fixed', inset: 0, zIndex: 450, background: 'rgba(26,0,0,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box', touchAction: 'none', overscrollBehavior: 'none' }}
         >

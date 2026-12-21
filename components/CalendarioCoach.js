@@ -7,6 +7,7 @@ import {
   nomeCalendarioValido, suggerimentiClientiCalendario, spostaMese,
 } from '../lib/calendario-coach';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
+import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 
 const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
 const MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
@@ -146,6 +147,7 @@ export default function CalendarioCoach({
   const [oraLocale, setOraLocale] = useState({}); // orario fissato scelto dal pop-up
   const [popupOra, setPopupOra] = useState(null); // { id, left, top/bottom } pop-up orario sul posto
   const [popupData, setPopupData] = useState(null); // { appuntamento, meseVista, dataSel }
+  useBloccoScrollPopupCentrale(Boolean(popupData));
   const [associa, setAssocia] = useState(null); // { id, testo, confermaId } nome manuale -> cliente elenco
   const [aggiunta, setAggiunta] = useState({ clienteId: '', nomeManuale: '', testo: '', ora: '09:00' });
   const [elencoAperto, setElencoAperto] = useState(false); // tasto tre lineette: tutti gli utenti registrati attivi e disattivati
@@ -153,7 +155,7 @@ export default function CalendarioCoach({
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState(false);
   const [adesso, setAdesso] = useState(() => new Date()); // per il nome grigio degli appuntamenti passati
-  useChiusuraClickFuori(() => { setPopupOra(null); setConfermaEliminaId(null); setMenuClienteId(null); });
+  useChiusuraClickFuori(() => { setPopupOra(null); setConfermaEliminaId(null); setPosizioneConfermaElimina(null); setMenuClienteId(null); setAssocia(null); });
   useEffect(() => {
     const timer = setInterval(() => setAdesso(new Date()), 30000);
     return () => clearInterval(timer);
@@ -610,6 +612,7 @@ export default function CalendarioCoach({
                 <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: 13, fontWeight: 700, color: coloreNome, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
                 <button
                   type="button"
+                  data-popup-sul-posto
                   aria-label={`Associa cliente ${nomeCliente(a.cliente)}`}
                   aria-expanded={associa?.id === a.cliente.id}
                   disabled={salvataggio}
@@ -629,6 +632,7 @@ export default function CalendarioCoach({
             ) : (
               <button
                 type="button"
+                data-popup-sul-posto
                 onClick={() => { setMenuClienteId(menuClienteId === a.cliente.id ? null : a.cliente.id); setConfermaEliminaId(null); setAssocia(null); }}
                 aria-expanded={menuClienteId === a.cliente.id}
                 style={{ ...stileRiquadroRiga, width: '100%', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', padding: '0 10px', cursor: 'pointer', color: '#000', overflow: 'hidden' }}
@@ -699,7 +703,7 @@ export default function CalendarioCoach({
             </div>
           )}
           {menuClienteId === a.cliente.id && a.manuale && associa?.id === a.cliente.id && confermaEliminaId !== a.cliente.id && (
-            <div style={{ marginTop: 5 }}>
+            <div data-popup-sul-posto style={{ marginTop: 5 }}>
               {associa.confermaId ? (() => {
                 const voce = vocePerCliente.get(associa.confermaId);
                 if (!voce) return null;
@@ -765,6 +769,7 @@ export default function CalendarioCoach({
           <div
             role="dialog"
             aria-modal="true"
+            data-popup-centrale="1"
             aria-label="Cambia data appuntamento"
             data-no-pull-refresh
             className="popup-calendario-coach"

@@ -9,6 +9,7 @@ import {
   nomeGiornoPromemoriaPeso,
   oraPromemoriaPesoValida,
 } from '../lib/promemoria-peso-testo';
+import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 
 const CHIAVE_VISTA_PROMEMORIA_PESO = 'promemoria-peso-vista';
 const nomeCliente = (c) => c?.nome || c?.email || 'Cliente';
@@ -62,11 +63,7 @@ export default function PromemoriaPesoCoach({
   const [posizioneConferma, setPosizioneConferma] = useState(null);
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState(false);
-  useEffect(() => {
-    const chiudi = (e) => { if (!e.target.closest('[data-popup-sul-posto]')) setConfermaRimuoviId(null); };
-    document.addEventListener('mousedown', chiudi); document.addEventListener('touchstart', chiudi);
-    return () => { document.removeEventListener('mousedown', chiudi); document.removeEventListener('touchstart', chiudi); };
-  }, []);
+  useChiusuraClickFuori(() => { setConfermaRimuoviId(null); setPosizioneConferma(null); });
   const vistaRipristinataRef = useRef(false);
   const toccoRotellaRef = useRef(null);
 
@@ -271,7 +268,7 @@ export default function PromemoriaPesoCoach({
               <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: 13, fontWeight: 700, color: '#000', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {nomeCliente(cliente)}
               </span>
-              <div style={{ position: 'relative', flex: '0 0 auto', display: 'flex' }}>
+              <div data-popup-sul-posto style={{ position: 'relative', flex: '0 0 auto', display: 'flex' }}>
                 <button
                   type="button"
                   aria-label={`Rimuovi ${nomeCliente(cliente)} dal promemoria peso`}

@@ -44,7 +44,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
     timerPennelloRef.current = null;
     setPopUpPennello(null);
   };
-  useChiusuraClickFuori(() => { setPopUpPennello(null); setPopUpInverti(null); });
+  useChiusuraClickFuori(() => { chiudiPopUpPennello(); setPopUpInverti(null); });
   const apriPopUpPennello = (pi, ei, ev) => {
     if (popUpPennello?.pi === pi && popUpPennello?.ei === ei) {
       chiudiPopUpPennello();
@@ -396,7 +396,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                   const lunghezzaMax = Math.max(34, ...vista.esercizi.map((e) => String(e.nome || '').length + String(e.tecnica || '').length * 0.8));
                   const carattere = Math.max(6, Math.floor(baseCarattere * (34 / lunghezzaMax) * 10) / 10);
                   const cella = { padding: '1px 2px', borderBottom: '1px solid #e5e5e5', whiteSpace: 'nowrap', lineHeight: 1.05, verticalAlign: 'middle' };
-                  const apri = (ev) => { ev.currentTarget.setPointerCapture?.(ev.pointerId); ev.currentTarget.dataset.xInizio = ev.clientX; const r = ev.currentTarget.getBoundingClientRect(); setPrecedenteAperto({ pi, alto: r.top }); };
+                  const apri = (ev) => { ev.currentTarget.setPointerCapture?.(ev.pointerId); ev.currentTarget.dataset.xInizio = ev.clientX; const r = ev.currentTarget.getBoundingClientRect(); setPrecedenteAperto({ pi, alto: r.top, documento: r.top + window.scrollY }); };
                   const scorri = (ev) => { const inizio = Number(ev.currentTarget.dataset.xInizio); if (!Number.isFinite(inizio)) return; const popup = document.getElementById('popup-precedente-editor-' + pi); if (popup) popup.scrollLeft = Math.max(0, inizio - ev.clientX); };
                   const chiudi = () => setPrecedenteAperto(null);
                   return (
@@ -416,8 +416,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                         <div id={`popup-precedente-editor-${pi}`}
                           className="no-stampa"
                           style={{
-                            position: 'fixed', left: '50%', transform: 'translateX(-50%)',
-                            bottom: `calc(100dvh - ${precedenteAperto.alto}px + 8px)`,
+                            position: 'absolute', left: '50%', transform: 'translate(-50%, -100%)',
+                            top: `${precedenteAperto.documento - 8}px`,
                             width: 'min(99vw, 1100px)', maxHeight: `calc(${precedenteAperto.alto}px - 16px)`,
                             overflowX: 'auto', overflowY: 'hidden', zIndex: 1000, pointerEvents: 'none',
                             background: '#f7f7f7', color: '#000', border: '2px solid #4d0000', borderRadius: 14,
