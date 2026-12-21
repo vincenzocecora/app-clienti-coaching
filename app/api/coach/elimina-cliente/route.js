@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { utenteAutorizzato } from '../../../../lib/api-auth';
+import { uuidValido } from '../../../../lib/uuid';
 
 // POST /api/coach/elimina-cliente
 // Elimina completamente un cliente: messaggi, check, schede, profilo
@@ -24,8 +25,7 @@ export async function POST(req) {
     return NextResponse.json({ errore: 'Richiesta non valida.' }, { status: 400 });
   }
   const { userId } = body || {};
-  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-  if (!UUID.test(String(userId || ''))) {
+  if (!uuidValido(userId)) {
     return NextResponse.json({ errore: 'Serve userId.' }, { status: 400 });
   }
   if (userId === user.id) {
@@ -40,11 +40,27 @@ export async function POST(req) {
     return NextResponse.json({ errore: target ? 'Non puoi eliminare un account coach.' : 'Cliente non trovato.' }, { status: target ? 403 : 404 });
   }
 
-  // Cancellazione in ordine: dispositivi notifiche,
-  // messaggi, check, schede, profilo, poi account Auth. Le prime due
-  // cadrebbero comunque in cascade col profilo, ma esplicite qui non
-  // resta nessuna subscription attiva verso un account eliminato se
-  // un passaggio successivo fallisce.
+  // Registro per la pulizia bimestrale: se l'account Auth restasse
+  // dopo la rimozione del profilo, il cron lo elimina solo quando
+  // il profilo risulta davvero assente. Se il profilo resta (per
+  // esempio cliente ancora nel Cestino dopo un errore), il cron
+  // non tocca nulla. La registrazione non blocca l'eliminazione.
+  const { error: registrazioneError } = await admin
+    .from('eliminazioni_definitive_clienti')
+    .upsert({ cliente_id: userId }, { onConflict: 'cliente_id' });
+  if (registrazioneError) {
+    console.error('Registro eliminazione definitiva fallito:', registrazioneError.code || '');
+  }
+
+  // Cancellazione in ordine: calendario/log coach, dispositivi
+  // notifiche, messaggi, check, schede, profilo, poi account Auth.
+  // Calendario e log coach vanno rimossi esplicitamente: con il
+  // nome manuale conservato resterebbero come frammenti del cliente
+  // eliminato definitivamente (o bloccherebbero il profilo).
+  const { error: calendarioError } = await admin.from('appuntamenti_calendario_coach').delete().eq('cliente_id', userId);
+  if (calendarioError) return NextResponse.json({ errore: calendarioError.message }, { status: 500 });
+  const { error: logCoachError } = await admin.from('notifica_coach_check_20_log').delete().eq('cliente_id', userId);
+  if (logCoachError) return NextResponse.json({ errore: logCoachError.message }, { status: 500 });
   const { error: subError } = await admin.from('notifiche_dispositivi').delete().eq('cliente_id', userId);
   if (subError) return NextResponse.json({ errore: subError.message }, { status: 500 });
   // I messaggi vanno eliminati prima del profilo: altrimenti il vincolo
