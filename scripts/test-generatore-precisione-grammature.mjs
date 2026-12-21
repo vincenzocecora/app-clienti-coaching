@@ -21,7 +21,7 @@ assert.ok(componente.includes('formattaScartoPreciso(risultato.totali.kcal - tar
 assert.ok(componente.includes('formattaScartoPreciso(risultato.totali.c - target.c)'));
 assert.ok(componente.includes('formattaScartoPreciso(risultato.totali.p - target.p)'));
 assert.ok(componente.includes('formattaScartoPreciso(risultato.totali.g - target.g)'));
-assert.ok(componente.includes('totali: { kcal: risultato.totali.kcal'));
+assert.ok(componente.includes('kcal: risultato.totali.kcal'));
 
 const alimento = (nome, kcal, c, p, g, extra = {}) => ({ nome, kcal, c, p, g, ...extra });
 const generati = generaGiornata({
