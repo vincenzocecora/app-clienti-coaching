@@ -34,6 +34,7 @@ export default function Coach() {
   // programmazione e promemoria già inviati (avviso solo-coach).
   const [appuntamentiSenzaScheda, setAppuntamentiSenzaScheda] = useState([]);
   const [promemoriaInviati, setPromemoriaInviati] = useState([]);
+  const [sessoPopupId, setSessoPopupId] = useState(null);
   // Promemoria peso separato: assegnazioni giorno/orario impostate
   // dal pulsante bilancia, modulo cancellabile senza intaccare
   // campanella, chat e promemoria check.
@@ -389,6 +390,12 @@ export default function Coach() {
 
   // Segna/toglie il segno "programmazione da sviluppare": il nome del
   // cliente resta arancione nel pannello finché il coach non lo toglie.
+  const cambiaSesso = async (cliente, schedeCliente, nuovo) => {
+    setSessoPopupId(null);
+    await supabase.from('profiles').update({ sesso: nuovo }).eq('id', cliente.id);
+    for (const sch of schedeCliente) await supabase.from('schede').update({ dati: { ...sch.dati, sesso: nuovo }, updated_at: new Date().toISOString() }).eq('id', sch.id);
+    carica();
+  };
   const segnaDaSviluppare = async (cliente) => {
     const nuovo = !cliente.programmazione_da_sviluppare;
     const { data: aggiornato, error } = await supabase.from('profiles').update({ programmazione_da_sviluppare: nuovo }).eq('id', cliente.id).select('id, programmazione_da_sviluppare').maybeSingle();
@@ -1062,6 +1069,16 @@ export default function Coach() {
               {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <span title="Online adesso" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: '#22c55e', marginRight: 5, verticalAlign: 'middle' }} />} {cliente.nome || cliente.email} ({mieSchede.length}){nuoviCheck > 0 && <span style={{ display: 'inline-block', background: '#e6e6e6', color: '#000', borderRadius: 10, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviCheck} {nuoviCheck === 1 ? 'nuovo' : 'nuovi'}</span>}
             </button>
           </div>
+          <div style={{ position: 'relative' }}>
+            <button type="button" onClick={() => setSessoPopupId(sessoPopupId === cliente.id ? null : cliente.id)} title="Cambia sesso M/F" aria-label="Cambia sesso M/F" style={{ background: 'none', border: 'none', padding: 0, fontSize: 13, fontWeight: 700, color: '#b4b4b4', cursor: 'pointer' }}>{(cliente.sesso || mieSchede[0]?.dati?.sesso) === 'Donna' ? 'F' : 'M'}</button>
+            {sessoPopupId === cliente.id && (
+              <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', zIndex: 50, background: '#fff', border: '2px solid #4d0000', borderRadius: 10, padding: 4, boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
+                {['Uomo', 'Donna'].map((sx) => (
+                  <button key={sx} type="button" onClick={() => cambiaSesso(cliente, mieSchede, sx)} style={{ display: 'block', width: 44, height: 32, border: 'none', borderRadius: 7, background: (cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo') === sx ? '#4d0000' : '#fff', color: (cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo') === sx ? '#fff' : '#000', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}>{sx === 'Donna' ? 'F' : 'M'}</button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
         {!aperta && novita.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 8 }}>
@@ -1227,7 +1244,7 @@ export default function Coach() {
         </div>
       </div>
       <div style={{ position: 'relative', zIndex: 1 }}>
-      {menuOrdina && <div className="card" style={{ position: 'fixed', top: 150, right: 12, zIndex: 200, width: 260, boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
+      {menuOrdina && <div className="card" style={{ position: 'absolute', top: 0, right: 0, zIndex: 200, width: 260, boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
         <strong>Ordina clienti</strong>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
           <button className="btn secondario" onClick={() => { setOrdinamento('iscrizione'); try { window.localStorage.setItem('ordinamento-clienti','iscrizione'); } catch (e) {} setMenuOrdina(false); }}>Data di iscrizione</button>
