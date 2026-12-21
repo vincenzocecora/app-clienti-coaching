@@ -63,7 +63,7 @@ export function CardAlimentazioneHome({ schede, onApri }) {
     fontSize: 11,
     letterSpacing: '0.2px',
     lineHeight: 1.15,
-    color: '#4d0000',
+    color: '#000',
     cursor: scaduta ? 'not-allowed' : 'pointer',
     opacity: scaduta ? 0.5 : 1,
   };
