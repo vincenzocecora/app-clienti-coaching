@@ -493,9 +493,9 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
               {Math.abs(risultato.totali.kcal - target.kcal) > 80 && <div style={{ marginTop: 6 }}>Con questi alimenti i macro non tornano del tutto: prova ad aggiungere una fonte di {risultato.totali.c < target.c ? 'carboidrati' : risultato.totali.p < target.p ? 'proteine' : 'grassi'} o a cambiare qualche alimento, poi rigenera.</div>}
             </div>
             <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
-              {onSalva && <button type="button" className="btn" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => onSalva(giornataGenerata())}>Salva giornata</button>}
-              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => { setGiornataDiario(null); setConfermaDiario(new Date().toLocaleDateString('en-CA')); }}>Salva diario oggi</button>}
-              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => { setGiornataDiario(null); setCalendarioDiario(new Date()); }}>Salva diario data</button>}
+              {onSalva && <button type="button" className="btn" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => onSalva(giornataGenerata())}>SALVA IN<br />GIORNATE</button>}
+              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => { setGiornataDiario(null); setConfermaDiario(new Date().toLocaleDateString('en-CA')); }}>SALVA DIARIO<br />SU OGGI</button>}
+              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => { setGiornataDiario(null); setCalendarioDiario(new Date()); }}>SALVA DIARIO<br />SU DATA</button>}
             </div>
           </div>
         </div>
