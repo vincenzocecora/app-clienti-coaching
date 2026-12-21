@@ -570,6 +570,9 @@ export default function CalendarioCoach({
         const oraEffettiva = oraLocale[a.cliente.id] || a.ora;
         const passato = new Date(`${a.data}T${oraEffettiva || '23:59'}:00`) < adesso;
         const coloreNome = passato ? '#555' : '#000';
+        const logPromemoria = promemoriaInviati.find((r) => r && typeof r === 'object' && r.cliente_id === a.cliente.id && r.data_check === a.data);
+        const invioPrevisto = new Date(`${a.data}T09:00:00`); invioPrevisto.setDate(invioPrevisto.getDate() - 1);
+        const colorePallino = a.manuale ? null : logPromemoria?.push_inviata_at ? '#22c55e' : logPromemoria ? '#eab308' : adesso >= invioPrevisto ? '#dc2626' : null;
         return (
         <div key={a.cliente.id} style={{ marginBottom: 5 }}>
           <div style={stileRigaAppuntamento}>
@@ -630,7 +633,7 @@ export default function CalendarioCoach({
                 aria-expanded={menuClienteId === a.cliente.id}
                 style={{ ...stileRiquadroRiga, width: '100%', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', padding: '0 10px', cursor: 'pointer', color: '#000', overflow: 'hidden' }}
               >
-                <span style={{ minWidth: 0, fontSize: 13, fontWeight: 700, color: coloreNome, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
+                {colorePallino && <span title="Stato promemoria check" style={{ flex: '0 0 auto', width: 11, height: 11, borderRadius: '50%', background: colorePallino, marginRight: 7 }} />}<span style={{ minWidth: 0, fontSize: 13, fontWeight: 700, color: coloreNome, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(a.cliente)}</span>
               </button>
             )}
             <button

@@ -260,7 +260,7 @@ export default function Coach() {
         // scheda funzionante, avviso dai messaggi già in chat).
         caricaTutteLeRighe(() => supabase.from('appuntamenti_calendario_coach').select('*').order('data_check', { ascending: true }).order('id', { ascending: true }))
           .catch(() => ({ data: null, error: true })),
-        caricaTutteLeRighe(() => supabase.from('promemoria_check_log').select('cliente_id, data_check, messaggio_id').order('data_check', { ascending: true }).order('cliente_id', { ascending: true }))
+        caricaTutteLeRighe(() => supabase.from('promemoria_check_log').select('cliente_id, data_check, messaggio_id, push_inviata_at, push_esito').order('data_check', { ascending: true }).order('cliente_id', { ascending: true }))
           .catch(() => ({ data: null, error: true })),
         // Assegnazioni promemoria peso: se la migrazione non è ancora
         // attiva il pannello resta quello di sempre e la tendina
@@ -290,7 +290,7 @@ export default function Coach() {
     const promemoriaInviatiData = [
       ...(promLog?.error ? [] : (promLog?.data || [])
         .filter((r) => r && typeof r === 'object' && (r.messaggio_id || promLog.daCache))
-        .map((r) => ({ cliente_id: r.cliente_id, data_check: String(r.data_check || '').slice(0, 10) }))),
+        .map((r) => ({ cliente_id: r.cliente_id, data_check: String(r.data_check || '').slice(0, 10), push_inviata_at: r.push_inviata_at || null, push_esito: r.push_esito || null }))),
       ...messaggiData
         .map((msg) => msg.chiave_idempotenza)
         .filter((chiave) => typeof chiave === 'string' && chiave.startsWith('promemoria-check:')),
