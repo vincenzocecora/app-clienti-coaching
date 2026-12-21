@@ -149,6 +149,28 @@ create unique index if not exists appuntamenti_calendario_coach_nome_uidx
   on public.appuntamenti_calendario_coach (nome_normalizzato)
   where cliente_id is null and nome_normalizzato is not null and nome_normalizzato <> '';
 
+-- Data ISO esistente sul calendario (regola Vincenzo 2026-12-21):
+-- niente 31-02, 29-02 solo anni bisestili (gregoriano: secoli solo
+-- se divisibili per 400, 2100 no), valida prossimi 100 anni e oltre.
+-- Gli orari sono già vincolati 00:00-23:59 dai check ora_check.
+create or replace function public.data_iso_valida(testo text)
+returns boolean language sql immutable set search_path = public, pg_temp as $$
+  select case
+    when coalesce(testo, '') ~ '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+      and substring(testo from 1 for 4)::integer >= 1
+    then substring(testo from 9 for 2)::integer <= extract(day from (
+      make_date(
+        substring(testo from 1 for 4)::integer,
+        substring(testo from 6 for 2)::integer,
+        1
+      ) + interval '1 month - 1 day'
+    ))::integer
+    else false
+  end
+$$;
+revoke all on function public.data_iso_valida(text) from public, anon, authenticated;
+grant execute on function public.data_iso_valida(text) to service_role;
+
 -- Sync check editor -> calendario: con programmazione la fonte è
 -- prossimoCheck della scheda più recente; cambiando/cancellando il
 -- check in editor la vecchia riga solo-calendario viene eliminata.
@@ -181,9 +203,13 @@ begin
     and coalesce(s.dati ->> 'cestinata', 'false') <> 'true'
   order by
     case
-      when s.dati ->> 'dataScheda' ~ '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])'
+      when public.data_iso_valida(substring(s.dati ->> 'dataScheda' from 1 for 10))
         then substring(s.dati ->> 'dataScheda' from 1 for 10)::date
       when s.dati ->> 'dataScheda' ~ '^(0[1-9]|[12][0-9]|3[01])[-/](0[1-9]|1[0-2])[-/][0-9]{4}$'
+        and public.data_iso_valida(
+          substring(s.dati ->> 'dataScheda' from 7 for 4) || '-'
+          || substring(s.dati ->> 'dataScheda' from 4 for 2) || '-'
+          || substring(s.dati ->> 'dataScheda' from 1 for 2))
         then make_date(
           substring(s.dati ->> 'dataScheda' from 7 for 4)::integer,
           substring(s.dati ->> 'dataScheda' from 4 for 2)::integer,
@@ -194,8 +220,7 @@ begin
     s.id desc
   limit 1;
   if ultima_id is not null and (
-    (ultima_dati -> 'prossimoCheck' ->> 'data')
-      ~ '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+    public.data_iso_valida(ultima_dati -> 'prossimoCheck' ->> 'data')
     or (tg_op = 'UPDATE' and cliente = new.cliente_id and ultima_id = new.id and check_cambiato)
   ) then
     delete from public.appuntamenti_calendario_coach
