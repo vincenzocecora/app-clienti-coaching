@@ -2,114 +2,217 @@
 
 import { useEffect, useRef } from 'react';
 
-// Testo su una riga: se esce dal riquadro scorre da solo, pausa
-// 500ms a fine testo, torna all'inizio, pausa 500ms e riparte.
-// Si può anche afferrare col dito/mouse: al rilascio pausa 500ms,
-// poi riprende dalla posizione in cui si trova la scritta.
+// Testo su una riga: se esce dal riquadro (overflow reale) scorre da
+// solo, pausa 500ms a fine testo, torna all'inizio, pausa 500ms e
+// riparte. Si può anche afferrare col dito/mouse: finché resta
+// premuto, anche fermo, lo scorrimento automatico non riprende; al
+// rilascio pausa 500ms, poi riprende dalla posizione in cui si trova
+// la scritta (se è a fine testo: torna all'inizio, pausa 500ms e
+// riparte). Il requestAnimationFrame gira solo in fase di
+// scorrimento, con attivo e overflow: le pause sono timer e senza
+// overflow (o con attivo=false) non gira nulla.
+const PAUSA_MS = 500;
+const VELOCITA_PX_MS = 0.035;
+
 export default function TestoScorrevole({ children, attivo = true, style, className }) {
   const contenitoreRef = useRef(null);
   const testoRef = useRef(null);
   const statoRef = useRef({
     posizione: 0,
     massimo: 0,
-    fase: 'pausa-inizio',
-    faseDa: 0,
+    fase: 'fermo', // fermo | pausa-inizio | scorrimento | pausa-fine | ripresa | trascinamento
+    frame: 0,
+    timer: 0,
     ultimoFrame: 0,
-    trascinando: false,
+    pointerId: null,
     xInizio: 0,
     posizioneInizio: 0,
-    ripresaDa: 0,
   });
 
+  const applica = () => {
+    if (testoRef.current) {
+      testoRef.current.style.transform = `translateX(${-statoRef.current.posizione}px)`;
+    }
+  };
+
+  const fermaAnimazione = () => {
+    const stato = statoRef.current;
+    if (stato.frame) cancelAnimationFrame(stato.frame);
+    if (stato.timer) clearTimeout(stato.timer);
+    stato.frame = 0;
+    stato.timer = 0;
+  };
+
+  const puoScorrere = () => attivo && statoRef.current.massimo > 0;
+
+  const vaiPausaInizio = () => {
+    const stato = statoRef.current;
+    fermaAnimazione();
+    if (!puoScorrere()) {
+      stato.fase = 'fermo';
+      return;
+    }
+    stato.fase = 'pausa-inizio';
+    stato.timer = setTimeout(() => {
+      stato.timer = 0;
+      avviaScorrimento();
+    }, PAUSA_MS);
+  };
+
+  const vaiPausaFine = () => {
+    const stato = statoRef.current;
+    fermaAnimazione();
+    if (!puoScorrere()) {
+      stato.fase = 'fermo';
+      return;
+    }
+    stato.fase = 'pausa-fine';
+    stato.timer = setTimeout(() => {
+      stato.timer = 0;
+      stato.posizione = 0;
+      applica();
+      vaiPausaInizio();
+    }, PAUSA_MS);
+  };
+
+  const passo = (ora) => {
+    const stato = statoRef.current;
+    stato.frame = 0;
+    if (stato.fase !== 'scorrimento' || !puoScorrere()) return;
+    const dt = Math.min(64, Math.max(0, ora - stato.ultimoFrame));
+    stato.ultimoFrame = ora;
+    stato.posizione = Math.min(stato.massimo, stato.posizione + dt * VELOCITA_PX_MS);
+    applica();
+    if (stato.posizione >= stato.massimo) vaiPausaFine();
+    else stato.frame = requestAnimationFrame(passo);
+  };
+
+  const avviaScorrimento = () => {
+    const stato = statoRef.current;
+    fermaAnimazione();
+    if (!puoScorrere()) {
+      stato.fase = 'fermo';
+      return;
+    }
+    if (stato.posizione >= stato.massimo) {
+      vaiPausaFine();
+      return;
+    }
+    stato.fase = 'scorrimento';
+    stato.ultimoFrame = performance.now();
+    stato.frame = requestAnimationFrame(passo);
+  };
+
+  // Dopo il rilascio del drag: pausa 500ms, poi riparte dalla
+  // posizione raggiunta; se è a fine testo torna all'inizio e
+  // attende altri 500ms prima di ripartire.
+  const vaiRipresa = () => {
+    const stato = statoRef.current;
+    fermaAnimazione();
+    if (!puoScorrere()) {
+      stato.fase = 'fermo';
+      return;
+    }
+    stato.fase = 'ripresa';
+    stato.timer = setTimeout(() => {
+      stato.timer = 0;
+      if (stato.posizione >= stato.massimo) {
+        stato.posizione = 0;
+        applica();
+        vaiPausaInizio();
+      } else {
+        avviaScorrimento();
+      }
+    }, PAUSA_MS);
+  };
+
+  // Misura l'overflow reale e reagisce solo alle transizioni:
+  // overflow sparito -> tutto fermo e posizione azzerata; overflow
+  // comparso da fermo -> pausa iniziale e scorrimento. Durante il
+  // drag o le pause non tocca timer/frame in corso.
+  const misura = () => {
+    const contenitore = contenitoreRef.current;
+    const testo = testoRef.current;
+    if (!contenitore || !testo) return;
+    const stato = statoRef.current;
+    const eccedenza = testo.scrollWidth - contenitore.clientWidth;
+    stato.massimo = attivo && eccedenza > 1 ? eccedenza : 0;
+    testo.style.willChange = stato.massimo > 0 ? 'transform' : 'auto';
+    contenitore.style.cursor = stato.massimo > 0 ? 'grab' : '';
+    if (stato.posizione > stato.massimo) {
+      stato.posizione = stato.massimo;
+      applica();
+    }
+    if (stato.massimo === 0) {
+      if (stato.fase !== 'trascinamento') {
+        fermaAnimazione();
+        stato.fase = 'fermo';
+        stato.posizione = 0;
+        applica();
+      }
+    } else if (stato.fase === 'fermo') {
+      vaiPausaInizio();
+    }
+  };
+
+  // Cambio children (o attivo): posizione azzerata e ciclo riavviato
+  // da capo, con la pausa iniziale di 500ms se c'è overflow.
   useEffect(() => {
     const contenitore = contenitoreRef.current;
     const testo = testoRef.current;
     if (!contenitore || !testo) return undefined;
     const stato = statoRef.current;
-    let frame = 0;
-
-    const applica = () => {
-      testo.style.transform = `translateX(${-stato.posizione}px)`;
-    };
-    const misura = () => {
-      stato.massimo = attivo ? Math.max(0, testo.scrollWidth - contenitore.clientWidth) : 0;
-      stato.posizione = Math.min(stato.posizione, stato.massimo);
-      applica();
-    };
+    fermaAnimazione();
+    stato.pointerId = null;
+    stato.posizione = 0;
+    stato.fase = 'fermo';
+    applica();
     misura();
-    stato.fase = 'pausa-inizio';
-    stato.faseDa = performance.now();
-    stato.ultimoFrame = stato.faseDa;
-
     const osservatore = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(misura) : null;
     osservatore?.observe(contenitore);
     osservatore?.observe(testo);
-
-    const avanza = (ora) => {
-      const dt = Math.min(64, Math.max(0, ora - stato.ultimoFrame));
-      stato.ultimoFrame = ora;
-      if (!stato.trascinando && stato.massimo > 0) {
-        if (stato.fase === 'ripresa') {
-          if (ora - stato.ripresaDa >= 500) {
-            if (stato.posizione >= stato.massimo) {
-              stato.posizione = 0;
-              stato.fase = 'pausa-inizio';
-              stato.faseDa = ora;
-            } else {
-              stato.fase = 'scorrimento';
-            }
-            applica();
-          }
-        } else if (stato.fase === 'pausa-inizio') {
-          if (ora - stato.faseDa >= 500) stato.fase = 'scorrimento';
-        } else if (stato.fase === 'pausa-fine') {
-          if (ora - stato.faseDa >= 500) {
-            stato.posizione = 0;
-            stato.fase = 'pausa-inizio';
-            stato.faseDa = ora;
-            applica();
-          }
-        } else {
-          stato.posizione = Math.min(stato.massimo, stato.posizione + dt * 0.035);
-          applica();
-          if (stato.posizione >= stato.massimo) {
-            stato.fase = 'pausa-fine';
-            stato.faseDa = ora;
-          }
-        }
-      }
-      frame = requestAnimationFrame(avanza);
-    };
-    frame = requestAnimationFrame(avanza);
     return () => {
-      cancelAnimationFrame(frame);
+      fermaAnimazione();
       osservatore?.disconnect();
     };
+    // misura/fermaAnimazione/applica leggono solo ref e la prop attivo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attivo, children]);
 
   const iniziaTrascinamento = (e) => {
     const stato = statoRef.current;
-    if (!attivo || stato.massimo <= 0) return;
-    stato.trascinando = true;
+    if (!attivo || stato.massimo <= 0 || !e.isPrimary) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    // Sotto controllo manuale finché non viene rilasciato: niente
+    // rAF né timer, quindi anche tenuto fermo non riprende da solo.
+    fermaAnimazione();
+    stato.fase = 'trascinamento';
+    stato.pointerId = e.pointerId;
     stato.xInizio = e.clientX;
     stato.posizioneInizio = stato.posizione;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Puntatore già rilasciato: il drag resta comunque tracciato
+      // finché arrivano move/up su questo elemento.
+    }
   };
+
   const trascina = (e) => {
     const stato = statoRef.current;
-    if (!stato.trascinando) return;
+    if (stato.fase !== 'trascinamento' || e.pointerId !== stato.pointerId) return;
     stato.posizione = Math.min(
       stato.massimo,
       Math.max(0, stato.posizioneInizio + stato.xInizio - e.clientX),
     );
-    if (testoRef.current) testoRef.current.style.transform = `translateX(${-stato.posizione}px)`;
+    applica();
   };
-  const fineTrascinamento = () => {
+
+  const fineTrascinamento = (e) => {
     const stato = statoRef.current;
-    if (!stato.trascinando) return;
-    stato.trascinando = false;
-    stato.fase = 'ripresa';
-    stato.ripresaDa = performance.now();
+    if (stato.fase !== 'trascinamento' || e.pointerId !== stato.pointerId) return;
+    stato.pointerId = null;
+    vaiRipresa();
   };
 
   return (
@@ -121,6 +224,7 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
       onPointerMove={trascina}
       onPointerUp={fineTrascinamento}
       onPointerCancel={fineTrascinamento}
+      onLostPointerCapture={fineTrascinamento}
       style={{
         display: 'block',
         maxWidth: '100%',
@@ -128,13 +232,12 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
         overflow: 'hidden',
         whiteSpace: 'nowrap',
         touchAction: 'pan-y',
-        cursor: attivo ? 'grab' : undefined,
         userSelect: 'none',
         WebkitUserSelect: 'none',
         ...style,
       }}
     >
-      <span ref={testoRef} style={{ display: 'inline-block', whiteSpace: 'nowrap', willChange: 'transform' }}>
+      <span ref={testoRef} style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
         {children}
       </span>
     </span>

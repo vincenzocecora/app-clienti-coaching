@@ -3,31 +3,35 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formattaData, kcalDaMacro } from '../lib/scheda';
 import Tendina from './Tendina';
-import { ALIMENTI, cercaAlimenti } from './GeneratoreAlimentare';
+import {
+  ALIMENTI,
+  aggiornaElencoAlimenti,
+  cercaAlimenti,
+  creaAlimentoPersonalizzato,
+  risolutoreAlimenti,
+  selezionaGrammatura,
+  unisciDatabaseAlimenti,
+} from '../lib/alimenti';
 import CercaSulWeb from './CercaSulWeb';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
 import { righeMacroSnapshot, snapshotTargetMacro, snapshotTargetValido } from '../lib/diario-condiviso';
 import SwipeElimina from './SwipeElimina';
-import TestoScorrevole from './TestoScorrevole';
+import GiornateSalvate from './GiornateSalvate';
 import ConfermaCentrale from './ConfermaCentrale';
+import PulsanteRefresh from './PulsanteRefresh';
+import {
+  calcolaTotaliAlimenti,
+  convertiPastiCalcolatrice,
+  convertiPastiGeneratore,
+  normalizzaGiornataSalvata,
+  normalizzaPastiDiario,
+} from '../lib/giornate-salvate';
 
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
 const GRADIENTE = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
-
-// Clic su grammatura o barra Cerca alimento: seleziona tutto il
-// testo presente, così si scrive subito sopra quello già inserito.
-function selezionaGrammatura(e) {
-  const campoGrammi = e.currentTarget;
-  requestAnimationFrame(() => {
-    try {
-      campoGrammi.select();
-      campoGrammi.setSelectionRange(0, campoGrammi.value.length);
-    } catch { /* selezione non disponibile: il campo resta modificabile */ }
-  });
-}
 
 function isoData(data) {
   const anno = data.getFullYear();
@@ -49,28 +53,6 @@ function aggiungiGiorni(data, giorni) {
 
 function pastiVuoti() {
   return PASTI_BASE.map((nome) => ({ nome, alimenti: [] }));
-}
-
-function valoriAlimento(alimento) {
-  const fattore = (parseFloat(String(alimento.grammi).replace(',', '.')) || 0) / 100;
-  return {
-    kcal: (parseFloat(alimento.kcal) || 0) * fattore,
-    c: (parseFloat(alimento.c) || 0) * fattore,
-    p: (parseFloat(alimento.p) || 0) * fattore,
-    g: (parseFloat(alimento.g) || 0) * fattore,
-  };
-}
-
-function sommaValori(alimenti) {
-  return (alimenti || []).reduce((totale, alimento) => {
-    const valori = valoriAlimento(alimento);
-    return {
-      kcal: totale.kcal + valori.kcal,
-      c: totale.c + valori.c,
-      p: totale.p + valori.p,
-      g: totale.g + valori.g,
-    };
-  }, { kcal: 0, c: 0, p: 0, g: 0 });
 }
 
 function testoValori(valori) {
@@ -117,7 +99,7 @@ function BarraTarget({ etichetta, valore, target }) {
   );
 }
 
-export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati, onSalvaGiornate, onEliminaGiornate, onSalvaDiario, onRinominaGiornate }) {
+export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati, onSalvaGiornata, onEliminaGiornata, onSalvaDiario, onRinominaGiornata }) {
   const oggi = isoData(new Date());
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
   // Tendine pasti aperte/chiuse per giornata: restano come lasciate
@@ -146,14 +128,8 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const [creaAperto, setCreaAperto] = useState(false);
   const [reportAperto, setReportAperto] = useState(false);
   const [confermaTrasferimento, setConfermaTrasferimento] = useState(false);
-  const [giornataDaModificare, setGiornataDaModificare] = useState(null);
-  const [giornateAperte, setGiornateAperte] = useState(false);
-  const [giornataDiario, setGiornataDiario] = useState(null);
-  const [calendarioDiario, setCalendarioDiario] = useState(null);
-  const [confermaDiario, setConfermaDiario] = useState(null);
-  const [giornataDaEliminare, setGiornataDaEliminare] = useState(null);
-  const [giornataDaRinominare, setGiornataDaRinominare] = useState(null);
-  const [nuovoNomeGiornata, setNuovoNomeGiornata] = useState('');
+  const [messaggioTrasferimento, setMessaggioTrasferimento] = useState(null);
+  const [confermaEliminaCreati, setConfermaEliminaCreati] = useState(false);
   const [temporanei, setTemporanei] = useState([]);
   const [scostamentoGiorni, setScostamentoGiorni] = useState(0);
   const [animazioneGiorni, setAnimazioneGiorni] = useState(false);
@@ -173,11 +149,13 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const [statoCaricato, setStatoCaricato] = useState(false);
   useEffect(() => {
     try {
-      const salvato = JSON.parse(
-        window.localStorage.getItem(`calcolatrice-stato:${chiaveStato}`)
-        || window.localStorage.getItem(`calcolatrice-stato:${window.location.pathname}`)
-        || 'null',
-      );
+      const chiaveVecchia = `calcolatrice-stato:${window.location.pathname}`;
+      const grezzo = window.localStorage.getItem(`calcolatrice-stato:${chiaveStato}`)
+        || window.localStorage.getItem(chiaveVecchia);
+      const salvato = JSON.parse(grezzo || 'null');
+      if (chiaveCondivisa && grezzo && !window.localStorage.getItem(`calcolatrice-stato:${chiaveStato}`)) {
+        window.localStorage.removeItem(chiaveVecchia);
+      }
       if (salvato && typeof salvato === 'object') {
         if (/^\d{4}-\d{2}-\d{2}$/.test(salvato.dataSelezionata || '')) setDataSelezionata(salvato.dataSelezionata);
         if (Array.isArray(salvato.temporanei)) setTemporanei(salvato.temporanei.filter((a) => a && a.nome));
@@ -208,7 +186,11 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
 
   const diario = dati.diarioAlimentare || {};
   const alimentiPersonalizzati = dati.alimentiPersonalizzati || [];
-  const tuttiAlimenti = [...new Map([...ALIMENTI, ...alimentiPersonalizzati.map(arricchisciAlimento), ...temporanei.map(arricchisciAlimento)].map((a) => [a.nome.toLowerCase(), a])).values()];
+  const tuttiAlimenti = useMemo(
+    () => unisciDatabaseAlimenti(dati.alimentiPersonalizzati || [], temporanei),
+    [dati.alimentiPersonalizzati, temporanei],
+  );
+  const risolviAlimento = useMemo(() => risolutoreAlimenti(tuttiAlimenti), [tuttiAlimenti]);
   const giorno = diario[dataSelezionata] || {};
   const pasti = giorno.pasti?.length ? giorno.pasti : pastiVuoti();
   // Snapshot obiettivo storico della giornata; se manca o appartiene
@@ -250,7 +232,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     setGrammi({});
   }, [dataSelezionata]);
 
-  const salvaGiorno = (nuoviPasti, rigaNome = riga.nome || '') => {
+  const salvaGiorno = (nuoviPasti, rigaNome = riga.nome || '', opzioni) => {
     // Ogni salvataggio fissa nella giornata lo snapshot obiettivo del
     // suo periodo, così resta storico anche se in futuro cambia la
     // programmazione aperta o il coach modifica quella scheda.
@@ -259,7 +241,9 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       : undefined;
     onChange({
       ...diario,
-      [dataSelezionata]: { rigaNome, ...(targetMacro ? { targetMacro } : {}), pasti: nuoviPasti },
+      // Schema unico anche nel diario: snapshot completi, id
+      // stabili, duplicati stesso alimento+pasto uniti nei grammi.
+      [dataSelezionata]: { rigaNome, ...(targetMacro ? { targetMacro } : {}), pasti: normalizzaPastiDiario(nuoviPasti, risolviAlimento, opzioni) },
     });
   };
 
@@ -323,18 +307,23 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
             : alimento),
         }
       : pasto);
-    salvaGiorno(nuoviPasti);
+    salvaGiorno(nuoviPasti, riga.nome || '', { unisciDuplicati: false });
   };
 
   const numero = (v) => parseFloat(String(v).replace(',', '.')) || 0;
   const kcalNuovoAlimento = Math.round(numero(nuovoAlimento.c) * 4 + numero(nuovoAlimento.p) * 4 + numero(nuovoAlimento.g) * 9);
 
+  // Unico percorso per alimento da web o codice a barre: salvato
+  // nei personalizzati oppure temporaneo, poi aggiunto al pasto.
+  const usaAlimentoEsterno = (indicePasto, alimento, salva) => {
+    if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(alimentiPersonalizzati, alimento));
+    else setTemporanei(aggiornaElencoAlimenti(temporanei, alimento));
+    aggiungiAlimento(indicePasto, alimento);
+  };
+
   const salvaAlimentoCreato = () => {
-    const nome = nuovoAlimento.nome.trim();
-    if (!nome) { setErroreCreazione('Scrivi il nome dell\'alimento.'); return; }
-    const alimento = arricchisciAlimento({ nome, kcal: kcalNuovoAlimento, c: numero(nuovoAlimento.c), p: numero(nuovoAlimento.p), g: numero(nuovoAlimento.g) });
-    const altri = alimentiPersonalizzati.filter((a) => a.nome.toLowerCase() !== nome.toLowerCase());
-    if (onAlimentiPersonalizzati) onAlimentiPersonalizzati([...altri, alimento]);
+    if (!nuovoAlimento.nome.trim()) { setErroreCreazione('Scrivi il nome dell\'alimento.'); return; }
+    if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(alimentiPersonalizzati, creaAlimentoPersonalizzato(nuovoAlimento)));
     setNuovoAlimento({ nome: '', c: '', p: '', g: '' });
     setErroreCreazione('');
   };
@@ -343,76 +332,76 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(alimentiPersonalizzati.filter((a) => a.nome !== nome));
   };
 
-  const eliminaTuttiAlimentiCreati = () => {
-    if (!window.confirm('Eliminare tutti gli alimenti creati?')) return;
-    if (onAlimentiPersonalizzati) onAlimentiPersonalizzati([]);
-  };
+  const eliminaTuttiAlimentiCreati = () => setConfermaEliminaCreati(true);
 
   // TRASFERISCI GENERATORE: selezione alimenti e giornata con le
   // grammature della Calcolatrice diventano lo stato del Generatore
-  // (stessa chiave locale per scheda), sovrascrivendo il precedente.
-  // Grammature esatte: alimenti fissati nel risultato generato.
+  // (chiave per cliente, stessa del Generatore), sovrascrivendo il
+  // precedente. Snapshot e grammature esatti, alimenti fissati.
+  // Esito sempre mostrato: successo o errore, mai in silenzio.
   const trasferisciAlGeneratore = () => {
-    const pastoGeneratore = (nome) => {
-      const n = String(nome || '').toUpperCase();
-      if (n.startsWith('COLAZIONE')) return 'Colazione';
-      if (n.startsWith('PRANZO')) return 'Pranzo';
-      if (n.startsWith('CENA')) return 'Cena';
-      return 'Spuntino';
-    };
-    const scelti = { Colazione: [], Spuntino: [], Pranzo: [], Cena: [] };
-    const generati = [];
+    const { scelti, generati } = convertiPastiGeneratore(
+      { riga: nomeRigaGiorno, target, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })) },
+      risolviAlimento,
+    );
+    if (!generati.length) {
+      setMessaggioTrasferimento({ tipo: 'errore', testo: 'Nessun alimento da trasferire: la giornata è vuota.' });
+      return;
+    }
+    const noti = new Set([...ALIMENTI, ...alimentiPersonalizzati].map((a) => a.nome.toLowerCase()));
     const temporaneiGeneratore = [];
-    pasti.forEach((pasto) => {
-      const destinazione = pastoGeneratore(pasto.nome);
-      (pasto.alimenti || []).forEach((a) => {
-        if (!a?.nome) return;
-        if (!scelti[destinazione].includes(a.nome)) scelti[destinazione].push(a.nome);
-        const alimento = arricchisciAlimento(a);
-        const inDatabase = [...ALIMENTI, ...alimentiPersonalizzati].some((t) => t.nome.toLowerCase() === a.nome.toLowerCase());
-        if (!inDatabase && !temporaneiGeneratore.some((t) => t.nome.toLowerCase() === a.nome.toLowerCase())) {
-          const { grammi: _grammi, pasto: _pasto, ...senzaGrammi } = alimento;
-          temporaneiGeneratore.push(senzaGrammi);
-        }
-        const grammi = parseFloat(String(a.grammi).replace(',', '.')) || 0;
-        generati.push({ ...alimento, pasto: destinazione, grammi, fissato: true, grammiFissati: grammi });
-      });
+    generati.forEach((alimento) => {
+      if (noti.has(alimento.nome.toLowerCase())) return;
+      if (temporaneiGeneratore.some((t) => t.nome.toLowerCase() === alimento.nome.toLowerCase())) return;
+      const { grammi: _grammi, id: _id, pasto: _pasto, fissato: _fissato, grammiFissati: _grammiFissati, ...snapshot } = alimento;
+      temporaneiGeneratore.push(snapshot);
     });
+    const generatiArricchiti = generati.map((a) => arricchisciAlimento(a));
     const righeGeneratore = (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi);
     const indiceRiga = righeGeneratore.findIndex((r) => r.nome && r.nome === nomeRigaGiorno);
+    const chiaveGeneratore = chiaveCondivisa
+      ? `generatore-stato:cliente:${chiaveCondivisa}`
+      : `generatore-stato:${window.location.pathname}`;
+    const chiaveVecchia = `generatore-stato:${window.location.pathname}`;
     let personalizzato = { nome: '', c: '', p: '', g: '' };
     try {
-      const precedente = JSON.parse(window.localStorage.getItem(`generatore-stato:${window.location.pathname}`) || 'null');
+      const precedente = JSON.parse(
+        window.localStorage.getItem(chiaveGeneratore)
+        || window.localStorage.getItem(chiaveVecchia)
+        || 'null',
+      );
       if (precedente?.personalizzato) personalizzato = { ...personalizzato, ...precedente.personalizzato };
       window.localStorage.setItem(
-        `generatore-stato:${window.location.pathname}`,
+        chiaveGeneratore,
         JSON.stringify({
           rigaIdx: indiceRiga >= 0 ? indiceRiga : 0,
           scelti,
-          risultato: generati.length ? { generati, totali: totaleGiornata } : null,
+          risultato: { generati: generatiArricchiti, totali: calcolaTotaliAlimenti(generatiArricchiti) },
           temporanei: temporaneiGeneratore,
           personalizzato,
         }),
       );
-    } catch { /* spazio locale non disponibile: trasferimento non salvato */ }
+      if (chiaveVecchia !== chiaveGeneratore) window.localStorage.removeItem(chiaveVecchia);
+      // Verifica di rilettura: il successo si annuncia solo se lo
+      // stato è davvero salvato sul dispositivo.
+      const riletto = JSON.parse(window.localStorage.getItem(chiaveGeneratore) || 'null');
+      if (!riletto?.risultato?.generati?.length) throw new Error('stato non salvato');
+      setMessaggioTrasferimento({ tipo: 'successo', testo: 'Giornata trasferita nel Generatore: apri il Generatore alimentare per modificarla.' });
+    } catch {
+      setMessaggioTrasferimento({ tipo: 'errore', testo: 'Trasferimento non riuscito: spazio locale non disponibile. Riprova.' });
+    }
   };
 
   // MOD su una giornata salvata: la carica in modifica nella
-  // Calcolatrice, sovrascrivendo la giornata selezionata nel diario.
+  // Calcolatrice, sovrascrivendo la giornata selezionata nel
+  // diario. Snapshot esatti della giornata salvata (mai sostituiti
+  // dai valori correnti del database), extra conservati col loro
+  // nome.
   const apriInModifica = (giornata) => {
-    const nuoviPasti = pastiVuoti();
-    (giornata.pasti || []).forEach((x) => {
-      const n = String(x.pasto || '').toUpperCase();
-      const indice = n.startsWith('COLAZIONE') ? 0 : n.startsWith('PRANZO') ? 1 : n.startsWith('CENA') ? 2 : 3;
-      (x.alimenti || []).forEach((a) => {
-        if (!a?.nome) return;
-        const noto = tuttiAlimenti.find((t) => t.nome.toLowerCase() === a.nome.toLowerCase());
-        nuoviPasti[indice].alimenti.push({ ...(noto || arricchisciAlimento(a)), grammi: parseFloat(String(a.grammi).replace(',', '.')) || 0 });
-      });
-    });
+    const nuoviPasti = convertiPastiCalcolatrice(giornata, risolviAlimento)
+      .map((pasto) => ({ nome: pasto.nome, alimenti: pasto.alimenti.map((a) => arricchisciAlimento(a)) }));
     const rigaSalvata = righe.some((r) => r.nome && r.nome === giornata.riga) ? giornata.riga : (riga.nome || '');
     salvaGiorno(nuoviPasti, rigaSalvata);
-    setGiornateAperte(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -549,7 +538,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     { length: Math.ceil((offsetCalendario + giorniNelMese) / 7) * 7 },
     (_, i) => aggiungiGiorni(primoDelMese, i - offsetCalendario),
   );
-  const totaleDataCalendario = sommaValori((diario[dataCalendario]?.pasti || []).flatMap((pasto) => pasto.alimenti || []));
+  const totaleDataCalendario = calcolaTotaliAlimenti((diario[dataCalendario]?.pasti || []).flatMap((pasto) => pasto.alimenti || []));
   const meseCalendarioTesto = meseCalendarioData.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
 
   const titolo = { margin: 0, background: GRADIENTE, color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
@@ -694,7 +683,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
 
       {pasti.map((pasto, indicePasto) => {
         const aperto = !!aperti[indicePasto];
-        const totalePasto = sommaValori(pasto.alimenti || []);
+        const totalePasto = calcolaTotaliAlimenti(pasto.alimenti || []);
         const testoRicerca = (ricerca[indicePasto] || '').trim();
         const suggerimenti = testoRicerca
           ? cercaAlimenti(testoRicerca, tuttiAlimenti, 8)
@@ -718,7 +707,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
               <div style={corpo}>
                 {(pasto.alimenti || []).map((alimento, indiceAlimento) => (
                   <SwipeElimina
-                    key={indiceAlimento}
+                    key={alimento.id || indiceAlimento}
                     etichetta={alimento.nome}
                     onElimina={() => eliminaAlimento(indicePasto, indiceAlimento)}
                     stilePrimoPiano={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: 1.15, padding: '1px 4px', background: 'transparent', borderRadius: 6 }}
@@ -726,7 +715,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                     <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {alimento.nome}
                     </span>
-                    <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap', flex: '0 0 auto' }}>{testoValori(valoriAlimento(alimento))}</span>
+                    <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap', flex: '0 0 auto' }}>{testoValori(calcolaTotaliAlimenti([alimento]))}</span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flex: '0 0 auto' }}>
                       <input
                         value={alimento.grammi}
@@ -778,11 +767,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                   />
                 </div>
 
-                <CodiceABarre aperto={!!codiceAperto[indicePasto]} setAperto={(v) => setCodiceAperto({ ...codiceAperto, [indicePasto]: v })} onUsa={(alimento, salva) => {
-                  if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati([...alimentiPersonalizzati.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
-                  else setTemporanei([...temporanei.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
-                  aggiungiAlimento(indicePasto, alimento);
-                }} />
+                <CodiceABarre aperto={!!codiceAperto[indicePasto]} setAperto={(v) => setCodiceAperto({ ...codiceAperto, [indicePasto]: v })} onUsa={(alimento, salva) => usaAlimentoEsterno(indicePasto, alimento, salva)} />
                 {testoRicerca && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
                     {suggerimenti.map(({ alimento: a, motivo }) => (
@@ -797,11 +782,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                         <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
                       </button>
                     ))}
-                    <CercaSulWeb ricerca={testoRicerca} onUsa={(alimento, salva) => {
-                      if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati([...alimentiPersonalizzati.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
-                      else setTemporanei([...temporanei.filter((a) => a.nome.toLowerCase() !== alimento.nome.toLowerCase()), alimento]);
-                      aggiungiAlimento(indicePasto, alimento);
-                    }} />
+                    <CercaSulWeb ricerca={testoRicerca} onUsa={(alimento, salva) => usaAlimentoEsterno(indicePasto, alimento, salva)} />
                   </div>
                 )}
 
@@ -855,26 +836,27 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-        {onSalvaGiornate && <button type="button" onClick={(e) => { e.currentTarget.classList.remove('tasto-bounce'); void e.currentTarget.offsetWidth; e.currentTarget.classList.add('tasto-bounce'); onSalvaGiornate({ riga: nomeRigaGiorno, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })), totali: totaleGiornata }); }} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#3a0000,#4d0000 50%,#3a0000)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>SALVA IN GIORNATE</button>}
+        {onSalvaGiornata && <button type="button" data-bounce="1" onClick={() => onSalvaGiornata(normalizzaGiornataSalvata({ riga: nomeRigaGiorno, target, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })) }, risolviAlimento))} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#3a0000,#4d0000 50%,#3a0000)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>SALVA IN GIORNATE</button>}
         <button type="button" onClick={() => setReportAperto(true)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>REPORT GENERALE</button>
-        <button type="button" onClick={(e) => { e.currentTarget.classList.remove('tasto-bounce'); void e.currentTarget.offsetWidth; e.currentTarget.classList.add('tasto-bounce'); setTimeout(() => setConfermaTrasferimento(true), 180); }} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>TRASFERISCI<br />GENERATORE</button>
+        <button type="button" data-bounce="1" onClick={() => setConfermaTrasferimento(true)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>TRASFERISCI<br />GENERATORE</button>
       </div>
-      {(dati.giornateAlimentari || []).length > 0 && (
-        <div style={{ ...riquadro, marginTop: 8 }}>
-          <button type="button" onClick={() => setGiornateAperte(!giornateAperte)} style={{ ...titolo, width: '100%', textAlign: 'left', border: 'none', cursor: 'pointer' }}>{giornateAperte ? '▾' : '▸'} GIORNATE SALVATE ({(dati.giornateAlimentari || []).length})</button>
-          <Tendina aperto={giornateAperte}>
-          <div style={corpo}>
-            {[...(dati.giornateAlimentari || [])].map((giornata, indiceOriginale) => ({ giornata, indiceOriginale })).reverse().map(({ giornata, indiceOriginale: i }, posizione) => (
-              <div key={i} style={{ marginBottom: 8, fontSize: 12.5, ...(posizione > 0 ? { borderTop: '1px solid #b4b4b4', paddingTop: 8 } : {}) }}>
-                <div style={{ display: 'flex', alignItems: 'center', lineHeight: 1 }}><TestoScorrevole attivo={(giornata.riga || 'Giornata').length > 25} style={{ flex: '0 1 auto', color: '#4d0000', fontWeight: 700 }}>{giornata.riga || 'Giornata'}</TestoScorrevole> {onSalvaDiario && ['OGGI','DATA'].map((etichetta) => <button key={etichetta} type="button" aria-label={`Salva diario ${etichetta.toLowerCase()}`} onClick={() => { setGiornataDiario(giornata); if (etichetta === 'OGGI') setConfermaDiario(new Date().toLocaleDateString('en-CA')); else setCalendarioDiario(new Date()); }} style={{ background: 'none', border: 'none', padding: 0, marginLeft: 6, cursor: 'pointer', verticalAlign: 'middle' }}><svg width="34" height="34" viewBox="0 0 34 34"><rect x="2" y="4" width="30" height="27" rx="4" fill="#4d0000"/><rect x="5" y="11" width="24" height="17" fill="#fff"/><text x="17" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#000">{etichetta}</text></svg></button>)}{ onRinominaGiornate && <button type="button" onClick={() => { setGiornataDaRinominare(i); setNuovoNomeGiornata(giornata.riga || ''); }} aria-label="Rinomina giornata" style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 16, cursor: 'pointer', marginLeft: 6, padding: 0 }}>✎</button>}<button type="button" onClick={() => setGiornataDaModificare(giornata)} aria-label="Apri giornata in modifica" style={{ background: 'none', border: 'none', color: '#888', fontSize: 12, fontWeight: 700, cursor: 'pointer', marginLeft: 'auto', padding: 0 }}>MOD</button>{onEliminaGiornate && <button type="button" onClick={() => setGiornataDaEliminare(i)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', marginLeft: 8, padding: 0 }}>×</button>}</div>
-                <div style={{ lineHeight: 1.15, marginBottom: 4 }}><strong>K</strong>{Math.round(giornata.totali?.kcal || 0)} <strong>C</strong>{Math.round(giornata.totali?.c || 0)} <strong>P</strong>{Math.round(giornata.totali?.p || 0)} <strong>G</strong>{Math.round(giornata.totali?.g || 0)}</div>
-                {(giornata.pasti || []).filter((x) => (x.alimenti || []).length > 0).map((x, j) => <div key={j}><strong>{x.pasto.charAt(0).toUpperCase() + x.pasto.slice(1).toLowerCase()}:</strong> {(x.alimenti || []).map((a) => `${a.nome} ${a.grammi}g`).join(' · ')}</div>)}
-              </div>
-            ))}
-          </div>
-          </Tendina>
+      {messaggioTrasferimento && (
+        <div
+          role={messaggioTrasferimento.tipo === 'errore' ? 'alert' : 'status'}
+          style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, textAlign: 'center', color: messaggioTrasferimento.tipo === 'errore' ? '#4d0000' : '#333' }}
+        >
+          {messaggioTrasferimento.testo}
         </div>
       )}
+      <GiornateSalvate
+        giornate={dati.giornateAlimentari || []}
+        risolviAlimento={risolviAlimento}
+        onModifica={apriInModifica}
+        onElimina={onEliminaGiornata}
+        onRinomina={onRinominaGiornata}
+        onSalvaDiario={onSalvaDiario}
+        style={{ marginTop: 8 }}
+      />
 
       {confermaTrasferimento && (
         <ConfermaCentrale
@@ -884,70 +866,13 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
           onConferma={() => { setConfermaTrasferimento(false); trasferisciAlGeneratore(); }}
         />
       )}
-      {giornataDaModificare && (
+      {confermaEliminaCreati && (
         <ConfermaCentrale
-          titolo="Aprire in modifica?"
-          sottotitolo="La modifica sovrascriverà i dati presenti."
-          onAnnulla={() => setGiornataDaModificare(null)}
-          onConferma={() => { const giornata = giornataDaModificare; setGiornataDaModificare(null); apriInModifica(giornata); }}
+          titolo="Eliminare tutti gli alimenti creati?"
+          sottotitolo="Gli alimenti creati verranno rimossi dalla scheda."
+          onAnnulla={() => setConfermaEliminaCreati(false)}
+          onConferma={() => { setConfermaEliminaCreati(false); if (onAlimentiPersonalizzati) onAlimentiPersonalizzati([]); }}
         />
-      )}
-      {calendarioDiario && (
-        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
-          <div onTouchStart={(e) => { e.currentTarget.dataset.x = e.touches[0].clientX; }} onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - Number(e.currentTarget.dataset.x || 0); if (Math.abs(dx) > 40) setCalendarioDiario(new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() + (dx < 0 ? 1 : -1), 1)); }} style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 800, color: '#4d0000' }}>
-              <button type="button" className="btn calendario-mese" onClick={() => setCalendarioDiario(new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() - 1, 1))}>‹</button>
-              <span>{calendarioDiario.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</span>
-              <button type="button" className="btn calendario-mese" onClick={() => setCalendarioDiario(new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() + 1, 1))}>›</button>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, marginTop: 14 }}>
-              {['LUN','MAR','MER','GIO','VEN','SAB','DOM'].map((giorno) => <div key={giorno} style={{ fontSize: 11, fontWeight: 800, color: '#888' }}>{giorno}</div>)}
-              {Array.from({ length: (new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth(), 1).getDay() + 6) % 7 }).map((_, i) => <div key={`vuoto-${i}`} />)}
-              {Array.from({ length: new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() + 1, 0).getDate() }, (_, i) => i + 1).map((giorno) => {
-                const data = new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth(), giorno).toLocaleDateString('en-CA');
-                const oggi = data === new Date().toLocaleDateString('en-CA');
-                return <button key={giorno} type="button" className={`btn calendario-giorno${oggi ? ' calendario-oggi' : ''}`} style={{ padding: '8px 0' }} onClick={() => { setCalendarioDiario(null); setConfermaDiario(data); }}>{giorno}</button>;
-              })}
-            </div>
-            <button type="button" className="btn calendario-annulla" style={{ width: '100%', marginTop: 14 }} onClick={() => setCalendarioDiario(null)}>Annulla</button>
-          </div>
-        </div>
-      )}
-      {confermaDiario && (
-        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
-          <div style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center' }}>
-            <div style={{ fontWeight: 800, color: '#4d0000' }}>Salvare nel diario del {confermaDiario.split('-').reverse().join('-')}?</div>
-            <div style={{ fontSize: 12, color: '#888', marginTop: 8 }}>Il salvataggio sostituisce tutte le cose segnate.</div>
-            <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-              <button type="button" className="btn secondario" style={{ flex: 1 }} onClick={() => setConfermaDiario(null)}>Annulla</button>
-              <button type="button" className="btn" style={{ flex: 1 }} onClick={() => { const data = confermaDiario; setConfermaDiario(null); onSalvaDiario(giornataDiario, data); setGiornataDiario(null); }}>Conferma</button>
-            </div>
-          </div>
-        </div>
-      )}
-      {giornataDaRinominare !== null && (
-        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
-          <div style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center' }}>
-            <div style={{ fontWeight: 800, color: '#4d0000' }}>Rinomina giornata</div>
-            <input value={nuovoNomeGiornata} onChange={(e) => setNuovoNomeGiornata(e.target.value)} style={{ width: '100%', marginTop: 14, padding: '10px 12px', border: '1px solid #b4b4b4', borderRadius: 9, boxSizing: 'border-box' }} />
-            <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-              <button type="button" onClick={() => setGiornataDaRinominare(null)} style={{ flex: 1, background: '#fff', color: '#000', border: '1px solid #4d0000', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Annulla</button>
-              <button type="button" onClick={() => { const indice = giornataDaRinominare; setGiornataDaRinominare(null); onRinominaGiornate(indice, nuovoNomeGiornata.trim()); }} style={{ flex: 1, background: 'linear-gradient(90deg,#3a0000,#4d0000 50%,#3a0000)', color: '#fff', border: 'none', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Conferma</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {giornataDaEliminare !== null && (
-        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
-          <div style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center' }}>
-            <div style={{ fontWeight: 800, color: '#4d0000' }}>Eliminare la giornata salvata?</div>
-            <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-              <button type="button" onClick={() => setGiornataDaEliminare(null)} style={{ flex: 1, background: '#fff', color: '#000', border: '1px solid #4d0000', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Annulla</button>
-              <button type="button" onClick={() => { const indice = giornataDaEliminare; setGiornataDaEliminare(null); onEliminaGiornate(indice); }} style={{ flex: 1, background: 'linear-gradient(90deg,#3a0000,#4d0000 50%,#3a0000)', color: '#fff', border: 'none', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Elimina</button>
-            </div>
-          </div>
-        </div>
       )}
 
       {calendarioAperto && (
@@ -1050,7 +975,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
         <div style={{ position: 'fixed', inset: 0, zIndex: 120, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)' }}>
           <div style={{ background: GRADIENTE, padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
             <button type="button" onClick={() => setReportAperto(false)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
-            <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
+            <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
           </div>
           <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
             {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
@@ -1064,7 +989,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
         <div style={{ position: 'fixed', inset: 0, zIndex: 120, overflowY: 'auto', background: '#fff' }}>
           <div style={{ background: GRADIENTE, padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
             <button type="button" onClick={() => setCreaAperto(false)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
-            <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
+            <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
           </div>
           <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
             {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}

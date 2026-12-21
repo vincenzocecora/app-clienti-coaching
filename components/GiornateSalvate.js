@@ -1,0 +1,193 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import Tendina from './Tendina';
+import ConfermaCentrale from './ConfermaCentrale';
+import TestoScorrevole from './TestoScorrevole';
+import {
+  formattaGrammiEsatti,
+  formattaInteroPreciso,
+  nomePastoMostrato,
+  normalizzaGiornataSalvata,
+} from '../lib/giornate-salvate';
+
+// Componente unico GIORNATE SALVATE per Generatore e Calcolatrice:
+// stesse caratteristiche in entrambe le sezioni (tendina chiusa a
+// ogni ingresso, recenti in alto, titolo scorrevole oltre 25
+// caratteri, OGGI/DATA, matita rinomina al posto di ON/OFF e
+// puntino, MOD grigio a sinistra della X a fondo destra, righino
+// tra le giornate, pasti Titlecase con vuoti nascosti, macro sotto
+// il titolo a 4px). Anche i pop-up (diario, rinomina, elimina,
+// apri in modifica) vivono qui una volta sola, con testi uniformi.
+//
+// Pop-up centrali: ConfermaCentrale esistente con prop titoloNero
+// (titoli neri approvati per le giornate salvate), Annulla bianco e
+// Conferma/Elimina bordeaux dalle classi popup-centrale*.
+
+const GRADIENTE = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
+
+function isoOggi() {
+  return new Date().toLocaleDateString('en-CA');
+}
+
+// Flusso unico "Salva diario su oggi/data": calendario (se DATA) e
+// conferma di sovrascrittura. Usato dalle giornate salvate e dalla
+// giornata corrente del Generatore.
+export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiario }) {
+  const [mese, setMese] = useState(() => (modoIniziale === 'DATA' ? new Date() : null));
+  const [conferma, setConferma] = useState(() => (modoIniziale === 'OGGI' ? isoOggi() : null));
+
+  if (conferma) {
+    return (
+      <ConfermaCentrale
+        titoloNero
+        titolo={`Salvare nel diario del ${conferma.split('-').reverse().join('-')}?`}
+        sottotitolo="Altri dati segnati nel diario di questa data saranno sovrascritti."
+        onAnnulla={onChiudi}
+        onConferma={() => { const data = conferma; onChiudi(); onSalvaDiario(giornata, data); }}
+      />
+    );
+  }
+  if (!mese) return null;
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Scegli la data del diario" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
+      <div
+        onTouchStart={(e) => { e.currentTarget.dataset.x = e.touches[0].clientX; }}
+        onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - Number(e.currentTarget.dataset.x || 0); if (Math.abs(dx) > 40) setMese(new Date(mese.getFullYear(), mese.getMonth() + (dx < 0 ? 1 : -1), 1)); }}
+        style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center', boxSizing: 'border-box' }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 800, color: '#4d0000' }}>
+          <button type="button" className="btn calendario-mese" onClick={() => setMese(new Date(mese.getFullYear(), mese.getMonth() - 1, 1))}>‹</button>
+          <span>{mese.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</span>
+          <button type="button" className="btn calendario-mese" onClick={() => setMese(new Date(mese.getFullYear(), mese.getMonth() + 1, 1))}>›</button>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, marginTop: 14 }}>
+          {['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'].map((giorno) => <div key={giorno} style={{ fontSize: 11, fontWeight: 800, color: '#888' }}>{giorno}</div>)}
+          {Array.from({ length: (new Date(mese.getFullYear(), mese.getMonth(), 1).getDay() + 6) % 7 }).map((_, i) => <div key={`vuoto-${i}`} />)}
+          {Array.from({ length: new Date(mese.getFullYear(), mese.getMonth() + 1, 0).getDate() }, (_, i) => i + 1).map((giorno) => {
+            const data = new Date(mese.getFullYear(), mese.getMonth(), giorno).toLocaleDateString('en-CA');
+            const oggi = data === isoOggi();
+            return (
+              <button key={giorno} type="button" className={`btn calendario-giorno${oggi ? ' calendario-oggi' : ''}`} style={{ padding: '8px 0' }} onClick={() => { setMese(null); setConferma(data); }}>{giorno}</button>
+            );
+          })}
+        </div>
+        <button type="button" className="popup-centrale-annulla" style={{ width: '100%', marginTop: 14 }} onClick={onChiudi}>Annulla</button>
+      </div>
+    </div>
+  );
+}
+
+function IconaDiario({ etichetta, onClick }) {
+  return (
+    <button type="button" aria-label={`Salva diario ${etichetta.toLowerCase()}`} onClick={onClick} style={{ background: 'none', border: 'none', padding: 0, marginLeft: 6, cursor: 'pointer', verticalAlign: 'middle', flexShrink: 0 }}>
+      <svg width="34" height="34" viewBox="0 0 34 34"><rect x="2" y="4" width="30" height="27" rx="4" fill="#4d0000" /><rect x="5" y="11" width="24" height="17" fill="#fff" /><text x="17" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#000">{etichetta}</text></svg>
+    </button>
+  );
+}
+
+export default function GiornateSalvate({ giornate, risolviAlimento, onModifica, onElimina, onRinomina, onSalvaDiario, style }) {
+  // Tendina sempre chiusa a ogni ingresso nella sezione: lo stato
+  // nasce chiuso a ogni montaggio e non viene persistito.
+  const [aperte, setAperte] = useState(false);
+  const [diario, setDiario] = useState(null); // {giornata, modo}
+  const [daEliminare, setDaEliminare] = useState(null); // indice originale
+  const [daRinominare, setDaRinominare] = useState(null); // indice originale
+  const [nuovoNome, setNuovoNome] = useState('');
+  const [daModificare, setDaModificare] = useState(null); // giornata normalizzata
+
+  const elenco = useMemo(
+    () => (giornate || [])
+      .map((giornata, indiceOriginale) => ({ giornata: normalizzaGiornataSalvata(giornata, risolviAlimento), indiceOriginale }))
+      .reverse(),
+    [giornate, risolviAlimento],
+  );
+
+  if (!elenco.length) return null;
+
+  const titolo = { margin: 0, background: GRADIENTE, color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
+  const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)', ...style };
+
+  return (
+    <div style={riquadro}>
+      <button type="button" onClick={() => setAperte(!aperte)} style={{ ...titolo, width: '100%', textAlign: 'left', border: 'none', cursor: 'pointer' }}>
+        {aperte ? '▾' : '▸'} GIORNATE SALVATE ({elenco.length})
+      </button>
+      <Tendina aperto={aperte}>
+        <div style={{ padding: 8 }}>
+          {elenco.map(({ giornata, indiceOriginale }, posizione) => {
+            const nome = giornata.riga || 'Giornata';
+            return (
+              <div key={indiceOriginale} style={{ marginBottom: 8, fontSize: 12.5, ...(posizione > 0 ? { borderTop: '1px solid #b4b4b4', paddingTop: 8 } : {}) }}>
+                <div style={{ display: 'flex', alignItems: 'center', lineHeight: 1 }}>
+                  <TestoScorrevole attivo={nome.length > 25} style={{ flex: '0 1 auto', color: '#4d0000', fontWeight: 700 }}>{nome}</TestoScorrevole>
+                  {onSalvaDiario && ['OGGI', 'DATA'].map((etichetta) => (
+                    <IconaDiario key={etichetta} etichetta={etichetta} onClick={() => setDiario({ giornata, modo: etichetta })} />
+                  ))}
+                  {onRinomina && (
+                    <button type="button" onClick={() => { setDaRinominare(indiceOriginale); setNuovoNome(giornata.riga || ''); }} aria-label="Rinomina giornata" style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 16, cursor: 'pointer', marginLeft: 6, padding: 0, flexShrink: 0 }}>✎</button>
+                  )}
+                  {onModifica && (
+                    <button type="button" onClick={() => setDaModificare(giornata)} aria-label="Apri giornata in modifica" style={{ background: 'none', border: 'none', color: '#888', fontSize: 12, fontWeight: 700, cursor: 'pointer', marginLeft: 'auto', padding: 0, flexShrink: 0 }}>MOD</button>
+                  )}
+                  {onElimina && (
+                    <button type="button" onClick={() => setDaEliminare(indiceOriginale)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', marginLeft: 8, padding: 0, flexShrink: 0 }}>×</button>
+                  )}
+                </div>
+                <div style={{ lineHeight: 1.15, marginTop: 4, marginBottom: 4 }}>
+                  <strong>K</strong>{formattaInteroPreciso(giornata.totali.kcal)}{'  '}
+                  <strong>C</strong>{formattaInteroPreciso(giornata.totali.c)}{'  '}
+                  <strong>P</strong>{formattaInteroPreciso(giornata.totali.p)}{'  '}
+                  <strong>G</strong>{formattaInteroPreciso(giornata.totali.g)}
+                </div>
+                {giornata.pasti.filter((pasto) => pasto.alimenti.length > 0).map((pasto) => (
+                  <div key={pasto.pasto}>
+                    <strong>{nomePastoMostrato(pasto.pasto)}:</strong>{' '}
+                    {pasto.alimenti.map((alimento) => `${alimento.nome} ${formattaGrammiEsatti(alimento.grammi)}g`).join(' · ')}
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      </Tendina>
+
+      {diario && (
+        <PopupSalvaDiario
+          giornata={diario.giornata}
+          modoIniziale={diario.modo}
+          onChiudi={() => setDiario(null)}
+          onSalvaDiario={onSalvaDiario}
+        />
+      )}
+      {daModificare && (
+        <ConfermaCentrale
+        titoloNero
+          titolo="Aprire in modifica?"
+          sottotitolo="La modifica sovrascriverà i dati presenti."
+          onAnnulla={() => setDaModificare(null)}
+          onConferma={() => { const giornata = daModificare; setDaModificare(null); setAperte(false); onModifica(giornata); }}
+        />
+      )}
+      {daRinominare !== null && (
+        <ConfermaCentrale
+        titoloNero
+          titolo="Rinomina giornata"
+          onAnnulla={() => setDaRinominare(null)}
+          onConferma={() => { const indice = daRinominare; setDaRinominare(null); onRinomina(indice, nuovoNome.trim()); }}
+        >
+          <input value={nuovoNome} onChange={(e) => setNuovoNome(e.target.value)} aria-label="Nuovo nome giornata" style={{ width: '100%', marginTop: 14, padding: '10px 12px', border: '1px solid #b4b4b4', borderRadius: 9, boxSizing: 'border-box' }} />
+        </ConfermaCentrale>
+      )}
+      {daEliminare !== null && (
+        <ConfermaCentrale
+        titoloNero
+          titolo="Eliminare la giornata?"
+          testoConferma="Elimina"
+          onAnnulla={() => setDaEliminare(null)}
+          onConferma={() => { const indice = daEliminare; setDaEliminare(null); onElimina(indice); }}
+        />
+      )}
+    </div>
+  );
+}
