@@ -23,7 +23,7 @@ for (const [nome, sorgente] of [['cliente', cliente], ['editor', editor]]) {
   );
   assert.ok(!sorgente.includes('aria-label={`Settimana Programma ${pr.nome}`}'), `${nome}: vecchia tendina eliminata`);
   assert.ok(!sorgente.includes('>Settimana {n + 1}</option>'), `${nome}: niente dicitura Settimana n visibile`);
-  assert.ok(sorgente.includes('<span className="titolo-programma-parola">PROGRAMMA</span><span className="titolo-programma-lettera">{pr.nome}</span>'), `${nome}: PROGRAMMA piccolo e lettera grande`);
+  assert.ok(sorgente.includes('titolo-programma-parola">PROGRAMMA</span>') && sorgente.includes('titolo-programma-lettera'), `${nome}: PROGRAMMA piccolo e lettera grande`);
   const iTitolo = sorgente.indexOf('titolo-programma-parola');
   const iBarra = sorgente.indexOf('<SelezioneSettimana');
   assert.ok(iTitolo > -1 && iTitolo < iBarra, `${nome}: programma prima della barra`);

@@ -27,6 +27,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
   const [settimane, setSettimane] = useState({});
   const [precedenteAperto, setPrecedenteAperto] = useState(null);
   const [popUpPennello, setPopUpPennello] = useState(null);
+  const [popUpInverti, setPopUpInverti] = useState(null);
   const [rigaCopiata, setRigaCopiata] = useState(null);
   const timerPennelloRef = useRef(null);
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
     setPopUpPennello(null);
   };
   useEffect(() => {
-    const chiudi = (e) => { if (!e.target.closest('[data-popup-sul-posto]')) setPopUpPennello(null); };
+    const chiudi = (e) => { if (!e.target.closest('[data-popup-sul-posto]')) { setPopUpPennello(null); setPopUpInverti(null); } };
     document.addEventListener('mousedown', chiudi); document.addEventListener('touchstart', chiudi);
     return () => { document.removeEventListener('mousedown', chiudi); document.removeEventListener('touchstart', chiudi); };
   }, []);
@@ -326,7 +327,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
             <div key={pi} style={{ marginBottom: 20 }}>
               {pi > 0 && <div aria-hidden="true" style={{ height: 10, background: '#4d0000', margin: '4px -11px 16px' }} />}
               <div className="riga-programma-settimana">
-                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span className="titolo-programma-lettera">{pr.nome}</span></h3>
+                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={() => setPopUpInverti(popUpInverti === pi ? null : pi)} className="titolo-programma-lettera" style={{ background: popUpInverti === pi ? '#4d0000' : 'transparent', color: popUpInverti === pi ? '#fff' : '#4d0000', border: 'none', borderRadius: 8, padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<span style={{ position: 'absolute', left: 0, top: 'calc(100% + 4px)', zIndex: 60, background: '#fff', border: '2px solid #4d0000', borderRadius: 10, padding: 4, boxShadow: '0 8px 24px rgba(0,0,0,.25)', display: 'flex', flexDirection: 'column' }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, border: 'none', borderRadius: 7, background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</span>)}</span></h3>
                 <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />
                 {dati.programmi.length > 1 && (
                   <button type="button" className="x x-riga-editor" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi).map((p, k) => ({ ...p, nome: lettere[k] || `P${k + 1}` })) })} style={{ color: '#4d0000', marginLeft: 'auto', marginBottom: 9 }}>×</button>
