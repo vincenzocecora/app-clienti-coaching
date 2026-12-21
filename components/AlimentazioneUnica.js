@@ -36,6 +36,37 @@ const isoOggi = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
+// Filigrana dietro le scritte dei tasti Alimentazione: motore
+// per Generatore, calcolatrice per Calcolatrice e PC per
+// Consigli e Database. Decorativa, centrata e ritagliata ai
+// bordi del tasto; la scritta resta sopra in evidenza.
+function FiligranaTastoAlimentazione({ tipo }) {
+  return (
+    <span aria-hidden="true" className={`filigrana-tasto-alimentazione filigrana-${tipo}`}>
+      {tipo === 'motore' && (
+        <svg viewBox="0 0 64 64" fill="none" stroke="#4d0000" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+          <circle cx="32" cy="32" r="13" />
+          <circle cx="32" cy="32" r="5" />
+          <path d="M32 8v9M32 47v9M8 32h9M47 32h9M15 15l6.5 6.5M42.5 42.5L49 49M49 15l-6.5 6.5M21.5 42.5L15 49" />
+        </svg>
+      )}
+      {tipo === 'calcolatrice' && (
+        <svg viewBox="0 0 64 64" fill="none" stroke="#4d0000" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="18" y="7" width="28" height="50" rx="4" />
+          <rect x="24" y="13" width="16" height="9" rx="1.5" />
+          <path d="M25 30h.01M32 30h.01M39 30h.01M25 38h.01M32 38h.01M39 38h.01M25 46h.01M32 46h.01M39 46h.01" strokeWidth="4" />
+        </svg>
+      )}
+      {tipo === 'pc' && (
+        <svg viewBox="0 0 64 64" fill="none" stroke="#4d0000" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="9" y="13" width="46" height="32" rx="3" />
+          <path d="M32 45v8M21 56h22" />
+        </svg>
+      )}
+    </span>
+  );
+}
+
 // Card Alimentazione nella HOME, stessi colori di Programmazioni:
 // testata su fondo bordeaux con bordo bianco, titolo bianco e logo
 // in rilievo a destra; sotto, riquadro bianco/argento a menu
@@ -78,9 +109,9 @@ export function CardAlimentazioneHome({ schede, onApri }) {
       <Tendina aperto={aperto}>
         <div className="contenuto-alimentazione" style={{ margin: '0 10px 10px', borderRadius: 12, padding: 10 }}>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('generatore')} style={tasto}>GENERATORE<br />MACRO</button>
-            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}>CALCOLATRICE<br />MACRO/DIARIO</button>
-            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('consigli')} style={tasto}>CONSIGLI E<br />DATABASE</button>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('generatore')} style={tasto}><FiligranaTastoAlimentazione tipo="motore" /><span className="testo-tasto-alimentazione">GENERATORE<br />MACRO</span></button>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}><FiligranaTastoAlimentazione tipo="calcolatrice" /><span className="testo-tasto-alimentazione">CALCOLATRICE<br />MACRO/DIARIO</span></button>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('consigli')} style={tasto}><FiligranaTastoAlimentazione tipo="pc" /><span className="testo-tasto-alimentazione">CONSIGLI E<br />DATABASE</span></button>
           </div>
           <div className="target-alimentazione" style={{ marginTop: 10, borderRadius: 8, padding: '10px 12px' }}>
             <div className="titolo-target-alimentazione" style={{ fontSize: 14.5, letterSpacing: '0.5px' }}>
