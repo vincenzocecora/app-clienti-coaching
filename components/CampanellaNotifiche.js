@@ -453,7 +453,7 @@ export default function CampanellaNotifiche({
         <span
           className="richiesta-notifiche-sfondo"
           data-no-pull-refresh="1"
-          style={{ position: 'fixed', inset: 0, zIndex: 450, background: 'rgba(26,0,0,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box', touchAction: 'none', overscrollBehavior: 'none' }}
+          role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 450, background: 'rgba(26,0,0,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box', touchAction: 'none', overscrollBehavior: 'none' }}
         >
           <span
             className="richiesta-notifiche"

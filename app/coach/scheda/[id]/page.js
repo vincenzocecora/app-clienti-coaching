@@ -364,7 +364,7 @@ export default function EditorScheda() {
         {programmiCopiati && <span className="etichetta" style={{ flexBasis: '100%' }}>Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi)</span>}
       </div>
       {confermaEliminaProgrammazione && (
-        <div className="no-stampa" style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box' }} onClick={() => setConfermaEliminaProgrammazione(false)}>
+        <div role="dialog" aria-modal="true" className="no-stampa" role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box' }} onClick={() => setConfermaEliminaProgrammazione(false)}>
           <div role="dialog" aria-modal="true" aria-label="Elimina programmazione" style={{ width: 'min(100%, 420px)', background: '#fff', color: '#000', border: '1px solid #b4b4b4', borderRadius: 14, padding: 20, boxSizing: 'border-box', boxShadow: '0 12px 36px rgba(0,0,0,.28)' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ fontSize: 20, fontWeight: 800, color: '#4d0000', textAlign: 'center', marginBottom: 20 }}>Eliminare la programmazione?</div>
             <div style={{ display: 'flex', gap: 10 }}>
@@ -377,7 +377,7 @@ export default function EditorScheda() {
       {popUpInvia && (
         <div
           className="no-stampa"
-          style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box' }}
+          role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box' }}
           onClick={chiudiPopUpInvia}
         >
           <div

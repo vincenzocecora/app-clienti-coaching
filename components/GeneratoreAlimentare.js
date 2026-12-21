@@ -493,7 +493,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
             <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
               {onSalva && <button type="button" className="btn" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => onSalva(giornataGenerata())}>Salva giornata</button>}
               {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => setConfermaDiario(new Date().toLocaleDateString('en-CA'))}>Salva diario oggi</button>}
-              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => { if (dataDiario) setConfermaDiario(dataDiario); else document.getElementById('data-diario-generatore')?.showPicker?.() || document.getElementById('data-diario-generatore')?.focus(); }}>Salva diario data</button>}
+              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => { setDataDiario(''); const campo = document.getElementById('data-diario-generatore'); if (campo) { campo.value = ''; try { campo.showPicker(); } catch { campo.focus(); campo.click(); } } }}>Salva diario data</button>}
             </div>
             {onSalvaDiario && <input id="data-diario-generatore" type="date" value={dataDiario} onChange={(e) => { setDataDiario(e.target.value); if (e.target.value) setConfermaDiario(e.target.value); }} style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', width: 1, height: 1 }} />}
           </div>
@@ -521,8 +521,8 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
             <div style={{ fontSize: 18, fontWeight: 800, color: '#000' }}>Salvare nel diario del {confermaDiario.split('-').reverse().join('-')}?</div>
             <div style={{ fontSize: 12, color: '#888', marginTop: 8 }}>Altri dati segnati nel diario di questa data saranno sovrascritti.</div>
             <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
-              <button type="button" className="btn secondario" style={{ flex: 1 }} onClick={() => setConfermaDiario(null)}>Annulla</button>
-              <button type="button" className="btn" style={{ flex: 1 }} onClick={() => { const data = confermaDiario; setConfermaDiario(null); onSalvaDiario(giornataGenerata(), data); }}>Conferma</button>
+              <button type="button" className="btn secondario" style={{ flex: 1 }} onClick={() => { setConfermaDiario(null); setDataDiario(''); }}>Annulla</button>
+              <button type="button" className="btn" style={{ flex: 1 }} onClick={() => { const data = confermaDiario; setConfermaDiario(null); setDataDiario(''); onSalvaDiario(giornataGenerata(), data); }}>Conferma</button>
             </div>
           </div>
         </div>
