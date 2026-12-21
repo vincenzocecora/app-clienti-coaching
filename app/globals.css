@@ -466,3 +466,9 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
 .btn.calendario-mese { background: linear-gradient(90deg,#370000,#4d0000,#370000); color: #fff; border: 1px solid #fff; width: 64px; }
 .btn.calendario-giorno { background: #e6e6e6; color: #000; border: 1px solid #4d0000; }
 .btn.calendario-giorno.calendario-oggi { background: #4d0000; color: #fff; }
+
+/* Timer Allenamento finito: flash bordeaux/bianco finché non si
+   ferma/resetta, sia normale in programmazione sia pop-up fuori. */
+@keyframes timer-allenamento-flash { 0%, 100% { background: #4d0000; color: #fff; } 50% { background: #fff; color: #4d0000; } }
+.timer-allenamento-finito { animation: timer-allenamento-flash .6s ease-in-out infinite; }
+.timer-allenamento-finito > span { color: inherit !important; }

@@ -1,8 +1,32 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  alternaTimer,
+  caricaTimer,
+  formattaTimer,
+  fotoTimer,
+  impostaTimer,
+  iscriviTimer,
+  resettaTimer,
+  segnaNormaleVisibile,
+} from '../lib/timer-allenamento';
+
+function useTimer() {
+  useEffect(() => { caricaTimer(); }, []);
+  return useSyncExternalStore(iscriviTimer, fotoTimer, fotoTimer);
+}
+
 function RotellaTimer({ valore, valori, onChange, etichetta }) {
   const ref = useRef(null);
-  useEffect(() => { if (ref.current) ref.current.scrollTop = Math.max(0, valori.indexOf(valore)) * 24; }, []);
+  // Allinea la rotella solo se il valore è cambiato da fuori
+  // (ripristino salvato): mentre l'utente scorre, posizione e
+  // valore coincidono già e non si combatte col dito.
+  useEffect(() => {
+    if (!ref.current) return;
+    const idx = Math.round(ref.current.scrollTop / 24);
+    if (valori[idx] !== valore) ref.current.scrollTop = Math.max(0, valori.indexOf(valore)) * 24;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [valore]);
   return (
     <span data-rotella-timer="1" ref={ref} aria-label={etichetta}
       onScroll={(e) => { const idx = Math.max(0, Math.min(valori.length - 1, Math.round(e.currentTarget.scrollTop / 24))); const v = valori[idx]; if (v !== valore) onChange(v); }}
@@ -15,56 +39,98 @@ function RotellaTimer({ valore, valori, onChange, etichetta }) {
     </span>
   );
 }
-export default function TimerAllenamento() {
-  const [minuti, setMinuti] = useState(1);
-  const [secondi, setSecondi] = useState(0);
-  const [rimasti, setRimasti] = useState(null);
-  const intervallo = useRef(null);
-  const audio = useRef(null);
-  const [finito, setFinito] = useState(false);
-  const totale = minuti * 60 + secondi;
-  const mostra = rimasti == null ? totale : rimasti;
-  const ferma = () => { if (intervallo.current) clearInterval(intervallo.current); intervallo.current = null; };
-  useEffect(() => () => ferma(), []);
-  const suona = () => {
-    try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audio.current) audio.current = new Ctx();
-      const ctx = audio.current;
-      if (ctx.state === 'suspended') ctx.resume();
-      for (let i = 0; i < 10; i += 1) {
-        const o = ctx.createOscillator(); const g = ctx.createGain();
-        o.type = 'sine'; o.frequency.value = 880;
-        const t = ctx.currentTime + i * 0.6;
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.5);
-      }
-    } catch (e) {}
-  };
-  const start = () => {
-    ferma(); setFinito(false);
-    try { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx && !audio.current) audio.current = new Ctx(); if (audio.current && audio.current.state === 'suspended') audio.current.resume(); } catch (e) {}
-    let r = rimasti == null || rimasti === 0 ? totale : rimasti;
-    setRimasti(r);
-    intervallo.current = setInterval(() => {
-      r -= 1;
-      setRimasti(Math.max(0, r));
-      if (r <= 0) { ferma(); setFinito(true); if (navigator.vibrate) navigator.vibrate(20000); suona(); }
-    }, 1000);
-  };
-  const stop = () => { ferma(); setFinito(false); if (navigator.vibrate) navigator.vibrate(0); };
-  const reset = () => { stop(); setRimasti(null); };
-  const btn = { background: '#fff', color: '#4d0000', border: 'none', borderRadius: 5, width: 30, height: 28, fontWeight: 800, cursor: 'pointer', padding: 0 };
+
+const btn = { background: '#fff', color: '#4d0000', border: 'none', borderRadius: 5, width: 30, height: 28, fontWeight: 800, cursor: 'pointer', padding: 0, flexShrink: 0 };
+
+// Unico tasto switch ▶/⏸, uguale in barra e pop-up: play parte e
+// compare pausa (due lineette); pausa ferma ai secondi rimasti e
+// compare play. Niente tasto stop.
+function TastoPlayPausa({ stato }) {
+  const inPausa = stato === 'in-corso' || stato === 'finito';
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, borderRadius: 6, padding: 2, background: finito ? '#fff' : 'transparent', transition: 'background .3s' }}>
-      <RotellaTimer valore={minuti} valori={[0,1,2,3,4,5,6,7,8,9,10]} etichetta="Minuti timer" onChange={(v) => { setMinuti(v); setRimasti(null); }} />
+    <button type="button" data-bounce="0" onClick={alternaTimer} style={btn} aria-label={inPausa ? 'Pausa timer' : 'Start timer'}>
+      {inPausa ? '⏸' : '▶'}
+    </button>
+  );
+}
+
+// Visualizzazione normale sulla programmazione (barra Allenamento).
+export default function TimerAllenamento() {
+  const timer = useTimer();
+  useEffect(() => {
+    segnaNormaleVisibile(true);
+    return () => segnaNormaleVisibile(false);
+  }, []);
+  const finito = timer.stato === 'finito';
+  return (
+    <span className={finito ? 'timer-allenamento-finito' : undefined} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, borderRadius: 6, padding: 2, background: finito ? undefined : 'transparent' }}>
+      <RotellaTimer valore={timer.minuti} valori={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} etichetta="Minuti timer" onChange={(v) => impostaTimer(v, timer.secondi)} />
       <span style={{ color: '#fff', fontWeight: 800 }}>:</span>
-      <RotellaTimer valore={secondi} valori={[0,15,30,45]} etichetta="Secondi timer" onChange={(v) => { setSecondi(v); setRimasti(null); }} />
-      <span style={{ color: '#fff', fontWeight: 800, fontSize: 13, minWidth: 42, textAlign: 'center' }}>{String(Math.floor(mostra / 60)).padStart(2, '0')}:{String(mostra % 60).padStart(2, '0')}</span>
-      <button type="button" onClick={start} style={btn} aria-label="Start timer">▶</button>
-      <button type="button" onClick={stop} style={btn} aria-label="Stop timer">■</button>
-      <button type="button" onClick={reset} style={btn} aria-label="Reset timer">↺</button>
+      <RotellaTimer valore={timer.secondi} valori={[0, 15, 30, 45]} etichetta="Secondi timer" onChange={(v) => impostaTimer(timer.minuti, v)} />
+      <span style={{ color: '#fff', fontWeight: 800, fontSize: 13, minWidth: 42, textAlign: 'center' }}>{formattaTimer(timer.rimasti)}</span>
+      <TastoPlayPausa stato={timer.stato} />
+      <button type="button" data-bounce="0" onClick={resettaTimer} style={btn} aria-label="Reset timer">↺</button>
     </span>
+  );
+}
+
+// Fuori dalla programmazione: piccolo pop-up appena sotto la barra
+// superiore, sopra ogni cosa, finché il timer è attivo/finito.
+// In pausa il pop-up resta; col reset (stato fermo) scompare.
+// Sulla programmazione non compare (lì c'è quello normale).
+export function TimerAllenamentoPopup() {
+  const timer = useTimer();
+  const [alto, setAlto] = useState(null);
+  const attivo = timer.stato === 'in-corso' || timer.stato === 'pausa' || timer.stato === 'finito';
+  const mostra = attivo && !timer.normaleVisibile;
+
+  useEffect(() => {
+    if (!mostra) return undefined;
+    const misura = () => {
+      const barraSezione = document.querySelector('[data-barra-sezione]');
+      const barra = barraSezione || document.querySelector('header.header');
+      const login = document.querySelector('.pagina-login');
+      if (login && !barraSezione) { setAlto(6); return; }
+      if (barra) setAlto(Math.round(barra.getBoundingClientRect().bottom) + 6);
+    };
+    misura();
+    const id = setInterval(misura, 500);
+    window.addEventListener('resize', misura);
+    window.addEventListener('scroll', misura, { passive: true, capture: true });
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('resize', misura);
+      window.removeEventListener('scroll', misura, { capture: true });
+    };
+  }, [mostra]);
+
+  if (!mostra) return null;
+  const finito = timer.stato === 'finito';
+  return (
+    <div
+      role="timer"
+      aria-label={`Timer allenamento ${formattaTimer(timer.rimasti)}`}
+      className={`no-stampa${finito ? ' timer-allenamento-finito' : ''}`}
+      style={{
+        position: 'fixed',
+        top: alto == null ? 'calc(109px + env(safe-area-inset-top))' : alto,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: 1000,
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        background: finito ? undefined : 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)',
+        color: '#fff',
+        borderRadius: 10,
+        padding: '6px 8px',
+        boxShadow: '0 6px 18px rgba(0,0,0,.35)',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      <span style={{ fontWeight: 800, fontSize: 15, minWidth: 44, textAlign: 'center' }}>{formattaTimer(timer.rimasti)}</span>
+      <TastoPlayPausa stato={timer.stato} />
+      <button type="button" data-bounce="0" onClick={resettaTimer} style={btn} aria-label="Reset timer">↺</button>
+    </div>
   );
 }
