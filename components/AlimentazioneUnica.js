@@ -44,9 +44,12 @@ const isoOggi = () => {
 export function CardAlimentazioneHome({ schede, onApri }) {
   const [aperto, setAperto] = useState(false);
   const oggi = isoOggi();
-  const { dati, periodo } = useMemo(() => datiAlimentazioneUnica(schede, oggi), [schede, oggi]);
+  const { dati, periodo, schedaAttuale } = useMemo(() => datiAlimentazioneUnica(schede, oggi), [schede, oggi]);
   const scaduta = programmazioneScadutaCliente(schede, oggi);
   const righe = (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi);
+  const schedaPeriodo = (schede || []).find((s) => periodo?.schedaId != null && String(s.id) === String(periodo.schedaId)) || schedaAttuale;
+  const dataProgrammazione = formattaData(periodo?.dataProgrammazione || dati.dataScheda);
+  const dataCheck = formattaData(schedaPeriodo?.dati?.prossimoCheck?.data);
   const tasto = {
     flex: 1,
     minWidth: 0,
@@ -75,24 +78,27 @@ export function CardAlimentazioneHome({ schede, onApri }) {
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('generatore')} style={tasto}>GENERATORE</button>
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}>CALCOLATRICE</button>
           </div>
-          <div className="target-alimentazione" style={{ marginTop: 10, border: '1px solid #b4b4b4', borderRadius: 8, padding: '8px 10px', background: 'rgba(255,255,255,.55)' }}>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.5px', color: '#4d0000' }}>
-              TARGET MACRO · {formattaData(oggi)}
+          <div className="target-alimentazione" style={{ marginTop: 10, borderRadius: 8, padding: '10px 12px' }}>
+            <div className="titolo-target-alimentazione" style={{ fontSize: 14.5, letterSpacing: '0.5px' }}>
+              TARGET MACRO
             </div>
-            {periodo?.dataProgrammazione && (
-              <div style={{ fontSize: 11, color: '#555', marginTop: 1 }}>
-                Programmazione del {formattaData(periodo.dataProgrammazione)}
-              </div>
-            )}
-            {righe.length === 0 && <div style={{ fontSize: 12, color: '#555', marginTop: 4 }}>Nessuna riga macro: chiedi al coach di inserirla.</div>}
+            {righe.length === 0 && <div className="avviso-target-alimentazione" style={{ fontSize: 12, marginTop: 4 }}>Nessuna riga macro: chiedi al coach di inserirla.</div>}
             {righe.map((r, i) => (
-              <div key={i} style={{ fontSize: 12.5, color: '#1a1a1a', marginTop: 3 }}>
-                {r.nome && <strong style={{ color: '#4d0000' }}>{r.nome} </strong>}
-                <strong>K</strong>{r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
+              <div key={i} style={{ display: 'flex', flexWrap: 'wrap', columnGap: 14, rowGap: 2, fontSize: 12.5, marginTop: 4 }}>
+                <span className="nome-riga-target-alimentazione" style={{ minWidth: 34 }}>{r.nome || '•'}</span>
+                <span><span className="etichetta-macro-target-alimentazione">K</span><span className="valore-macro-target-alimentazione">{r.target || '—'}</span></span>
+                <span><span className="etichetta-macro-target-alimentazione">C</span><span className="valore-macro-target-alimentazione">{r.carboidrati || '—'}</span></span>
+                <span><span className="etichetta-macro-target-alimentazione">P</span><span className="valore-macro-target-alimentazione">{r.proteine || '—'}</span></span>
+                <span><span className="etichetta-macro-target-alimentazione">G</span><span className="valore-macro-target-alimentazione">{r.grassi || '—'}</span></span>
               </div>
             ))}
+            {(dataProgrammazione || dataCheck) && (
+              <div className="date-target-alimentazione" style={{ fontSize: 12, marginTop: 6 }}>
+                {dataProgrammazione && dataCheck ? `${dataProgrammazione} → ${dataCheck}` : dataProgrammazione || dataCheck}
+              </div>
+            )}
             {scaduta && (
-              <div style={{ fontSize: 12, color: '#4d0000', fontWeight: 700, marginTop: 6 }}>
+              <div className="avviso-target-alimentazione" style={{ fontSize: 12, fontWeight: 700, marginTop: 6 }}>
                 Programmazione scaduta: contatta il coach per riattivarla.
               </div>
             )}
