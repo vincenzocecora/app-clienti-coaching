@@ -127,13 +127,13 @@ export default function Cliente() {
   const apriVista = (nome) => {
     setVista(nome);
     const url = new URL(window.location.href);
-    if (['peso', 'generatore', 'calcolatrice'].includes(nome)) url.searchParams.set('vista', nome);
+    if (['peso', 'generatore', 'calcolatrice', 'consigli'].includes(nome)) url.searchParams.set('vista', nome);
     else url.searchParams.delete('vista');
     window.history.replaceState(null, '', url);
   };
   useEffect(() => {
     const vistaUrl = new URLSearchParams(window.location.search).get('vista');
-    if (['peso', 'generatore', 'calcolatrice'].includes(vistaUrl)) setVista(vistaUrl);
+    if (['peso', 'generatore', 'calcolatrice', 'consigli'].includes(vistaUrl)) setVista(vistaUrl);
   }, []);
   const [progAperto, setProgAperto] = useState(false);
   const [chatAperta, setChatAperta] = useState(false);
@@ -397,10 +397,11 @@ export default function Cliente() {
   const nuoviCoach = messaggi.filter((m) => m.autore === 'coach' && !m.letto && !nuoviVisti.includes(m.id));
   const pesi = checks.filter((k) => k.peso != null).slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).map((k) => ({ data: k.created_at, peso: Number(k.peso) }));
 
-  // Alimentazione unica fuori dalle programmazioni: Generatore e
-  // Calcolatrice una sola volta in HOME, target macro secondo
-  // programmazione/data, diario/giornate/alimenti unici.
-  if (vista === 'generatore' || vista === 'calcolatrice') {
+  // Alimentazione unica fuori dalle programmazioni: Generatore,
+  // Calcolatrice e Consigli e Database una sola volta in HOME,
+  // target macro secondo programmazione/data, diario/giornate/
+  // alimenti unici.
+  if (vista === 'generatore' || vista === 'calcolatrice' || vista === 'consigli') {
     return (
       <AlimentazioneUnica
         sezione={vista}

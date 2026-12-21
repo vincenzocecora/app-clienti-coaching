@@ -26,6 +26,7 @@ import {
 } from '../lib/alimentazione-unica';
 import GeneratoreAlimentare from './GeneratoreAlimentare';
 import CalcolatriceMacro from './CalcolatriceMacro';
+import ConsigliDatabase from './ConsigliDatabase';
 import FiligranaLogo from './FiligranaLogo';
 import PulsanteRefresh from './PulsanteRefresh';
 import Tendina from './Tendina';
@@ -38,8 +39,9 @@ const isoOggi = () => {
 // Card Alimentazione nella HOME, stessi colori di Programmazioni:
 // testata su fondo bordeaux con bordo bianco, titolo bianco e logo
 // in rilievo a destra; sotto, riquadro bianco/argento a menu
-// tendina con tasti GENERATORE MACRO/CALCOLATRICE MACRO e target macro della
-// programmazione attiva oggi. A tendina chiusa resta solo la
+// tendina con tasti GENERATORE MACRO/CALCOLATRICE MACRO/
+// CONSIGLI E DATABASE e target macro della programmazione
+// attiva oggi. A tendina chiusa resta solo la
 // testata bordeaux, come Programmazioni.
 export function CardAlimentazioneHome({ schede, onApri }) {
   const [aperto, setAperto] = useState(false);
@@ -56,11 +58,11 @@ export function CardAlimentazioneHome({ schede, onApri }) {
     background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)',
     border: '2px solid #4d0000',
     borderRadius: 8,
-    padding: '10px 4px',
+    padding: '8px 2px',
     fontWeight: 800,
     fontSize: 11,
     letterSpacing: '0.2px',
-    whiteSpace: 'nowrap',
+    lineHeight: 1.15,
     color: '#4d0000',
     cursor: scaduta ? 'not-allowed' : 'pointer',
     opacity: scaduta ? 0.5 : 1,
@@ -76,8 +78,9 @@ export function CardAlimentazioneHome({ schede, onApri }) {
       <Tendina aperto={aperto}>
         <div className="contenuto-alimentazione" style={{ margin: '0 10px 10px', borderRadius: 12, padding: 10 }}>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('generatore')} style={tasto}>GENERATORE MACRO</button>
-            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}>CALCOLATRICE MACRO</button>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('generatore')} style={tasto}>GENERATORE<br />MACRO</button>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}>CALCOLATRICE<br />MACRO</button>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('consigli')} style={tasto}>CONSIGLI E<br />DATABASE</button>
           </div>
           <div className="target-alimentazione" style={{ marginTop: 10, borderRadius: 8, padding: '10px 12px' }}>
             <div className="titolo-target-alimentazione" style={{ fontSize: 14.5, letterSpacing: '0.5px' }}>
@@ -110,8 +113,8 @@ export function CardAlimentazioneHome({ schede, onApri }) {
   );
 }
 
-// Sezione Alimentazione unica aperta dalla HOME: Generatore oppure
-// Calcolatrice, una sola copia per cliente. Diario, giornate
+// Sezione Alimentazione unica aperta dalla HOME: Generatore,
+// Calcolatrice oppure Consigli e Database, una sola copia per cliente. Diario, giornate
 // salvate e alimenti creati sono le copie canoniche uniche; ogni
 // modifica alza la revisione e viene propagata a tutte le
 // programmazioni (Cestino incluso) scrivendo solo le parti
@@ -315,18 +318,22 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
         <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
       </div>
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative' }}>
-        <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-          <div style={{ minWidth: 0 }}>
-            {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
-            {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
+        {sezione !== 'consigli' && (
+          <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+            <div style={{ minWidth: 0 }}>
+              {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
+              {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
+            </div>
+            {sezione === 'generatore' && (
+              <button type="button" data-bounce="1" onClick={() => window.dispatchEvent(new Event('generatore-reset'))} style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Reset</button>
+            )}
           </div>
-          {sezione === 'generatore' && (
-            <button type="button" data-bounce="1" onClick={() => window.dispatchEvent(new Event('generatore-reset'))} style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Reset</button>
-          )}
-        </div>
+        )}
         {sezione === 'generatore'
           ? <GeneratoreAlimentare dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} />
-          : <CalcolatriceMacro dati={dati} schedeCliente={schedeRef.current} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} />}
+          : sezione === 'calcolatrice'
+            ? <CalcolatriceMacro dati={dati} schedeCliente={schedeRef.current} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} />
+            : <ConsigliDatabase dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} />}
       </div>
     </div>
   );

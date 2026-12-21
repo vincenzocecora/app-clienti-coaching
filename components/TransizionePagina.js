@@ -12,7 +12,7 @@ import { usePathname, useRouter } from 'next/navigation';
 // I link interni navigano con il router Next (niente ricaricamento
 // completo della pagina); link esterni, nuova scheda, download,
 // tasti modificatori e ancore restano nativi, col solo bounce visivo.
-const TESTI = ['apri la scheda','torna al menù','torna al menu','torna ad home','consigli & elenchi','consigli&elenchi','dati','macro & integrazione','macro&integrazione','allenamento','andamento peso','invia peso','generatore alimentare','generatorealimentare','consiglielenchi','consigli elenchi','genera giornata','calcolatrice macro','calcolatricemacro','chi sono','panoramica app','esci','info','report generale','database alimenti','torna ai macro','torna ad oggi'];
+const TESTI = ['apri la scheda','torna al menù','torna al menu','torna ad home','dati','macro & integrazione','macro&integrazione','allenamento','andamento peso','invia peso','generatore alimentare','generatorealimentare','genera giornata','calcolatrice macro','calcolatricemacro','consigli e database','consigliedatabase','chi sono','panoramica app','esci','info','report generale','database alimenti','torna ai macro','torna ad oggi'];
 
 export default function TransizionePagina() {
   const pathname = usePathname();

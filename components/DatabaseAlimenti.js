@@ -62,8 +62,8 @@ function ValoriDatabase({ alimento, creato, onModifica, onElimina }) {
   );
 }
 
-// Unico Database alimenti dell'app: tasto in alto a Consigli Elenchi
-// e stessa pagina a tutto schermo che prima stava in Calcolatrice.
+// Unico Database alimenti dell'app: tasto in alto a Consigli e
+// Database in HOME Alimentazione, pagina a tutto schermo.
 // Refresh dentro il Database: si resta qui con la stessa ricerca.
 export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPersonalizzati }) {
   const [aperto, setAperto] = useState(false);
