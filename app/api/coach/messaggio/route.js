@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { utenteAutorizzato } from '../../../../lib/api-auth';
 import { inviaPushCliente } from '../../../../lib/push-server';
 import { conteggioNumerinoCliente } from '../../../../lib/numerino-cliente';
+import { uuidValido } from '../../../../lib/uuid';
+import { ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO, messaggioChatTroppoLungo, messaggioChatValido } from '../../../../lib/limite-messaggio-chat';
 
 // POST /api/coach/messaggio { clienteId, testo, chiaveIdempotenza }
 // Salva il messaggio coach in chat e invia il banner push ai dispositivi
@@ -18,8 +20,6 @@ import { conteggioNumerinoCliente } from '../../../../lib/numerino-cliente';
 // riprova riceve 409 e il pannello può riprovare con la stessa chiave.
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 // Client coach autenticato prima, admin come ripiego: le policy coach
 // coprono profiles/messaggi/notifiche_dispositivi (migrazione
@@ -61,9 +61,13 @@ async function gestisciInvio(req) {
     return NextResponse.json({ errore: 'Richiesta non valida.' }, { status: 400 });
   }
   const clienteId = String(body?.clienteId || '');
-  const testo = String(body?.testo || '').trim();
+  const testoGrezzo = String(body?.testo || '');
+  const testo = testoGrezzo.trim();
   const chiave = String(body?.chiaveIdempotenza || '');
-  if (!UUID.test(clienteId) || !testo || testo.length > 4000 || !UUID.test(chiave)) {
+  if (messaggioChatTroppoLungo(testoGrezzo)) {
+    return NextResponse.json({ errore: ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO }, { status: 400 });
+  }
+  if (!uuidValido(clienteId) || !messaggioChatValido(testo) || !uuidValido(chiave)) {
     return NextResponse.json({ errore: 'Messaggio non valido.' }, { status: 400 });
   }
 

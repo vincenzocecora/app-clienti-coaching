@@ -69,6 +69,7 @@ create table if not exists public.messaggi (
   cliente_id uuid not null references public.profiles(id) on delete cascade,
   autore text not null check (autore in ('cliente', 'coach')),
   testo text not null,
+  constraint messaggi_testo_max_1500 check (char_length(testo) <= 1500),
   letto boolean not null default false,
   chiave_idempotenza text,
   push_esito jsonb,
@@ -128,7 +129,7 @@ returns text language sql immutable set search_path = public, pg_temp as $$
 $$;
 create table if not exists public.appuntamenti_calendario_coach (
   id uuid primary key default gen_random_uuid(),
-  cliente_id uuid references public.profiles(id) on delete set null,
+  cliente_id uuid references public.profiles(id) on delete cascade,
   nome_calendario text,
   nome_normalizzato text generated always as (public.nome_calendario_normalizzato(nome_calendario)) stored,
   data_check date not null,
@@ -240,6 +241,19 @@ revoke all on function public.sincronizza_calendario_da_scheda()
 grant execute on function public.sincronizza_calendario_da_scheda()
   to service_role;
 
+-- Registro eliminazioni definitive clienti: serve alla pulizia
+-- bimestrale per rimuovere un eventuale account Auth residuo solo
+-- se il profilo non esiste piu. Mai usato per profili in Cestino o
+-- attivi. Funzione/cron: migrazione
+-- 20261221_pulizia_frammenti_eliminati.sql.
+create table if not exists public.eliminazioni_definitive_clienti (
+  cliente_id uuid primary key,
+  created_at timestamptz not null default now()
+);
+alter table public.eliminazioni_definitive_clienti enable row level security;
+revoke all on public.eliminazioni_definitive_clienti from public, anon, authenticated;
+grant select, insert, update, delete on public.eliminazioni_definitive_clienti to service_role;
+
 alter table public.profiles enable row level security;
 alter table public.schede enable row level security;
 alter table public.checks enable row level security;
@@ -316,7 +330,7 @@ create table if not exists public.notifica_coach_check_20_log (
   id uuid primary key default gen_random_uuid(),
   soggetto_chiave text not null
     check (char_length(soggetto_chiave) between 1 and 200),
-  cliente_id uuid references public.profiles(id) on delete set null,
+  cliente_id uuid references public.profiles(id) on delete cascade,
   nome text not null check (char_length(nome) between 1 and 120),
   data_check date not null,
   ora_check text not null check (ora_check ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),

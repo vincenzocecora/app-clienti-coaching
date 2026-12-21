@@ -298,8 +298,13 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 /* Login/home trasparenti approvati: regole uniche con i valori finali.
    Gli !important restano solo dove devono vincere sugli stili inline
    delle pagine login/home; l'ordine conta (testo bianco universale
-   prima delle eccezioni scure). */
-.pagina-login,.pagina-login *,.home-trasparente,.home-trasparente *{color:#fff!important}
+   prima delle eccezioni scure). Nella HOME il bianco esclude sempre
+   l'intero sottoalbero dei pop-up centrali, vecchi e futuri
+   (data-popup-centrale="1" o .popup-centrale): titolo nero,
+   sottotitolo grigio e tasti restano quelli della regola unica
+   .popup-centrale* qui sotto, senza eccezioni/override per singolo
+   pop-up. */
+.pagina-login,.pagina-login *,.home-trasparente,.home-trasparente *:not([data-popup-centrale="1"],.popup-centrale,[data-popup-centrale="1"] *,.popup-centrale *){color:#fff!important}
 .pagina-login input,.pagina-login .btn.secondario{background:rgba(40,0,0,.58)!important;color:#fff!important;border:1px solid rgba(255,255,255,.65)!important}
 .pagina-login input::placeholder{color:rgba(255,255,255,.75)!important}
 .pagina-login form button.btn,.pagina-login a[href="/info/chi-sono"],.pagina-login a[href="/info/panoramica-app"]{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;color:#4d0000!important}
@@ -318,7 +323,7 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .home-trasparente .riquadro-home:has(textarea) div[style*="background: rgb(255, 255, 255)"],.home-trasparente .riquadro-home:has(textarea) div[style*="background:#fff"],.home-trasparente .riquadro-home:has(textarea) div[style*="background: rgb(255, 255, 255)"] *{color:#000!important}
 .home-trasparente button[aria-label="Invia feedback o domanda"]{background:#230000!important}
 .home-trasparente>div>div:first-child{position:sticky!important;top:0!important;z-index:120!important;background:transparent!important;padding:6px 0!important}
-.home-trasparente>div>div:first-child button{background:#4d0000!important}
+.home-trasparente>div>div:first-child button:not([data-popup-centrale="1"] *,.popup-centrale *){background:#4d0000!important}
 .home-trasparente a[href="/info"]{background:#4d0000!important}
 /* Fondo pagina unico: gradiente chiaro fisso su html/body e strato
    ::before, banda bordeaux safe-area ::after. */
@@ -419,15 +424,13 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
   transition: background-color 5000s ease-in-out 0s;
 }
 
-/* Riquadro pop-up notifiche al primo accesso / dopo riapprovazione:
-   sta dentro la home bordeaux, che forza testo bianco ovunque; qui il
-   fondo è bianco, quindi titolo bordeaux, testo piccolo grigio, SI
-   bordeaux con testo bianco e NO grigio chiaro con testo bordeaux. */
-.home-trasparente .richiesta-notifiche,
-.home-trasparente .richiesta-notifiche * { color: #000 !important; }
-.home-trasparente .richiesta-notifiche .richiesta-notifiche-testo { color: #555 !important; }
-.home-trasparente>div>div:first-child .richiesta-notifiche .richiesta-notifiche-si { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%) !important; color: #fff !important; border: none !important; }
-.home-trasparente>div>div:first-child .richiesta-notifiche .richiesta-notifiche-no { background: #e6e6e6 !important; color: #4d0000 !important; border: 1px solid #4d0000 !important; }
+/* Pop-up centrale richiesta notifiche nella HOME: titolo nero e
+   sottotitolo grigio vengono solo dalle classi uniche
+   .popup-centrale-titolo/.popup-centrale-sottotitolo. Qui restano
+   soltanto i suoi tasti propri SI/NO, con gli stessi valori di
+   prima e senza !important. */
+.home-trasparente .richiesta-notifiche-si { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%); color: #fff; border: none; }
+.home-trasparente .richiesta-notifiche-no { background: #e6e6e6; color: #4d0000; border: 1px solid #4d0000; }
 
 /* Anteprima messaggi coach fuori dalla tendina Feedback e domande:
    fondo chiaro, quindi testo e data-ora neri e leggibili. Serve
@@ -445,8 +448,11 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
    unico per le conferme semplici; i pop-up complessi (calendario
    coach, Invia programmazione, richiesta notifiche, calendario
    diario) riusano solo le classi titolo/sottotitolo e tengono
-   struttura e tasti propri. Nessuna regola globale sui dialog e
-   nessun bounce sui tasti dentro i pop-up. */
+   struttura e tasti propri. Nella HOME il bianco globale esclude
+   già tutto il sottoalbero centrale, quindi anche un nuovo pop-up
+   centrale eredita questa regola senza correzioni locali. Nessuna
+   regola globale sui dialog e nessun bounce sui tasti dentro i
+   pop-up. */
 .popup-centrale { position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .popup-centrale-riquadro { background: #fff; border: none; border-radius: 16px; padding: 20px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,.32); }
 .popup-centrale-titolo { font-size: 18px; font-weight: 800; color: #000; }
