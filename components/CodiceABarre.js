@@ -167,8 +167,10 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
               <ConfermaAlimentoWeb
                 scelto={scelto}
                 onUsa={(alimento, salva) => {
-                  onUsa(alimento, salva);
+                  const esito = onUsa(alimento, salva);
+                  if (typeof esito === 'string' && esito) return esito;
                   setAperto(false); setScelto(null); setCodice('');
+                  return '';
                 }}
               />
             </div>

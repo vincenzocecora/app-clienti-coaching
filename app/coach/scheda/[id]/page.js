@@ -128,7 +128,7 @@ export default function EditorScheda() {
       accoda({ tipo: 'scheda-coach', schedaId: params.id, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
       error = 'offline';
     } else {
-      // Il diario Calcolatrice è del cliente e condiviso tra le sue
+      // Diario e alimenti creati sono del cliente e condivisi tra le sue
       // programmazioni: l'editor non lo modifica, quindi al
       // salvataggio si conserva sempre la copia sul server.
       try {
@@ -136,6 +136,8 @@ export default function EditorScheda() {
         if (attuale?.dati) {
           if (attuale.dati.diarioAlimentare !== undefined) pulita.diarioAlimentare = attuale.dati.diarioAlimentare;
           if (attuale.dati.diarioAlimentareMeta !== undefined) pulita.diarioAlimentareMeta = attuale.dati.diarioAlimentareMeta;
+          if (attuale.dati.alimentiPersonalizzati !== undefined) pulita.alimentiPersonalizzati = attuale.dati.alimentiPersonalizzati;
+          if (attuale.dati.alimentiPersonalizzatiMeta !== undefined) pulita.alimentiPersonalizzatiMeta = attuale.dati.alimentiPersonalizzatiMeta;
         }
       } catch { /* lettura fallita: si salva come prima */ }
       ({ error } = await supabase.from('schede').update({ dati: pulita, updated_at: new Date().toISOString() }).eq('id', params.id));

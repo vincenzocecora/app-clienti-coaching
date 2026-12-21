@@ -9,7 +9,7 @@ const formatta = (valore) => String(valore).replace('.', ',');
 // Conferma di un alimento arrivato dal web (ricerca o codice a barre).
 // I valori presenti sono in sola lettura; gli input compaiono soltanto
 // per gli elementi mancanti.
-export default function ConfermaAlimentoWeb({ scelto, onUsa, notaSalvataggio = 'Salvato solo nella scheda di questo cliente.' }) {
+export default function ConfermaAlimentoWeb({ scelto, onUsa, notaSalvataggio = 'Salvato per questo cliente in tutte le programmazioni.' }) {
   const [aggiunte, setAggiunte] = useState({});
   const [errore, setErrore] = useState('');
 
@@ -26,7 +26,8 @@ export default function ConfermaAlimentoWeb({ scelto, onUsa, notaSalvataggio = '
       setErrore(errori[0]);
       return;
     }
-    onUsa(arricchisciAlimento({ ...alimento, nome: alimento.nome.trim() }), salva);
+    const esito = onUsa(arricchisciAlimento({ ...alimento, nome: alimento.nome.trim() }), salva);
+    if (typeof esito === 'string' && esito) setErrore(esito);
   };
 
   return (

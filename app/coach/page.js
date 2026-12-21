@@ -8,6 +8,7 @@ import { sessioneCorrente, esci } from '../../lib/auth';
 import { salvaCache, leggiCache } from '../../lib/offline';
 import { nuovaSchedaVuota, formattaData, kcalDaMacro, ordinaSchedePerDataProgrammazione, programmiSenzaCarichi } from '../../lib/scheda';
 import { diarioCanonico } from '../../lib/diario-condiviso';
+import { alimentiPersonalizzatiCanonici } from '../../lib/alimenti-personalizzati';
 import Tendina from '../../components/Tendina';
 import TestoMessaggioChat from '../../components/TestoMessaggioChat';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
@@ -457,12 +458,11 @@ export default function Coach() {
       if (Array.isArray(precedente.dati.kcal) && precedente.dati.kcal.length > 0) dati.kcal = copia(precedente.dati.kcal);
       if (Array.isArray(precedente.dati.integrazione) && precedente.dati.integrazione.length > 0) dati.integrazione = copia(precedente.dati.integrazione);
       if (precedente.dati.noteMacro) dati.noteMacro = precedente.dati.noteMacro;
-      if (Array.isArray(precedente.dati.alimentiPersonalizzati) && precedente.dati.alimentiPersonalizzati.length > 0) dati.alimentiPersonalizzati = copia(precedente.dati.alimentiPersonalizzati);
       if (Array.isArray(precedente.dati.programmi) && precedente.dati.programmi.length > 0) dati.programmi = programmiSenzaCarichi(copia(precedente.dati.programmi));
       if (Array.isArray(precedente.dati.attivazione) && precedente.dati.attivazione.length > 0) dati.attivazione = copia(precedente.dati.attivazione);
       if (Array.isArray(precedente.dati.defaticamento) && precedente.dati.defaticamento.length > 0) dati.defaticamento = copia(precedente.dati.defaticamento);
     }
-    // Diario Calcolatrice unico del cliente: la nuova programmazione
+    // Diario e alimenti creati unici del cliente: la nuova programmazione
     // nasce già con la stessa copia condivisa dalle altre.
     const schedeCliente = schede.filter((x) => x.cliente_id === cliente.id);
     if (schedeCliente.length) {
@@ -472,6 +472,12 @@ export default function Coach() {
       ]);
       dati.diarioAlimentare = canonico.diario;
       dati.diarioAlimentareMeta = canonico.meta;
+      const personalizzatiCanonici = alimentiPersonalizzatiCanonici([
+        ...ordinaSchedePerDataProgrammazione(schedeCliente.filter((x) => !x.dati?.cestinata)),
+        ...ordinaSchedePerDataProgrammazione(schedeCliente.filter((x) => x.dati?.cestinata)),
+      ]);
+      dati.alimentiPersonalizzati = personalizzatiCanonici.alimenti;
+      dati.alimentiPersonalizzatiMeta = personalizzatiCanonici.meta;
     }
     const { data, error } = await supabase.from('schede').insert({ cliente_id: cliente.id, dati }).select().single();
     if (error) setMessaggio(`Errore: ${error.message}`);
