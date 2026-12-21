@@ -6,19 +6,17 @@ import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente, esci } from '../../../../lib/auth';
 import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
 import { pulisciScheda, formattaData, ordinaSchedePerDataProgrammazione } from '../../../../lib/scheda';
-import { diarioCanonico, nuovaMetaDiario, revisioneDiario } from '../../../../lib/diario-condiviso';
-import { dataDaIso, dataIsoValida, oraValidaOvuota } from '../../../../lib/date-orari';
+import { diarioCanonico, revisioneDiario } from '../../../../lib/diario-condiviso';
+import { dataDaIso, oraValidaOvuota } from '../../../../lib/date-orari';
 import SchedaView from '../../../../components/SchedaView';
 import TimerAllenamento from '../../../../components/TimerAllenamento';
-import GeneratoreAlimentare from '../../../../components/GeneratoreAlimentare';
-import CalcolatriceMacro from '../../../../components/CalcolatriceMacro';
 import DatabaseAlimenti from '../../../../components/DatabaseAlimenti';
 import Contatti from '../../../../components/Contatti';
 import FiligranaLogo from '../../../../components/FiligranaLogo';
 import PulsanteRefresh from '../../../../components/PulsanteRefresh';
 import { caricaTutteLeRighe } from '../../../../lib/paginazione-supabase';
 import { risolutoreAlimenti, unisciDatabaseAlimenti } from '../../../../lib/alimenti';
-import { giornataPerDiario, giornataRinominata, giornateSalvateCanoniche, normalizzaGiornataSalvata, normalizzaGiornateSalvate, nuovaMetaGiornateSalvate, revisioneGiornateSalvate } from '../../../../lib/giornate-salvate';
+import { giornateSalvateCanoniche, revisioneGiornateSalvate } from '../../../../lib/giornate-salvate';
 import { avvisaCoach } from '../../../../lib/notifica-coach-client';
 import {
   alimentiPersonalizzatiCanonici,
@@ -40,8 +38,8 @@ export default function SchedaCliente() {
   // Tutte le schede del cliente: il diario Calcolatrice è unico e
   // condiviso, la stessa copia va propagata a ogni programmazione.
   const schedeRef = useRef([]);
-  // Tutte le programmazioni del cliente: servono alla Calcolatrice
-  // per il target macro del periodo della data selezionata.
+  // Tutte le programmazioni del cliente: servono per programma e
+  // dati precedenti (P/D/M) e per le copie canoniche condivise.
   const [schedeCliente, setSchedeCliente] = useState([]);
   const condivisiDaSincronizzareRef = useRef(false);
   const salvataggioInCorsoRef = useRef(null);
@@ -62,7 +60,10 @@ export default function SchedaCliente() {
   };
   useEffect(() => {
     const nome = new URLSearchParams(window.location.search).get('sezione');
-    if (['dati', 'macro', 'allenamento', 'consigli', 'generatore', 'calcolatrice'].includes(nome)) setSezione(nome);
+    // Generatore e Calcolatrice sono unici in HOME (Alimentazione):
+    // i vecchi link dentro la scheda portano lì.
+    if (nome === 'generatore' || nome === 'calcolatrice') { router.replace(`/cliente?vista=${nome}`); return; }
+    if (['dati', 'macro', 'allenamento', 'consigli'].includes(nome)) setSezione(nome);
   }, []);
   // Dati più recenti, sempre aggiornati: salva() deve leggere da qui,
   // mai da una closure di un timer creato con dati vecchi (stesso
@@ -341,7 +342,7 @@ export default function SchedaCliente() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dati, modificato]);
 
-  // Pull-to-refresh (anche in Calcolatrice e Generatore): salva subito
+  // Pull-to-refresh: salva subito
   // le modifiche in attesa e fai aspettare il reload, così i dati
   // inseriti non si perdono mai con l'aggiornamento della pagina.
   useEffect(() => {
@@ -419,20 +420,6 @@ export default function SchedaCliente() {
     setDati({ ...base, feedbackMacro: (base.feedbackMacro || []).filter((_, j) => j !== i) });
     setModificato(true);
   };
-  const aggiornaDiarioAlimentare = (diarioAlimentare) => {
-    const base = datiRef.current || dati;
-    if (!base) return;
-    // Ogni modifica al diario alza la revisione e va propagata a
-    // tutte le programmazioni del cliente al salvataggio.
-    const diarioAlimentareMeta = nuovaMetaDiario(base.diarioAlimentareMeta);
-    schedeRef.current = schedeRef.current.map((x) => ({
-      ...x,
-      dati: { ...(x.dati || {}), diarioAlimentare, diarioAlimentareMeta },
-    }));
-    condivisiDaSincronizzareRef.current = true;
-    setDati({ ...base, diarioAlimentare, diarioAlimentareMeta });
-    setModificato(true);
-  };
   const aggiornaAlimentiPersonalizzati = (elenco) => {
     const base = datiRef.current || dati;
     if (!base) return;
@@ -449,51 +436,6 @@ export default function SchedaCliente() {
     setDati({ ...base, alimentiPersonalizzati, alimentiPersonalizzatiMeta });
     setModificato(true);
   };
-  // Handler giornate salvate condivisi e nominati: Generatore e
-  // Calcolatrice ricevono gli stessi, giornate uniche per cliente
-  // in tutte le programmazioni, con lo stesso schema unico
-  // (snapshot nutrizionale + grammi esatti) normalizzato qui una
-  // volta sola, anche per le vecchie giornate senza snapshot.
-  const risolviAlimentoScheda = (base) => risolutoreAlimenti(
-    unisciDatabaseAlimenti(base?.alimentiPersonalizzati || [], []),
-  );
-  const aggiornaGiornateSalvate = (elenco) => {
-    const base = datiRef.current || dati;
-    if (!base) return;
-    const giornateAlimentari = normalizzaGiornateSalvate(elenco, risolviAlimentoScheda(base));
-    const giornateAlimentariMeta = nuovaMetaGiornateSalvate(base.giornateAlimentariMeta);
-    schedeRef.current = schedeRef.current.map((x) => ({
-      ...x,
-      dati: { ...(x.dati || {}), giornateAlimentari, giornateAlimentariMeta },
-    }));
-    condivisiDaSincronizzareRef.current = true;
-    setDati({ ...base, giornateAlimentari, giornateAlimentariMeta });
-    setModificato(true);
-  };
-  const salvaGiornataSalvata = (giornata) => {
-    const base = datiRef.current || dati;
-    if (!base) return;
-    aggiornaGiornateSalvate([...(base.giornateAlimentari || []), giornata]);
-  };
-  const eliminaGiornataSalvata = (indice) => {
-    const base = datiRef.current || dati;
-    if (!base) return;
-    aggiornaGiornateSalvate((base.giornateAlimentari || []).filter((_, j) => j !== indice));
-  };
-  const rinominaGiornataSalvata = (indice, nome) => {
-    const base = datiRef.current || dati;
-    if (!base) return;
-    // Rinomina: solo il titolo, la riga macro collegata resta.
-    aggiornaGiornateSalvate((base.giornateAlimentari || []).map((g, j) => (j === indice ? giornataRinominata(g, nome) : g)));
-  };
-  const salvaGiornataNelDiario = (giornata, data) => {
-    const base = datiRef.current || dati;
-    if (!base || !dataIsoValida(data)) return;
-    const diario = { ...(base.diarioAlimentare || {}) };
-    diario[data] = giornataPerDiario(giornata, risolviAlimentoScheda(base));
-    aggiornaDiarioAlimentare(diario);
-  };
-
   if (errore) return <div className="errore">{errore}</div>;
   if (!dati) return <p>Caricamento…</p>;
 
@@ -529,10 +471,8 @@ export default function SchedaCliente() {
           <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
         </div>
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative' }}>
-          <NomeData dati={dati} destra={sezione === 'generatore' ? (
-            <button type="button" data-bounce="1" onClick={() => window.dispatchEvent(new Event('generatore-reset'))} style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Reset</button>
-          ) : null} />
-          {sezione === 'consigli' ? <ConsigliElenchi dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} /> : sezione === 'generatore' ? <GeneratoreAlimentare dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} /> : sezione === 'calcolatrice' ? <CalcolatriceMacro dati={dati} schedeCliente={schedeCliente} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} /> : (
+          <NomeData dati={dati} />
+          {sezione === 'consigli' ? <ConsigliElenchi dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} /> : (
             <>
               {sezione === 'allenamento' && (
                 <>
@@ -573,8 +513,6 @@ export default function SchedaCliente() {
         <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
           {[
             { sezione: 'consigli', testo: <>Consigli<br />Elenchi</>, icona: <IconaPagina /> },
-            { sezione: 'generatore', testo: <>Generatore<br />alimentare</>, icona: <IconaSpiaMotore /> },
-            { sezione: 'calcolatrice', testo: <>Calcolatrice<br />macro</>, icona: <IconaCalcolatrice /> },
           ].map(({ sezione: nomeSezione, testo, icona }) => (
             <div key={nomeSezione} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <button type="button" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ width: '100%', minWidth: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>{testo}</button>
@@ -653,21 +591,7 @@ function IconaPagina() {
   );
 }
 
-function IconaSpiaMotore() {
-  return (
-    <svg viewBox="0 0 36 24" width="29" height="20" {...trattoIconaSotto} aria-hidden="true">
-      <path d="M13 3h10M16 3v3H11l-2 3H5v3H2.5v5H5v2.5h4l3 2.5h13l2-2.5h2V14h4v-5h-4l-1.5-3H20V3" />
-    </svg>
-  );
-}
 
-function IconaCalcolatrice() {
-  return (
-    <svg viewBox="0 0 24 24" width="21" height="23" {...trattoIconaSotto} aria-hidden="true">
-      <rect x="5" y="2.5" width="14" height="19" rx="1.5" /><path d="M8.5 6h7M8.5 11h.1M12 11h.1M15.5 11h.1M8.5 14.5h.1M12 14.5h.1M15.5 14.5h.1M8.5 18h.1M12 18h.1M15.5 18h.1" strokeWidth="2.2" />
-    </svg>
-  );
-}
 
 // Nome e cognome del cliente e data della programmazione, sempre in alto.
 function NomeData({ dati, destra, centro }) {
