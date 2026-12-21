@@ -11,6 +11,7 @@ import {
   normalizzaGiornataSalvata,
 } from '../lib/giornate-salvate';
 import { giorniNelMese } from '../lib/date-orari';
+import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 
 // Componente unico GIORNATE SALVATE per Generatore e Calcolatrice:
 // stesse caratteristiche in entrambe le sezioni (tendina chiusa a
@@ -37,6 +38,7 @@ function isoOggi() {
 export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiario }) {
   const [mese, setMese] = useState(() => (modoIniziale === 'DATA' ? new Date() : null));
   const [conferma, setConferma] = useState(() => (modoIniziale === 'OGGI' ? isoOggi() : null));
+  useBloccoScrollPopupCentrale(Boolean(mese));
 
   if (conferma) {
     return (
@@ -50,7 +52,7 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
   }
   if (!mese) return null;
   return (
-    <div role="dialog" aria-modal="true" aria-label="Scegli la data del diario" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
+    <div role="dialog" aria-modal="true" data-popup-centrale="1" aria-label="Scegli la data del diario" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
       <div
         onTouchStart={(e) => { e.currentTarget.dataset.x = e.touches[0].clientX; }}
         onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - Number(e.currentTarget.dataset.x || 0); if (Math.abs(dx) > 40) setMese(new Date(mese.getFullYear(), mese.getMonth() + (dx < 0 ? 1 : -1), 1)); }}
