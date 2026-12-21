@@ -18,6 +18,7 @@ import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 import { impostaNumerino } from '../../lib/numerino-client';
 
 import { formattaData, ordinaSchedePerDataProgrammazione } from '../../lib/scheda';
+import { oraValida } from '../../lib/date-orari';
 
 const KG_MIN = 30;
 const KG_MAX = 200;
@@ -452,7 +453,7 @@ export default function Cliente() {
         </div>
         <div style={{ textAlign: 'center', fontSize: 21, fontWeight: 800, color: '#fff', margin: '18px 0 2px' }}>Ciao{nomeCliente ? `, ${nomeCliente}` : '!'}</div>
         <div style={{ textAlign: 'center', fontSize: 13, color: '#f0d9d9' }}>
-          {prossimo?.data ? `Prossimo check: ${formattaData(prossimo.data)}${prossimo.ora ? ` ore ${prossimo.ora}` : ''}` : (primaScheda ? '' : 'Nessuna scheda ancora')}
+          {formattaData(prossimo?.data) ? `Prossimo check: ${formattaData(prossimo.data)}${oraValida(prossimo.ora) ? ` ore ${prossimo.ora}` : ''}` : (primaScheda ? '' : 'Nessuna scheda ancora')}
         </div>
         {messaggio && <div style={{ background: 'rgba(255,255,255,.15)', color: '#fff', borderRadius: 6, padding: '8px 10px', fontSize: 12, marginTop: 12 }}>{messaggio}</div>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
