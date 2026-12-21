@@ -857,6 +857,7 @@ export default function CalendarioCoach({
           </div>
         );
       })()}
+      <div aria-hidden="true" style={{ height: 4, background: '#4d0000', borderRadius: 999, marginTop: 12 }} />
     </div>
   );
 }

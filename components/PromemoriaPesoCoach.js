@@ -327,6 +327,7 @@ export default function PromemoriaPesoCoach({
         })}
         {errore && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginTop: 8 }}>{errore}</div>}
       </div>
+      <div aria-hidden="true" style={{ height: 4, background: '#4d0000', borderRadius: 999, marginTop: 12 }} />
     </div>
   );
 }
