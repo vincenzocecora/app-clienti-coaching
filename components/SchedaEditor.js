@@ -23,6 +23,7 @@ const ORARI_CHECK_30_MINUTI = Array.from({ length: 29 }, (_, i) => {
 // `programmiCopiati` è il programma copiato da un'altra scheda (solo sezione 6),
 // mostrato come appunto: i tasti Copia/Incolla stanno a fondo pagina.
 export default function SchedaEditor({ dati, onChange, programmiCopiati, programmiPrecedenti, onEliminaProgrammazione }) {
+  const lettere = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const [settimane, setSettimane] = useState({});
   const [precedenteAperto, setPrecedenteAperto] = useState(null);
   const [popUpPennello, setPopUpPennello] = useState(null);
@@ -40,6 +41,11 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
     timerPennelloRef.current = null;
     setPopUpPennello(null);
   };
+  useEffect(() => {
+    const chiudi = (e) => { if (!e.target.closest('[data-popup-sul-posto]')) setPopUpPennello(null); };
+    document.addEventListener('mousedown', chiudi); document.addEventListener('touchstart', chiudi);
+    return () => { document.removeEventListener('mousedown', chiudi); document.removeEventListener('touchstart', chiudi); };
+  }, []);
   const apriPopUpPennello = (pi, ei, ev) => {
     if (popUpPennello?.pi === pi && popUpPennello?.ei === ei) {
       chiudiPopUpPennello();
@@ -48,7 +54,6 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
     const r = ev.currentTarget.getBoundingClientRect();
     if (timerPennelloRef.current) clearTimeout(timerPennelloRef.current);
     setPopUpPennello({ pi, ei, x: r.left + window.scrollX, y: r.bottom + window.scrollY });
-    timerPennelloRef.current = setTimeout(() => setPopUpPennello(null), 3000);
   };
   const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
   const set = (patch) => onChange({ ...dati, ...patch });
@@ -75,15 +80,13 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
 
   const [trascinata, setTrascinata] = useState(null);
   const spostaRiga = (pi, da, a) => {
-    if (da === a || a < 0) return;
-    const programmi = dati.programmi.map((pr, k) => {
-      if (k !== pi) return pr;
-      const esercizi = [...pr.esercizi];
-      if (a >= esercizi.length) return pr;
-      const [riga] = esercizi.splice(da, 1);
-      esercizi.splice(a, 0, riga);
-      return { ...pr, esercizi };
-    });
+    if (da === a) return;
+    const programmi = dati.programmi.map((pr) => ({ ...pr, esercizi: [...(pr.esercizi || [])] }));
+    const [riga] = programmi[pi].esercizi.splice(da, 1);
+    if (!riga) return;
+    if (a < 0 && pi > 0) programmi[pi - 1].esercizi.push(riga);
+    else if (a >= programmi[pi].esercizi.length + 1 && pi < programmi.length - 1) programmi[pi + 1].esercizi.unshift(riga);
+    else programmi[pi].esercizi.splice(Math.max(0, Math.min(a, programmi[pi].esercizi.length)), 0, riga);
     set({ programmi });
   };
   const spostaRigaSezione = (sezione, da, a) => {
@@ -326,7 +329,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                 <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span className="titolo-programma-lettera">{pr.nome}</span></h3>
                 <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />
                 {dati.programmi.length > 1 && (
-                  <button type="button" className="x x-riga-editor" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi) })} style={{ color: '#4d0000', marginLeft: 'auto', marginBottom: 9 }}>×</button>
+                  <button type="button" className="x x-riga-editor" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi).map((p, k) => ({ ...p, nome: lettere[k] || `P${k + 1}` })) })} style={{ color: '#4d0000', marginLeft: 'auto', marginBottom: 9 }}>×</button>
                 )}
               </div>
               {/* Colonne a sinistra di REP CHIUSE fisse come prima: REP CHIUSE
@@ -341,13 +344,13 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                     <tr key={ei} style={trascinata && trascinata.pi === pi && trascinata.ei === ei ? { background: '#f3e6e6' } : undefined}>
                       <td style={{ width: 28, textAlign: 'center', touchAction: 'none', cursor: 'grab', color: '#4d0000', fontWeight: 800, userSelect: 'none' }}
                         onPointerDown={(ev) => { ev.preventDefault(); setTrascinata({ pi, ei, y: ev.clientY }); }}
-                        onPointerMove={(ev) => { if (!trascinata || trascinata.pi !== pi) return; const dy = ev.clientY - trascinata.y; if (Math.abs(dy) > 36) { const nuovo = trascinata.ei + (dy > 0 ? 1 : -1); spostaRiga(pi, trascinata.ei, nuovo); setTrascinata({ pi, ei: nuovo, y: ev.clientY }); } }}
+                        onPointerMove={(ev) => { if (!trascinata || trascinata.pi !== pi) return; const dy = ev.clientY - trascinata.y; if (Math.abs(dy) > 36) { const nuovo = trascinata.ei + (dy > 0 ? 1 : -1); spostaRiga(pi, trascinata.ei, nuovo); const len = (dati.programmi[pi].esercizi || []).length; if (nuovo < 0 && pi > 0) setTrascinata({ pi: pi - 1, ei: (dati.programmi[pi - 1].esercizi || []).length, y: ev.clientY }); else if (nuovo >= len && pi < dati.programmi.length - 1) setTrascinata({ pi: pi + 1, ei: 0, y: ev.clientY }); else setTrascinata({ pi, ei: Math.max(0, Math.min(nuovo, len - 1)), y: ev.clientY }); } }}
                         onPointerUp={() => setTrascinata(null)} onPointerCancel={() => setTrascinata(null)} aria-label="Tieni premuto e sposta riga">≡</td>
                       <td style={{ width: 28, textAlign: 'center', verticalAlign: 'middle' }}>
                         <button
                           type="button"
                           aria-label={`Copia o incolla la riga ${e.nome || ''} senza nome`}
-                          onClick={(ev) => apriPopUpPennello(pi, ei, ev)}
+                          data-popup-sul-posto onClick={(ev) => apriPopUpPennello(pi, ei, ev)}
                           style={{
                             width: 26, height: 26, minWidth: 26, minHeight: 26, padding: 0,
                             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
@@ -455,7 +458,6 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
             </div>
           ))}
           <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => {
-            const lettere = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
             const prossimo = lettere[(dati.programmi || []).length] || `P${(dati.programmi || []).length + 1}`;
             set({ programmi: [...(dati.programmi || []), { nome: prossimo, esercizi: [] }] });
           }}>+ Aggiungi programma</button>
@@ -464,16 +466,16 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
 
       {popUpPennello && typeof document !== 'undefined' && createPortal(
         <div
-          className="no-stampa"
+          className="no-stampa" data-popup-sul-posto
           role="menu"
           aria-label="Copia o incolla riga esercizio"
           style={{
             position: 'absolute', zIndex: 1000,
             left: Math.max(8, Math.min(popUpPennello.x, (typeof window !== 'undefined' ? window.scrollX + window.innerWidth : 400) - 132)),
             top: popUpPennello.y + 4,
-            width: 124, background: '#fff', border: '2px solid #4d0000', borderRadius: 12,
-            boxShadow: '0 12px 32px rgba(0,0,0,.32)', padding: 8, boxSizing: 'border-box',
-            display: 'flex', flexDirection: 'column', gap: 8,
+            width: 108, background: '#fff', border: '2px solid #4d0000', borderRadius: 12,
+            boxShadow: '0 12px 32px rgba(0,0,0,.32)', padding: 6, boxSizing: 'border-box',
+            display: 'flex', flexDirection: 'column', gap: 6,
           }}
         >
           <button type="button" className="btn" style={{ width: '100%' }} onClick={() => {
