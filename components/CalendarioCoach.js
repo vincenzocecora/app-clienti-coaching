@@ -162,10 +162,8 @@ export default function CalendarioCoach({
   useEffect(() => {
     if (!confermaEliminaId) return undefined;
     const chiudi = () => { setConfermaEliminaId(null); setPosizioneConfermaElimina(null); };
-    window.addEventListener('scroll', chiudi, true);
     window.addEventListener('resize', chiudi);
     return () => {
-      window.removeEventListener('scroll', chiudi, true);
       window.removeEventListener('resize', chiudi);
     };
   }, [confermaEliminaId]);
@@ -594,7 +592,7 @@ export default function CalendarioCoach({
                 style={{ ...stileRiquadroRiga, background: '#e6e6e6', border: '1px solid #b4b4b4', padding: '0 6px', width: 58, minWidth: 58, maxWidth: 58, color: '#4d0000', fontSize: 13, fontWeight: 800, cursor: 'pointer' }}
               >{oraLocale[a.cliente.id] || a.ora || '--:--'}</button>
               {popupOra?.id === a.cliente.id && (
-                <div style={{ position: 'fixed', left: popupOra.left, top: popupOra.top, bottom: popupOra.bottom, zIndex: 1000, width: 92, maxHeight: 220, overflowY: 'auto', background: '#fff', border: '2px solid #4d0000', borderRadius: 10, padding: 4, boxSizing: 'border-box', boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
+                <div style={{ position: 'absolute', left: 0, top: 'calc(100% + 7px)', zIndex: 1000, width: 92, maxHeight: 220, overflowY: 'auto', background: '#fff', border: '2px solid #4d0000', borderRadius: 10, padding: 4, boxSizing: 'border-box', boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
                   {ORARI_MEZZORA.map((ora) => {
                     const scelta = (oraLocale[a.cliente.id] || a.ora) === ora;
                     return (
@@ -678,7 +676,7 @@ export default function CalendarioCoach({
                   role="alertdialog"
                   aria-label={`Rimuovere appuntamento ${nomeCliente(a.cliente)}`}
                   data-no-pull-refresh
-                  style={{ position: 'fixed', left: posizioneConfermaElimina?.left ?? 12, ...(posizioneConfermaElimina?.sopra ? { bottom: posizioneConfermaElimina.bottom } : { top: posizioneConfermaElimina?.top ?? 12 }), zIndex: 1000, width: 220, maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box', background: '#fff', border: '1px solid #4d0000', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.28)', padding: 10, color: '#000' }}
+                  style={{ position: 'absolute', right: 0, top: 'calc(100% + 7px)', zIndex: 1000, width: 220, maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box', background: '#fff', border: '1px solid #4d0000', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.28)', padding: 10, color: '#000' }}
                 >
                   <span aria-hidden="true" style={{ position: 'absolute', ...(posizioneConfermaElimina?.sopra ? { bottom: -6, borderBottom: '1px solid #4d0000', borderRight: '1px solid #4d0000' } : { top: -6, borderTop: '1px solid #4d0000', borderLeft: '1px solid #4d0000' }), right: 12, width: 10, height: 10, background: '#fff', transform: 'rotate(45deg)' }} />
                   <div style={{ fontSize: 13, fontWeight: 800, color: '#4d0000' }}>Rimuovere appuntamento?</div>

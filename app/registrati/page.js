@@ -13,6 +13,8 @@ export default function Registrati() {
   const [errore, setErrore] = useState('');
   const [fatto, setFatto] = useState(false);
   const [caricamento, setCaricamento] = useState(false);
+  const [sesso, setSesso] = useState('');
+  const [bounce, setBounce] = useState(false);
 
   useEffect(() => {
     const emailRicordata = leggiEmailRicordata();
@@ -31,6 +33,7 @@ export default function Registrati() {
     setNome(nomeInserito);
     setEmail(emailPulita);
     setPassword(passwordInserita);
+    if (!sesso) { setErrore('Seleziona il sesso: M o F.'); return; }
     if (passwordInserita.length < 8) {
       setErrore('La password deve avere almeno 8 caratteri.');
       return;
@@ -54,7 +57,7 @@ export default function Registrati() {
         // Recupero account orfano: Auth creato ma profilo non salvato
         // in un tentativo precedente. Ricrea il profilo pending.
         const { error: errProfilo } = await supabase.from('profiles').insert({
-          id: accesso.user.id, email: emailPulita, nome: nomeInserito.trim(), ruolo: 'cliente', stato: 'pending',
+          id: accesso.user.id, email: emailPulita, nome: nomeInserito.trim(), ruolo: 'cliente', stato: 'pending', sesso,
         });
         if (!errProfilo) profiloEsistente = { ruolo: 'cliente', stato: 'pending' };
       }
@@ -106,7 +109,7 @@ export default function Registrati() {
       return;
     }
     const { error: perr } = await supabase.from('profiles').insert({
-      id: user.id, email: emailPulita, nome: nomeInserito.trim(), ruolo: 'cliente', stato: 'pending',
+      id: user.id, email: emailPulita, nome: nomeInserito.trim(), ruolo: 'cliente', stato: 'pending', sesso,
     });
     if (perr) {
       if (/duplicate|already exists|unique/i.test(perr.message)) {
@@ -152,7 +155,14 @@ export default function Registrati() {
         <div style={{ marginBottom: 12 }}><label htmlFor="password">Password (minimo 8 caratteri)</label>
           <input id="password" name="password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
-        <button type="submit" className="btn" disabled={caricamento}>{caricamento ? 'Registrazione…' : 'Registrati'}</button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+          <button type="submit" className={bounce ? 'btn tasto-bounce' : 'btn'} onClick={() => { setBounce(false); requestAnimationFrame(() => setBounce(true)); }} disabled={caricamento}>{caricamento ? 'Registrazione…' : 'Registrati'}</button>
+          {['Uomo', 'Donna'].map((sx) => (
+            <label key={sx} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+              <input type="radio" name="sesso" value={sx} required checked={sesso === sx} onChange={() => setSesso(sx)} style={{ width: 18, height: 18, minHeight: 0, accentColor: '#4d0000' }} /> {sx === 'Donna' ? 'F' : 'M'}
+            </label>
+          ))}
+        </div>
       </form>
       <p className="etichetta" style={{ marginTop: 16 }}>Hai già un account? <Link href="/login">Accedi</Link>.</p>
     </div>

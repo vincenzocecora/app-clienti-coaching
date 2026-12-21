@@ -119,11 +119,11 @@ assert.ok(calendario.includes("position: 'absolute', top: 3, right: 3"), 'cerchi
 assert.ok(calendario.includes('aria-label={`Elimina appuntamento ${nomeCliente(a.cliente)}`}'), 'tasto X elimina destra');
 assert.ok(calendario.includes('>×</button>'));
 assert.ok(calendario.includes('role="alertdialog"'), 'rimozione in piccolo pop-up');
-assert.ok(calendario.includes("position: 'fixed', left: posizioneConfermaElimina?.left"), 'pop-up oltre il riquadro, non tagliato dai bordi');
+assert.ok(calendario.includes("position: 'absolute', right: 0, top: 'calc(100% + 7px)'"), 'pop-up scorre con pagina');
 assert.ok(calendario.includes('const sopra = r.bottom + 7 + 140 > window.innerHeight - 12'), 'pop-up verso l\'alto se sotto non c\'è spazio');
 assert.ok(calendario.includes('bottom: window.innerHeight - r.top + 7'), 'pop-up sopra la X ancorato alla X');
 assert.ok(calendario.includes('zIndex: 1000'), 'pop-up sopra il contenuto sotto il calendario');
-assert.ok(calendario.includes("window.addEventListener('scroll', chiudi, true)"), 'pop-up si chiude allo scroll, non resta staccato');
+assert.ok(!calendario.includes("window.addEventListener('scroll', chiudi, true)"), 'pop-up resta attaccato allo scroll');
 assert.ok(calendario.includes('Rimuovere appuntamento?'), 'titolo pop-up rimozione');
 assert.ok(calendario.includes("{nomeCliente(a.cliente)}{oraEffettiva ? ` · ${oraEffettiva}` : ''}"), 'pop-up con nome e orario');
 assert.ok(calendario.includes("salvataggio ? 'Rimozione…' : 'Rimuovi'"), 'tasto Rimuovi nel pop-up');

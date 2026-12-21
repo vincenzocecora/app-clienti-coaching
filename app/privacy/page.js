@@ -14,6 +14,7 @@ export default function Privacy() {
       <p>Puoi chiedere in qualsiasi momento accesso, rettifica, cancellazione e portabilità dei tuoi dati, e revocare il consenso, scrivendo al coach. La cancellazione dell’account è possibile su richiesta.</p>
       <h2>Conservazione</h2>
       <p>I dati sono conservati solo per la durata del rapporto di coaching e cancellati su richiesta o alla fine del rapporto, salvo obblighi di legge.</p>
+      <p style={{ textAlign: 'center', marginTop: 32, marginBottom: 12 }}><a href="/registrati" style={{ color: '#4d0000', fontWeight: 800, textDecoration: 'underline' }}>Torna indietro</a></p>
     </div>
   );
 }
