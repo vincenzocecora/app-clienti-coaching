@@ -484,7 +484,7 @@ export default function CampanellaNotifiche({
             aria-labelledby="richiesta-notifiche-titolo"
             style={{ display: 'block', width: '100%', maxWidth: 360, background: '#fff', border: '2px solid #4d0000', borderRadius: 16, padding: '22px 18px 18px', boxSizing: 'border-box', boxShadow: '0 12px 36px rgba(0,0,0,.45)', textAlign: 'center' }}
           >
-            <span id="richiesta-notifiche-titolo" className="richiesta-notifiche-titolo" style={{ display: 'block', fontSize: 21, fontWeight: 800, lineHeight: 1.2, marginBottom: 16 }}>
+            <span id="richiesta-notifiche-titolo" className="richiesta-notifiche-titolo popup-centrale-titolo" style={{ display: 'block', fontSize: 21, lineHeight: 1.2, marginBottom: 16 }}>
               Attivare le notifiche?
             </span>
             <span style={{ display: 'flex', gap: 10 }}>
@@ -512,7 +512,7 @@ export default function CampanellaNotifiche({
                 {richiestaErrore}
               </span>
             )}
-            <span className="richiesta-notifiche-testo" style={{ display: 'block', fontSize: 12, lineHeight: 1.45, marginTop: 16 }}>
+            <span className="richiesta-notifiche-testo popup-centrale-sottotitolo" style={{ display: 'block', fontSize: 12, lineHeight: 1.45, marginTop: 16 }}>
               Attiva le notifiche per ricevere avvisi importanti e nuovi messaggi del coach in chat. Se scegli di non attivarle adesso, puoi farlo in un secondo momento cliccando sulla campana in alto a destra nella schermata home
             </span>
           </span>
