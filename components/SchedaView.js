@@ -46,7 +46,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
     const aperto = undoAperto?.tipo === tipo;
     return (
       <div className="no-stampa" style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10 }}>
-        <button type="button" className="btn" aria-label={`Tieni premuto per vedere ${titolo.toLowerCase()}`}
+        <button type="button" className="btn" data-no-pull-refresh="1" aria-label={`Tieni premuto per vedere ${titolo.toLowerCase()}`}
           style={{ width: 34, height: 27, minWidth: 34, minHeight: 27, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(aperto ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: '#4d0000', color: '#fff', border: '2px solid #4d0000' }) }}
           onPointerDown={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); setUndoAperto({ tipo, alto: r.top, documento: r.top + window.scrollY }); }}
           onPointerUp={() => setUndoAperto(null)} onPointerLeave={() => setUndoAperto(null)} onPointerCancel={() => setUndoAperto(null)}
@@ -281,7 +281,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
                     const chiudi = () => setPrecedenteAperto(null);
                     return (
                       <>
-                        <button type="button" className="btn no-stampa" aria-label={`Tieni premuto e scorri a sinistra per vedere il Programma ${pr.nome} precedente`}
+                        <button type="button" className="btn no-stampa" data-no-pull-refresh="1" aria-label={`Tieni premuto e scorri a sinistra per vedere il Programma ${pr.nome} precedente`}
                           style={{ flex: '0 0 auto', marginTop: 14, width: 34, height: 27, minWidth: 34, minHeight: 27, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(precedenteAperto?.pi === pi ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: '#4d0000', color: '#fff', border: '2px solid #4d0000' }) }}
                           onPointerDown={apri} onPointerMove={scorri} onPointerUp={chiudi} onPointerCancel={chiudi}
                           onContextMenu={(ev) => ev.preventDefault()}

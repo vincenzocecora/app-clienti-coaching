@@ -404,6 +404,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                       <button
                         type="button"
                         className="btn"
+                        data-no-pull-refresh="1"
                         aria-label={`Tieni premuto e scorri a sinistra per vedere il Programma ${pr.nome} precedente`}
                         style={{ marginLeft: 'auto', width: 30, height: 30, minWidth: 30, minHeight: 30, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(precedenteAperto?.pi === pi ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: '#4d0000', color: '#fff', border: '2px solid #4d0000' }) }}
                         onPointerDown={apri}
