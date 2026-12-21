@@ -13,6 +13,7 @@ import {
   unisciDatabaseAlimenti,
 } from '../lib/alimenti';
 import CercaSulWeb from './CercaSulWeb';
+import { erroreNomeAlimentoCreato } from '../lib/alimenti-personalizzati';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import SwipeElimina from './SwipeElimina';
 import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';
@@ -39,6 +40,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
   const [scelti, setScelti] = useState({ Colazione: [], Spuntino: [], Pranzo: [], Cena: [] });
   const [risultato, setRisultato] = useState(null);
   const [personalizzato, setPersonalizzato] = useState({ nome: '', c: '', p: '', g: '' });
+  const [errorePersonalizzato, setErrorePersonalizzato] = useState('');
   const extra = dati.alimentiPersonalizzati || [];
   const [ricerca, setRicerca] = useState({});
   const [codiceAperto, setCodiceAperto] = useState({});
@@ -171,9 +173,13 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
   // Unico percorso per alimento da web o codice a barre: salvato
   // nei personalizzati oppure temporaneo, poi aggiunto al pasto.
   const usaAlimentoEsterno = (pasto, alimento, salva) => {
-    if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(extra, alimento));
-    else setTemporanei(aggiornaElencoAlimenti(temporanei, alimento));
+    if (salva) {
+      const errore = erroreNomeAlimentoCreato(alimento.nome, extra);
+      if (errore) return errore;
+      if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(extra, alimento));
+    } else setTemporanei(aggiornaElencoAlimenti(temporanei, alimento));
     aggiungi(pasto, alimento.nome, alimento);
+    return '';
   };
 
   const calcola = () => {
@@ -311,16 +317,19 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
           ))}
           <div style={{ fontSize: 12, color: '#666', marginTop: 8 }}>Alimento non in lista? Aggiungilo con i valori per 100g:</div>
           <div style={{ display: 'flex', gap: 5, marginTop: 5 }}>
-            <input placeholder="Nome" value={personalizzato.nome} onChange={(e) => setPersonalizzato({ ...personalizzato, nome: e.target.value })} style={{ fontSize: 13, padding: '2px 6px', flex: 1, minWidth: 0, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000' }} />
+            <input placeholder="Nome" value={personalizzato.nome} onChange={(e) => { setPersonalizzato({ ...personalizzato, nome: e.target.value }); setErrorePersonalizzato(''); }} style={{ fontSize: 13, padding: '2px 6px', flex: 1, minWidth: 0, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000' }} />
             {['c', 'p', 'g'].map((k) => (
               <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={personalizzato[k]} onChange={(e) => setPersonalizzato({ ...personalizzato, [k]: e.target.value })} style={{ fontSize: 13, padding: '2px 4px', width: 44, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000' }} />
             ))}
             <button type="button" aria-label="Aggiungi alimento" style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', height: 31, fontSize: 13, fontWeight: 800, cursor: 'pointer' }} onClick={() => {
-              if (!personalizzato.nome.trim()) return;
+              const errore = erroreNomeAlimentoCreato(personalizzato.nome, extra);
+              if (errore) { setErrorePersonalizzato(errore); return; }
               if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(extra, creaAlimentoPersonalizzato(personalizzato)));
               setPersonalizzato({ nome: '', c: '', p: '', g: '' });
+              setErrorePersonalizzato('');
             }}>✓</button>
           </div>
+          {errorePersonalizzato && <div role="alert" style={{ color: '#4d0000', fontSize: 12, fontWeight: 700, marginTop: 5 }}>{errorePersonalizzato}</div>}
           <button type="button" className="btn" onClick={calcola} style={{ marginTop: 14, width: '100%' }}>Genera giornata</button>
         </div>
       </div>

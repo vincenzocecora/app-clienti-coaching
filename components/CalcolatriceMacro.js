@@ -13,6 +13,7 @@ import {
   unisciDatabaseAlimenti,
 } from '../lib/alimenti';
 import CercaSulWeb from './CercaSulWeb';
+import { erroreNomeAlimentoCreato } from '../lib/alimenti-personalizzati';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
@@ -316,13 +317,18 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   // Unico percorso per alimento da web o codice a barre: salvato
   // nei personalizzati oppure temporaneo, poi aggiunto al pasto.
   const usaAlimentoEsterno = (indicePasto, alimento, salva) => {
-    if (salva && onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(alimentiPersonalizzati, alimento));
-    else setTemporanei(aggiornaElencoAlimenti(temporanei, alimento));
+    if (salva) {
+      const errore = erroreNomeAlimentoCreato(alimento.nome, alimentiPersonalizzati);
+      if (errore) return errore;
+      if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(alimentiPersonalizzati, alimento));
+    } else setTemporanei(aggiornaElencoAlimenti(temporanei, alimento));
     aggiungiAlimento(indicePasto, alimento);
+    return '';
   };
 
   const salvaAlimentoCreato = () => {
-    if (!nuovoAlimento.nome.trim()) { setErroreCreazione('Scrivi il nome dell\'alimento.'); return; }
+    const erroreNome = erroreNomeAlimentoCreato(nuovoAlimento.nome, alimentiPersonalizzati);
+    if (erroreNome) { setErroreCreazione(erroreNome); return; }
     if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(alimentiPersonalizzati, creaAlimentoPersonalizzato(nuovoAlimento)));
     setNuovoAlimento({ nome: '', c: '', p: '', g: '' });
     setErroreCreazione('');
@@ -998,7 +1004,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
               <h2 style={titolo}>CREA ALIMENTO</h2>
               <div style={corpo}>
                 <div style={{ fontWeight: 700, fontSize: 13, color: '#4d0000', marginBottom: 5 }}>Nome alimento</div>
-                <input placeholder="Es. Skyr bianco" value={nuovoAlimento.nome} onChange={(e) => setNuovoAlimento({ ...nuovoAlimento, nome: e.target.value })} style={{ ...campo, width: '100%', height: 31, minHeight: 31, fontSize: 13, padding: '3px 8px' }} aria-label="Nome alimento" />
+                <input placeholder="Es. Skyr bianco" value={nuovoAlimento.nome} onChange={(e) => { setNuovoAlimento({ ...nuovoAlimento, nome: e.target.value }); setErroreCreazione(''); }} style={{ ...campo, width: '100%', height: 31, minHeight: 31, fontSize: 13, padding: '3px 8px' }} aria-label="Nome alimento" />
                 <div style={{ fontWeight: 700, fontSize: 13, color: '#4d0000', margin: '14px 0 5px' }}>Valori da aggiungere</div>
                 <div style={{ display: 'flex', gap: 5 }}>
                   <div style={{ flex: '0 0 72px', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', background: '#e6e6e6', border: '2px solid #b4b4b4', borderRadius: 6, padding: '2px 4px', fontWeight: 800, color: '#000', fontSize: 13, lineHeight: 1, height: 31, boxSizing: 'border-box' }}>100g</div>
@@ -1013,7 +1019,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                 </div>
                 {erroreCreazione && <div style={{ color: '#4d0000', fontSize: 12, marginTop: 6 }}>{erroreCreazione}</div>}
                 <button type="button" onClick={salvaAlimentoCreato} style={{ width: '100%', background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '11px 10px', fontWeight: 700, fontSize: 14, cursor: 'pointer', marginTop: 12 }}>Salva alimento</button>
-                <div style={{ textAlign: 'center', fontSize: 12, color: '#666', marginTop: 8 }}>Resta salvato per sempre nella scheda</div>
+                <div style={{ textAlign: 'center', fontSize: 12, color: '#666', marginTop: 8 }}>Resta salvato in tutte le programmazioni</div>
                 <div style={{ fontWeight: 700, fontSize: 13, margin: '16px 0 6px' }}>ALIMENTI CREATI</div>
                 {alimentiPersonalizzati.length ? (
                   <>

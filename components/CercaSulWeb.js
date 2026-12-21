@@ -114,9 +114,11 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
             <ConfermaAlimentoWeb
               scelto={scelto}
               onUsa={(alimento, salva) => {
-                onUsa(alimento, salva);
+                const esito = onUsa(alimento, salva);
+                if (typeof esito === 'string' && esito) return esito;
                 setAperto(false);
                 setScelto(null);
+                return '';
               }}
             />
           )}
