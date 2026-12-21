@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const editor = readFileSync(new URL('../components/SchedaEditor.js', import.meta.url), 'utf8');
 assert.ok(editor.includes('Copia o incolla la riga'));
 assert.ok(editor.includes('width: 26, height: 26'));
-assert.ok(editor.includes('setTimeout(() => setPopUpPennello(null), 3000)'));
+assert.ok(!editor.includes('setTimeout(() => setPopUpPennello(null), 3000)'));
 assert.ok(editor.includes('const { nome, kg, repChiuse, settimane, ...resto } = esercizio;'));
 assert.ok(editor.includes('nome: nomeAttuale'));
 assert.ok(editor.includes('const { nome, kg, repChiuse, settimane, ...valoriRiga } = incollata;'));
