@@ -165,6 +165,7 @@ export default function Registrati() {
         </div>
       </form>
       <p className="etichetta" style={{ marginTop: 16 }}>Hai già un account? <Link href="/login">Accedi</Link>.</p>
+      <p style={{ textAlign: 'center', marginTop: 18 }}><Link href="/login" style={{ color: '#4d0000', fontSize: 13, fontWeight: 800, textDecoration: 'underline' }}>Torna ad Home</Link></p>
     </div>
   );
 }
