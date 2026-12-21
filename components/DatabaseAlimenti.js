@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
 import { ALIMENTI, cercaAlimenti } from '../lib/alimenti';
 import { arricchisciAlimento, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import { formattaData } from '../lib/scheda';
@@ -194,7 +195,7 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
                 <input
                   key={chiave}
                   value={formModifica[chiave]}
-                  onChange={(e) => { setFormModifica({ ...formModifica, [chiave]: e.target.value }); setErroreModifica(''); }}
+                  onChange={(e) => { setFormModifica({ ...formModifica, [chiave]: pulisciNumeroNonNegativo(e.target.value) }); setErroreModifica(''); }}
                   placeholder={etichetta}
                   inputMode="decimal"
                   aria-label={etichetta}

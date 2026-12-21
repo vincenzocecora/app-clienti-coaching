@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { arricchisciAlimento } from '../lib/nutrienti';
 import { CAMPI_WEB, completaAlimentoWeb } from '../lib/ricerca-web';
+import { pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
 
 const formatta = (valore) => String(valore).replace('.', ',');
 
@@ -55,7 +56,7 @@ export default function ConfermaAlimentoWeb({ scelto, onUsa, notaSalvataggio = '
               ) : (
                 <input
                   value={aggiunte[chiave] || ''}
-                  onChange={(e) => { setAggiunte({ ...aggiunte, [chiave]: e.target.value }); setErrore(''); }}
+                  onChange={(e) => { setAggiunte({ ...aggiunte, [chiave]: pulisciNumeroNonNegativo(e.target.value) }); setErrore(''); }}
                   inputMode="decimal"
                   placeholder={chiave === 'kcal' ? 'Aggiungi o automatico' : obbligatorio ? 'Mancante: aggiungi' : 'Mancante: aggiungi'}
                   aria-label={`${etichetta} mancante dal web, aggiungi manualmente`}

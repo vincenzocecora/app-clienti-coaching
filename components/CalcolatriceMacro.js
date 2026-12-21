@@ -14,6 +14,7 @@ import {
 } from '../lib/alimenti';
 import CercaSulWeb from './CercaSulWeb';
 import { erroreNomeAlimentoCreato } from '../lib/alimenti-personalizzati';
+import { pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
@@ -276,7 +277,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const aggiungiAlimento = (indicePasto, alimentoDiretto) => {
     const alimento = alimentoDiretto
       || tuttiAlimenti.find((a) => a.nome.toLowerCase() === (ricerca[indicePasto] || '').trim().toLowerCase());
-    const quantita = parseFloat(String(grammi[indicePasto] || '100').replace(',', '.')) || 0;
+    const quantita = Math.max(0, parseFloat(String(grammi[indicePasto] || '100').replace(',', '.')) || 0);
     if (!alimento || quantita <= 0) return;
     const nuoviPasti = pasti.map((pasto, i) => i === indicePasto
       ? { ...pasto, alimenti: [...(pasto.alimenti || []), { ...alimento, grammi: quantita }] }
@@ -311,7 +312,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     salvaGiorno(nuoviPasti, riga.nome || '', { unisciDuplicati: false });
   };
 
-  const numero = (v) => parseFloat(String(v).replace(',', '.')) || 0;
+  const numero = (v) => Math.max(0, parseFloat(String(v).replace(',', '.')) || 0);
   const kcalNuovoAlimento = Math.round(numero(nuovoAlimento.c) * 4 + numero(nuovoAlimento.p) * 4 + numero(nuovoAlimento.g) * 9);
 
   // Unico percorso per alimento da web o codice a barre: salvato
@@ -727,7 +728,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                         value={alimento.grammi}
                         onFocus={selezionaGrammatura}
                         onClick={selezionaGrammatura}
-                        onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, e.target.value)}
+                        onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, pulisciNumeroNonNegativo(e.target.value))}
                         inputMode="decimal"
                         aria-label={`Grammi ${alimento.nome}`}
                         style={{ fontSize: 11, height: 16, lineHeight: 1, padding: '0 2px', width: 44, flex: '0 0 44px', textAlign: 'center', background: 'transparent', color: '#000', border: '2px solid #4d0000', borderRadius: 3, boxSizing: 'border-box', fontWeight: 700 }}
@@ -767,7 +768,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                     value={grammi[indicePasto] || ''}
                     onFocus={selezionaGrammatura}
                     onClick={selezionaGrammatura}
-                    onChange={(e) => setGrammi({ ...grammi, [indicePasto]: e.target.value })}
+                    onChange={(e) => setGrammi({ ...grammi, [indicePasto]: pulisciNumeroNonNegativo(e.target.value) })}
                     style={{ ...campo, fontSize: 11, height: 20, alignSelf: 'center', lineHeight: 1, padding: '0 2px', width: 40, flex: '0 0 40px', textAlign: 'center', fontWeight: 700 }}
                     aria-label={`Grammi ${pasto.nome}`}
                   />
@@ -1009,7 +1010,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                 <div style={{ display: 'flex', gap: 5 }}>
                   <div style={{ flex: '0 0 72px', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', background: '#e6e6e6', border: '2px solid #b4b4b4', borderRadius: 6, padding: '2px 4px', fontWeight: 800, color: '#000', fontSize: 13, lineHeight: 1, height: 31, boxSizing: 'border-box' }}>100g</div>
                   {['c', 'p', 'g'].map((k) => (
-                    <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={nuovoAlimento[k]} onChange={(e) => setNuovoAlimento({ ...nuovoAlimento, [k]: e.target.value })} style={{ ...campo, flex: 1, minWidth: 0, textAlign: 'center', height: 31, minHeight: 31, fontSize: 13, padding: '3px 8px' }} aria-label={k.toUpperCase()} />
+                    <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={nuovoAlimento[k]} onChange={(e) => setNuovoAlimento({ ...nuovoAlimento, [k]: pulisciNumeroNonNegativo(e.target.value) })} style={{ ...campo, flex: 1, minWidth: 0, textAlign: 'center', height: 31, minHeight: 31, fontSize: 13, padding: '3px 8px' }} aria-label={k.toUpperCase()} />
                   ))}
                 </div>
                 <div style={{ fontSize: 12, color: '#666', marginTop: 5 }}>Carboidrati, proteine e grassi per 100g</div>
