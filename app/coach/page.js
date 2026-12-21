@@ -12,6 +12,8 @@ import { alimentiPersonalizzatiCanonici } from '../../lib/alimenti-personalizzat
 import { giornateSalvateCanoniche } from '../../lib/giornate-salvate';
 import Tendina from '../../components/Tendina';
 import TestoMessaggioChat from '../../components/TestoMessaggioChat';
+import ContatoreMessaggioChat from '../../components/ContatoreMessaggioChat';
+import { ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO, messaggioChatTroppoLungo } from '../../lib/limite-messaggio-chat';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import CalendarioCoach from '../../components/CalendarioCoach';
 import PromemoriaPesoCoach from '../../components/PromemoriaPesoCoach';
@@ -24,6 +26,11 @@ import { controllaNotificaCoachCheck20 } from '../../lib/notifica-coach-check-20
 import { dataIsoValida, nomeCalendarioValido, normalizzaNomeCalendario, oraValida } from '../../lib/calendario-coach';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 import { impostaNumerino } from '../../lib/numerino-client';
+import {
+  SELECT_SCHEDE_RIEPILOGO, schedaRiepilogoDaRiga,
+  unisciSchedeRiepilogoDettaglio, unisciRigheRiepilogoDettaglio,
+  sezioniAperteSingole, clienteApertoId,
+} from '../../lib/pannello-coach-riepilogo';
 
 const CHIAVE_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-aperto';
 const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
@@ -47,6 +54,15 @@ export default function Coach() {
   const [promemoriaPeso, setPromemoriaPeso] = useState([]);
   const [checks, setChecks] = useState([]);
   const [messaggi, setMessaggi] = useState([]);
+  // Dettaglio cliente (chat/pesi/feedback/programmazioni complete):
+  // caricato solo aprendo la tendina di quel cliente. Nel pannello
+  // restano riepiloghi leggeri per conteggi, anteprime e numerino.
+  const [dettagliCliente, setDettagliCliente] = useState({});
+  const [dettagliMontati, setDettagliMontati] = useState([]);
+  const sezioniAperteRef = useRef({});
+  const sequenzaDettaglioRef = useRef(0);
+  const timerDettaglioRef = useRef(null);
+  const timerSezioneRef = useRef(null);
   const [chatDraft, setChatDraft] = useState({});
   const [chatInInvio, setChatInInvio] = useState({});
   const [chatErrore, setChatErrore] = useState({});
@@ -63,7 +79,7 @@ export default function Coach() {
   const [macroAnteprimaVisti, setMacroAnteprimaVisti] = useState({});
   const [novitaViste, setNovitaViste] = useState({});
   useEffect(() => {
-    try { const t=JSON.parse(window.localStorage.getItem('tendine-coach') || '{}'); if(t.attivi!==undefined) setAttiviAperti(t.attivi); if(t.disattivati!==undefined) setDisattivatiAperti(t.disattivati); if(t.cestino!==undefined) setCestinoAperto(t.cestino); if(t.reset!==undefined) setResetAperto(t.reset); if(t.sezioni) setSezioniAperte(t.sezioni); if(t.chat) setChatAperte(t.chat); if(t.pesi) setPesiAperti(t.pesi); if(t.macro) setMacroAperti(t.macro); } catch (e) {}
+    try { const t=JSON.parse(window.localStorage.getItem('tendine-coach') || '{}'); if(t.attivi!==undefined) setAttiviAperti(t.attivi); if(t.disattivati!==undefined) setDisattivatiAperti(t.disattivati); if(t.cestino!==undefined) setCestinoAperto(t.cestino); if(t.reset!==undefined) setResetAperto(t.reset); if(t.sezioni) { const singola = sezioniAperteSingole(t.sezioni); const aperto = clienteApertoId(singola); setSezioniAperte(singola); if(aperto) setDettagliMontati([aperto]); if(t.chat) setChatAperte(aperto && t.chat[aperto] ? { [aperto]: true } : {}); if(t.pesi) setPesiAperti(aperto && t.pesi[aperto] ? { [aperto]: true } : {}); if(t.macro) setMacroAperti(aperto && t.macro[aperto] ? { [aperto]: true } : {}); } } catch (e) {}
     try { const o=window.localStorage.getItem('ordinamento-clienti'); if(['iscrizione','nome','check'].includes(o)) setOrdinamento(o); } catch (e) {}
     try { setNovitaViste(JSON.parse(window.localStorage.getItem('novita-clienti-viste') || '{}')); } catch (e) {}
     try { setMacroVisti(JSON.parse(window.localStorage.getItem('macro-feedback-visti') || '{}')); } catch (e) {}
@@ -79,11 +95,54 @@ export default function Coach() {
   const sequenzaCaricaRef = useRef(0);
   const [messaggio, setMessaggio] = useState('');
   const [sezioniAperte, setSezioniAperte] = useState({});
+  useEffect(() => {
+    sezioniAperteRef.current = sezioniAperte;
+    const aperto = clienteApertoId(sezioniAperte);
+    if (aperto) {
+      setDettagliMontati((correnti) => (correnti.includes(aperto) ? correnti : [...correnti, aperto]));
+    }
+    // Chiusura/cambio cliente: vecchio contenuto montato finché la
+    // tendina si richiude, poi via dal DOM.
+    if (timerDettaglioRef.current) clearTimeout(timerDettaglioRef.current);
+    timerDettaglioRef.current = setTimeout(() => setDettagliMontati(aperto ? [aperto] : []), 320);
+  }, [sezioniAperte]);
   const [ricerca, setRicerca] = useState('');
   const [ordinamento, setOrdinamento] = useState('iscrizione');
   const [menuOrdina, setMenuOrdina] = useState(false);
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [promemoriaPesoAperto, setPromemoriaPesoAperto] = useState(false);
+  // Calendario e promemoria peso si montano/caricano solo alla
+  // prima apertura (o se ripristinati aperti da pull-refresh):
+  // chiusi non rendono, non hanno timer e non interrogano le loro
+  // tabelle a ogni aggiornamento del pannello. Una volta montati
+  // restano montati, così chiusura, stato e animazione tendina
+  // restano quelli di sempre.
+  const [calendarioMontato, setCalendarioMontato] = useState(() => {
+    try { return typeof window !== 'undefined' && window.sessionStorage.getItem(CHIAVE_CALENDARIO_PULL_REFRESH) === '1'; } catch (e) { return false; }
+  });
+  const [promemoriaPesoMontato, setPromemoriaPesoMontato] = useState(() => {
+    try { return typeof window !== 'undefined' && window.sessionStorage.getItem(CHIAVE_PROMEMORIA_PESO_APERTO) === '1'; } catch (e) { return false; }
+  });
+  const calendarioApertoRef = useRef(false);
+  const promemoriaPesoApertoRef = useRef(false);
+  const coachIdRef = useRef(null);
+  const messaggiRef = useRef([]);
+  const datiCalendarioRef = useRef({ appuntamentiSenzaScheda: [], promemoriaInviati: [] });
+  const promemoriaPesoRef = useRef([]);
+  const caricaCalendarioInCorsoRef = useRef(false);
+  const caricaPromemoriaPesoInCorsoRef = useRef(false);
+  useEffect(() => {
+    calendarioApertoRef.current = calendarioAperto;
+    if (calendarioAperto) setCalendarioMontato(true);
+  }, [calendarioAperto]);
+  useEffect(() => {
+    promemoriaPesoApertoRef.current = promemoriaPesoAperto;
+    if (promemoriaPesoAperto) setPromemoriaPesoMontato(true);
+  }, [promemoriaPesoAperto]);
+  useEffect(() => {
+    datiCalendarioRef.current = { appuntamentiSenzaScheda, promemoriaInviati };
+  }, [appuntamentiSenzaScheda, promemoriaInviati]);
+  useEffect(() => { promemoriaPesoRef.current = promemoriaPeso; }, [promemoriaPeso]);
   const promemoriaPesoRipristinatoRef = useRef(false);
   // Aggiornamento pagina/pull-refresh: tendina bilancia e selezione
   // giorno/orario (in PromemoriaPesoCoach) non vanno via finché la
@@ -253,6 +312,71 @@ export default function Coach() {
     return Number.isFinite(conteggio) && conteggio > 0 ? voci.slice(conteggio) : voci;
   };
 
+  // Dettaglio completo di un solo cliente: programmazioni intere,
+  // tutta la chat, tutti i pesi e feedback. Parte solo aprendo la
+  // sua tendina (o al refresh mentre è aperta); gli altri clienti
+  // restano al riepilogo leggero.
+  const caricaDettaglioCliente = async (clienteId, { forza = false } = {}) => {
+    if (!clienteId) return null;
+    if (!forza && dettagliCliente[clienteId]?.stato === 'pronto') return null;
+    const sequenza = ++sequenzaDettaglioRef.current;
+    setDettagliCliente((correnti) => ({
+      ...correnti,
+      [clienteId]: { stato: correnti[clienteId]?.stato === 'pronto' ? 'pronto' : 'caricamento', errore: '' },
+    }));
+    let dettaglio = null;
+    try {
+      const [s, k, m] = await Promise.all([
+        caricaTutteLeRighe(() => supabase.from('schede').select('*').eq('cliente_id', clienteId).order('updated_at', { ascending: false }).order('id', { ascending: false })),
+        caricaTutteLeRighe(() => supabase.from('checks').select('*').eq('cliente_id', clienteId).order('created_at', { ascending: false }).order('id', { ascending: false })),
+        caricaTutteLeRighe(() => supabase.from('messaggi').select('*').eq('cliente_id', clienteId).order('created_at', { ascending: false }).order('id', { ascending: false })),
+      ]);
+      if (s.error || k.error || m.error) throw new Error('dettaglio non caricato');
+      dettaglio = { schede: s.data || [], checks: k.data || [], messaggi: m.data || [] };
+      if (coachIdRef.current) {
+        salvaCache(`coach-dettaglio:${coachIdRef.current}:${clienteId}`, dettaglio);
+        // Cache editor: solo schede complete davvero caricate.
+        const cache = leggiCache(`coach:${coachIdRef.current}`) || {};
+        const altre = (cache.schede || []).filter((sch) => sch.cliente_id !== clienteId && !sch.__riepilogo);
+        salvaCache(`coach:${coachIdRef.current}`, { ...cache, schede: [...dettaglio.schede, ...altre] });
+      }
+    } catch (e) {
+      const cacheDettaglio = coachIdRef.current
+        ? leggiCache(`coach-dettaglio:${coachIdRef.current}:${clienteId}`)
+        : null;
+      const cacheVecchia = coachIdRef.current ? (leggiCache(`coach:${coachIdRef.current}`) || {}) : {};
+      const daVecchia = {
+        schede: (cacheVecchia.schede || []).filter((sch) => sch.cliente_id === clienteId && !sch.__riepilogo),
+        checks: (cacheVecchia.checks || []).filter((chk) => chk.cliente_id === clienteId),
+        messaggi: (cacheVecchia.messaggi || []).filter((msg) => msg.cliente_id === clienteId),
+      };
+      dettaglio = cacheDettaglio || (daVecchia.schede.length || daVecchia.checks.length || daVecchia.messaggi.length ? daVecchia : null);
+      if (!dettaglio) {
+        if (sequenza === sequenzaDettaglioRef.current) {
+          setDettagliCliente((correnti) => ({ ...correnti, [clienteId]: { stato: 'errore', errore: 'Dettagli non caricati. Controlla la connessione e riprova.' } }));
+        }
+        return null;
+      }
+    }
+    if (sequenza !== sequenzaDettaglioRef.current) return dettaglio;
+    const lettiDispositivo = leggiLettiDispositivo();
+    const idsMsgLetti = new Set(lettiDispositivo.messaggi);
+    const idsCheckLetti = new Set(lettiDispositivo.checks);
+    const checksDettaglio = dettaglio.checks.map((chk) => (idsCheckLetti.has(chk.id) ? { ...chk, letto: true } : chk));
+    const messaggiDettaglio = dettaglio.messaggi.map((msg) => (
+      msg.autore === 'cliente' && idsMsgLetti.has(msg.id) ? { ...msg, letto: true } : msg
+    ));
+    setSchede((correnti) => [...correnti.filter((sch) => sch.cliente_id !== clienteId), ...dettaglio.schede]);
+    setChecks((correnti) => [...correnti.filter((chk) => chk.cliente_id !== clienteId), ...checksDettaglio]);
+    setMessaggi((correnti) => {
+      const nuovi = [...correnti.filter((msg) => msg.cliente_id !== clienteId), ...messaggiDettaglio];
+      messaggiRef.current = nuovi;
+      return nuovi;
+    });
+    setDettagliCliente((correnti) => ({ ...correnti, [clienteId]: { stato: 'pronto', errore: '' } }));
+    return { ...dettaglio, checks: checksDettaglio, messaggi: messaggiDettaglio };
+  };
+
   const carica = async () => {
     const sequenza = ++sequenzaCaricaRef.current;
     const { user, profile } = await sessioneCorrente();
@@ -262,39 +386,31 @@ export default function Coach() {
       return;
     }
     setCoachId(user.id);
-    let c; let s; let k; let m; let appCal; let promLog; let promPeso;
+    coachIdRef.current = user.id;
+    let c; let s; let k; let m;
     try {
-      // Pagine complete oltre il tetto 1000 righe di PostgREST:
-      // senza, messaggi/check vecchi sparivano e anteprime/notifiche
-      // del pannello risultavano sbagliate in silenzio.
-      [c, s, k, m, appCal, promLog, promPeso] = await Promise.all([
-        caricaTutteLeRighe(() => supabase.from('profiles').select('*').order('created_at', { ascending: false }).order('id', { ascending: false })),
-        caricaTutteLeRighe(() => supabase.from('schede').select('*').order('updated_at', { ascending: false }).order('id', { ascending: false })),
-        caricaTutteLeRighe(() => supabase.from('checks').select('*').order('created_at', { ascending: false }).order('id', { ascending: false })),
-        caricaTutteLeRighe(() => supabase.from('messaggi').select('*').order('created_at', { ascending: false }).order('id', { ascending: false })),
-        // Tabelle calendario/promemoria: se la migrazione non è ancora
-        // attiva il pannello resta quello di sempre (calendario con
-        // scheda funzionante, avviso dai messaggi già in chat).
-        caricaTutteLeRighe(() => supabase.from('appuntamenti_calendario_coach').select('*').order('data_check', { ascending: true }).order('id', { ascending: true }))
-          .catch(() => ({ data: null, error: true })),
-        caricaTutteLeRighe(() => supabase.from('promemoria_check_log').select('cliente_id, data_check, messaggio_id, push_inviata_at, push_esito').order('data_check', { ascending: true }).order('cliente_id', { ascending: true }))
-          .catch(() => ({ data: null, error: true })),
-        // Assegnazioni promemoria peso: se la migrazione non è ancora
-        // attiva il pannello resta quello di sempre e la tendina
-        // bilancia segnala errore solo al salvataggio.
-        caricaTutteLeRighe(() => supabase.from('promemoria_peso_clienti').select('*').order('giorno', { ascending: true }).order('ora', { ascending: true }).order('id', { ascending: true }))
-          .catch(() => ({ data: null, error: true })),
+      // Solo riepilogo leggero: profili, schede senza dati completi
+      // (conteggio, data, prossimo check, feedback da contare) e
+      // sole righe non lette di checks/messaggi (conteggi, anteprime
+      // novità e numerino invariati). Dettagli completi solo
+      // all'apertura della tendina del cliente.
+      [c, s, k, m] = await Promise.all([
+        caricaTutteLeRighe(() => supabase.from('profiles').select('id, email, nome, ruolo, stato, sesso, ultimo_accesso, programmazione_da_sviluppare, created_at').order('created_at', { ascending: false }).order('id', { ascending: false })),
+        caricaTutteLeRighe(() => supabase.from('schede').select(SELECT_SCHEDE_RIEPILOGO).order('updated_at', { ascending: false }).order('id', { ascending: false })),
+        caricaTutteLeRighe(() => supabase.from('checks').select('id, cliente_id, peso, note, letto, created_at').or('letto.is.null,letto.eq.false').order('created_at', { ascending: false }).order('id', { ascending: false })),
+        caricaTutteLeRighe(() => supabase.from('messaggi').select('id, cliente_id, autore, testo, letto, chiave_idempotenza, created_at').eq('autore', 'cliente').or('letto.is.null,letto.eq.false').order('created_at', { ascending: false }).order('id', { ascending: false })),
       ]);
-    } catch { c = s = k = m = { data: null, error: true }; appCal = promLog = promPeso = { data: null, error: true }; }
-    // Una carica più recente ha già vinto: questa non deve far
-    // ricomparire avvisi/badge appena spariti.
+    } catch { c = s = k = m = { data: null, error: true }; }
     if (sequenza !== sequenzaCaricaRef.current) return;
     const online = !c.error && !s.error && !k.error && !m.error;
     if (!online) {
-      const cache = leggiCache(`coach:${user.id}`) || {};
-      c = { data: cache.clienti || [] }; s = { data: cache.schede || [] }; k = { data: cache.checks || [] }; m = { data: cache.messaggi || [] };
-      appCal = { data: cache.appuntamentiSenzaScheda || [] }; promLog = { data: cache.promemoriaInviati || [], daCache: true }; promPeso = { data: cache.promemoriaPeso || [] };
+      const cache = leggiCache(`coach-riepilogo:${user.id}`) || leggiCache(`coach:${user.id}`) || {};
+      c = { data: cache.clienti || [] };
+      s = { data: (cache.schede || []).map(schedaRiepilogoDaRiga) };
+      k = { data: (cache.checks || []).filter((chk) => !chk.letto) };
+      m = { data: (cache.messaggi || []).filter((msg) => msg.autore === 'cliente' && !msg.letto) };
     }
+    const schedeRiepilogo = (s.data || []).map(schedaRiepilogoDaRiga);
     const lettiDispositivo = leggiLettiDispositivo();
     const idsMsgLetti = new Set(lettiDispositivo.messaggi);
     const idsCheckLetti = new Set(lettiDispositivo.checks);
@@ -304,24 +420,10 @@ export default function Coach() {
     const checksData = (k.data || []).map((chk) => (
       idsCheckLetti.has(chk.id) ? { ...chk, letto: true } : chk
     ));
-    const promemoriaInviatiData = [
-      ...(promLog?.error ? [] : (promLog?.data || [])
-        .filter((r) => r && typeof r === 'object' && (r.messaggio_id || promLog.daCache))
-        .map((r) => ({ cliente_id: r.cliente_id, data_check: String(r.data_check || '').slice(0, 10), push_inviata_at: r.push_inviata_at || null, push_esito: r.push_esito || null }))),
-      ...messaggiData
-        .map((msg) => msg.chiave_idempotenza)
-        .filter((chiave) => typeof chiave === 'string' && chiave.startsWith('promemoria-check:')),
-    ];
-    const appuntamentiSenzaSchedaData = appCal?.error ? [] : (appCal?.data || []);
-    const promemoriaPesoData = promPeso?.error ? [] : (promPeso?.data || []);
     if (online) {
-      // Ripulisce gli id di messaggi/check eliminati e riallinea il
-      // server per quelli letti solo sul dispositivo (vecchio bug o
-      // lettura senza rete), senza bloccare il pannello.
-      scriviLettiDispositivo({
-        messaggi: lettiDispositivo.messaggi.filter((id) => (m.data || []).some((msg) => msg.id === id)),
-        checks: lettiDispositivo.checks.filter((id) => (k.data || []).some((chk) => chk.id === id)),
-      });
+      // Riallinea il server per i letti solo sul dispositivo, senza
+      // bloccare il pannello. Gli id restano salvati: dal solo
+      // riepilogo non si distingue eliminato da già letto.
       const daSyncMsg = (m.data || []).filter((msg) => msg.autore === 'cliente' && !msg.letto && idsMsgLetti.has(msg.id)).map((msg) => msg.id);
       const daSyncCheck = (k.data || []).filter((chk) => !chk.letto && idsCheckLetti.has(chk.id)).map((chk) => chk.id);
       if (daSyncMsg.length > 0 || daSyncCheck.length > 0) {
@@ -330,17 +432,113 @@ export default function Coach() {
           try { if (daSyncCheck.length > 0) await supabase.from('checks').update({ letto: true }).in('id', daSyncCheck); } catch (e) {}
         })();
       }
-      salvaCache(`coach:${user.id}`, { clienti: c.data || [], schede: s.data || [], checks: checksData, messaggi: messaggiData, appuntamentiSenzaScheda: appuntamentiSenzaSchedaData, promemoriaInviati: promemoriaInviatiData, promemoriaPeso: promemoriaPesoData });
+      salvaCache(`coach-riepilogo:${user.id}`, { clienti: c.data || [], schede: schedeRiepilogo, checks: checksData, messaggi: messaggiData });
+      // Cache coach/editor e calendario: non svuotarla col riepilogo.
+      const cacheCoach = leggiCache(`coach:${user.id}`) || {};
+      salvaCache(`coach:${user.id}`, { ...cacheCoach, clienti: c.data || [], appuntamentiSenzaScheda: datiCalendarioRef.current.appuntamentiSenzaScheda, promemoriaInviati: datiCalendarioRef.current.promemoriaInviati, promemoriaPeso: promemoriaPesoRef.current });
     }
+    const clienteAperto = clienteApertoId(sezioniAperteRef.current);
+    setDettagliCliente((correnti) => (clienteAperto && correnti[clienteAperto] ? { [clienteAperto]: correnti[clienteAperto] } : {}));
     setClienti(c.data || []);
-    setSchede(s.data || []);
-    setAppuntamentiSenzaScheda(appuntamentiSenzaSchedaData);
-    setPromemoriaInviati(promemoriaInviatiData);
-    setPromemoriaPeso(promemoriaPesoData);
-    setChecks(checksData);
-    setMessaggi(messaggiData);
+    setSchede((correnti) => unisciSchedeRiepilogoDettaglio(schedeRiepilogo, correnti, clienteAperto));
+    setChecks((correnti) => unisciRigheRiepilogoDettaglio(checksData, correnti, clienteAperto));
+    setMessaggi((correnti) => {
+      const nuovi = unisciRigheRiepilogoDettaglio(messaggiData, correnti, clienteAperto);
+      messaggiRef.current = nuovi;
+      return nuovi;
+    });
     setCaricamento(false);
+    // Tendina già aperta (ripristino o refresh 60s): aggiorna solo
+    // il dettaglio di quel cliente, senza bloccare il pannello.
+    if (clienteAperto) caricaDettaglioCliente(clienteAperto, { forza: true });
   };
+
+  // Dati calendario/promemoria peso: caricati solo all'apertura
+  // della rispettiva tendina e aggiornati ogni 60 secondi solo
+  // finché resta aperta. Se la migrazione non è attiva o manca la
+  // rete valgono cache e comportamento di sempre (calendario con
+  // scheda funzionante, avviso dai messaggi già in chat, tendina
+  // bilancia che segnala errore solo al salvataggio).
+  const aggiornaCacheCoach = (parziale) => {
+    if (!coachIdRef.current) return;
+    const cache = leggiCache(`coach:${coachIdRef.current}`) || {};
+    salvaCache(`coach:${coachIdRef.current}`, { ...cache, ...parziale });
+  };
+  const caricaCalendario = async () => {
+    if (caricaCalendarioInCorsoRef.current) return;
+    caricaCalendarioInCorsoRef.current = true;
+    try {
+      const [appCal, promLog, promChiavi] = await Promise.all([
+        caricaTutteLeRighe(() => supabase.from('appuntamenti_calendario_coach').select('*').order('data_check', { ascending: true }).order('id', { ascending: true }))
+          .catch(() => ({ data: null, error: true })),
+        caricaTutteLeRighe(() => supabase.from('promemoria_check_log').select('cliente_id, data_check, messaggio_id, push_inviata_at, push_esito').order('data_check', { ascending: true }).order('cliente_id', { ascending: true }))
+          .catch(() => ({ data: null, error: true })),
+        // Solo chiavi promemoria già inviati: nel pannello i messaggi
+        // completi non sono più caricati per tutti i clienti.
+        caricaTutteLeRighe(() => supabase.from('messaggi').select('chiave_idempotenza').like('chiave_idempotenza', 'promemoria-check:%').order('created_at', { ascending: true }).order('id', { ascending: true }))
+          .catch(() => ({ data: null, error: true })),
+      ]);
+      const cache = leggiCache(`coach:${coachIdRef.current}`) || {};
+      const appuntamentiSenzaSchedaData = appCal?.error
+        ? (promLog?.error ? (cache.appuntamentiSenzaScheda || []) : [])
+        : (appCal?.data || []);
+      const promemoriaInviatiData = [
+        ...(promLog?.error
+          ? (appCal?.error ? (cache.promemoriaInviati || []) : [])
+          : (promLog?.data || [])
+            .filter((r) => r && typeof r === 'object' && r.messaggio_id)
+            .map((r) => ({ cliente_id: r.cliente_id, data_check: String(r.data_check || '').slice(0, 10), push_inviata_at: r.push_inviata_at || null, push_esito: r.push_esito || null }))),
+        ...(promChiavi?.error ? messaggiRef.current : (promChiavi?.data || []))
+          .map((msg) => msg.chiave_idempotenza)
+          .filter((chiave) => typeof chiave === 'string' && chiave.startsWith('promemoria-check:')),
+      ];
+      datiCalendarioRef.current = { appuntamentiSenzaScheda: appuntamentiSenzaSchedaData, promemoriaInviati: promemoriaInviatiData };
+      setAppuntamentiSenzaScheda(appuntamentiSenzaSchedaData);
+      setPromemoriaInviati(promemoriaInviatiData);
+      if (!appCal?.error || !promLog?.error) {
+        aggiornaCacheCoach({ appuntamentiSenzaScheda: appuntamentiSenzaSchedaData, promemoriaInviati: promemoriaInviatiData });
+      }
+    } catch (e) {
+      const cache = leggiCache(`coach:${coachIdRef.current}`) || {};
+      datiCalendarioRef.current = {
+        appuntamentiSenzaScheda: cache.appuntamentiSenzaScheda || [],
+        promemoriaInviati: cache.promemoriaInviati || [],
+      };
+      setAppuntamentiSenzaScheda(datiCalendarioRef.current.appuntamentiSenzaScheda);
+      setPromemoriaInviati(datiCalendarioRef.current.promemoriaInviati);
+    } finally {
+      caricaCalendarioInCorsoRef.current = false;
+    }
+  };
+  const caricaPromemoriaPeso = async () => {
+    if (caricaPromemoriaPesoInCorsoRef.current) return;
+    caricaPromemoriaPesoInCorsoRef.current = true;
+    try {
+      const promPeso = await caricaTutteLeRighe(() => supabase.from('promemoria_peso_clienti').select('*').order('giorno', { ascending: true }).order('ora', { ascending: true }).order('id', { ascending: true }))
+        .catch(() => ({ data: null, error: true }));
+      const cache = leggiCache(`coach:${coachIdRef.current}`) || {};
+      const promemoriaPesoData = promPeso?.error ? (cache.promemoriaPeso || []) : (promPeso?.data || []);
+      promemoriaPesoRef.current = promemoriaPesoData;
+      setPromemoriaPeso(promemoriaPesoData);
+      if (!promPeso?.error) aggiornaCacheCoach({ promemoriaPeso: promemoriaPesoData });
+    } catch (e) {
+      const cache = leggiCache(`coach:${coachIdRef.current}`) || {};
+      promemoriaPesoRef.current = cache.promemoriaPeso || [];
+      setPromemoriaPeso(promemoriaPesoRef.current);
+    } finally {
+      caricaPromemoriaPesoInCorsoRef.current = false;
+    }
+  };
+  useEffect(() => {
+    if (calendarioAperto && coachId) caricaCalendario();
+    // caricaCalendario usa solo ref e setter stabili.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [calendarioAperto, coachId]);
+  useEffect(() => {
+    if (promemoriaPesoAperto && coachId) caricaPromemoriaPeso();
+    // caricaPromemoriaPeso usa solo ref e setter stabili.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [promemoriaPesoAperto, coachId]);
 
   useEffect(() => {
     carica();
@@ -355,6 +553,8 @@ export default function Coach() {
     const timer = setInterval(() => {
       carica();
       controllaNotificaCoachCheck20();
+      if (calendarioApertoRef.current) caricaCalendario();
+      if (promemoriaPesoApertoRef.current) caricaPromemoriaPeso();
     }, 60 * 1000);
     return () => clearInterval(timer);
   }, []);
@@ -406,10 +606,20 @@ export default function Coach() {
 
   // Segna/toglie il segno "programmazione da sviluppare": il nome del
   // cliente resta arancione nel pannello finché il coach non lo toglie.
+  // Dal riepilogo non si scrive mai dati parziali: prima si legge
+  // la scheda completa, poi si aggiorna.
+  const leggiSchedaCompleta = async (scheda) => {
+    if (!scheda?.id) return null;
+    if (!scheda.__riepilogo) return scheda;
+    const { data, error } = await supabase.from('schede').select('*').eq('id', scheda.id).maybeSingle();
+    return error ? null : data;
+  };
   const cambiaSesso = async (cliente, schedeCliente, nuovo) => {
     setSessoPopupId(null);
+    const complete = await caricaTutteLeRighe(() => supabase.from('schede').select('*').eq('cliente_id', cliente.id).order('updated_at', { ascending: false }).order('id', { ascending: false }));
+    if (complete.error) { setMessaggio('Errore: sesso non aggiornato. Controlla la connessione e riprova.'); return; }
     await supabase.from('profiles').update({ sesso: nuovo }).eq('id', cliente.id);
-    for (const sch of schedeCliente) await supabase.from('schede').update({ dati: { ...sch.dati, sesso: nuovo }, updated_at: new Date().toISOString() }).eq('id', sch.id);
+    for (const sch of complete.data || []) await supabase.from('schede').update({ dati: { ...sch.dati, sesso: nuovo }, updated_at: new Date().toISOString() }).eq('id', sch.id);
     carica();
   };
   const segnaDaSviluppare = async (cliente) => {
@@ -451,6 +661,13 @@ export default function Coach() {
   };
 
   const nuovaScheda = async (cliente) => {
+    // Serve il dettaglio completo (precedente + copie condivise):
+    // se non è ancora pronto lo carica ora, solo per questo cliente.
+    const dettaglio = dettagliCliente[cliente.id]?.stato === 'pronto'
+      ? null
+      : await caricaDettaglioCliente(cliente.id, { forza: true });
+    const schedeDettaglio = dettaglio?.schede || schede.filter((x) => x.cliente_id === cliente.id);
+    if (schedeDettaglio.some((x) => x.__riepilogo)) { setMessaggio('Dettagli cliente non caricati. Controlla la connessione e riprova.'); return; }
     const dati = nuovaSchedaVuota();
     dati.clienteNome = cliente.nome || cliente.email;
     // Precompila dalla programmazione più recente del cliente: solo sesso,
@@ -458,7 +675,7 @@ export default function Coach() {
     // Tutto il resto della raccolta dati resta vuoto: niente peso, altezza,
     // circonferenze, pliche o BIA. La data scheda resta quella di oggi.
     const precedente = ordinaSchedePerDataProgrammazione(
-      schede.filter((s) => s.cliente_id === cliente.id && !s.dati?.cestinata)
+      schedeDettaglio.filter((s) => !s.dati?.cestinata)
     )[0];
     if (precedente?.dati) {
       const copia = (v) => JSON.parse(JSON.stringify(v));
@@ -474,7 +691,7 @@ export default function Coach() {
     }
     // Diario e alimenti creati unici del cliente: la nuova programmazione
     // nasce già con la stessa copia condivisa dalle altre.
-    const schedeCliente = schede.filter((x) => x.cliente_id === cliente.id);
+    const schedeCliente = schedeDettaglio;
     if (schedeCliente.length) {
       const canonico = diarioCanonico([
         ...ordinaSchedePerDataProgrammazione(schedeCliente.filter((x) => !x.dati?.cestinata)),
@@ -503,7 +720,9 @@ export default function Coach() {
   // "Elimina" non cancella subito: sposta la scheda nel Cestino,
   // da dove si può ripristinare. Solo dal Cestino si elimina
   // definitivamente. Le schede cestinate non sono visibili al cliente.
-  const eliminaScheda = async (scheda, registra = true) => {
+  const eliminaScheda = async (schedaRiepilogo, registra = true) => {
+    const scheda = await leggiSchedaCompleta(schedaRiepilogo);
+    if (!scheda) { setMessaggio('Errore: scheda non caricata. Controlla la connessione e riprova.'); return; }
     const { error } = await supabase.from('schede').update({ dati: { ...(scheda.dati || {}), cestinata: true }, updated_at: new Date().toISOString() }).eq('id', scheda.id);
     if (error) setMessaggio(`Errore: ${error.message}`);
     else {
@@ -512,7 +731,9 @@ export default function Coach() {
     }
   };
 
-  const ripristinaScheda = async (scheda, registra = true) => {
+  const ripristinaScheda = async (schedaRiepilogo, registra = true) => {
+    const scheda = await leggiSchedaCompleta(schedaRiepilogo);
+    if (!scheda) { setMessaggio('Errore: scheda non caricata. Controlla la connessione e riprova.'); return; }
     const dati = { ...(scheda.dati || {}) };
     delete dati.cestinata;
     const { error } = await supabase.from('schede').update({ dati, updated_at: new Date().toISOString() }).eq('id', scheda.id);
@@ -524,7 +745,7 @@ export default function Coach() {
   };
 
   const eliminaDefinitivamente = async (id, registra = true, opzioni = {}) => {
-    const scheda = schede.find((s) => s.id === id);
+    const scheda = await leggiSchedaCompleta(schede.find((s) => s.id === id));
     const { error } = await supabase.from('schede').delete().eq('id', id);
     if (error) { if (!opzioni.silenzioso) setMessaggio(`Errore: ${error.message}`); return false; }
     if (registra && scheda) registraAzione({ tipo: 'elimina-definitiva', etichetta: `eliminazione definitiva di ${scheda.dati?.clienteNome || 'scheda'}`, scheda });
@@ -631,6 +852,10 @@ export default function Coach() {
     const bozza = chatDraft[clienteId] || '';
     const testo = bozza.trim();
     if (!testo || inviiChatRef.current[clienteId]) return;
+    if (messaggioChatTroppoLungo(testo)) {
+      setChatErrore((correnti) => ({ ...correnti, [clienteId]: ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO }));
+      return;
+    }
     inviiChatRef.current[clienteId] = true;
     // Feedback immediato sul bottone e errore nella chat stessa:
     // prima i click durante l'invio venivano ignorati in silenzio e
@@ -734,9 +959,15 @@ export default function Coach() {
       const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: idsMacro }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {}
       const macroVistiNuovi = { ...macroVisti, [cliente.id]: idsMacro }; setMacroVisti(macroVistiNuovi); try { window.localStorage.setItem('macro-feedback-visti', JSON.stringify(macroVistiNuovi)); } catch (e) {}
     };
-    if (aprendo) segnaVisti();
-    if (aprendo && Object.keys(sezioniAperte).some((id) => sezioniAperte[id] && id !== cliente.id)) { setSezioniAperte({}); setTimeout(() => setSezioniAperte({ [cliente.id]: true }), 280); } else setSezioniAperte(aprendo ? { [cliente.id]: true } : {});
-    if (!aprendo) { setChatAperte({ ...chatAperte, [cliente.id]: false }); setPesiAperti({ ...pesiAperti, [cliente.id]: false }); setMacroAperti({ ...macroAperti, [cliente.id]: false }); }
+    if (timerSezioneRef.current) clearTimeout(timerSezioneRef.current);
+    if (aprendo) {
+      segnaVisti();
+      setDettagliMontati((correnti) => (correnti.includes(cliente.id) ? correnti : [...correnti, cliente.id]));
+      caricaDettaglioCliente(cliente.id);
+      setChatAperte({}); setPesiAperti({}); setMacroAperti({});
+    }
+    if (aprendo && Object.keys(sezioniAperte).some((id) => sezioniAperte[id] && id !== cliente.id)) { setSezioniAperte({}); timerSezioneRef.current = setTimeout(() => setSezioniAperte({ [cliente.id]: true }), 280); } else setSezioniAperte(aprendo ? { [cliente.id]: true } : {});
+    if (!aprendo) { setChatAperte({}); setPesiAperti({}); setMacroAperti({}); }
     // In apertura: messaggi cliente e vecchi feedback con nota.
     // In chiusura: tutto ciò che resta non letto, pesi inclusi (anche
     // eventuali novità già caricate mentre la tendina era aperta;
@@ -863,7 +1094,8 @@ export default function Coach() {
       setMessaggio('Errore: appuntamento non eliminato. Controlla la connessione e riprova.');
       return false;
     }
-    const scheda = voce.scheda;
+    const scheda = await leggiSchedaCompleta(voce.scheda);
+    if (!scheda) { setMessaggio('Errore: appuntamento non salvato. Controlla la connessione e riprova.'); return false; }
     const dati = { ...(scheda.dati || {}), prossimoCheck };
     const { data: aggiornata, error } = await supabase
       .from('schede')
@@ -877,7 +1109,7 @@ export default function Coach() {
       return false;
     }
     if (prossimoCheck.data && voce.appuntamentoSenzaScheda) await rimuoviSenzaScheda();
-    setSchede((attuali) => attuali.map((s) => (s.id === aggiornata.id ? aggiornata : s)));
+    setSchede((attuali) => attuali.map((s) => (s.id === aggiornata.id ? (clienteApertoId(sezioniAperteRef.current) === aggiornata.cliente_id ? aggiornata : schedaRiepilogoDaRiga(aggiornata)) : s)));
     setMessaggio(prossimoCheck.data ? 'Appuntamento salvato e sincronizzato con la scheda.' : 'Appuntamento eliminato anche dalla scheda.');
     return true;
   };
@@ -906,7 +1138,9 @@ export default function Coach() {
       return true;
     };
     if (voce.scheda) {
-      const dati = { ...(voce.scheda.dati || {}), prossimoCheck };
+      const schedaCompleta = await leggiSchedaCompleta(voce.scheda);
+      if (!schedaCompleta) { setMessaggio('Errore: appuntamento non associato. Controlla la connessione e riprova.'); return false; }
+      const dati = { ...(schedaCompleta.dati || {}), prossimoCheck };
       const { data: aggiornata, error } = await supabase
         .from('schede')
         .update({ dati, updated_at: new Date().toISOString() })
@@ -918,7 +1152,7 @@ export default function Coach() {
         setMessaggio('Errore: appuntamento non associato. Controlla la connessione e riprova.');
         return false;
       }
-      setSchede((attuali) => attuali.map((sch) => (sch.id === aggiornata.id ? aggiornata : sch)));
+      setSchede((attuali) => attuali.map((sch) => (sch.id === aggiornata.id ? (clienteApertoId(sezioniAperteRef.current) === aggiornata.cliente_id ? aggiornata : schedaRiepilogoDaRiga(aggiornata)) : sch)));
       // Riga manuale (e eventuale vecchia riga solo-calendario del
       // cliente) assorbite nella scheda: via, niente doppioni. Se
       // la rimozione fallisce resta un doppione da eliminare a
@@ -996,6 +1230,32 @@ export default function Coach() {
 
   if (caricamento) return <p>Caricamento…</p>;
 
+  // Indici leggeri per cliente: niente scansioni complete ripetute
+  // per ogni riga del pannello.
+  const schedePerCliente = new Map();
+  const schedeAttivePerCliente = new Map();
+  for (const sch of schede) {
+    if (!sch.cliente_id) continue;
+    if (!schedePerCliente.has(sch.cliente_id)) schedePerCliente.set(sch.cliente_id, []);
+    schedePerCliente.get(sch.cliente_id).push(sch);
+    if (!sch.dati?.cestinata) {
+      if (!schedeAttivePerCliente.has(sch.cliente_id)) schedeAttivePerCliente.set(sch.cliente_id, []);
+      schedeAttivePerCliente.get(sch.cliente_id).push(sch);
+    }
+  }
+  const checksNonLettiPerCliente = new Map();
+  for (const chk of checks) {
+    if (chk.letto) continue;
+    if (!checksNonLettiPerCliente.has(chk.cliente_id)) checksNonLettiPerCliente.set(chk.cliente_id, []);
+    checksNonLettiPerCliente.get(chk.cliente_id).push(chk);
+  }
+  const messaggiNonLettiPerCliente = new Map();
+  for (const msg of messaggi) {
+    if (msg.autore !== 'cliente' || msg.letto) continue;
+    if (!messaggiNonLettiPerCliente.has(msg.cliente_id)) messaggiNonLettiPerCliente.set(msg.cliente_id, []);
+    messaggiNonLettiPerCliente.get(msg.cliente_id).push(msg);
+  }
+
   const clientiFiltrati = clienti
     .filter((c) => c.ruolo === 'cliente')
     .filter((c) => (c.nome || c.email || '').toLowerCase().includes(ricerca.toLowerCase()));
@@ -1003,9 +1263,7 @@ export default function Coach() {
   // all'elenco; dentro ciascun gruppo vale l'ordine scelto (con gli
   // spuntati "programmazione da sviluppare" in cima al proprio gruppo).
   const prossimoCheckCliente = (cliente) => {
-    const mie = ordinaSchedePerDataProgrammazione(
-      schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata)
-    );
+    const mie = ordinaSchedePerDataProgrammazione(schedeAttivePerCliente.get(cliente.id) || []);
     const data = mie[0]?.dati?.prossimoCheck?.data;
     return dataIsoValida(data) ? new Date(`${data}T00:00:00`).getTime() : Number.POSITIVE_INFINITY;
   };
@@ -1018,7 +1276,7 @@ export default function Coach() {
       if (ordinamento === 'check') { const diff = prossimoCheckCliente(a) - prossimoCheckCliente(b); if (diff) return diff; }
       return new Date(b.created_at || 0) - new Date(a.created_at || 0);
     });
-  const sessoCliente = (c) => c.sesso || schede.filter((sch) => sch.cliente_id === c.id).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0]?.dati?.sesso || 'Uomo';
+  const sessoCliente = (c) => c.sesso || [...(schedePerCliente.get(c.id) || [])].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0]?.dati?.sesso || 'Uomo';
   const maschiAttivi = clientiAttivi.filter((c) => sessoCliente(c) !== 'Donna').length;
   const femmineAttive = clientiAttivi.filter((c) => sessoCliente(c) === 'Donna').length;
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
@@ -1039,7 +1297,7 @@ export default function Coach() {
   const feedbackMacroNuovi = !macroVistiCaricati ? [] : clienti
     .filter((cliente) => clienteNotificabile(cliente.id))
     .map((cliente) => {
-      const voci = macroCronologici(schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata));
+      const voci = macroCronologici(schedeAttivePerCliente.get(cliente.id) || []);
       return { cliente, nuovi: macroNonVisti(voci, macroVisti[cliente.id]).length };
     })
     .filter((x) => x.nuovi > 0);
@@ -1053,23 +1311,26 @@ export default function Coach() {
   };
 
   const sezioneCliente = (cliente) => {
-    const mieSchede = ordinaSchedePerDataProgrammazione(
-      schede.filter((s) => s.cliente_id === cliente.id && !s.dati?.cestinata)
-    );
-    const mieiCheck = checks.filter((k) => k.cliente_id === cliente.id);
-    const mieiMessaggi = messaggi.filter((m) => m.cliente_id === cliente.id);
-    const nuoviCheck = mieiCheck.filter((k) => !k.letto).length + mieiMessaggi.filter((m) => m.autore === 'cliente' && !m.letto).length;
+    const aperta = sezioniAperte[cliente.id] === true;
+    const montato = aperta || dettagliMontati.includes(cliente.id);
+    const dettaglio = dettagliCliente[cliente.id] || { stato: 'caricamento', errore: '' };
+    const mieSchede = ordinaSchedePerDataProgrammazione(schedeAttivePerCliente.get(cliente.id) || []);
+    // Chiuso: solo non letti del riepilogo per conteggio/anteprime.
+    // Aperto/montato: dettaglio completo caricato per questo cliente.
+    const mieiCheck = montato ? checks.filter((k) => k.cliente_id === cliente.id) : (checksNonLettiPerCliente.get(cliente.id) || []);
+    const mieiMessaggi = montato ? messaggi.filter((m) => m.cliente_id === cliente.id) : (messaggiNonLettiPerCliente.get(cliente.id) || []);
+    const nuoviCheck = (checksNonLettiPerCliente.get(cliente.id) || []).length + (messaggiNonLettiPerCliente.get(cliente.id) || []).length;
     // Chat: vecchi feedback (check con nota + eventuale risposta) e nuovi
     // messaggi, in ordine di tempo, senza divisione per check.
-    const mieiThread = [
+    const mieiThread = !montato ? [] : [
       ...mieiCheck.filter((k) => k.note).map((k) => ({ id: `c-${k.id}`, lato: 'cliente', testo: k.note, data: k.created_at })),
       ...mieiCheck.filter((k) => k.note && k.risposta).map((k) => ({ id: `r-${k.id}`, lato: 'coach', testo: k.risposta, data: k.risposta_at || k.created_at })),
       ...mieiMessaggi.map((m) => ({ id: `m-${m.id}`, lato: m.autore, testo: m.testo, data: m.created_at })),
     ].sort((a, b) => new Date(a.data) - new Date(b.data));
-    const mieiPesi = mieiCheck.filter((k) => k.peso != null);
-    const mieiMacro = mieSchede.flatMap((sch) => (sch.dati?.feedbackMacro || []).map((f, idx) => ({ ...f, scheda: sch, idx, chiave: chiaveMacro(sch, f, idx) })));
+    const mieiPesi = montato ? mieiCheck.filter((k) => k.peso != null) : [];
+    const mieiMacro = montato ? mieSchede.flatMap((sch) => (sch.dati?.feedbackMacro || []).map((f, idx) => ({ ...f, scheda: sch, idx, chiave: chiaveMacro(sch, f, idx) }))) : [];
     const mieiMacroCronologici = macroCronologici(mieSchede);
-    const nuoviMacro = macroNonVisti(mieiMacroCronologici, macroVisti[cliente.id]).length;
+    const nuoviMacro = montato ? macroNonVisti(mieiMacroCronologici, macroVisti[cliente.id]).length : 0;
     const macroAnteprimaNuovi = macroNonVisti(mieiMacroCronologici, macroAnteprimaVisti[cliente.id]);
     const novita = [
       ...mieiCheck.filter((k) => !k.letto && k.peso != null).map((k) => ({ id: `p-${k.id}`, testo: `Peso aggiornato: ${k.peso} kg`, data: k.created_at })),
@@ -1077,7 +1338,6 @@ export default function Coach() {
       ...mieiMessaggi.filter((m) => m.autore === 'cliente' && !m.letto).map((m) => ({ id: `m-${m.id}`, testo: m.testo, data: m.created_at })),
       ...macroAnteprimaNuovi.map((f) => ({ id: `mf-${f.chiave}`, tipo: 'macro', testo: `Macro feedback: ${f.testo}`, data: f.scheda.updated_at || f.scheda.created_at || new Date(0).toISOString() })),
     ].filter((n) => n.tipo === 'macro' || !novitaViste[cliente.id] || new Date(n.data) > new Date(novitaViste[cliente.id])).sort((a, b) => new Date(a.data) - new Date(b.data));
-    const aperta = sezioniAperte[cliente.id] === true;
     return (
       <div key={cliente.id} className="card" style={aperta ? { border: '2px solid #4d0000', background: '#f7f7f7' } : undefined}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -1109,6 +1369,16 @@ export default function Coach() {
           </div>
         )}
         <Tendina aperto={aperta}>
+          {montato && (dettaglio.stato !== 'pronto' ? (
+            <div className="dettaglio-cliente" style={{ marginTop: 8 }}>
+              {dettaglio.stato === 'errore' ? (
+                <div>
+                  <p className="etichetta">{dettaglio.errore}</p>
+                  <button type="button" className="btn secondario" onClick={() => caricaDettaglioCliente(cliente.id, { forza: true })}>Riprova</button>
+                </div>
+              ) : <p className="etichetta">Caricamento dettagli…</p>}
+            </div>
+          ) : (
           <div className="dettaglio-cliente" style={{ marginTop: 8 }}>
             <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
               <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}>
@@ -1182,9 +1452,12 @@ export default function Coach() {
                     ))}
                   </div>
                 )}
-                <form onSubmit={(e) => { e.preventDefault(); inviaChat(cliente.id); }} style={{ display: 'flex', gap: 5, alignItems: 'flex-end', marginBottom: 6 }}>
-                  <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); inviaChat(cliente.id); } }} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ flex: 1, padding: '3px 6px', fontSize: 13, minHeight: 31, color: '#000' }} />
-                  <button type="submit" className="btn" data-bounce="1" disabled={!!chatInInvio[cliente.id]} style={{ opacity: chatInInvio[cliente.id] ? 0.6 : 1 }}>{chatInInvio[cliente.id] ? 'Invio…' : 'Invia'}</button>
+                <form onSubmit={(e) => { e.preventDefault(); inviaChat(cliente.id); }} style={{ display: 'flex', gap: 5, alignItems: 'flex-start', marginBottom: 6 }}>
+                  <div style={{ flex: 1 }}>
+                    <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); inviaChat(cliente.id); } }} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ width: '100%', boxSizing: 'border-box', padding: '3px 6px', fontSize: 13, minHeight: 31, color: '#000' }} />
+                    <ContatoreMessaggioChat testo={chatDraft[cliente.id] || ''} />
+                  </div>
+                  <button type="submit" className="btn" data-bounce="1" disabled={!!chatInInvio[cliente.id] || messaggioChatTroppoLungo(chatDraft[cliente.id] || '')} style={{ opacity: chatInInvio[cliente.id] || messaggioChatTroppoLungo(chatDraft[cliente.id] || '') ? 0.6 : 1 }}>{chatInInvio[cliente.id] ? 'Invio…' : 'Invia'}</button>
                 </form>
                 {chatErrore[cliente.id] && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginBottom: 6 }}>{chatErrore[cliente.id]}</div>}
               </div>
@@ -1239,6 +1512,7 @@ export default function Coach() {
               })}
             </Tendina>
           </div>
+          ))}
         </Tendina>
       </div>
     );
@@ -1249,8 +1523,8 @@ export default function Coach() {
       <FiligranaLogo />
       <div className="barra-fissa" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button type="button" className="btn secondario" onClick={() => { if (calendarioAperto) setCalendarioAperto(false); else if (promemoriaPesoAperto) { setPromemoriaPesoAperto(false); setTimeout(() => setCalendarioAperto(true), 280); } else setCalendarioAperto(true); }} title="Calendario appuntamenti" aria-label="Calendario appuntamenti" aria-expanded={calendarioAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(calendarioAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></button>
-          <button type="button" className="btn secondario" onClick={() => { if (promemoriaPesoAperto) setPromemoriaPesoAperto(false); else if (calendarioAperto) { setCalendarioAperto(false); setTimeout(() => setPromemoriaPesoAperto(true), 280); } else setPromemoriaPesoAperto(true); }} title="Promemoria peso" aria-label="Promemoria peso" aria-expanded={promemoriaPesoAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(promemoriaPesoAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M7.5 10a5 5 0 0 1 9 0" /><path d="M12 10l2.4-2.4" /><circle cx="8" cy="16.5" r="1.15" fill="currentColor" stroke="none" /><circle cx="16" cy="16.5" r="1.15" fill="currentColor" stroke="none" /></svg></button>
+          <button type="button" className="btn secondario" onClick={() => { if (!calendarioAperto) setCalendarioMontato(true); if (calendarioAperto) setCalendarioAperto(false); else if (promemoriaPesoAperto) { setPromemoriaPesoAperto(false); setTimeout(() => setCalendarioAperto(true), 280); } else setCalendarioAperto(true); }} title="Calendario appuntamenti" aria-label="Calendario appuntamenti" aria-expanded={calendarioAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(calendarioAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></button>
+          <button type="button" className="btn secondario" onClick={() => { if (!promemoriaPesoAperto) setPromemoriaPesoMontato(true); if (promemoriaPesoAperto) setPromemoriaPesoAperto(false); else if (calendarioAperto) { setCalendarioAperto(false); setTimeout(() => setPromemoriaPesoAperto(true), 280); } else setPromemoriaPesoAperto(true); }} title="Promemoria peso" aria-label="Promemoria peso" aria-expanded={promemoriaPesoAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(promemoriaPesoAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M7.5 10a5 5 0 0 1 9 0" /><path d="M12 10l2.4-2.4" /><circle cx="8" cy="16.5" r="1.15" fill="currentColor" stroke="none" /><circle cx="16" cy="16.5" r="1.15" fill="currentColor" stroke="none" /></svg></button>
           <h1 style={{ margin: 0, fontWeight: 800, textTransform: 'uppercase', color: '#fff' }}>COACH</h1>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -1271,8 +1545,8 @@ export default function Coach() {
         </div>
       </div>}
       {messaggio && <div className="ok">{messaggio}</div>}
-      <Tendina aperto={calendarioAperto}><CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} /></Tendina>
-      <Tendina aperto={promemoriaPesoAperto}><PromemoriaPesoCoach clienti={clienti} assegnazioni={promemoriaPeso} onAggiungi={aggiungiPromemoriaPeso} onRimuovi={rimuoviPromemoriaPeso} /></Tendina>
+      <Tendina aperto={calendarioAperto}>{calendarioMontato && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} />}</Tendina>
+      <Tendina aperto={promemoriaPesoAperto}>{promemoriaPesoMontato && <PromemoriaPesoCoach clienti={clienti} assegnazioni={promemoriaPeso} onAggiungi={aggiungiPromemoriaPeso} onRimuovi={rimuoviPromemoriaPeso} />}</Tendina>
       {chatNonLette.length > 0 && (
         <div style={{ background: '#e6e6e6', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
           {chatNonLette.length} {chatNonLette.length === 1 ? 'chat nuova da leggere' : 'chat nuove da leggere'}: {nomiClienti(chatNonLette.map((x) => x.cliente_id))}
