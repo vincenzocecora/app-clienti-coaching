@@ -321,7 +321,7 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 /* Alimentazione unica in HOME: stessi colori di Programmazioni
    (testata su fondo bordeaux con bordo bianco, titolo bianco,
    logo in rilievo a destra, riquadro bianco/argento a menu
-   tendina, tasti argento con contorno e scritta bordeaux).
+   tendina, tasti argento con contorno bordeaux e scritta nera).
    Regole proprie della card, nessuna sovrascrittura delle altre
    sezioni HOME. */
 .home-trasparente .riquadro-home.riquadro-alimentazione{background:transparent!important;border:2px solid #fff!important;border-radius:18px!important;overflow:hidden!important}
@@ -329,8 +329,8 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .home-trasparente .riquadro-home.riquadro-alimentazione .titolo-alimentazione{color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#f0d9d9!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .contenuto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;color:#4d0000!important;border:2px solid #4d0000!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#4d0000!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;color:#000!important;border:2px solid #4d0000!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)!important;border:1px solid #4d0000!important;color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .titolo-target-alimentazione{color:#fff!important;font-weight:800!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#d9d9d9!important;font-weight:800!important}
