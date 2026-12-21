@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { salvaCache, leggiCache, accoda } from '../lib/offline';
 import { pulisciScheda, formattaData } from '../lib/scheda';
-import { nuovaMetaDiario, revisioneDiario } from '../lib/diario-condiviso';
+import { nuovaMetaDiario, revisioneDiario, snapshotTargetMacro } from '../lib/diario-condiviso';
 import { dataIsoValida } from '../lib/date-orari';
 import { risolutoreAlimenti, unisciDatabaseAlimenti } from '../lib/alimenti';
 import {
@@ -300,7 +300,13 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
     const base = datiRef.current;
     if (!dataIsoValida(data)) return;
     const diario = { ...(base.diarioAlimentare || {}) };
-    diario[data] = giornataPerDiario(giornata, risolviAlimento(base));
+    const perDiario = giornataPerDiario(giornata, risolviAlimento(base));
+    // Anche dal Generatore/giornate salvate la giornata fissa lo
+    // snapshot target della sua data: se il coach cambia i macro
+    // durante la programmazione, le giornate prima del cambio
+    // restano sui macro di allora e quelle dopo sui nuovi.
+    const targetMacro = snapshotTargetMacro(schedeRef.current, data, perDiario.rigaNome);
+    diario[data] = targetMacro ? { ...perDiario, targetMacro } : perDiario;
     aggiornaDiarioAlimentare(diario);
   };
 

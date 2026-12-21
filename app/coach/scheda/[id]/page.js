@@ -17,6 +17,7 @@ import FiligranaLogo from '../../../../components/FiligranaLogo';
 import PulsanteRefresh from '../../../../components/PulsanteRefresh';
 import { motivoPushNonConsegnata } from '../../../../lib/testo-errori-push';
 import { useBloccoScrollPopupCentrale } from '../../../../lib/blocco-scroll-popup-centrale';
+import { aggiornaStoricoTargetMacro, dataProgrammazioneIso } from '../../../../lib/diario-condiviso';
 
 export default function EditorScheda() {
   const params = useParams();
@@ -77,6 +78,11 @@ export default function EditorScheda() {
   const schedeClienteRef = useRef([]);
   const schedeClienteNoteRef = useRef(false);
   const checkBaseRef = useRef(null);
+  // Macro com'erano all'ultimo salvataggio (o al caricamento): se il
+  // coach li cambia durante la programmazione, lo storico target
+  // registra il cambio dalla data di salvataggio, così le giornate
+  // di diario già compilate restano sui macro di allora.
+  const macroBaseRef = useRef(null);
   const salvataggioInCorsoRef = useRef(null);
   const chiaveInviaRef = useRef(null);
   const invioProgrammazioneInCorsoRef = useRef(false);
@@ -102,6 +108,7 @@ export default function EditorScheda() {
       baseUpdatedAtRef.current = data.updated_at || null;
       clienteIdRef.current = data.cliente_id || null;
       checkBaseRef.current = JSON.stringify({ data: data.dati?.prossimoCheck?.data || '', ora: data.dati?.prossimoCheck?.ora || '' });
+      macroBaseRef.current = { kcal: data.dati?.kcal, storicoTargetMacro: data.dati?.storicoTargetMacro };
       setDati(data.dati || nuovaSchedaVuota());
       // Programmazione precedente dello stesso cliente (per il tasto
       // Programma A/B/C ↩ in editor): ultima scheda non cestinata
@@ -131,21 +138,20 @@ export default function EditorScheda() {
     if (!snapshot) return false;
     setSalvataggio('Salvataggio…');
     const pulita = pulisciScheda(snapshot);
-    if (userIdRef.current) {
-      const cache = leggiCache(`coach:${userIdRef.current}`);
-      if (cache?.schede) salvaCache(`coach:${userIdRef.current}`, { ...cache, schede: cache.schede.map((x) => (String(x.id) === String(params.id) ? { ...x, dati: pulita } : x)) });
-    }
+    // Storico target macro: confronto con le righe già salvate
+    // (server se leggibile, altrimenti base locale/offline). Il
+    // cambio vale da oggi; le giornate di diario precedenti
+    // restano sul target di allora.
+    let datiPrima = macroBaseRef.current;
     let error = null;
-    if (!navigator.onLine) {
-      accoda({ tipo: 'scheda-coach', schedaId: params.id, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
-      error = 'offline';
-    } else {
+    if (navigator.onLine) {
       // Diario e alimenti creati sono del cliente e condivisi tra le sue
       // programmazioni: l'editor non lo modifica, quindi al
       // salvataggio si conserva sempre la copia sul server.
       try {
         const { data: attuale } = await supabase.from('schede').select('dati').eq('id', params.id).maybeSingle();
         if (attuale?.dati) {
+          datiPrima = attuale.dati;
           if (attuale.dati.diarioAlimentare !== undefined) pulita.diarioAlimentare = attuale.dati.diarioAlimentare;
           if (attuale.dati.diarioAlimentareMeta !== undefined) pulita.diarioAlimentareMeta = attuale.dati.diarioAlimentareMeta;
           if (attuale.dati.alimentiPersonalizzati !== undefined) pulita.alimentiPersonalizzati = attuale.dati.alimentiPersonalizzati;
@@ -153,7 +159,34 @@ export default function EditorScheda() {
           if (attuale.dati.giornateAlimentari !== undefined) pulita.giornateAlimentari = attuale.dati.giornateAlimentari;
           if (attuale.dati.giornateAlimentariMeta !== undefined) pulita.giornateAlimentariMeta = attuale.dati.giornateAlimentariMeta;
         }
-      } catch { /* lettura fallita: si salva come prima */ }
+      } catch { /* lettura fallita: base locale, si salva come prima */ }
+    }
+    const oggiLocale = new Date();
+    const dataCambio = `${oggiLocale.getFullYear()}-${String(oggiLocale.getMonth() + 1).padStart(2, '0')}-${String(oggiLocale.getDate()).padStart(2, '0')}`;
+    const dataSuccessiva = schedeClienteRef.current
+      .filter((x) => String(x.id) !== String(params.id) && !x.dati?.cestinata)
+      .map((x) => dataProgrammazioneIso(x))
+      .filter((d) => d && d > String(pulita.dataScheda || ''))
+      .sort()[0] || '';
+    const storicoTarget = aggiornaStoricoTargetMacro({
+      storico: datiPrima?.storicoTargetMacro,
+      righePrima: datiPrima?.kcal,
+      righeDopo: pulita.kcal,
+      dataProgrammazione: pulita.dataScheda,
+      dataCambio,
+      dataProgrammazioneSuccessiva: dataSuccessiva,
+    });
+    if (storicoTarget) pulita.storicoTargetMacro = storicoTarget;
+    else delete pulita.storicoTargetMacro;
+    macroBaseRef.current = { kcal: pulita.kcal, storicoTargetMacro: pulita.storicoTargetMacro };
+    if (userIdRef.current) {
+      const cache = leggiCache(`coach:${userIdRef.current}`);
+      if (cache?.schede) salvaCache(`coach:${userIdRef.current}`, { ...cache, schede: cache.schede.map((x) => (String(x.id) === String(params.id) ? { ...x, dati: pulita } : x)) });
+    }
+    if (!navigator.onLine) {
+      accoda({ tipo: 'scheda-coach', schedaId: params.id, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+      error = 'offline';
+    } else {
       ({ error } = await supabase.from('schede').update({ dati: pulita, updated_at: new Date().toISOString() }).eq('id', params.id));
       if (error) accoda({ tipo: 'scheda-coach', schedaId: params.id, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
       if (!error && clienteIdRef.current && schedeClienteNoteRef.current) {
