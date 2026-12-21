@@ -10,7 +10,6 @@ import { diarioCanonico, revisioneDiario } from '../../../../lib/diario-condivis
 import { dataDaIso, oraValidaOvuota } from '../../../../lib/date-orari';
 import SchedaView from '../../../../components/SchedaView';
 import TimerAllenamento from '../../../../components/TimerAllenamento';
-import DatabaseAlimenti from '../../../../components/DatabaseAlimenti';
 import Contatti from '../../../../components/Contatti';
 import FiligranaLogo from '../../../../components/FiligranaLogo';
 import PulsanteRefresh from '../../../../components/PulsanteRefresh';
@@ -20,8 +19,6 @@ import { giornateSalvateCanoniche, revisioneGiornateSalvate } from '../../../../
 import { avvisaCoach } from '../../../../lib/notifica-coach-client';
 import {
   alimentiPersonalizzatiCanonici,
-  normalizzaAlimentiPersonalizzati,
-  nuovaMetaAlimentiPersonalizzati,
   revisioneAlimentiPersonalizzati,
 } from '../../../../lib/alimenti-personalizzati';
 
@@ -60,10 +57,10 @@ export default function SchedaCliente() {
   };
   useEffect(() => {
     const nome = new URLSearchParams(window.location.search).get('sezione');
-    // Generatore e Calcolatrice sono unici in HOME (Alimentazione):
-    // i vecchi link dentro la scheda portano lì.
-    if (nome === 'generatore' || nome === 'calcolatrice') { router.replace(`/cliente?vista=${nome}`); return; }
-    if (['dati', 'macro', 'allenamento', 'consigli'].includes(nome)) setSezione(nome);
+    // Generatore, Calcolatrice e Consigli e Database sono unici in
+    // HOME (Alimentazione): i vecchi link dentro la scheda portano lì.
+    if (nome === 'generatore' || nome === 'calcolatrice' || nome === 'consigli') { router.replace(`/cliente?vista=${nome}`); return; }
+    if (['dati', 'macro', 'allenamento'].includes(nome)) setSezione(nome);
   }, []);
   // Dati più recenti, sempre aggiornati: salva() deve leggere da qui,
   // mai da una closure di un timer creato con dati vecchi (stesso
@@ -420,22 +417,6 @@ export default function SchedaCliente() {
     setDati({ ...base, feedbackMacro: (base.feedbackMacro || []).filter((_, j) => j !== i) });
     setModificato(true);
   };
-  const aggiornaAlimentiPersonalizzati = (elenco) => {
-    const base = datiRef.current || dati;
-    if (!base) return;
-    // Creazione, modifica ed eliminazione valgono in tutte le
-    // programmazioni del cliente: revisione nuova e propagazione
-    // al salvataggio, come il diario condiviso.
-    const alimentiPersonalizzati = normalizzaAlimentiPersonalizzati(elenco);
-    const alimentiPersonalizzatiMeta = nuovaMetaAlimentiPersonalizzati(base.alimentiPersonalizzatiMeta);
-    schedeRef.current = schedeRef.current.map((x) => ({
-      ...x,
-      dati: { ...(x.dati || {}), alimentiPersonalizzati, alimentiPersonalizzatiMeta },
-    }));
-    condivisiDaSincronizzareRef.current = true;
-    setDati({ ...base, alimentiPersonalizzati, alimentiPersonalizzatiMeta });
-    setModificato(true);
-  };
   if (errore) return <div className="errore">{errore}</div>;
   if (!dati) return <p>Caricamento…</p>;
 
@@ -472,26 +453,24 @@ export default function SchedaCliente() {
         </div>
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative' }}>
           <NomeData dati={dati} />
-          {sezione === 'consigli' ? <ConsigliElenchi dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} /> : (
-            <>
-              {sezione === 'allenamento' && (
-                <>
-                  {salvataggio && (
-                    <div className="no-stampa" style={{ marginBottom: 12 }}>
-                      <span className="etichetta">{salvataggio}</span>
-                    </div>
-                  )}
-                  <p className="messaggio no-stampa" style={{ background: '#6b0f0f', borderColor: '#ccc' }}>
-                    • Segna i carichi e le ripetizioni chiuse (Kg; Rep chiuse) nella settimana di riferimento tramite la barra selettrice (Seleziona settimana).<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
-                    • Usa la sezione "Note generali" per appuntare tutto ciò che ti interessa; ogni nota verrà salvata con un riferimento alla settimana in corso.<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
-                    • Per vedere il resto dei testi, scorri col dito sui riquadri.<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
-                    • Una volta segnato un carico o le rep, il file si salva da solo.
-                  </p>
-                </>
-              )}
-              <SchedaView dati={dati} programmiPrecedenti={(() => { const ordinate = ordinaSchedePerDataProgrammazione((schedeCliente || []).filter((x) => !x.dati?.cestinata)); const idx = ordinate.findIndex((x) => String(x.id) === String(params.id)); return idx >= 0 && ordinate[idx + 1] ? (ordinate[idx + 1].dati?.programmi || []) : []; })()} datiPrecedenti={(() => { const ordinate = ordinaSchedePerDataProgrammazione((schedeCliente || []).filter((x) => !x.dati?.cestinata)); const idx = ordinate.findIndex((x) => String(x.id) === String(params.id)); return idx >= 0 && ordinate[idx + 1] ? ordinate[idx + 1].dati : null; })()} onKgChange={sezione === 'allenamento' ? aggiornaKg : undefined} onRepChiuseChange={sezione === 'allenamento' ? aggiornaRepChiuse : undefined} onNotaChange={sezione === 'allenamento' ? aggiornaNota : undefined} onEliminaNota={sezione === 'allenamento' ? eliminaNota : undefined} onFeedbackMacro={sezione === 'macro' ? aggiornaFeedbackMacro : undefined} onEliminaFeedbackMacro={sezione === 'macro' ? eliminaFeedbackMacro : undefined} sezioni={numeri[sezione]} senzaIntestazione />
-            </>
-          )}
+          <>
+            {sezione === 'allenamento' && (
+              <>
+                {salvataggio && (
+                  <div className="no-stampa" style={{ marginBottom: 12 }}>
+                    <span className="etichetta">{salvataggio}</span>
+                  </div>
+                )}
+                <p className="messaggio no-stampa" style={{ background: '#6b0f0f', borderColor: '#ccc' }}>
+                  • Segna i carichi e le ripetizioni chiuse (Kg; Rep chiuse) nella settimana di riferimento tramite la barra selettrice (Seleziona settimana).<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
+                  • Usa la sezione "Note generali" per appuntare tutto ciò che ti interessa; ogni nota verrà salvata con un riferimento alla settimana in corso.<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
+                  • Per vedere il resto dei testi, scorri col dito sui riquadri.<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
+                  • Una volta segnato un carico o le rep, il file si salva da solo.
+                </p>
+              </>
+            )}
+            <SchedaView dati={dati} programmiPrecedenti={(() => { const ordinate = ordinaSchedePerDataProgrammazione((schedeCliente || []).filter((x) => !x.dati?.cestinata)); const idx = ordinate.findIndex((x) => String(x.id) === String(params.id)); return idx >= 0 && ordinate[idx + 1] ? (ordinate[idx + 1].dati?.programmi || []) : []; })()} datiPrecedenti={(() => { const ordinate = ordinaSchedePerDataProgrammazione((schedeCliente || []).filter((x) => !x.dati?.cestinata)); const idx = ordinate.findIndex((x) => String(x.id) === String(params.id)); return idx >= 0 && ordinate[idx + 1] ? ordinate[idx + 1].dati : null; })()} onKgChange={sezione === 'allenamento' ? aggiornaKg : undefined} onRepChiuseChange={sezione === 'allenamento' ? aggiornaRepChiuse : undefined} onNotaChange={sezione === 'allenamento' ? aggiornaNota : undefined} onEliminaNota={sezione === 'allenamento' ? eliminaNota : undefined} onFeedbackMacro={sezione === 'macro' ? aggiornaFeedbackMacro : undefined} onEliminaFeedbackMacro={sezione === 'macro' ? eliminaFeedbackMacro : undefined} sezioni={numeri[sezione]} senzaIntestazione />
+          </>
         </div>
       </div>
     );
@@ -508,17 +487,6 @@ export default function SchedaCliente() {
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             <PulsanteRefresh style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }} />
           </div>
-        </div>
-        <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', margin: '0 -12px 12px' }} />
-        <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-          {[
-            { sezione: 'consigli', testo: <>Consigli<br />Elenchi</>, icona: <IconaPagina /> },
-          ].map(({ sezione: nomeSezione, testo, icona }) => (
-            <div key={nomeSezione} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <button type="button" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ width: '100%', minWidth: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 2px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>{testo}</button>
-              <div aria-hidden="true" style={{ height: 24, marginTop: 2, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', color: '#4d0000', pointerEvents: 'none' }}>{icona}</div>
-            </div>
-          ))}
         </div>
         <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', margin: '0 -12px 12px' }} />
         <NomeData dati={dati} centro />
@@ -581,18 +549,6 @@ function IconaBilanciere() {
   );
 }
 
-const trattoIconaSotto = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' };
-
-function IconaPagina() {
-  return (
-    <svg viewBox="0 0 24 24" width="21" height="23" {...trattoIconaSotto} aria-hidden="true">
-      <path d="M6 2.5h8L19 7v14.5H6z" /><path d="M14 2.5V7h5M9 11h7M9 14.5h7M9 18h5" />
-    </svg>
-  );
-}
-
-
-
 // Nome e cognome del cliente e data della programmazione, sempre in alto.
 function NomeData({ dati, destra, centro }) {
   return (
@@ -602,68 +558,6 @@ function NomeData({ dati, destra, centro }) {
         {dati.dataScheda && <div style={{ fontSize: centro ? 14 : 12.5, color: '#666', marginTop: 1, fontWeight: centro ? 700 : 400 }}>{centro ? formattaData(dati.dataScheda) : `Programmazione del ${formattaData(dati.dataScheda)}`}</div>}
       </div>
       {destra}
-    </div>
-  );
-}
-
-// Pagina "Consigli & Elenchi": note generali e alimenti consigliati,
-// uguali per tutti i clienti (testi del coach).
-function ConsigliElenchi({ dati, chiaveCondivisa, onAlimentiPersonalizzati }) {
-  const titolo = { margin: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 13.5, padding: '8px 11px' };
-  const voce = { fontWeight: 800, fontSize: 12.5, color: '#4d0000', margin: '10px 0 4px' };
-  const testo = { fontSize: 12.5, lineHeight: 1.45 };
-  const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 12, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
-  const corpo = { padding: 11 };
-  return (
-    <div>
-      <DatabaseAlimenti dati={dati} chiaveCondivisa={chiaveCondivisa} onAlimentiPersonalizzati={onAlimentiPersonalizzati} />
-      <div style={riquadro}>
-        <h2 style={titolo}>NOTE GENERALI E CONSIGLI</h2>
-        <div style={corpo}>
-        <div style={voce}>CONTEGGIO / SELEZIONE / COTTURA / CONDIMENTO DEGLI ALIMENTI</div>
-        <div style={testo}>
-          Bisogna bere almeno 3 litri d'acqua al giorno (salvo indicazioni specifiche). Bisogna usare un quantitativo dai 3g ai 5g di sale al giorno (salvo indicazioni specifiche). Quando si selezionano alimenti ricchi di sale limitare maggiormente o eliminare il sale aggiuntivo. Eliminare le fritture e prediligere cotture a vapore, al forno, alla griglia, bollitura. Selezionare e prediligere sempre alimenti ad alta digeribilità. I condimenti come olio, burro o altre fonti di grassi, non vanno mai cotti ma vanno sempre aggiunti a crudo a fine cottura. Evitare prodotti con alte fonti di grassi saturi. Prediligere carni e pesci magri a basso contenuto di grassi animali. Prediligere alimenti con basso indice glicemico.<br />
-          È concessa ogni tipo di spezia e sono concessi caffè amari (o dolcificante) e tisane. Sono concesse bevande con denominazione "zero" ma mai sostituirle al target di acqua giornaliera da bere. Utilizza un'app contacalorie* per monitorare la tua giornata e raggiungere kcal e macro stabiliti. Dare priorità ai macro, trovarsi in regola con essi porterà ad un raggiungimento automatico delle kcal. Per il conteggio dei macro è consigliato organizzare nella prima fase della giornata lo schema completo dei pasti giornalieri. Per semplificare l'organizzazione del conteggio è consigliato conteggiare prima tutte le fonti di carboidrati, poi le proteine e come ultimi i grassi. Limitarsi massimo ad un pasto libero a settimana e separarlo da un altro almeno di 7 giorni. Cercare di non saltare mai la colazione. Cercare di distribuire tutto in un minimo di 3 pasti al giorno (salvo eventuali strategie alimentari sotto indicazione).
-        </div>
-        <div style={voce}>CONSIGLI ALLENAMENTO / STILE DI VITA</div>
-        <div style={testo}>
-          Cercare di modificare in positivo le proprie abitudini. Andare a letto presto la sera ed organizzare le proprie giornate in anticipo. Non allenarsi mai a stomaco pieno, allenarsi almeno dopo un minimo di 60/80 minuti dall'ultimo pasto. <strong>Allenamento, alimentazione e riposo hanno la stessa importanza, non trascurare mai nessuno dei tre punti.</strong>
-        </div>
-        <div style={voce}>LE MIGLIORI APP CONTACALORIE GRATUITE*</div>
-        <div style={testo}>
-          <strong>Fat Secret - Macros - Yazio - Lifesum - MyFitnessPal</strong> <em>(iOS, iPadOS, Android)</em>
-        </div>
-        </div>
-      </div>
-      <div style={riquadro}>
-        <h2 style={titolo}>MIGLIORI ALIMENTI CONSIGLIATI PER IL RAGGIUNGIMENTO DEI MACRO E DELLE KCAL</h2>
-        <div style={corpo}>
-        <div style={voce}>FARINACEI / CEREALI / ORTAGGI / LEGUMI</div>
-        <div style={testo}>
-          Pasta, riso, patate, pane, gallette, farro, quinoa, avena, couscous, cereali, fette biscottate, biscotti, biscotti dell'infanzia, muesli, lenticchie, fagioli, ceci, piselli. <em>Evitare il consumo di zuccheri il più possibile. Selezionare maggiormente fonti di alta digeribilità.</em>
-        </div>
-        <div style={voce}>CARNE / PESCE / UOVA</div>
-        <div style={testo}>
-          Petto di pollo/tacchino, hamburger senza aggiunte di pollo/tacchino, tagli magri di carne bianca (maiale, coniglio, ecc.), carne di manzo/vitello/cavallo magra, fesa di tacchino/pollo, prosciutto crudo magro, bresaola, merluzzo, filetti di pesce azzurro, tonno a filetti, salmone a filetti, tonno al naturale, salmone al naturale, sgombro, pesce spada, calamari, polpo, uova sode, albume d'uovo. <em>Limitare la carne rossa ad una volta a settimana, i prodotti in scatola e/o gli insaccati max 2 volte a settimana, consumare porzioni di pesce almeno 3 volte a settimana.</em>
-        </div>
-        <div style={voce}>FORMAGGI / LATTICINI</div>
-        <div style={testo}>
-          Yogurt bianco, yogurt magro, yogurt alla frutta, milk pro budino proteico e simili, milk pro drink proteico e simili, yogurt greco, parmigiano/grana, formaggi molli, formaggi freschi, ricotta magra, fior di latte. <em>Evita il consumo di grassi saturi il più possibile.</em>
-        </div>
-        <div style={voce}>VERDURE</div>
-        <div style={testo}>
-          Qualsiasi tipo di verdura cruda/cotta. <em>Due porzioni abbondanti al giorno (per un totale giornaliero che parta da 300g ad un massimo di 500g).</em>
-        </div>
-        <div style={voce}>FRUTTA FRESCA DI STAGIONE</div>
-        <div style={testo}>
-          Qualsiasi tipo di frutta. <em>Porzione giornaliera di circa 150-200g.</em>
-        </div>
-        <div style={voce}>OLIO / FRUTTA SECCA</div>
-        <div style={testo}>
-          Olio d'oliva, olio extravergine d'oliva, olio di semi di lino, mandorle, noci, anacardi, arachidi, pistacchi, nocciole, burro di arachidi/mandole e simili. <em>Inserire come fonte di grassi obbligatoriamente almeno 10g di olio al giorno. Selezionare frutta secca senza aggiunta di sale.</em>
-        </div>
-        </div>
-      </div>
     </div>
   );
 }
