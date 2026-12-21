@@ -1008,6 +1008,9 @@ export default function Coach() {
       if (ordinamento === 'check') { const diff = prossimoCheckCliente(a) - prossimoCheckCliente(b); if (diff) return diff; }
       return new Date(b.created_at || 0) - new Date(a.created_at || 0);
     });
+  const sessoCliente = (c) => c.sesso || schede.filter((sch) => sch.cliente_id === c.id).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0]?.dati?.sesso || 'Uomo';
+  const maschiAttivi = clientiAttivi.filter((c) => sessoCliente(c) !== 'Donna').length;
+  const femmineAttive = clientiAttivi.filter((c) => sessoCliente(c) === 'Donna').length;
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
   const clientiCestinati = clientiFiltrati.filter((c) => String(c.stato || '').startsWith('trashed'));
   const schedeSenzaCliente = schede.filter((s) => !s.cliente_id && !s.dati?.cestinata);
@@ -1236,8 +1239,8 @@ export default function Coach() {
       <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.09, pointerEvents: 'none', zIndex: 0 }} />
       <div className="barra-fissa" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button type="button" className="btn secondario" onClick={() => setCalendarioAperto(!calendarioAperto)} title="Calendario appuntamenti" aria-label="Calendario appuntamenti" aria-expanded={calendarioAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(calendarioAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></button>
-          <button type="button" className="btn secondario" onClick={() => setPromemoriaPesoAperto(!promemoriaPesoAperto)} title="Promemoria peso" aria-label="Promemoria peso" aria-expanded={promemoriaPesoAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(promemoriaPesoAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M7.5 10a5 5 0 0 1 9 0" /><path d="M12 10l2.4-2.4" /><circle cx="8" cy="16.5" r="1.15" fill="currentColor" stroke="none" /><circle cx="16" cy="16.5" r="1.15" fill="currentColor" stroke="none" /></svg></button>
+          <button type="button" className="btn secondario" onClick={() => { if (calendarioAperto) setCalendarioAperto(false); else if (promemoriaPesoAperto) { setPromemoriaPesoAperto(false); setTimeout(() => setCalendarioAperto(true), 280); } else setCalendarioAperto(true); }} title="Calendario appuntamenti" aria-label="Calendario appuntamenti" aria-expanded={calendarioAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(calendarioAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></button>
+          <button type="button" className="btn secondario" onClick={() => { if (promemoriaPesoAperto) setPromemoriaPesoAperto(false); else if (calendarioAperto) { setCalendarioAperto(false); setTimeout(() => setPromemoriaPesoAperto(true), 280); } else setPromemoriaPesoAperto(true); }} title="Promemoria peso" aria-label="Promemoria peso" aria-expanded={promemoriaPesoAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(promemoriaPesoAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M7.5 10a5 5 0 0 1 9 0" /><path d="M12 10l2.4-2.4" /><circle cx="8" cy="16.5" r="1.15" fill="currentColor" stroke="none" /><circle cx="16" cy="16.5" r="1.15" fill="currentColor" stroke="none" /></svg></button>
           <h1 style={{ margin: 0, fontWeight: 800, textTransform: 'uppercase', color: '#fff' }}>COACH</h1>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -1258,8 +1261,8 @@ export default function Coach() {
         </div>
       </div>}
       {messaggio && <div className="ok">{messaggio}</div>}
-      {calendarioAperto && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} />}
-      {promemoriaPesoAperto && <PromemoriaPesoCoach clienti={clienti} assegnazioni={promemoriaPeso} onAggiungi={aggiungiPromemoriaPeso} onRimuovi={rimuoviPromemoriaPeso} />}
+      <Tendina aperto={calendarioAperto}><CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} /></Tendina>
+      <Tendina aperto={promemoriaPesoAperto}><PromemoriaPesoCoach clienti={clienti} assegnazioni={promemoriaPeso} onAggiungi={aggiungiPromemoriaPeso} onRimuovi={rimuoviPromemoriaPeso} /></Tendina>
       {chatNonLette.length > 0 && (
         <div style={{ background: '#e6e6e6', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
           {chatNonLette.length} {chatNonLette.length === 1 ? 'chat nuova da leggere' : 'chat nuove da leggere'}: {nomiClienti(chatNonLette.map((x) => x.cliente_id))}
@@ -1284,7 +1287,7 @@ export default function Coach() {
       </div>
       <div className="card">
         <button type="button" onClick={() => setAttiviAperti(!attiviAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
-          {attiviAperti ? '▾' : '▸'} Clienti attivi ({clientiAttivi.length})
+          {attiviAperti ? '▾' : '▸'} Clienti attivi ({clientiAttivi.length} | <span style={{ display: 'inline-flex', flexDirection: 'column', verticalAlign: 'middle', fontSize: 9, lineHeight: 1.05, textAlign: 'center' }}><span>M{maschiAttivi}</span><span style={{ borderTop: '1px solid #666' }}>F{femmineAttive}</span></span>)
         </button>
         <Tendina aperto={attiviAperti}><div style={{ marginTop: 8 }}>{clientiAttivi.map(sezioneCliente)}</div></Tendina>
       </div>
