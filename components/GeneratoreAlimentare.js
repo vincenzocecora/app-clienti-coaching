@@ -161,7 +161,7 @@ export const ALIMENTI = [
 
 export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onElimina, onAlimentiPersonalizzati }) {
   const [dataDiario, setDataDiario] = useState('');
-  const [confermaDiarioOggi, setConfermaDiarioOggi] = useState(false);
+  const [confermaDiario, setConfermaDiario] = useState(null);
   const [salvateAperte, setSalvateAperte] = useState(false);
   const [giornataDaEliminare, setGiornataDaEliminare] = useState(null);
   const risultatoRef = useRef(null);
@@ -492,10 +492,10 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
             </div>
             <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
               {onSalva && <button type="button" className="btn" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => onSalva(giornataGenerata())}>Salva giornata</button>}
-              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => setConfermaDiarioOggi(true)}>Salva diario oggi</button>}
-              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => { if (dataDiario) onSalvaDiario(giornataGenerata(), dataDiario); else document.getElementById('data-diario-generatore')?.showPicker?.() || document.getElementById('data-diario-generatore')?.focus(); }}>Salva diario in data</button>}
+              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => setConfermaDiario(new Date().toLocaleDateString('en-CA'))}>Salva diario oggi</button>}
+              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => { if (dataDiario) setConfermaDiario(dataDiario); else document.getElementById('data-diario-generatore')?.showPicker?.() || document.getElementById('data-diario-generatore')?.focus(); }}>Salva diario in data</button>}
             </div>
-            {onSalvaDiario && <input id="data-diario-generatore" type="date" value={dataDiario} onChange={(e) => { setDataDiario(e.target.value); if (e.target.value) onSalvaDiario(giornataGenerata(), e.target.value); }} style={{ marginTop: 8, width: '100%', height: 31, fontSize: 13, boxSizing: 'border-box' }} />}
+            {onSalvaDiario && <input id="data-diario-generatore" type="date" value={dataDiario} onChange={(e) => { setDataDiario(e.target.value); if (e.target.value) setConfermaDiario(e.target.value); }} style={{ marginTop: 8, width: '100%', height: 31, fontSize: 13, boxSizing: 'border-box' }} />}
           </div>
         </div>
       )}
@@ -515,14 +515,14 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
           </Tendina>
         </div>
       )}
-      {confermaDiarioOggi && (
+      {confermaDiario && (
         <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center' }}>
-            <div style={{ fontSize: 18, fontWeight: 800, color: '#000' }}>Salvare nel diario di oggi?</div>
-            <div style={{ fontSize: 12, color: '#888', marginTop: 8 }}>Altri dati segnati nel diario di oggi saranno sovrascritti.</div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: '#000' }}>Salvare nel diario del {confermaDiario.split('-').reverse().join('-')}?</div>
+            <div style={{ fontSize: 12, color: '#888', marginTop: 8 }}>Altri dati segnati nel diario di questa data saranno sovrascritti.</div>
             <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
-              <button type="button" className="btn secondario" style={{ flex: 1 }} onClick={() => setConfermaDiarioOggi(false)}>Annulla</button>
-              <button type="button" className="btn" style={{ flex: 1 }} onClick={() => { setConfermaDiarioOggi(false); onSalvaDiario(giornataGenerata(), new Date().toLocaleDateString('en-CA')); }}>Conferma</button>
+              <button type="button" className="btn secondario" style={{ flex: 1 }} onClick={() => setConfermaDiario(null)}>Annulla</button>
+              <button type="button" className="btn" style={{ flex: 1 }} onClick={() => { const data = confermaDiario; setConfermaDiario(null); onSalvaDiario(giornataGenerata(), data); }}>Conferma</button>
             </div>
           </div>
         </div>
