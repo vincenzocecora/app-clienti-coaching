@@ -10,6 +10,8 @@ import NoteGenerali from './NoteGenerali';
 import SelezioneSettimana from './SelezioneSettimana';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
+import { dataValidaOvuota, oraValida } from '../lib/date-orari';
 
 // Orario del prossimo check (solo editor): dalle 07:00 alle 21:00,
 // a intervalli di 30 minuti.
@@ -42,11 +44,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
     timerPennelloRef.current = null;
     setPopUpPennello(null);
   };
-  useEffect(() => {
-    const chiudi = (e) => { if (!e.target.closest('[data-popup-sul-posto]')) { setPopUpPennello(null); setPopUpInverti(null); } };
-    document.addEventListener('mousedown', chiudi); document.addEventListener('touchstart', chiudi);
-    return () => { document.removeEventListener('mousedown', chiudi); document.removeEventListener('touchstart', chiudi); };
-  }, []);
+  useChiusuraClickFuori(() => { setPopUpPennello(null); setPopUpInverti(null); });
   const apriPopUpPennello = (pi, ei, ev) => {
     if (popUpPennello?.pi === pi && popUpPennello?.ei === ei) {
       chiudiPopUpPennello();
@@ -162,7 +160,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         </div>
         <div>
           <label>Data scheda</label>
-          <input type="date" value={dati.dataScheda || ''} onChange={(e) => set({ dataScheda: e.target.value })} />
+          <input type="date" value={dataValidaOvuota(dati.dataScheda)} onChange={(e) => set({ dataScheda: dataValidaOvuota(e.target.value) })} />
         </div>
       </div>
 
@@ -173,7 +171,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           <h3 className="sottotitolo-dati">ANAGRAFICA</h3>
           <div className="griglia griglia-anagrafica-editor">
             <div style={{ gridColumn: 'span 2' }}><label>Data di nascita</label>
-              <input type="date" style={{ width: '100%' }} value={dati.anagrafica?.dataNascita || ''} onChange={(e) => setSotto('anagrafica', { dataNascita: e.target.value })} />
+              <input type="date" style={{ width: '100%' }} value={dataValidaOvuota(dati.anagrafica?.dataNascita)} onChange={(e) => setSotto('anagrafica', { dataNascita: dataValidaOvuota(e.target.value) })} />
             </div>
             <div><label>Età (anni, calcolata)</label>
               <input value={eta === '' ? '' : eta} readOnly placeholder="—" />
@@ -522,12 +520,13 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         <div className="corpo">
           <div className="griglia-prossimo-check-editor">
             <div><label>Data prossimo check</label>
-              <input type="date" value={dati.prossimoCheck?.data || ''} onChange={(e) => setSotto('prossimoCheck', { data: e.target.value })} />
+              <input type="date" value={dataValidaOvuota(dati.prossimoCheck?.data)} onChange={(e) => setSotto('prossimoCheck', { data: dataValidaOvuota(e.target.value) })} />
             </div>
             <div><label>Orario del check</label>
               <select value={dati.prossimoCheck?.ora || ''} onChange={(e) => setSotto('prossimoCheck', { ora: e.target.value })}>
                 <option value="">—</option>
-                {dati.prossimoCheck?.ora && !ORARI_CHECK_30_MINUTI.includes(dati.prossimoCheck.ora) && (
+                {/* Orario già presente fuori lista solo se 00:00-23:59: 25:99 mai riproposto. */}
+                {oraValida(dati.prossimoCheck?.ora) && !ORARI_CHECK_30_MINUTI.includes(dati.prossimoCheck.ora) && (
                   <option value={dati.prossimoCheck.ora}>{dati.prossimoCheck.ora}</option>
                 )}
                 {ORARI_CHECK_30_MINUTI.map((ora) => <option key={ora} value={ora}>{ora}</option>)}

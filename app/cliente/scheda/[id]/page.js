@@ -7,6 +7,7 @@ import { sessioneCorrente, esci } from '../../../../lib/auth';
 import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
 import { pulisciScheda, formattaData, ordinaSchedePerDataProgrammazione } from '../../../../lib/scheda';
 import { diarioCanonico, nuovaMetaDiario, revisioneDiario } from '../../../../lib/diario-condiviso';
+import { dataDaIso, dataIsoValida, oraValidaOvuota } from '../../../../lib/date-orari';
 import SchedaView from '../../../../components/SchedaView';
 import TimerAllenamento from '../../../../components/TimerAllenamento';
 import GeneratoreAlimentare from '../../../../components/GeneratoreAlimentare';
@@ -104,8 +105,8 @@ export default function SchedaCliente() {
         (tutte || []).filter((x) => !x.dati?.cestinata)
       );
       const ultima = ordinate[0];
-      const dataCheckUltima = ultima?.dati?.prossimoCheck?.data ? new Date(`${ultima.dati.prossimoCheck.data}T00:00:00`) : null;
-      if (dataCheckUltima && !Number.isNaN(dataCheckUltima.getTime())) {
+      const dataCheckUltima = dataDaIso(ultima?.dati?.prossimoCheck?.data);
+      if (dataCheckUltima) {
         const scadenza = new Date(dataCheckUltima.getFullYear(), dataCheckUltima.getMonth(), dataCheckUltima.getDate() + 10);
         const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
         setBloccoScaduto(oggi > scadenza);
@@ -486,7 +487,7 @@ export default function SchedaCliente() {
   };
   const salvaGiornataNelDiario = (giornata, data) => {
     const base = datiRef.current || dati;
-    if (!base) return;
+    if (!base || !dataIsoValida(data)) return;
     const diario = { ...(base.diarioAlimentare || {}) };
     diario[data] = giornataPerDiario(giornata, risolviAlimentoScheda(base));
     aggiornaDiarioAlimentare(diario);
@@ -602,7 +603,7 @@ export default function SchedaCliente() {
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 17, fontWeight: 800, letterSpacing: '1px', background: 'linear-gradient(90deg,#2d0000 0%,#6e0000 50%,#2d0000 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>PROSSIMO CHECK</div>
               <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 10, color: '#666', fontWeight: 700 }}><span>DATA</span><span>ORA</span></div>
-              <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 2, fontWeight: 700 }}><span>{formattaData(dati.prossimoCheck?.data) || '—'}</span><span>{dati.prossimoCheck?.ora || '—'}</span></div>
+              <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 2, fontWeight: 700 }}><span>{formattaData(dati.prossimoCheck?.data) || '—'}</span><span>{oraValidaOvuota(dati.prossimoCheck?.ora) || '—'}</span></div>
             </div>
           )}
         </div>

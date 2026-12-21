@@ -5,6 +5,7 @@ import {
   PLICHE, PLICHE_LABEL, TECNICHE_SPIEGAZIONE,
   calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
 } from '../lib/scheda';
+import { oraValidaOvuota } from '../lib/date-orari';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
 import SelezioneSettimana from './SelezioneSettimana';
@@ -332,7 +333,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
         <section className="sezione">
           <h2>Prossimo check</h2>
           <div className="corpo">
-            <p><strong>Data:</strong> {formattaData(dati.prossimoCheck?.data) || '—'} · <strong>Ora:</strong> {dati.prossimoCheck?.ora || '—'}</p>
+            <p><strong>Data:</strong> {formattaData(dati.prossimoCheck?.data) || '—'} · <strong>Ora:</strong> {oraValidaOvuota(dati.prossimoCheck?.ora) || '—'}</p>
           </div>
         </section>
       )}
