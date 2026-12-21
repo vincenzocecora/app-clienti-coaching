@@ -6,7 +6,7 @@ import Tendina from './Tendina';
 import { ALIMENTI, cercaAlimenti } from './GeneratoreAlimentare';
 import CercaSulWeb from './CercaSulWeb';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
-import { arricchisciAlimento, calcolaReport } from '../lib/nutrienti';
+import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
 import { righeMacroSnapshot, snapshotTargetMacro, snapshotTargetValido } from '../lib/diario-condiviso';
 import SwipeElimina from './SwipeElimina';
