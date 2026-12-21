@@ -82,7 +82,6 @@ export default function Coach() {
   const [ricerca, setRicerca] = useState('');
   const [ordinamento, setOrdinamento] = useState('iscrizione');
   const [menuOrdina, setMenuOrdina] = useState(false);
-  useChiusuraClickFuori(() => { setSessoPopupId(null); setMenuOrdina(false); });
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [promemoriaPesoAperto, setPromemoriaPesoAperto] = useState(false);
   const promemoriaPesoRipristinatoRef = useRef(false);
@@ -139,6 +138,16 @@ export default function Coach() {
   const [confermaEliminaDefinitiva, setConfermaEliminaDefinitiva] = useState(null);
   const [confermaSvuotaCestino, setConfermaSvuotaCestino] = useState(false);
   const [svuotamentoCestino, setSvuotamentoCestino] = useState(false);
+  // Pop-up a comparsa pannello: M/F, Ordina e ogni conferma sul
+  // posto (cliente/scheda/messaggio/pesata/macro feedback/cestino)
+  // scompaiono premendo fuori, regola unica hook.
+  useChiusuraClickFuori(() => {
+    setSessoPopupId(null); setMenuOrdina(false);
+    setConfermaElimina(null); setConfermaEliminaCliente(null);
+    setConfermaEliminaDefinitiva(null); setConfermaSvuotaCestino(false);
+    setConfermaEliminaMsg(null); setConfermaEliminaPesata(null);
+    setConfermaEliminaMacroFeedback(null);
+  });
   const [attiviAperti, setAttiviAperti] = useState(true);
   const [cestinoAperto, setCestinoAperto] = useState(false);
   const [disattivatiAperti, setDisattivatiAperti] = useState(false);
@@ -1111,7 +1120,7 @@ export default function Coach() {
                 {cliente.stato === 'pending' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Approva</button>}
                 {cliente.stato === 'approved' && <button className="btn secondario" onClick={() => impostaStato(cliente.id, 'disabled')}>Disattiva</button>}
                 {cliente.ruolo !== 'coach' && (confermaEliminaCliente === cliente.id ? (
-                  <span style={{ display: 'flex', gap: 5 }}>
+                  <span data-popup-sul-posto style={{ display: 'flex', gap: 5 }}>
                     <button type="button" className="btn pericolo" onClick={() => spostaClienteCestino(cliente)}>→ Cestino</button>
                     <button type="button" className="btn secondario" onClick={() => setConfermaEliminaCliente(null)}>Annulla</button>
                   </span>
@@ -1136,7 +1145,7 @@ export default function Coach() {
                   </div>
                   <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
                     {confermaElimina === s.id ? (
-                      <span style={{ display: 'flex', gap: 5 }}><button type="button" className="btn pericolo" onClick={() => eliminaScheda(s)}>→ Cestino</button>
+                      <span data-popup-sul-posto style={{ display: 'flex', gap: 5 }}><button type="button" className="btn pericolo" onClick={() => eliminaScheda(s)}>→ Cestino</button>
                       <button type="button" className="btn secondario" onClick={() => setConfermaElimina(null)}>Annulla</button></span>
                     ) : (
                       <button type="button" className="btn pericolo" onClick={() => setConfermaElimina(s.id)}>Elimina</button>
@@ -1159,7 +1168,7 @@ export default function Coach() {
                         <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end', marginTop: msg.lato === 'coach' ? 2 : 1, lineHeight: 1 }}>
                           {msg.id.startsWith('m-') && (
                             confermaEliminaMsg === msg.id ? (
-                              <span style={{ order: msg.lato === 'coach' ? 2 : 1 }}>
+                              <span data-popup-sul-posto style={{ order: msg.lato === 'coach' ? 2 : 1 }}>
                                 <button type="button" onClick={() => eliminaMessaggio(msg.id.slice(2))} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, fontWeight: 700, textDecoration: 'underline', color: msg.lato === 'coach' ? '#fff' : '#000' }}>Elimina</button>{' '}
                                 <button type="button" onClick={() => setConfermaEliminaMsg(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, opacity: 0.7, color: msg.lato === 'coach' ? '#fff' : '#000' }}>Annulla</button>
                               </span>
@@ -1189,7 +1198,7 @@ export default function Coach() {
               <div key={k.id} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2, background: k.letto ? 'transparent' : '#e6e6e6', color: '#000', padding: '2px 4px', borderRadius: 6, fontSize: 12, lineHeight: 1.2 }}>
                 <span style={{ flex: 1, minWidth: 0 }}><strong>{new Date(k.created_at).toLocaleString('it-IT')}</strong> — Peso: {k.peso} kg</span>
                 {confermaEliminaPesata === k.id ? (
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span data-popup-sul-posto style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <button type="button" onClick={() => eliminaPesata(k.id)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 700, textDecoration: 'underline', color: '#4d0000' }}>Conferma elimina</button>
                     <button type="button" onClick={() => setConfermaEliminaPesata(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, opacity: 0.7, color: '#000' }}>Annulla</button>
                   </span>
@@ -1218,7 +1227,7 @@ export default function Coach() {
                       {parti.commento && <div style={{ marginLeft: 28, color: '#777', fontSize: 11, lineHeight: 1.25, whiteSpace: 'pre-wrap' }}>{parti.commento}</div>}
                     </div>
                     {confermaEliminaMacroFeedback === f.chiave ? (
-                      <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
+                      <span data-popup-sul-posto style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
                         <button type="button" onClick={() => eliminaMacroFeedback(f.scheda, f.idx)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 700, textDecoration: 'underline', color: '#4d0000', whiteSpace: 'nowrap' }}>Conferma elimina</button>
                         <button type="button" onClick={() => setConfermaEliminaMacroFeedback(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, opacity: 0.7, color: '#000' }}>Annulla</button>
                       </span>
@@ -1311,11 +1320,11 @@ export default function Coach() {
               {(clienti.some((c) => c.ruolo === 'cliente' && String(c.stato || '').startsWith('trashed')) || schedeCestinate.length > 0) && (
                 <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap', marginBottom: 10 }}>
                   {confermaSvuotaCestino ? (
-                    <>
+                    <span data-popup-sul-posto style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap' }}>
                       <span style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Svuota cestino?</span>
                       <button type="button" className="btn secondario" disabled={svuotamentoCestino} onClick={() => setConfermaSvuotaCestino(false)}>Annulla</button>
                       <button type="button" className="btn pericolo" disabled={svuotamentoCestino} onClick={svuotaCestino}>{svuotamentoCestino ? 'Eliminazione…' : 'Elimina tutto'}</button>
-                    </>
+                    </span>
                   ) : (
                     <button type="button" className="btn pericolo" onClick={() => setConfermaSvuotaCestino(true)}>Svuota cestino</button>
                   )}
@@ -1328,7 +1337,7 @@ export default function Coach() {
                   <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap' }}>
                     <button type="button" className="btn secondario" onClick={() => ripristinaCliente(cliente)}>Ripristina</button>
                     {confermaEliminaCliente === cliente.id ? (
-                      <span style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}>
+                      <span data-popup-sul-posto style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}>
                         <button type="button" className="btn pericolo" onClick={() => eliminaCliente(cliente)}>Conferma elimina definitiva</button>
                         <button type="button" className="btn secondario" onClick={() => setConfermaEliminaCliente(null)}>Annulla</button>
                       </span>
@@ -1345,7 +1354,7 @@ export default function Coach() {
                   <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap' }}>
                     <button type="button" className="btn secondario" onClick={() => ripristinaScheda(s)}>Ripristina</button>
                     {confermaEliminaDefinitiva === s.id ? (
-                      <span style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}><button type="button" className="btn pericolo" onClick={() => eliminaDefinitivamente(s.id)}>Conferma elimina definitiva</button>
+                      <span data-popup-sul-posto style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}><button type="button" className="btn pericolo" onClick={() => eliminaDefinitivamente(s.id)}>Conferma elimina definitiva</button>
                       <button type="button" className="btn secondario" onClick={() => setConfermaEliminaDefinitiva(null)}>Annulla</button></span>
                     ) : (
                       <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaDefinitiva(s.id)}>Elimina definitivamente</button>
