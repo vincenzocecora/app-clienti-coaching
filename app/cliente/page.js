@@ -456,7 +456,7 @@ export default function Cliente() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
           <div className="riquadro-home" style={{ background: 'transparent', borderRadius: 10, overflow: 'hidden' }}>
             <button type="button" onClick={() => setProgAperto(!progAperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
-              <span style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{progAperto ? '▾' : '▸'} Programmazioni</span><span aria-hidden="true" style={{ float: 'right', fontSize: 44, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}>📄</span>
+              <span style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{progAperto ? '▾' : '▸'} Programmazioni</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}>📄</span>
               <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Tutte le schede, in ordine di data</div>
             </button>
             <Tendina aperto={progAperto}>
@@ -472,12 +472,12 @@ export default function Cliente() {
             </Tendina>
           </div>
           <button className="riquadro-home" type="button" onClick={() => apriVista('peso')} style={{ background: 'transparent', border: 'none', borderRadius: 10, padding: 14, textAlign: 'left', cursor: 'pointer' }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Andamento peso<span aria-hidden="true" style={{ float: 'right', fontSize: 44, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><svg aria-hidden="true" width="52" height="52" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="10" width="48" height="44" rx="10" fill="#d9d9d9" stroke="#4d0000" strokeWidth="3"/><path d="M18 34a14 14 0 0 1 28 0" fill="#f2f2f2" stroke="#4d0000" strokeWidth="3"/><line x1="32" y1="34" x2="42" y2="22" stroke="#c00000" strokeWidth="4" strokeLinecap="round"/><circle cx="32" cy="34" r="4" fill="#4d0000"/></svg></span></div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Andamento peso<span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="10" width="48" height="44" rx="10" fill="#d9d9d9" stroke="#4d0000" strokeWidth="3"/><path d="M18 34a14 14 0 0 1 28 0" fill="#f2f2f2" stroke="#4d0000" strokeWidth="3"/><line x1="32" y1="34" x2="42" y2="22" stroke="#c00000" strokeWidth="4" strokeLinecap="round"/><circle cx="32" cy="34" r="4" fill="#4d0000"/></svg></span></div>
             <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Storico dei pesi e grafico dell'andamento</div>
           </button>
           <div className="riquadro-home" style={{ background: 'transparent', borderRadius: 10, padding: 14 }}>
             <button type="button" onClick={() => setChatAperta(!chatAperta)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{chatAperta ? '▾' : '▸'} Chat<span aria-hidden="true" style={{ float: 'right', fontSize: 44, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}>💬</span></div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{chatAperta ? '▾' : '▸'} Chat<span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><svg aria-hidden="true" width="42" height="42" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="12" width="48" height="34" rx="12" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 46 L22 58 L36 46" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><circle cx="22" cy="29" r="4" fill="#4d0000"/><circle cx="32" cy="29" r="4" fill="#4d0000"/><circle cx="42" cy="29" r="4" fill="#4d0000"/></svg></span></div><div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Chat, promemoria e avvisi</div>
             </button>
             {!chatAperta && nuoviCoach.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
