@@ -110,6 +110,9 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
   // Giornata da salvare: schema unico con snapshot nutrizionale
   // completo e grammi esatti (prima solo nome+grammi).
   const giornataGenerata = () => normalizzaGiornataSalvata({
+    // Titolo e riga macro separati: nascono uguali, la rinomina
+    // cambia solo il titolo e la riga resta collegata.
+    titolo: righe[rigaIdx]?.nome || '',
     riga: righe[rigaIdx]?.nome || '',
     target,
     pasti: PASTI.map((pasto) => ({
@@ -244,6 +247,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
       const { grammi: _grammi, id: _id, pasto: _pasto, fissato: _fissato, grammiFissati: _grammiFissati, ...snapshot } = alimento;
       nuoviTemporanei.push(snapshot);
     });
+    // Riga macro collegata (non il titolo rinominato).
     const indiceRiga = righe.findIndex((r) => r.nome && r.nome === giornata.riga);
     if (indiceRiga >= 0) setRigaIdx(indiceRiga);
     setTemporanei(nuoviTemporanei);

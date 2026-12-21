@@ -16,8 +16,9 @@ import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-central
 // Componente unico GIORNATE SALVATE per Generatore e Calcolatrice:
 // stesse caratteristiche in entrambe le sezioni (tendina chiusa a
 // ogni ingresso, recenti in alto, titolo scorrevole oltre 25
-// caratteri, OGGI/DATA, matita rinomina al posto di ON/OFF e
-// puntino, MOD grigio a sinistra della X a fondo destra, righino
+// caratteri, OGGI/DATA, matita rinomina il solo titolo (la riga
+// macro collegata resta intatta) al posto di ON/OFF e puntino,
+// MOD grigio a sinistra della X a fondo destra, righino
 // tra le giornate, pasti Titlecase con vuoti nascosti, macro sotto
 // il titolo a 4px). Anche i pop-up (diario, rinomina, elimina,
 // apri in modifica) vivono qui una volta sola, con testi uniformi.
@@ -119,7 +120,7 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
       <Tendina aperto={aperte}>
         <div style={{ padding: 8 }}>
           {elenco.map(({ giornata, indiceOriginale }, posizione) => {
-            const nome = giornata.riga || 'Giornata';
+            const nome = giornata.titolo || giornata.riga || 'Giornata';
             return (
               <div key={indiceOriginale} style={{ marginBottom: 8, fontSize: 12.5, ...(posizione > 0 ? { borderTop: '1px solid #b4b4b4', paddingTop: 8 } : {}) }}>
                 <div style={{ display: 'flex', alignItems: 'center', lineHeight: 1 }}>
@@ -128,7 +129,7 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
                     <IconaDiario key={etichetta} etichetta={etichetta} onClick={() => setDiario({ giornata, modo: etichetta })} />
                   ))}
                   {onRinomina && (
-                    <button type="button" onClick={() => { setDaRinominare(indiceOriginale); setNuovoNome(giornata.riga || ''); }} aria-label="Rinomina giornata" style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 16, cursor: 'pointer', marginLeft: 6, padding: 0, flexShrink: 0 }}>✎</button>
+                    <button type="button" onClick={() => { setDaRinominare(indiceOriginale); setNuovoNome(giornata.titolo || giornata.riga || ''); }} aria-label="Rinomina giornata" style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 16, cursor: 'pointer', marginLeft: 6, padding: 0, flexShrink: 0 }}>✎</button>
                   )}
                   {onModifica && (
                     <button type="button" onClick={() => setDaModificare(giornata)} aria-label="Apri giornata in modifica" style={{ background: 'none', border: 'none', color: '#888', fontSize: 12, fontWeight: 700, cursor: 'pointer', marginLeft: 'auto', padding: 0, flexShrink: 0 }}>MOD</button>
