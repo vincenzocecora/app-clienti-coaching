@@ -852,7 +852,7 @@ export default function Coach() {
     const bozza = chatDraft[clienteId] || '';
     const testo = bozza.trim();
     if (!testo || inviiChatRef.current[clienteId]) return;
-    if (messaggioChatTroppoLungo(testo)) {
+    if (messaggioChatTroppoLungo(bozza)) {
       setChatErrore((correnti) => ({ ...correnti, [clienteId]: ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO }));
       return;
     }
