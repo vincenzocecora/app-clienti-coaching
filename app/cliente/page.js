@@ -12,6 +12,8 @@ import PulsanteRefresh from '../../components/PulsanteRefresh';
 import Tendina from '../../components/Tendina';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import TestoMessaggioChat from '../../components/TestoMessaggioChat';
+import ContatoreMessaggioChat from '../../components/ContatoreMessaggioChat';
+import { ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO, messaggioChatTroppoLungo } from '../../lib/limite-messaggio-chat';
 import { fetchAutenticata } from '../../lib/sessione-api';
 import { avvisaCoach } from '../../lib/notifica-coach-client';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
@@ -332,6 +334,10 @@ export default function Cliente() {
 
   const inviaFeedback = async () => {
     if (!feedback.trim() || invioFeedbackRef.current) return;
+    if (messaggioChatTroppoLungo(feedback)) {
+      setMessaggio(ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO);
+      return;
+    }
     invioFeedbackRef.current = true;
     try {
     const testoFeedback = feedback.trim();
@@ -507,9 +513,12 @@ export default function Cliente() {
                 )}
               </div>
             </Tendina>
-            <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end', marginTop: 8 }}>
-              <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ flex: 1, padding: '3px 6px', fontSize: 13, minHeight: 31, background: 'rgba(40,0,0,.58)', color: '#fff' }} />
-              <button type="button" data-bounce="1" onClick={inviaFeedback} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: '#4d0000', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}><Spunta /></button>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start', marginTop: 8 }}>
+              <div style={{ flex: 1 }}>
+                <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ width: '100%', boxSizing: 'border-box', padding: '3px 6px', fontSize: 13, minHeight: 31, background: 'rgba(40,0,0,.58)', color: '#fff' }} />
+                <ContatoreMessaggioChat testo={feedback} />
+              </div>
+              <button type="button" data-bounce="1" onClick={inviaFeedback} disabled={messaggioChatTroppoLungo(feedback)} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: '#4d0000', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: messaggioChatTroppoLungo(feedback) ? 'not-allowed' : 'pointer', opacity: messaggioChatTroppoLungo(feedback) ? 0.45 : 1 }}><Spunta /></button>
             </div>
           </div>
         </div>
