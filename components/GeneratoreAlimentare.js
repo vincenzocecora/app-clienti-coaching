@@ -9,6 +9,8 @@ import Tendina from './Tendina';
 import CercaSulWeb from './CercaSulWeb';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import SwipeElimina from './SwipeElimina';
+import TestoScorrevole from './TestoScorrevole';
+import ConfermaCentrale from './ConfermaCentrale';
 import { cercaAlimenti } from '../lib/ricerca-alimenti';
 import { PASTI, limitiAlimento, generaGiornata, eliminaAlimentoGenerato } from '../lib/generatore-giornata';
 
@@ -168,6 +170,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
   const [giornataDaEliminare, setGiornataDaEliminare] = useState(null);
   const [giornataDaRinominare, setGiornataDaRinominare] = useState(null);
   const [nuovoNomeGiornata, setNuovoNomeGiornata] = useState('');
+  const [giornataDaModificare, setGiornataDaModificare] = useState(null);
   const risultatoRef = useRef(null);
   const righe = useMemo(() => (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi), [dati]);
   const [rigaIdx, setRigaIdx] = useState(0);
@@ -362,6 +365,42 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
     setRisultato({ generati, totali });
   };
 
+  // MOD su una giornata salvata: la carica in modifica nel
+  // Generatore, sovrascrivendo selezione e giornata generata.
+  // Grammature esatte: alimenti fissati, nessun ricalcolo finché
+  // l'utente non modifica o rigenera.
+  const apriInModifica = (giornata) => {
+    const pastoGeneratore = (nome) => {
+      const n = String(nome || '').toUpperCase();
+      if (n.startsWith('COLAZIONE')) return 'Colazione';
+      if (n.startsWith('PRANZO')) return 'Pranzo';
+      if (n.startsWith('CENA')) return 'Cena';
+      return 'Spuntino';
+    };
+    const nuoviScelti = { Colazione: [], Spuntino: [], Pranzo: [], Cena: [] };
+    const generati = [];
+    const nuoviTemporanei = [...temporanei];
+    (giornata.pasti || []).forEach((x) => {
+      const pasto = pastoGeneratore(x.pasto);
+      (x.alimenti || []).forEach((a) => {
+        if (!a?.nome) return;
+        if (!nuoviScelti[pasto].includes(a.nome)) nuoviScelti[pasto].push(a.nome);
+        const noto = tutti.find((t) => t.nome.toLowerCase() === a.nome.toLowerCase());
+        const alimento = noto || arricchisciAlimento(a);
+        if (!noto && !nuoviTemporanei.some((t) => t.nome.toLowerCase() === a.nome.toLowerCase())) nuoviTemporanei.push(alimento);
+        const grammi = parseFloat(String(a.grammi).replace(',', '.')) || 0;
+        generati.push({ ...alimento, pasto, grammi, fissato: true, grammiFissati: grammi });
+      });
+    });
+    const indiceRiga = righe.findIndex((r) => r.nome && r.nome === giornata.riga);
+    if (indiceRiga >= 0) setRigaIdx(indiceRiga);
+    setTemporanei(nuoviTemporanei);
+    setScelti(nuoviScelti);
+    setRisultato(generati.length ? { generati, totali: calcolaTotali(generati) } : null);
+    setSalvateAperte(false);
+    setTimeout(() => { if (risultatoRef.current) risultatoRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+  };
+
   const titolo = { margin: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
   const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
   const corpo = { padding: 8 };
@@ -508,10 +547,10 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
             <div style={corpo}>
               {[...(dati.giornateAlimentari || [])].map((giornata, indiceOriginale) => ({ giornata, indiceOriginale })).reverse().map(({ giornata, indiceOriginale: i }, posizione) => (
                 <div key={i} style={{ marginBottom: 8, fontSize: 12.5, ...(posizione > 0 ? { borderTop: '1px solid #b4b4b4', paddingTop: 8 } : {}) }}>
-                  <div style={{ display: 'flex', alignItems: 'center', lineHeight: 1 }}><strong style={{ color: '#4d0000' }}>{giornata.riga || 'Giornata'}</strong>
+                  <div style={{ display: 'flex', alignItems: 'center', lineHeight: 1 }}><TestoScorrevole attivo={(giornata.riga || 'Giornata').length > 25} style={{ flex: '0 1 auto', color: '#4d0000', fontWeight: 700 }}>{giornata.riga || 'Giornata'}</TestoScorrevole>
                   {onSalvaDiario && ['OGGI','DATA'].map((etichetta) => <button key={etichetta} type="button" aria-label={`Salva diario ${etichetta.toLowerCase()}`} onClick={() => { setGiornataDiario(giornata); if (etichetta === 'OGGI') setConfermaDiario(new Date().toLocaleDateString('en-CA')); else setCalendarioDiario(new Date()); }} style={{ background: 'none', border: 'none', padding: 0, marginLeft: 6, cursor: 'pointer', verticalAlign: 'middle' }}><svg width="34" height="34" viewBox="0 0 34 34"><rect x="2" y="4" width="30" height="27" rx="4" fill="#4d0000"/><rect x="5" y="11" width="24" height="17" fill="#fff"/><text x="17" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#000">{etichetta}</text></svg></button>)}
-                  { onRinomina && <button type="button" onClick={() => { setGiornataDaRinominare(i); setNuovoNomeGiornata(giornata.riga || ''); }} aria-label="Rinomina giornata" style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 16, cursor: 'pointer', marginLeft: 6, padding: 0 }}>✎</button>}{onElimina && <button type="button" onClick={() => setGiornataDaEliminare(i)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', float: 'right', padding: 0 }}>×</button>}</div>
-                  <div style={{ lineHeight: 1.15 }}><strong>K</strong>{formattaPreciso(giornata.totali?.kcal)} <strong>C</strong>{formattaPreciso(giornata.totali?.c)}{'  '}<strong>P</strong>{formattaPreciso(giornata.totali?.p)}{'  '}<strong>G</strong>{formattaPreciso(giornata.totali?.g)}</div>
+                  { onRinomina && <button type="button" onClick={() => { setGiornataDaRinominare(i); setNuovoNomeGiornata(giornata.riga || ''); }} aria-label="Rinomina giornata" style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 16, cursor: 'pointer', marginLeft: 6, padding: 0 }}>✎</button>}<button type="button" onClick={() => setGiornataDaModificare(giornata)} aria-label="Apri giornata in modifica" style={{ background: 'none', border: 'none', color: '#888', fontSize: 12, fontWeight: 700, cursor: 'pointer', marginLeft: 'auto', padding: 0 }}>MOD</button>{onElimina && <button type="button" onClick={() => setGiornataDaEliminare(i)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', marginLeft: 8, padding: 0 }}>×</button>}</div>
+                  <div style={{ lineHeight: 1.15, marginBottom: 4 }}><strong>K</strong>{formattaPreciso(giornata.totali?.kcal)} <strong>C</strong>{formattaPreciso(giornata.totali?.c)}{'  '}<strong>P</strong>{formattaPreciso(giornata.totali?.p)}{'  '}<strong>G</strong>{formattaPreciso(giornata.totali?.g)}</div>
                   {(giornata.pasti || []).filter((x) => (x.alimenti || []).length > 0).map((x, j) => <div key={j}><strong>{x.pasto.charAt(0).toUpperCase() + x.pasto.slice(1).toLowerCase()}:</strong> {(x.alimenti || []).map((a) => `${a.nome} ${formattaGrammi(a.grammi)}g`).join(' · ')}</div>)}
                 </div>
               ))}
@@ -550,6 +589,14 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
             </div>
           </div>
         </div>
+      )}
+      {giornataDaModificare && (
+        <ConfermaCentrale
+          titolo="Aprire in modifica?"
+          sottotitolo="La modifica sovrascriverà i dati presenti."
+          onAnnulla={() => setGiornataDaModificare(null)}
+          onConferma={() => { const giornata = giornataDaModificare; setGiornataDaModificare(null); apriInModifica(giornata); }}
+        />
       )}
       {giornataDaRinominare !== null && (
         <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
