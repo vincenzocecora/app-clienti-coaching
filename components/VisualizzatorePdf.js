@@ -23,7 +23,7 @@ export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
   return (
     <div data-no-pull-refresh="1" style={{ position: 'fixed', inset: 0, top: 0, background: '#4d0000', zIndex: 200, display: 'flex', flexDirection: 'column' }}>
       <div style={{ height: 56, flex: '0 0 56px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, position: 'relative' }}>
-        <Link href="/info" style={{ position: 'absolute', left: 12, top: 9, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: '#fff', border: '2px solid #fff', borderRadius: 8, width: 38, padding: 0, fontSize: 15, fontWeight: 800, textDecoration: 'none' }}>&lt;</Link>
+        <Link href="/info" style={{ position: 'absolute', left: 12, top: 9, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 8, width: 38, padding: 0, fontSize: 22, fontWeight: 800, textDecoration: 'none' }}><svg width="16" height="22" viewBox="0 0 16 22" fill="none" aria-hidden="true"><path d="M13 2 L3 11 L13 20" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg></Link>
         {titolo}
       </div>
       <div ref={ref} onScroll={scorri} style={{ flex: 1, display: 'flex', overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch' }}>

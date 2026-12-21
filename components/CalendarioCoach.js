@@ -153,6 +153,11 @@ export default function CalendarioCoach({
   const [salvataggio, setSalvataggio] = useState(false);
   const [adesso, setAdesso] = useState(() => new Date()); // per il nome grigio degli appuntamenti passati
   useEffect(() => {
+    const chiudi = (e) => { if (!e.target.closest('[data-popup-sul-posto]')) { setPopupOra(null); setConfermaEliminaId(null); setMenuClienteId(null); } };
+    document.addEventListener('mousedown', chiudi); document.addEventListener('touchstart', chiudi);
+    return () => { document.removeEventListener('mousedown', chiudi); document.removeEventListener('touchstart', chiudi); };
+  }, []);
+  useEffect(() => {
     const timer = setInterval(() => setAdesso(new Date()), 30000);
     return () => clearInterval(timer);
   }, []);
@@ -574,7 +579,7 @@ export default function CalendarioCoach({
         return (
         <div key={a.cliente.id} style={{ marginBottom: 5 }}>
           <div style={stileRigaAppuntamento}>
-            <div style={{ position: 'relative', width: 58, minWidth: 58, maxWidth: 58, height: 36 }}>
+            <div data-popup-sul-posto style={{ position: 'relative', width: 58, minWidth: 58, maxWidth: 58, height: 36 }}>
               <button
                 type="button"
                 aria-label={`Modifica orario ${nomeCliente(a.cliente)}`}
@@ -644,7 +649,7 @@ export default function CalendarioCoach({
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
               <span aria-hidden="true" style={{ position: 'absolute', top: 3, right: 3, width: 7, height: 7, borderRadius: '50%', background: '#4d0000', border: '1px solid #fff' }} />
             </button>
-            <div style={{ position: 'relative', width: 36, minWidth: 36, maxWidth: 36, height: 36, display: 'flex' }}>
+            <div data-popup-sul-posto style={{ position: 'relative', width: 36, minWidth: 36, maxWidth: 36, height: 36, display: 'flex' }}>
               <button
                 type="button"
                 aria-label={`Elimina appuntamento ${nomeCliente(a.cliente)}`}
