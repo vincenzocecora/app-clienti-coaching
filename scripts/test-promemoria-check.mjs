@@ -18,9 +18,9 @@ import {
 const testo = testoPromemoriaCheck({ nome: 'Mario Rossi', dataCheck: '2026-12-20', oraCheck: '10:30' });
 assert.equal(
   testo,
-  "Ciao Mario! Ti ricordo l'appuntamento per il check di domani 20-12-2026 | 10:30. Conferma il tuo appuntamento quì in chat. 💪🏻",
+  "Ciao Mario! Ti ricordo l'appuntamento per il check di domani 20-12-2026 | 10:30. Conferma il tuo appuntamento quì in chat. 💪🏻 Ricorda di venire a *digiuno* da almeno *1h30m*. Dammi una conferma quì in chat. ☑️",
 );
-assert.deepEqual(analizzaTestoPromemoriaCheck(testo), { nome: 'Mario', data: '20-12-2026', ora: '10:30' });
+assert.deepEqual(analizzaTestoPromemoriaCheck(testo), { nome: 'Mario', data: '20-12-2026', ora: '10:30', aggiunta: ' Ricorda di venire a *digiuno* da almeno *1h30m*. Dammi una conferma quì in chat. ☑️' });
 assert.equal(testoPromemoriaCheck({ nome: 'mario@example.com', dataCheck: '2026-12-20', oraCheck: '10:30' }), '');
 assert.equal(testoPromemoriaCheck({ nome: 'Mario', dataCheck: '2026-02-31', oraCheck: '10:30' }), '');
 assert.equal(testoPromemoriaCheck({ nome: 'Mario', dataCheck: '2026-12-20', oraCheck: '25:00' }), '');
