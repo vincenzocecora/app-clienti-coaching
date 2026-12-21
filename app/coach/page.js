@@ -713,7 +713,7 @@ export default function Coach() {
       const macroVistiNuovi = { ...macroVisti, [cliente.id]: idsMacro }; setMacroVisti(macroVistiNuovi); try { window.localStorage.setItem('macro-feedback-visti', JSON.stringify(macroVistiNuovi)); } catch (e) {}
     };
     if (aprendo) segnaVisti();
-    setSezioniAperte({ ...sezioniAperte, [cliente.id]: aprendo });
+    if (aprendo && Object.keys(sezioniAperte).some((id) => sezioniAperte[id] && id !== cliente.id)) { setSezioniAperte({}); setTimeout(() => setSezioniAperte({ [cliente.id]: true }), 280); } else setSezioniAperte(aprendo ? { [cliente.id]: true } : {});
     if (!aprendo) { setChatAperte({ ...chatAperte, [cliente.id]: false }); setPesiAperti({ ...pesiAperti, [cliente.id]: false }); setMacroAperti({ ...macroAperti, [cliente.id]: false }); }
     // In apertura: messaggi cliente e vecchi feedback con nota.
     // In chiusura: tutto ciò che resta non letto, pesi inclusi (anche
