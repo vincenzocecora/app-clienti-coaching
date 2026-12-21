@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
 import { salvaCache, leggiCache } from '../../lib/offline';
-import { nuovaSchedaVuota, formattaData, kcalDaMacro, ordinaSchedePerDataProgrammazione, programmiSenzaCarichi } from '../../lib/scheda';
+import { nuovaSchedaVuota, sessoNuovaScheda, formattaData, kcalDaMacro, ordinaSchedePerDataProgrammazione, programmiSenzaCarichi } from '../../lib/scheda';
 import { diarioCanonico } from '../../lib/diario-condiviso';
 import { alimentiPersonalizzatiCanonici } from '../../lib/alimenti-personalizzati';
 import { giornateSalvateCanoniche } from '../../lib/giornate-salvate';
@@ -672,14 +672,16 @@ export default function Coach() {
     dati.clienteNome = cliente.nome || cliente.email;
     // Precompila dalla programmazione più recente del cliente: solo sesso,
     // data di nascita (l'età si calcola da sola), righe kcal/macro e programmi.
+    // Senza programmazione precedente (prima scheda) il sesso viene da
+    // quello scelto in registrazione, salvato sul profilo.
     // Tutto il resto della raccolta dati resta vuoto: niente peso, altezza,
     // circonferenze, pliche o BIA. La data scheda resta quella di oggi.
     const precedente = ordinaSchedePerDataProgrammazione(
       schedeDettaglio.filter((s) => !s.dati?.cestinata)
     )[0];
+    dati.sesso = sessoNuovaScheda(cliente.sesso, precedente?.dati?.sesso);
     if (precedente?.dati) {
       const copia = (v) => JSON.parse(JSON.stringify(v));
-      if (precedente.dati.sesso) dati.sesso = precedente.dati.sesso;
       if (precedente.dati.anagrafica?.dataNascita) dati.anagrafica.dataNascita = precedente.dati.anagrafica.dataNascita;
       if (precedente.dati.anagrafica?.altezza) dati.anagrafica.altezza = precedente.dati.anagrafica.altezza;
       if (Array.isArray(precedente.dati.kcal) && precedente.dati.kcal.length > 0) dati.kcal = copia(precedente.dati.kcal);
