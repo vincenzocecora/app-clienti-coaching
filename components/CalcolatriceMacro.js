@@ -843,22 +843,23 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-        <button
-          type="button"
-          onClick={() => setReportAperto(true)}
-          style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
-        >
-          Report generale
-        </button>
-        <button
-          type="button"
-          onClick={() => setDatabaseAperto(true)}
-          style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
-        >
-          Database alimenti
-        </button>
-        {onSalvaGiornate && <button type="button" onClick={() => onSalvaGiornate({ riga: nomeRigaGiorno, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })), totali: totaleGiornata })} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '14px 6px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Salva in giornate</button>}
+        {onSalvaGiornate && <button type="button" onClick={(e) => { e.currentTarget.classList.remove('tasto-bounce'); void e.currentTarget.offsetWidth; e.currentTarget.classList.add('tasto-bounce'); onSalvaGiornate({ riga: nomeRigaGiorno, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })), totali: totaleGiornata }); }} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#3a0000,#4d0000 50%,#3a0000)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>SALVA IN GIORNATE</button>}
+        <button type="button" onClick={() => setReportAperto(true)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>REPORT GENERALE</button>
+        <button type="button" onClick={() => setDatabaseAperto(true)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>DATABASE ALIMENTI</button>
       </div>
+      {(dati.giornateAlimentari || []).length > 0 && (
+        <div style={{ ...riquadro, marginTop: 8 }}>
+          <div style={titolo}>GIORNATE SALVATE ({(dati.giornateAlimentari || []).length})</div>
+          <div style={corpo}>
+            {(dati.giornateAlimentari || []).map((giornata, i) => (
+              <div key={i} style={{ marginBottom: 8, fontSize: 12.5, ...(i > 0 ? { borderTop: '1px solid #b4b4b4', paddingTop: 8 } : {}) }}>
+                <strong style={{ color: '#4d0000' }}>{giornata.riga || 'Giornata'}</strong> — <strong>K</strong>{Math.round(giornata.totali?.kcal || 0)} <strong>C</strong>{Math.round(giornata.totali?.c || 0)} <strong>P</strong>{Math.round(giornata.totali?.p || 0)} <strong>G</strong>{Math.round(giornata.totali?.g || 0)}
+                {(giornata.pasti || []).map((x, j) => <div key={j}><strong>{x.pasto}:</strong> {(x.alimenti || []).map((a) => `${a.nome} ${a.grammi}g`).join(' · ')}</div>)}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {calendarioAperto && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 120, overflowY: 'auto', background: '#fff' }}>

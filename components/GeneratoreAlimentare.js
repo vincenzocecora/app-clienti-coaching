@@ -506,7 +506,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
           <Tendina aperto={salvateAperte}>
             <div style={corpo}>
               {(dati.giornateAlimentari || []).map((giornata, i) => (
-                <div key={i} style={{ marginBottom: 8, fontSize: 12.5 }}>
+                <div key={i} style={{ marginBottom: 8, fontSize: 12.5, ...(i > 0 ? { borderTop: '1px solid #b4b4b4', paddingTop: 8 } : {}) }}>
                   <strong style={{ color: '#4d0000' }}>{giornata.riga || 'Giornata'}</strong> — <strong>K</strong>{formattaPreciso(giornata.totali?.kcal)} <strong>C</strong>{formattaPreciso(giornata.totali?.c)}{'  '}<strong>P</strong>{formattaPreciso(giornata.totali?.p)}{'  '}<strong>G</strong>{formattaPreciso(giornata.totali?.g)}
                   {onSalvaDiario && ['OGGI','DATA'].map((etichetta) => <button key={etichetta} type="button" aria-label={`Salva diario ${etichetta.toLowerCase()}`} onClick={() => { setGiornataDiario(giornata); if (etichetta === 'OGGI') setConfermaDiario(new Date().toLocaleDateString('en-CA')); else setCalendarioDiario(new Date()); }} style={{ background: 'none', border: 'none', padding: 0, marginLeft: 6, cursor: 'pointer', verticalAlign: 'middle' }}><svg width="34" height="34" viewBox="0 0 34 34"><rect x="2" y="4" width="30" height="27" rx="4" fill="#4d0000"/><rect x="5" y="11" width="24" height="17" fill="#fff"/><text x="17" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#000">{etichetta}</text></svg></button>)}
                   {onElimina && <button type="button" onClick={() => setGiornataDaEliminare(i)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', marginLeft: 6, padding: 0 }}>×</button>}
@@ -530,7 +530,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
               {Array.from({ length: (new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth(), 1).getDay() + 6) % 7 }).map((_, i) => <div key={`vuoto-${i}`} />)}
               {Array.from({ length: new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() + 1, 0).getDate() }, (_, i) => i + 1).map((giorno) => {
                 const data = new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth(), giorno).toLocaleDateString('en-CA');
-                const oggi = data === new Date().toLocaleDateString('en-CA'); return <button key={giorno} type="button" className="btn calendario-giorno" style={{ padding: '8px 0', ...(oggi ? { background: '#4d0000', color: '#fff' } : {}) }} onClick={() => { setCalendarioDiario(null); setConfermaDiario(data); }}>{giorno}</button>;
+                const oggi = data === new Date().toLocaleDateString('en-CA'); return <button key={giorno} type="button" className={`btn calendario-giorno${oggi ? ' calendario-oggi' : ''}`} style={{ padding: '8px 0', ...(oggi ? { background: '#4d0000', color: '#fff' } : {}) }} onClick={() => { setCalendarioDiario(null); setConfermaDiario(data); }}>{giorno}</button>;
               })}
             </div>
             <button type="button" className="btn calendario-annulla" style={{ width: '100%', marginTop: 14 }} onClick={() => setCalendarioDiario(null)}>Annulla</button>
