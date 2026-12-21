@@ -770,7 +770,7 @@ export default function CalendarioCoach({
             aria-modal="true"
             aria-label="Cambia data appuntamento"
             data-no-pull-refresh
-            style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14, boxSizing: 'border-box' }}
+            role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14, boxSizing: 'border-box' }}
             onClick={() => !salvataggio && setPopupData(null)}
           >
             <div
