@@ -1,0 +1,316 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { supabase } from '../lib/supabase';
+import { salvaCache, leggiCache, accoda } from '../lib/offline';
+import { pulisciScheda, formattaData } from '../lib/scheda';
+import { nuovaMetaDiario, revisioneDiario } from '../lib/diario-condiviso';
+import { dataIsoValida } from '../lib/date-orari';
+import { risolutoreAlimenti, unisciDatabaseAlimenti } from '../lib/alimenti';
+import {
+  giornataPerDiario,
+  giornataRinominata,
+  normalizzaGiornateSalvate,
+  nuovaMetaGiornateSalvate,
+  revisioneGiornateSalvate,
+} from '../lib/giornate-salvate';
+import {
+  normalizzaAlimentiPersonalizzati,
+  nuovaMetaAlimentiPersonalizzati,
+  revisioneAlimentiPersonalizzati,
+} from '../lib/alimenti-personalizzati';
+import {
+  condivisiDaDati,
+  datiAlimentazioneUnica,
+  programmazioneScadutaCliente,
+} from '../lib/alimentazione-unica';
+import GeneratoreAlimentare from './GeneratoreAlimentare';
+import CalcolatriceMacro from './CalcolatriceMacro';
+import FiligranaLogo from './FiligranaLogo';
+import PulsanteRefresh from './PulsanteRefresh';
+
+const isoOggi = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+// Card Alimentazione nella HOME, stessi colori di Programmazioni:
+// riquadro argento/bianco sfumato, titolo bordeaux, didascalia
+// grigia, tasti GENERATORE/CALCOLATRICE argento con contorno e
+// scritta bordeaux. Target macro della programmazione attiva oggi.
+export function CardAlimentazioneHome({ schede, onApri }) {
+  const oggi = isoOggi();
+  const { dati, periodo } = useMemo(() => datiAlimentazioneUnica(schede, oggi), [schede, oggi]);
+  const scaduta = programmazioneScadutaCliente(schede, oggi);
+  const righe = (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi);
+  const tasto = {
+    flex: 1,
+    minWidth: 0,
+    background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)',
+    border: '2px solid #4d0000',
+    borderRadius: 8,
+    padding: '10px 4px',
+    fontWeight: 800,
+    fontSize: 12,
+    letterSpacing: '0.5px',
+    color: '#4d0000',
+    cursor: scaduta ? 'not-allowed' : 'pointer',
+    opacity: scaduta ? 0.5 : 1,
+  };
+  return (
+    <div className="riquadro-home riquadro-alimentazione" style={{ borderRadius: 18, padding: 14 }}>
+      <div className="titolo-alimentazione" style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Alimentazione</div>
+      <div className="didascalia-alimentazione" style={{ fontSize: 12, color: '#555', marginTop: 2 }}>
+        Generatore e Calcolatrice unici, fuori dalle programmazioni
+      </div>
+      <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+        <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('generatore')} style={tasto}>GENERATORE</button>
+        <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}>CALCOLATRICE</button>
+      </div>
+      <div className="target-alimentazione" style={{ marginTop: 10, border: '1px solid #b4b4b4', borderRadius: 8, padding: '8px 10px', background: 'rgba(255,255,255,.55)' }}>
+        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.5px', color: '#4d0000' }}>
+          TARGET MACRO · {formattaData(oggi)}
+        </div>
+        {periodo?.dataProgrammazione && (
+          <div style={{ fontSize: 11, color: '#555', marginTop: 1 }}>
+            Programmazione del {formattaData(periodo.dataProgrammazione)}
+          </div>
+        )}
+        {righe.length === 0 && <div style={{ fontSize: 12, color: '#555', marginTop: 4 }}>Nessuna riga macro: chiedi al coach di inserirla.</div>}
+        {righe.map((r, i) => (
+          <div key={i} style={{ fontSize: 12.5, color: '#1a1a1a', marginTop: 3 }}>
+            {r.nome && <strong style={{ color: '#4d0000' }}>{r.nome} </strong>}
+            <strong>K</strong>{r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
+          </div>
+        ))}
+        {scaduta && (
+          <div style={{ fontSize: 12, color: '#4d0000', fontWeight: 700, marginTop: 6 }}>
+            Programmazione scaduta: contatta il coach per riattivarla.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Sezione Alimentazione unica aperta dalla HOME: Generatore oppure
+// Calcolatrice, una sola copia per cliente. Diario, giornate
+// salvate e alimenti creati sono le copie canoniche uniche; ogni
+// modifica alza la revisione e viene propagata a tutte le
+// programmazioni (Cestino incluso) scrivendo solo le parti
+// condivise, senza toccare il resto delle schede. Target macro:
+// programmazione attiva nella data (oggi Generatore, data
+// selezionata Calcolatrice con snapshot per periodo).
+export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, onSchedeAggiornate }) {
+  const oggi = isoOggi();
+  const iniziale = useMemo(() => datiAlimentazioneUnica(schede, oggi), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [dati, setDati] = useState(iniziale.dati);
+  const datiRef = useRef(iniziale.dati);
+  const schedeRef = useRef((schede || []).map((x) => ({ ...x, dati: { ...(x.dati || {}), ...iniziale.condivisi } })));
+  const sporcoRef = useRef(iniziale.daPropagare);
+  const salvataggioInCorsoRef = useRef(null);
+  const salvataggioDaRipetereRef = useRef(false);
+  const timerRef = useRef(null);
+
+  const applicaCondivisiLocali = (condivisi) => {
+    schedeRef.current = schedeRef.current.map((x) => ({ ...x, dati: { ...(x.dati || {}), ...condivisi } }));
+    const cache = leggiCache(`cliente:${userId}`);
+    if (cache?.schede) {
+      salvaCache(`cliente:${userId}`, {
+        ...cache,
+        schede: cache.schede.map((x) => ({ ...x, dati: { ...(x.dati || {}), ...condivisi } })),
+      });
+    }
+    if (onSchedeAggiornate) onSchedeAggiornate(schedeRef.current);
+  };
+
+  // Scrive le parti condivise in ogni scheda: rilegge, sostituisce
+  // solo diario/giornate/alimenti se la revisione locale non è
+  // indietro rispetto al server (altra copia più alta vince e viene
+  // adottata), controllo ottimistico su updated_at con una riprova.
+  // Offline o in errore: coda offline per scheda, come prima.
+  const salvaInterno = async () => {
+    if (!userId) return;
+    const snapshotDati = datiRef.current;
+    const condivisi = condivisiDaDati(snapshotDati);
+    applicaCondivisiLocali(condivisi);
+    const adottati = {};
+    for (const scheda of schedeRef.current) {
+      const accodaScheda = () => accoda({
+        tipo: 'scheda-cliente',
+        schedaId: scheda.id,
+        clienteId: userId,
+        dati: pulisciScheda({ ...(scheda.dati || {}), ...condivisi }),
+        baseUpdatedAt: scheda.updated_at || null,
+      });
+      if (!navigator.onLine) { accodaScheda(); continue; }
+      let riuscita = false;
+      for (let tentativo = 0; tentativo < 2 && !riuscita; tentativo += 1) {
+        try {
+          const { data: attuale, error: erroreLettura } = await supabase
+            .from('schede').select('dati, updated_at')
+            .eq('id', scheda.id).eq('cliente_id', userId).maybeSingle();
+          if (erroreLettura || !attuale) break;
+          const datiAggiornati = { ...(attuale.dati || {}) };
+          let daScrivere = false;
+          if (revisioneDiario(attuale.dati) <= (condivisi.diarioAlimentareMeta?.revisione || 0)) {
+            datiAggiornati.diarioAlimentare = condivisi.diarioAlimentare;
+            datiAggiornati.diarioAlimentareMeta = condivisi.diarioAlimentareMeta;
+            daScrivere = true;
+          } else {
+            adottati.diarioAlimentare = attuale.dati.diarioAlimentare || {};
+            adottati.diarioAlimentareMeta = attuale.dati.diarioAlimentareMeta;
+          }
+          if (revisioneAlimentiPersonalizzati(attuale.dati) <= (condivisi.alimentiPersonalizzatiMeta?.revisione || 0)) {
+            datiAggiornati.alimentiPersonalizzati = condivisi.alimentiPersonalizzati;
+            datiAggiornati.alimentiPersonalizzatiMeta = condivisi.alimentiPersonalizzatiMeta;
+            daScrivere = true;
+          } else {
+            adottati.alimentiPersonalizzati = attuale.dati.alimentiPersonalizzati || [];
+            adottati.alimentiPersonalizzatiMeta = attuale.dati.alimentiPersonalizzatiMeta;
+          }
+          if (revisioneGiornateSalvate(attuale.dati) <= (condivisi.giornateAlimentariMeta?.revisione || 0)) {
+            datiAggiornati.giornateAlimentari = condivisi.giornateAlimentari;
+            datiAggiornati.giornateAlimentariMeta = condivisi.giornateAlimentariMeta;
+            daScrivere = true;
+          } else {
+            adottati.giornateAlimentari = attuale.dati.giornateAlimentari || [];
+            adottati.giornateAlimentariMeta = attuale.dati.giornateAlimentariMeta;
+          }
+          if (!daScrivere) { riuscita = true; break; }
+          let query = supabase.from('schede')
+            .update({ dati: datiAggiornati, updated_at: new Date().toISOString() })
+            .eq('id', scheda.id).eq('cliente_id', userId);
+          if (attuale.updated_at) query = query.eq('updated_at', attuale.updated_at);
+          const { data: aggiornate, error } = await query.select('id, updated_at');
+          if (!error && aggiornate?.length) {
+            riuscita = true;
+            schedeRef.current = schedeRef.current.map((x) => (
+              String(x.id) === String(scheda.id) ? { ...x, updated_at: aggiornate[0].updated_at || x.updated_at } : x
+            ));
+          } else if (error) break;
+        } catch { break; }
+      }
+      if (!riuscita) accodaScheda();
+    }
+    // Copia server più alta adottata anche qui, senza perdere le
+    // modifiche fatte nel frattempo sulle altre parti.
+    if (Object.keys(adottati).length && datiRef.current === snapshotDati) {
+      const nuovi = { ...datiRef.current, ...adottati };
+      datiRef.current = nuovi;
+      setDati(nuovi);
+      applicaCondivisiLocali(condivisiDaDati(nuovi));
+    }
+    sporcoRef.current = false;
+  };
+
+  const salva = () => {
+    if (salvataggioInCorsoRef.current) {
+      salvataggioDaRipetereRef.current = true;
+      return salvataggioInCorsoRef.current;
+    }
+    const lavoro = (async () => {
+      do {
+        salvataggioDaRipetereRef.current = false;
+        await salvaInterno();
+      } while (salvataggioDaRipetereRef.current);
+    })().finally(() => { salvataggioInCorsoRef.current = null; });
+    salvataggioInCorsoRef.current = lavoro;
+    return lavoro;
+  };
+
+  const programmaSalvataggio = () => {
+    sporcoRef.current = true;
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => { timerRef.current = null; salva(); }, 1000);
+  };
+
+  // Migrazione copie canoniche da propagare all'apertura.
+  useEffect(() => {
+    if (iniziale.daPropagare) programmaSalvataggio();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Pull-to-refresh: salva subito le modifiche in attesa.
+  useEffect(() => {
+    const gestisci = (e) => {
+      if (sporcoRef.current) e.detail.promessa = salva();
+    };
+    window.addEventListener('prima-pull-refresh', gestisci);
+    return () => window.removeEventListener('prima-pull-refresh', gestisci);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
+  const aggiornaDati = (nuovi) => {
+    datiRef.current = nuovi;
+    setDati(nuovi);
+    applicaCondivisiLocali(condivisiDaDati(nuovi));
+    programmaSalvataggio();
+  };
+
+  const aggiornaDiarioAlimentare = (diarioAlimentare) => {
+    const base = datiRef.current;
+    aggiornaDati({ ...base, diarioAlimentare, diarioAlimentareMeta: nuovaMetaDiario(base.diarioAlimentareMeta) });
+  };
+  const aggiornaAlimentiPersonalizzati = (elenco) => {
+    const base = datiRef.current;
+    aggiornaDati({
+      ...base,
+      alimentiPersonalizzati: normalizzaAlimentiPersonalizzati(elenco),
+      alimentiPersonalizzatiMeta: nuovaMetaAlimentiPersonalizzati(base.alimentiPersonalizzatiMeta),
+    });
+  };
+  const risolviAlimento = (base) => risolutoreAlimenti(
+    unisciDatabaseAlimenti(base?.alimentiPersonalizzati || [], []),
+  );
+  const aggiornaGiornateSalvate = (elenco) => {
+    const base = datiRef.current;
+    aggiornaDati({
+      ...base,
+      giornateAlimentari: normalizzaGiornateSalvate(elenco, risolviAlimento(base)),
+      giornateAlimentariMeta: nuovaMetaGiornateSalvate(base.giornateAlimentariMeta),
+    });
+  };
+  const salvaGiornataSalvata = (giornata) => aggiornaGiornateSalvate([...(datiRef.current.giornateAlimentari || []), giornata]);
+  const eliminaGiornataSalvata = (indice) => aggiornaGiornateSalvate((datiRef.current.giornateAlimentari || []).filter((_, j) => j !== indice));
+  const rinominaGiornataSalvata = (indice, nome) => aggiornaGiornateSalvate(
+    (datiRef.current.giornateAlimentari || []).map((g, j) => (j === indice ? giornataRinominata(g, nome) : g)),
+  );
+  const salvaGiornataNelDiario = (giornata, data) => {
+    const base = datiRef.current;
+    if (!dataIsoValida(data)) return;
+    const diario = { ...(base.diarioAlimentare || {}) };
+    diario[data] = giornataPerDiario(giornata, risolviAlimento(base));
+    aggiornaDiarioAlimentare(diario);
+  };
+
+  const chiudi = async () => {
+    if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
+    if (sporcoRef.current) await salva();
+    onChiudi();
+  };
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)' }}>
+      <FiligranaLogo />
+      <div className="no-stampa" data-barra-sezione="1" style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+        <button type="button" onClick={chiudi} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+        <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
+      </div>
+      <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative' }}>
+        <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+          <div style={{ minWidth: 0 }}>
+            {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
+            {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
+          </div>
+          {sezione === 'generatore' && (
+            <button type="button" data-bounce="1" onClick={() => window.dispatchEvent(new Event('generatore-reset'))} style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Reset</button>
+          )}
+        </div>
+        {sezione === 'generatore'
+          ? <GeneratoreAlimentare dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} />
+          : <CalcolatriceMacro dati={dati} schedeCliente={schedeRef.current} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} />}
+      </div>
+    </div>
+  );
+}
