@@ -20,9 +20,9 @@ import {
 // il titolo a 4px). Anche i pop-up (diario, rinomina, elimina,
 // apri in modifica) vivono qui una volta sola, con testi uniformi.
 //
-// Pop-up centrali: ConfermaCentrale esistente con prop titoloNero
-// (titoli neri approvati per le giornate salvate), Annulla bianco e
-// Conferma/Elimina bordeaux dalle classi popup-centrale*.
+// Pop-up centrali: ConfermaCentrale unico (titolo nero grassetto,
+// sottotitolo grigio, Annulla bianco e Conferma/Elimina bordeaux
+// dalle classi popup-centrale*).
 
 const GRADIENTE = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
 
@@ -40,7 +40,6 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
   if (conferma) {
     return (
       <ConfermaCentrale
-        titoloNero
         titolo={`Salvare nel diario del ${conferma.split('-').reverse().join('-')}?`}
         sottotitolo="Altri dati segnati nel diario di questa data saranno sovrascritti."
         onAnnulla={onChiudi}
@@ -56,9 +55,9 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
         onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - Number(e.currentTarget.dataset.x || 0); if (Math.abs(dx) > 40) setMese(new Date(mese.getFullYear(), mese.getMonth() + (dx < 0 ? 1 : -1), 1)); }}
         style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center', boxSizing: 'border-box' }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 800, color: '#4d0000' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <button type="button" className="btn calendario-mese" onClick={() => setMese(new Date(mese.getFullYear(), mese.getMonth() - 1, 1))}>‹</button>
-          <span>{mese.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</span>
+          <span className="popup-centrale-titolo" style={{ fontSize: 16 }}>{mese.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</span>
           <button type="button" className="btn calendario-mese" onClick={() => setMese(new Date(mese.getFullYear(), mese.getMonth() + 1, 1))}>›</button>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, marginTop: 14 }}>
@@ -162,7 +161,6 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
       )}
       {daModificare && (
         <ConfermaCentrale
-        titoloNero
           titolo="Aprire in modifica?"
           sottotitolo="La modifica sovrascriverà i dati presenti."
           onAnnulla={() => setDaModificare(null)}
@@ -171,7 +169,6 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
       )}
       {daRinominare !== null && (
         <ConfermaCentrale
-        titoloNero
           titolo="Rinomina giornata"
           onAnnulla={() => setDaRinominare(null)}
           onConferma={() => { const indice = daRinominare; setDaRinominare(null); onRinomina(indice, nuovoNome.trim()); }}
@@ -181,7 +178,6 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
       )}
       {daEliminare !== null && (
         <ConfermaCentrale
-        titoloNero
           titolo="Eliminare la giornata?"
           testoConferma="Elimina"
           onAnnulla={() => setDaEliminare(null)}

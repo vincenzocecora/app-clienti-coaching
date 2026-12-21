@@ -426,7 +426,6 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
    bordeaux con testo bianco e NO grigio chiaro con testo bordeaux. */
 .home-trasparente .richiesta-notifiche,
 .home-trasparente .richiesta-notifiche * { color: #000 !important; }
-.home-trasparente .richiesta-notifiche .richiesta-notifiche-titolo { color: #4d0000 !important; }
 .home-trasparente .richiesta-notifiche .richiesta-notifiche-testo { color: #555 !important; }
 .home-trasparente>div>div:first-child .richiesta-notifiche .richiesta-notifiche-si { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%) !important; color: #fff !important; border: none !important; }
 .home-trasparente>div>div:first-child .richiesta-notifiche .richiesta-notifiche-no { background: #e6e6e6 !important; color: #4d0000 !important; border: 1px solid #4d0000 !important; }
@@ -439,15 +438,19 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
 
 .home-trasparente .riquadro-home:first-child>div:last-child span.nessuna-scheda-nera{color:#000!important;font-size:10px;display:block;margin:4px 0}
 
-/* Pop-up centrale di conferma: stile unico approvato Vincenzo
-   (componente ConfermaCentrale). Nessuna regola globale sui dialog:
-   i pop-up complessi (calendario coach, Invia
-   programmazione, richiesta notifiche, calendario diario) non
-   ereditano questo stile e tengono il loro. */
+/* Pop-up centrali: regola fissa Vincenzo 2026-12-21, anche per i
+   nuovi pop-up. Titolo sempre nero e in grassetto
+   (.popup-centrale-titolo), didascalia/sottotitolo sempre grigio
+   (.popup-centrale-sottotitolo), tasti Annulla/Conferma/Elimina
+   invariati nelle classi sotto. ConfermaCentrale è il componente
+   unico per le conferme semplici; i pop-up complessi (calendario
+   coach, Invia programmazione, richiesta notifiche, calendario
+   diario) riusano solo le classi titolo/sottotitolo e tengono
+   struttura e tasti propri. Nessuna regola globale sui dialog e
+   nessun bounce sui tasti dentro i pop-up. */
 .popup-centrale { position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .popup-centrale-riquadro { background: #fff; border: none; border-radius: 16px; padding: 20px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,.32); }
-.popup-centrale-titolo { font-size: 18px; font-weight: 800; color: #4d0000; }
-.popup-centrale-titolo-nero { color: #000; }
+.popup-centrale-titolo { font-size: 18px; font-weight: 800; color: #000; }
 .popup-centrale-sottotitolo { font-size: 12px; color: #888; margin-top: 8px; }
 .popup-centrale-azioni { display: flex; gap: 8px; margin-top: 16px; }
 .popup-centrale-annulla, .popup-centrale-conferma { flex: 1; min-width: 0; border-radius: 10px; padding: 11px 8px; font-size: 15px; font-weight: 800; cursor: pointer; }

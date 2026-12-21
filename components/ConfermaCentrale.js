@@ -1,17 +1,19 @@
 'use client';
 
 // Unico pop-up centrale di conferma dell'app, stile fisso approvato
-// "Salvare nel diario" (regola Vincenzo 2026-12-21): riquadro bianco
-// senza bordo esterno, Annulla bianco con bordo bordeaux sottile e
-// testo nero, Conferma/Elimina bordeaux sfumato più scuro ai lati
-// con testo bianco e rigo bianco sottile. Lo stile vive nelle classi
-// .popup-centrale* di app/globals.css: niente stili inline e niente
-// regole globali su div[role="dialog"], così i pop-up complessi
-// (calendario coach, Invia programmazione, richiesta notifiche)
-// restano fuori da questo stile e tengono il loro.
+// "Salvare nel diario" (regola Vincenzo 2026-12-21): titolo sempre
+// nero e in grassetto, didascalia/sottotitolo sempre grigio,
+// riquadro bianco senza bordo esterno, Annulla bianco con bordo
+// bordeaux sottile e testo nero, Conferma/Elimina bordeaux sfumato
+// più scuro ai lati con testo bianco e rigo bianco sottile. Stessa
+// regola per ogni nuovo pop-up centrale: usare questo componente,
+// oppure nei pop-up complessi le sole classi
+// .popup-centrale-titolo/.popup-centrale-sottotitolo. Lo stile vive
+// nelle classi .popup-centrale* di app/globals.css: niente stili
+// inline, niente regole globali su div[role="dialog"] e nessun
+// bounce sui tasti Annulla/Conferma/Elimina.
 //
-// children facoltativo tra sottotitolo e tasti (es. campo rinomina);
-// titoloNero per i titoli neri approvati (es. giornate salvate).
+// children facoltativo tra sottotitolo e tasti (es. campo rinomina).
 // onSfondo facoltativo: chiamato solo toccando fuori dal riquadro.
 export default function ConfermaCentrale({
   titolo,
@@ -23,7 +25,6 @@ export default function ConfermaCentrale({
   onSfondo,
   className,
   disabilitato = false,
-  titoloNero = false,
   children,
 }) {
   return (
@@ -35,7 +36,7 @@ export default function ConfermaCentrale({
       onClick={onSfondo ? (e) => { if (e.target === e.currentTarget) onSfondo(); } : undefined}
     >
       <div className="popup-centrale-riquadro">
-        <div className={titoloNero ? 'popup-centrale-titolo popup-centrale-titolo-nero' : 'popup-centrale-titolo'}>{titolo}</div>
+        <div className="popup-centrale-titolo">{titolo}</div>
         {sottotitolo && <div className="popup-centrale-sottotitolo">{sottotitolo}</div>}
         {children}
         <div className="popup-centrale-azioni">

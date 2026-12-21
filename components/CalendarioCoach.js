@@ -777,10 +777,10 @@ export default function CalendarioCoach({
               onClick={(e) => e.stopPropagation()}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <strong style={{ color: '#4d0000', fontSize: 16 }}>Cambia data</strong>
+                <strong className="popup-centrale-titolo" style={{ fontSize: 16 }}>Cambia data</strong>
                 <button type="button" aria-label="Chiudi" disabled={salvataggio} onClick={() => setPopupData(null)} style={{ width: 32, height: 32, background: '#4d0000', border: 'none', borderRadius: 8, color: '#fff', fontSize: 15, fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>
               </div>
-              <p style={{ margin: '6px 0 0', fontSize: 13 }}>
+              <p className="popup-centrale-sottotitolo" style={{ margin: '6px 0 0', fontSize: 13 }}>
                 <strong>{nomeCliente(a.cliente)}</strong> · {a.ora || '--:--'} · ora {titoloGiorno(a.data).toLowerCase()}
               </p>
               {promemoriaGiaInviato(promemoriaInviati, a.cliente.id, a.data) && (

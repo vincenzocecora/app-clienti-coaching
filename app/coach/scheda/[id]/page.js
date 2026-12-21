@@ -381,8 +381,8 @@ export default function EditorScheda() {
           >
             {popUpInvia.fase === 'conferma' || popUpInvia.fase === 'invio' ? (
               <>
-                <div style={{ fontSize: 20, fontWeight: 800, color: '#4d0000', textAlign: 'center', marginBottom: 14 }}>Inviare al cliente?</div>
-                <div style={{ fontSize: 16, lineHeight: 1.45, textAlign: 'center', marginBottom: 20 }}>
+                <div className="popup-centrale-titolo" style={{ fontSize: 20, textAlign: 'center', marginBottom: 14 }}>Inviare al cliente?</div>
+                <div className="popup-centrale-sottotitolo" style={{ fontSize: 16, lineHeight: 1.45, textAlign: 'center', marginTop: 0, marginBottom: 20 }}>
                   <TestoMessaggioChat testo={TESTO_NUOVA_PROGRAMMAZIONE} />
                 </div>
                 <div style={{ display: 'flex', gap: 10 }}>
@@ -394,10 +394,10 @@ export default function EditorScheda() {
               </>
             ) : (
               <>
-                <div style={{ fontSize: 20, fontWeight: 800, color: '#4d0000', textAlign: 'center', marginBottom: 12 }}>
+                <div className="popup-centrale-titolo" style={{ fontSize: 20, textAlign: 'center', marginBottom: 12 }}>
                   {popUpInvia.fase === 'esito' ? 'Invio completato' : 'Invio non riuscito'}
                 </div>
-                <div role={popUpInvia.fase === 'errore' ? 'alert' : undefined} style={{ fontSize: 15, lineHeight: 1.45, textAlign: 'center', marginBottom: 20 }}>{popUpInvia.testo}</div>
+                <div role={popUpInvia.fase === 'errore' ? 'alert' : undefined} className="popup-centrale-sottotitolo" style={{ fontSize: 15, lineHeight: 1.45, textAlign: 'center', marginTop: 0, marginBottom: 20 }}>{popUpInvia.testo}</div>
                 {popUpInvia.fase === 'errore' ? (
                   <div style={{ display: 'flex', gap: 10 }}>
                     <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0 }} onClick={chiudiPopUpInvia}>Chiudi</button>
