@@ -528,7 +528,7 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
               {Array.from({ length: (new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth(), 1).getDay() + 6) % 7 }).map((_, i) => <div key={`vuoto-${i}`} />)}
               {Array.from({ length: new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() + 1, 0).getDate() }, (_, i) => i + 1).map((giorno) => {
                 const data = new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth(), giorno).toLocaleDateString('en-CA');
-                return <button key={giorno} type="button" className="btn calendario-giorno" style={{ padding: '8px 0' }} onClick={() => { setCalendarioDiario(null); setConfermaDiario(data); }}>{giorno}</button>;
+                const oggi = data === new Date().toLocaleDateString('en-CA'); return <button key={giorno} type="button" className="btn calendario-giorno" style={{ padding: '8px 0', ...(oggi ? { background: '#4d0000', color: '#fff' } : {}) }} onClick={() => { setCalendarioDiario(null); setConfermaDiario(data); }}>{giorno}</button>;
               })}
             </div>
             <button type="button" className="btn calendario-annulla" style={{ width: '100%', marginTop: 14 }} onClick={() => setCalendarioDiario(null)}>Annulla</button>
