@@ -28,6 +28,7 @@ import GeneratoreAlimentare from './GeneratoreAlimentare';
 import CalcolatriceMacro from './CalcolatriceMacro';
 import FiligranaLogo from './FiligranaLogo';
 import PulsanteRefresh from './PulsanteRefresh';
+import Tendina from './Tendina';
 
 const isoOggi = () => {
   const d = new Date();
@@ -35,10 +36,13 @@ const isoOggi = () => {
 };
 
 // Card Alimentazione nella HOME, stessi colori di Programmazioni:
-// riquadro argento/bianco sfumato, titolo bordeaux, didascalia
-// grigia, tasti GENERATORE/CALCOLATRICE argento con contorno e
-// scritta bordeaux. Target macro della programmazione attiva oggi.
+// testata su fondo bordeaux con bordo bianco, titolo bianco e logo
+// in rilievo a destra; sotto, riquadro bianco/argento a menu
+// tendina con tasti GENERATORE/CALCOLATRICE e target macro della
+// programmazione attiva oggi. A tendina chiusa resta solo la
+// testata bordeaux, come Programmazioni.
 export function CardAlimentazioneHome({ schede, onApri }) {
+  const [aperto, setAperto] = useState(false);
   const oggi = isoOggi();
   const { dati, periodo } = useMemo(() => datiAlimentazioneUnica(schede, oggi), [schede, oggi]);
   const scaduta = programmazioneScadutaCliente(schede, oggi);
@@ -58,37 +62,43 @@ export function CardAlimentazioneHome({ schede, onApri }) {
     opacity: scaduta ? 0.5 : 1,
   };
   return (
-    <div className="riquadro-home riquadro-alimentazione" style={{ borderRadius: 18, padding: 14 }}>
-      <div className="titolo-alimentazione" style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Alimentazione</div>
-      <div className="didascalia-alimentazione" style={{ fontSize: 12, color: '#555', marginTop: 2 }}>
-        Generatore e Calcolatrice unici, fuori dalle programmazioni
-      </div>
-      <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-        <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('generatore')} style={tasto}>GENERATORE</button>
-        <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}>CALCOLATRICE</button>
-      </div>
-      <div className="target-alimentazione" style={{ marginTop: 10, border: '1px solid #b4b4b4', borderRadius: 8, padding: '8px 10px', background: 'rgba(255,255,255,.55)' }}>
-        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.5px', color: '#4d0000' }}>
-          TARGET MACRO · {formattaData(oggi)}
+    <div className="riquadro-home riquadro-alimentazione" style={{ background: 'transparent', borderRadius: 18, overflow: 'hidden' }}>
+      <button type="button" className="testata-alimentazione" aria-expanded={aperto} onClick={() => setAperto(!aperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
+        <span className="titolo-alimentazione" style={{ fontSize: 16, fontWeight: 700, color: '#fff' }}>{aperto ? '▾' : '▸'} Alimentazione</span><span aria-hidden="true" className="logo-alimentazione-rilievo" style={{ float: 'right', fontSize: 34, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><circle cx="32" cy="32" r="27" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 14v12M17 14v8a5 5 0 0 0 10 0v-8M22 26v24" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M42 14c4 5 4 12 0 17v19M42 14v36" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+        <div className="didascalia-alimentazione" style={{ fontSize: 12, color: '#f0d9d9', marginTop: 2 }}>
+          Generatore e Calcolatrice unici, fuori dalle programmazioni
         </div>
-        {periodo?.dataProgrammazione && (
-          <div style={{ fontSize: 11, color: '#555', marginTop: 1 }}>
-            Programmazione del {formattaData(periodo.dataProgrammazione)}
+      </button>
+      <Tendina aperto={aperto}>
+        <div className="contenuto-alimentazione" style={{ margin: '0 10px 10px', borderRadius: 12, padding: 10 }}>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('generatore')} style={tasto}>GENERATORE</button>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}>CALCOLATRICE</button>
           </div>
-        )}
-        {righe.length === 0 && <div style={{ fontSize: 12, color: '#555', marginTop: 4 }}>Nessuna riga macro: chiedi al coach di inserirla.</div>}
-        {righe.map((r, i) => (
-          <div key={i} style={{ fontSize: 12.5, color: '#1a1a1a', marginTop: 3 }}>
-            {r.nome && <strong style={{ color: '#4d0000' }}>{r.nome} </strong>}
-            <strong>K</strong>{r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
+          <div className="target-alimentazione" style={{ marginTop: 10, border: '1px solid #b4b4b4', borderRadius: 8, padding: '8px 10px', background: 'rgba(255,255,255,.55)' }}>
+            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.5px', color: '#4d0000' }}>
+              TARGET MACRO · {formattaData(oggi)}
+            </div>
+            {periodo?.dataProgrammazione && (
+              <div style={{ fontSize: 11, color: '#555', marginTop: 1 }}>
+                Programmazione del {formattaData(periodo.dataProgrammazione)}
+              </div>
+            )}
+            {righe.length === 0 && <div style={{ fontSize: 12, color: '#555', marginTop: 4 }}>Nessuna riga macro: chiedi al coach di inserirla.</div>}
+            {righe.map((r, i) => (
+              <div key={i} style={{ fontSize: 12.5, color: '#1a1a1a', marginTop: 3 }}>
+                {r.nome && <strong style={{ color: '#4d0000' }}>{r.nome} </strong>}
+                <strong>K</strong>{r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
+              </div>
+            ))}
+            {scaduta && (
+              <div style={{ fontSize: 12, color: '#4d0000', fontWeight: 700, marginTop: 6 }}>
+                Programmazione scaduta: contatta il coach per riattivarla.
+              </div>
+            )}
           </div>
-        ))}
-        {scaduta && (
-          <div style={{ fontSize: 12, color: '#4d0000', fontWeight: 700, marginTop: 6 }}>
-            Programmazione scaduta: contatta il coach per riattivarla.
-          </div>
-        )}
-      </div>
+        </div>
+      </Tendina>
     </div>
   );
 }
