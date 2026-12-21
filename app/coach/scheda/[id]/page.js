@@ -5,7 +5,8 @@ import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente } from '../../../../lib/auth';
 import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
-import { nuovaSchedaVuota, pulisciScheda, formattaData, programmiSenzaCarichi } from '../../../../lib/scheda';
+import { nuovaSchedaVuota, pulisciScheda, formattaData, programmiSenzaCarichi, ordinaSchedePerDataProgrammazione } from '../../../../lib/scheda';
+import { dataIsoValida } from '../../../../lib/calendario-coach';
 import { fetchAutenticata } from '../../../../lib/sessione-api';
 import { TESTO_NUOVA_PROGRAMMAZIONE } from '../../../../lib/messaggio-nuova-programmazione';
 import SchedaEditor from '../../../../components/SchedaEditor';
@@ -68,6 +69,12 @@ export default function EditorScheda() {
   const baseUpdatedAtRef = useRef(null);
   const userIdRef = useRef(null);
   const clienteIdRef = useRef(null);
+  // Sync check editor -> calendario: schede del cliente note al
+  // caricamento (per sapere se questa è la più recente) e check
+  // com'era all'ultimo salvataggio riuscito.
+  const schedeClienteRef = useRef([]);
+  const schedeClienteNoteRef = useRef(false);
+  const checkBaseRef = useRef(null);
   const salvataggioInCorsoRef = useRef(null);
   const chiaveInviaRef = useRef(null);
   const invioProgrammazioneInCorsoRef = useRef(false);
@@ -92,6 +99,7 @@ export default function EditorScheda() {
       if (!data) { setErrore('Scheda non trovata.'); return; }
       baseUpdatedAtRef.current = data.updated_at || null;
       clienteIdRef.current = data.cliente_id || null;
+      checkBaseRef.current = JSON.stringify({ data: data.dati?.prossimoCheck?.data || '', ora: data.dati?.prossimoCheck?.ora || '' });
       setDati(data.dati || nuovaSchedaVuota());
       // Programmazione precedente dello stesso cliente (per il tasto
       // Programma A/B/C ↩ in editor): ultima scheda non cestinata
@@ -105,6 +113,8 @@ export default function EditorScheda() {
         if (!schedeCliente.length) {
           schedeCliente = (leggiCache(`coach:${user.id}`)?.schede || []).filter((x) => String(x.cliente_id) === String(data.cliente_id));
         }
+        schedeClienteRef.current = schedeCliente;
+        schedeClienteNoteRef.current = schedeCliente.length > 0;
         const chiave = (x) => `${x.dati?.dataScheda || ''}|${x.created_at || ''}`;
         const precedente = schedeCliente
           .filter((x) => String(x.id) !== String(data.id) && !x.dati?.cestinata && chiave(x) < chiave(data))
@@ -142,6 +152,30 @@ export default function EditorScheda() {
       } catch { /* lettura fallita: si salva come prima */ }
       ({ error } = await supabase.from('schede').update({ dati: pulita, updated_at: new Date().toISOString() }).eq('id', params.id));
       if (error) accoda({ tipo: 'scheda-coach', schedaId: params.id, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+      if (!error && clienteIdRef.current && schedeClienteNoteRef.current) {
+        // Regola Vincenzo: cambiando data/orario del prossimo check
+        // in editor, il calendario si aggiorna da solo e la vecchia
+        // data sparisce. Con programmazione la fonte è prossimoCheck
+        // della scheda più recente: la vecchia riga solo-calendario
+        // del cliente va eliminata (il trigger in migrazione fa lo
+        // stesso lato server, anche per la sync offline).
+        const check = pulita.prossimoCheck || {};
+        const checkJson = JSON.stringify({ data: check.data || '', ora: check.ora || '' });
+        const candidati = schedeClienteRef.current.map((x) => (String(x.id) === String(params.id) ? { ...x, dati: pulita } : x));
+        const ultima = ordinaSchedePerDataProgrammazione(candidati.filter((x) => !x.dati?.cestinata))[0];
+        if (String(ultima?.id) === String(params.id) && (dataIsoValida(check.data) || checkJson !== checkBaseRef.current)) {
+          const { error: erroreCalendario } = await supabase
+            .from('appuntamenti_calendario_coach')
+            .delete()
+            .eq('cliente_id', clienteIdRef.current);
+          if (erroreCalendario) {
+            setSalvataggio('Scheda salvata, calendario non sincronizzato: riprova Salva.');
+            setModificato(true);
+            return false;
+          }
+        }
+        checkBaseRef.current = checkJson;
+      }
     }
     if (error) {
       setSalvataggio('Offline: modifiche salvate sul telefono, sincronizzate al ritorno della rete.');
