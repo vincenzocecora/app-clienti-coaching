@@ -408,6 +408,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const apriInModifica = (giornata) => {
     const nuoviPasti = convertiPastiCalcolatrice(giornata, risolviAlimento)
       .map((pasto) => ({ nome: pasto.nome, alimenti: pasto.alimenti.map((a) => arricchisciAlimento(a)) }));
+    // Riga macro collegata (non il titolo rinominato).
     const rigaSalvata = righe.some((r) => r.nome && r.nome === giornata.riga) ? giornata.riga : (riga.nome || '');
     salvaGiorno(nuoviPasti, rigaSalvata);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -839,7 +840,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-        {onSalvaGiornata && <button type="button" data-bounce="1" onClick={() => onSalvaGiornata(normalizzaGiornataSalvata({ riga: nomeRigaGiorno, target, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })) }, risolviAlimento))} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#3a0000,#4d0000 50%,#3a0000)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>SALVA IN GIORNATE</button>}
+        {onSalvaGiornata && <button type="button" data-bounce="1" onClick={() => onSalvaGiornata(normalizzaGiornataSalvata({ titolo: nomeRigaGiorno, riga: nomeRigaGiorno, target, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })) }, risolviAlimento))} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#3a0000,#4d0000 50%,#3a0000)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>SALVA IN GIORNATE</button>}
         <button type="button" onClick={() => setReportAperto(true)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>REPORT GENERALE</button>
         <button type="button" data-bounce="1" onClick={() => setConfermaTrasferimento(true)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>TRASFERISCI<br />GENERATORE</button>
       </div>
