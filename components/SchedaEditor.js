@@ -474,12 +474,12 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
             position: 'absolute', zIndex: 1000,
             left: Math.max(8, Math.min(popUpPennello.x, (typeof window !== 'undefined' ? window.scrollX + window.innerWidth : 400) - 132)),
             top: popUpPennello.y + 4,
-            width: 108, background: '#fff', border: '2px solid #4d0000', borderRadius: 12,
+            width: 92, background: '#fff', border: 'none', borderRadius: 12,
             boxShadow: '0 12px 32px rgba(0,0,0,.32)', padding: 6, boxSizing: 'border-box',
             display: 'flex', flexDirection: 'column', gap: 6,
           }}
         >
-          <button type="button" className="btn" style={{ width: '100%' }} onClick={() => {
+          <button type="button" className="btn" style={{ width: '100%', fontSize: 12, padding: '7px 4px' }} onClick={() => {
             const esercizio = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei] || {};
             const { nome, kg, repChiuse, settimane, ...resto } = esercizio;
             const copia = JSON.parse(JSON.stringify(resto));
@@ -487,7 +487,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
             try { window.localStorage.setItem('app-clienti-coaching-riga-esercizio-copiata', JSON.stringify(copia)); } catch { /* spazio non disponibile */ }
             chiudiPopUpPennello();
           }}>Copia</button>
-          <button type="button" className="btn btn-invertito-coach" style={{ width: '100%' }} disabled={!rigaCopiata} onClick={() => {
+          <button type="button" className="btn btn-invertito-coach" style={{ width: '100%', fontSize: 12, padding: '7px 4px' }} disabled={!rigaCopiata} onClick={() => {
             if (!rigaCopiata) return;
             const nomeAttuale = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei]?.nome || '';
             const incollata = JSON.parse(JSON.stringify(rigaCopiata));
