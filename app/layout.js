@@ -5,6 +5,7 @@ import Contatti from '../components/Contatti';
 import TransizionePagina from '../components/TransizionePagina';
 import Offline from '../components/Offline';
 import { TimerAllenamentoPopup } from '../components/TimerAllenamento';
+import TestataLogo from '../components/TestataLogo';
 
 export const metadata = {
   title: 'VINCENZO CECORA APP COACHING',
@@ -29,9 +30,7 @@ export default function RootLayout({ children }) {
         <TransizionePagina />
         <Offline />
         <TimerAllenamentoPopup />
-        <header className="header no-stampa">
-          <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
-        </header>
+        <TestataLogo />
         <main className="container">{children}</main>
         <footer className="container no-stampa">
           <Contatti centro />
