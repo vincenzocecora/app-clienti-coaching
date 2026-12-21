@@ -10,6 +10,7 @@ import {
   nomePastoMostrato,
   normalizzaGiornataSalvata,
 } from '../lib/giornate-salvate';
+import { giorniNelMese } from '../lib/date-orari';
 
 // Componente unico GIORNATE SALVATE per Generatore e Calcolatrice:
 // stesse caratteristiche in entrambe le sezioni (tendina chiusa a
@@ -63,7 +64,8 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, marginTop: 14 }}>
           {['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'].map((giorno) => <div key={giorno} style={{ fontSize: 11, fontWeight: 800, color: '#888' }}>{giorno}</div>)}
           {Array.from({ length: (new Date(mese.getFullYear(), mese.getMonth(), 1).getDay() + 6) % 7 }).map((_, i) => <div key={`vuoto-${i}`} />)}
-          {Array.from({ length: new Date(mese.getFullYear(), mese.getMonth() + 1, 0).getDate() }, (_, i) => i + 1).map((giorno) => {
+          {/* Giorni reali: 29 febbraio solo anni bisestili. */}
+          {Array.from({ length: giorniNelMese(mese.getFullYear(), mese.getMonth() + 1) }, (_, i) => i + 1).map((giorno) => {
             const data = new Date(mese.getFullYear(), mese.getMonth(), giorno).toLocaleDateString('en-CA');
             const oggi = data === isoOggi();
             return (

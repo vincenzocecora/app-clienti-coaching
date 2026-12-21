@@ -15,6 +15,7 @@ import {
 import CercaSulWeb from './CercaSulWeb';
 import { erroreNomeAlimentoCreato } from '../lib/alimenti-personalizzati';
 import { pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
+import { dataIsoValida, giorniNelMese as giorniRealiNelMese } from '../lib/date-orari';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
@@ -159,12 +160,12 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
         window.localStorage.removeItem(chiaveVecchia);
       }
       if (salvato && typeof salvato === 'object') {
-        if (/^\d{4}-\d{2}-\d{2}$/.test(salvato.dataSelezionata || '')) setDataSelezionata(salvato.dataSelezionata);
+        if (dataIsoValida(salvato.dataSelezionata)) setDataSelezionata(salvato.dataSelezionata);
         if (Array.isArray(salvato.temporanei)) setTemporanei(salvato.temporanei.filter((a) => a && a.nome));
         if (salvato.apertiPerGiorno && typeof salvato.apertiPerGiorno === 'object') {
           const puliti = {};
           for (const [data, valori] of Object.entries(salvato.apertiPerGiorno)) {
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !valori || typeof valori !== 'object') continue;
+            if (!dataIsoValida(data) || !valori || typeof valori !== 'object') continue;
             puliti[data] = Object.fromEntries(
               Object.entries(valori).filter(([i, v]) => /^\d+$/.test(i) && typeof v === 'boolean'),
             );
@@ -456,28 +457,22 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
 
   const cercaData = () => {
     const testo = ricercaData.trim();
-    let data = null;
+    // Solo date esistenti (31-02 e 29-02 non bisestile escluse,
+    // mai slittamento a marzo): fonte unica lib/date-orari.js.
+    let iso = '';
     let m = testo.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
-    if (m) data = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    if (m) iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
     else {
       m = testo.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-      if (m) data = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (m) iso = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
     }
-    if (!data || Number.isNaN(data.getTime())) {
-      setErroreData('Data non valida: usa GG-MM-AAAA.');
-      return;
-    }
-    // Controlla che giorno/mese esistano davvero (es. 31-02 non deve slittare a marzo).
-    const parti = testo.includes('-') && testo.split('-')[0].length === 4
-      ? testo.split('-').map(Number).reverse()
-      : testo.split(/[-\/.]/).map(Number);
-    if (data.getDate() !== parti[0] || data.getMonth() + 1 !== parti[1] || data.getFullYear() !== parti[2]) {
+    if (!dataIsoValida(iso)) {
       setErroreData('Data non valida: usa GG-MM-AAAA.');
       return;
     }
     setErroreData('');
-    setDataCalendario(isoData(data));
-    setMeseCalendario(isoData(data));
+    setDataCalendario(iso);
+    setMeseCalendario(iso);
   };
 
   const cambiaMeseCalendario = (delta) => {
@@ -540,7 +535,8 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const meseCalendarioData = dataDaIso(meseCalendario);
   const primoDelMese = new Date(meseCalendarioData.getFullYear(), meseCalendarioData.getMonth(), 1);
   const offsetCalendario = (primoDelMese.getDay() + 6) % 7;
-  const giorniNelMese = new Date(meseCalendarioData.getFullYear(), meseCalendarioData.getMonth() + 1, 0).getDate();
+  // Giorni reali del mese: 29 febbraio solo anni bisestili.
+  const giorniNelMese = giorniRealiNelMese(meseCalendarioData.getFullYear(), meseCalendarioData.getMonth() + 1);
   const celleCalendario = Array.from(
     { length: Math.ceil((offsetCalendario + giorniNelMese) / 7) * 7 },
     (_, i) => aggiungiGiorni(primoDelMese, i - offsetCalendario),
