@@ -159,7 +159,9 @@ export const ALIMENTI = [
 }));
 
 
-export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlimentiPersonalizzati }) {
+export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onElimina, onAlimentiPersonalizzati }) {
+  const [dataDiario, setDataDiario] = useState('');
+  const [confermaDiarioOggi, setConfermaDiarioOggi] = useState(false);
   const [salvateAperte, setSalvateAperte] = useState(false);
   const [giornataDaEliminare, setGiornataDaEliminare] = useState(null);
   const risultatoRef = useRef(null);
@@ -167,6 +169,11 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
   const [rigaIdx, setRigaIdx] = useState(0);
   const [scelti, setScelti] = useState({ Colazione: [], Spuntino: [], Pranzo: [], Cena: [] });
   const [risultato, setRisultato] = useState(null);
+  const giornataGenerata = () => ({
+    riga: righe[rigaIdx]?.nome || '', target: null,
+    pasti: PASTI.map((pasto) => ({ pasto, alimenti: (risultato?.generati || []).filter((a) => a.pasto === pasto).map((a) => ({ nome: a.nome, grammi: a.grammi })) })).filter((x) => x.alimenti.length),
+    totali: risultato ? { kcal: risultato.totali.kcal, c: risultato.totali.c, p: risultato.totali.p, g: risultato.totali.g } : null,
+  });
   const [personalizzato, setPersonalizzato] = useState({ nome: '', c: '', p: '', g: '' });
   const extra = dati.alimentiPersonalizzati || [];
   const [ricerca, setRicerca] = useState({});
@@ -483,11 +490,12 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               <span style={{ color: '#888', fontWeight: 400 }}>Scarto: K{formattaScartoPreciso(risultato.totali.kcal - target.kcal)}{'  '}C{formattaScartoPreciso(risultato.totali.c - target.c)}{'  '}P{formattaScartoPreciso(risultato.totali.p - target.p)}{'  '}G{formattaScartoPreciso(risultato.totali.g - target.g)}</span>
               {Math.abs(risultato.totali.kcal - target.kcal) > 80 && <div style={{ marginTop: 6 }}>Con questi alimenti i macro non tornano del tutto: prova ad aggiungere una fonte di {risultato.totali.c < target.c ? 'carboidrati' : risultato.totali.p < target.p ? 'proteine' : 'grassi'} o a cambiare qualche alimento, poi rigenera.</div>}
             </div>
-            {onSalva && <button type="button" className="btn" style={{ marginTop: 12 }} onClick={() => onSalva({
-              riga: riga.nome || '', target,
-              pasti: PASTI.map((pasto) => ({ pasto, alimenti: risultato.generati.filter((a) => a.pasto === pasto).map((a) => ({ nome: a.nome, grammi: a.grammi })) })).filter((x) => x.alimenti.length),
-              totali: { kcal: risultato.totali.kcal, c: risultato.totali.c, p: risultato.totali.p, g: risultato.totali.g },
-            })}>Salva giornata</button>}
+            <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
+              {onSalva && <button type="button" className="btn" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => onSalva(giornataGenerata())}>Salva giornata</button>}
+              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => setConfermaDiarioOggi(true)}>Salva diario oggi</button>}
+              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => { if (dataDiario) onSalvaDiario(giornataGenerata(), dataDiario); else document.getElementById('data-diario-generatore')?.showPicker?.() || document.getElementById('data-diario-generatore')?.focus(); }}>Salva diario in data</button>}
+            </div>
+            {onSalvaDiario && <input id="data-diario-generatore" type="date" value={dataDiario} onChange={(e) => { setDataDiario(e.target.value); if (e.target.value) onSalvaDiario(giornataGenerata(), e.target.value); }} style={{ marginTop: 8, width: '100%', height: 31, fontSize: 13, boxSizing: 'border-box' }} />}
           </div>
         </div>
       )}
@@ -505,6 +513,18 @@ export default function GeneratoreAlimentare({ dati, onSalva, onElimina, onAlime
               ))}
             </div>
           </Tendina>
+        </div>
+      )}
+      {confermaDiarioOggi && (
+        <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
+          <div style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center' }}>
+            <div style={{ fontSize: 18, fontWeight: 800, color: '#000' }}>Salvare nel diario di oggi?</div>
+            <div style={{ fontSize: 12, color: '#888', marginTop: 8 }}>Altri dati segnati nel diario di oggi saranno sovrascritti.</div>
+            <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
+              <button type="button" className="btn secondario" style={{ flex: 1 }} onClick={() => setConfermaDiarioOggi(false)}>Annulla</button>
+              <button type="button" className="btn" style={{ flex: 1 }} onClick={() => { setConfermaDiarioOggi(false); onSalvaDiario(giornataGenerata(), new Date().toLocaleDateString('en-CA')); }}>Conferma</button>
+            </div>
+          </div>
         </div>
       )}
       {giornataDaEliminare !== null && (
