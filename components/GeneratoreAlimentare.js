@@ -517,19 +517,19 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
       )}
       {calendarioDiario && (
         <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
-          <div style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center' }}>
+          <div onTouchStart={(e) => { e.currentTarget.dataset.x = e.touches[0].clientX; }} onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - Number(e.currentTarget.dataset.x || 0); if (Math.abs(dx) > 40) setCalendarioDiario(new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() + (dx < 0 ? 1 : -1), 1)); }} style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 800, color: '#4d0000' }}>
-              <button type="button" className="btn secondario" onClick={() => setCalendarioDiario(new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() - 1, 1))}>‹</button>
+              <button type="button" className="btn calendario-mese" onClick={() => setCalendarioDiario(new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() - 1, 1))}>‹</button>
               <span>{calendarioDiario.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</span>
-              <button type="button" className="btn secondario" onClick={() => setCalendarioDiario(new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() + 1, 1))}>›</button>
+              <button type="button" className="btn calendario-mese" onClick={() => setCalendarioDiario(new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() + 1, 1))}>›</button>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, marginTop: 14 }}>
               {Array.from({ length: new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth() + 1, 0).getDate() }, (_, i) => i + 1).map((giorno) => {
                 const data = new Date(calendarioDiario.getFullYear(), calendarioDiario.getMonth(), giorno).toLocaleDateString('en-CA');
-                return <button key={giorno} type="button" className="btn secondario" style={{ padding: '8px 0' }} onClick={() => { setCalendarioDiario(null); setConfermaDiario(data); }}>{giorno}</button>;
+                return <button key={giorno} type="button" className="btn calendario-giorno" style={{ padding: '8px 0' }} onClick={() => { setCalendarioDiario(null); setConfermaDiario(data); }}>{giorno}</button>;
               })}
             </div>
-            <button type="button" className="btn secondario" style={{ width: '100%', marginTop: 14 }} onClick={() => setCalendarioDiario(null)}>Annulla</button>
+            <button type="button" className="btn calendario-annulla" style={{ width: '100%', marginTop: 14 }} onClick={() => setCalendarioDiario(null)}>Annulla</button>
           </div>
         </div>
       )}

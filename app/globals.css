@@ -469,3 +469,6 @@ div[role="dialog"][aria-modal="true"] button { border-width:1px !important; }
 div[role="dialog"][aria-modal="true"] button { font-size:15px !important; padding:11px 8px !important; }
 div[role="dialog"][aria-modal="true"] button:not(.secondario) { background:linear-gradient(90deg,#3a0000 0%,#4d0000 32%,#4d0000 68%,#3a0000 100%) !important; color:#fff !important; border:1px solid #fff !important; }
 div[role="dialog"][aria-modal="true"] button.secondario { background:#fff !important; color:#000 !important; border:1px solid #4d0000 !important; }
+div[role="dialog"][aria-modal="true"] button.calendario-giorno { background:#e6e6e6 !important; color:#000 !important; border:1px solid #4d0000 !important; }
+div[role="dialog"][aria-modal="true"] button.calendario-mese { background:linear-gradient(90deg,#370000,#4d0000,#370000) !important; color:#fff !important; border:1px solid #fff !important; width:64px !important; }
+div[role="dialog"][aria-modal="true"] button.calendario-annulla { background:linear-gradient(90deg,#370000,#4d0000,#370000) !important; color:#fff !important; border:1px solid #fff !important; }
