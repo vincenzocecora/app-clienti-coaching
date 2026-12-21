@@ -202,10 +202,12 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
 
   // Modifica grammi nel risultato: l'alimento diventa fissato e il
   // generatore riaggiusta solo gli altri non fissati sui macro target.
+  // Anche 0g è fissabile a mano (resta 0g a ogni rigenerazione);
+  // campo vuoto o non valido non fissa nulla.
   const modificaGrammiGenerati = (pasto, nome, valore) => {
     if (!risultato) return;
     const grammi = parseFloat(String(valore).replace(',', '.'));
-    if (!grammi || grammi <= 0) return;
+    if (!Number.isFinite(grammi) || grammi < 0) return;
     const aggiornati = risultato.generati.map((a) => (a.pasto === pasto && a.nome === nome ? { ...a, grammi, fissato: true, grammiFissati: grammi } : a));
     const perPasto = {};
     PASTI.forEach((p) => { perPasto[p] = aggiornati.filter((a) => a.pasto === p); });
