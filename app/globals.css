@@ -329,7 +329,10 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .home-trasparente .riquadro-home.riquadro-alimentazione .titolo-alimentazione{color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#f0d9d9!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .contenuto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;color:#4d0000!important;border:2px solid #4d0000!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{position:relative!important;overflow:hidden!important;isolation:isolate;background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;color:#4d0000!important;border:2px solid #4d0000!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-tasto-alimentazione{position:absolute;left:50%;top:50%;width:58px;height:58px;transform:translate(-50%,-50%);opacity:.16;pointer-events:none}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-tasto-alimentazione svg{display:block;width:100%;height:100%}
+.home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{position:relative;color:#4d0000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)!important;border:1px solid #4d0000!important;color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .titolo-target-alimentazione{color:#fff!important;font-weight:800!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#d9d9d9!important;font-weight:800!important}
