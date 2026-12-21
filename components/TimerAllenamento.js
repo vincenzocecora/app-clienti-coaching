@@ -44,17 +44,20 @@ function RotellaTimer({ valore, valori, onChange, etichetta, bloccata = false })
 }
 
 const btn = { background: '#fff', color: '#4d0000', border: 'none', borderRadius: 5, width: 30, height: 28, fontWeight: 800, cursor: 'pointer', padding: 0, flexShrink: 0 };
+// In barra Allenamento play/reset sono bordeaux con contorno e
+// simboli bianchi (anteprima approvata); nel pop-up restano bianchi.
+const btnBarra = { ...btn, background: '#4d0000', color: '#fff', border: '1.5px solid #fff', boxSizing: 'border-box' };
 
 // Unico tasto switch play/pausa, uguale in barra e pop-up: play
 // parte e compare pausa (due lineette); pausa ferma ai secondi
 // rimasti e compare play. Niente tasto stop. Icone SVG con lo
 // stesso rilievo: pausa in rilievo esattamente come play.
 const rilievoIcona = 'drop-shadow(1px 1.5px 1px rgba(0,0,0,.45)) drop-shadow(-.5px -.5px 0 rgba(255,255,255,.55))';
-function TastoPlayPausa({ stato, altezza = 28, dimensioneIcona = 15 }) {
+function TastoPlayPausa({ stato, altezza = 28, dimensioneIcona = 15, stile, coloreIcona = '#4d0000' }) {
   const inPausa = stato === 'in-corso' || stato === 'finito';
   return (
-    <button type="button" data-bounce="0" onClick={alternaTimer} style={{ ...btn, height: altezza, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} aria-label={inPausa ? 'Pausa timer' : 'Start timer'}>
-      <svg aria-hidden="true" width={dimensioneIcona} height={dimensioneIcona} viewBox="0 0 24 24" fill="#4d0000" style={{ display: 'block', filter: rilievoIcona }}>
+    <button type="button" data-bounce="0" onClick={alternaTimer} style={{ ...btn, ...stile, height: altezza, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} aria-label={inPausa ? 'Pausa timer' : 'Start timer'}>
+      <svg aria-hidden="true" width={dimensioneIcona} height={dimensioneIcona} viewBox="0 0 24 24" fill={coloreIcona} style={{ display: 'block', filter: rilievoIcona }}>
         {inPausa
           ? <><rect x="5" y="4" width="5" height="16" rx="1" /><rect x="14" y="4" width="5" height="16" rx="1" /></>
           : <path d="M7 4.5v15l13-7.5z" />}
@@ -72,7 +75,11 @@ function TastoPlayPausa({ stato, altezza = 28, dimensioneIcona = 15 }) {
 // righe rotella 24) quasi a riempire il riquadro, valori vicini
 // appena accennati, simboli grandi (due punti 16, play/pausa 20,
 // reset 20); margine verticale -10 compensa il padding della
-// barra senza allungarla. Pop-up fuori programmazione invariato.
+// barra senza allungarla. Spazio secondi-play uguale a quello
+// minuti-secondi (gap 4 + due punti larghi 8 + gap 4 = 16:
+// marginLeft 12 sul play oltre al gap 4), play/reset vicini
+// (gap 4) bordeaux con contorno e simboli bianchi.
+// Pop-up fuori programmazione invariato.
 export default function TimerAllenamento() {
   const timer = useTimer();
   useEffect(() => {
@@ -85,10 +92,10 @@ export default function TimerAllenamento() {
   return (
     <span className={finito ? 'timer-allenamento-finito' : undefined} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 42, margin: '-10px 0', borderRadius: 6, padding: '0 2px', background: finito ? undefined : 'transparent' }}>
       <RotellaTimer valore={minuti} valori={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} etichetta="Minuti timer" bloccata={bloccate} onChange={(v) => impostaTimer(v, secondi)} />
-      <span style={{ color: '#fff', fontWeight: 800, fontSize: 16, lineHeight: 1 }}>:</span>
+      <span style={{ color: '#fff', fontWeight: 800, fontSize: 16, lineHeight: 1, width: 8, textAlign: 'center' }}>:</span>
       <RotellaTimer valore={secondi} valori={Array.from({ length: 60 }, (_, n) => n)} etichetta="Secondi timer" bloccata={bloccate} onChange={(v) => impostaTimer(minuti, v)} />
-      <TastoPlayPausa stato={timer.stato} altezza={34} dimensioneIcona={20} />
-      <button type="button" data-bounce="0" onClick={resettaTimer} style={{ ...btn, height: 34, fontSize: 20 }} aria-label="Reset timer">↺</button>
+      <TastoPlayPausa stato={timer.stato} altezza={34} dimensioneIcona={20} stile={{ ...btnBarra, marginLeft: 12 }} coloreIcona="#fff" />
+      <button type="button" data-bounce="0" onClick={resettaTimer} style={{ ...btnBarra, height: 34, fontSize: 20 }} aria-label="Reset timer">↺</button>
     </span>
   );
 }
