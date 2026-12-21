@@ -493,7 +493,7 @@ export default function Cliente() {
               <div style={{ marginTop: 8 }}>
                 {thread.length === 0 && <div style={{ fontSize: 12, color: '#666' }}>Nessun messaggio ancora. Scrivi qui sotto.</div>}
                 {thread.length > 0 && (
-                  <div ref={threadRef} style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 260, overflowY: 'auto' }}>
+                  <div ref={threadRef} style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 260, overflowY: 'auto', border: '2px solid #b4b4b4', borderRadius: 14, padding: 8 }}>
                     {thread.map((msg) => (
                       <div key={msg.id} style={{ alignSelf: msg.lato === 'cliente' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'cliente' ? '#4d0000' : '#fff', border: msg.lato === 'cliente' ? 'none' : '2px solid #4d0000', color: msg.lato === 'cliente' ? '#fff' : '#000', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
                         <div><TestoMessaggioChat testo={msg.testo} /></div>
