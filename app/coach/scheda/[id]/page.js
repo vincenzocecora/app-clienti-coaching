@@ -11,6 +11,10 @@ import { TESTO_NUOVA_PROGRAMMAZIONE } from '../../../../lib/messaggio-nuova-prog
 import SchedaEditor from '../../../../components/SchedaEditor';
 import SchedaView from '../../../../components/SchedaView';
 import TestoMessaggioChat from '../../../../components/TestoMessaggioChat';
+import ConfermaCentrale from '../../../../components/ConfermaCentrale';
+import FiligranaLogo from '../../../../components/FiligranaLogo';
+import PulsanteRefresh from '../../../../components/PulsanteRefresh';
+import { motivoPushNonConsegnata } from '../../../../lib/testo-errori-push';
 
 export default function EditorScheda() {
   const params = useParams();
@@ -244,19 +248,7 @@ export default function EditorScheda() {
       if (Number(push.inviate || 0) > 0) {
         setPopUpInvia({ fase: 'esito', testo: 'Messaggio inviato.' });
       } else {
-        const motivi = {
-          'nessuna-subscription-attiva': 'il cliente non ha le notifiche attive sul telefono',
-          'cliente-non-approvato': 'il cliente non è approvato',
-          'vapid-mancanti': 'chiavi notifiche mancanti sul server',
-          'vapid-non-valide': 'chiavi notifiche del server non valide',
-          'vapid-non-corrispondenti': 'chiavi notifiche del server non corrispondenti',
-          'vapid-subject-non-valido': 'configurazione notifiche del server non valida',
-          'errore-lettura-subscription': 'lettura dispositivi del cliente non riuscita',
-        };
-        const motivo = motivi[push.motivo]
-          || (String(push.motivo || '').startsWith('push-service-')
-            ? `il servizio notifiche ha rifiutato l'invio (${String(push.motivo).replace('push-service-', '')})`
-            : 'motivo sconosciuto');
+        const motivo = motivoPushNonConsegnata(push.motivo, { clienteNonApprovato: 'il cliente non è approvato' });
         setPopUpInvia({
           fase: 'esito',
           testo: `Messaggio salvato in chat, ma notifica non consegnata: ${motivo}.`,
@@ -333,7 +325,7 @@ export default function EditorScheda() {
       <div className="no-stampa barra-fissa barra-editor" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
         <button className="btn btn-salva-invariato" onClick={salva}>Salva</button>
         <button className="btn secondario" onClick={annullaUltima} disabled={storia.length === 0} title="Annulla operazione" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
-        <button className="btn secondario" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
+        <PulsanteRefresh className="btn secondario" dimensioneIcona={32} style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
         <button className="btn secondario" onClick={() => router.push('/coach')}>← Torna al pannello</button>
         <button className="btn secondario" onClick={() => window.print()}>exp</button>
         <span className="etichetta">{salvataggio}</span>
@@ -342,7 +334,7 @@ export default function EditorScheda() {
         <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} programmiPrecedenti={programmiPrecedenti} onEliminaProgrammazione={() => setConfermaEliminaProgrammazione(true)} />
       </div>
       <div style={{ marginTop: 16, position: 'relative' }}>
-        <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.09, pointerEvents: 'none', zIndex: 0 }} />
+        <FiligranaLogo />
         <div className="no-stampa" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
           <h3 style={{ margin: 0, color: '#4d0000' }}>ANTEPRIMA CLIENTE</h3>
           <button type="button" className="btn btn-invertito-coach" aria-expanded={anteprimaClienteVisibile} aria-controls="anteprima-cliente-editor" onClick={() => setAnteprimaClienteVisibile((v) => !v)}>{anteprimaClienteVisibile ? 'Nascondi' : 'Mostra'}</button>
@@ -364,23 +356,23 @@ export default function EditorScheda() {
         {programmiCopiati && <span className="etichetta" style={{ flexBasis: '100%' }}>Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi)</span>}
       </div>
       {confermaEliminaProgrammazione && (
-        <div role="dialog" aria-modal="true" className="no-stampa" style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box' }} onClick={() => setConfermaEliminaProgrammazione(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Elimina programmazione" style={{ width: 'min(100%, 420px)', background: '#fff', color: '#000', border: '1px solid #b4b4b4', borderRadius: 14, padding: 20, boxSizing: 'border-box', boxShadow: '0 12px 36px rgba(0,0,0,.28)' }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ fontSize: 20, fontWeight: 800, color: '#4d0000', textAlign: 'center', marginBottom: 20 }}>Eliminare la programmazione?</div>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0 }} onClick={() => setConfermaEliminaProgrammazione(false)}>Annulla</button>
-              <button type="button" className="btn" style={{ flex: '1 1 0', minWidth: 0 }} onClick={async () => { const { error } = await supabase.from('schede').update({ dati: { ...(datiRef.current || {}), cestinata: true }, updated_at: new Date().toISOString() }).eq('id', params.id); if (!error) router.push('/coach'); else setConfermaEliminaProgrammazione(false); }}>Elimina</button>
-            </div>
-          </div>
-        </div>
+        <ConfermaCentrale
+          className="no-stampa"
+          titolo="Eliminare la programmazione?"
+          testoConferma="Elimina"
+          onAnnulla={() => setConfermaEliminaProgrammazione(false)}
+          onSfondo={() => setConfermaEliminaProgrammazione(false)}
+          onConferma={async () => { const { error } = await supabase.from('schede').update({ dati: { ...(datiRef.current || {}), cestinata: true }, updated_at: new Date().toISOString() }).eq('id', params.id); if (!error) router.push('/coach'); else setConfermaEliminaProgrammazione(false); }}
+        />
       )}
       {popUpInvia && (
         <div
-          className="no-stampa"
-          role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box' }}
+          className="no-stampa popup-invia-coach-sfondo"
+          style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box' }}
           onClick={chiudiPopUpInvia}
         >
           <div
+            className="popup-invia-coach"
             role="dialog"
             aria-modal="true"
             aria-label="Invia notifica nuova programmazione"

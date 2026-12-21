@@ -13,7 +13,11 @@ import GeneratoreAlimentare from '../../../../components/GeneratoreAlimentare';
 import CalcolatriceMacro from '../../../../components/CalcolatriceMacro';
 import DatabaseAlimenti from '../../../../components/DatabaseAlimenti';
 import Contatti from '../../../../components/Contatti';
+import FiligranaLogo from '../../../../components/FiligranaLogo';
+import PulsanteRefresh from '../../../../components/PulsanteRefresh';
 import { caricaTutteLeRighe } from '../../../../lib/paginazione-supabase';
+import { risolutoreAlimenti, unisciDatabaseAlimenti } from '../../../../lib/alimenti';
+import { giornataPerDiario, normalizzaGiornataSalvata } from '../../../../lib/giornate-salvate';
 import { avvisaCoach } from '../../../../lib/notifica-coach-client';
 
 export default function SchedaCliente() {
@@ -369,6 +373,49 @@ export default function SchedaCliente() {
     setDati({ ...base, alimentiPersonalizzati });
     setModificato(true);
   };
+  // Handler giornate salvate condivisi e nominati: Generatore e
+  // Calcolatrice ricevono gli stessi, con lo stesso schema unico
+  // (snapshot nutrizionale + grammi esatti) normalizzato qui una
+  // volta sola, anche per le vecchie giornate senza snapshot.
+  const risolviAlimentoScheda = (base) => risolutoreAlimenti(
+    unisciDatabaseAlimenti(base?.alimentiPersonalizzati || [], []),
+  );
+  const salvaGiornataSalvata = (giornata) => {
+    const base = datiRef.current || dati;
+    if (!base) return;
+    setDati({
+      ...base,
+      giornateAlimentari: [
+        ...(base.giornateAlimentari || []),
+        normalizzaGiornataSalvata(giornata, risolviAlimentoScheda(base)),
+      ],
+    });
+    setModificato(true);
+  };
+  const eliminaGiornataSalvata = (indice) => {
+    const base = datiRef.current || dati;
+    if (!base) return;
+    setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== indice) });
+    setModificato(true);
+  };
+  const rinominaGiornataSalvata = (indice, nome) => {
+    const base = datiRef.current || dati;
+    if (!base) return;
+    setDati({
+      ...base,
+      giornateAlimentari: (base.giornateAlimentari || []).map((g, j) => (j === indice
+        ? normalizzaGiornataSalvata({ ...g, riga: nome }, risolviAlimentoScheda(base))
+        : g)),
+    });
+    setModificato(true);
+  };
+  const salvaGiornataNelDiario = (giornata, data) => {
+    const base = datiRef.current || dati;
+    if (!base) return;
+    const diario = { ...(base.diarioAlimentare || {}) };
+    diario[data] = giornataPerDiario(giornata, risolviAlimentoScheda(base));
+    aggiornaDiarioAlimentare(diario);
+  };
 
   if (errore) return <div className="errore">{errore}</div>;
   if (!dati) return <p>Caricamento…</p>;
@@ -378,7 +425,7 @@ export default function SchedaCliente() {
   if (bloccoScaduto) {
     return (
       <div style={{ textAlign: 'center', padding: '36px 18px 24px', position: 'relative', zIndex: 1 }}>
-        <Filigrana />
+        <FiligranaLogo />
         <h1 style={{ color: '#4d0000', fontSize: 28, lineHeight: 1.2, margin: '0 0 18px' }}>PROGRAMMAZIONE<br />SCADUTA</h1>
         <p style={{ fontSize: 16, lineHeight: 1.55, color: '#333', maxWidth: 420, margin: '0 auto 26px' }}>
           Sono passati più di 10 giorni dalla data del tuo check.<br />
@@ -398,17 +445,17 @@ export default function SchedaCliente() {
     const numeri = { dati: [1], macro: [2, 3], allenamento: [4, 5, 6, 7] };
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)' }}>
-        <Filigrana />
+        <FiligranaLogo />
         <div className="no-stampa" style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <button type="button" onClick={() => apriSezione(null)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           {sezione === 'allenamento' && <TimerAllenamento />}
-          <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
+          <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
         </div>
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative' }}>
           <NomeData dati={dati} destra={sezione === 'generatore' ? (
-            <button type="button" onClick={(e) => { const el = e.currentTarget; el.classList.remove('tasto-bounce'); void el.offsetWidth; el.classList.add('tasto-bounce'); setTimeout(() => el.classList.remove('tasto-bounce'), 400); window.dispatchEvent(new Event('generatore-reset')); }} style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Reset</button>
+            <button type="button" data-bounce="1" onClick={() => window.dispatchEvent(new Event('generatore-reset'))} style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Reset</button>
           ) : null} />
-          {sezione === 'consigli' ? <ConsigliElenchi dati={dati} chiaveCondivisa={userId} /> : sezione === 'generatore' ? <GeneratoreAlimentare dati={dati} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalva={(giornata) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: [...(base.giornateAlimentari || []), giornata] }); setModificato(true); }} onSalvaDiario={(giornata, data) => { const base = datiRef.current || dati; const diario = { ...(base.diarioAlimentare || {}) }; diario[data] = { rigaNome: giornata.riga || '', pasti: ['COLAZIONE','PRANZO','CENA','SPUNTINO'].map((nome) => ({ nome, alimenti: (giornata.pasti.find((x) => x.pasto.toUpperCase() === nome)?.alimenti || []) })) }; aggiornaDiarioAlimentare(diario); }} onRinomina={(i, nome) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).map((g, j) => j === i ? { ...g, riga: nome } : g) }); setModificato(true); }} onElimina={(i) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== i) }); setModificato(true); }} /> : sezione === 'calcolatrice' ? <CalcolatriceMacro dati={dati} schedeCliente={schedeCliente} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornate={(giornata) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: [...(base.giornateAlimentari || []), giornata] }); setModificato(true); }} onRinominaGiornate={(i, nome) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).map((g, j) => j === i ? { ...g, riga: nome } : g) }); setModificato(true); }} onEliminaGiornate={(i) => { const base = datiRef.current || dati; setDati({ ...base, giornateAlimentari: (base.giornateAlimentari || []).filter((_, j) => j !== i) }); setModificato(true); }} onSalvaDiario={(giornata, data) => { const base = datiRef.current || dati; const diario = { ...(base.diarioAlimentare || {}) }; diario[data] = { rigaNome: giornata.riga || '', pasti: ['COLAZIONE','PRANZO','CENA','SPUNTINO'].map((nome) => ({ nome, alimenti: (giornata.pasti.find((x) => x.pasto.toUpperCase() === nome)?.alimenti || []) })) }; aggiornaDiarioAlimentare(diario); }} /> : (
+          {sezione === 'consigli' ? <ConsigliElenchi dati={dati} chiaveCondivisa={userId} /> : sezione === 'generatore' ? <GeneratoreAlimentare dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} /> : sezione === 'calcolatrice' ? <CalcolatriceMacro dati={dati} schedeCliente={schedeCliente} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} /> : (
             <>
               {sezione === 'allenamento' && (
                 <>
@@ -436,13 +483,13 @@ export default function SchedaCliente() {
   // Menu della scheda: tre bottoni affiancati + prossimo check sotto.
   return (
     <div>
-      <Filigrana />
+      <FiligranaLogo />
       <div className="no-stampa" style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <button className="btn secondario" style={{ background: 'transparent', height: 30, minHeight: 30, padding: '4px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center' }} onClick={() => router.push('/cliente')}>← TORNA AD HOME</button>
-          <button type="button" aria-label="Vai a INFO" onClick={(e) => { e.currentTarget.classList.remove('tasto-bounce'); void e.currentTarget.offsetWidth; e.currentTarget.classList.add('tasto-bounce'); setTimeout(() => { window.location.href = '/info'; }, 350); }} style={{ flex: 1, textAlign: 'center', lineHeight: 1.05, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}><div style={{ fontSize: 17, fontWeight: 800, letterSpacing: 0.5, background: 'linear-gradient(90deg,#2d0000,#6e0000,#2d0000)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>VINCENZO CECORA</div><div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 2, background: 'linear-gradient(90deg,#787878,#d2d2d2,#787878)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>APP COACHING</div></button>
+          <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.push('/info')} style={{ flex: 1, textAlign: 'center', lineHeight: 1.05, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}><div style={{ fontSize: 17, fontWeight: 800, letterSpacing: 0.5, background: 'linear-gradient(90deg,#2d0000,#6e0000,#2d0000)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>VINCENZO CECORA</div><div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 2, background: 'linear-gradient(90deg,#787878,#d2d2d2,#787878)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>APP COACHING</div></button>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <button type="button" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
+            <PulsanteRefresh style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }} />
           </div>
         </div>
         <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', margin: '0 -12px 12px' }} />
@@ -542,13 +589,6 @@ function IconaCalcolatrice() {
     <svg viewBox="0 0 24 24" width="21" height="23" {...trattoIconaSotto} aria-hidden="true">
       <rect x="5" y="2.5" width="14" height="19" rx="1.5" /><path d="M8.5 6h7M8.5 11h.1M12 11h.1M15.5 11h.1M8.5 14.5h.1M12 14.5h.1M15.5 14.5h.1M8.5 18h.1M12 18h.1M15.5 18h.1" strokeWidth="2.2" />
     </svg>
-  );
-}
-
-// Logo grande al centro in filigrana sullo sfondo, dietro al contenuto.
-function Filigrana() {
-  return (
-    <img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(72vw, 420px)', opacity: 0.09, pointerEvents: 'none', zIndex: 0 }} />
   );
 }
 

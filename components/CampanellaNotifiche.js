@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchAutenticata } from '../lib/sessione-api';
+import { registrazioneServiceWorker } from '../lib/notifiche-service-worker';
+import { attivaSubscriptionSicura } from '../lib/notifiche-subscription-client';
+import { azzeraNumerino } from '../lib/numerino-client';
 
 // Campanella notifiche ricostruita da zero (2026-12-18).
 // Home cliente, destra di Aggiorna: bounce al tocco, attiva normale,
@@ -10,8 +13,9 @@ import { fetchAutenticata } from '../lib/sessione-api';
 // Scelta persistente account+dispositivo sul server (una tabella,
 // notifiche_dispositivi) e ricordata sul telefono per il primo paint
 // senza flash: logout, app chiusa e refresh non la azzerano.
-// Chiave pubblica VAPID sempre dal server, subscription ricreata
-// fresca a ogni attivazione esplicita: niente subscription vecchie
+// Chiave pubblica VAPID sempre dal server, subscription sostituita
+// in sicurezza (conferma server o rollback, mai cancellazione
+// anticipata di quella funzionante): niente subscription vecchie
 // con chiavi precedenti. iPhone: app in schermata Home (iOS 16.4+).
 
 function IconaCampanella({ sbarrata }) {
@@ -85,20 +89,27 @@ function chiaveInByte(base64Url) {
   return Uint8Array.from([...grezzo].map((c) => c.charCodeAt(0)));
 }
 
-async function registrazioneSW() {
-  let registrazione = await navigator.serviceWorker.getRegistration('/');
-  if (!registrazione) {
-    registrazione = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
-  } else {
-    registrazione.update().catch(() => { /* resta il worker attuale */ });
-  }
-  await navigator.serviceWorker.ready;
-  registrazione = await navigator.serviceWorker.getRegistration('/') || registrazione;
-  if (!('pushManager' in registrazione)) throw new Error('Questo browser non supporta le notifiche.');
-  return registrazione;
+// Registrazione SW dall'helper unico condiviso con Offline.
+const registrazioneSW = () => registrazioneServiceWorker({ richiediPush: true });
+
+// Specchio coach check 20 non riuscito ma campanella salvata: la
+// risposta lo dice in un campo distinto (coachCheck20 /
+// coachCheck20Cap / stato riparabile) e qui si riprova una sola
+// volta la stessa azione, senza cambiare icona né pop-up. Se anche
+// il retry fallisce, la sincronizzazione successiva ripara dallo
+// stato server. Per il cliente questi campi sono assenti: nessun
+// retry, comportamento invariato.
+function specchioDaRiprovare(dati) {
+  if (!dati || typeof dati !== 'object') return false;
+  if (dati.coachCheck20?.specchiato === false) return true;
+  if (dati.coachCheck20?.riparabile === true
+    && dati.coachCheck20?.sincronizzato === false) return true;
+  const cap = dati.coachCheck20Cap;
+  if (cap && Number(cap.specchiati) < Number(cap.spenti)) return true;
+  return false;
 }
 
-async function chiamaApi(corpo, userId, endpoint = '/api/cliente/notifiche') {
+async function chiamaApi(corpo, userId, endpoint = '/api/cliente/notifiche', riprovaSpecchio = true) {
   const risposta = await fetchAutenticata(endpoint, {
     method: 'POST',
     cache: 'no-store',
@@ -111,24 +122,19 @@ async function chiamaApi(corpo, userId, endpoint = '/api/cliente/notifiche') {
     errore.motivo = dati.motivo || null;
     throw errore;
   }
+  if (riprovaSpecchio && specchioDaRiprovare(dati)) {
+    return chiamaApi(corpo, userId, endpoint, false).catch(() => dati);
+  }
   return dati;
 }
 
-// Subscription fresca con la chiave pubblica del server: la vecchia
-// viene sempre disiscritta prima. È il punto che elimina subscription
-// create con chiavi precedenti o copie Home riaggiunte.
-async function subscriptionFresca(chiavePubblica) {
-  if (!chiavePubblica) throw new Error('Notifiche non ancora configurate sul server.');
-  const registrazione = await registrazioneSW();
-  const esistente = await registrazione.pushManager.getSubscription();
-  if (esistente) {
-    try { await esistente.unsubscribe(); } catch { /* ricrea comunque */ }
-  }
-  return registrazione.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: chiaveInByte(chiavePubblica),
-  });
-}
+// Subscription con la chiave pubblica del server, sostituzione
+// sicura (lib/notifiche-subscription-client.js): stessa chiave =
+// riuso confermato dal server senza cancellare quella funzionante;
+// chiave diversa o ricreazione = fresca con rollback alla vecchia
+// se creazione/salvataggio falliscono. Elimina subscription create
+// con chiavi precedenti o copie Home riaggiunte senza mai lasciare
+// il telefono senza subscription per un errore transitorio.
 
 function tokenRichiesta(userId) {
   const chiave = `notifiche-richiesta-token:${userId}`;
@@ -177,7 +183,7 @@ export default function CampanellaNotifiche({
 
   const mostraPopUp = useCallback((testo, dettaglio = '') => {
     if (testo === 'notifiche disattivate') {
-      try { navigator.clearAppBadge?.().catch(() => {}); } catch { /* non supportato */ }
+      azzeraNumerino();
     }
     setPopUp({ testo, dettaglio });
     clearTimeout(timerPopUp.current);
@@ -196,17 +202,25 @@ export default function CampanellaNotifiche({
     setAttive(leggiScelta(userId) === 'attive' && permessoConcesso());
   }, [userId]);
 
-  const attivaConChiave = useCallback(async (chiavePubblica) => {
-    const subscription = await subscriptionFresca(chiavePubblica);
-    const esito = await chiamaApi({
-      azione: 'attiva',
-      dispositivoId: idDispositivo(),
-      subscription: subscription.toJSON(),
-      userAgent: navigator.userAgent,
-    }, userId, endpoint);
-    if (esito?.ok !== true || esito?.salvata !== true) {
-      throw new Error('Salvataggio notifiche non confermato dal server.');
-    }
+  const attivaConChiave = useCallback(async (chiavePubblica, { forzaFresca = false } = {}) => {
+    if (!chiavePubblica) throw new Error('Notifiche non ancora configurate sul server.');
+    const registrazione = await registrazioneSW();
+    await attivaSubscriptionSicura({
+      registrazione,
+      chiavePubblicaByte: chiaveInByte(chiavePubblica),
+      forzaFresca,
+      salva: async (subscription) => {
+        const esito = await chiamaApi({
+          azione: 'attiva',
+          dispositivoId: idDispositivo(),
+          subscription,
+          userAgent: navigator.userAgent,
+        }, userId, endpoint);
+        if (esito?.ok !== true || esito?.salvata !== true) {
+          throw new Error('Salvataggio notifiche non confermato dal server.');
+        }
+      },
+    });
   }, [userId, endpoint]);
 
   // Riallineamento semplice a ingresso/refresh/ritorno online:
@@ -279,7 +293,7 @@ export default function CampanellaNotifiche({
       }
       if (!permessoConcesso()) { setAttive(false); return; }
       if (stato.ricrea || !stato.endpointPresente) {
-        await attivaConChiave(stato.chiavePubblica);
+        await attivaConChiave(stato.chiavePubblica, { forzaFresca: stato.ricrea === true });
       } else {
         const registrazione = await registrazioneSW();
         const sub = await registrazione.pushManager.getSubscription();
@@ -425,9 +439,17 @@ export default function CampanellaNotifiche({
 
   return (
     <span style={{ position: 'relative', display: 'inline-flex' }}>
+      {/* Bounce locale, fuori dal gestore globale (data-bounce="0"):
+          l'attivazione chiama Notification.requestPermission() e
+          deve partire dal tocco vero, senza il ritardo di 320ms e
+          il click rigiocato del gestore unico, che su iPhone
+          rischia di perdere il gesto utente per il permesso. Il
+          bounce resta quello di sempre, anche quando la scelta
+          parte dal riquadro SI/NO. */}
       <button
         key={bounce}
         type="button"
+        data-bounce="0"
         className={bounce ? 'tasto-bounce' : undefined}
         onClick={() => eseguiScelta(!attive)}
         disabled={inCorso}
@@ -453,7 +475,7 @@ export default function CampanellaNotifiche({
         <span
           className="richiesta-notifiche-sfondo"
           data-no-pull-refresh="1"
-          role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 450, background: 'rgba(26,0,0,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box', touchAction: 'none', overscrollBehavior: 'none' }}
+          style={{ position: 'fixed', inset: 0, zIndex: 450, background: 'rgba(26,0,0,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, boxSizing: 'border-box', touchAction: 'none', overscrollBehavior: 'none' }}
         >
           <span
             className="richiesta-notifiche"

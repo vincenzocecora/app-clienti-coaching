@@ -1,17 +1,46 @@
 'use client';
 
-// Conferma centrale nello stile fisso "Salvare nel diario":
-// nessun bordo esterno, Annulla bianco/bordo sottile bordeaux,
-// Conferma bordeaux sfumato più scuro ai lati.
-export default function ConfermaCentrale({ titolo, sottotitolo, onAnnulla, onConferma }) {
+// Unico pop-up centrale di conferma dell'app, stile fisso approvato
+// "Salvare nel diario" (regola Vincenzo 2026-12-21): riquadro bianco
+// senza bordo esterno, Annulla bianco con bordo bordeaux sottile e
+// testo nero, Conferma/Elimina bordeaux sfumato più scuro ai lati
+// con testo bianco e rigo bianco sottile. Lo stile vive nelle classi
+// .popup-centrale* di app/globals.css: niente stili inline e niente
+// regole globali su div[role="dialog"], così i pop-up complessi
+// (calendario coach, Invia programmazione, richiesta notifiche)
+// restano fuori da questo stile e tengono il loro.
+//
+// children facoltativo tra sottotitolo e tasti (es. campo rinomina);
+// titoloNero per i titoli neri approvati (es. giornate salvate).
+// onSfondo facoltativo: chiamato solo toccando fuori dal riquadro.
+export default function ConfermaCentrale({
+  titolo,
+  sottotitolo,
+  testoAnnulla = 'Annulla',
+  testoConferma = 'Conferma',
+  onAnnulla,
+  onConferma,
+  onSfondo,
+  className,
+  disabilitato = false,
+  titoloNero = false,
+  children,
+}) {
   return (
-    <div role="dialog" aria-modal="true" aria-label={titolo} style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
-      <div style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center', boxSizing: 'border-box' }}>
-        <div style={{ fontWeight: 800, color: '#4d0000', fontSize: 18 }}>{titolo}</div>
-        {sottotitolo && <div style={{ fontSize: 12, color: '#888', marginTop: 8 }}>{sottotitolo}</div>}
-        <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-          <button type="button" onClick={onAnnulla} style={{ flex: 1, background: '#fff', color: '#000', border: '1px solid #4d0000', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Annulla</button>
-          <button type="button" onClick={onConferma} style={{ flex: 1, background: 'linear-gradient(90deg,#3a0000,#4d0000 50%,#3a0000)', color: '#fff', border: 'none', borderRadius: 9, padding: '11px 8px', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>Conferma</button>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={titolo}
+      className={className ? `popup-centrale ${className}` : 'popup-centrale'}
+      onClick={onSfondo ? (e) => { if (e.target === e.currentTarget) onSfondo(); } : undefined}
+    >
+      <div className="popup-centrale-riquadro">
+        <div className={titoloNero ? 'popup-centrale-titolo popup-centrale-titolo-nero' : 'popup-centrale-titolo'}>{titolo}</div>
+        {sottotitolo && <div className="popup-centrale-sottotitolo">{sottotitolo}</div>}
+        {children}
+        <div className="popup-centrale-azioni">
+          <button type="button" className="popup-centrale-annulla" onClick={onAnnulla} disabled={disabilitato}>{testoAnnulla}</button>
+          <button type="button" className="popup-centrale-conferma" onClick={onConferma} disabled={disabilitato}>{testoConferma}</button>
         </div>
       </div>
     </div>

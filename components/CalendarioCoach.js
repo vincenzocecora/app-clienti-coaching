@@ -6,6 +6,7 @@ import {
   isoDaData, oraValida, ORARI_MEZZORA, promemoriaGiaInviato,
   nomeCalendarioValido, suggerimentiClientiCalendario, spostaMese,
 } from '../lib/calendario-coach';
+import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 
 const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
 const MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
@@ -152,11 +153,7 @@ export default function CalendarioCoach({
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState(false);
   const [adesso, setAdesso] = useState(() => new Date()); // per il nome grigio degli appuntamenti passati
-  useEffect(() => {
-    const chiudi = (e) => { if (!e.target.closest('[data-popup-sul-posto]')) { setPopupOra(null); setConfermaEliminaId(null); setMenuClienteId(null); } };
-    document.addEventListener('mousedown', chiudi); document.addEventListener('touchstart', chiudi);
-    return () => { document.removeEventListener('mousedown', chiudi); document.removeEventListener('touchstart', chiudi); };
-  }, []);
+  useChiusuraClickFuori(() => { setPopupOra(null); setConfermaEliminaId(null); setMenuClienteId(null); });
   useEffect(() => {
     const timer = setInterval(() => setAdesso(new Date()), 30000);
     return () => clearInterval(timer);
@@ -770,10 +767,12 @@ export default function CalendarioCoach({
             aria-modal="true"
             aria-label="Cambia data appuntamento"
             data-no-pull-refresh
-            role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14, boxSizing: 'border-box' }}
+            className="popup-calendario-coach"
+            style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14, boxSizing: 'border-box' }}
             onClick={() => !salvataggio && setPopupData(null)}
           >
             <div
+              className="popup-calendario-coach-riquadro"
               style={{ background: '#fff', borderRadius: 12, padding: 14, width: '100%', maxWidth: 420, maxHeight: '90dvh', overflowY: 'auto', boxSizing: 'border-box' }}
               onClick={(e) => e.stopPropagation()}
             >

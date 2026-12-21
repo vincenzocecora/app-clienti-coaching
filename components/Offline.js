@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { pendentiOffline, sincronizzaCoda } from '../lib/offline';
+import {
+  creaAggiornatoreServiceWorker,
+  registrazioneServiceWorker,
+} from '../lib/notifiche-service-worker';
 
 // Registra il service worker, mostra solo l'avviso ⚠️ Offline e sincronizza
 // la coda delle modifiche appena la rete torna. Nessun avviso "Di nuovo
@@ -14,19 +18,16 @@ export default function Offline() {
 
   useEffect(() => {
     let registrazioneSW = null;
-    let ultimoAggiornamentoSW = 0;
-    const aggiornaSW = () => {
-      if (!registrazioneSW || Date.now() - ultimoAggiornamentoSW < 5 * 60 * 1000) return;
-      ultimoAggiornamentoSW = Date.now();
-      registrazioneSW.update().catch(() => { /* resta il worker attuale */ });
-    };
+    const aggiornaSWConTetto = creaAggiornatoreServiceWorker(5 * 60 * 1000);
+    const aggiornaSW = () => aggiornaSWConTetto(registrazioneSW);
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
-      // updateViaCache 'none' + update() esplicito a ingresso, ritorno
-      // visibile e focus (con tetto 5 minuti): una copia Home non deve
-      // restare con un service worker vecchio (senza handler push
-      // aggiornato) mentre la campanella risulta attiva.
-      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
-        .then((registrazione) => { registrazioneSW = registrazione; aggiornaSW(); })
+      // Registrazione dall'helper unico condiviso con la campanella
+      // (updateViaCache 'none' + update() esplicito); ritorno
+      // visibile e focus aggiornano con tetto 5 minuti: una copia
+      // Home non deve restare con un service worker vecchio (senza
+      // handler push aggiornato) mentre la campanella risulta attiva.
+      registrazioneServiceWorker()
+        .then((registrazione) => { registrazioneSW = registrazione; })
         .catch(() => { /* offline non disponibile su questo browser */ });
     }
     setOnline(navigator.onLine);
