@@ -13,6 +13,7 @@ import Tendina from '../../components/Tendina';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import TestoMessaggioChat from '../../components/TestoMessaggioChat';
 import ContatoreMessaggioChat from '../../components/ContatoreMessaggioChat';
+import AlimentazioneUnica, { CardAlimentazioneHome } from '../../components/AlimentazioneUnica';
 import { ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO, messaggioChatTroppoLungo } from '../../lib/limite-messaggio-chat';
 import { fetchAutenticata } from '../../lib/sessione-api';
 import { avvisaCoach } from '../../lib/notifica-coach-client';
@@ -104,7 +105,11 @@ function GraficoPeso({ punti }) {
 export default function Cliente() {
   const router = useRouter();
   const [caricamento, setCaricamento] = useState(true);
-  const [schede, setSchede] = useState([]);
+  // Tutte le schede, Cestino incluso: servono all'Alimentazione
+  // unica per le copie canoniche condivise. In HOME si mostrano
+  // solo quelle non cestinate (schede qui sotto).
+  const [schedeTutte, setSchedeTutte] = useState([]);
+  const schede = schedeTutte.filter((x) => !x.dati?.cestinata);
   const [checks, setChecks] = useState([]);
   const [messaggi, setMessaggi] = useState([]);
   const [pesoKg, setPesoKg] = useState('');
@@ -122,12 +127,13 @@ export default function Cliente() {
   const apriVista = (nome) => {
     setVista(nome);
     const url = new URL(window.location.href);
-    if (nome === 'peso') url.searchParams.set('vista', nome);
+    if (['peso', 'generatore', 'calcolatrice'].includes(nome)) url.searchParams.set('vista', nome);
     else url.searchParams.delete('vista');
     window.history.replaceState(null, '', url);
   };
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('vista') === 'peso') setVista('peso');
+    const vistaUrl = new URLSearchParams(window.location.search).get('vista');
+    if (['peso', 'generatore', 'calcolatrice'].includes(vistaUrl)) setVista(vistaUrl);
   }, []);
   const [progAperto, setProgAperto] = useState(false);
   const [chatAperta, setChatAperta] = useState(false);
@@ -234,7 +240,7 @@ export default function Cliente() {
       if (!s.error && !k.error && !m.error) {
         salvaCache(`cliente:${user.id}`, { schede: s.data || [], checks: k.data || [], messaggi: messaggiConLetti });
       }
-      setSchede((s.data || []).filter((x) => !x.dati?.cestinata));
+      setSchedeTutte(s.data || []);
       setChecks(k.data || []);
       setMessaggi(messaggiConLetti);
       setCaricamento(false);
@@ -391,6 +397,21 @@ export default function Cliente() {
   const nuoviCoach = messaggi.filter((m) => m.autore === 'coach' && !m.letto && !nuoviVisti.includes(m.id));
   const pesi = checks.filter((k) => k.peso != null).slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).map((k) => ({ data: k.created_at, peso: Number(k.peso) }));
 
+  // Alimentazione unica fuori dalle programmazioni: Generatore e
+  // Calcolatrice una sola volta in HOME, target macro secondo
+  // programmazione/data, diario/giornate/alimenti unici.
+  if (vista === 'generatore' || vista === 'calcolatrice') {
+    return (
+      <AlimentazioneUnica
+        sezione={vista}
+        userId={userId}
+        schede={schedeTutte}
+        onChiudi={() => apriVista('menu')}
+        onSchedeAggiornate={setSchedeTutte}
+      />
+    );
+  }
+
   // Pagina Andamento peso (pagina nuova a tutto schermo).
   if (vista === 'peso') {
     const attuale = pesi.length ? pesi[pesi.length - 1].peso : null;
@@ -480,6 +501,7 @@ export default function Cliente() {
               </div>
             </Tendina>
           </div>
+          <CardAlimentazioneHome schede={schedeTutte} onApri={apriVista} />
           <button className="riquadro-home" type="button" onClick={() => apriVista('peso')} style={{ background: 'transparent', border: 'none', borderRadius: 10, padding: 14, textAlign: 'left', cursor: 'pointer' }}>
             <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Andamento peso<span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="10" width="48" height="44" rx="10" fill="#d9d9d9" stroke="#4d0000" strokeWidth="3"/><path d="M18 34a14 14 0 0 1 28 0" fill="#f2f2f2" stroke="#4d0000" strokeWidth="3"/><line x1="32" y1="34" x2="42" y2="22" stroke="#c00000" strokeWidth="4" strokeLinecap="round"/><circle cx="32" cy="34" r="4" fill="#4d0000"/></svg></span></div>
             <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Storico dei pesi e grafico dell'andamento</div>
