@@ -318,6 +318,16 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .home-trasparente .riquadro-home:first-child{border:2px solid #fff!important;border-radius:18px!important;overflow:hidden!important}
 .home-trasparente .riquadro-home:first-child>div:last-child{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important}
 .home-trasparente .riquadro-home:first-child>div:last-child span{color:#230000!important}
+/* Alimentazione unica in HOME: stessi colori di Programmazioni
+   (argento/bianco sfumato, titolo bordeaux, didascalia grigia,
+   tasti argento con contorno e scritta bordeaux). Regole proprie
+   della card, nessuna sovrascrittura delle altre sezioni HOME. */
+.home-trasparente .riquadro-home.riquadro-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;border:2px solid #fff!important;border-radius:18px!important;overflow:hidden!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .titolo-alimentazione{color:#4d0000!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#555!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;color:#4d0000!important;border:2px solid #4d0000!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione *{color:#1a1a1a!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione>div:first-child,.home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione strong{color:#4d0000!important}
 .home-trasparente .riquadro-home:has(textarea) textarea{background:#fff!important;color:#000!important;border:2px solid #bebebe!important}
 .home-trasparente .riquadro-home:has(textarea) textarea::placeholder{color:#666!important}
 .home-trasparente .riquadro-home:has(textarea) div[style*="background: rgb(255, 255, 255)"],.home-trasparente .riquadro-home:has(textarea) div[style*="background:#fff"],.home-trasparente .riquadro-home:has(textarea) div[style*="background: rgb(255, 255, 255)"] *{color:#000!important}
