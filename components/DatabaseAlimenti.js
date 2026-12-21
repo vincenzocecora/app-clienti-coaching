@@ -2,15 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { ALIMENTI, cercaAlimenti } from './GeneratoreAlimentare';
-import { arricchisciAlimento } from '../lib/nutrienti';
+import { arricchisciAlimento, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import { formattaData } from '../lib/scheda';
 
 const GRADIENTE = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
-
-function fmtValore(v, decimali = 1) {
-  const n = parseFloat(v) || 0;
-  return n.toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: decimali });
-}
 
 function ValoriDatabase({ alimento }) {
   const a = arricchisciAlimento(alimento);
@@ -92,12 +87,7 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa }) {
     <>
       <button
         type="button"
-        onClick={(e) => {
-          e.currentTarget.classList.remove('tasto-bounce');
-          void e.currentTarget.offsetWidth;
-          e.currentTarget.classList.add('tasto-bounce');
-          setTimeout(() => setAperto(true), 180);
-        }}
+        onClick={() => setAperto(true)}
         style={{ width: '100%', background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer', marginBottom: 12 }}
       >
         DATABASE ALIMENTI
