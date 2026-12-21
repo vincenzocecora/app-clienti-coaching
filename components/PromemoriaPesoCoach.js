@@ -199,7 +199,7 @@ export default function PromemoriaPesoCoach({
                   aria-label={`Orario precedente ${nome}`}
                   disabled={salvataggio}
                   onClick={() => ruota(giorno, -1)}
-                  style={{ width: 22, minWidth: 22, height: 28, background: 'transparent', border: 'none', cursor: 'pointer', color: '#666', fontSize: 15, fontWeight: 800, padding: 0, lineHeight: 1 }}
+                  style={{ width: 22, minWidth: 22, height: 22, background: 'transparent', border: 'none', cursor: 'pointer', color: '#666', fontSize: 15, fontWeight: 800, padding: 0, lineHeight: 1 }}
                 >‹</button>
                 {ORARI_PROMEMORIA_PESO.map((ora) => {
                   const attiva = selezionato && ora === oraSel;
@@ -212,11 +212,11 @@ export default function PromemoriaPesoCoach({
                       disabled={salvataggio}
                       onClick={() => scegli(giorno, ora)}
                       style={{
-                        minWidth: 52, height: 28, borderRadius: 999, cursor: 'pointer', padding: '2px 7px',
+                        minWidth: 52, height: 22, borderRadius: 999, cursor: 'pointer', padding: '2px 7px',
                         border: attiva ? '1px solid #4d0000' : '1px solid transparent',
                         background: attiva ? '#4d0000' : 'transparent',
                         color: attiva ? '#fff' : '#666',
-                        fontSize: 14, fontWeight: attiva ? 800 : 500, lineHeight: 1,
+                        fontSize: 12, fontWeight: attiva ? 800 : 500, lineHeight: 1,
                       }}
                     >{formattaOraPromemoriaPeso(ora)}</button>
                   );
@@ -226,7 +226,7 @@ export default function PromemoriaPesoCoach({
                   aria-label={`Orario successivo ${nome}`}
                   disabled={salvataggio}
                   onClick={() => ruota(giorno, 1)}
-                  style={{ width: 22, minWidth: 22, height: 28, background: 'transparent', border: 'none', cursor: 'pointer', color: '#666', fontSize: 15, fontWeight: 800, padding: 0, lineHeight: 1 }}
+                  style={{ width: 22, minWidth: 22, height: 22, background: 'transparent', border: 'none', cursor: 'pointer', color: '#666', fontSize: 15, fontWeight: 800, padding: 0, lineHeight: 1 }}
                 >›</button>
               </div>
             </div>
@@ -273,10 +273,10 @@ export default function PromemoriaPesoCoach({
               key={assegnazione.id}
               style={{
                 display: 'flex', alignItems: 'center', gap: 6, background: '#e6e6e6',
-                border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 6px 7px 10px', marginBottom: 5,
+                border: '1px solid #b4b4b4', borderRadius: 8, padding: '2px 6px 2px 10px', marginBottom: 5, height: 31, boxSizing: 'border-box',
               }}
             >
-              <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: 14, fontWeight: 700, color: '#000', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: 13, fontWeight: 700, color: '#000', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {nomeCliente(cliente)}
               </span>
               <div style={{ position: 'relative', flex: '0 0 auto', display: 'flex' }}>
@@ -301,7 +301,7 @@ export default function PromemoriaPesoCoach({
                     }
                     setErrore('');
                   }}
-                  style={{ width: 32, minWidth: 32, height: 28, background: 'transparent', border: 'none', cursor: 'pointer', color: '#4d0000', fontSize: 18, fontWeight: 800, padding: 0, lineHeight: 1 }}
+                  style={{ width: 32, minWidth: 32, height: 22, background: 'transparent', border: 'none', cursor: 'pointer', color: '#4d0000', fontSize: 18, fontWeight: 800, padding: 0, lineHeight: 1 }}
                 >×</button>
                 {confermaRimuoviId === assegnazione.id && (
                   <div
