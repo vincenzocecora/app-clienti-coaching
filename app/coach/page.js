@@ -998,7 +998,7 @@ export default function Coach() {
       schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata)
     );
     const data = mie[0]?.dati?.prossimoCheck?.data;
-    return data ? new Date(`${data}T00:00:00`).getTime() : Number.POSITIVE_INFINITY;
+    return dataIsoValida(data) ? new Date(`${data}T00:00:00`).getTime() : Number.POSITIVE_INFINITY;
   };
   const clientiAttivi = clientiFiltrati
     .filter((c) => c.stato !== 'disabled' && !String(c.stato || '').startsWith('trashed'))
