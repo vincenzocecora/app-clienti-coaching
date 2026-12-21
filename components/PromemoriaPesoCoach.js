@@ -139,10 +139,10 @@ export default function PromemoriaPesoCoach({
     scegli(giorno, ORARI_PROMEMORIA_PESO[indice]);
   };
 
-  const aggiungi = async () => {
-    if (!clienteSel) { setErrore('Seleziona un cliente attivo.'); return; }
+  const aggiungi = async (id = clienteSel) => {
+    if (!id) { setErrore('Seleziona un cliente attivo.'); return; }
     setErrore(''); setSalvataggio(true);
-    const ok = await onAggiungi(clienteSel, giornoSel, oraSel);
+    const ok = await onAggiungi(id, giornoSel, oraSel);
     setSalvataggio(false);
     if (ok) setClienteSel('');
     else setErrore('Promemoria non salvato. Controlla la connessione e riprova.');
@@ -240,7 +240,7 @@ export default function PromemoriaPesoCoach({
             aria-label="Seleziona cliente attivo"
             value={clienteSel}
             disabled={salvataggio}
-            onChange={(e) => { setClienteSel(e.target.value); setErrore(''); }}
+            onChange={(e) => { setClienteSel(e.target.value); setErrore(''); if (e.target.value) aggiungi(e.target.value); }}
             style={{
               flex: '1 1 auto', minWidth: 0, height: 40, minHeight: 40, boxSizing: 'border-box',
               background: '#fff', color: '#000', border: '1px solid #4d0000', borderRadius: 8,
@@ -252,14 +252,6 @@ export default function PromemoriaPesoCoach({
               <option key={cliente.id} value={cliente.id}>{nomeCliente(cliente)}</option>
             ))}
           </select>
-          <button
-            type="button"
-            className="btn"
-            aria-label="Aggiungi al promemoria peso"
-            disabled={salvataggio || !clienteSel}
-            onClick={aggiungi}
-            style={{ width: 44, minWidth: 44, height: 40, minHeight: 40, padding: 0, fontSize: 18, lineHeight: 1 }}
-          >+</button>
         </div>
 
         <div style={{ fontSize: 15, fontWeight: 800, color: '#000', margin: '12px 0 6px' }}>
