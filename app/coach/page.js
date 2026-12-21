@@ -76,6 +76,11 @@ export default function Coach() {
   const [ricerca, setRicerca] = useState('');
   const [ordinamento, setOrdinamento] = useState('iscrizione');
   const [menuOrdina, setMenuOrdina] = useState(false);
+  useEffect(() => {
+    const chiudi = (e) => { if (!e.target.closest('[data-popup-sul-posto]')) { setSessoPopupId(null); setMenuOrdina(false); } };
+    document.addEventListener('mousedown', chiudi); document.addEventListener('touchstart', chiudi);
+    return () => { document.removeEventListener('mousedown', chiudi); document.removeEventListener('touchstart', chiudi); };
+  }, []);
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [promemoriaPesoAperto, setPromemoriaPesoAperto] = useState(false);
   const promemoriaPesoRipristinatoRef = useRef(false);
@@ -1069,12 +1074,12 @@ export default function Coach() {
               {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <span title="Online adesso" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: '#22c55e', marginRight: 5, verticalAlign: 'middle' }} />} {cliente.nome || cliente.email} ({mieSchede.length}){nuoviCheck > 0 && <span style={{ display: 'inline-block', background: '#e6e6e6', color: '#000', borderRadius: 10, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviCheck} {nuoviCheck === 1 ? 'nuovo' : 'nuovi'}</span>}
             </button>
           </div>
-          <div style={{ position: 'relative' }}>
+          <div data-popup-sul-posto style={{ position: 'relative' }}>
             <button type="button" onClick={() => setSessoPopupId(sessoPopupId === cliente.id ? null : cliente.id)} title="Cambia sesso M/F" aria-label="Cambia sesso M/F" style={{ background: 'none', border: 'none', padding: 0, fontSize: 13, fontWeight: 700, color: '#b4b4b4', cursor: 'pointer' }}>{(cliente.sesso || mieSchede[0]?.dati?.sesso) === 'Donna' ? 'F' : 'M'}</button>
             {sessoPopupId === cliente.id && (
-              <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', zIndex: 50, background: '#fff', border: '2px solid #4d0000', borderRadius: 10, padding: 4, boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
+              <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', zIndex: 50, background: '#f7f7f7', border: '1px solid #b4b4b4', borderRadius: 10, padding: 4, boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
                 {['Uomo', 'Donna'].map((sx) => (
-                  <button key={sx} type="button" onClick={() => cambiaSesso(cliente, mieSchede, sx)} style={{ display: 'block', width: 44, height: 32, border: 'none', borderRadius: 7, background: (cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo') === sx ? '#4d0000' : '#fff', color: (cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo') === sx ? '#fff' : '#000', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}>{sx === 'Donna' ? 'F' : 'M'}</button>
+                  <button key={sx} type="button" onClick={() => cambiaSesso(cliente, mieSchede, sx)} style={{ display: 'block', width: 44, height: 32, border: 'none', borderRadius: 7, background: (cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo') === sx ? '#e6e6e6' : '#f7f7f7', color: '#888', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}>{sx === 'Donna' ? 'F' : 'M'}</button>
                 ))}
               </div>
             )}
@@ -1238,13 +1243,13 @@ export default function Coach() {
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
           <button className="btn secondario" onClick={() => window.location.reload()} title="Ricarica pagina" style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></button>
-          <button className="btn secondario" onClick={() => setMenuOrdina(!menuOrdina)} title="Ordina clienti" aria-label="Ordina clienti" aria-expanded={menuOrdina} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(menuOrdina ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 3l4 4H9v9H7V7H4zM16 21l-4-4h3V8h2v9h3z"/></svg></button>
+          <button data-popup-sul-posto className="btn secondario" onClick={() => setMenuOrdina(!menuOrdina)} title="Ordina clienti" aria-label="Ordina clienti" aria-expanded={menuOrdina} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(menuOrdina ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 3l4 4H9v9H7V7H4zM16 21l-4-4h3V8h2v9h3z"/></svg></button>
           {coachId && <CampanellaNotifiche userId={coachId} endpoint="/api/coach/notifiche" altezza={34} />}
           <button className="btn secondario" onClick={esci} style={{ height: 34, minHeight: 34, padding: '0 10px', display: 'flex', alignItems: 'center' }}>Esci</button>
         </div>
       </div>
       <div style={{ position: 'relative', zIndex: 1 }}>
-      {menuOrdina && <div className="card" style={{ position: 'absolute', top: 0, right: 0, zIndex: 200, width: 260, boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
+      {menuOrdina && <div data-popup-sul-posto className="card" style={{ position: 'absolute', top: 0, right: 0, zIndex: 200, width: 260, boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
         <strong>Ordina clienti</strong>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
           <button className="btn secondario" onClick={() => { setOrdinamento('iscrizione'); try { window.localStorage.setItem('ordinamento-clienti','iscrizione'); } catch (e) {} setMenuOrdina(false); }}>Data di iscrizione</button>
