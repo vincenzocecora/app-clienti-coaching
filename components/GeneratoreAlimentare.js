@@ -493,9 +493,9 @@ export default function GeneratoreAlimentare({ dati, onSalva, onSalvaDiario, onE
             <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
               {onSalva && <button type="button" className="btn" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => onSalva(giornataGenerata())}>Salva giornata</button>}
               {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => setConfermaDiario(new Date().toLocaleDateString('en-CA'))}>Salva diario oggi</button>}
-              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => { if (dataDiario) setConfermaDiario(dataDiario); else document.getElementById('data-diario-generatore')?.showPicker?.() || document.getElementById('data-diario-generatore')?.focus(); }}>Salva diario in data</button>}
+              {onSalvaDiario && <button type="button" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => { if (dataDiario) setConfermaDiario(dataDiario); else document.getElementById('data-diario-generatore')?.showPicker?.() || document.getElementById('data-diario-generatore')?.focus(); }}>Salva diario data</button>}
             </div>
-            {onSalvaDiario && <input id="data-diario-generatore" type="date" value={dataDiario} onChange={(e) => { setDataDiario(e.target.value); if (e.target.value) setConfermaDiario(e.target.value); }} style={{ marginTop: 8, width: '100%', height: 31, fontSize: 13, boxSizing: 'border-box' }} />}
+            {onSalvaDiario && <input id="data-diario-generatore" type="date" value={dataDiario} onChange={(e) => { setDataDiario(e.target.value); if (e.target.value) setConfermaDiario(e.target.value); }} style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', width: 1, height: 1 }} />}
           </div>
         </div>
       )}
