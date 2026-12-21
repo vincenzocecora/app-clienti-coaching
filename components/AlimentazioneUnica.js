@@ -39,7 +39,7 @@ const isoOggi = () => {
 // Card Alimentazione nella HOME, stessi colori di Programmazioni:
 // testata su fondo bordeaux con bordo bianco, titolo bianco e logo
 // in rilievo a destra; sotto, riquadro bianco/argento a menu
-// tendina con tasti GENERATORE MACRO/CALCOLATRICE MACRO / DIARIO/
+// tendina con tasti GENERATORE MACRO/CALCOLATRICE MACRO/DIARIO/
 // CONSIGLI E DATABASE e target macro della programmazione
 // attiva oggi. A tendina chiusa resta solo la
 // testata bordeaux, come Programmazioni.
@@ -79,7 +79,7 @@ export function CardAlimentazioneHome({ schede, onApri }) {
         <div className="contenuto-alimentazione" style={{ margin: '0 10px 10px', borderRadius: 12, padding: 10 }}>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('generatore')} style={tasto}>GENERATORE<br />MACRO</button>
-            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}>CALCOLATRICE<br />MACRO / DIARIO</button>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}>CALCOLATRICE<br />MACRO/DIARIO</button>
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('consigli')} style={tasto}>CONSIGLI E<br />DATABASE</button>
           </div>
           <div className="target-alimentazione" style={{ marginTop: 10, borderRadius: 8, padding: '10px 12px' }}>
