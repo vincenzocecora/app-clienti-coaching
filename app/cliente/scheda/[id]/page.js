@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente, esci } from '../../../../lib/auth';
@@ -494,7 +494,7 @@ export default function SchedaCliente() {
     </div>
   );
   return (
-    <div className="menu-scheda">
+    <div>
       <FiligranaLogo />
       <div className="no-stampa" style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', gap: 8, marginBottom: 16, alignItems: 'center', justifyContent: 'space-between' }}>
@@ -504,8 +504,8 @@ export default function SchedaCliente() {
         {separatoreMenu}
         <div style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '14px 12px 12px' }}>
           <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.push('/info')} style={{ width: '100%', textAlign: 'center', lineHeight: 1.08, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}>
-            <div style={{ fontSize: 21, fontWeight: 800, letterSpacing: 0.5, ...testoBiancoSfumato('#9a9a9a') }}>VINCENZO CECORA</div>
-            <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 3, marginTop: 3, ...testoBiancoSfumato('#bcbcbc') }}>APP COACHING</div>
+            <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: 0.5, color: '#fff' }}>VINCENZO CECORA</div>
+            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, color: '#fff' }}>APP COACHING</div>
           </button>
         </div>
         {separatoreMenu}
@@ -567,12 +567,47 @@ function IconaBilanciere() {
   );
 }
 
+// Nome cliente nel MENÙ: più grande, sempre su una riga sola. Se il
+// nome è troppo lungo il testo si ridimensiona quanto basta per
+// entrare con i margini, mai a capo. Misura reale del testo (canvas)
+// alla dimensione piena, ricalcolata a ogni cambio di larghezza.
+const DIMENSIONE_NOME_MENU = 27;
+function NomeClienteMenu({ nome }) {
+  const contenitoreRef = useRef(null);
+  const [dimensione, setDimensione] = useState(DIMENSIONE_NOME_MENU);
+  useLayoutEffect(() => {
+    const contenitore = contenitoreRef.current;
+    if (!contenitore) return undefined;
+    const adatta = () => {
+      const disponibile = contenitore.clientWidth;
+      if (!disponibile) return;
+      const contesto = document.createElement('canvas').getContext('2d');
+      const famiglia = getComputedStyle(contenitore).fontFamily;
+      contesto.font = `800 ${DIMENSIONE_NOME_MENU}px ${famiglia}`;
+      const larghezzaTesto = contesto.measureText(nome.toUpperCase()).width;
+      const nuova = larghezzaTesto > disponibile
+        ? Math.max(10, Math.floor((DIMENSIONE_NOME_MENU * disponibile / larghezzaTesto) * 10) / 10)
+        : DIMENSIONE_NOME_MENU;
+      setDimensione((precedente) => (Math.abs(precedente - nuova) > 0.05 ? nuova : precedente));
+    };
+    adatta();
+    const osservatore = new ResizeObserver(adatta);
+    osservatore.observe(contenitore);
+    return () => osservatore.disconnect();
+  }, [nome]);
+  return (
+    <div ref={contenitoreRef} style={{ width: '100%', fontSize: dimensione, fontWeight: 800, color: '#4d0000', textTransform: 'uppercase', whiteSpace: 'nowrap', textAlign: 'center' }}>{nome}</div>
+  );
+}
+
 // Nome e cognome del cliente e data della programmazione, sempre in alto.
 function NomeData({ dati, destra, centro }) {
   return (
     <div style={{ marginBottom: 12, display: 'flex', justifyContent: centro ? 'center' : 'space-between', alignItems: 'flex-start', gap: 8, textAlign: centro ? 'center' : 'left' }}>
-      <div style={{ minWidth: 0 }}>
-        {dati.clienteNome && <div style={{ fontSize: centro ? 24 : 19, fontWeight: 800, color: '#4d0000', textTransform: centro ? 'uppercase' : 'none' }}>{dati.clienteNome}</div>}
+      <div style={{ minWidth: 0, width: centro ? '100%' : undefined }}>
+        {dati.clienteNome && (centro
+          ? <NomeClienteMenu nome={dati.clienteNome} />
+          : <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>)}
         {dati.dataScheda && <div style={{ fontSize: centro ? 14 : 12.5, color: '#666', marginTop: 1, fontWeight: centro ? 700 : 400 }}>{centro ? formattaData(dati.dataScheda) : `Programmazione del ${formattaData(dati.dataScheda)}`}</div>}
       </div>
       {destra}
