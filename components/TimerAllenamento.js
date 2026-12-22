@@ -13,9 +13,16 @@ import {
   resettaTimer,
   segnaNormaleVisibile,
 } from '../lib/timer-allenamento';
+import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { avviaSincronizzazioneNotificaTimer } from '../lib/notifica-timer-allenamento-client';
 
 function useTimer() {
-  useEffect(() => { caricaTimer(); }, []);
+  useEffect(() => {
+    caricaTimer();
+    // Push fine recupero separata: programma/annulla/suonato sul
+    // server seguendo lo stato timer, anche fuori programmazione.
+    avviaSincronizzazioneNotificaTimer();
+  }, []);
   return useSyncExternalStore(iscriviTimer, fotoTimer, fotoTimer);
 }
 
@@ -46,7 +53,7 @@ function RotellaTimer({ valore, valori, onChange, etichetta, bloccata = false })
 const btn = { background: '#fff', color: '#4d0000', border: 'none', borderRadius: 5, width: 30, height: 28, fontWeight: 800, cursor: 'pointer', padding: 0, flexShrink: 0 };
 // In barra Allenamento play/reset sono bordeaux con contorno e
 // simboli bianchi (anteprima approvata); nel pop-up restano bianchi.
-const btnBarra = { ...btn, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', border: '1.5px solid #fff', boxSizing: 'border-box' };
+const btnBarra = { ...btn, background: GRADIENTE_BORDEAUX, color: '#fff', border: '1.5px solid #fff', boxSizing: 'border-box' };
 
 // Unico tasto switch play/pausa, uguale in barra e pop-up: play
 // parte e compare pausa (due lineette); pausa ferma ai secondi
@@ -169,7 +176,7 @@ export function TimerAllenamentoPopup() {
         gap: 6,
         height: 40,
         boxSizing: 'border-box',
-        background: finito ? undefined : 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)',
+        background: finito ? undefined : GRADIENTE_BORDEAUX,
         color: '#fff',
         borderRadius: 10,
         padding: '6px 8px',

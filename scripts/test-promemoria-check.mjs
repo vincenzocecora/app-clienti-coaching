@@ -1,4 +1,5 @@
-// Test promemoria check separato: testo esatto, finestra
+// Test promemoria check separato: RPC candidati v2 (quella in
+// produzione, confermata), testo esatto, finestra
 // 09:00-11:59 Europe/Rome (ora solare/legale, cambio anno),
 // chat sempre, banner solo campanella attiva, anti-duplicati e
 // retry solo banner. Nessuna rete: admin e push finti.
@@ -53,7 +54,7 @@ function creaAdmin(candidati) {
     log,
     messaggi,
     async rpc(nome, args) {
-      assert.equal(nome, 'promemoria_check_candidati');
+      assert.equal(nome, 'promemoria_check_candidati_v2');
       assert.equal(typeof args.data_target, 'string');
       return { data: candidati, error: null };
     },
@@ -220,6 +221,8 @@ assert.deepEqual(vercel.crons, [
   { path: '/api/cron/promemoria-check', schedule: '0 * * * *' },
   { path: '/api/cron/promemoria-peso', schedule: '*/15 * * * *' },
   { path: '/api/cron/notifica-coach-check-20', schedule: '* * * * *' },
+  { path: '/api/cron/pulizia-frammenti-eliminati', schedule: '0 3 1 */2 *' },
+  { path: '/api/cron/notifica-timer-allenamento', schedule: '* * * * *' },
 ]);
 const rotta = readFileSync(new URL('app/api/cron/promemoria-check/route.js', radice), 'utf8');
 assert.match(rotta, /CRON_SECRET/);
@@ -234,5 +237,21 @@ assert.match(migrazione, /revoke all on public\.promemoria_check_log from public
 assert.match(migrazione, /promemoria_check_candidati/);
 assert.match(migrazione, /p\.stato = 'approved'/);
 assert.equal(/(create|alter|drop) table[^;]*notifiche_dispositivi/i.test(migrazione), false);
+
+// Stessa fonte/precedenza promemoria cliente e avviso coach 20:
+// scheda completa prima, calendario solo senza check completo in
+// scheda; percorsi separati, vecchia RPC v1 rimossa.
+const migrazioneSync = readFileSync(
+  new URL('../supabase/migrations/20261221_sync_check_editor_calendario.sql', import.meta.url),
+  'utf8',
+);
+assert.ok(migrazioneSync.includes('drop function if exists public.promemoria_check_candidati(date);'));
+assert.match(migrazioneSync, /da_scheda as \([\s\S]*?0 as priorita/);
+assert.match(migrazioneSync, /da_calendario as \([\s\S]*?1 as priorita/);
+assert.ok(migrazioneSync.includes("and not ("), 'calendario soppresso con check completo in scheda');
+assert.ok(migrazioneSync.includes('create or replace function public.notifica_coach_check_20_candidati'));
+assert.equal((migrazioneSync.match(/u\.ora_scheda ~ '\^\(\[01\]\?\[0-9\]\|2\[0-3\]\):\[0-5\]\[0-9\]\(\:\[0-5\]\[0-9\]\)\?\$'/g) || []).length, 3, 'coach20: scheda governa solo con orario valido');
+assert.ok(migrazioneSync.includes('grant execute on function public.promemoria_check_candidati_v2(date) to service_role;'));
+assert.ok(migrazioneSync.includes('grant execute on function public.notifica_coach_check_20_candidati(date, date)'));
 
 console.log('test-promemoria-check: ok');

@@ -1,0 +1,171 @@
+import { NextResponse } from 'next/server';
+import { utenteAutorizzato } from '../../../../lib/api-auth';
+import { uuidValido } from '../../../../lib/uuid';
+import { dispositivoNotificheValido } from '../../../../lib/notifiche-campanella-handler';
+import {
+  TABELLA_NOTIFICA_TIMER,
+  scadenzaTimerValida,
+} from '../../../../lib/notifica-timer-allenamento';
+
+// POST /api/timer-allenamento/notifica
+// { azione: 'programma'|'annulla'|'suonato', chiave, dispositivoId,
+//   scadenzaAt }
+// Percorso separato push fine recupero (punto 21): programma la
+// riga dedicata alla scadenza del timer, la annulla a pausa/reset/
+// cambio e la segna suonato-in-app quando il beep in app e' davvero
+// partito. L'invio e' del cron dedicato; qui nessuna push parte e
+// campanella/numerino/chat non sono toccati. Cliente e coach
+// approvati, solo righe proprie (RLS account_id = auth.uid()).
+export const dynamic = 'force-dynamic';
+export const maxDuration = 15;
+
+const COLONNE = 'id, chiave, account_id, dispositivo_id, ruolo, scadenza_at, stato, created_at, updated_at';
+
+// Client utente autenticato prima (policy proprie), admin ripiego
+// se i GRANT service_role mancano: stesso ordine della rotta chat.
+async function conRipiegoAdmin(utente, admin, operazione) {
+  const primo = await operazione(utente);
+  if (!primo.error || !admin) return primo;
+  return operazione(admin);
+}
+
+const erroreDb = (error) => {
+  console.error('Notifica timer DB fallita:', error?.code || '');
+  return NextResponse.json(
+    { errore: 'Notifica timer non riuscita. Riprova.' }, { status: 503 },
+  );
+};
+
+export async function POST(req) {
+  try {
+    return await gestisci(req);
+  } catch (e) {
+    console.error('Notifica timer fallita:', e?.name || 'errore');
+    return NextResponse.json(
+      { errore: 'Notifica timer non riuscita. Riprova.' }, { status: 503 },
+    );
+  }
+}
+
+async function gestisci(req) {
+  const { user, profile, admin, utente, errore } = await utenteAutorizzato(
+    req, { ruoli: ['cliente', 'coach'], stati: ['approved'] },
+  );
+  if (errore) return errore;
+
+  let body;
+  try { body = await req.json(); } catch {
+    return NextResponse.json({ errore: 'Richiesta non valida.' }, { status: 400 });
+  }
+  const azione = String(body?.azione || '');
+  const chiave = String(body?.chiave || '');
+  const dispositivoId = String(body?.dispositivoId || '');
+  if (!['programma', 'annulla', 'suonato'].includes(azione)
+    || !dispositivoNotificheValido(dispositivoId)
+    || (azione !== 'annulla' && !uuidValido(chiave))
+    || (chiave && !uuidValido(chiave))) {
+    return NextResponse.json({ errore: 'Richiesta timer non valida.' }, { status: 400 });
+  }
+
+  if (azione === 'programma') {
+    const scadenzaMs = Date.parse(String(body?.scadenzaAt || ''));
+    if (!scadenzaTimerValida(scadenzaMs)) {
+      return NextResponse.json({ errore: 'Scadenza timer non valida.' }, { status: 400 });
+    }
+    return programma({ user, profile, admin, utente, chiave, dispositivoId, scadenzaMs });
+  }
+
+  // Annulla/suonato: solo righe attive proprie di questo
+  // dispositivo; con chiave, solo quella scadenza (un ack tardivo
+  // non cancella un timer nuovo avviato dopo).
+  const nuovoStato = azione === 'suonato' ? 'suonato-in-app' : 'annullata';
+  const esito = await conRipiegoAdmin(utente, admin, (client) => {
+    let query = client
+      .from(TABELLA_NOTIFICA_TIMER)
+      .update({ stato: nuovoStato, updated_at: new Date().toISOString() })
+      .eq('account_id', user.id)
+      .eq('dispositivo_id', dispositivoId)
+      .in('stato', ['programmata', 'invio']);
+    if (chiave) query = query.eq('chiave', chiave);
+    return query.select(COLONNE);
+  });
+  if (esito.error) return erroreDb(esito.error);
+  return NextResponse.json({
+    ok: true,
+    stato: nuovoStato,
+    aggiornate: (esito.data || []).length,
+  });
+}
+
+async function programma({ user, profile, admin, utente, chiave, dispositivoId, scadenzaMs }) {
+  const scadenzaAt = new Date(scadenzaMs).toISOString();
+
+  // Riprova stessa chiave (reload/rete): stessa riga, niente doppia
+  // programmazione. Riga gia' chiusa: non resuscita, il client
+  // genera una chiave nuova se il timer e' davvero ripartito.
+  const esistente = await conRipiegoAdmin(utente, admin, (client) => client
+    .from(TABELLA_NOTIFICA_TIMER)
+    .select(COLONNE)
+    .eq('chiave', chiave)
+    .maybeSingle());
+  if (esistente.error) return erroreDb(esistente.error);
+  if (esistente.data) {
+    if (esistente.data.account_id !== user.id
+      || esistente.data.dispositivo_id !== dispositivoId) {
+      return NextResponse.json(
+        { errore: 'Chiave timer già usata per un altro invio.' }, { status: 409 },
+      );
+    }
+    return NextResponse.json({
+      ok: true, id: esistente.data.id, stato: esistente.data.stato, duplicato: true,
+    });
+  }
+
+  for (let tentativo = 0; tentativo < 2; tentativo += 1) {
+    // Una sola riga attiva per dispositivo: il nuovo avvio annulla
+    // la precedente (cambio/ripresa), l'indice parziale unico lo
+    // garantisce anche in corsa tra due schede.
+    const annullaPrecedenti = await conRipiegoAdmin(utente, admin, (client) => client
+      .from(TABELLA_NOTIFICA_TIMER)
+      .update({ stato: 'annullata', updated_at: new Date().toISOString() })
+      .eq('account_id', user.id)
+      .eq('dispositivo_id', dispositivoId)
+      .in('stato', ['programmata', 'invio']));
+    if (annullaPrecedenti.error) return erroreDb(annullaPrecedenti.error);
+
+    const inserimento = await conRipiegoAdmin(utente, admin, (client) => client
+      .from(TABELLA_NOTIFICA_TIMER)
+      .insert({
+        chiave,
+        account_id: user.id,
+        dispositivo_id: dispositivoId,
+        ruolo: profile.ruolo,
+        scadenza_at: scadenzaAt,
+        stato: 'programmata',
+      })
+      .select(COLONNE)
+      .single());
+    if (!inserimento.error) {
+      return NextResponse.json({
+        ok: true, id: inserimento.data.id, stato: inserimento.data.stato,
+      });
+    }
+    if (inserimento.error.code !== '23505' || tentativo === 1) {
+      return erroreDb(inserimento.error);
+    }
+    // Corsa con la stessa chiave: chi perde rilegge la riga.
+    const ritrovata = await conRipiegoAdmin(utente, admin, (client) => client
+      .from(TABELLA_NOTIFICA_TIMER)
+      .select(COLONNE)
+      .eq('chiave', chiave)
+      .maybeSingle());
+    if (ritrovata.data?.account_id === user.id) {
+      return NextResponse.json({
+        ok: true, id: ritrovata.data.id, stato: ritrovata.data.stato, duplicato: true,
+      });
+    }
+  }
+  return NextResponse.json(
+    { errore: 'Notifica timer non riuscita. Riprova.' }, { status: 503 },
+  );
+}

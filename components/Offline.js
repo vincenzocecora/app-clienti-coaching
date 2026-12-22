@@ -6,6 +6,7 @@ import {
   creaAggiornatoreServiceWorker,
   registrazioneServiceWorker,
 } from '../lib/notifiche-service-worker';
+import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 
 // Registra il service worker, mostra solo l'avviso ⚠️ Offline e sincronizza
 // la coda delle modifiche appena la rete torna. Nessun avviso "Di nuovo
@@ -113,7 +114,7 @@ export default function Offline() {
         // rete non torna.
         position: 'fixed', left: '50%', transform: 'translateX(-50%)',
         top: 'calc(60px + env(safe-area-inset-top))', zIndex: 500,
-        background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)',
+        background: GRADIENTE_BORDEAUX,
         color: '#fff', fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap',
         border: '1px solid #1a0000', borderRadius: 999, padding: '8px 22px',
         boxShadow: '0 4px 14px rgba(0,0,0,.35)', pointerEvents: 'none',

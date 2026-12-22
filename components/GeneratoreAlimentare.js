@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
+import { numeroNonNegativo, pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
 import { kcalDaMacro } from '../lib/scheda';
 import { arricchisciAlimento } from '../lib/nutrienti';
 import {
@@ -28,6 +28,7 @@ import {
   normalizzaGiornataSalvata,
   unisciAlimentiDuplicati,
 } from '../lib/giornate-salvate';
+import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 
 // Compatibilità: ReportGenerale importa ancora da qui; il database
 // vive in lib/alimenti.js.
@@ -94,13 +95,24 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
     } catch { /* spazio locale pieno o non disponibile: i dati restano in pagina */ }
   }, [statoCaricato, chiaveStato, rigaIdx, scelti, risultato, temporanei, personalizzato]);
 
-  const riga = righe[Math.min(rigaIdx, Math.max(0, righe.length - 1))] || {};
-  const target = {
-    c: parseFloat(riga.carboidrati) || 0,
-    p: parseFloat(riga.proteine) || 0,
-    g: parseFloat(riga.grassi) || 0,
+  // Indice riga sempre in range: se le righe macro diminuiscono
+  // (coach le riduce o stato salvato vecchio), l'indice si riallinea
+  // all'ultima riga esistente invece di puntare fuori.
+  const rigaIdxValido = Math.min(rigaIdx, Math.max(0, righe.length - 1));
+  useEffect(() => {
+    if (statoCaricato && righe.length && rigaIdx !== rigaIdxValido) setRigaIdx(rigaIdxValido);
+  }, [statoCaricato, righe.length, rigaIdx, rigaIdxValido]);
+  const targetDaRiga = (r) => {
+    const t = {
+      c: numeroNonNegativo(r?.carboidrati),
+      p: numeroNonNegativo(r?.proteine),
+      g: numeroNonNegativo(r?.grassi),
+    };
+    t.kcal = kcalDaMacro(t.p, t.c, t.g) || numeroNonNegativo(r?.target);
+    return t;
   };
-  target.kcal = kcalDaMacro(target.p, target.c, target.g) || parseFloat(riga.target) || 0;
+  const riga = righe[rigaIdxValido] || {};
+  const target = targetDaRiga(riga);
 
   const tutti = useMemo(
     () => unisciDatabaseAlimenti(dati.alimentiPersonalizzati || [], temporanei),
@@ -112,8 +124,8 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
   const giornataGenerata = () => normalizzaGiornataSalvata({
     // Titolo e riga macro separati: nascono uguali, la rinomina
     // cambia solo il titolo e la riga resta collegata.
-    titolo: righe[rigaIdx]?.nome || '',
-    riga: righe[rigaIdx]?.nome || '',
+    titolo: righe[rigaIdxValido]?.nome || '',
+    riga: righe[rigaIdxValido]?.nome || '',
     target,
     pasti: PASTI.map((pasto) => ({
       pasto,
@@ -184,6 +196,19 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
     } else setTemporanei(aggiornaElencoAlimenti(temporanei, alimento));
     aggiungi(pasto, alimento.nome, alimento);
     return '';
+  };
+
+  // Cambio riga ON/OFF (punto 16): se la giornata è già generata,
+  // le grammature si ricalcolano subito sulla nuova riga (fissati
+  // esatti come sempre), senza dover premere di nuovo Genera.
+  const cambiaRiga = (indice) => {
+    const nuovoIndice = Math.min(Math.max(0, indice), Math.max(0, righe.length - 1));
+    setRigaIdx(nuovoIndice);
+    if (!risultato?.generati?.length || nuovoIndice === rigaIdxValido) return;
+    const perPasto = {};
+    PASTI.forEach((pasto) => { perPasto[pasto] = risultato.generati.filter((a) => a.pasto === pasto); });
+    const generati = generaGiornata(perPasto, targetDaRiga(righe[nuovoIndice]));
+    setRisultato({ generati, totali: calcolaTotaliAlimenti(generati) });
   };
 
   const calcola = () => {
@@ -261,9 +286,11 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
     setTimeout(() => { if (risultatoRef.current) risultatoRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
   };
 
-  const titolo = { margin: 0, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
+  const titolo = { margin: 0, background: GRADIENTE_BORDEAUX, color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
   const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
   const corpo = { padding: 8 };
+  // Intestazione pasto grigio-bianco unica: selezione alimenti e giornata generata.
+  const intestazionePasto = { fontWeight: 800, fontSize: 14, textTransform: 'uppercase', color: '#4d0000', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) padding-box, linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) border-box', border: '1px solid transparent', borderRadius: 6, padding: '4px 8px', marginBottom: 4 };
 
   if (!righe.length) return <p className="etichetta">Nessuna riga macro nella scheda: chiedi al coach di inserirla.</p>;
 
@@ -275,7 +302,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
           <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>MACRO DA GENERARE</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             {righe.map((r, i) => (
-              <button key={i} type="button" onClick={() => setRigaIdx(i)} style={{ textAlign: 'left', background: '#fff', border: i === rigaIdx ? '6px solid #4d0000' : '1px solid #ccc', borderRadius: 6, padding: '6px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}>
+              <button key={i} type="button" onClick={() => cambiaRiga(i)} style={{ textAlign: 'left', background: '#fff', border: i === rigaIdxValido ? '6px solid #4d0000' : '1px solid #ccc', borderRadius: 6, padding: '6px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}>
                 <strong style={{ color: '#4d0000' }}>{righe.length === 1 && (!r.nome || r.nome.trim().toLowerCase() === 'riga') ? '•' : (r.nome || 'Riga')}</strong>{'  '}<strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
               </button>
             ))}
@@ -283,8 +310,8 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
           <div aria-hidden="true" style={{ borderTop: '2px solid #4d0000', margin: '14px -8px 0' }} />
           <div style={{ fontWeight: 700, fontSize: 13, margin: '14px 0 6px' }}>SELEZIONE ALIMENTI</div>
           {PASTI.map((pasto) => (
-            <div key={pasto} style={{ marginBottom: 10 }}>
-              <div style={{ fontWeight: 800, fontSize: 14, textTransform: 'uppercase', color: '#4d0000', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) padding-box, linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) border-box', border: '1px solid transparent', borderRadius: 6, padding: '4px 8px', marginBottom: 4 }}>{pasto}</div>
+            <div key={pasto} style={{ marginBottom: 10, border: '1px solid #b4b4b4', borderRadius: 10, padding: 6 }}>
+              <div style={intestazionePasto}>{pasto}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, margin: '4px 0' }}>
                 {scelti[pasto].map((nome) => (
                   <SwipeElimina
@@ -328,7 +355,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
             {['c', 'p', 'g'].map((k) => (
               <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={personalizzato[k]} onChange={(e) => setPersonalizzato({ ...personalizzato, [k]: pulisciNumeroNonNegativo(e.target.value) })} style={{ fontSize: 13, padding: '2px 4px', width: 44, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000' }} />
             ))}
-            <button type="button" aria-label="Aggiungi alimento" style={{ background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', height: 31, fontSize: 13, fontWeight: 800, cursor: 'pointer' }} onClick={() => {
+            <button type="button" aria-label="Aggiungi alimento" style={{ background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', height: 31, fontSize: 13, fontWeight: 800, cursor: 'pointer' }} onClick={() => {
               const errore = erroreNomeAlimentoCreato(personalizzato.nome, extra);
               if (errore) { setErrorePersonalizzato(errore); return; }
               if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(extra, creaAlimentoPersonalizzato(personalizzato)));
@@ -352,7 +379,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
               if (!items.length) return null;
               return (
                 <div key={pasto} style={{ marginBottom: 8 }}>
-                  <div style={{ fontWeight: 800, fontSize: 14, textTransform: 'uppercase', color: '#4d0000', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) padding-box, linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) border-box', border: '1px solid transparent', borderRadius: 6, padding: '4px 8px', marginBottom: 4 }}>{pasto}</div>
+                  <div style={intestazionePasto}>{pasto}</div>
                   {items.map((a, i) => (
                     <SwipeElimina
                       key={`${a.nome}-${a.grammi}-${a.fissato ? 'fissato' : 'libero'}`}
@@ -380,7 +407,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
                 </div>
               );
             })}
-            <div style={{ background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 6, padding: 9, marginTop: 10, fontSize: 13, color: '#000' }}>
+            <div style={{ background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', border: '1px solid #b4b4b4', borderRadius: 6, padding: 9, marginTop: 10, fontSize: 13, color: '#000' }}>
               <span style={{ color: '#000' }}><strong>Totali:</strong> <strong>K</strong>{formattaInteroPreciso(risultato.totali.kcal)}{'  '}<strong>C</strong>{formattaInteroPreciso(risultato.totali.c)}{'  '}<strong>P</strong>{formattaInteroPreciso(risultato.totali.p)}{'  '}<strong>G</strong>{formattaInteroPreciso(risultato.totali.g)}</span><br />
               <span style={{ color: '#4d0000' }}><strong>Target:</strong> <strong>K</strong>{target.kcal}{'  '}<strong>C</strong>{target.c}{'  '}<strong>P</strong>{target.p}{'  '}<strong>G</strong>{target.g}</span><br />
               <span style={{ color: '#888', fontWeight: 400 }}>Scarto: K{formattaScartoPreciso(risultato.totali.kcal - target.kcal)}{'  '}C{formattaScartoPreciso(risultato.totali.c - target.c)}{'  '}P{formattaScartoPreciso(risultato.totali.p - target.p)}{'  '}G{formattaScartoPreciso(risultato.totali.g - target.g)}</span>

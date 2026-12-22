@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 const radice = new URL('../', import.meta.url);
 const pagina = readFileSync(new URL('app/coach/scheda/[id]/page.js', radice), 'utf8');
 const css = readFileSync(new URL('app/globals.css', radice), 'utf8');
+const filigranaLogo = readFileSync(new URL('components/FiligranaLogo.js', radice), 'utf8');
 
 assert.ok(pagina.includes('const [anteprimaClienteVisibile, setAnteprimaClienteVisibile] = useState(false);'), 'anteprima nascosta all apertura');
 assert.ok(pagina.includes('>ANTEPRIMA CLIENTE</h3>'), 'titolo esatto');
@@ -20,10 +21,13 @@ assert.ok(
   'contenuto mostrato/nascosto dal tasto',
 );
 assert.ok(pagina.includes('<SchedaView dati={dati} senzaIntestazione />'), 'anteprima scheda invariata');
+// Filigrana dal componente condiviso FiligranaLogo, stesso img e
+// stesso stile di prima dentro il componente.
 const filigrana = '<img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: \'fixed\', top: \'50%\', left: \'50%\', transform: \'translate(-50%, -50%)\', width: \'min(72vw, 420px)\', opacity: 0.09, pointerEvents: \'none\', zIndex: 0 }} />';
-assert.equal(pagina.split(filigrana).length - 1, 1, 'una sola filigrana editor');
+assert.equal(filigranaLogo.split(filigrana).length - 1, 1, 'filigrana condivisa stile invariato');
+assert.equal(pagina.split('<FiligranaLogo />').length - 1, 1, 'una sola filigrana editor');
 assert.ok(
-  pagina.indexOf(filigrana) < pagina.indexOf('id="anteprima-cliente-editor"'),
+  pagina.indexOf('<FiligranaLogo />') < pagina.indexOf('id="anteprima-cliente-editor"'),
   'filigrana fuori dal contenuto nascosto: visibile anche ad anteprima chiusa',
 );
 assert.ok(

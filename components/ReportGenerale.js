@@ -2,8 +2,8 @@
 
 import { ALIMENTI } from './GeneratoreAlimentare';
 import { calcolaReport } from '../lib/nutrienti';
+import { GRADIENTE_BORDEAUX as GRADIENTE } from '../lib/gradiente-bordeaux';
 
-const GRADIENTE = 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)';
 
 function formattaIso(iso) {
   const [anno, mese, giorno] = String(iso || '').split('-');

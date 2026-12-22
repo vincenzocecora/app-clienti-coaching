@@ -374,6 +374,36 @@ create index if not exists notifica_coach_check_20_dispositivi_attivi_idx
   on public.notifica_coach_check_20_dispositivi (coach_id)
   where attive and endpoint is not null;
 
+-- Push fine recupero timer Allenamento separata: una riga per
+-- avvio, scadenza e stato; rotta propria programma/annulla/segna
+-- suonato, cron dedicato invia ai dispositivi campanella attivi.
+-- Vedi migrazione 20261222_notifica_timer_allenamento.sql.
+create table if not exists public.notifica_timer_allenamento (
+  id uuid primary key default gen_random_uuid(),
+  chiave uuid not null unique,
+  account_id uuid not null references public.profiles(id) on delete cascade,
+  dispositivo_id text not null
+    check (char_length(dispositivo_id) between 8 and 100),
+  ruolo text not null check (ruolo in ('cliente', 'coach')),
+  scadenza_at timestamptz not null,
+  stato text not null default 'programmata'
+    check (stato in (
+      'programmata', 'invio', 'inviata', 'annullata',
+      'suonato-in-app', 'fallita', 'scaduta'
+    )),
+  tentativi integer not null default 0 check (tentativi >= 0),
+  push_esito jsonb,
+  push_inviata_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists notifica_timer_allenamento_scadenza_idx
+  on public.notifica_timer_allenamento (scadenza_at)
+  where stato in ('programmata', 'invio');
+create unique index if not exists notifica_timer_allenamento_attiva_idx
+  on public.notifica_timer_allenamento (account_id, dispositivo_id)
+  where stato in ('programmata', 'invio');
+
 alter table public.appuntamenti_calendario_coach enable row level security;
 alter table public.promemoria_check_log enable row level security;
 alter table public.notifiche_coach_log enable row level security;
@@ -382,6 +412,13 @@ alter table public.promemoria_peso_clienti enable row level security;
 alter table public.promemoria_peso_log enable row level security;
 alter table public.notifica_coach_check_20_log enable row level security;
 alter table public.notifica_coach_check_20_dispositivi enable row level security;
+alter table public.notifica_timer_allenamento enable row level security;
+drop policy if exists "notifica timer proprie" on public.notifica_timer_allenamento;
+create policy "notifica timer proprie" on public.notifica_timer_allenamento
+  for all using (account_id = auth.uid()) with check (account_id = auth.uid());
+revoke all on public.notifica_timer_allenamento from public, anon;
+grant select, insert, update, delete on public.notifica_timer_allenamento to authenticated;
+grant select, insert, update, delete on public.notifica_timer_allenamento to service_role;
 drop policy if exists "promemoria peso solo coach" on public.promemoria_peso_clienti;
 create policy "promemoria peso solo coach" on public.promemoria_peso_clienti
   for all using (public.is_coach()) with check (public.is_coach());

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
 import { salvaCache, leggiCache } from '../../lib/offline';
-import { nuovaSchedaVuota, sessoNuovaScheda, formattaData, kcalDaMacro, ordinaSchedePerDataProgrammazione, programmiSenzaCarichi } from '../../lib/scheda';
+import { nuovaSchedaVuota, sessoNuovaScheda, formattaData, ordinaSchedePerDataProgrammazione, programmiSenzaCarichi } from '../../lib/scheda';
 import { diarioCanonico } from '../../lib/diario-condiviso';
 import { alimentiPersonalizzatiCanonici } from '../../lib/alimenti-personalizzati';
 import { giornateSalvateCanoniche } from '../../lib/giornate-salvate';
@@ -31,6 +31,7 @@ import {
   unisciSchedeRiepilogoDettaglio, unisciRigheRiepilogoDettaglio,
   sezioniAperteSingole, clienteApertoId,
 } from '../../lib/pannello-coach-riepilogo';
+import { GRADIENTE_BORDEAUX } from '../../lib/gradiente-bordeaux';
 
 const CHIAVE_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-aperto';
 const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
@@ -114,9 +115,10 @@ export default function Coach() {
   // Calendario e promemoria peso si montano/caricano solo alla
   // prima apertura (o se ripristinati aperti da pull-refresh):
   // chiusi non rendono, non hanno timer e non interrogano le loro
-  // tabelle a ogni aggiornamento del pannello. Una volta montati
-  // restano montati, così chiusura, stato e animazione tendina
-  // restano quelli di sempre.
+  // tabelle a ogni aggiornamento del pannello. A tendina chiusa il
+  // contenuto si smonta (Tendina leggera); mese/giorno/aggiunta del
+  // calendario e selezione del promemoria restano in memoria nei
+  // loro componenti, così riaprendo lo stato è quello di sempre.
   const [calendarioMontato, setCalendarioMontato] = useState(() => {
     try { return typeof window !== 'undefined' && window.sessionStorage.getItem(CHIAVE_CALENDARIO_PULL_REFRESH) === '1'; } catch (e) { return false; }
   });
@@ -125,6 +127,43 @@ export default function Coach() {
   });
   const calendarioApertoRef = useRef(false);
   const promemoriaPesoApertoRef = useRef(false);
+  // Tendine calendario/promemoria: una sola aperta, anche con
+  // tocchi rapidi. L'apertura ritardata di 280ms (l'altra si sta
+  // chiudendo) è un solo timer annullabile: un nuovo tocco lo
+  // cancella sempre, quindi non può aprire la seconda tendina
+  // dopo che l'utente ha già scelto l'altra o richiuso tutto.
+  const tendinaBarraTimerRef = useRef(null);
+  const tendinaBarraInAttesaRef = useRef(null);
+  const alternaTendinaBarra = (quale) => {
+    if (tendinaBarraTimerRef.current) {
+      clearTimeout(tendinaBarraTimerRef.current);
+      tendinaBarraTimerRef.current = null;
+    }
+    const inAttesa = tendinaBarraInAttesaRef.current;
+    tendinaBarraInAttesaRef.current = null;
+    if (inAttesa === quale) return; // secondo tocco: annulla l'apertura in attesa
+    const aperta = quale === 'calendario' ? calendarioAperto : promemoriaPesoAperto;
+    const altraAperta = quale === 'calendario' ? promemoriaPesoAperto : calendarioAperto;
+    if (quale === 'calendario') setCalendarioMontato(true);
+    else setPromemoriaPesoMontato(true);
+    const imposta = (valore) => {
+      if (quale === 'calendario') setCalendarioAperto(valore);
+      else setPromemoriaPesoAperto(valore);
+    };
+    if (aperta) { imposta(false); return; }
+    if (altraAperta) {
+      if (quale === 'calendario') setPromemoriaPesoAperto(false);
+      else setCalendarioAperto(false);
+      tendinaBarraInAttesaRef.current = quale;
+      tendinaBarraTimerRef.current = setTimeout(() => {
+        tendinaBarraTimerRef.current = null;
+        tendinaBarraInAttesaRef.current = null;
+        imposta(true);
+      }, 280);
+    } else {
+      imposta(true);
+    }
+  };
   const coachIdRef = useRef(null);
   const messaggiRef = useRef([]);
   const datiCalendarioRef = useRef({ appuntamentiSenzaScheda: [], promemoriaInviati: [] });
@@ -172,7 +211,7 @@ export default function Coach() {
     try {
       const riapri = window.sessionStorage.getItem(CHIAVE_CALENDARIO_PULL_REFRESH) === '1';
       window.sessionStorage.removeItem(CHIAVE_CALENDARIO_PULL_REFRESH);
-      if (riapri) setCalendarioAperto(true);
+      if (riapri) { setPromemoriaPesoAperto(false); setCalendarioAperto(true); }
       else window.sessionStorage.removeItem(CHIAVE_VISTA_CALENDARIO_PULL_REFRESH);
     } catch (e) {}
   }, []);
@@ -269,10 +308,10 @@ export default function Coach() {
   // Compatibilità: vecchi valori numerici = primi N in ordine
   // cronologico scheda/indice; alla prossima apertura diventano ID.
   const chiaveMacro = (scheda, feedback, idx) => `${scheda.id}:${feedback?.id || idx}`;
-  const macroCronologici = (schedeCliente) => [...schedeCliente]
-    .sort((a, b) => String(a.dati?.dataScheda || a.created_at || '').localeCompare(String(b.dati?.dataScheda || b.created_at || ''))
-      || String(a.created_at || '').localeCompare(String(b.created_at || ''))
-      || String(a.id).localeCompare(String(b.id)))
+  // Date reali (punto 15): stesso ordinamento unico delle schede
+  // (data programmazione esistente, poi creazione, poi id), qui dal
+  // più vecchio al più recente. Mai confronto stringa sulla data.
+  const macroCronologici = (schedeCliente) => [...ordinaSchedePerDataProgrammazione(schedeCliente)].reverse()
     .flatMap((sch) => (sch.dati?.feedbackMacro || []).map((f, idx) => ({
       ...f, scheda: sch, idx, chiave: chiaveMacro(sch, f, idx),
     })));
@@ -608,18 +647,53 @@ export default function Coach() {
   // cliente resta arancione nel pannello finché il coach non lo toglie.
   // Dal riepilogo non si scrive mai dati parziali: prima si legge
   // la scheda completa, poi si aggiorna.
+  // Sempre lettura fresca dal server (punti 11/19): le azioni di
+  // spostamento (Cestino/Ripristina/elimina) non devono partire da
+  // una copia in memoria vecchia né sovrascrivere modifiche arrivate
+  // nel frattempo.
   const leggiSchedaCompleta = async (scheda) => {
     if (!scheda?.id) return null;
-    if (!scheda.__riepilogo) return scheda;
     const { data, error } = await supabase.from('schede').select('*').eq('id', scheda.id).maybeSingle();
     return error ? null : data;
   };
+  // Cambio M/F (punto 19): salvataggio immediato e verificato riga
+  // per riga; la schermata cambia (popup chiuso, lista ricaricata)
+  // solo dopo la conferma del server. Se un passaggio fallisce,
+  // errore vero e rollback di profilo e schede già toccate.
   const cambiaSesso = async (cliente, schedeCliente, nuovo) => {
-    setSessoPopupId(null);
     const complete = await caricaTutteLeRighe(() => supabase.from('schede').select('*').eq('cliente_id', cliente.id).order('updated_at', { ascending: false }).order('id', { ascending: false }));
     if (complete.error) { setMessaggio('Errore: sesso non aggiornato. Controlla la connessione e riprova.'); return; }
-    await supabase.from('profiles').update({ sesso: nuovo }).eq('id', cliente.id);
-    for (const sch of complete.data || []) await supabase.from('schede').update({ dati: { ...sch.dati, sesso: nuovo }, updated_at: new Date().toISOString() }).eq('id', sch.id);
+    const sessoPrima = cliente.sesso || null;
+    const schedeToccate = [];
+    let profiloToccato = false;
+    try {
+      const { data: profiloAggiornato, error: erroreProfilo } = await supabase.from('profiles')
+        .update({ sesso: nuovo }).eq('id', cliente.id).select('id, sesso').maybeSingle();
+      if (erroreProfilo || !profiloAggiornato || profiloAggiornato.sesso !== nuovo) {
+        throw new Error(erroreProfilo?.message || 'profilo non aggiornato');
+      }
+      profiloToccato = true;
+      for (const sch of complete.data || []) {
+        const { data: aggiornata, error } = await supabase.from('schede')
+          .update({ dati: { ...(sch.dati || {}), sesso: nuovo }, updated_at: new Date().toISOString() })
+          .eq('id', sch.id).select('id').maybeSingle();
+        if (error || !aggiornata) throw new Error(error?.message || 'scheda non aggiornata');
+        schedeToccate.push(sch);
+      }
+    } catch (e) {
+      // Rollback: si rimette il sesso precedente dove era già cambiato.
+      for (const sch of schedeToccate) {
+        await supabase.from('schede')
+          .update({ dati: sch.dati, updated_at: new Date().toISOString() }).eq('id', sch.id);
+      }
+      if (profiloToccato) {
+        await supabase.from('profiles').update({ sesso: sessoPrima }).eq('id', cliente.id);
+      }
+      setMessaggio(`Errore: sesso non aggiornato (${e.message}). Controlla la connessione e riprova.`);
+      carica();
+      return;
+    }
+    setSessoPopupId(null);
     carica();
   };
   const segnaDaSviluppare = async (cliente) => {
@@ -725,31 +799,52 @@ export default function Coach() {
   const eliminaScheda = async (schedaRiepilogo, registra = true) => {
     const scheda = await leggiSchedaCompleta(schedaRiepilogo);
     if (!scheda) { setMessaggio('Errore: scheda non caricata. Controlla la connessione e riprova.'); return; }
-    const { error } = await supabase.from('schede').update({ dati: { ...(scheda.dati || {}), cestinata: true }, updated_at: new Date().toISOString() }).eq('id', scheda.id);
-    if (error) setMessaggio(`Errore: ${error.message}`);
+    if (scheda.dati?.cestinata) { setMessaggio('La scheda è già nel Cestino.'); setConfermaElimina(null); carica(); return; }
+    const { data: aggiornata, error } = await supabase.from('schede').update({ dati: { ...(scheda.dati || {}), cestinata: true }, updated_at: new Date().toISOString() }).eq('id', scheda.id).select('id').maybeSingle();
+    if (error || !aggiornata) setMessaggio(`Errore: ${error?.message || 'scheda non spostata nel Cestino'}`);
     else {
       if (registra) registraAzione({ tipo: 'cestina', etichetta: `cancellazione di ${scheda.dati?.clienteNome || 'scheda'}`, scheda });
       setMessaggio('Scheda spostata nel Cestino. Puoi annullare con ↩ o ripristinarla dal Cestino.'); setConfermaElimina(null); carica();
     }
   };
 
+  // Ripristina (punto 19): salvataggio immediato, schermata aggiornata
+  // solo dopo conferma; se sul server la scheda non è (più) nel
+  // Cestino o la scrittura fallisce, errore vero e lista riallineata.
   const ripristinaScheda = async (schedaRiepilogo, registra = true) => {
     const scheda = await leggiSchedaCompleta(schedaRiepilogo);
     if (!scheda) { setMessaggio('Errore: scheda non caricata. Controlla la connessione e riprova.'); return; }
+    if (!scheda.dati?.cestinata) { setMessaggio('Errore: la scheda non è nel Cestino, niente da ripristinare.'); carica(); return; }
     const dati = { ...(scheda.dati || {}) };
     delete dati.cestinata;
-    const { error } = await supabase.from('schede').update({ dati, updated_at: new Date().toISOString() }).eq('id', scheda.id);
-    if (error) setMessaggio(`Errore: ${error.message}`);
+    const { data: aggiornata, error } = await supabase.from('schede').update({ dati, updated_at: new Date().toISOString() }).eq('id', scheda.id).select('id').maybeSingle();
+    if (error || !aggiornata) { setMessaggio(`Errore: ${error?.message || 'scheda non ripristinata'}`); carica(); }
     else {
       if (registra) registraAzione({ tipo: 'ripristina', etichetta: `ripristino di ${scheda.dati?.clienteNome || 'scheda'}`, scheda });
       setMessaggio('Scheda ripristinata.'); carica();
     }
   };
 
+  // Eliminazione definitiva (punto 11): ricontrolla lo stato
+  // cestinata sul server subito prima e cancella con condizione
+  // lato server (dati->>cestinata = true): una scheda ripristinata
+  // nel frattempo non viene mai eliminata.
   const eliminaDefinitivamente = async (id, registra = true, opzioni = {}) => {
-    const scheda = await leggiSchedaCompleta(schede.find((s) => s.id === id));
-    const { error } = await supabase.from('schede').delete().eq('id', id);
-    if (error) { if (!opzioni.silenzioso) setMessaggio(`Errore: ${error.message}`); return false; }
+    const scheda = await leggiSchedaCompleta({ id });
+    if (!scheda) {
+      if (!opzioni.silenzioso) { setMessaggio('Errore: scheda non trovata sul server.'); setConfermaEliminaDefinitiva(null); carica(); }
+      return false;
+    }
+    if (!scheda.dati?.cestinata) {
+      if (!opzioni.silenzioso) { setMessaggio('Errore: la scheda non è nel Cestino, eliminazione definitiva annullata.'); setConfermaEliminaDefinitiva(null); carica(); }
+      return false;
+    }
+    const { data: eliminate, error } = await supabase.from('schede').delete()
+      .eq('id', id).eq('dati->>cestinata', 'true').select('id');
+    if (error || !eliminate?.length) {
+      if (!opzioni.silenzioso) { setMessaggio(`Errore: ${error?.message || 'scheda non eliminata (stato cambiato nel frattempo)'}`); carica(); }
+      return false;
+    }
     if (registra && scheda) registraAzione({ tipo: 'elimina-definitiva', etichetta: `eliminazione definitiva di ${scheda.dati?.clienteNome || 'scheda'}`, scheda });
     if (!opzioni.silenzioso) { setMessaggio('Scheda eliminata definitivamente.'); setConfermaEliminaDefinitiva(null); carica(); }
     return true;
@@ -761,30 +856,43 @@ export default function Coach() {
   const annullaUltima = async () => {
     const ultima = cronologia[0];
     if (!ultima) return;
-    setCronologia((c) => c.slice(1));
     try {
-      if (ultima.tipo === 'cestina') {
-        const dati = { ...(ultima.scheda.dati || {}) };
-        delete dati.cestinata;
-        const { error } = await supabase.from('schede').update({ dati, updated_at: new Date().toISOString() }).eq('id', ultima.scheda.id);
-        if (error) throw error;
-        setMessaggio('Operazione annullata: scheda tornata dov\'era.');
-      } else if (ultima.tipo === 'ripristina') {
-        const { error } = await supabase.from('schede').update({ dati: { ...(ultima.scheda.dati || {}), cestinata: true }, updated_at: new Date().toISOString() }).eq('id', ultima.scheda.id);
-        if (error) throw error;
-        setMessaggio('Operazione annullata: scheda rimessa nel Cestino.');
+      // Punto 19: la cronologia si consuma solo a conferma del
+      // server; in caso di errore l'azione resta annullabile e la
+      // schermata si riallinea con carica().
+      if (ultima.tipo === 'cestina' || ultima.tipo === 'ripristina') {
+        const fresca = await leggiSchedaCompleta({ id: ultima.scheda.id });
+        if (!fresca) throw new Error('scheda non trovata sul server');
+        const dati = { ...(fresca.dati || {}) };
+        if (ultima.tipo === 'cestina') delete dati.cestinata;
+        else dati.cestinata = true;
+        const { data: aggiornata, error } = await supabase.from('schede')
+          .update({ dati, updated_at: new Date().toISOString() }).eq('id', ultima.scheda.id)
+          .select('id').maybeSingle();
+        if (error || !aggiornata) throw new Error(error?.message || 'scheda non aggiornata');
+        setMessaggio(ultima.tipo === 'cestina'
+          ? 'Operazione annullata: scheda tornata dov\'era.'
+          : 'Operazione annullata: scheda rimessa nel Cestino.');
       } else if (ultima.tipo === 'elimina-definitiva') {
-        const { error } = await supabase.from('schede').insert({ id: ultima.scheda.id, cliente_id: ultima.scheda.cliente_id, dati: ultima.scheda.dati });
-        if (error) throw error;
+        const { data: inserita, error } = await supabase.from('schede')
+          .insert({ id: ultima.scheda.id, cliente_id: ultima.scheda.cliente_id, dati: ultima.scheda.dati })
+          .select('id').maybeSingle();
+        if (error || !inserita) throw new Error(error?.message || 'scheda non ripristinata');
         setMessaggio('Operazione annullata: scheda ripristinata dal Cestino.');
       } else if (ultima.tipo === 'stato-cliente') {
-        const { error } = await supabase.from('profiles').update({ stato: ultima.statoPrecedente }).eq('id', ultima.clienteId);
-        if (error) throw error;
+        const { data: aggiornato, error } = await supabase.from('profiles')
+          .update({ stato: ultima.statoPrecedente }).eq('id', ultima.clienteId)
+          .select('id, stato').maybeSingle();
+        if (error || !aggiornato || aggiornato.stato !== ultima.statoPrecedente) {
+          throw new Error(error?.message || 'stato non aggiornato');
+        }
         setMessaggio('Operazione annullata.');
       }
+      setCronologia((c) => c.slice(1));
       carica();
     } catch (e) {
       setMessaggio(`Errore nell'annullamento: ${e.message}`);
+      carica();
     }
   };
 
@@ -813,10 +921,27 @@ export default function Coach() {
   // conferma sul posto Annulla / Elimina tutto.
   const svuotaCestino = async () => {
     if (svuotamentoCestino) return;
-    const clientiDaEliminare = clienti.filter((c) => c.ruolo === 'cliente' && String(c.stato || '').startsWith('trashed'));
-    const schedeDaEliminare = schede.filter((sch) => sch.dati?.cestinata);
-    if (clientiDaEliminare.length === 0 && schedeDaEliminare.length === 0) { setConfermaSvuotaCestino(false); return; }
     setSvuotamentoCestino(true);
+    // Lista fresca dal server (punto 11): si svuota solo ciò che è
+    // nel Cestino adesso, non ciò che la schermata ricordava.
+    const [profiliFreschi, schedeFresche] = await Promise.all([
+      caricaTutteLeRighe(() => supabase.from('profiles').select('id, email, nome, ruolo, stato').order('id', { ascending: false })),
+      caricaTutteLeRighe(() => supabase.from('schede').select(SELECT_SCHEDE_RIEPILOGO).order('id', { ascending: false })),
+    ]);
+    if (profiliFreschi.error || schedeFresche.error) {
+      setSvuotamentoCestino(false);
+      setMessaggio('Errore: Cestino non ricontrollato sul server. Controlla la connessione e riprova.');
+      return;
+    }
+    const clientiDaEliminare = (profiliFreschi.data || []).filter((c) => c.ruolo === 'cliente' && String(c.stato || '').startsWith('trashed'));
+    const schedeDaEliminare = (schedeFresche.data || []).map(schedaRiepilogoDaRiga).filter((sch) => sch.dati?.cestinata);
+    if (clientiDaEliminare.length === 0 && schedeDaEliminare.length === 0) {
+      setSvuotamentoCestino(false);
+      setConfermaSvuotaCestino(false);
+      setMessaggio('Il Cestino è già vuoto.');
+      carica();
+      return;
+    }
     const errori = [];
     for (const cliente of clientiDaEliminare) {
       if (!(await eliminaCliente(cliente, { silenzioso: true }))) errori.push(cliente.nome || cliente.email || 'cliente');
@@ -1283,7 +1408,6 @@ export default function Coach() {
   const femmineAttive = clientiAttivi.filter((c) => sessoCliente(c) === 'Donna').length;
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
   const clientiCestinati = clientiFiltrati.filter((c) => String(c.stato || '').startsWith('trashed'));
-  const schedeSenzaCliente = schede.filter((s) => !s.cliente_id && !s.dati?.cestinata);
   const schedeCestinate = ordinaSchedePerDataProgrammazione(schede.filter((s) => s.dati?.cestinata));
   const clientiPerId = new Map(clienti.map((c) => [c.id, c]));
   const clienteNotificabile = (id) => {
@@ -1344,7 +1468,7 @@ export default function Coach() {
       <div key={cliente.id} className="card" style={aperta ? { border: '2px solid #4d0000', background: '#f7f7f7' } : undefined}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-            <button type="button" onClick={() => segnaDaSviluppare(cliente)} title={cliente.programmazione_da_sviluppare ? 'Programmazione da sviluppare: tocca per togliere il segno' : 'Segna: programmazione da sviluppare'} aria-label="Programmazione da sviluppare" style={{ width: 13, height: 13, minWidth: 13, minHeight: 13, padding: 0, borderRadius: 3, border: cliente.programmazione_da_sviluppare ? '2px solid #4d0000' : '2px solid #bbb', background: cliente.programmazione_da_sviluppare ? 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)' : '#fff', color: '#fff', fontSize: 9, fontWeight: 700, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>{cliente.programmazione_da_sviluppare ? '✓' : ''}</button>
+            <button type="button" onClick={() => segnaDaSviluppare(cliente)} title={cliente.programmazione_da_sviluppare ? 'Programmazione da sviluppare: tocca per togliere il segno' : 'Segna: programmazione da sviluppare'} aria-label="Programmazione da sviluppare" style={{ width: 13, height: 13, minWidth: 13, minHeight: 13, padding: 0, borderRadius: 3, border: cliente.programmazione_da_sviluppare ? '2px solid #4d0000' : '2px solid #bbb', background: cliente.programmazione_da_sviluppare ? GRADIENTE_BORDEAUX : '#fff', color: '#fff', fontSize: 9, fontWeight: 700, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>{cliente.programmazione_da_sviluppare ? '✓' : ''}</button>
             <button type="button" onClick={() => apriChiudiSezione(cliente)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: cliente.programmazione_da_sviluppare ? '#4d0000' : cliente.stato === 'pending' ? '#999' : '#000' }}>
               {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <span title="Online adesso" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: '#22c55e', marginRight: 5, verticalAlign: 'middle' }} />} {cliente.nome || cliente.email} ({mieSchede.length}){nuoviCheck > 0 && <span style={{ display: 'inline-block', background: '#e6e6e6', color: '#000', borderRadius: 10, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviCheck} {nuoviCheck === 1 ? 'nuovo' : 'nuovi'}</span>}
             </button>
@@ -1435,7 +1559,7 @@ export default function Coach() {
                 {mieiThread.length > 0 && (
                   <div ref={(el) => { threadRefs.current[cliente.id] = el; }} style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6, maxHeight: 220, overflowY: 'auto' }}>
                     {mieiThread.map((msg) => (
-                      <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)' : '#e6e6e6', color: msg.lato === 'coach' ? '#fff' : '#000', borderRadius: 10, padding: '6px 9px', fontSize: 11, lineHeight: msg.lato === 'coach' ? 'normal' : 1.25 }}>
+                      <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? GRADIENTE_BORDEAUX : '#e6e6e6', color: msg.lato === 'coach' ? '#fff' : '#000', borderRadius: 10, padding: '6px 9px', fontSize: 11, lineHeight: msg.lato === 'coach' ? 'normal' : 1.25 }}>
                         <div><TestoMessaggioChat testo={msg.testo} coloreEvidenziazione={msg.lato === 'coach' ? '#ffd9d9' : '#4d0000'} /></div>
                         <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end', marginTop: msg.lato === 'coach' ? 2 : 1, lineHeight: 1 }}>
                           {msg.id.startsWith('m-') && (
@@ -1525,8 +1649,8 @@ export default function Coach() {
       <FiligranaLogo />
       <div className="barra-fissa" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button type="button" className="btn secondario" onClick={() => { if (!calendarioAperto) setCalendarioMontato(true); if (calendarioAperto) setCalendarioAperto(false); else if (promemoriaPesoAperto) { setPromemoriaPesoAperto(false); setTimeout(() => setCalendarioAperto(true), 280); } else setCalendarioAperto(true); }} title="Calendario appuntamenti" aria-label="Calendario appuntamenti" aria-expanded={calendarioAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(calendarioAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></button>
-          <button type="button" className="btn secondario" onClick={() => { if (!promemoriaPesoAperto) setPromemoriaPesoMontato(true); if (promemoriaPesoAperto) setPromemoriaPesoAperto(false); else if (calendarioAperto) { setCalendarioAperto(false); setTimeout(() => setPromemoriaPesoAperto(true), 280); } else setPromemoriaPesoAperto(true); }} title="Promemoria peso" aria-label="Promemoria peso" aria-expanded={promemoriaPesoAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(promemoriaPesoAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M7.5 10a5 5 0 0 1 9 0" /><path d="M12 10l2.4-2.4" /><circle cx="8" cy="16.5" r="1.15" fill="currentColor" stroke="none" /><circle cx="16" cy="16.5" r="1.15" fill="currentColor" stroke="none" /></svg></button>
+          <button type="button" className="btn secondario" onClick={() => alternaTendinaBarra('calendario')} title="Calendario appuntamenti" aria-label="Calendario appuntamenti" aria-expanded={calendarioAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(calendarioAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></button>
+          <button type="button" className="btn secondario" onClick={() => alternaTendinaBarra('promemoria')} title="Promemoria peso" aria-label="Promemoria peso" aria-expanded={promemoriaPesoAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(promemoriaPesoAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M7.5 10a5 5 0 0 1 9 0" /><path d="M12 10l2.4-2.4" /><circle cx="8" cy="16.5" r="1.15" fill="currentColor" stroke="none" /><circle cx="16" cy="16.5" r="1.15" fill="currentColor" stroke="none" /></svg></button>
           <h1 style={{ margin: 0, fontWeight: 800, textTransform: 'uppercase', color: '#fff' }}>COACH</h1>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>

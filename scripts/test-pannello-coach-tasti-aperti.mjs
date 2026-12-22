@@ -24,10 +24,10 @@ assert.ok(
 );
 assert.equal(pagina.split(invertito).length - 1, 3, 'stato aperto bianco solo sui tre tasti');
 assert.ok(
-  css.includes('.pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: linear-gradient(90deg, #3a0000 0%, #4d0000 32%, #4d0000 68%, #3a0000 100%); color: #fff; border: 1px solid #fff; }'),
+  css.includes('.pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }'),
   'alla chiusura i tasti tornano bordeaux/bianchi',
 );
-assert.ok(pagina.includes('<Tendina aperto={calendarioAperto}><CalendarioCoach'), 'calendario invariato');
+assert.ok(pagina.includes('<Tendina aperto={calendarioAperto}>{calendarioMontato && <CalendarioCoach'), 'calendario invariato');
 assert.ok(pagina.includes('{menuOrdina && <div data-popup-sul-posto className="card"'), 'tendina ordina invariata');
 
 console.log('test-pannello-coach-tasti-aperti: ok');

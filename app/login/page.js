@@ -35,10 +35,6 @@ function ModuloLogin() {
   // chiudiamo la sessione e mostriamo solo "Accesso non riuscito".
   const chiudiSessioneNonValida = async () => {
     try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* rete assente */ }
-    try {
-      const { data } = await supabase.auth.getSession();
-      if (data?.session) await supabase.auth.signOut({ scope: 'local' });
-    } catch { /* sessione già rimossa */ }
   };
 
   // Precompila soltanto l'ultima email usata su questo dispositivo.

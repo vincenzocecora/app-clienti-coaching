@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchAutenticata } from '../lib/sessione-api';
 import { registrazioneServiceWorker } from '../lib/notifiche-service-worker';
 import { attivaSubscriptionSicura } from '../lib/notifiche-subscription-client';
-import { azzeraNumerino } from '../lib/numerino-client';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
+import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 
 // Campanella notifiche ricostruita da zero (2026-12-18).
 // Home cliente, destra di Aggiorna: bounce al tocco, attiva normale,
@@ -185,9 +185,9 @@ export default function CampanellaNotifiche({
   utenteRef.current = userId;
 
   const mostraPopUp = useCallback((testo, dettaglio = '') => {
-    if (testo === 'notifiche disattivate') {
-      azzeraNumerino();
-    }
+    // Punto 17: spegnere la campanella, attivazione fallita/negata/
+    // non supportata NON azzerano il numerino: si azzera solo con la
+    // lettura reale (percorsi numerino coach/cliente separati).
     setPopUp({ testo, dettaglio });
     clearTimeout(timerPopUp.current);
     timerPopUp.current = setTimeout(() => setPopUp(null), dettaglio ? 4500 : 2500);
@@ -469,7 +469,7 @@ export default function CampanellaNotifiche({
       {popUp && (
         <span
           role="status"
-          style={{ position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 60, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#d3d3d3', border: '1px solid #d3d3d3', borderRadius: 8, padding: '7px 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 4px 14px rgba(0,0,0,.35)', textAlign: 'center' }}
+          style={{ position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 60, background: GRADIENTE_BORDEAUX, color: '#d3d3d3', border: '1px solid #d3d3d3', borderRadius: 8, padding: '7px 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 4px 14px rgba(0,0,0,.35)', textAlign: 'center' }}
         >
           {popUp.testo}
           {popUp.dettaglio && (

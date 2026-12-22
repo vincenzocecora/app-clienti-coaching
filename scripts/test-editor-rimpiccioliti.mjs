@@ -83,8 +83,8 @@ assert.ok(css.includes('.griglia-prossimo-check-editor input, .griglia-prossimo-
 assert.ok(css.includes('.griglia-prossimo-check-editor input[type="date"] { -webkit-appearance: none; appearance: none; }'), 'data prossimo contenuta su iOS');
 // Orario dalle 07:00 alle 21:00 a intervalli di 30 minuti; un
 // orario esistente fuori fascia resta selezionabile, non viene perso.
-assert.ok(editor.includes('const ORARI_CHECK_30_MINUTI = Array.from({ length: 29 }'), '29 orari dalle 07:00 alle 21:00 ogni 30 minuti');
-assert.ok(editor.includes('const minuti = 7 * 60 + i * 30;'), 'primo orario 07:00, intervalli di 30 minuti');
+assert.ok(editor.includes("import { ORARI_MEZZORA } from '../lib/calendario-coach';"), 'orari unico calendario COACH: 29 orari 07:00-21:00 ogni 30 minuti');
+assert.ok(!editor.includes('ORARI_CHECK_30_MINUTI'), 'niente copia locale orari editor');
 const orariCheck = Array.from({ length: 29 }, (_, i) => {
   const minuti = 7 * 60 + i * 30;
   return `${String(Math.floor(minuti / 60)).padStart(2, '0')}:${String(minuti % 60).padStart(2, '0')}`;
@@ -95,7 +95,7 @@ assert.equal(orariCheck.at(-2), '20:30', 'penultimo orario 20:30');
 assert.equal(orariCheck.at(-1), '21:00', 'ultimo orario 21:00');
 assert.ok(editor.includes('<select value={dati.prossimoCheck?.ora'), 'orario a scelta');
 assert.ok(!editor.includes('<input type="time" value={dati.prossimoCheck?.ora'), 'niente orario libero');
-assert.ok(editor.includes('!ORARI_CHECK_30_MINUTI.includes(dati.prossimoCheck.ora)'), 'orario esistente fuori intervallo preservato');
+assert.ok(editor.includes('!ORARI_MEZZORA.includes(dati.prossimoCheck.ora)'), 'orario esistente fuori intervallo preservato');
 const iData = editor.indexOf('<label>Data prossimo check</label>');
 const iOra = editor.indexOf('<label>Orario del check</label>');
 const iX = editor.indexOf('x-prossimo-check-editor');

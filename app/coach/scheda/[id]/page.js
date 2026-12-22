@@ -7,6 +7,7 @@ import { sessioneCorrente } from '../../../../lib/auth';
 import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
 import { nuovaSchedaVuota, pulisciScheda, formattaData, programmiSenzaCarichi, ordinaSchedePerDataProgrammazione } from '../../../../lib/scheda';
 import { dataIsoValida } from '../../../../lib/calendario-coach';
+import { dataDaIso } from '../../../../lib/date-orari';
 import { fetchAutenticata } from '../../../../lib/sessione-api';
 import { TESTO_NUOVA_PROGRAMMAZIONE } from '../../../../lib/messaggio-nuova-programmazione';
 import SchedaEditor from '../../../../components/SchedaEditor';
@@ -89,6 +90,8 @@ export default function EditorScheda() {
   const chiaveInviaRef = useRef(null);
   const invioProgrammazioneInCorsoRef = useRef(false);
   useEffect(() => { datiRef.current = dati; }, [dati]);
+  const modificatoRef = useRef(false);
+  useEffect(() => { modificatoRef.current = modificato; }, [modificato]);
 
   useEffect(() => {
     sessioneCorrente().then(async ({ user, profile }) => {
@@ -126,10 +129,14 @@ export default function EditorScheda() {
         }
         schedeClienteRef.current = schedeCliente;
         schedeClienteNoteRef.current = schedeCliente.length > 0;
-        const chiave = (x) => `${x.dati?.dataScheda || ''}|${x.created_at || ''}`;
-        const precedente = schedeCliente
-          .filter((x) => String(x.id) !== String(data.id) && !x.dati?.cestinata && chiave(x) < chiave(data))
-          .sort((a, b) => chiave(b).localeCompare(chiave(a)))[0];
+        // Date reali (punto 15): ordinamento unico per data
+        // programmazione esistente; la precedente è la scheda
+        // subito dopo questa in quell'ordine, mai confronto stringa.
+        const ordinate = ordinaSchedePerDataProgrammazione(
+          schedeCliente.filter((x) => !x.dati?.cestinata),
+        );
+        const indiceCorrente = ordinate.findIndex((x) => String(x.id) === String(data.id));
+        const precedente = indiceCorrente >= 0 ? ordinate[indiceCorrente + 1] : null;
         if (precedente?.dati?.programmi) setProgrammiPrecedenti(precedente.dati.programmi);
       } catch { /* precedente non disponibile: niente tasto */ }
     });
@@ -146,14 +153,21 @@ export default function EditorScheda() {
     // restano sul target di allora.
     let datiPrima = macroBaseRef.current;
     let error = null;
+    let letturaServerFallita = false;
     if (navigator.onLine) {
       // Diario e alimenti creati sono del cliente e condivisi tra le sue
       // programmazioni: l'editor non lo modifica, quindi al
       // salvataggio si conserva sempre la copia sul server.
       try {
-        const { data: attuale } = await supabase.from('schede').select('dati').eq('id', params.id).maybeSingle();
+        const { data: attuale, error: erroreLettura } = await supabase.from('schede').select('dati').eq('id', params.id).maybeSingle();
+        if (erroreLettura || !attuale?.dati) letturaServerFallita = true;
         if (attuale?.dati) {
           datiPrima = attuale.dati;
+          // Protezione Cestino (punto 11): scheda cestinata sul
+          // server mentre l'editor era aperto: l'autosave la lascia
+          // nel Cestino, non la resuscita.
+          if (attuale.dati.cestinata) pulita.cestinata = true;
+          else delete pulita.cestinata;
           if (attuale.dati.diarioAlimentare !== undefined) pulita.diarioAlimentare = attuale.dati.diarioAlimentare;
           if (attuale.dati.diarioAlimentareMeta !== undefined) pulita.diarioAlimentareMeta = attuale.dati.diarioAlimentareMeta;
           if (attuale.dati.alimentiPersonalizzati !== undefined) pulita.alimentiPersonalizzati = attuale.dati.alimentiPersonalizzati;
@@ -161,15 +175,16 @@ export default function EditorScheda() {
           if (attuale.dati.giornateAlimentari !== undefined) pulita.giornateAlimentari = attuale.dati.giornateAlimentari;
           if (attuale.dati.giornateAlimentariMeta !== undefined) pulita.giornateAlimentariMeta = attuale.dati.giornateAlimentariMeta;
         }
-      } catch { /* lettura fallita: base locale, si salva come prima */ }
+      } catch { letturaServerFallita = true; }
     }
     const oggiLocale = new Date();
     const dataCambio = `${oggiLocale.getFullYear()}-${String(oggiLocale.getMonth() + 1).padStart(2, '0')}-${String(oggiLocale.getDate()).padStart(2, '0')}`;
-    const dataSuccessiva = schedeClienteRef.current
+    const tempoCorrente = dataDaIso(pulita.dataScheda)?.getTime() ?? null;
+    const dataSuccessiva = tempoCorrente === null ? '' : schedeClienteRef.current
       .filter((x) => String(x.id) !== String(params.id) && !x.dati?.cestinata)
       .map((x) => dataProgrammazioneIso(x))
-      .filter((d) => d && d > String(pulita.dataScheda || ''))
-      .sort()[0] || '';
+      .filter((d) => d && dataDaIso(d).getTime() > tempoCorrente)
+      .sort((a, b) => dataDaIso(a).getTime() - dataDaIso(b).getTime())[0] || '';
     const storicoTarget = aggiornaStoricoTargetMacro({
       storico: datiPrima?.storicoTargetMacro,
       righePrima: datiPrima?.kcal,
@@ -185,7 +200,10 @@ export default function EditorScheda() {
       const cache = leggiCache(`coach:${userIdRef.current}`);
       if (cache?.schede) salvaCache(`coach:${userIdRef.current}`, { ...cache, schede: cache.schede.map((x) => (String(x.id) === String(params.id) ? { ...x, dati: pulita } : x)) });
     }
-    if (!navigator.onLine) {
+    if (!navigator.onLine || letturaServerFallita) {
+      // Lettura server fallita: niente scrittura diretta alla cieca
+      // (potrebbe resuscitare una scheda cestinata); la coda offline
+      // fonde col server e preserva lo stato Cestino.
       accoda({ tipo: 'scheda-coach', schedaId: params.id, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
       error = 'offline';
     } else {
@@ -350,6 +368,24 @@ export default function EditorScheda() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dati, modificato]);
 
+  // Refresh (tasto aggiorna e pull-to-refresh): salva subito le
+  // modifiche in attesa nell'autosave da 2 secondi, o aspetta il
+  // salvataggio già in corso, prima che la pagina si ricarichi.
+  // Se durante il salvataggio i dati cambiano ancora, seconda
+  // passata con i dati più recenti.
+  useEffect(() => {
+    const gestisci = (e) => {
+      if (!modificatoRef.current && !salvataggioInCorsoRef.current) return;
+      e.detail.promesse.push((async () => {
+        await salva();
+        if (modificatoRef.current) await salva();
+      })());
+    };
+    window.addEventListener('prima-pull-refresh', gestisci);
+    return () => window.removeEventListener('prima-pull-refresh', gestisci);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Ogni modifica dell'editor passa da qui: prima di applicarla, salva
   // la versione precedente nella cronologia (al massimo ogni 2 secondi).
   const cambiaDati = (nuovi) => {
@@ -382,11 +418,18 @@ export default function EditorScheda() {
     return (
       <div>
         <div className="errore">Questa scheda è nel Cestino e non è visibile al cliente.</div>
+        {salvataggio && <div className="errore" style={{ marginTop: 8 }}>{salvataggio}</div>}
         <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
           <button className="btn btn-invertito-coach" onClick={async () => {
-            const rest = { ...dati };
+            // Punto 19: schermata cambia solo dopo conferma server;
+            // in errore resta nel Cestino e l'errore è vero.
+            const { data: fresca, error: erroreLettura } = await supabase.from('schede').select('dati').eq('id', params.id).maybeSingle();
+            if (erroreLettura || !fresca?.dati) { setSalvataggio('Errore: scheda non letta sul server. Controlla la connessione e riprova.'); return; }
+            if (!fresca.dati.cestinata) { setDati(fresca.dati); return; }
+            const rest = { ...fresca.dati };
             delete rest.cestinata;
-            await supabase.from('schede').update({ dati: rest, updated_at: new Date().toISOString() }).eq('id', params.id);
+            const { data: aggiornata, error } = await supabase.from('schede').update({ dati: rest, updated_at: new Date().toISOString() }).eq('id', params.id).select('id').maybeSingle();
+            if (error || !aggiornata) { setSalvataggio(`Errore: ${error?.message || 'scheda non ripristinata'}`); return; }
             setDati(rest);
           }}>Ripristina scheda</button>
           <button className="btn secondario btn-invertito-coach" onClick={() => router.push('/coach')}>← Torna al pannello</button>
@@ -437,7 +480,13 @@ export default function EditorScheda() {
           testoConferma="Elimina"
           onAnnulla={() => setConfermaEliminaProgrammazione(false)}
           onSfondo={() => setConfermaEliminaProgrammazione(false)}
-          onConferma={async () => { const { error } = await supabase.from('schede').update({ dati: { ...(datiRef.current || {}), cestinata: true }, updated_at: new Date().toISOString() }).eq('id', params.id); if (!error) router.push('/coach'); else setConfermaEliminaProgrammazione(false); }}
+          onConferma={async () => {
+            const { data: fresca, error: erroreLettura } = await supabase.from('schede').select('dati').eq('id', params.id).maybeSingle();
+            if (erroreLettura || !fresca?.dati) { setConfermaEliminaProgrammazione(false); setSalvataggio('Errore: scheda non letta sul server. Controlla la connessione e riprova.'); return; }
+            const { data: aggiornata, error } = await supabase.from('schede').update({ dati: { ...fresca.dati, cestinata: true }, updated_at: new Date().toISOString() }).eq('id', params.id).select('id').maybeSingle();
+            if (!error && aggiornata) router.push('/coach');
+            else { setConfermaEliminaProgrammazione(false); setSalvataggio(`Errore: ${error?.message || 'programmazione non spostata nel Cestino'}`); }
+          }}
         />
       )}
       {popUpInvia && (

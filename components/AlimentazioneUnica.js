@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { salvaCache, leggiCache, accoda } from '../lib/offline';
 import { pulisciScheda, formattaData } from '../lib/scheda';
-import { nuovaMetaDiario, revisioneDiario, snapshotTargetMacro } from '../lib/diario-condiviso';
+import { nuovaMetaDiario, revisioneDiario, snapshotTargetMacro, stessoValore } from '../lib/diario-condiviso';
+import { adottaCopiaServer, propagazioneNecessaria } from '../lib/revisioni-condivise';
 import { dataIsoValida } from '../lib/date-orari';
 import { risolutoreAlimenti, unisciDatabaseAlimenti } from '../lib/alimenti';
 import {
@@ -23,6 +24,7 @@ import {
   condivisiDaDati,
   datiAlimentazioneUnica,
   programmazioneScadutaCliente,
+  senzaProgrammazioneCliente,
 } from '../lib/alimentazione-unica';
 import GeneratoreAlimentare from './GeneratoreAlimentare';
 import CalcolatriceMacro from './CalcolatriceMacro';
@@ -30,6 +32,7 @@ import ConsigliDatabase from './ConsigliDatabase';
 import FiligranaLogo from './FiligranaLogo';
 import PulsanteRefresh from './PulsanteRefresh';
 import Tendina from './Tendina';
+import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 
 const isoOggi = () => {
   const d = new Date();
@@ -48,6 +51,8 @@ export function CardAlimentazioneHome({ schede, onApri }) {
   const oggi = isoOggi();
   const { dati } = useMemo(() => datiAlimentazioneUnica(schede, oggi), [schede, oggi]);
   const scaduta = programmazioneScadutaCliente(schede, oggi);
+  const senzaProgrammazione = senzaProgrammazioneCliente(schede);
+  const bloccatiMacro = scaduta || senzaProgrammazione;
   const righe = (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi);
   const tasto = {
     flex: 1,
@@ -61,6 +66,16 @@ export function CardAlimentazioneHome({ schede, onApri }) {
     letterSpacing: '0.2px',
     lineHeight: 1.15,
     color: '#000',
+    cursor: 'pointer',
+    opacity: 1,
+  };
+  const tastoMacro = {
+    ...tasto,
+    cursor: bloccatiMacro ? 'not-allowed' : 'pointer',
+    opacity: bloccatiMacro ? 0.5 : 1,
+  };
+  const tastoConsigli = {
+    ...tasto,
     cursor: scaduta ? 'not-allowed' : 'pointer',
     opacity: scaduta ? 0.5 : 1,
   };
@@ -75,9 +90,9 @@ export function CardAlimentazioneHome({ schede, onApri }) {
       <Tendina aperto={aperto}>
         <div className="contenuto-alimentazione" style={{ margin: '0 10px 10px', borderRadius: 12, padding: 10 }}>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('generatore')} style={tasto}><span className="testo-tasto-alimentazione">GENERATORE<br />MACRO</span></button>
-            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}><span className="testo-tasto-alimentazione">CALCOLATRICE<br />MACRO/DIARIO</span></button>
-            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('consigli')} style={tasto}><span className="testo-tasto-alimentazione">CONSIGLI E<br />DATABASE</span></button>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={bloccatiMacro} onClick={() => onApri('generatore')} style={tastoMacro}><span className="testo-tasto-alimentazione">GENERATORE<br />MACRO</span></button>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={bloccatiMacro} onClick={() => onApri('calcolatrice')} style={tastoMacro}><span className="testo-tasto-alimentazione">CALCOLATRICE<br />MACRO/DIARIO</span></button>
+            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('consigli')} style={tastoConsigli}><span className="testo-tasto-alimentazione">CONSIGLI E<br />DATABASE</span></button>
           </div>
           <div className="target-alimentazione" style={{ marginTop: 10, borderRadius: 8, padding: '10px 12px', position: 'relative', overflow: 'hidden', textAlign: 'center' }}>
             <div aria-hidden="true" className="filigrana-loghi-target-alimentazione">
@@ -90,7 +105,9 @@ export function CardAlimentazioneHome({ schede, onApri }) {
             <div className="titolo-target-alimentazione" style={{ fontSize: 15, lineHeight: 1, letterSpacing: '0.5px', position: 'relative', zIndex: 1, transform: 'scaleY(0.82)', transformOrigin: 'center' }}>
               TARGET MACRO
             </div>
-            {righe.length === 0 && <div className="avviso-target-alimentazione" style={{ fontSize: 12, marginTop: 4, position: 'relative', zIndex: 1 }}>Nessuna riga macro: chiedi al coach di inserirla.</div>}
+            {senzaProgrammazione
+              ? <div className="avviso-target-alimentazione" style={{ fontSize: 12, fontWeight: 700, marginTop: 4, position: 'relative', zIndex: 1 }}>Nessuna programmazione: Generatore e Calcolatrice saranno disponibili quando il coach ti preparerà la programmazione.</div>
+              : righe.length === 0 && <div className="avviso-target-alimentazione" style={{ fontSize: 12, marginTop: 4, position: 'relative', zIndex: 1 }}>Nessuna riga macro: chiedi al coach di inserirla.</div>}
             {righe.map((r, i) => (
               <div key={i} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, rowGap: 2, fontSize: 12.5, marginTop: 4, position: 'relative', zIndex: 1 }}>
                 <span className="nome-riga-target-alimentazione lettera-bordo-bianco-esterno" data-testo={r.nome || '•'} style={{ minWidth: 34 }}>{r.nome || '•'}</span>
@@ -144,9 +161,10 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   };
 
   // Scrive le parti condivise in ogni scheda: rilegge, sostituisce
-  // solo diario/giornate/alimenti se la revisione locale non è
-  // indietro rispetto al server (altra copia più alta vince e viene
-  // adottata), controllo ottimistico su updated_at con una riprova.
+  // solo diario/giornate/alimenti dove la revisione sul server è
+  // indietro (regola unica revisioni: a pari revisione diversa vince
+  // e si adotta la copia sul server, eliminazioni non resuscitano),
+  // controllo ottimistico su updated_at con una riprova.
   // Offline o in errore: coda offline per scheda, come prima.
   const salvaInterno = async () => {
     if (!userId) return;
@@ -172,27 +190,27 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
           if (erroreLettura || !attuale) break;
           const datiAggiornati = { ...(attuale.dati || {}) };
           let daScrivere = false;
-          if (revisioneDiario(attuale.dati) <= (condivisi.diarioAlimentareMeta?.revisione || 0)) {
+          if (propagazioneNecessaria(revisioneDiario(attuale.dati), condivisi.diarioAlimentareMeta?.revisione || 0)) {
             datiAggiornati.diarioAlimentare = condivisi.diarioAlimentare;
             datiAggiornati.diarioAlimentareMeta = condivisi.diarioAlimentareMeta;
             daScrivere = true;
-          } else {
+          } else if (adottaCopiaServer(revisioneDiario(attuale.dati), condivisi.diarioAlimentareMeta?.revisione || 0, stessoValore(attuale.dati?.diarioAlimentare, condivisi.diarioAlimentare))) {
             adottati.diarioAlimentare = attuale.dati.diarioAlimentare || {};
             adottati.diarioAlimentareMeta = attuale.dati.diarioAlimentareMeta;
           }
-          if (revisioneAlimentiPersonalizzati(attuale.dati) <= (condivisi.alimentiPersonalizzatiMeta?.revisione || 0)) {
+          if (propagazioneNecessaria(revisioneAlimentiPersonalizzati(attuale.dati), condivisi.alimentiPersonalizzatiMeta?.revisione || 0)) {
             datiAggiornati.alimentiPersonalizzati = condivisi.alimentiPersonalizzati;
             datiAggiornati.alimentiPersonalizzatiMeta = condivisi.alimentiPersonalizzatiMeta;
             daScrivere = true;
-          } else {
+          } else if (adottaCopiaServer(revisioneAlimentiPersonalizzati(attuale.dati), condivisi.alimentiPersonalizzatiMeta?.revisione || 0, stessoValore(attuale.dati?.alimentiPersonalizzati, condivisi.alimentiPersonalizzati))) {
             adottati.alimentiPersonalizzati = attuale.dati.alimentiPersonalizzati || [];
             adottati.alimentiPersonalizzatiMeta = attuale.dati.alimentiPersonalizzatiMeta;
           }
-          if (revisioneGiornateSalvate(attuale.dati) <= (condivisi.giornateAlimentariMeta?.revisione || 0)) {
+          if (propagazioneNecessaria(revisioneGiornateSalvate(attuale.dati), condivisi.giornateAlimentariMeta?.revisione || 0)) {
             datiAggiornati.giornateAlimentari = condivisi.giornateAlimentari;
             datiAggiornati.giornateAlimentariMeta = condivisi.giornateAlimentariMeta;
             daScrivere = true;
-          } else {
+          } else if (adottaCopiaServer(revisioneGiornateSalvate(attuale.dati), condivisi.giornateAlimentariMeta?.revisione || 0, stessoValore(attuale.dati?.giornateAlimentari, condivisi.giornateAlimentari))) {
             adottati.giornateAlimentari = attuale.dati.giornateAlimentari || [];
             adottati.giornateAlimentariMeta = attuale.dati.giornateAlimentariMeta;
           }
@@ -250,10 +268,13 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Pull-to-refresh: salva subito le modifiche in attesa.
+  // Refresh (tasto aggiorna e pull-to-refresh): salva subito le
+  // modifiche in attesa nel debounce da 1 secondo, o aspetta il
+  // salvataggio già in corso, prima che la pagina si ricarichi.
   useEffect(() => {
     const gestisci = (e) => {
-      if (sporcoRef.current) e.detail.promessa = salva();
+      if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
+      if (sporcoRef.current || salvataggioInCorsoRef.current) e.detail.promesse.push(salva());
     };
     window.addEventListener('prima-pull-refresh', gestisci);
     return () => window.removeEventListener('prima-pull-refresh', gestisci);
@@ -315,6 +336,30 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
     onChiudi();
   };
 
+  // Senza programmazione Generatore e Calcolatrice non si aprono,
+  // nemmeno da URL diretto ?vista=generatore|calcolatrice o dai
+  // vecchi link dentro la scheda: solo l'avviso e Indietro.
+  // Consigli e Database restano aperti (non dipendono da una
+  // programmazione).
+  if (sezione !== 'consigli' && senzaProgrammazioneCliente(schede)) {
+    return (
+      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
+        <FiligranaLogo />
+        <div className="no-stampa" data-barra-sezione="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+          <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
+          <button type="button" onClick={onChiudi} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+          <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
+        </div>
+        <div style={{ maxWidth: 420, margin: '0 auto', padding: '36px 18px 24px', position: 'relative', textAlign: 'center' }}>
+          <h1 style={{ color: '#4d0000', fontSize: 24, lineHeight: 1.2, margin: '0 0 18px' }}>NESSUNA<br />PROGRAMMAZIONE</h1>
+          <p style={{ fontSize: 16, lineHeight: 1.55, color: '#333', margin: 0 }}>
+            Generatore e Calcolatrice saranno disponibili quando il coach ti preparerà la programmazione.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
       <FiligranaLogo />
@@ -331,7 +376,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
               {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
             </div>
             {sezione === 'generatore' && (
-              <button type="button" data-bounce="1" onClick={() => window.dispatchEvent(new Event('generatore-reset'))} style={{ background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Reset</button>
+              <button type="button" data-bounce="1" onClick={() => window.dispatchEvent(new Event('generatore-reset'))} style={{ background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Reset</button>
             )}
           </div>
         )}

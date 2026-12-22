@@ -72,4 +72,17 @@ assert.match(migrazione, /drop table if exists public\.promemoria_check/);
 assert.match(migrazione, /drop column if exists chiave_promemoria/);
 assert.match(migrazione, /drop column if exists tipo/);
 
+// --- Errori DB mai grezzi nelle rotte notifiche/letti ---
+for (const file of [
+  'app/api/cliente/notifiche/route.js',
+  'app/api/coach/notifiche/route.js',
+  'app/api/cliente/messaggi-letti/route.js',
+  'app/api/coach/messaggio/route.js',
+  'app/api/cliente/notifica-coach/route.js',
+  'app/api/registrazione/notifica-nuovo-cliente/route.js',
+]) {
+  const rotta = readFileSync(new URL(file, radice), 'utf8');
+  assert.equal(/errore: (error|errLettura|inserimento\.error)\.message/.test(rotta), false, file);
+}
+
 console.log('test-notifiche-controllo-360: ok');

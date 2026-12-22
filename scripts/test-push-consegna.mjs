@@ -62,9 +62,9 @@ for (const file of [
 const campanella = readFileSync(new URL('components/CampanellaNotifiche.js', radice), 'utf8');
 // Chiave pubblica solo dal server, mai dal bundle client.
 assert.equal(campanella.includes('NEXT_PUBLIC_VAPID_PUBLIC_KEY'), false);
-assert.match(campanella, /subscriptionFresca/);
+assert.match(campanella, /attivaSubscriptionSicura/);
 assert.match(campanella, /opacity: attive \? \(inCorso \? 0\.6 : 1\) : 0\.35/);
-assert.match(campanella, /background: '#4d0000', color: '#d3d3d3', border: '1px solid #d3d3d3'/);
+assert.match(campanella, /background: GRADIENTE_BORDEAUX, color: '#d3d3d3', border: '1px solid #d3d3d3'/);
 assert.match(campanella, /nuovi messaggi del coach in chat/);
 assert.equal(campanella.includes('promemoria'), false);
 
@@ -170,7 +170,8 @@ assert.equal(esito.motivo, 'nessuna-subscription-attiva');
 // Rotta messaggio coach: push con [admin, utente], errori JSON,
 // messaggio salvato mai trasformato in invio fallito da errore push.
 const rottaMessaggio = readFileSync(new URL('app/api/coach/messaggio/route.js', radice), 'utf8');
-assert.match(rottaMessaggio, /inviaPushCliente\(\[admin, utente\]/);
+assert.match(rottaMessaggio, /inviaBannerChatCoach/);
+assert.match(rottaMessaggio, /clienti: \[admin, utente\]/);
 assert.match(rottaMessaggio, /gestisciInvio/);
 assert.equal(rottaMessaggio.includes('inserimento.error.message'), false);
 const pannelloCoach = readFileSync(new URL('app/coach/page.js', radice), 'utf8');

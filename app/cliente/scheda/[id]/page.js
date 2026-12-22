@@ -6,7 +6,8 @@ import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente, esci } from '../../../../lib/auth';
 import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
 import { pulisciScheda, formattaData, ordinaSchedePerDataProgrammazione } from '../../../../lib/scheda';
-import { diarioCanonico, revisioneDiario } from '../../../../lib/diario-condiviso';
+import { diarioCanonico, revisioneDiario, stessoValore } from '../../../../lib/diario-condiviso';
+import { adottaCopiaServer, propagazioneNecessaria } from '../../../../lib/revisioni-condivise';
 import { dataDaIso, oraValidaOvuota } from '../../../../lib/date-orari';
 import SchedaView from '../../../../components/SchedaView';
 import TimerAllenamento from '../../../../components/TimerAllenamento';
@@ -21,6 +22,7 @@ import {
   alimentiPersonalizzatiCanonici,
   revisioneAlimentiPersonalizzati,
 } from '../../../../lib/alimenti-personalizzati';
+import { GRADIENTE_BORDEAUX } from '../../../../lib/gradiente-bordeaux';
 
 export default function SchedaCliente() {
   const params = useParams();
@@ -151,9 +153,9 @@ export default function SchedaCliente() {
   // Propaga le copie canoniche condivise (diario e alimenti creati)
   // alle altre programmazioni del cliente: si rilegge ogni scheda e
   // si sostituiscono solo quelle parti, senza toccare il resto
-  // (modifiche del coach incluse). Se sul server una parte ha già
-  // una revisione più alta non si sovrascrive: quella copia vince
-  // al prossimo caricamento. Offline o in errore la propagazione va
+  // (modifiche del coach incluse). Regola unica revisioni: si scrive
+  // solo dove il server è indietro; a pari revisione diversa la
+  // copia sul server vince e non si sovrascrive. Offline o in errore la propagazione va
   // in coda come le altre modifiche, una voce per scheda.
   const sincronizzaCondivisiAltreSchede = async (condivisi) => {
     const altre = schedeRef.current.filter((x) => String(x.id) !== String(params.id));
@@ -175,17 +177,17 @@ export default function SchedaCliente() {
           if (erroreLettura || !attuale) break;
           const datiAggiornati = { ...(attuale.dati || {}) };
           let daScrivere = false;
-          if (revisioneDiario(attuale.dati) <= (condivisi.diarioAlimentareMeta?.revisione || 0)) {
+          if (propagazioneNecessaria(revisioneDiario(attuale.dati), condivisi.diarioAlimentareMeta?.revisione || 0)) {
             datiAggiornati.diarioAlimentare = condivisi.diarioAlimentare;
             datiAggiornati.diarioAlimentareMeta = condivisi.diarioAlimentareMeta;
             daScrivere = true;
           }
-          if (revisioneAlimentiPersonalizzati(attuale.dati) <= (condivisi.alimentiPersonalizzatiMeta?.revisione || 0)) {
+          if (propagazioneNecessaria(revisioneAlimentiPersonalizzati(attuale.dati), condivisi.alimentiPersonalizzatiMeta?.revisione || 0)) {
             datiAggiornati.alimentiPersonalizzati = condivisi.alimentiPersonalizzati;
             datiAggiornati.alimentiPersonalizzatiMeta = condivisi.alimentiPersonalizzatiMeta;
             daScrivere = true;
           }
-          if (revisioneGiornateSalvate(attuale.dati) <= (condivisi.giornateAlimentariMeta?.revisione || 0)) {
+          if (propagazioneNecessaria(revisioneGiornateSalvate(attuale.dati), condivisi.giornateAlimentariMeta?.revisione || 0)) {
             datiAggiornati.giornateAlimentari = condivisi.giornateAlimentari;
             datiAggiornati.giornateAlimentariMeta = condivisi.giornateAlimentariMeta;
             daScrivere = true;
@@ -244,18 +246,26 @@ export default function SchedaCliente() {
       accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
       error = 'offline';
     } else {
-      // Conflitto sicuro: se sul server il diario ha una revisione
-      // più alta (altro dispositivo), quella copia non si
-      // sovrascrive e viene adottata anche qui.
+      // Conflitto sicuro (regola unica revisioni): se sul server una
+      // parte condivisa ha revisione più alta, o pari ma diversa
+      // (altro dispositivo), quella copia non si sovrascrive e viene
+      // adottata anche qui: le eliminazioni non resuscitano.
+      let letturaServerFallita = false;
       try {
-        const { data: attuale } = await supabase.from('schede').select('dati, updated_at').eq('id', params.id).eq('cliente_id', userId).maybeSingle();
+        const { data: attuale, error: erroreLettura } = await supabase.from('schede').select('dati, updated_at').eq('id', params.id).eq('cliente_id', userId).maybeSingle();
+        if (erroreLettura || !attuale) letturaServerFallita = true;
         if (attuale) {
+          // Protezione Cestino (punto 11): se il coach ha cestinato
+          // la scheda mentre era aperta, l'autosave la lascia nel
+          // Cestino, non la resuscita.
+          if (attuale.dati?.cestinata) pulita = { ...pulita, cestinata: true };
+          else if (pulita.cestinata) { const { cestinata: _via, ...rest } = pulita; pulita = rest; }
           let adottati = false;
-          if (revisioneDiario(attuale.dati) > revisioneDiario(pulita)) {
+          if (adottaCopiaServer(revisioneDiario(attuale.dati), revisioneDiario(pulita), stessoValore(attuale.dati?.diarioAlimentare, pulita.diarioAlimentare))) {
             pulita = { ...pulita, diarioAlimentare: attuale.dati.diarioAlimentare || {}, diarioAlimentareMeta: attuale.dati.diarioAlimentareMeta };
             adottati = true;
           }
-          if (revisioneAlimentiPersonalizzati(attuale.dati) > revisioneAlimentiPersonalizzati(pulita)) {
+          if (adottaCopiaServer(revisioneAlimentiPersonalizzati(attuale.dati), revisioneAlimentiPersonalizzati(pulita), stessoValore(attuale.dati?.alimentiPersonalizzati, pulita.alimentiPersonalizzati))) {
             pulita = {
               ...pulita,
               alimentiPersonalizzati: attuale.dati.alimentiPersonalizzati || [],
@@ -263,7 +273,7 @@ export default function SchedaCliente() {
             };
             adottati = true;
           }
-          if (revisioneGiornateSalvate(attuale.dati) > revisioneGiornateSalvate(pulita)) {
+          if (adottaCopiaServer(revisioneGiornateSalvate(attuale.dati), revisioneGiornateSalvate(pulita), stessoValore(attuale.dati?.giornateAlimentari, pulita.giornateAlimentari))) {
             pulita = {
               ...pulita,
               giornateAlimentari: attuale.dati.giornateAlimentari || [],
@@ -275,9 +285,16 @@ export default function SchedaCliente() {
             setDati({ ...snapshot, ...condivisiDa(pulita) });
           }
         }
-      } catch { /* lettura fallita: si salva come prima, la coda protegge in caso di errore */ }
-      ({ error } = await supabase.from('schede').update({ dati: pulita, updated_at: new Date().toISOString() }).eq('id', params.id).eq('cliente_id', userId));
-      if (error) accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+      } catch { letturaServerFallita = true; }
+      if (letturaServerFallita) {
+        // Niente scrittura diretta alla cieca: la coda offline fonde
+        // col server e preserva lo stato Cestino.
+        accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+        error = 'offline';
+      } else {
+        ({ error } = await supabase.from('schede').update({ dati: pulita, updated_at: new Date().toISOString() }).eq('id', params.id).eq('cliente_id', userId));
+        if (error) accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+      }
     }
     if (sincronizzaCondivisi) {
       await sincronizzaCondivisiAltreSchede(condivisiDa(pulita));
@@ -339,12 +356,13 @@ export default function SchedaCliente() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dati, modificato]);
 
-  // Pull-to-refresh: salva subito
-  // le modifiche in attesa e fai aspettare il reload, così i dati
-  // inseriti non si perdono mai con l'aggiornamento della pagina.
+  // Refresh (tasto aggiorna e pull-to-refresh): salva subito le
+  // modifiche in attesa nell'autosave da 2 secondi, o aspetta il
+  // salvataggio già in corso, e fai aspettare il reload, così i
+  // dati inseriti non si perdono mai aggiornando la pagina.
   useEffect(() => {
     const gestisci = (e) => {
-      if (modificato && datiRef.current) e.detail.promessa = salva();
+      if ((modificato || salvataggioInCorsoRef.current) && datiRef.current) e.detail.promesse.push(salva());
     };
     window.addEventListener('prima-pull-refresh', gestisci);
     return () => window.removeEventListener('prima-pull-refresh', gestisci);
@@ -424,14 +442,14 @@ export default function SchedaCliente() {
   // vale per tutte le programmazioni del cliente.
   if (bloccoScaduto) {
     return (
-      <div style={{ textAlign: 'center', padding: '36px 18px 24px', position: 'relative', zIndex: 1 }}>
+      <div data-schermata-scaduta="1" style={{ textAlign: 'center', padding: '36px 18px 24px', position: 'relative', zIndex: 1 }}>
         <FiligranaLogo />
         <h1 style={{ color: '#4d0000', fontSize: 28, lineHeight: 1.2, margin: '0 0 18px' }}>PROGRAMMAZIONE<br />SCADUTA</h1>
         <p style={{ fontSize: 16, lineHeight: 1.55, color: '#333', maxWidth: 420, margin: '0 auto 26px' }}>
           Sono passati più di 10 giorni dalla data del tuo check.<br />
           Contatta il coach per fissare il nuovo check e riattivare la tua programmazione.
         </p>
-        <a href="https://wa.me/393468272627" style={{ display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', textDecoration: 'none', fontWeight: 700, borderRadius: 8, padding: '12px 22px', marginBottom: 18 }}>WhatsApp 346 82 72 627</a>
+        <a href="https://wa.me/393468272627" style={{ display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: GRADIENTE_BORDEAUX, color: '#fff', textDecoration: 'none', fontWeight: 700, borderRadius: 8, padding: '12px 22px', marginBottom: 18 }}>WhatsApp 346 82 72 627</a>
         <Contatti centro />
         <div style={{ marginTop: 26 }}>
           <button type="button" className="btn secondario" onClick={esci}>Esci</button>
@@ -462,7 +480,7 @@ export default function SchedaCliente() {
                     <span className="etichetta">{salvataggio}</span>
                   </div>
                 )}
-                <p className="messaggio no-stampa" style={{ background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', borderColor: '#ccc' }}>
+                <p className="messaggio no-stampa">
                   • Segna i carichi e le ripetizioni chiuse (Kg; Rep chiuse) nella settimana di riferimento tramite la barra selettrice (Seleziona settimana).<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
                   • Usa la sezione "Note generali" per appuntare tutto ciò che ti interessa; ogni nota verrà salvata con un riferimento alla settimana in corso.<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
                   • Per vedere il resto dei testi, scorri col dito sui riquadri.<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
@@ -480,7 +498,6 @@ export default function SchedaCliente() {
   // Menu della scheda: titolo sopra il nome, triangolo Dati/Macro/Allenamento.
   const fasciaMenu = { width: '100vw', marginLeft: 'calc(50% - 50vw)' };
   const separatoreMenu = <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', ...fasciaMenu }} />;
-  const sfondoBordeauxMenu = 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)';
   const testoBiancoSfumato = { display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: 'linear-gradient(90deg,#7f7f7f 0%,#ffffff 30%,#ffffff 70%,#7f7f7f 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
   const tastiMenu = [
     { sezione: 'dati', testo: 'Dati', icona: <IconaGrafico /> },
@@ -489,7 +506,7 @@ export default function SchedaCliente() {
   ];
   const tastoMenu = ({ sezione: nomeSezione, testo, icona }) => (
     <div key={nomeSezione} style={{ width: '42%', minWidth: 0, aspectRatio: '1 / 1', position: 'relative', flexShrink: 0 }}>
-      <button type="button" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', minWidth: 0, minHeight: 0, background: sfondoBordeauxMenu, color: '#fff', border: 'none', outline: 'none', boxShadow: '0 3px 8px rgba(0,0,0,.28)', borderRadius: '50%', padding: '13% 7% 10%', fontWeight: 700, fontSize: 'clamp(11px, 3.6vw, 15px)', lineHeight: 1.12, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5%' }}>
+      <button type="button" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', minWidth: 0, minHeight: 0, background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', outline: 'none', boxShadow: '0 3px 8px rgba(0,0,0,.28)', borderRadius: '50%', padding: '13% 7% 10%', fontWeight: 700, fontSize: 'clamp(11px, 3.6vw, 15px)', lineHeight: 1.12, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5%' }}>
         <span aria-hidden="true" style={{ width: '58%', flex: '0 1 40%', minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', filter: 'drop-shadow(1.5px 2px 1px rgba(0,0,0,.55))' }}>{icona}</span>
         <span style={{ flex: '0 0 auto' }}>{testo}</span>
       </button>
@@ -502,10 +519,10 @@ export default function SchedaCliente() {
         <div style={{ display: 'flex', gap: 8, marginTop: 10, marginBottom: 6, alignItems: 'center', justifyContent: 'space-between', position: 'relative' }}>
           <button className="btn secondario" style={{ background: 'transparent', height: 30, minHeight: 30, padding: '4px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', position: 'relative', zIndex: 1 }} onClick={() => router.push('/cliente')}>← TORNA AD HOME</button>
           <img src="/logo-black.png" alt="" aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 34, height: 30, objectFit: 'contain', pointerEvents: 'none' }} />
-          <PulsanteRefresh style={{ background: sfondoBordeauxMenu, color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }} />
+          <PulsanteRefresh style={{ background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }} />
         </div>
         {separatoreMenu}
-        <div style={{ background: sfondoBordeauxMenu, ...fasciaMenu, padding: '14px 12px 12px', boxSizing: 'border-box' }}>
+        <div style={{ background: GRADIENTE_BORDEAUX, ...fasciaMenu, padding: '14px 12px 12px', boxSizing: 'border-box' }}>
           <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.push('/info')} style={{ width: '100%', textAlign: 'center', lineHeight: 1.08, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}>
             <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: 0.5, ...testoBiancoSfumato }}>VINCENZO CECORA</div>
             <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, ...testoBiancoSfumato }}>APP COACHING</div>

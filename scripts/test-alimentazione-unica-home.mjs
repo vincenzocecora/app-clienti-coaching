@@ -1,0 +1,163 @@
+// Alimentazione unica in HOME fuori dalle programmazioni:
+// Generatore/Calcolatrice/Consigli e Database una sola volta,
+// target macro secondo
+// programmazione/data, diario/giornate/alimenti copie canoniche
+// uniche per cliente, doppioni rimossi dal MENÙ scheda.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  datiAlimentazioneUnica,
+  programmazioneScadutaCliente,
+} from '../lib/alimentazione-unica.js';
+
+const radice = new URL('../', import.meta.url);
+const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
+const home = leggi('app/cliente/page.js');
+const scheda = leggi('app/cliente/scheda/[id]/page.js');
+const componente = leggi('components/AlimentazioneUnica.js');
+const consigli = leggi('components/ConsigliDatabase.js');
+const generatore = leggi('components/GeneratoreAlimentare.js');
+const css = leggi('app/globals.css');
+const info = leggi('app/info/page.js');
+
+const schede = [
+  {
+    id: 'dicembre',
+    created_at: '2026-12-01T10:00:00Z',
+    dati: {
+      clienteNome: 'Mario Rossi',
+      dataScheda: '2026-12-01',
+      prossimoCheck: { data: '2027-01-15', ora: '10:00' },
+      kcal: [{ nome: 'ON', target: '', proteine: '180', carboidrati: '300', grassi: '60' }],
+      diarioAlimentare: { '2026-12-21': { rigaNome: 'ON', pasti: [] } },
+      diarioAlimentareMeta: { versione: 1, revisione: 200 },
+      alimentiPersonalizzati: [{ nome: 'Skyr mio', c: 4, p: 11, g: 0 }],
+      alimentiPersonalizzatiMeta: { versione: 1, revisione: 200 },
+      giornateAlimentari: [],
+      giornateAlimentariMeta: { versione: 1, revisione: 200 },
+    },
+  },
+  {
+    id: 'settembre',
+    created_at: '2026-09-01T10:00:00Z',
+    dati: {
+      clienteNome: 'Mario Rossi',
+      dataScheda: '2026-09-01',
+      kcal: [{ nome: 'ON', target: '', proteine: '160', carboidrati: '250', grassi: '50' }],
+      diarioAlimentare: { '2026-09-10': { rigaNome: 'ON', pasti: [] } },
+      diarioAlimentareMeta: { versione: 1, revisione: 100 },
+      alimentiPersonalizzati: [],
+      alimentiPersonalizzatiMeta: { versione: 1, revisione: 100 },
+      giornateAlimentari: [],
+      giornateAlimentariMeta: { versione: 1, revisione: 100 },
+    },
+  },
+];
+
+// Target secondo programmazione/data: a dicembre valgono le righe
+// di dicembre, a settembre quelle di settembre.
+const dicembre = datiAlimentazioneUnica(schede, '2026-12-21');
+assert.equal(dicembre.dati.kcal[0].proteine, '180', 'target dicembre dalla programmazione attiva');
+assert.equal(dicembre.dati.dataScheda, '2026-12-01', 'data programmazione attiva dicembre');
+const settembre = datiAlimentazioneUnica(schede, '2026-09-15');
+assert.equal(settembre.dati.kcal[0].proteine, '160', 'target settembre dalla programmazione di settembre');
+
+// Copie canoniche uniche: vince la revisione più alta ovunque.
+assert.ok(dicembre.dati.diarioAlimentare['2026-12-21'], 'diario canonico presente');
+assert.equal(dicembre.dati.alimentiPersonalizzati.length, 1, 'alimenti creati canonici');
+assert.equal(dicembre.condivisi.diarioAlimentareMeta.revisione >= 200, true, 'meta diario canonica');
+
+// Blocco rinnovo invariato: check + 10 giorni.
+assert.equal(programmazioneScadutaCliente(schede, '2027-01-25'), false, 'entro 10 giorni dal check');
+assert.equal(programmazioneScadutaCliente(schede, '2027-01-26'), true, 'oltre 10 giorni dal check');
+
+// HOME: card Alimentazione tra Programmazioni e Andamento peso,
+// stessi colori Programmazioni, vista unica Generatore/Calcolatrice.
+assert.ok(home.includes('<CardAlimentazioneHome schede={schedeTutte} onApri={apriVista} />'), 'card Alimentazione in HOME');
+assert.ok(
+  home.indexOf('Programmazioni') < home.indexOf('<CardAlimentazioneHome')
+  && home.indexOf('<CardAlimentazioneHome') < home.indexOf("apriVista('peso')"),
+  'card tra Programmazioni e Andamento peso',
+);
+assert.ok(home.includes("vista === 'generatore' || vista === 'calcolatrice' || vista === 'consigli'"), 'vista unica Alimentazione');
+assert.ok(home.includes("['peso', 'generatore', 'calcolatrice', 'consigli']"), 'vista Consigli e Database nell\'indirizzo');
+assert.ok(componente.includes('Generatore e calcolatrice per i macronutrienti attuali, diario alimentare con storico e database'), 'didascalia Alimentazione esatta');
+assert.ok(!componente.includes('Generatore e Calcolatrice unici, fuori dalle programmazioni'), 'vecchia didascalia Alimentazione rimossa');
+assert.ok(!componente.includes('diario alimentare con storico e database alimenti'), 'alimenti finale rimosso dalla didascalia Alimentazione');
+assert.ok(componente.includes('className="titolo-target-alimentazione"') && componente.includes('TARGET MACRO'), 'titolo target macro in card');
+assert.ok(!componente.includes('TARGET MACRO · {formattaData(oggi)}'), 'data attuale rimossa dal titolo target');
+assert.ok(componente.includes("{r.nome || '•'}"), 'nome riga ON/OFF oppure punto se assente');
+assert.ok(componente.includes('className="nome-riga-target-alimentazione lettera-bordo-bianco-esterno"'), 'ON/OFF con classe dedicata');
+assert.equal((componente.match(/etichetta-macro-target-alimentazione/g) || []).length, 4, 'etichette K C P G dedicate');
+assert.equal((componente.match(/valore-macro-target-alimentazione/g) || []).length, 4, 'grammature K C P G dedicate');
+assert.ok(!componente.includes('date-target-alimentazione') && !css.includes('date-target-alimentazione'), 'date sotto TARGET MACRO eliminate');
+assert.ok(!componente.includes('dataProgrammazione') && !componente.includes('dataCheck'), 'variabili date target eliminate');
+assert.ok(css.includes('.target-alimentazione{background:var(--gradiente-bordeaux)!important'), 'riquadro target macro fondo centro bordeaux lati scuri');
+assert.ok(css.includes('.titolo-target-alimentazione{width:fit-content!important;margin-inline:auto!important;background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;font-weight:800!important}'), 'TARGET MACRO grassetto sfumatura grigio bianco ristretta scritta');
+assert.ok(componente.includes("fontSize: 15") && componente.includes("transform: 'scaleY(0.82)'"), 'TARGET MACRO un po più piccolo e schiacciata');
+assert.ok(home.includes('testo-sfumato-home testo-sfumato-home-centrato') && home.includes('VINCENZO CECORA') && home.includes('NATURAL BODYBUILDING') && home.includes('Prossimo check:'), 'scritte HOME sotto logo sfumate');
+assert.ok(home.includes('testo-sfumato-home-sinistra-destra') && home.includes('Programmazioni</span>'), 'titolo Programmazioni sinistra grigio destra bianco');
+assert.ok(componente.includes('titolo-alimentazione testo-sfumato-home-sinistra-destra'), 'titolo Alimentazione sinistra grigio destra bianco');
+assert.ok(css.includes('.home-trasparente .testo-sfumato-home{') && css.includes('background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important;-webkit-background-clip:text!important'), 'sfumatura propria ristretta a ogni scritta HOME');
+assert.ok(css.includes('.home-trasparente .testo-sfumato-home-sinistra-destra{') && css.includes('background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 45%,#fff 100%)!important;-webkit-background-clip:text!important'), 'titoli Programmazioni e Alimentazione sfumano prima nel bianco');
+assert.ok(info.includes('tasto-info-fascio tasto-info-fascio-chi-sono') && info.includes('tasto-info-fascio tasto-info-fascio-panoramica'), 'fascio solo nei tasti INFO');
+assert.ok(css.includes("points='43,0 57,0 79,100 21,100'") && css.includes("points='20,0 80,0 100,100 0,100'") && css.includes('feGaussianBlur stdDeviation=\'3.5\'') && !css.includes('tasto-info-fascio-chi-sono::before{clip-path') && css.includes('filter:blur(7px)!important'), 'fascio INFO stretto alto diagonale linea grigia meno dura');
+assert.ok(css.includes('a.tasto-info-fascio{position:relative!important;overflow:hidden!important;isolation:isolate!important;background:linear-gradient(90deg,#8f8f8f 0%,#b8b8b8 50%,#8f8f8f 100%)!important'), 'fuori fascio tasti INFO meno illuminati');
+assert.ok(css.includes('a.tasto-info-fascio>span{position:relative!important;z-index:1!important;color:#4d0000!important;-webkit-text-fill-color:#4d0000!important}'), 'testi Chi sono e Panoramica APP bordeaux leggibili sopra il fascio');
+assert.equal((info.match(/testo-sfumato-info/g) || []).length, 5, 'scritte INFO sfumate: intestazione e INFO');
+assert.ok(css.includes('.pagina-login .testo-sfumato-info{') && css.includes('background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important;-webkit-background-clip:text!important'), 'scritte INFO grigio lati bianco centro');
+assert.ok(info.includes('<Link href="/login">Torna ad Home</Link>') && info.includes('<Contatti chiaro centro />') && !info.includes('testo-sfumato-info" style={{ margin'), 'Torna ad Home e contatti INFO invariati');
+assert.ok(home.includes('didascalia-programmazioni') && css.includes('.didascalia-programmazioni,.home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#c7c7c7!important}'), 'didascalie Programmazioni e Alimentazione grigio chiaro');
+assert.ok(css.includes('.nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#6f6f6f!important;font-weight:800!important}'), 'ON/OFF e K C P G grigio #6f6f6f senza tratto centrato sul glifo');
+assert.ok(css.includes('.lettera-bordo-bianco-esterno::before{content:attr(data-testo)!important;position:absolute!important;inset:0!important;z-index:-1!important;color:transparent!important;-webkit-text-stroke:.7px rgba(255,255,255,.95)!important'), 'bordo bianco solo esterno: copia dietro, grigio davanti copre metà interna');
+assert.equal((componente.match(/lettera-bordo-bianco-esterno/g) || []).length, 5, 'bordo esterno su ON/OFF e K C P G');
+assert.ok(componente.includes('filigrana-loghi-target-alimentazione') && componente.includes('logo-target-motore') && componente.includes('logo-target-calendario') && componente.includes('logo-target-calcolatrice') && componente.includes('logo-target-fogli') && componente.includes('logo-target-monitor'), 'filigrana loghi esatti dietro TARGET');
+assert.ok(componente.includes("textAlign: 'center'") && componente.includes("justifyContent: 'center'"), 'scritte TARGET centrate');
+assert.ok(css.includes('.valore-macro-target-alimentazione{color:#fff!important;font-weight:400!important}'), 'grammature bianche non grassetto');
+assert.ok(componente.includes('<span className="testo-tasto-alimentazione">GENERATORE<br />MACRO</span>') && componente.includes('<span className="testo-tasto-alimentazione">CALCOLATRICE<br />MACRO/DIARIO</span>') && componente.includes('<span className="testo-tasto-alimentazione">CONSIGLI E<br />DATABASE</span>'), 'tre tasti Alimentazione su due righe');
+assert.ok(!componente.includes('FiligranaTastoAlimentazione'), 'filigrane loghi tasti Alimentazione eliminate come prima');
+assert.ok(!css.includes('filigrana-tasto-alimentazione'), 'regole filigrana tasti eliminate');
+assert.ok(css.includes('.testo-tasto-alimentazione{color:#000!important}'), 'scritte tasti Alimentazione nere');
+assert.ok(!componente.includes('logo-tasto-alimentazione') && !css.includes('logo-tasto-alimentazione'), 'nessun logo sopra i tre tasti Alimentazione');
+assert.ok(componente.includes("color: '#000'"), 'testo tasti Alimentazione nero anche inline');
+assert.ok(componente.includes("onApri('consigli')"), 'tasto Consigli e Database apre la sezione unica');
+assert.ok(css.includes('.riquadro-alimentazione{position:relative!important;background:var(--gradiente-bordeaux)!important;border:2px solid transparent!important'), 'Alimentazione sfondo radiale come gli altri bordeaux');
+assert.ok(css.includes('.home-trasparente .riquadro-home:first-child{position:relative!important;background:var(--gradiente-bordeaux)!important'), 'Programmazioni sfondo radiale come gli altri bordeaux');
+assert.ok(css.includes('.home-trasparente::before{') && css.includes('background:linear-gradient(180deg,#4d0000 0%,#330000 100%)!important'), 'sfondo pagina HOME solo basso scuro verso alto barra');
+assert.ok(home.includes('className="home-trasparente"') && !home.includes("overflowY: 'auto', background: 'radial-gradient"), 'vecchio radiale sfondo pagina HOME eliminato');
+assert.ok(css.includes('.riquadro-home:first-child::before,.home-trasparente .riquadro-home.riquadro-alimentazione::before') && css.includes('background:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important') && css.includes('mask-composite:exclude!important'), 'bordi Programmazioni e Alimentazione grigio lati bianco centro');
+assert.ok(!css.includes('.riquadro-home:first-child{border:2px solid #fff!important') && !css.includes('.riquadro-alimentazione{background:transparent!important;border:2px solid #fff!important'), 'vecchio bordo bianco Programmazioni e Alimentazione eliminato');
+assert.ok(css.includes('button.testata-alimentazione{background:transparent!important;color:#fff!important}'), 'testata trasparente su fondo bordeaux');
+assert.ok(css.includes('.home-trasparente .riquadro-home button,.home-trasparente .riquadro-home textarea{background:transparent!important;color:#fff!important}'), 'Programmazioni stesso colore barra Alimentazione: testata trasparente su fondo bordeaux');
+assert.ok(!css.includes('.home-trasparente .riquadro-home button,.home-trasparente .riquadro-home textarea{background:rgba(40,0,0,.58)'), 'velo scuro Programmazioni rimosso');
+assert.ok(css.includes('.contenuto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important}'), 'riquadro tendina bianco/argento');
+assert.ok(css.includes('button.tasto-alimentazione'), 'tasti argento bordeaux');
+assert.ok(componente.includes("import Tendina from './Tendina';"), 'menu tendina Alimentazione');
+assert.ok(componente.includes('const [aperto, setAperto] = useState(false);'), 'tendina chiusa in partenza come Programmazioni');
+assert.ok(componente.includes("{aperto ? '▾' : '▸'} Alimentazione"), 'freccia tendina Alimentazione');
+assert.ok(componente.includes('<Tendina aperto={aperto}>'), 'contenuto Alimentazione in tendina');
+assert.ok(componente.includes('className="logo-alimentazione-rilievo"') && componente.includes("float: 'right'") && componente.includes("filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))'"), 'logo Alimentazione in rilievo a destra');
+
+// Componente unico: stessi handler condivisi per entrambe le
+// sezioni, propagazione solo parti condivise a tutte le schede.
+assert.ok(componente.includes('<GeneratoreAlimentare dati={dati}'), 'Generatore unico');
+assert.equal((generatore.match(/fontWeight: 800, fontSize: 14, textTransform: 'uppercase', color: '#4d0000'/g) || []).length, 1, 'nomi pasti Generatore stampatello grassetto: stile unico');
+assert.equal((generatore.match(/style=\{intestazionePasto\}/g) || []).length, 2, 'intestazione pasto in selezione e giornata generata');
+assert.ok(componente.includes('<CalcolatriceMacro dati={dati} schedeCliente={schedeRef.current}'), 'Calcolatrice unica con schede per target data');
+assert.ok(componente.includes('<ConsigliDatabase dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} />'), 'Consigli e Database unico con alimenti condivisi');
+assert.ok(componente.includes("{sezione !== 'consigli' && ("), 'Consigli senza nome/data sotto la barra');
+assert.ok(consigli.includes('<DatabaseAlimenti dati={dati} chiaveCondivisa={chiaveCondivisa} onAlimentiPersonalizzati={onAlimentiPersonalizzati} />'), 'Database alimenti in Consigli e Database');
+assert.ok(consigli.includes('NOTE GENERALI E CONSIGLI') && consigli.includes('MIGLIORI ALIMENTI CONSIGLIATI PER IL RAGGIUNGIMENTO DEI MACRO E DELLE KCAL'), 'contenuto Consigli spostato intero');
+assert.equal((componente.match(/onSalvaGiornata=\{salvaGiornataSalvata\}/g) || []).length, 2, 'giornate salvate condivise entrambe');
+assert.ok(componente.includes("accoda({"), 'coda offline propagazione');
+assert.ok(componente.includes('revisioneDiario(attuale.dati)'), 'controllo revisione diario');
+assert.ok(componente.includes('revisioneGiornateSalvate(attuale.dati)'), 'controllo revisione giornate');
+assert.ok(componente.includes('revisioneAlimentiPersonalizzati(attuale.dati)'), 'controllo revisione alimenti');
+
+// MENÙ scheda: doppioni Generatore/Calcolatrice/Consigli rimossi,
+// vecchi link portano alla HOME Alimentazione.
+assert.ok(!scheda.includes("sezione: 'generatore'") && !scheda.includes("sezione: 'calcolatrice'") && !scheda.includes("sezione: 'consigli'"), 'tasti doppioni rimossi dal MENÙ');
+assert.ok(!scheda.includes('GeneratoreAlimentare') && !scheda.includes('CalcolatriceMacro') && !scheda.includes('ConsigliElenchi') && !scheda.includes('<DatabaseAlimenti'), 'componenti non più nella scheda');
+assert.ok(scheda.includes("nome === 'consigli'") && scheda.includes("router.replace(`/cliente?vista=${nome}`)"), 'vecchi link alla HOME Alimentazione');
+
+console.log('test-alimentazione-unica-home: ok');

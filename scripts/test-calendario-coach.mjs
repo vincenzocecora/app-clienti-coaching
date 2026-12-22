@@ -28,16 +28,19 @@ const radice = new URL('../', import.meta.url);
 const coach = readFileSync(new URL('app/coach/page.js', radice), 'utf8');
 const calendario = readFileSync(new URL('components/CalendarioCoach.js', radice), 'utf8');
 const pullRefresh = readFileSync(new URL('components/PullRefresh.js', radice), 'utf8');
+const refreshPagina = readFileSync(new URL('lib/refresh-pagina.js', radice), 'utf8');
 const migrazione = readFileSync(new URL('supabase/migrations/20261218_calendario_coach_senza_scheda.sql', radice), 'utf8');
 const migrazioneNome = readFileSync(new URL('supabase/migrations/20261218_calendario_nome_non_registrato.sql', radice), 'utf8');
 const schema = readFileSync(new URL('supabase/schema.sql', radice), 'utf8');
+const migrazioneSync = readFileSync(new URL('supabase/migrations/20261221_sync_check_editor_calendario.sql', radice), 'utf8');
+const editor = readFileSync(new URL('app/coach/scheda/[id]/page.js', radice), 'utf8');
 
 // Barra: COACH (non più PANNELLO COACH), tasto calendario a sinistra.
 assert.ok(!coach.includes('>PANNELLO COACH</h1>'), 'titolo rinominato COACH');
 assert.ok(coach.includes('>COACH</h1>'));
 assert.ok(coach.indexOf('aria-label="Calendario appuntamenti"') < coach.indexOf('>COACH</h1>'), 'tasto calendario a sinistra della scritta');
 assert.ok(coach.includes('aria-expanded={calendarioAperto}'));
-assert.ok(coach.includes('<Tendina aperto={calendarioAperto}><CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} /></Tendina>'), 'calendario si apre sotto la barra');
+assert.ok(coach.includes('<Tendina aperto={calendarioAperto}>{calendarioMontato && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} />}</Tendina>'), 'calendario si apre sotto la barra');
 
 // Sincronizzazione: scrive prossimoCheck sulla scheda, verifica il
 // ritorno e aggiorna lo stato locale; elimina azzera data+orario.
@@ -67,7 +70,7 @@ assert.ok(calendario.indexOf('testo={oraLocale[a.cliente.id]') < calendario.inde
 // verticale dominante dalla cima), scroll pagina invariato.
 assert.ok(calendario.includes('<div className="card calendario-coach">'), 'pull-refresh attivo sulla zona calendario');
 assert.ok(!calendario.includes('<div className="card calendario-coach" data-no-pull-refresh>'), 'card calendario non blocca il pull-refresh');
-assert.ok(pullRefresh.includes("closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh]')"), 'pull-refresh rispetta le zone escluse');
+assert.ok(pullRefresh.includes("closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh], [data-popup-sul-posto], [data-popup-centrale=\"1\"], .popup-centrale')"), 'pull-refresh rispetta zone escluse e pop-up centrali');
 assert.ok(pullRefresh.includes('Math.abs(dy) > Math.abs(dx)'), 'pull-refresh solo gesto verticale dominante, swipe mese libero');
 assert.ok(calendario.includes("aria-label={etichetta || \"Orario check"), 'tasto orario presente');
 assert.ok(calendario.slice(calendario.indexOf('function TastoOrarioScroll'), calendario.indexOf('// Calendario appuntamenti')).includes('data-no-pull-refresh'), 'scroll orario sul tasto senza pull-refresh');
@@ -82,7 +85,7 @@ assert.ok(calendario.includes('aria-label="Cambia data appuntamento"\n          
 assert.ok(coach.includes("const CHIAVE_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-aperto';"));
 assert.ok(coach.includes("window.sessionStorage.getItem(CHIAVE_CALENDARIO_PULL_REFRESH) === '1'"), 'riapre solo se era aperto prima del pull-refresh');
 assert.ok(coach.includes('window.sessionStorage.removeItem(CHIAVE_CALENDARIO_PULL_REFRESH);'), 'stato apertura consumato una sola volta');
-assert.ok(coach.includes('if (riapri) setCalendarioAperto(true);'), 'calendario resta aperto dopo pull-refresh');
+assert.ok(coach.includes('if (riapri) { setPromemoriaPesoAperto(false); setCalendarioAperto(true); }'), 'calendario resta aperto dopo pull-refresh, mai entrambe le tendine');
 assert.ok(coach.includes('else window.sessionStorage.removeItem(CHIAVE_VISTA_CALENDARIO_PULL_REFRESH);'), 'chiuso prima del refresh: nessuna vista vecchia');
 assert.ok(coach.includes("window.addEventListener('prima-pull-refresh', salvaCalendario);"), 'salva apertura prima del reload');
 assert.ok(coach.includes("if (calendarioAperto) window.sessionStorage.setItem(CHIAVE_CALENDARIO_PULL_REFRESH, '1');"));
@@ -96,8 +99,9 @@ assert.ok(calendario.includes('dataIsoValida(vista?.giorno)'), 'giorno ripristin
 assert.ok(calendario.includes('eta <= 30 * 60 * 1000'), 'vista vecchia non ripristinata');
 assert.ok(calendario.includes('setMeseVista({ anno: vista.anno, mese: vista.mese });'), 'stesso mese dopo pull-refresh');
 assert.ok(calendario.includes('setGiornoSel(vista.giorno);'), 'stesso giorno dopo pull-refresh');
-assert.ok(pullRefresh.includes("window.dispatchEvent(new CustomEvent('prima-pull-refresh'"), 'evento salvataggio prima del reload');
-assert.ok(pullRefresh.indexOf("window.dispatchEvent(new CustomEvent('prima-pull-refresh'") < pullRefresh.indexOf('window.location.reload()'), 'salvataggio prima del reload effettivo');
+assert.ok(pullRefresh.includes('ricaricaPaginaDopoSalvataggi({ ritardoMinimo: 250 })'), 'pull-refresh ricarica dopo i salvataggi in attesa');
+assert.ok(refreshPagina.includes("window.dispatchEvent(new CustomEvent('prima-pull-refresh'"), 'evento salvataggio prima del reload');
+assert.ok(refreshPagina.indexOf("window.dispatchEvent(new CustomEvent('prima-pull-refresh'") < refreshPagina.indexOf('window.location.reload()'), 'salvataggio prima del reload effettivo');
 
 // Appuntamenti segnati: scroll orario direttamente sul tasto,
 // uguale alla barra di aggiunta (stesso componente, 30 minuti per
@@ -390,5 +394,19 @@ assert.ok(calendario.includes('width: 58, minWidth: 58, maxWidth: 58'), 'orari s
 assert.ok(!calendario.includes("flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6'"), 'nome non più dimensionato dal contenuto');
 assert.ok(calendario.includes('height: 48, minHeight: 48, maxHeight: 48'), 'voci elenco stessa altezza');
 assert.ok(calendario.includes("gridTemplateColumns: '52px minmax(0, 1fr)'"), 'elenco pop-up orario/nome fissi');
+
+// Sync editor -> calendario (regola Vincenzo): cambiando
+// data/orario del check in editor la vecchia riga solo-calendario
+// viene eliminata e resta solo la nuova data della scheda; trigger
+// server copre anche sync offline, scheda nuova senza check non
+// perde la riga da assorbire.
+assert.ok(editor.includes("from('appuntamenti_calendario_coach')"), 'editor elimina vecchia riga calendario');
+assert.ok(editor.includes('dataIsoValida(check.data) || checkJson !== checkBaseRef.current'), 'sync su data valida o check cambiato/cancellato');
+assert.ok(editor.includes('ordinaSchedePerDataProgrammazione(candidati'), 'sync solo scheda più recente');
+assert.ok(migrazioneSync.includes('create trigger sincronizza_calendario_da_scheda'));
+assert.ok(migrazioneSync.includes('after insert or update of dati, cliente_id or delete on public.schede'));
+assert.ok(migrazioneSync.includes("check_cambiato := (old.dati -> 'prossimoCheck') is distinct from (new.dati -> 'prossimoCheck')"));
+assert.ok(migrazioneSync.includes('delete from public.appuntamenti_calendario_coach'));
+assert.ok(schema.includes('create trigger sincronizza_calendario_da_scheda'), 'schema allineato al trigger');
 
 console.log('test-calendario-coach: ok');

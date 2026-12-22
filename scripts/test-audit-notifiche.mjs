@@ -9,7 +9,8 @@ const registrati = leggi('app/registrati/page.js');
 const notificaCoach = leggi('app/api/cliente/notifica-coach/route.js');
 const messaggioCoach = leggi('app/api/coach/messaggio/route.js');
 const offline = leggi('lib/offline.js');
-const push = leggi('lib/push-server.js');
+const push = leggi('lib/push-trasporto.js');
+const handlerCampanella = leggi('lib/notifiche-campanella-handler.js');
 const promemoria = leggi('lib/promemoria-check.js');
 const migrazione = leggi('supabase/migrations/20261218_audit_notifiche.sql');
 
@@ -20,14 +21,15 @@ assert.match(campanella, /if \(pendente\?\.pendente\)/);
 assert.match(campanella, /await sincronizzazioneRef\.current/);
 assert.match(campanella, /sub\.endpoint !== stato\.endpointCorrente/);
 
-// Attiva/scelta atomiche, tetto 10 con endpoint, endpoint corrente.
-for (const rotta of [cliente, coach]) {
-  assert.match(rotta, /endpointCorrente: data\?\.endpoint/);
-  assert.match(rotta, /onConflict: 'cliente_id,dispositivo_id'/);
-  assert.doesNotMatch(rotta, /onConflict: 'endpoint'/);
-  assert.match(rotta, /altri\.slice\(9\)/);
-  assert.match(rotta, /\.not\('endpoint', 'is', null\)/);
-}
+// Attiva/scelta atomiche, tetto 10 con endpoint, endpoint corrente:
+// handler condiviso audit C, endpoint e ruoli separati nelle rotte.
+assert.match(handlerCampanella, /endpointCorrente: data\?\.endpoint/);
+assert.match(handlerCampanella, /onConflict: 'cliente_id,dispositivo_id'/);
+assert.doesNotMatch(handlerCampanella, /onConflict: 'endpoint'/);
+assert.match(handlerCampanella, /altri\.slice\(9\)/);
+assert.match(handlerCampanella, /\.not\('endpoint', 'is', null\)/);
+assert.match(cliente, /ruolo: 'cliente'/);
+assert.match(coach, /ruolo: 'coach'/);
 
 // Nuovo cliente: recupero pending esistente e profilo orfano.
 assert.match(registrati, /Recupero account orfano/);
@@ -40,7 +42,8 @@ assert.match(messaggioCoach, /etaMs < 30000/);
 
 // Coda letti a blocchi 500, retry push rete, cron errore visibile.
 assert.match(offline, /i \+= 500/);
-assert.match(push, /statoHttp === 0 \|\| statoHttp === 429/);
+assert.match(push, /export function errorePushTransitorio/);
+assert.match(push, /stato === 0 \|\| stato === 429 \|\| stato >= 500/);
 assert.match(promemoria, /ok: errori === 0/);
 
 // Guardie SQL: niente bypass current_user nel codice eseguibile.
