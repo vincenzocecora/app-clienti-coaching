@@ -479,7 +479,7 @@ export default function SchedaCliente() {
   // Menu della scheda: titolo sopra il nome, triangolo Dati/Macro/Allenamento.
   const separatoreMenu = <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', margin: '0 -12px' }} />;
   const sfondoBordeauxMenu = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
-  const testoBiancoSfumato = { background: 'linear-gradient(90deg,#c8c8c8 0%,#ffffff 30%,#ffffff 70%,#c8c8c8 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
+  const testoBiancoSfumato = { background: 'linear-gradient(90deg,#7f7f7f 0%,#ffffff 30%,#ffffff 70%,#7f7f7f 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
   const tastiMenu = [
     { sezione: 'dati', testo: 'Dati', icona: <IconaGrafico /> },
     { sezione: 'macro', testo: <>Macro &amp;<br />Integrazione</>, icona: <IconaPiatto /> },
@@ -526,7 +526,7 @@ export default function SchedaCliente() {
             {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato }}>PROSSIMO CHECK</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 12, color: '#d9d9d9', fontWeight: 700 }}><span>DATA</span><span>ORA</span></div>
+                <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 12, color: '#7f7f7f', fontWeight: 700 }}><span>DATA</span><span>ORA</span></div>
                 <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 3, color: '#fff', fontWeight: 700 }}><span>{formattaData(dati.prossimoCheck?.data) || '—'}</span><span>{oraValidaOvuota(dati.prossimoCheck?.ora) || '—'}</span></div>
               </div>
             )}
