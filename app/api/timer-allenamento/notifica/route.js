@@ -2,23 +2,30 @@ import { NextResponse } from 'next/server';
 import { utenteAutorizzato } from '../../../../lib/api-auth';
 import { uuidValido } from '../../../../lib/uuid';
 import { dispositivoNotificheValido } from '../../../../lib/notifiche-campanella-handler';
+import { inviaPushCliente } from '../../../../lib/push-server';
 import {
   TABELLA_NOTIFICA_TIMER,
+  attendiNotificaTimer,
   scadenzaTimerValida,
 } from '../../../../lib/notifica-timer-allenamento';
 
 // POST /api/timer-allenamento/notifica
-// { azione: 'programma'|'annulla'|'suonato', chiave, dispositivoId, scadenzaAt }
-// Percorso separato push fine recupero (punto 21): programma la
-// riga dedicata, la annulla a pausa/reset/cambio PRIMA della
-// scadenza e la chiude 'suonato-in-app' con ack dedicata se a
+// { azione: 'programma'|'attendi'|'annulla'|'suonato', chiave,
+//   dispositivoId, scadenzaAt }
+// Percorso separato push fine recupero: programma la riga
+// dedicata; 'attendi' e' il waiter primario fire-and-forget che
+// resta in attesa fino a scadenza+finestra ack e invia push+
+// banner background puntuale; annulla a pausa/reset/cambio PRIMA
+// della scadenza; ack 'suonato' chiude 'suonato-in-app' se a
 // scadenza l'app era in primo piano e ha suonato in app (nessuna
-// push/banner). Background/sospesa/chiusa: nessuna ack, cron
-// invia push+banner. Qui nessuna push parte e campanella/
-// numerino/chat non sono toccati. Cliente e coach approvati,
-// solo righe proprie (RLS account_id = auth.uid()).
+// push/banner). Pause/ack viaggiano su richieste separate e non
+// aspettano il waiter. Cron solo recupero righe dovute.
+// Campanella/numerino/chat non sono toccati. Cliente e coach
+// approvati, solo righe proprie (RLS account_id = auth.uid()).
 export const dynamic = 'force-dynamic';
-export const maxDuration = 15;
+// Waiter: timer max 10min + finestra ack/invio. Le altre azioni
+// rispondono subito; solo 'attendi' tiene la richiesta aperta.
+export const maxDuration = 720;
 
 const COLONNE = 'id, chiave, account_id, dispositivo_id, ruolo, scadenza_at, stato, created_at, updated_at';
 
@@ -61,11 +68,26 @@ async function gestisci(req) {
   const azione = String(body?.azione || '');
   const chiave = String(body?.chiave || '');
   const dispositivoId = String(body?.dispositivoId || '');
-  if (!['programma', 'annulla', 'suonato'].includes(azione)
+  if (!['programma', 'attendi', 'annulla', 'suonato'].includes(azione)
     || !dispositivoNotificheValido(dispositivoId)
     || (azione !== 'annulla' && !uuidValido(chiave))
     || (chiave && !uuidValido(chiave))) {
     return NextResponse.json({ errore: 'Richiesta timer non valida.' }, { status: 400 });
+  }
+
+  if (azione === 'attendi') {
+    // Client per riga/decisione: admin se presente (come cron),
+    // altrimenti utente autenticato sulle proprie righe (RLS).
+    // Consegna push: admin prima, utente ripiego, come campanella.
+    const esito = await attendiNotificaTimer({
+      client: admin || utente,
+      clientiPush: [admin, utente].filter(Boolean),
+      inviaPush: inviaPushCliente,
+      chiave,
+      accountId: user.id,
+      dispositivoId,
+    });
+    return NextResponse.json({ ok: true, stato: esito.esito });
   }
 
   if (azione === 'programma') {
@@ -77,7 +99,7 @@ async function gestisci(req) {
   }
 
   // Ack foreground: transizione atomica programmata/invio ->
-  // suonato-in-app sulla sola chiave propria. Se il cron ha gia'
+  // suonato-in-app sulla sola chiave propria. Se il waiter ha gia'
   // vinto la decisione atomica d'invio (stato inviata) aggiorna
   // zero righe e il client smette di riprovare. Scadenza ammessa
   // appena passata o entro pochi secondi (orologio telefono).
@@ -158,7 +180,7 @@ async function programma({ user, profile, admin, utente, chiave, dispositivoId, 
     // la precedente solo se ancora futura (cambio/ripresa). Se la
     // precedente background e' gia' scaduta e push/banner non e'
     // ancora partita, non si annulla: l'inserimento puo' fallire per
-    // l'indice unico e il client riprova finche' il cron la invia,
+    // l'indice unico e il client riprova finche' waiter/cron la invia,
     // poi la nuova programmazione entra senza doppia push.
     const annullaPrecedenti = await conRipiegoAdmin(utente, admin, (client) => client
       .from(TABELLA_NOTIFICA_TIMER)
