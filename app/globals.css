@@ -333,15 +333,23 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)!important;border:1px solid #4d0000!important;color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .titolo-target-alimentazione{color:#fff!important;font-weight:800!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#6f6f6f!important;font-weight:800!important;-webkit-text-stroke:.35px rgba(255,255,255,.95)!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 16px!important;pointer-events:none!important;z-index:0!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione svg{height:38px!important;fill:none!important;stroke:rgba(255,170,170,.20)!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.28))!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione circle{fill:rgba(255,170,170,.20)!important;stroke:none!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-motore{width:62px!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-calendario{width:42px!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-calcolatrice{width:40px!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-fogli{width:40px!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-monitor{width:50px!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#6f6f6f!important;font-weight:800!important}
+/* Bordo bianco solo esterno alle lettere grigie: la copia dietro ha
+   tratto doppio (.7px) e il glifo grigio davanti copre la metà interna,
+   lasciando fuori solo l'hairline di .35px, centrata sul carattere. */
+.lettera-bordo-bianco-esterno{position:relative!important;display:inline-block!important;isolation:isolate!important}
+.lettera-bordo-bianco-esterno::before{content:attr(data-testo)!important;position:absolute!important;inset:0!important;z-index:-1!important;color:transparent!important;-webkit-text-stroke:.7px rgba(255,255,255,.95)!important;text-align:center!important;pointer-events:none!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 17px!important;pointer-events:none!important;z-index:0!important}
+/* Loghi esatti anteprima approvata motore piu largo: sagome estratte
+   pixel da quell'anteprima, filigrana leggera dietro TARGET.
+   Misure proporzionate al riquadro: motore 65x38, calendario 47x53,
+   calcolatrice 47x53, fogli 45x53, monitor stretto 53x53. */
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione img{object-fit:fill!important;opacity:.20!important;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.28))!important;user-select:none!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-motore{width:65px!important;height:38px!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-calendario{width:47px!important;height:53px!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-calcolatrice{width:47px!important;height:53px!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-fogli{width:45px!important;height:53px!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-monitor{width:53px!important;height:53px!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .valore-macro-target-alimentazione{color:#fff!important;font-weight:400!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .avviso-target-alimentazione{color:#fff!important}
 .home-trasparente .riquadro-home:has(textarea) textarea{background:#fff!important;color:#000!important;border:2px solid #bebebe!important}
