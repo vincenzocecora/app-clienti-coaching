@@ -136,15 +136,24 @@ assert.ok(!calendario.includes('Rimuovere questo appuntamento?'), 'niente rigo d
 assert.ok(!calendario.includes('>Modifica</button>'), 'niente menu Modifica sotto la riga');
 assert.ok(!calendario.includes('type="time"'), 'niente campo orario libero');
 
-// Pop-up cambia data: calendario mese swipe/frecce, tocco data ->
-// salva subito (sync scheda/ombra) e chiude, niente Conferma/Annulla;
-// X o fuori chiude senza salvare.
+// Pop-up cambia data: calendario mese swipe/frecce. Primo tocco
+// giorno: mostra solo elenco di quel giorno, cliente non spostato;
+// secondo tocco sullo stesso giorno: salva (sync scheda/ombra) e
+// chiude. Tocco su giorno diverso riparte dal primo tocco per quel
+// giorno. Niente Conferma/Annulla; X o fuori chiude senza salvare.
 assert.ok(calendario.includes('aria-label="Cambia data appuntamento"'));
 assert.ok(calendario.includes('>Cambia data</strong>'));
 assert.ok(calendario.includes('Appuntamenti di {titoloGiorno(popupData.dataSel).toLowerCase()}'), 'elenco giorno scelto nel pop-up');
-assert.ok(calendario.includes("salva(a, iso, a.ora || '', () => setPopupData(null))"), 'tocco data salva subito e chiude, sync scheda');
-assert.ok(!calendario.includes("salva(a, popupData.dataSel, a.ora"), 'vecchia conferma eliminata');
-assert.ok(!calendario.includes("'Conferma'}"), 'niente tasto Conferma nel cambia data');
+assert.ok(calendario.includes("dataSel: a.data, dataPronta: ''"), 'apertura pop-up: nessun giorno pronto al salvataggio');
+assert.ok(calendario.includes("if (popupData.dataPronta !== iso) { setPopupData((v) => ({ ...v, dataSel: iso, dataPronta: iso })); setErrore(''); return; }"), 'primo tocco/giorno diverso: solo elenco, nessuno spostamento');
+assert.ok(calendario.includes("salva(a, iso, a.ora || '', () => setPopupData(null))"), 'secondo tocco stesso giorno salva e chiude, sync scheda');
+assert.ok(!calendario.includes('if (iso === a.data) { setPopupData(null); return; }'), 'vecchio tocco singolo PR586 sostituito');
+assert.ok(calendario.includes("dataPronta: '' } : v));"), 'swipe/frecce mese azzerano il giorno pronto');
+assert.ok(calendario.includes("boxShadow: iso === popupData.dataPronta ? 'inset 0 0 0 2px #fff' : undefined"), 'stato primo tocco visibile senza cambiare grafica/layout');
+assert.ok(calendario.includes('tocca di nuovo per spostare qui'), 'stato primo tocco dichiarato');
+const popupCambiaData = calendario.slice(calendario.indexOf('aria-label="Cambia data appuntamento"'));
+assert.ok(!popupCambiaData.includes('>Conferma</button>') && !popupCambiaData.includes('>Annulla</button>'), 'niente Conferma/Annulla nel cambia data');
+assert.ok(popupCambiaData.includes('aria-label="Chiudi"') && popupCambiaData.includes('onClick={() => !salvataggio && setPopupData(null)}'), 'X/fuori chiude senza salvare');
 
 // Aggiungi: nessuna selezione giorno sotto, cliente aggiunto nel
 // giorno selezionato sopra; ricerca nome + orario preset 09:00 +

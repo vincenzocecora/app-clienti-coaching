@@ -155,7 +155,7 @@ export default function CalendarioCoach({
   const [posizioneConfermaElimina, setPosizioneConfermaElimina] = useState(null); // { left, top/bottom, sopra } pop-up rimozione oltre il riquadro
   const [oraLocale, setOraLocale] = useState({}); // orario fissato scelto dal pop-up
   const [popupOra, setPopupOra] = useState(null); // { id, left, top/bottom } pop-up orario sul posto
-  const [popupData, setPopupData] = useState(null); // { appuntamento, meseVista, dataSel }
+  const [popupData, setPopupData] = useState(null); // { appuntamento, meseVista, dataSel, dataPronta }
   useBloccoScrollPopupCentrale(Boolean(popupData));
   const [associa, setAssocia] = useState(null); // { id, testo, confermaId } nome manuale -> cliente elenco
   const [aggiunta, setAggiunta] = useState(() => vistaCalendarioInMemoria?.aggiunta || { clienteId: '', nomeManuale: '', testo: '', ora: '09:00' });
@@ -306,7 +306,7 @@ export default function CalendarioCoach({
   const swipeMese = useSwipeMese(cambiaMese);
   const spostaPopupMese = (delta) => {
     setSlideMesePopup(delta);
-    setPopupData((v) => (v ? { ...v, meseVista: spostaMese(v.meseVista.anno, v.meseVista.mese, delta) } : v));
+    setPopupData((v) => (v ? { ...v, meseVista: spostaMese(v.meseVista.anno, v.meseVista.mese, delta), dataPronta: '' } : v));
   };
   const swipeMesePopup = useSwipeMese(spostaPopupMese);
 
@@ -681,7 +681,7 @@ export default function CalendarioCoach({
               type="button"
               aria-label={`Cambia data ${nomeCliente(a.cliente)}`}
               disabled={salvataggio}
-              onClick={async () => { const ora = await completaOraInAttesa(a); setPopupData({ appuntamento: { ...a, ora }, meseVista: { anno: Number(a.data.slice(0, 4)), mese: Number(a.data.slice(5, 7)) - 1 }, dataSel: a.data }); setConfermaEliminaId(null); setErrore(''); }}
+              onClick={async () => { const ora = await completaOraInAttesa(a); setPopupData({ appuntamento: { ...a, ora }, meseVista: { anno: Number(a.data.slice(0, 4)), mese: Number(a.data.slice(5, 7)) - 1 }, dataSel: a.data, dataPronta: '' }); setConfermaEliminaId(null); setErrore(''); }}
               style={{ ...stileRiquadroRiga, position: 'relative', width: 36, minWidth: 36, maxWidth: 36, background: '#fff', border: '1px solid #4d0000', cursor: 'pointer', color: '#4d0000', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
@@ -888,14 +888,15 @@ export default function CalendarioCoach({
                     key={iso}
                     type="button"
                     disabled={salvataggio}
-                    onClick={() => { if (salvataggio || swipeMesePopup.clickBloccato()) return; if (iso === a.data) { setPopupData(null); return; } setPopupData((v) => ({ ...v, dataSel: iso })); salva(a, iso, a.ora || '', () => setPopupData(null)); }}
-                    aria-label={titoloGiorno(iso)}
+                    onClick={() => { if (salvataggio || swipeMesePopup.clickBloccato()) return; if (popupData.dataPronta !== iso) { setPopupData((v) => ({ ...v, dataSel: iso, dataPronta: iso })); setErrore(''); return; } salva(a, iso, a.ora || '', () => setPopupData(null)); }}
+                    aria-label={iso === popupData.dataPronta ? `${titoloGiorno(iso)}, tocca di nuovo per spostare qui` : titoloGiorno(iso)}
                     aria-pressed={iso === popupData.dataSel}
                     style={{
                       ...stileCellaGiorno, padding: '3px 0 2px', cursor: 'pointer',
                       border: iso === popupData.dataSel ? '2px solid #4d0000' : '1px solid #d8d8d8',
                       background: iso === popupData.dataSel ? GRADIENTE_BORDEAUX : iso === oggiIso ? '#e6e6e6' : '#fff',
                       color: iso === popupData.dataSel ? '#fff' : '#000',
+                      boxShadow: iso === popupData.dataPronta ? 'inset 0 0 0 2px #fff' : undefined,
                       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, position: 'relative',
                     }}
                   >
