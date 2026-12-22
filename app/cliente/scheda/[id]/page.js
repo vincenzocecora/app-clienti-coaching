@@ -486,7 +486,7 @@ export default function SchedaCliente() {
     { sezione: 'allenamento', testo: 'Allenamento', icona: <IconaBilanciere /> },
   ];
   const tastoMenu = ({ sezione: nomeSezione, testo, icona }) => (
-    <div key={nomeSezione} style={{ width: '42%', minWidth: 0, aspectRatio: '1 / 1', position: 'relative' }}>
+    <div key={nomeSezione} style={{ width: '42%', minWidth: 0, aspectRatio: '1 / 1', position: 'relative', flexShrink: 0 }}>
       <button type="button" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', minWidth: 0, minHeight: 0, background: sfondoBordeauxMenu, color: '#fff', border: 'none', outline: 'none', boxShadow: '0 3px 8px rgba(0,0,0,.28)', borderRadius: '50%', padding: '13% 7% 10%', fontWeight: 700, fontSize: 'clamp(11px, 3.6vw, 15px)', lineHeight: 1.12, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5%' }}>
         <span aria-hidden="true" style={{ width: '58%', flex: '0 1 40%', minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', filter: 'drop-shadow(1.5px 2px 1px rgba(0,0,0,.55))' }}>{icona}</span>
         <span style={{ flex: '0 0 auto' }}>{testo}</span>
@@ -512,11 +512,11 @@ export default function SchedaCliente() {
         <div style={{ marginTop: 14 }}>
           <NomeData dati={dati} centro />
         </div>
-        <div style={{ maxWidth: 560, margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <div style={{ width: '100%', display: 'flex', justifyContent: 'center', gap: '7%' }}>
+        <div style={{ maxWidth: 560, margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'center', gap: '7%', flexShrink: 0 }}>
             {tastiMenu.slice(0, 2).map(tastoMenu)}
           </div>
-          <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '-3%' }}>
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '-3%', flexShrink: 0 }}>
             {tastoMenu(tastiMenu[2])}
           </div>
         </div>
