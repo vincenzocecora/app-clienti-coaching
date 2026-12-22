@@ -479,7 +479,7 @@ export default function SchedaCliente() {
   // Menu della scheda: titolo sopra il nome, triangolo Dati/Macro/Allenamento.
   const separatoreMenu = <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', margin: '0 -12px' }} />;
   const sfondoBordeauxMenu = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
-  const testoBiancoSfumato = (grigio) => ({ background: `linear-gradient(90deg,${grigio} 0%,#ffffff 50%,${grigio} 100%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' });
+  const testoBiancoSfumato = { background: 'linear-gradient(90deg,#c8c8c8 0%,#ffffff 30%,#ffffff 70%,#c8c8c8 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
   const tastiMenu = [
     { sezione: 'dati', testo: 'Dati', icona: <IconaGrafico /> },
     { sezione: 'macro', testo: <>Macro &amp;<br />Integrazione</>, icona: <IconaPiatto /> },
@@ -504,8 +504,8 @@ export default function SchedaCliente() {
         {separatoreMenu}
         <div style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '14px 12px 12px' }}>
           <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.push('/info')} style={{ width: '100%', textAlign: 'center', lineHeight: 1.08, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}>
-            <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: 0.5, ...testoBiancoSfumato('#c8c8c8') }}>VINCENZO CECORA</div>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, ...testoBiancoSfumato('#d9d9d9') }}>APP COACHING</div>
+            <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: 0.5, ...testoBiancoSfumato }}>VINCENZO CECORA</div>
+            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, ...testoBiancoSfumato }}>APP COACHING</div>
           </button>
         </div>
         {separatoreMenu}
@@ -525,7 +525,7 @@ export default function SchedaCliente() {
           <div style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '16px 12px 34px', minHeight: 112, boxSizing: 'border-box' }}>
             {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato('#9a9a9a') }}>PROSSIMO CHECK</div>
+                <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato }}>PROSSIMO CHECK</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 12, color: '#d9d9d9', fontWeight: 700 }}><span>DATA</span><span>ORA</span></div>
                 <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 3, color: '#fff', fontWeight: 700 }}><span>{formattaData(dati.prossimoCheck?.data) || '—'}</span><span>{oraValidaOvuota(dati.prossimoCheck?.ora) || '—'}</span></div>
               </div>
