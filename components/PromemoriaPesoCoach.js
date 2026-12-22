@@ -10,8 +10,14 @@ import {
   oraPromemoriaPesoValida,
 } from '../lib/promemoria-peso-testo';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
+import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 
 const CHIAVE_VISTA_PROMEMORIA_PESO = 'promemoria-peso-vista';
+// Selezione in memoria di modulo: a tendina chiusa il contenuto si
+// smonta (Tendina leggera), ma giorno, ora e cliente selezionato
+// restano quelli di prima alla riapertura, come quando il
+// componente restava montato.
+let selezionePromemoriaInMemoria = null;
 const nomeCliente = (c) => c?.nome || c?.email || 'Cliente';
 
 // Giorno e ora iniziali: oggi Europe/Rome e primo orario utile
@@ -56,14 +62,17 @@ export default function PromemoriaPesoCoach({
   clienti, assegnazioni = [], onAggiungi, onRimuovi,
 }) {
   const iniziale = useMemo(selezioneIniziale, []);
-  const [giornoSel, setGiornoSel] = useState(iniziale.giorno);
-  const [oraSel, setOraSel] = useState(iniziale.ora);
-  const [clienteSel, setClienteSel] = useState('');
+  const [giornoSel, setGiornoSel] = useState(() => selezionePromemoriaInMemoria?.giorno ?? iniziale.giorno);
+  const [oraSel, setOraSel] = useState(() => selezionePromemoriaInMemoria?.ora ?? iniziale.ora);
+  const [clienteSel, setClienteSel] = useState(() => selezionePromemoriaInMemoria?.clienteSel || '');
   const [confermaRimuoviId, setConfermaRimuoviId] = useState(null);
   const [posizioneConferma, setPosizioneConferma] = useState(null);
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState(false);
   useChiusuraClickFuori(() => { setConfermaRimuoviId(null); setPosizioneConferma(null); });
+  useEffect(() => {
+    selezionePromemoriaInMemoria = { giorno: giornoSel, ora: oraSel, clienteSel };
+  }, [giornoSel, oraSel, clienteSel]);
   const vistaRipristinataRef = useRef(false);
   const toccoRotellaRef = useRef(null);
 
@@ -211,7 +220,7 @@ export default function PromemoriaPesoCoach({
                       style={{
                         minWidth: 52, height: 22, borderRadius: 999, cursor: 'pointer', padding: '2px 7px',
                         border: attiva ? '1px solid #4d0000' : '1px solid transparent',
-                        background: attiva ? 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)' : 'transparent',
+                        background: attiva ? GRADIENTE_BORDEAUX : 'transparent',
                         color: attiva ? '#fff' : '#666',
                         fontSize: 12, fontWeight: attiva ? 800 : 500, lineHeight: 1,
                       }}
@@ -316,7 +325,7 @@ export default function PromemoriaPesoCoach({
         })}
         {errore && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginTop: 8 }}>{errore}</div>}
       </div>
-      <div aria-hidden="true" style={{ height: 4, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', borderRadius: 999, marginTop: 12 }} />
+      <div aria-hidden="true" style={{ height: 4, background: GRADIENTE_BORDEAUX, borderRadius: 999, marginTop: 12 }} />
     </div>
   );
 }

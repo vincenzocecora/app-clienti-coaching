@@ -13,15 +13,16 @@ assert.equal(lib.includes('Math.round(g / 5) * 5'), false);
 assert.equal(lib.includes('Math.round(x[i] * 100 / 5) * 5'), false);
 assert.ok(lib.includes('Math.round(g)'));
 assert.equal(componente.includes('toFixed(2)'), false);
-assert.ok(componente.includes('defaultValue={formattaGrammi(a.grammi)}'));
+assert.ok(componente.includes('defaultValue={formattaGrammiEsatti(a.grammi)}'));
 // Anche totali e scarto precisi interi, con segno per K/C/P/G.
 assert.equal(componente.includes('Math.round(risultato.totali.kcal)'), false);
-assert.ok(componente.includes('formattaPreciso(risultato.totali.kcal)'));
+assert.ok(componente.includes('formattaInteroPreciso(risultato.totali.kcal)'));
 assert.ok(componente.includes('formattaScartoPreciso(risultato.totali.kcal - target.kcal)'));
 assert.ok(componente.includes('formattaScartoPreciso(risultato.totali.c - target.c)'));
 assert.ok(componente.includes('formattaScartoPreciso(risultato.totali.p - target.p)'));
 assert.ok(componente.includes('formattaScartoPreciso(risultato.totali.g - target.g)'));
-assert.ok(componente.includes('kcal: risultato.totali.kcal'));
+// Salvataggio schema unico: snapshot completo normalizzato.
+assert.ok(componente.includes('normalizzaGiornataSalvata({'));
 
 const alimento = (nome, kcal, c, p, g, extra = {}) => ({ nome, kcal, c, p, g, ...extra });
 const generati = generaGiornata({

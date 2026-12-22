@@ -1,7 +1,7 @@
 import './globals.css';
 import AuthKeeper from '../components/AuthKeeper';
 import PullRefresh from '../components/PullRefresh';
-import Contatti from '../components/Contatti';
+import FooterContatti from '../components/FooterContatti';
 import TransizionePagina from '../components/TransizionePagina';
 import Offline from '../components/Offline';
 import { TimerAllenamentoPopup } from '../components/TimerAllenamento';
@@ -32,9 +32,7 @@ export default function RootLayout({ children }) {
         <div className="striscia-superiore no-stampa" aria-hidden="true" />
         <span className="bordeaux-scroll-pagina no-stampa" aria-hidden="true" />
         <main className="container">{children}</main>
-        <footer className="container no-stampa">
-          <Contatti centro />
-        </footer>
+        <FooterContatti />
       </body>
     </html>
   );

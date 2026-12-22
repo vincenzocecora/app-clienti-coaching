@@ -34,10 +34,16 @@ export async function POST(req) {
 
 
   // Il target non deve essere un coach.
-  const { data: target, error: targetError } = await admin.from('profiles').select('ruolo').eq('id', userId).maybeSingle();
+  const { data: target, error: targetError } = await admin.from('profiles').select('ruolo, stato').eq('id', userId).maybeSingle();
   if (targetError) return NextResponse.json({ errore: targetError.message }, { status: 500 });
   if (!target || target.ruolo !== 'cliente') {
     return NextResponse.json({ errore: target ? 'Non puoi eliminare un account coach.' : 'Cliente non trovato.' }, { status: target ? 403 : 404 });
+  }
+  // Protezione Cestino (punto 11): eliminazione definitiva solo se
+  // il cliente è nel Cestino adesso, ricontrollato lato server. Un
+  // cliente ripristinato nel frattempo non viene mai eliminato.
+  if (!String(target.stato || '').startsWith('trashed')) {
+    return NextResponse.json({ errore: 'Il cliente non è nel Cestino: eliminazione definitiva annullata.' }, { status: 409 });
   }
 
   // Registro per la pulizia bimestrale: se l'account Auth restasse

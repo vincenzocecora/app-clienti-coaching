@@ -8,7 +8,7 @@ import { creaGestioneSessioneApi } from '../lib/sessione-api-core.js';
 const radice = new URL('../', import.meta.url);
 const pannello = readFileSync(new URL('app/coach/page.js', radice), 'utf8');
 assert.match(pannello, /<form onSubmit=\{\(e\) => \{ e\.preventDefault\(\); inviaChat\(cliente\.id\); \}\}/);
-assert.match(pannello, /type="submit"[^>]*disabled=\{!!chatInInvio\[cliente\.id\]\}/);
+assert.match(pannello, /type="submit"[^>]*disabled=\{!!chatInInvio\[cliente\.id\] \|\| messaggioChatTroppoLungo\(chatDraft\[cliente\.id\] \|\| ''\)\}/);
 assert.match(pannello, /chatInInvio\[cliente\.id\] \? 'Invio…' : 'Invia'/);
 assert.match(pannello, /role="alert"[^>]*>\{chatErrore\[cliente\.id\]\}/);
 assert.match(pannello, /e\.key === 'Enter' && !e\.shiftKey/);

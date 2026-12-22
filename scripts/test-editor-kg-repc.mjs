@@ -69,8 +69,11 @@ assert.ok(
   'nota modificabile direttamente in colonna NOTE',
 );
 
-// Cliente invariata: Rep chiuse, nota in sola lettura come prima.
+// Cliente: Rep chiuse invariata; nota in sola lettura scorrevole
+// (TestoScorrevole, stessa classe tecnica-scorrevole): è la forma
+// attuale voluta, già coperta da test-scorrimento-testo, non una
+// regressione dell'editor.
 assert.ok(cliente.includes('<th>Kg</th><th>Rep chiuse</th>'), 'cliente resta Rep chiuse');
-assert.ok(cliente.includes('<td><span className="tecnica-scorrevole">{r.nota || \'\'}</span></td>'), 'nota cliente invariata');
+assert.ok(cliente.includes('<td><TestoScorrevole className="tecnica-scorrevole">{r.nota || \'\'}</TestoScorrevole></td>'), 'nota cliente sola lettura scorrevole');
 
 console.log('test-editor-kg-repc: ok');

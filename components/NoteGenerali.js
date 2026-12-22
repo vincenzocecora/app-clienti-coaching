@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Tendina from './Tendina';
 import ConfermaCentrale from './ConfermaCentrale';
+import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 function RotellaFame({ valore, onChange }) {
   const ref = useRef(null);
   useEffect(() => { if (ref.current) ref.current.scrollTop = (valore - 1) * 24; }, []);
@@ -45,7 +46,7 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
   return (
     <>
     <div style={{ marginTop: 14, marginBottom: 16, border: conFame ? '2px solid #4d0000' : 'none', borderRadius: 8, overflow: 'hidden' }}>
-      <button type="button" onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: coachInAlto ? 'transparent' : 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: coachInAlto ? '#4d0000' : '#fff', border: coachInAlto ? '2px solid #4d0000' : 'none', borderRadius: 6, padding: coachInAlto ? '3px 10px' : '5px 10px', fontSize: coachInAlto ? 13 : 14, fontWeight: 700, cursor: 'pointer' }}>
+      <button type="button" onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: coachInAlto ? 'transparent' : GRADIENTE_BORDEAUX, color: coachInAlto ? '#4d0000' : '#fff', border: coachInAlto ? '2px solid #4d0000' : 'none', borderRadius: 6, padding: coachInAlto ? '3px 10px' : '5px 10px', fontSize: coachInAlto ? 13 : 14, fontWeight: 700, cursor: 'pointer' }}>
         {aperto ? '▾' : '▸'} {titolo || 'Note generali'}
       </button>
       {noteCoach.length > 0 && (

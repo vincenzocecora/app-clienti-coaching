@@ -1,30 +1,78 @@
 // Menu scheda cliente: Dati/Macro/Allenamento tondi senza contorno con
-// icone in rilievo; Consigli/Generatore/Calcolatrice rettangolari con
-// icone piccole sotto, spia motore piccola e stesso tratto delle altre.
+// icone in rilievo. Generatore/Calcolatrice/Consigli e Database
+// unici in HOME Alimentazione, nessun rettangolare nel MENÙ.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const scheda = readFileSync(new URL('../app/cliente/scheda/[id]/page.js', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
 
-for (const nome of ['IconaGrafico', 'IconaPiatto', 'IconaBilanciere', 'IconaPagina', 'IconaSpiaMotore', 'IconaCalcolatrice']) {
+for (const nome of ['IconaGrafico', 'IconaPiatto', 'IconaBilanciere']) {
   assert.ok(scheda.includes(`function ${nome}()`), `${nome} presente`);
   assert.ok(scheda.includes(`<${nome} />`), `${nome} usata`);
 }
 
-assert.ok(scheda.includes("flex: 1, minWidth: 0, aspectRatio: '1 / 1', position: 'relative'"), 'contenitore quadrato dei tasti principali');
+assert.ok(scheda.includes("width: '42%', minWidth: 0, aspectRatio: '1 / 1', position: 'relative', flexShrink: 0"), 'cerchi più grandi a triangolo');
+assert.ok(scheda.includes('tastiMenu.slice(0, 2).map(tastoMenu)') && scheda.includes('tastoMenu(tastiMenu[2])'), 'Allenamento giù centrato a triangolo');
 assert.ok(scheda.includes("position: 'absolute', inset: 0, width: '100%', height: '100%', minWidth: 0, minHeight: 0"), 'tasto ancorato al quadrato: larghezza e altezza identiche, niente ovale');
-assert.ok(scheda.includes("flex: '0 1 48%', minHeight: 0"), 'icona si adatta senza allungare il cerchio');
+assert.ok(scheda.includes("width: '58%', flex: '0 1 40%', minHeight: 0"), 'logo invariato nel cerchio più grande');
 assert.ok(scheda.includes("borderRadius: '50%'"), 'cerchio completo');
 assert.ok(scheda.includes("border: 'none', outline: 'none'"), 'nessun contorno sui tondi');
 assert.ok(scheda.includes("filter: 'drop-shadow(1.5px 2px 1px rgba(0,0,0,.55))'"), 'icone tondi in rilievo');
 assert.ok(scheda.includes("testo: 'Dati'") && scheda.includes('Macro &amp;<br />Integrazione') && scheda.includes("testo: 'Allenamento'"), 'diciture tondi invariate');
 
-assert.ok(scheda.includes("borderRadius: 6, padding: '6px 2px'"), 'rettangolari invariati');
-assert.ok(scheda.includes("height: 24, marginTop: 2"), 'icone piccole attaccate sotto il bordo inferiore');
-assert.ok(scheda.includes('strokeWidth: 1.7'), 'stesso spessore linea per pagina, spia e calcolatrice');
-assert.ok(scheda.includes('width="29" height="20"'), 'spia motore piccola');
-assert.ok(scheda.includes('width="21" height="23"'), 'pagina e calcolatrice piccole');
+assert.ok(!scheda.includes('IconaPagina'), 'icona pagina del vecchio Consigli rimossa');
+assert.ok(!scheda.includes("sezione: 'consigli'"), 'rettangolare Consigli rimosso dal MENÙ');
+assert.ok(!scheda.includes('IconaSpiaMotore') && !scheda.includes('IconaCalcolatrice'), 'icone doppioni Generatore/Calcolatrice rimosse');
 assert.ok(!scheda.includes('cosciotta') && !scheda.includes('mela'), 'niente mela o cosciotta');
-assert.equal((scheda.match(/data-bounce="1"/g) || []).length, 2, 'bounce rettangolari e tondi');
+assert.equal((scheda.match(/data-bounce="1"/g) || []).length, 2, 'bounce tondi e titolo INFO');
 
+assert.ok(scheda.indexOf('VINCENZO CECORA') < scheda.indexOf('<NomeData dati={dati} centro />'), 'titolo sopra nome cliente');
+assert.ok((scheda.match(/\{separatoreMenu\}/g) || []).length === 3, 'separatori uguali titolo e prossimo check');
+// Scritte sfumate MENÙ, unica regola: lati grigio #7f7f7f che
+// sfumano nel bianco centrale allargato (bianco pieno 30%-70%,
+// 40% della larghezza) su VINCENZO CECORA, APP COACHING e
+// PROSSIMO CHECK, stessa tonalità per tutte. Etichette DATA/ORA
+// DATA/ORA grigio #6f6f6f, valori bianchi invariati.
+assert.ok(scheda.includes("const testoBiancoSfumato = { display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: 'linear-gradient(90deg,#7f7f7f 0%,#ffffff 30%,#ffffff 70%,#7f7f7f 100%)'"), 'sfumatura ristretta alla larghezza della scritta, lati grigi visibili, bianco centrale 30%-70%');
+assert.ok(scheda.includes('color: \'#6f6f6f\', fontWeight: 700 }}><span className="lettera-bordo-bianco-esterno" data-testo="DATA">DATA</span><span className="lettera-bordo-bianco-esterno" data-testo="ORA">ORA</span>'), 'DATA e ORA grigio #6f6f6f bordo bianco solo esterno');
+assert.ok(!scheda.includes('WebkitTextStroke'), 'nessun tratto centrato che entra nel grigio DATA/ORA');
+assert.ok(scheda.includes('src="/logo-black.png"') && scheda.includes("left: '50%'"), 'logo nero piccolo centrato tra Torna ad Home e aggiorna');
+assert.equal((scheda.match(/\.\.\.testoBiancoSfumato \}/g) || []).length, 3, 'stessa sfumatura su titolo, APP COACHING e PROSSIMO CHECK');
+assert.ok(!scheda.includes("testoBiancoSfumato('#"), 'vecchie tonalità separate eliminate');
+// Nome cliente MENÙ più grande, una riga sola con ridimensionamento.
+assert.ok(scheda.includes('const DIMENSIONE_NOME_MENU = 27'), 'nome cliente più grande');
+assert.ok(scheda.includes("whiteSpace: 'nowrap'"), 'nome cliente mai a capo');
+assert.ok(scheda.includes('measureText(nome.toUpperCase())'), 'nome lungo ridimensionato su misura reale');
+assert.ok(scheda.includes('<NomeClienteMenu nome={dati.clienteNome} />'), 'nome MENÙ con ridimensionamento');
+assert.ok(scheda.includes("const fasciaMenu = { width: '100vw', marginLeft: 'calc(50% - 50vw)' }"), 'fasce MENÙ a tutta larghezza schermo');
+assert.equal((scheda.match(/\.\.\.fasciaMenu/g) || []).length, 3, 'separatori e fasce bordeaux tutta larghezza');
+assert.ok(!scheda.includes("margin: '0 -12px'"), 'vecchio margine che restringeva le fasce eliminato');
+// Torna ad Home e aggiorna abbassati di 10px; margine inferiore
+// ridotto di altrettanto, così separatore e resto restano fermi.
+assert.ok(scheda.includes("display: 'flex', gap: 8, marginTop: 10, marginBottom: 6, alignItems: 'center', justifyContent: 'space-between', position: 'relative'"), 'tasti Torna ad Home e aggiorna abbassati di 10px, separatore fermo');
+assert.ok(!scheda.includes("display: 'flex', gap: 8, marginBottom: 16, alignItems: 'center', justifyContent: 'space-between'"), 'vecchia posizione tasti eliminata');
+// MENÙ in flusso normale, fascia PROSSIMO CHECK finita
+// (minHeight 112). Solo lo sfondo contatti/piè di pagina è
+// bordeaux sfumato fino a fondo schermo, stessa sfumatura
+// della fascia: niente pagina fissa no-scroll, niente
+// griglia/spaziatore, niente catena flex elastica, proporzioni
+// e posizioni identiche; i cerchi hanno altezza esplicita e
+// non si comprimono. Contatti in chiaro, stessa posizione.
+assert.ok(scheda.includes("width: 'min(100%, 560px)', aspectRatio: '100 / 81'"), 'triangolo larghezza piena con altezza esplicita');
+assert.ok(scheda.includes('<div style={{ marginTop: 16 }}>'), 'zona prossimo check in flusso normale');
+assert.ok(scheda.includes("minHeight: 112, padding: '16px 12px 34px'"), 'fascia prossimo check finita');
+assert.ok(scheda.includes('<div className="menu-cliente">'), 'classe MENÙ per il solo sfondo contatti');
+assert.ok(!scheda.includes('menu-contenuto') && !scheda.includes('menu-prossimo'), 'classi fisse/griglia MENÙ eliminate');
+assert.ok(scheda.includes('<div className="fascia-check-contatti"'), 'fascia prossimo check ancorata al radiale unico');
+assert.ok(css.includes('.fascia-check-contatti{anchor-name:--fascia-check-contatti;background:transparent}'), 'fascia trasparente sul radiale unico');
+assert.ok(css.includes('body:has(.menu-cliente)>footer{position:relative;z-index:1;background:transparent}'), 'contatti trasparenti sul radiale unico');
+assert.ok(css.includes('body:has(.menu-cliente)::after{content:"";position:fixed;top:anchor(--fascia-check-contatti top);left:0;right:0;bottom:0;z-index:0;pointer-events:none;background-color:#4d0000;background-image:var(--gradiente-bordeaux)}'), 'unico radiale continuo da prossimo check a contatti fino a fondo schermo');
+assert.ok(!css.includes('box-shadow:0 calc(100vmax'), 'vecchio bordeaux pieno con ombra solida eliminato');
+assert.ok(css.includes('body:has(.menu-cliente)>footer,body:has(.menu-cliente)>footer a{color:rgba(255,255,255,.75)!important}'), 'contatti in chiaro sul bordeaux');
+assert.ok(css.includes('body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}'), 'loghi contatti in chiaro sul bordeaux');
+assert.ok(!css.includes('.menu-contenuto') && !css.includes('.menu-prossimo'), 'regole MENÙ fisso/no-scroll eliminate');
+assert.ok(!css.includes('max(220px,42dvh)'), 'ampio padding scrollabile PR #540 rimosso');
+assert.ok(css.includes('body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)}'), 'parte bianca/grigia sotto la fascia');
+assert.ok(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000'), 'barra di stato bordeaux mantenuta');
 console.log('test-tasti-tondi-icone-sotto: ok');

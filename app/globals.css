@@ -2,7 +2,7 @@
    Bordeaux scuro vincolante: #4d0000. Logo nero su fondo chiaro. */
 :root {
   --bordeaux: #4d0000;
-  --sfondo: #f6f2f2;
+  --gradiente-bordeaux: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%);
   --testo: #1c1c1c;
   --bordo: #d8c9c9;
 }
@@ -11,7 +11,7 @@
    regola blocca l'ingrandimento automatico in tutta l'app, così i caratteri
    restano della stessa grandezza in verticale e in orizzontale. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { margin: 0; font-size: 12.5px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--sfondo); color: var(--testo); }
+body { margin: 0; font-size: 12.5px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--testo); }
 a { color: var(--bordeaux); }
 button { font: inherit; cursor: pointer; }
 input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 6px; width: 100%; background: #fff; }
@@ -125,18 +125,17 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    position: sticky si blocca se un antenato ha overflow nascosto: su telefono
    serve overflow-x: clip (non crea un contenitore di scorrimento), con hidden
    solo come ripiego per i browser vecchi. */
-.barra-fissa { position: sticky; top: env(safe-area-inset-top); z-index: 55; background-color: #4d0000; background-image: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
-.btn { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
+.barra-fissa { position: sticky; top: env(safe-area-inset-top); z-index: 55; background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+.btn { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
-.btn.pericolo { background: #8a1a1a; }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.
    Primari bordeaux/bianchi -> bianchi/bordeaux; secondari
    bianchi/bordeaux -> bordeaux/bianchi; pericolo -> bordeaux/bianco.
    Campanella invariata e Salva con regola dedicata sotto;
    anteprima cliente e scheda cliente non sono toccate. */
 .pannello-coach .btn, .barra-editor .btn, .scheda-editor .btn, .btn.btn-invertito-coach { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
-.pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border: 1px solid #fff; }
-.pannello-coach .btn.pericolo, .barra-editor .btn.pericolo, .scheda-editor .btn.pericolo, .btn.btn-invertito-coach.pericolo { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border: 1px solid #fff; }
+.pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
+.pannello-coach .btn.pericolo, .barra-editor .btn.pericolo, .scheda-editor .btn.pericolo, .btn.btn-invertito-coach.pericolo { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
 /* Come anteprima approvata: Apri resta bianco/bordeaux. */
 /* Solo pannello coach: "+ Nuova" a sinistra con fondo trasparente,
    testo bordeaux e bordo bordeaux tratteggiato; dimensione e
@@ -144,14 +143,14 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .pannello-coach .btn.btn-bianco-coach { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 .pannello-coach .btn.secondario.btn-nuova-coach { background: transparent; color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; }
 /* Salva: contorno bianco come gli altri tasti bordeaux dell'editor. */
-.barra-editor .btn.btn-salva-invariato { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border: 1px solid #fff; }
+.barra-editor .btn.btn-salva-invariato { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
 /* Campanella invariata, compresa l'eventuale richiesta SI/NO. */
-.pannello-coach .richiesta-notifiche .btn { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border: none; }
+.pannello-coach .richiesta-notifiche .btn { background: var(--gradiente-bordeaux); color: #fff; border: none; }
 .pannello-coach .richiesta-notifiche .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 .btn:disabled { opacity: .55; cursor: default; }
 .card { background: #fff; border: 1px solid var(--bordo); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
 .sezione { border: 2px solid var(--bordeaux); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
-.sezione > h2 { margin: 0; background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; padding: 8px 11px; font-size: 13.5px; }
+.sezione > h2 { margin: 0; background: var(--gradiente-bordeaux); color: #fff; padding: 8px 11px; font-size: 13.5px; }
 .sezione .corpo { padding: 11px; }
 .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 9px; }
 .griglia2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
@@ -163,8 +162,6 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
   html, body { overflow-x: hidden; overflow-x: clip; }
   .container { padding: 9px 8px; }
   main.container { padding-top: calc(9px + env(safe-area-inset-top)); }
-  .scheda-intestazione { padding: 8px 0; }
-  .scheda-intestazione img { height: 31px; }
   .scheda-titolo { font-size: 14px; }
   .card { padding: 9px; }
   .sezione > h2 { font-size: 12.5px; padding: 7px 8px; }
@@ -182,7 +179,6 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
   .tabella input, .tabella select, .tabella textarea { font-size: 12.5px; }
   .tabella textarea { min-height: 0; padding: 5px 6px; }
   .tabella textarea.input-kg-rep { font-size: 11px; }
-  .risultato-jp strong { font-size: 14px; }
   .pannello-coach .btn { min-height: 32px; padding: 4px 8px; }
   .pannello-coach input { padding: 5px 7px; min-height: 32px; }
   .pannello-coach .dettaglio-cliente .btn, .pannello-coach .cestino-coach .btn { min-height: 26px; }
@@ -195,10 +191,10 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .tecnica-scorrevole { display: block; max-width: 100%; overflow-x: auto; white-space: pre; scrollbar-width: none; -webkit-overflow-scrolling: touch; font-size: 12.5px; -webkit-text-size-adjust: none; text-size-adjust: none; }
 .tecnica-scorrevole::-webkit-scrollbar { display: none; }
 .tabella th { font-size: 10px; text-transform: uppercase; color: #666; }
-.messaggio { background: #fff3cd; border: 1px solid #d9a400; padding: 9px; border-radius: 6px; margin-bottom: 12px; }
+.messaggio { background: rgba(190,190,190,.55); border: 1px solid #bebebe; padding: 9px; border-radius: 6px; margin-bottom: 12px; }
 .errore { background: #fde8e8; border: 1px solid #b91c1c; padding: 9px; border-radius: 6px; margin-bottom: 12px; }
 .ok { background: #e6f4ea; border: 1px solid #2e7d32; padding: 9px; border-radius: 6px; margin-bottom: 12px; }
-.risultato-jp { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border-radius: 8px; padding: 9px 11px; margin-top: 11px; }
+.risultato-jp { background: var(--gradiente-bordeaux); color: #fff; border-radius: 8px; padding: 9px 11px; margin-top: 11px; }
 .risultato-jp strong { font-size: 16px; }
 .x { background: none; border: none; color: #b91c1c; font-size: 14px; line-height: 1; padding: 4px 6px; }
 .etichetta { font-size: 10px; color: #666; }
@@ -224,7 +220,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .selezione-settimana-barra::-webkit-scrollbar { display: none; }
 .selezione-settimana-numero { flex: 0 0 15.8%; min-width: 28px; height: 30px; min-height: 30px; padding: 0; border: none; background: transparent; color: var(--testo); font-size: 12.5px; font-weight: 700; line-height: 1; scroll-snap-align: start; -webkit-tap-highlight-color: transparent; }
 .selezione-settimana-numero + .selezione-settimana-numero { border-left: 1px solid var(--bordo); }
-.selezione-settimana-numero.attiva { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border-radius: 7px; }
+.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; border-radius: 7px; }
 .selezione-settimana-numero:focus-visible { outline: 2px solid var(--bordeaux); outline-offset: -2px; }
 @media print {
   .selezione-settimana-barra { overflow: visible; flex-wrap: wrap; }
@@ -320,7 +316,6 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .pagina-login a.tasto-info-fascio>span{position:relative!important;z-index:1!important;color:#4d0000!important;-webkit-text-fill-color:#4d0000!important}
 .errore,.errore *,.ok,.ok *{color:#000!important}
 .messaggio,.messaggio *{color:#000!important}
-.messaggio{background:rgba(190,190,190,.55)!important;border-color:#bebebe!important}
 /* Sfondo pagina HOME: solo sfumatura verticale dal basso scuro
    verso l'alto, colore finale in alto identico alla barra di
    stato (#4d0000) senza stacco; strato fisso a tutto schermo
@@ -330,7 +325,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .home-trasparente .riquadro-home button,.home-trasparente .riquadro-home textarea{background:transparent!important;color:#fff!important}
 .home-trasparente button.riquadro-home,.home-trasparente .riquadro-home:has(textarea){background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;border-radius:18px!important;overflow:hidden!important;color:#4d0000!important}
 .home-trasparente button.riquadro-home *,.home-trasparente .riquadro-home:has(textarea)>button,.home-trasparente .riquadro-home:has(textarea)>button *{background:transparent!important;color:#4d0000!important}
-.home-trasparente .riquadro-home:first-child{position:relative!important;background:radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)!important;border:2px solid transparent!important;border-radius:18px!important;overflow:visible!important}
+.home-trasparente .riquadro-home:first-child{position:relative!important;background:var(--gradiente-bordeaux)!important;border:2px solid transparent!important;border-radius:18px!important;overflow:visible!important}
 .home-trasparente .riquadro-home:first-child>div:last-child{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;border-radius:0 0 16px 16px!important}
 .home-trasparente .riquadro-home:first-child>div:last-child span{color:#230000!important}
 /* Alimentazione unica in HOME: stessi colori di Programmazioni
@@ -339,7 +334,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    tendina, tasti argento con contorno bordeaux e scritta nera).
    Regole proprie della card, nessuna sovrascrittura delle altre
    sezioni HOME. */
-.home-trasparente .riquadro-home.riquadro-alimentazione{position:relative!important;background:radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)!important;border:2px solid transparent!important;border-radius:18px!important;overflow:visible!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione{position:relative!important;background:var(--gradiente-bordeaux)!important;border:2px solid transparent!important;border-radius:18px!important;overflow:visible!important}
 /* Bordo unico Programmazioni e Alimentazione: anello sfumato grigio
    ai lati e bianco al centro, stesso spessore e raggio di prima.
    Il bordo trasparente conserva le dimensioni; l'anello occupa
@@ -361,7 +356,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .home-trasparente .riquadro-home.riquadro-alimentazione .contenuto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;color:#000!important;border:2px solid #4d0000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)!important;border:1px solid #4d0000!important;color:#fff!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:var(--gradiente-bordeaux)!important;border:1px solid #4d0000!important;color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .titolo-target-alimentazione{width:fit-content!important;margin-inline:auto!important;background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;font-weight:800!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#6f6f6f!important;font-weight:800!important}
 /* Bordo bianco solo esterno alle lettere grigie: la copia dietro ha
@@ -385,10 +380,10 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .home-trasparente .riquadro-home:has(textarea) textarea{background:#fff!important;color:#000!important;border:2px solid #bebebe!important}
 .home-trasparente .riquadro-home:has(textarea) textarea::placeholder{color:#666!important}
 .home-trasparente .riquadro-home:has(textarea) div[style*="background: rgb(255, 255, 255)"],.home-trasparente .riquadro-home:has(textarea) div[style*="background:#fff"],.home-trasparente .riquadro-home:has(textarea) div[style*="background: rgb(255, 255, 255)"] *{color:#000!important}
-.home-trasparente button[aria-label="Invia feedback o domanda"]{background:radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)!important}
+.home-trasparente button[aria-label="Invia feedback o domanda"]{background:var(--gradiente-bordeaux)!important}
 .home-trasparente>div>div:first-child{position:sticky!important;top:0!important;z-index:120!important;background-color:transparent!important;background-image:none!important;padding:6px 0!important}
-.home-trasparente>div>div:first-child button:not([data-popup-centrale="1"] *,.popup-centrale *){background:radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)!important}
-.home-trasparente a[href="/info"]{background:radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)!important}
+.home-trasparente>div>div:first-child button:not([data-popup-centrale="1"] *,.popup-centrale *){background:var(--gradiente-bordeaux)!important}
+.home-trasparente a[href="/info"]{background:var(--gradiente-bordeaux)!important}
 /* Fondo pagina unico: gradiente chiaro fisso su html/body e strato
    ::before. Barra di stato del telefono bordeaux solida come
    prima (#4d0000, nessuna sfumatura) con orario/icone bianchi
@@ -432,7 +427,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;
    stessa posizione. */
 .fascia-check-contatti{anchor-name:--fascia-check-contatti;background:transparent}
 body:has(.menu-cliente)>footer{position:relative;z-index:1;background:transparent}
-body:has(.menu-cliente)::after{content:"";position:fixed;top:anchor(--fascia-check-contatti top);left:0;right:0;bottom:0;z-index:0;pointer-events:none;background-color:#4d0000;background-image:radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)}
+body:has(.menu-cliente)::after{content:"";position:fixed;top:anchor(--fascia-check-contatti top);left:0;right:0;bottom:0;z-index:0;pointer-events:none;background-color:#4d0000;background-image:var(--gradiente-bordeaux)}
 @media print{body:has(.menu-cliente)::after{display:none}}
 body:has(.menu-cliente)>footer,body:has(.menu-cliente)>footer a{color:rgba(255,255,255,.75)!important}
 body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}
@@ -533,7 +528,7 @@ body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}
    .popup-centrale-titolo/.popup-centrale-sottotitolo. Qui restano
    soltanto i suoi tasti propri SI/NO, con gli stessi valori di
    prima e senza !important. */
-.home-trasparente .richiesta-notifiche-si { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border: none; }
+.home-trasparente .richiesta-notifiche-si { background: var(--gradiente-bordeaux); color: #fff; border: none; }
 .home-trasparente .richiesta-notifiche-no { background: #e6e6e6; color: #4d0000; border: 1px solid #4d0000; }
 
 /* Anteprima messaggi coach fuori dalla tendina Feedback e domande:
@@ -569,7 +564,7 @@ body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}
 .popup-centrale-azioni { display: flex; gap: 8px; margin-top: 16px; }
 .popup-centrale-annulla, .popup-centrale-conferma { flex: 1; min-width: 0; border-radius: 10px; padding: 11px 8px; font-size: 15px; font-weight: 800; cursor: pointer; }
 .popup-centrale-annulla { background: #fff; color: #000; border: 1px solid #4d0000; }
-.popup-centrale-conferma { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border: 1px solid #fff; }
+.popup-centrale-conferma { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
 .popup-centrale-annulla:disabled, .popup-centrale-conferma:disabled { opacity: .55; cursor: default; }
 .popup-centrale-annulla:focus-visible, .popup-centrale-conferma:focus-visible { outline: 2px solid #4d0000; outline-offset: 2px; }
 
@@ -577,9 +572,9 @@ body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}
    con i valori finali di prima, classi autonome fuori dallo
    stile conferma. Da migrare insieme ai loro pop-up. */
 .btn.calendario-mese, .btn.calendario-giorno { border-radius: 10px; font-size: 15px; font-weight: 800; padding: 11px 8px; }
-.btn.calendario-mese { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border: 1px solid #fff; width: 64px; }
+.btn.calendario-mese { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; width: 64px; }
 .btn.calendario-giorno { background: #e6e6e6; color: #000; border: 1px solid #4d0000; }
-.btn.calendario-giorno.calendario-oggi { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; }
+.btn.calendario-giorno.calendario-oggi { background: var(--gradiente-bordeaux); color: #fff; }
 
 /* Pop-up timer fuori programmazione: bordo superiore o inferiore
    dell'app, senza riferimento ad alcuna barra. Swipe giù/su sul
@@ -589,6 +584,6 @@ body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}
 
 /* Timer Allenamento finito: flash bordeaux/bianco finché non si
    ferma/resetta, sia normale in programmazione sia pop-up fuori. */
-@keyframes timer-allenamento-flash { 0%, 100% { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; } 50% { background: #fff; color: #4d0000; } }
+@keyframes timer-allenamento-flash { 0%, 100% { background: var(--gradiente-bordeaux); color: #fff; } 50% { background: #fff; color: #4d0000; } }
 .timer-allenamento-finito { animation: timer-allenamento-flash .6s ease-in-out infinite; }
 .timer-allenamento-finito > span { color: inherit !important; }

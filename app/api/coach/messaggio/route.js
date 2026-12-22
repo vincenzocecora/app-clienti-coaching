@@ -1,14 +1,18 @@
 import { NextResponse } from 'next/server';
 import { utenteAutorizzato } from '../../../../lib/api-auth';
 import { inviaPushCliente } from '../../../../lib/push-server';
+import { inviaBannerChatCoach } from '../../../../lib/notifica-chat-coach';
 import { conteggioNumerinoCliente } from '../../../../lib/numerino-cliente';
 import { uuidValido } from '../../../../lib/uuid';
 import { ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO, messaggioChatTroppoLungo, messaggioChatValido } from '../../../../lib/limite-messaggio-chat';
 
 // POST /api/coach/messaggio { clienteId, testo, chiaveIdempotenza }
 // Salva il messaggio coach in chat e invia il banner push ai dispositivi
-// del cliente che hanno attivato la campanella. Se la push fallisce o
-// non è configurata, il messaggio resta comunque in chat (non letto).
+// del cliente che hanno attivato la campanella. Se la push fallisce per
+// errore transitorio, il percorso separato lib/notifica-chat-coach.js
+// riprova dopo 3s e dopo 10s sui soli dispositivi non ancora raggiunti,
+// poi molla (punto 14). Se la push fallisce o non è configurata, il
+// messaggio resta comunque in chat (non letto).
 //
 // Idempotenza: il pannello genera una chiave UUID per bozza e la riusa
 // a ogni riprova. Prima, se la rotta andava in timeout lato client
@@ -144,7 +148,10 @@ async function completaPush(utente, admin, cliente, messaggio) {
   try {
     push = cliente.stato !== 'approved'
       ? { inviate: 0, fallite: 0, configurata: false, motivo: 'cliente-non-approvato' }
-      : await inviaPushCliente([admin, utente], messaggio.cliente_id, {
+      : await inviaBannerChatCoach({
+        inviaPush: inviaPushCliente,
+        clienti: [admin, utente],
+        clienteId: messaggio.cliente_id,
         titolo: 'Nuovo messaggio dal coach',
         corpo: messaggio.testo.length > 140 ? `${messaggio.testo.slice(0, 137)}…` : messaggio.testo,
         url: '/cliente',

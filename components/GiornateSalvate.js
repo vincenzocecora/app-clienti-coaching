@@ -12,6 +12,7 @@ import {
 } from '../lib/giornate-salvate';
 import { giorniNelMese } from '../lib/date-orari';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
+import { GRADIENTE_BORDEAUX as GRADIENTE } from '../lib/gradiente-bordeaux';
 
 // Componente unico GIORNATE SALVATE per Generatore e Calcolatrice:
 // stesse caratteristiche in entrambe le sezioni (tendina chiusa a
@@ -27,7 +28,6 @@ import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-central
 // sottotitolo grigio, Annulla bianco e Conferma/Elimina bordeaux
 // dalle classi popup-centrale*).
 
-const GRADIENTE = 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)';
 
 function isoOggi() {
   return new Date().toLocaleDateString('en-CA');

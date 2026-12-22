@@ -14,6 +14,8 @@ assert.ok(home.includes('<svg aria-hidden="true" width="18" height="14" viewBox=
 assert.ok(home.includes('</svg>Apri</Link>'), 'testo Apri accanto alla cartella');
 assert.ok(!home.includes('>Apri la scheda</Link>'), 'vecchia dicitura visibile rimossa');
 assert.ok(home.includes("display: 'inline-flex', alignItems: 'center', gap: 6"), 'icona e testo allineati');
+assert.ok(home.includes("aria-label=\"Apri la scheda\" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: GRADIENTE_BORDEAUX"), 'cartella Apri bordeaux uniforme delle barre Programmazioni e Alimentazione');
+assert.ok(!home.includes("aria-label=\"Apri la scheda\" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'linear-gradient"), 'vecchia sfumatura cartella Apri rimossa');
 
 const nuovoAvviso = '• Segna i carichi e le ripetizioni chiuse (Kg; Rep chiuse) nella settimana di riferimento tramite la barra selettrice (Seleziona settimana).';
 assert.ok(scheda.includes(nuovoAvviso), 'nuovo primo avviso Allenamento');

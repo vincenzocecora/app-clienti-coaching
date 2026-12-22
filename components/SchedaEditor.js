@@ -12,13 +12,12 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 import { dataValidaOvuota, oraValida } from '../lib/date-orari';
+// Orario del prossimo check: stessi orari 07:00-21:00 ogni 30 minuti
+// del calendario COACH, definizione unica in lib/calendario-coach.
+import { ORARI_MEZZORA } from '../lib/calendario-coach';
+import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { programmaPrecedentePerLettera } from '../lib/programma-precedente';
 
-// Orario del prossimo check (solo editor): dalle 07:00 alle 21:00,
-// a intervalli di 30 minuti.
-const ORARI_CHECK_30_MINUTI = Array.from({ length: 29 }, (_, i) => {
-  const minuti = 7 * 60 + i * 30;
-  return `${String(Math.floor(minuti / 60)).padStart(2, '0')}:${String(minuti % 60).padStart(2, '0')}`;
-});
 
 // Editor completo della scheda. `dati` è l'oggetto JSON, `onChange(nuoviDati)` lo aggiorna.
 // Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
@@ -148,7 +147,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
   return (
     <div className="scheda-editor" onKeyDown={frecceRiquadri} onFocus={(ev) => { if (navigazioneTastieraRef.current && ['INPUT', 'TEXTAREA'].includes(ev.target.tagName)) { navigazioneTastieraRef.current = false; try { ev.target.select(); } catch { /* campo senza selezione testo */ } } }}>
       {/* Solo la striscia di separazione bordeaux, niente intestazione */}
-      <div style={{ height: 3, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', borderRadius: 2, margin: '4px 0 14px' }} />
+      <div style={{ height: 3, background: GRADIENTE_BORDEAUX, borderRadius: 2, margin: '4px 0 14px' }} />
 
       <div className="griglia2 griglia-cliente-data-editor" style={{ marginBottom: 16 }}>
         <div>
@@ -323,9 +322,9 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           )}
           {(dati.programmi || []).map((pr, pi) => (
             <div key={pi} style={{ marginBottom: 20 }}>
-              {pi > 0 && <div aria-hidden="true" style={{ height: 10, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', margin: '4px -11px 16px' }} />}
+              {pi > 0 && <div aria-hidden="true" style={{ height: 10, background: GRADIENTE_BORDEAUX, margin: '4px -11px 16px' }} />}
               <div className="riga-programma-settimana">
-                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={() => setPopUpInverti(popUpInverti === pi ? null : pi)} className="titolo-programma-lettera" style={{ background: popUpInverti === pi ? 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)' : 'transparent', color: popUpInverti === pi ? '#fff' : '#4d0000', border: 'none', borderRadius: 8, padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<span style={{ position: 'absolute', left: 0, top: 'calc(100% + 4px)', zIndex: 60, background: '#fff', border: '2px solid #4d0000', borderRadius: 10, padding: 4, boxShadow: '0 8px 24px rgba(0,0,0,.25)', display: 'flex', flexDirection: 'column' }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, border: 'none', borderRadius: 7, background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</span>)}</span></h3>
+                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={() => setPopUpInverti(popUpInverti === pi ? null : pi)} className="titolo-programma-lettera" style={{ background: popUpInverti === pi ? GRADIENTE_BORDEAUX : 'transparent', color: popUpInverti === pi ? '#fff' : '#4d0000', border: 'none', borderRadius: 8, padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<span style={{ position: 'absolute', left: 0, top: 'calc(100% + 4px)', zIndex: 60, background: '#fff', border: '2px solid #4d0000', borderRadius: 10, padding: 4, boxShadow: '0 8px 24px rgba(0,0,0,.25)', display: 'flex', flexDirection: 'column' }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, border: 'none', borderRadius: 7, background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</span>)}</span></h3>
                 <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />
                 {dati.programmi.length > 1 && (
                   <button type="button" className="x x-riga-editor" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi).map((p, k) => ({ ...p, nome: lettere[k] || `P${k + 1}` })) })} style={{ color: '#4d0000', marginLeft: 'auto', marginBottom: 9 }}>×</button>
@@ -385,8 +384,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
               <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center' }}>
                 <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
                 {(() => {
-                  const precedente = (programmiPrecedenti || []).find((p) => p.nome === pr.nome) || (programmiPrecedenti || [])[pi];
-                  if (!precedente) return null;
+                  const precedente = programmaPrecedentePerLettera(dati.programmi, pr.nome, programmiPrecedenti);
+                  if (!precedente || !(precedente.esercizi || []).length) return null;
                   const vista = programmaPrecedenteUltimaSettimana(precedente);
                   const righe = Math.max(1, vista.esercizi.length);
                   const baseCarattere = righe <= 6 ? 12 : righe <= 8 ? 11 : righe <= 10 ? 10 : righe <= 13 ? 9 : 8;
@@ -406,7 +405,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                         className="btn"
                         data-no-pull-refresh="1"
                         aria-label={`Tieni premuto e scorri a sinistra per vedere il Programma ${pr.nome} precedente`}
-                        style={{ marginLeft: 'auto', width: 30, height: 30, minWidth: 30, minHeight: 30, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(precedenteAperto?.pi === pi ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', border: '2px solid #4d0000' }) }}
+                        style={{ marginLeft: 'auto', width: 30, height: 30, minWidth: 30, minHeight: 30, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(precedenteAperto?.pi === pi ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: GRADIENTE_BORDEAUX, color: '#fff', border: '2px solid #4d0000' }) }}
                         onPointerDown={apri}
                         onPointerMove={scorri}
                         onPointerUp={chiudi}
@@ -527,10 +526,10 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
               <select value={dati.prossimoCheck?.ora || ''} onChange={(e) => setSotto('prossimoCheck', { ora: e.target.value })}>
                 <option value="">—</option>
                 {/* Orario già presente fuori lista solo se 00:00-23:59: 25:99 mai riproposto. */}
-                {oraValida(dati.prossimoCheck?.ora) && !ORARI_CHECK_30_MINUTI.includes(dati.prossimoCheck.ora) && (
+                {oraValida(dati.prossimoCheck?.ora) && !ORARI_MEZZORA.includes(dati.prossimoCheck.ora) && (
                   <option value={dati.prossimoCheck.ora}>{dati.prossimoCheck.ora}</option>
                 )}
-                {ORARI_CHECK_30_MINUTI.map((ora) => <option key={ora} value={ora}>{ora}</option>)}
+                {ORARI_MEZZORA.map((ora) => <option key={ora} value={ora}>{ora}</option>)}
               </select>
             </div>
             <button type="button" className="x x-riga-editor x-prossimo-check-editor" aria-label="Cancella data e orario del prossimo check" title="Cancella data e orario" onClick={() => set({ prossimoCheck: { data: '', ora: '' } })}>×</button>

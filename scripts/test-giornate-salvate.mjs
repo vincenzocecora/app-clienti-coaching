@@ -1,0 +1,188 @@
+import assert from 'node:assert/strict';
+import {
+  convertiPastiCalcolatrice,
+  convertiPastiGeneratore,
+  formattaGrammiEsatti,
+  giornataPerDiario,
+  giornataRinominata,
+  idStabileAlimento,
+  nomePastoMostrato,
+  normalizzaGiornataSalvata,
+  normalizzaPastiDiario,
+  unisciAlimentiDuplicati,
+} from '../lib/giornate-salvate.js';
+import {
+  aggiornaElencoAlimenti,
+  creaAlimentoPersonalizzato,
+  risolutoreAlimenti,
+  unisciDatabaseAlimenti,
+} from '../lib/alimenti.js';
+
+const avena = { nome: 'Avena', kcal: 367, c: 66.8, p: 8, g: 7.5, fibre: 8.3, fonte: 'CREA' };
+const pollo = { nome: 'Petto di pollo', kcal: 106, c: 0, p: 24, g: 1.1 };
+const risolvi = risolutoreAlimenti([avena, pollo]);
+
+// Schema unico: snapshot completo, grammi esatti con decimali,
+// pasti canonici in ordine COLAZIONE/PRANZO/CENA/SPUNTINO, vuoti
+// nascosti (rimossi), target conservato, totali ricalcolati.
+const giornata = normalizzaGiornataSalvata({
+  riga: 'ON',
+  target: { kcal: 2000, c: 200, p: 150, g: 67 },
+  pasti: [
+    { pasto: 'Cena', alimenti: [{ ...pollo, grammi: '150,5' }] },
+    { pasto: 'colazione', alimenti: [{ ...avena, grammi: 50 }] },
+    { pasto: 'Spuntino', alimenti: [] },
+  ],
+}, risolvi);
+assert.equal(giornata.versione, 1);
+assert.deepEqual(giornata.pasti.map((p) => p.pasto), ['COLAZIONE', 'CENA']);
+assert.equal(giornata.pasti[1].alimenti[0].grammi, 150.5);
+assert.equal(giornata.pasti[0].alimenti[0].fibre, 8.3);
+assert.equal(giornata.pasti[0].alimenti[0].fonte, 'CREA');
+assert.ok(giornata.pasti[0].alimenti[0].id);
+assert.deepEqual(giornata.target, { kcal: 2000, c: 200, p: 150, g: 67 });
+assert.equal(Math.round(giornata.totali.p), Math.round(8 * 0.5 + 24 * 1.505));
+// Titolo e riga macro separati: senza titolo (giornate vecchie o
+// appena salvate) il titolo nasce uguale alla riga.
+assert.equal(giornata.titolo, 'ON');
+assert.equal(giornata.riga, 'ON');
+
+// Rinomina: cambia solo il titolo, la giornata resta collegata
+// alla riga macro per MOD Generatore/Calcolatrice e diario.
+const rinominata = normalizzaGiornataSalvata(
+  giornataRinominata(giornata, '  Petto e riso  '),
+  risolvi,
+);
+assert.equal(rinominata.titolo, 'Petto e riso');
+assert.equal(rinominata.riga, 'ON');
+assert.equal(giornataPerDiario(rinominata, risolvi).rigaNome, 'ON');
+assert.equal(convertiPastiGeneratore(rinominata, risolvi).giornata.riga, 'ON');
+assert.equal(convertiPastiGeneratore(rinominata, risolvi).giornata.titolo, 'Petto e riso');
+// Rinomina di una giornata vecchia con la sola riga, e titolo
+// svuotato: la riga macro non si perde mai.
+const vecchiaRinominata = giornataRinominata({ riga: 'OFF', pasti: [] }, 'Riposo');
+assert.equal(vecchiaRinominata.titolo, 'Riposo');
+assert.equal(vecchiaRinominata.riga, 'OFF');
+const titoloVuoto = normalizzaGiornataSalvata(giornataRinominata(rinominata, ''), risolvi);
+assert.equal(titoloVuoto.titolo, '');
+assert.equal(titoloVuoto.riga, 'ON');
+assert.equal(formattaGrammiEsatti(150.5), '150,5');
+assert.equal(formattaGrammiEsatti(150), '150');
+assert.equal(nomePastoMostrato('SPUNTINO EXTRA'), 'Spuntino Extra');
+
+// Vecchia giornata Generatore (solo nome+grammi): snapshot
+// completato dal database, grammi intatti.
+const vecchia = normalizzaGiornataSalvata({
+  riga: 'OFF',
+  target: null,
+  pasti: [{ pasto: 'Pranzo', alimenti: [{ nome: 'Petto di pollo', grammi: 200 }] }],
+  totali: { kcal: 999, c: 9, p: 9, g: 9 },
+}, risolvi);
+assert.equal(vecchia.pasti[0].alimenti[0].kcal, 106);
+assert.equal(vecchia.totali.kcal, 212);
+assert.equal(vecchia.target, null);
+
+// Alimento non risolvibile: valori non inventati, totali salvati
+// conservati.
+const ignota = normalizzaGiornataSalvata({
+  riga: 'X',
+  pasti: [{ pasto: 'Cena', alimenti: [{ nome: 'Alimento sparito', grammi: 100 }] }],
+  totali: { kcal: 300, c: 30, p: 20, g: 10 },
+}, risolvi);
+assert.equal(ignota.pasti[0].alimenti[0].kcal, undefined);
+assert.equal(ignota.totali.kcal, 300);
+
+// Duplicati stesso alimento+pasto con stesso snapshot: una voce,
+// grammi sommati esatti. Valori diversi: voci separate, id diversi
+// e stabili tra normalizzazioni.
+const duplicati = normalizzaGiornataSalvata({
+  riga: 'ON',
+  pasti: [{
+    pasto: 'COLAZIONE',
+    alimenti: [
+      { ...avena, grammi: 30 },
+      { ...avena, grammi: '20,5' },
+      { ...avena, kcal: 389, c: 66, p: 17, g: 7, grammi: 10 },
+    ],
+  }],
+}, risolvi);
+assert.equal(duplicati.pasti[0].alimenti.length, 2);
+assert.equal(duplicati.pasti[0].alimenti[0].grammi, 50.5);
+assert.notEqual(duplicati.pasti[0].alimenti[0].id, duplicati.pasti[0].alimenti[1].id);
+assert.equal(idStabileAlimento({ ...avena, grammi: 999 }), duplicati.pasti[0].alimenti[0].id);
+
+// Unione piatta con gruppo pasto (generati Generatore): stesso
+// alimento in pasti diversi non si fonde.
+const piatti = unisciAlimentiDuplicati([
+  { ...avena, pasto: 'Colazione', grammi: 30 },
+  { ...avena, pasto: 'Spuntino', grammi: 20 },
+  { ...avena, pasto: 'Colazione', grammi: 10, fissato: true },
+], (a) => a.pasto);
+assert.equal(piatti.length, 2);
+assert.equal(piatti[0].grammi, 40);
+assert.equal(piatti[0].fissato, true);
+
+// Diario: 4 pasti base sempre presenti + extra conservato con
+// snapshot e grammi esatti (prima lo SPUNTINO EXTRA si perdeva).
+const diario = giornataPerDiario({
+  riga: 'ON',
+  pasti: [
+    { pasto: 'COLAZIONE', alimenti: [{ ...avena, grammi: 50 }] },
+    { pasto: 'SPUNTINO EXTRA', alimenti: [{ ...pollo, grammi: 100 }] },
+  ],
+}, risolvi);
+assert.deepEqual(diario.pasti.map((p) => p.nome), ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO', 'SPUNTINO EXTRA']);
+assert.equal(diario.rigaNome, 'ON');
+assert.equal(diario.pasti[4].alimenti[0].p, 24);
+
+// Pasti diario Calcolatrice: duplicati uniti, vuoti mantenuti,
+// grammi in digitazione conservati così come scritti.
+const pastiDiario = normalizzaPastiDiario([
+  { nome: 'COLAZIONE', alimenti: [{ ...avena, grammi: 30 }, { ...avena, grammi: 20 }] },
+  { nome: 'PRANZO', alimenti: [{ ...pollo, grammi: '' }] },
+], risolvi);
+assert.equal(pastiDiario[0].alimenti.length, 1);
+assert.equal(pastiDiario[0].alimenti[0].grammi, 50);
+assert.equal(pastiDiario[1].alimenti[0].grammi, '');
+const senzaUnione = normalizzaPastiDiario([
+  { nome: 'COLAZIONE', alimenti: [{ ...avena, grammi: 30 }, { ...avena, grammi: 20 }] },
+], risolvi, { unisciDuplicati: false });
+assert.equal(senzaUnione[0].alimenti.length, 2);
+
+// MOD Generatore: extra in Spuntino, fissati, grammi esatti,
+// duplicati creati dalla fusione uniti, selezione coerente.
+const perGeneratore = convertiPastiGeneratore({
+  riga: 'ON',
+  pasti: [
+    { pasto: 'SPUNTINO', alimenti: [{ ...avena, grammi: 30 }] },
+    { pasto: 'SPUNTINO EXTRA', alimenti: [{ ...avena, grammi: 20 }] },
+    { pasto: 'CENA', alimenti: [{ ...pollo, grammi: '180,5' }] },
+  ],
+}, risolvi);
+assert.deepEqual(perGeneratore.scelti.Spuntino, ['Avena']);
+assert.equal(perGeneratore.generati.find((a) => a.pasto === 'Spuntino').grammi, 50);
+const polloGenerato = perGeneratore.generati.find((a) => a.pasto === 'Cena');
+assert.equal(polloGenerato.grammi, 180.5);
+assert.equal(polloGenerato.fissato, true);
+assert.equal(polloGenerato.grammiFissati, 180.5);
+
+// MOD Calcolatrice: snapshot salvato vince sul database corrente.
+const perCalcolatrice = convertiPastiCalcolatrice({
+  riga: 'ON',
+  pasti: [{ pasto: 'COLAZIONE', alimenti: [{ ...avena, kcal: 111, grammi: 50 }] }],
+}, risolvi);
+assert.equal(perCalcolatrice[0].alimenti[0].kcal, 111);
+
+// Helper alimenti condivisi: database unito senza doppioni,
+// elenco personalizzati/temporanei sostituito per nome, alimento
+// creato con kcal automatiche.
+const database = unisciDatabaseAlimenti([{ nome: 'Avena', kcal: 1, c: 1, p: 1, g: 1 }], []);
+assert.equal(database.filter((a) => a.nome === 'Avena').length, 1);
+assert.equal(database.find((a) => a.nome === 'Avena').kcal, 1);
+const elenco = aggiornaElencoAlimenti([{ nome: 'Skyr', kcal: 63 }], { nome: 'skyr', kcal: 70 });
+assert.deepEqual(elenco, [{ nome: 'skyr', kcal: 70 }]);
+const creato = creaAlimentoPersonalizzato({ nome: 'Test', c: '10', p: '20', g: '5' });
+assert.equal(creato.kcal, 165);
+assert.equal(creato.c, 10);
+
+console.log('test-giornate-salvate: OK');

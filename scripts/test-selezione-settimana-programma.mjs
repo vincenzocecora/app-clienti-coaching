@@ -54,7 +54,7 @@ assert.ok(css.includes('.titolo-programma-parola { font-size: 10px; font-weight:
 assert.ok(css.includes('.titolo-programma-lettera { display: flex; align-items: center; justify-content: center; height: 30px; font-size: 24px; font-weight: 800; line-height: 1; color: var(--bordeaux); }'), 'lettera grande bordeaux allineata ai numeri');
 assert.ok(css.includes('.selezione-settimana-barra { position: relative; display: flex; overflow-x: auto; overflow-y: hidden; border: none; background: transparent;'), 'barra scorrevole senza bordi esterni');
 assert.ok(css.includes('.selezione-settimana-numero + .selezione-settimana-numero { border-left: 1px solid var(--bordo); }'), 'separatori solo tra i numeri');
-assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--bordeaux); color: #fff; border-radius: 7px; }'), 'settimana attiva bordeaux');
+assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; border-radius: 7px; }'), 'settimana attiva bordeaux');
 assert.ok(css.includes('flex: 0 0 15.8%; min-width: 28px;'), 'circa sei numeri visibili, oltre scorrono');
 
 console.log('test-selezione-settimana-programma: ok');

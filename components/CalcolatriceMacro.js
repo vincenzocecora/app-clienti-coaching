@@ -14,7 +14,7 @@ import {
 } from '../lib/alimenti';
 import CercaSulWeb from './CercaSulWeb';
 import { erroreNomeAlimentoCreato } from '../lib/alimenti-personalizzati';
-import { pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
+import { numeroNonNegativo, pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
 import { dataIsoValida, giorniNelMese as giorniRealiNelMese } from '../lib/date-orari';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
@@ -31,10 +31,10 @@ import {
   normalizzaGiornataSalvata,
   normalizzaPastiDiario,
 } from '../lib/giornate-salvate';
+import { GRADIENTE_BORDEAUX as GRADIENTE } from '../lib/gradiente-bordeaux';
 
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
-const GRADIENTE = 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)';
 
 function isoData(data) {
   const anno = data.getFullYear();
@@ -215,11 +215,11 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const rigaIdx = Math.max(0, righe.findIndex((r) => r.nome && r.nome === nomeRigaGiorno));
   const riga = righe[rigaIdx] || {};
   const target = {
-    c: parseFloat(riga.carboidrati) || 0,
-    p: parseFloat(riga.proteine) || 0,
-    g: parseFloat(riga.grassi) || 0,
+    c: numeroNonNegativo(riga.carboidrati),
+    p: numeroNonNegativo(riga.proteine),
+    g: numeroNonNegativo(riga.grassi),
   };
-  target.kcal = kcalDaMacro(target.p, target.c, target.g) || parseFloat(riga.target) || 0;
+  target.kcal = kcalDaMacro(target.p, target.c, target.g) || numeroNonNegativo(riga.target);
 
   // Stesso calcolo del Report generale: KCPG dallo snapshot del diario,
   // sodio/potassio dagli extra salvati o dal database aggiornato.
@@ -446,7 +446,12 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     vaiAGiorno(Math.round(scostamentoGiorni));
   };
   const meseAnno = dataCorrente.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
-  const alimentiOrdinati = [...tuttiAlimenti].sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
+  // Ordinata una volta sola: le option delle select esistono nel
+  // DOM solo a tendina pasto aperta (Tendina leggera).
+  const alimentiOrdinati = useMemo(
+    () => [...tuttiAlimenti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')),
+    [tuttiAlimenti],
+  );
 
   const apriCalendario = () => {
     setMeseCalendario(dataSelezionata);
@@ -840,7 +845,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-        {onSalvaGiornata && <button type="button" data-bounce="1" onClick={() => onSalvaGiornata(normalizzaGiornataSalvata({ titolo: nomeRigaGiorno, riga: nomeRigaGiorno, target, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })) }, risolviAlimento))} style={{ flex: 1, minWidth: 0, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>SALVA IN GIORNATE</button>}
+        {onSalvaGiornata && <button type="button" data-bounce="1" onClick={() => onSalvaGiornata(normalizzaGiornataSalvata({ titolo: nomeRigaGiorno, riga: nomeRigaGiorno, target, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })) }, risolviAlimento))} style={{ flex: 1, minWidth: 0, background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>SALVA IN GIORNATE</button>}
         <button type="button" onClick={() => setReportAperto(true)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>REPORT GENERALE</button>
         <button type="button" data-bounce="1" onClick={() => setConfermaTrasferimento(true)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>TRASFERISCI<br />GENERATORE</button>
       </div>
@@ -902,7 +907,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                     style={{ ...campo, flex: 1, minWidth: 0 }}
                     aria-label="Cerca data"
                   />
-                  <button type="button" onClick={cercaData} style={{ background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 18px', fontWeight: 800, cursor: 'pointer' }}>Vai</button>
+                  <button type="button" onClick={cercaData} style={{ background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 6, padding: '2px 18px', fontWeight: 800, cursor: 'pointer' }}>Vai</button>
                 </div>
                 {erroreData && <div style={{ color: '#4d0000', fontSize: 12, marginTop: 5 }}>{erroreData}</div>}
                 <div
@@ -953,7 +958,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                       >
                         {data.getDate()}
                         {compilata && (
-                          <span style={{ position: 'absolute', left: '50%', bottom: 3, transform: 'translateX(-50%)', width: 5, height: 5, borderRadius: '50%', background: selezionata ? '#fff' : 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)' }} />
+                          <span style={{ position: 'absolute', left: '50%', bottom: 3, transform: 'translateX(-50%)', width: 5, height: 5, borderRadius: '50%', background: selezionata ? '#fff' : GRADIENTE }} />
                         )}
                       </button>
                     );
@@ -963,10 +968,10 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                 </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#666', fontSize: 12, marginTop: 10 }}>
-                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', display: 'inline-block' }} />
+                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: GRADIENTE, display: 'inline-block' }} />
                   Giornata compilata
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 7, padding: '3px 9px', minHeight: 31, boxSizing: 'border-box', marginTop: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', border: '1px solid #b4b4b4', borderRadius: 7, padding: '3px 9px', minHeight: 31, boxSizing: 'border-box', marginTop: 10 }}>
                   <strong style={{ color: '#4d0000', fontSize: 13 }}>{formattaData(dataCalendario)}</strong>
                   <strong style={{ color: '#000', fontSize: 13, whiteSpace: 'nowrap' }}>{testoValori(totaleDataCalendario)}</strong>
                 </div>
@@ -1026,10 +1031,10 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                   <>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                       {[...alimentiPersonalizzati].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => (
-                        <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', border: '1px solid #ccc', borderRadius: 7, padding: '6px 9px', fontSize: 13 }}>
-                          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nome}</span>
-                          <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
-                          <button type="button" aria-label={`Elimina ${a.nome}`} onClick={() => eliminaAlimentoCreato(a.nome)} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>
+                        <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, background: GRADIENTE, border: '1px solid #ccc', borderRadius: 7, padding: '6px 9px', fontSize: 13 }}>
+                          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#fff' }}>{a.nome}</span>
+                          <span style={{ fontSize: 9, color: '#e8d6d6', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
+                          <button type="button" aria-label={`Elimina ${a.nome}`} onClick={() => eliminaAlimentoCreato(a.nome)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>
                         </div>
                       ))}
                     </div>
