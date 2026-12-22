@@ -57,11 +57,11 @@ assert.ok(coach.includes('cliente_id: null'), 'nessun profilo creato per il nome
 assert.ok(coach.includes("eq('nome_normalizzato', normalizzaNomeCalendario(nomeManuale))"), 'omonimo manuale aggiornato, non duplicato');
 
 // Swipe dito mese-mese + frecce, click data, elenco orario a sinistra.
-assert.ok(calendario.includes('onTouchStart={inizioTocco}'));
-assert.ok(calendario.includes('onTouchEnd={fineTocco}'));
+assert.ok(calendario.includes('useSwipeMese(cambiaMese)'), 'swipe mese unico coach');
+assert.ok(calendario.includes('useSwipeMese(spostaPopupMese)'), 'swipe mese unico popup cambia data');
 assert.ok(calendario.includes("touchAction: 'pan-y'"), 'scroll verticale libero durante swipe');
-assert.ok(calendario.includes('cambiaMese(dx < 0 ? 1 : -1)'), 'swipe sinistra mese successivo, destra precedente');
-assert.ok(calendario.includes('onClick={() => { setGiornoSel(iso);'), 'click data seleziona il giorno');
+assert.ok(calendario.includes('swipeMese.clickBloccato()'), 'click dopo swipe non seleziona giorno');
+assert.ok(calendario.includes('setGiornoSel(iso);'), 'click data seleziona il giorno');
 assert.ok(calendario.indexOf('testo={oraLocale[a.cliente.id]') < calendario.indexOf('{nomeCliente(a.cliente)}</span>'), 'orario a sinistra del cliente');
 
 // Pull-to-refresh nella zona calendario: la card non lo blocca

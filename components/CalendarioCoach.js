@@ -9,6 +9,7 @@ import {
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { useSwipeMese } from '../lib/swipe-mese-calendario';
 
 const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
 // Vista del calendario in memoria di modulo: a tendina chiusa il
@@ -160,6 +161,7 @@ export default function CalendarioCoach({
   const [aggiunta, setAggiunta] = useState(() => vistaCalendarioInMemoria?.aggiunta || { clienteId: '', nomeManuale: '', testo: '', ora: '09:00' });
   const [elencoAperto, setElencoAperto] = useState(() => Boolean(vistaCalendarioInMemoria?.elencoAperto)); // tasto tre lineette: tutti gli utenti registrati attivi e disattivati
   const [slideMese, setSlideMese] = useState(0); // direzione effetto slide cambio mese
+  const [slideMesePopup, setSlideMesePopup] = useState(0);
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState(false);
   const [adesso, setAdesso] = useState(() => new Date()); // per il nome grigio degli appuntamenti passati
@@ -182,7 +184,6 @@ export default function CalendarioCoach({
       window.removeEventListener('resize', chiudi);
     };
   }, [confermaEliminaId]);
-  const toccoRef = useRef(null);
   const grigliaMeseRef = useRef(null);
   const meseAnimRef = useRef(null);
   const ruotaXRef = useRef({ accumulo: 0, ultimo: 0 });
@@ -298,24 +299,18 @@ export default function CalendarioCoach({
     setMenuClienteId(null); setConfermaEliminaId(null); setAssocia(null);
   };
 
-  // Swipe dito sul calendario: sinistra = mese successivo,
-  // destra = precedente. Solo gesto orizzontale netto, così scroll
-  // verticale e click sulle date restano quelli di sempre.
-  const inizioTocco = (e) => {
-    const t = e.touches?.[0];
-    if (t) toccoRef.current = { x: t.clientX, y: t.clientY };
+  // Swipe dito mese-mese unico (lib/swipe-mese-calendario):
+  // griglia segue il dito, un gesto = un mese, verticale libero,
+  // click data sotto il dito ignorato. Stesso gesto nel pop-up
+  // cambia data; ruota touchpad solo qui sotto (già sua).
+  const swipeMese = useSwipeMese(cambiaMese);
+  const spostaPopupMese = (delta) => {
+    setSlideMesePopup(delta);
+    setPopupData((v) => (v ? { ...v, meseVista: spostaMese(v.meseVista.anno, v.meseVista.mese, delta) } : v));
   };
-  const fineTocco = (e) => {
-    const inizio = toccoRef.current;
-    toccoRef.current = null;
-    const t = e.changedTouches?.[0];
-    if (!inizio || !t) return;
-    const dx = t.clientX - inizio.x;
-    const dy = t.clientY - inizio.y;
-    if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.5) cambiaMese(dx < 0 ? 1 : -1);
-  };
+  const swipeMesePopup = useSwipeMese(spostaPopupMese);
 
-  // PC touchpad due dita destra/sinistra sulla griglia mese:
+  // PC touchpad  // PC touchpad due dita destra/sinistra sulla griglia mese:
   // sinistra = mese successivo, destra = precedente, come swipe
   // telefono. Solo gesto orizzontale netto, scroll verticale libero.
   useEffect(() => {
@@ -465,9 +460,8 @@ export default function CalendarioCoach({
         <button type="button" className="btn secondario" aria-label="Mese successivo" onClick={() => cambiaMese(1)} style={{ width: 34, height: 34, minWidth: 34, padding: 0 }}>›</button>
       </div>
       <div
-        onTouchStart={inizioTocco}
-        onTouchEnd={fineTocco}
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 3, marginTop: 8, touchAction: 'pan-y' }}
+        {...swipeMese.gestoriSenzaRuota}
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 3, marginTop: 8, touchAction: 'pan-y', ...swipeMese.stileSlide }}
       >
         {GIORNI.map((g) => (
           <div key={g} style={{ textAlign: 'center', fontSize: 10, fontWeight: 700, color: '#666', padding: '2px 0' }}>{g}</div>
@@ -476,7 +470,7 @@ export default function CalendarioCoach({
           <button
             key={iso}
             type="button"
-            onClick={() => { setGiornoSel(iso); setMenuClienteId(null); setConfermaEliminaId(null); setAssocia(null); }}
+            onClick={() => { if (swipeMese.clickBloccato()) return; setGiornoSel(iso); setMenuClienteId(null); setConfermaEliminaId(null); setAssocia(null); }}
             aria-label={titoloGiorno(iso)}
             aria-pressed={iso === giornoSel}
             style={{
@@ -846,7 +840,7 @@ export default function CalendarioCoach({
         const a = popupData.appuntamento;
         const cellePopup = celleMese(popupData.meseVista.anno, popupData.meseVista.mese);
         const elencoSel = perGiorno.get(popupData.dataSel) || [];
-        const spostaPopup = (delta) => setPopupData((v) => ({ ...v, meseVista: spostaMese(v.meseVista.anno, v.meseVista.mese, delta) }));
+        const spostaPopup = spostaPopupMese;
         return (
           <div
             role="dialog"
@@ -860,7 +854,7 @@ export default function CalendarioCoach({
           >
             <div
               className="popup-calendario-coach-riquadro"
-              style={{ background: '#fff', borderRadius: 12, padding: 14, width: '100%', maxWidth: 420, maxHeight: '90dvh', overflowY: 'auto', boxSizing: 'border-box' }}
+              style={{ background: '#fff', borderRadius: 12, padding: 14, width: '100%', maxWidth: 420, maxHeight: '90dvh', overflowY: 'auto', overflowX: 'hidden', boxSizing: 'border-box' }}
               onClick={(e) => e.stopPropagation()}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
@@ -881,17 +875,10 @@ export default function CalendarioCoach({
                 <button type="button" className="btn secondario" aria-label="Mese successivo" onClick={() => spostaPopup(1)} style={{ width: 34, height: 34, minWidth: 34, padding: 0 }}>›</button>
               </div>
               <div
-                onTouchStart={inizioTocco}
-                onTouchEnd={(e) => {
-                  const inizio = toccoRef.current;
-                  toccoRef.current = null;
-                  const t = e.changedTouches?.[0];
-                  if (!inizio || !t) return;
-                  const dx = t.clientX - inizio.x;
-                  const dy = t.clientY - inizio.y;
-                  if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.5) spostaPopup(dx < 0 ? 1 : -1);
-                }}
-                style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 3, marginTop: 8, touchAction: 'pan-y' }}
+                key={`${popupData.meseVista.anno}-${popupData.meseVista.mese}`}
+                className={slideMesePopup > 0 ? 'slide-mese-avanti' : slideMesePopup < 0 ? 'slide-mese-indietro' : undefined}
+                {...swipeMesePopup.gestori}
+                style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 3, marginTop: 8, touchAction: 'pan-y', ...swipeMesePopup.stileSlide }}
               >
                 {GIORNI.map((g) => (
                   <div key={g} style={{ textAlign: 'center', fontSize: 10, fontWeight: 700, color: '#666', padding: '2px 0' }}>{g}</div>
@@ -900,7 +887,7 @@ export default function CalendarioCoach({
                   <button
                     key={iso}
                     type="button"
-                    onClick={() => setPopupData((v) => ({ ...v, dataSel: iso }))}
+                    onClick={() => { if (swipeMesePopup.clickBloccato()) return; setPopupData((v) => ({ ...v, dataSel: iso })); }}
                     aria-label={titoloGiorno(iso)}
                     aria-pressed={iso === popupData.dataSel}
                     style={{
