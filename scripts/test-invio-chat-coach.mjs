@@ -16,6 +16,10 @@ assert.match(pannello, /e\.key === 'Enter' && !e\.shiftKey/);
 assert.match(pannello, /correnti\[clienteId\] === bozza/);
 // Nessun errore chat solo in cima al pannello.
 assert.equal(pannello.includes("setMessaggio(`Errore: ${dati.errore"), false);
+// X elimina messaggio sempre a destra della data, anche bolla cliente.
+assert.match(pannello, /aria-label="Elimina messaggio"[^>]*order: 2/);
+assert.match(pannello, /fontSize: 9, opacity: 0\.7, order: 1/);
+assert.equal(pannello.includes("order: msg.lato === 'coach'"), false);
 
 // getSession appesa (lock altra scheda): timeout, errore visibile,
 // coda liberata per la riprova successiva.

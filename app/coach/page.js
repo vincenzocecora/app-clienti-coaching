@@ -1564,15 +1564,15 @@ export default function Coach() {
                         <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end', marginTop: msg.lato === 'coach' ? 2 : 1, lineHeight: 1 }}>
                           {msg.id.startsWith('m-') && (
                             confermaEliminaMsg === msg.id ? (
-                              <span data-popup-sul-posto style={{ order: msg.lato === 'coach' ? 2 : 1 }}>
+                              <span data-popup-sul-posto style={{ order: 2 }}>
                                 <button type="button" onClick={() => eliminaMessaggio(msg.id.slice(2))} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, fontWeight: 700, textDecoration: 'underline', color: msg.lato === 'coach' ? '#fff' : '#000' }}>Elimina</button>{' '}
                                 <button type="button" onClick={() => setConfermaEliminaMsg(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, opacity: 0.7, color: msg.lato === 'coach' ? '#fff' : '#000' }}>Annulla</button>
                               </span>
                             ) : (
-                              <button type="button" onClick={() => setConfermaEliminaMsg(msg.id)} aria-label="Elimina messaggio" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 800, lineHeight: 1, order: msg.lato === 'coach' ? 2 : 1, color: msg.lato === 'coach' ? '#fff' : '#000' }}>✕</button>
+                              <button type="button" onClick={() => setConfermaEliminaMsg(msg.id)} aria-label="Elimina messaggio" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 800, lineHeight: 1, order: 2, color: msg.lato === 'coach' ? '#fff' : '#000' }}>✕</button>
                             )
                           )}
-                          <span style={{ fontSize: 9, opacity: 0.7, order: msg.lato === 'coach' ? 1 : 2 }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                          <span style={{ fontSize: 9, opacity: 0.7, order: 1 }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
                       </div>
                     ))}
