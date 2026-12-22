@@ -99,4 +99,23 @@ assert.equal(calcolatrice.split("background: 'transparent',\n            color: 
 assert.ok(calcolatrice.includes("const lettera = { color: '#4d0000', fontWeight: 800 }"));
 assert.equal(calcolatrice.split('<ValoriTotali valori={totalePasto} />').length - 1, 2);
 
+// Calcolatrice: al posto del vecchio REPORT GENERALE in basso c'è
+// SALVA DIARIO SU DATA identico al Generatore (stesso tasto e stesso
+// PopupSalvaDiario unico); REPORT solo, basso e adattato al contenuto,
+// nel TOTALE GIORNATA tra titolo e Na/K, stessa funzione report.
+const tastoSalvaData = '<button type="button" data-bounce="1" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: \'10px 4px\' }} onClick={() => setModoDiarioCorrente(\'DATA\')}>SALVA DIARIO<br />SU DATA</button>';
+assert.ok(generatore.includes(tastoSalvaData));
+assert.ok(calcolatrice.includes(`{onSalvaDiario && ${tastoSalvaData}}`));
+assert.equal(calcolatrice.includes('>REPORT GENERALE</button>'), false);
+assert.ok(calcolatrice.includes("import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';"));
+assert.ok(calcolatrice.includes('<PopupSalvaDiario\n          giornata={giornataCorrente()}\n          modoIniziale={modoDiarioCorrente}'));
+assert.equal(calcolatrice.split('giornataCorrente()').length - 1, 2, 'giornata corrente unica: giornate salvate e diario su data');
+const titoloTotale = calcolatrice.indexOf('>TOTALE GIORNATA</strong>');
+const tastoReport = calcolatrice.indexOf('>REPORT</button>');
+const sodioPotassio = calcolatrice.indexOf('<strong>Na</strong>');
+assert.ok(titoloTotale >= 0 && titoloTotale < tastoReport && tastoReport < sodioPotassio, 'REPORT tra titolo TOTALE GIORNATA e Na/K');
+assert.ok(calcolatrice.includes("onClick={() => setReportAperto(true)} style={{ flex: '0 0 auto', width: 'auto'"));
+assert.ok(calcolatrice.includes("borderRadius: 7, padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1"));
+assert.equal(calcolatrice.split('setReportAperto(true)').length - 1, 1, 'un solo tasto report, nessuna vecchia posizione');
+
 console.log('test-virgola-decimale-e-totali ok');
