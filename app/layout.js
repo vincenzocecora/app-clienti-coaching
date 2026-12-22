@@ -30,6 +30,7 @@ export default function RootLayout({ children }) {
         <Offline />
         <TimerAllenamentoPopup />
         <div className="striscia-superiore no-stampa" aria-hidden="true" />
+        <span className="bordeaux-scroll-pagina no-stampa" aria-hidden="true" />
         <main className="container">{children}</main>
         <footer className="container no-stampa">
           <Contatti centro />
