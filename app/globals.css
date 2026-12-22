@@ -333,14 +333,14 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)!important;border:1px solid #4d0000!important;color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .titolo-target-alimentazione{color:#fff!important;font-weight:800!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#7f7f7f!important;font-weight:800!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#6f6f6f!important;font-weight:800!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .valore-macro-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .date-target-alimentazione{color:#fff!important;font-weight:400!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .avviso-target-alimentazione{color:#fff!important}
 .home-trasparente .riquadro-home:has(textarea) textarea{background:#fff!important;color:#000!important;border:2px solid #bebebe!important}
 .home-trasparente .riquadro-home:has(textarea) textarea::placeholder{color:#666!important}
 .home-trasparente .riquadro-home:has(textarea) div[style*="background: rgb(255, 255, 255)"],.home-trasparente .riquadro-home:has(textarea) div[style*="background:#fff"],.home-trasparente .riquadro-home:has(textarea) div[style*="background: rgb(255, 255, 255)"] *{color:#000!important}
 .home-trasparente button[aria-label="Invia feedback o domanda"]{background:#230000!important}
-.home-trasparente>div>div:first-child{position:sticky!important;top:0!important;z-index:120!important;background-color:#4d0000!important;background-image:radial-gradient(ellipse at 50% 30%,#6b0f0f 0%,#4d0000 55%,#330000 100%)!important;background-attachment:fixed!important;padding:6px 0!important}
+.home-trasparente>div>div:first-child{position:sticky!important;top:0!important;z-index:120!important;background-color:transparent!important;background-image:none!important;padding:6px 0!important}
 .home-trasparente>div>div:first-child button:not([data-popup-centrale="1"] *,.popup-centrale *){background:#4d0000!important}
 .home-trasparente a[href="/info"]{background:#4d0000!important}
 /* Fondo pagina unico: gradiente chiaro fisso su html/body e strato
