@@ -47,6 +47,8 @@ export default function Coach() {
   // Calendario COACH: appuntamenti solo-calendario dei clienti senza
   // programmazione e promemoria già inviati (avviso solo-coach).
   const [appuntamentiSenzaScheda, setAppuntamentiSenzaScheda] = useState([]);
+  // Ombre storico vecchi appuntamenti sostituiti (solo visuali).
+  const [storicoAppuntamenti, setStoricoAppuntamenti] = useState([]);
   const [promemoriaInviati, setPromemoriaInviati] = useState([]);
   const [sessoPopupId, setSessoPopupId] = useState(null);
   // Promemoria peso separato: assegnazioni giorno/orario impostate
@@ -166,7 +168,7 @@ export default function Coach() {
   };
   const coachIdRef = useRef(null);
   const messaggiRef = useRef([]);
-  const datiCalendarioRef = useRef({ appuntamentiSenzaScheda: [], promemoriaInviati: [] });
+  const datiCalendarioRef = useRef({ appuntamentiSenzaScheda: [], storicoAppuntamenti: [], promemoriaInviati: [] });
   const promemoriaPesoRef = useRef([]);
   const caricaCalendarioInCorsoRef = useRef(false);
   const caricaPromemoriaPesoInCorsoRef = useRef(false);
@@ -179,8 +181,8 @@ export default function Coach() {
     if (promemoriaPesoAperto) setPromemoriaPesoMontato(true);
   }, [promemoriaPesoAperto]);
   useEffect(() => {
-    datiCalendarioRef.current = { appuntamentiSenzaScheda, promemoriaInviati };
-  }, [appuntamentiSenzaScheda, promemoriaInviati]);
+    datiCalendarioRef.current = { appuntamentiSenzaScheda, storicoAppuntamenti, promemoriaInviati };
+  }, [appuntamentiSenzaScheda, storicoAppuntamenti, promemoriaInviati]);
   useEffect(() => { promemoriaPesoRef.current = promemoriaPeso; }, [promemoriaPeso]);
   const promemoriaPesoRipristinatoRef = useRef(false);
   // Aggiornamento pagina/pull-refresh: tendina bilancia e selezione
@@ -474,7 +476,7 @@ export default function Coach() {
       salvaCache(`coach-riepilogo:${user.id}`, { clienti: c.data || [], schede: schedeRiepilogo, checks: checksData, messaggi: messaggiData });
       // Cache coach/editor e calendario: non svuotarla col riepilogo.
       const cacheCoach = leggiCache(`coach:${user.id}`) || {};
-      salvaCache(`coach:${user.id}`, { ...cacheCoach, clienti: c.data || [], appuntamentiSenzaScheda: datiCalendarioRef.current.appuntamentiSenzaScheda, promemoriaInviati: datiCalendarioRef.current.promemoriaInviati, promemoriaPeso: promemoriaPesoRef.current });
+      salvaCache(`coach:${user.id}`, { ...cacheCoach, clienti: c.data || [], appuntamentiSenzaScheda: datiCalendarioRef.current.appuntamentiSenzaScheda, storicoAppuntamenti: datiCalendarioRef.current.storicoAppuntamenti, promemoriaInviati: datiCalendarioRef.current.promemoriaInviati, promemoriaPeso: promemoriaPesoRef.current });
     }
     const clienteAperto = clienteApertoId(sezioniAperteRef.current);
     setDettagliCliente((correnti) => (clienteAperto && correnti[clienteAperto] ? { [clienteAperto]: correnti[clienteAperto] } : {}));
@@ -507,8 +509,12 @@ export default function Coach() {
     if (caricaCalendarioInCorsoRef.current) return;
     caricaCalendarioInCorsoRef.current = true;
     try {
-      const [appCal, promLog, promChiavi] = await Promise.all([
+      const [appCal, storicoCal, promLog, promChiavi] = await Promise.all([
         caricaTutteLeRighe(() => supabase.from('appuntamenti_calendario_coach').select('*').order('data_check', { ascending: true }).order('id', { ascending: true }))
+          .catch(() => ({ data: null, error: true })),
+        // Ombre storico: tabella separata, se la migrazione non è
+        // ancora applicata il calendario attivo resta quello di sempre.
+        caricaTutteLeRighe(() => supabase.from('storico_appuntamenti_calendario_coach').select('*').order('data_check', { ascending: true }).order('id', { ascending: true }))
           .catch(() => ({ data: null, error: true })),
         caricaTutteLeRighe(() => supabase.from('promemoria_check_log').select('cliente_id, data_check, messaggio_id, push_inviata_at, push_esito').order('data_check', { ascending: true }).order('cliente_id', { ascending: true }))
           .catch(() => ({ data: null, error: true })),
@@ -531,19 +537,25 @@ export default function Coach() {
           .map((msg) => msg.chiave_idempotenza)
           .filter((chiave) => typeof chiave === 'string' && chiave.startsWith('promemoria-check:')),
       ];
-      datiCalendarioRef.current = { appuntamentiSenzaScheda: appuntamentiSenzaSchedaData, promemoriaInviati: promemoriaInviatiData };
+      const storicoAppuntamentiData = storicoCal?.error
+        ? (cache.storicoAppuntamenti || [])
+        : (storicoCal?.data || []);
+      datiCalendarioRef.current = { appuntamentiSenzaScheda: appuntamentiSenzaSchedaData, storicoAppuntamenti: storicoAppuntamentiData, promemoriaInviati: promemoriaInviatiData };
       setAppuntamentiSenzaScheda(appuntamentiSenzaSchedaData);
+      setStoricoAppuntamenti(storicoAppuntamentiData);
       setPromemoriaInviati(promemoriaInviatiData);
       if (!appCal?.error || !promLog?.error) {
-        aggiornaCacheCoach({ appuntamentiSenzaScheda: appuntamentiSenzaSchedaData, promemoriaInviati: promemoriaInviatiData });
+        aggiornaCacheCoach({ appuntamentiSenzaScheda: appuntamentiSenzaSchedaData, storicoAppuntamenti: storicoAppuntamentiData, promemoriaInviati: promemoriaInviatiData });
       }
     } catch (e) {
       const cache = leggiCache(`coach:${coachIdRef.current}`) || {};
       datiCalendarioRef.current = {
         appuntamentiSenzaScheda: cache.appuntamentiSenzaScheda || [],
+        storicoAppuntamenti: cache.storicoAppuntamenti || [],
         promemoriaInviati: cache.promemoriaInviati || [],
       };
       setAppuntamentiSenzaScheda(datiCalendarioRef.current.appuntamentiSenzaScheda);
+      setStoricoAppuntamenti(datiCalendarioRef.current.storicoAppuntamenti);
       setPromemoriaInviati(datiCalendarioRef.current.promemoriaInviati);
     } finally {
       caricaCalendarioInCorsoRef.current = false;
@@ -1122,6 +1134,21 @@ export default function Coach() {
   // promemoria era già stato inviato nessun messaggio automatico
   // parte da qui: l'avviso nel calendario ricorda al coach di
   // avvisare lui il cliente in chat.
+  // Dopo salvataggio/associazione il trigger storico può aver
+  // creato l'ombra del vecchio appuntamento: ricarica calendario.
+  const ricaricaStoricoCalendario = () => { caricaCalendario(); };
+  // X sull'ombra: elimina solo la riga storico, persistente.
+  // Attivo/prossimo check/notifiche mai toccati.
+  const eliminaOmbraCalendario = async (ombra) => {
+    if (!ombra?.id) return false;
+    const { error } = await supabase
+      .from('storico_appuntamenti_calendario_coach')
+      .delete()
+      .eq('id', ombra.id);
+    if (error) return false;
+    setStoricoAppuntamenti((attuali) => attuali.filter((r) => r.id !== ombra.id));
+    return true;
+  };
   const salvaCheckCalendario = async (voce, prossimoCheck) => {
     const clienteId = voce?.cliente?.id;
     const nomeManuale = nomeCalendarioValido(
@@ -1148,6 +1175,7 @@ export default function Coach() {
           return false;
         }
         setMessaggio('Appuntamento eliminato dal calendario.');
+        ricaricaStoricoCalendario();
         return true;
       }
       let salvato; let error;
@@ -1211,6 +1239,7 @@ export default function Coach() {
       setMessaggio(nomeManuale
         ? 'Appuntamento salvato solo nel calendario (persona non registrata).'
         : 'Appuntamento salvato nel calendario (cliente senza programmazione).');
+      ricaricaStoricoCalendario();
       return true;
     }
     // Scheda creata dopo un appuntamento solo-calendario: in
@@ -1238,6 +1267,7 @@ export default function Coach() {
     if (prossimoCheck.data && voce.appuntamentoSenzaScheda) await rimuoviSenzaScheda();
     setSchede((attuali) => attuali.map((s) => (s.id === aggiornata.id ? (clienteApertoId(sezioniAperteRef.current) === aggiornata.cliente_id ? aggiornata : schedaRiepilogoDaRiga(aggiornata)) : s)));
     setMessaggio(prossimoCheck.data ? 'Appuntamento salvato e sincronizzato con la scheda.' : 'Appuntamento eliminato anche dalla scheda.');
+    ricaricaStoricoCalendario();
     return true;
   };
 
@@ -1289,6 +1319,7 @@ export default function Coach() {
       setMessaggio(rimossaManuale
         ? 'Appuntamento associato al cliente e sincronizzato con la scheda.'
         : 'Appuntamento sincronizzato con la scheda; elimina a mano il nome rimasto nel calendario.');
+      ricaricaStoricoCalendario();
       return true;
     }
     // Senza scheda: se il cliente ha già una sua riga
@@ -1320,6 +1351,7 @@ export default function Coach() {
       return true;
     }
     setMessaggio('Appuntamento associato al cliente (senza programmazione, solo calendario).');
+    ricaricaStoricoCalendario();
     return true;
   };
 
@@ -1671,7 +1703,7 @@ export default function Coach() {
         </div>
       </div>}
       {messaggio && <div className="ok">{messaggio}</div>}
-      <Tendina aperto={calendarioAperto}>{calendarioMontato && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} />}</Tendina>
+      <Tendina aperto={calendarioAperto}>{calendarioMontato && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} storicoAppuntamenti={storicoAppuntamenti} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} onEliminaOmbra={eliminaOmbraCalendario} />}</Tendina>
       <Tendina aperto={promemoriaPesoAperto}>{promemoriaPesoMontato && <PromemoriaPesoCoach clienti={clienti} assegnazioni={promemoriaPeso} onAggiungi={aggiungiPromemoriaPeso} onRimuovi={rimuoviPromemoriaPeso} />}</Tendina>
       {chatNonLette.length > 0 && (
         <div style={{ background: '#e6e6e6', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
