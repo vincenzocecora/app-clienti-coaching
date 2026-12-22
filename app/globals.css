@@ -361,16 +361,22 @@ html,body{overscroll-behavior-y:none}
 html,body{overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)}
 .striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}
-/* Solo MENÙ: sfondo contatti/piè di pagina bordeaux da sotto la
-   fascia PROSSIMO CHECK fino a fondo schermo. Solo colore: la
-   grande ombra solida del footer dipinge sotto e ai lati senza
-   occupare spazio, quindi proporzioni, posizioni e scorrimento
-   restano identici (niente flex, griglia o altezze). Lo scarto
-   verso l'alto copre il padding inferiore di main.container
-   (12px, 9px su telefono), così non resta striscia chiara tra
-   fascia e contatti. Contatti in chiaro, stessa posizione. */
-body:has(.menu-cliente)>footer{position:relative;z-index:1;background-color:#4d0000;box-shadow:0 calc(100vmax - 12px) 0 100vmax #4d0000}
-@media (max-width:600px){body:has(.menu-cliente)>footer{box-shadow:0 calc(100vmax - 9px) 0 100vmax #4d0000}}
+/* Solo MENÙ: sfondo contatti/piè di pagina bordeaux sfumato da
+   sotto la fascia PROSSIMO CHECK fino a fondo schermo, stessa
+   sfumatura della fascia (lati #3a0000, centro #4d0000 dal 22%
+   al 78%), così continua senza stacco. Solo colore: il footer
+   porta la sfumatura allineata alla larghezza schermo e lo
+   strato fisso ancorato al footer dipinge la zona restante
+   sotto e ai lati senza occupare spazio, quindi proporzioni,
+   posizioni e scorrimento restano identici (niente flex,
+   griglia o altezze). Lo scarto verso l'alto copre il padding
+   inferiore di main.container (12px, 9px su telefono), così
+   non resta striscia chiara tra fascia e contatti. Contatti
+   in chiaro, stessa posizione. */
+body:has(.menu-cliente)>footer{position:relative;z-index:1;anchor-name:--contatti-menu;background-color:#4d0000;background-image:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%);background-size:100vw 100%;background-position:center top;background-repeat:no-repeat}
+body:has(.menu-cliente)::after{content:"";position:fixed;top:calc(anchor(--contatti-menu top) - 12px);left:0;right:0;bottom:0;z-index:0;pointer-events:none;background-color:#4d0000;background-image:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)}
+@media (max-width:600px){body:has(.menu-cliente)::after{top:calc(anchor(--contatti-menu top) - 9px)}}
+@media print{body:has(.menu-cliente)::after{display:none}}
 body:has(.menu-cliente)>footer,body:has(.menu-cliente)>footer a{color:rgba(255,255,255,.75)!important}
 body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}
 /* Barra PANNELLO COACH: stessa larghezza dei riquadri clienti
