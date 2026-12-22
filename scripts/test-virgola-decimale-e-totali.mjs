@@ -4,7 +4,8 @@
 //   macro negativi respinti nelle kcal, precisione Generatore invariata;
 // 7 visualizzatore Chi sono/Panoramica verticale, niente radiale;
 // 8 box Totali Generatore e totale calendario: sfumatura solo interno,
-//   contorno grigio esistente, Totale pasto/TOTALE GIORNATA invariati;
+//   contorno grigio esistente, Totale pasto invariato;
+//   TOTALE GIORNATA Calcolatrice con contorno grigio (2026-12-22 sera);
 // 23 contorno grigio arrotondato intorno a ciascun pasto Generatore.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -74,9 +75,10 @@ assert.ok(calcolatrice.includes(`${sfumatura}, border: '1px solid #b4b4b4', bord
 assert.ok(calendario.includes('testoValori(totaleDataCalendario)'));
 // ...mentre il box "Kcal calcolate" resta grigio pieno come prima.
 assert.equal(calcolatrice.split("background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 7").length - 1, 1);
-// Totale pasto e TOTALE GIORNATA invariati.
+// Totale pasto invariato; TOTALE GIORNATA con contorno grigio.
 assert.ok(calcolatrice.includes("<strong style={{ color: '#4d0000', fontSize: 12.5 }}>Totale pasto</strong>"));
-assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) padding-box, linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) border-box',\n          border: '2px solid transparent',"));
+assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)',\n          border: '1px solid #b4b4b4',"));
+assert.equal(calcolatrice.includes("border: '2px solid transparent'"), false);
 
 // 23 — contorno grigio arrotondato intorno a ciascun pasto, riga pasto+ricerca dentro.
 const selezione = generatore.slice(generatore.indexOf('SELEZIONE ALIMENTI'), generatore.indexOf('Alimento non in lista?'));
