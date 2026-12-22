@@ -6,7 +6,7 @@ import { giornateSalvateCanoniche } from '../lib/giornate-salvate.js';
 import { alimentiPersonalizzatiCanonici } from '../lib/alimenti-personalizzati.js';
 import { adottaCopiaServer, propagazioneNecessaria } from '../lib/revisioni-condivise.js';
 import { ordinaSchedePerDataProgrammazione } from '../lib/scheda.js';
-import { programmaPrecedentePerLettera } from '../lib/programma-precedente.js';
+import { programmiPrecedentiPerTastoP } from '../lib/programma-precedente.js';
 import { generaGiornata } from '../lib/generatore-giornata.js';
 
 const radice = new URL('../', import.meta.url);
@@ -63,8 +63,8 @@ assert.equal(ordinaSchedePerDataProgrammazione([
   { id: 'b', created_at: '2026-01-01T00:00:00Z', dati: { dataScheda: '2026-01-01' } },
 ])[0].id, 'b');
 
-// --- 16: ricalcolo su nuova riga cambia le grammature (logica usata
-// da cambiaRiga) e fissati restano esatti.
+// --- 16: cambio riga ricalcola subito con tutti gli alimenti
+// liberi: cambiaRiga rimuove fissato/grammiFissati prima del calcolo.
 const perPasto = {
   Colazione: [{ nome: 'Avena', kcal: 380, c: 60, p: 13, g: 7, grammi: 50 }],
   Spuntino: [],
@@ -76,24 +76,36 @@ const off = generaGiornata(perPasto, { kcal: 2000, c: 150, p: 200, g: 70 });
 const grammi = (elenco, nome) => elenco.find((a) => a.nome === nome).grammi;
 assert.notEqual(grammi(on, 'Riso'), grammi(off, 'Riso'), 'cambio riga ricalcola grammature');
 assert.equal(grammi(on, 'Pollo'), 150);
-assert.equal(grammi(off, 'Pollo'), 150, 'fissato esatto anche dopo cambio riga');
 const generatore = leggi('components/GeneratoreAlimentare.js');
 assert.ok(generatore.includes('onClick={() => cambiaRiga(i)}'));
 assert.ok(generatore.includes('rigaIdxValido'), 'indice fuori range riallineato');
+assert.ok(generatore.includes('fissato: false, grammiFissati: null'), 'cambio riga: tutti liberi');
 
-// --- 22: tasto P lettera mancante / ultimo con due lettere.
+// --- 22: P multiple ultimo programma e pop-up ancorato al tasto.
 const prog = (...nomi) => nomi.map((nome) => ({ nome, esercizi: [{ nome: 'Esercizio' }] }));
-assert.equal(programmaPrecedentePerLettera(prog('A', 'B', 'C'), 'C', prog('A', 'B')).nome, 'B', 'B/C: C mostra B');
-assert.equal(programmaPrecedentePerLettera(prog('A', 'B', 'C'), 'B', prog('A', 'B')).nome, 'B');
-assert.equal(programmaPrecedentePerLettera(prog('A', 'B', 'C', 'D'), 'D', prog('A', 'B')), null, 'mai tre lettere');
-assert.equal(programmaPrecedentePerLettera(prog('A', 'C'), 'C', prog('A', 'B')), null, 'lettera mancante, stessi programmi: nulla');
-assert.equal(programmaPrecedentePerLettera(prog('A', 'B'), 'B', prog('A')).nome, 'A', 'A/B');
-assert.equal(programmaPrecedentePerLettera(prog('A', 'B'), 'A', prog('B')), null);
-assert.equal(programmaPrecedentePerLettera(prog('A'), 'A', []), null);
+const lettereP = (attuali, indice, precedenti) => programmiPrecedentiPerTastoP(prog(...attuali), indice, prog(...precedenti)).map(({ lettera, programma }) => `${lettera}:${programma.nome}`);
+assert.deepEqual(lettereP(['A','B','C'], 2, ['A','B','C','D']), ['C:C','D:D'], 'extra precedente sul ultimo attuale');
+assert.deepEqual(lettereP(['A','B','C'], 2, ['A','B']), ['B:B','C:B'], 'precedente in meno: P-B e P-C');
+assert.deepEqual(lettereP(['A','B','C','D'], 3, ['A','B']), ['B:B','C:B','D:B']);
+assert.deepEqual(lettereP(['A','B','C'], 1, ['A','B']), ['B:B'], 'non ultimo una P esatta');
+assert.deepEqual(lettereP(['A','B','C','D'], 2, ['A','B']), ['C:B'], 'non ultimo lettera successiva');
+assert.deepEqual(lettereP(['A','C'], 0, ['A','B']), ['A:A']);
+assert.deepEqual(lettereP(['A'], 0, []), []);
 for (const f of ['components/SchedaView.js', 'components/SchedaEditor.js']) {
   const testo = leggi(f);
-  assert.ok(testo.includes('programmaPrecedentePerLettera(dati.programmi, pr.nome, programmiPrecedenti)'), f);
-  assert.ok(!testo.includes('|| (programmiPrecedenti || [])[pi]'), `${f}: niente fallback per indice`);
+  assert.ok(testo.includes('programmiPrecedentiPerTastoP(dati.programmi, pi, programmiPrecedenti)'), f);
+  assert.ok(testo.includes("position: 'fixed'") && testo.includes('precedenteAperto.basso'), `${f}: pop-up fixed sopra P`);
+  assert.ok(testo.includes('window.innerHeight - r.top + 8'), `${f}: bottom dal rect`);
+  assert.ok(testo.includes("flex: 1, minWidth: 0"), `${f}: Note si riduce`);
+  assert.ok(!testo.includes('precedenteAperto.documento'), `${f}: niente ancoraggio lontano`);
+}
+// Caricamento mai bianco: classe unica bordeaux su tutte le pagine.
+const css = leggi('app/globals.css');
+assert.ok(css.includes('.caricamento-pagina { position: fixed; inset: 0;'));
+assert.ok(css.includes('linear-gradient(180deg, #4d0000 0%, #330000 100%)'));
+assert.ok(!css.includes('login-attesa'));
+for (const f of ['app/page.js','app/cliente/page.js','app/coach/page.js','app/cliente/scheda/[id]/page.js','app/coach/scheda/[id]/page.js','app/login/page.js']) {
+  assert.ok(leggi(f).includes('className="caricamento-pagina">Caricamento…'), f);
 }
 
 // --- 11/17/19: percorsi UI/server (assert sul codice, comportamento

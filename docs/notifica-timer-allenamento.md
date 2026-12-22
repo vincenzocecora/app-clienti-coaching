@@ -24,14 +24,18 @@ campanella già attivi dell'account.
   ora della prossima serie.** Tag unico per avvio, TTL 180s,
   numerino mai incluso/toccato. Campanella spenta o permesso
   negato: nessuna push, come gli altri banner.
-- Pausa, reset e cambio impostazione annullano la riga; il cron
-  rilegge lo stato subito prima dell'invio, anche dopo l'attesa.
-- Suono in app: reload durante il countdown riprogramma i beep
-  alla scadenza salvata, di nuovo a primo tocco/tasto e a ritorno
-  visibile/focus. Se a scadenza il beep parte davvero
-  (`suonatoInApp`), il client segna `suonato-in-app` e la push non
-  parte: niente doppia notifica. Se l'app è chiusa/sospesa o
-  l'audio è bloccato, la riga resta programmata e suona la push.
+- Pausa, reset e cambio impostazione **prima della scadenza**
+  annullano la riga; il cron rilegge lo stato subito prima
+  dell'invio, anche dopo l'attesa. Pausa sul finito già scaduto
+  non annulla la push dovuta.
+- Push+banner sempre: reload durante il countdown riprogramma i
+  beep alla scadenza salvata, di nuovo a primo tocco/tasto e a
+  ritorno visibile/focus. A scadenza push/banner di sistema
+  arriva comunque anche se i beep in app suonano (nessuna ack
+  `suonato-in-app` la ferma); una sola push, tag unico.
+- Pausa mentre il finito suona/lampeggia: silenzia suono/flash e
+  il pop-up resta visibile sull'ultimo countdown selezionato
+  (es. 01:30), pronto a ripartire con play; non 00:00.
 - Push fallita per errore transitorio (rete/429/5xx): una riprova
   dopo 5s nello stesso giro cron, poi `fallita` con esito salvato.
 
@@ -42,12 +46,13 @@ campanella già attivi dell'account.
   sull'app installata in Home.
 - Reload senza gesto utente: iOS può tenere l'AudioContext
   sospeso e il beep in app può non partire finché non si tocca lo
-  schermo; in quel caso la push fa da backup (può quindi arrivare
-  anche con app aperta ma audio bloccato: è voluto, altrimenti
-  nessun suono).
-- Doppione residuo possibile solo se la push è già partita prima
-  che annullamento/ack arrivasse al server (offline, rete lenta,
-  app sospesa prima dell'ack): banner con tag unico più beep/flash.
+  schermo; push/banner arriva comunque.
+- Beep in app e banner di sistema possono coincidere a scadenza:
+  è il comportamento richiesto (push+banner), non una doppia push.
+  iOS decide presentazione/suono del banner secondo permesso,
+  campanella attiva, app in primo piano o chiusa e impostazioni
+  notifiche: con app aperta il banner può essere meno visibile
+  o silenzioso rispetto ad app chiusa.
 - Il cron Vercel può partire con qualche secondo di ritardo:
   scadenza già passata da pochi secondi = push immediata al giro
   utile, dentro la grace di 2 minuti.
@@ -62,8 +67,9 @@ campanella già attivi dell'account.
    `/api/cron/notifica-timer-allenamento` ogni minuto.
 3. Prova telefono: campanella attiva, timer 1 minuto, chiudere
    l'app: a scadenza deve arrivare **Fine recupero**. Ripetere con
-   pausa prima della scadenza (nessuna push) e con app aperta
-   (beep in app, nessuna push).
+   pausa prima della scadenza (nessuna push), con app aperta
+   (beep in app più push/banner) e pausa sul finito (pop-up
+   visibile sull'ultimo countdown selezionato).
 
 ## Rimozione
 

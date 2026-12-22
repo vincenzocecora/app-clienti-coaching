@@ -125,8 +125,8 @@ const totali = (generati) => generati.reduce((t, a) => ({
 }
 
 // MOD giornata salvata e TRASFERISCI dalla Calcolatrice passano
-// entrambi da convertiPastiGeneratore: un alimento a 0g arriva
-// fissato a 0 e resta 0 anche rigenerando.
+// entrambi da convertiPastiGeneratore: tutto libero, anche 0g non
+// è fissato e rigenerando può ricevere grammatura.
 {
   const giornata = {
     riga: 'ON',
@@ -145,14 +145,14 @@ const totali = (generati) => generati.reduce((t, a) => ({
   const { generati } = convertiPastiGeneratore(giornata);
   const olio = trova(generati, 'Pranzo', 'Olio EVO');
   assert.equal(olio.grammi, 0);
-  assert.equal(olio.fissato, true);
-  assert.equal(olio.grammiFissati, 0);
+  assert.equal(olio.fissato, false);
+  assert.equal(olio.grammiFissati, null);
+  assert.ok(generati.every((a) => a.fissato === false && a.grammiFissati === null), 'riporto tutto libero');
   const perPasto = { Colazione: [], Spuntino: [], Pranzo: [], Cena: [] };
   generati.forEach((a) => perPasto[a.pasto].push(a));
   const rigenerati = generaGiornata(perPasto, target);
-  assert.equal(trova(rigenerati, 'Pranzo', 'Olio EVO').grammi, 0);
-  assert.equal(trova(rigenerati, 'Pranzo', 'Olio EVO').fissato, true);
-  assert.equal(trova(rigenerati, 'Pranzo', 'Olio EVO').grammiFissati, 0);
+  assert.equal(trova(rigenerati, 'Pranzo', 'Olio EVO').fissato, false);
+  assert.equal(trova(rigenerati, 'Pranzo', 'Olio EVO').grammiFissati, null);
 }
 
 console.log('test-generatore-fissati: ok');

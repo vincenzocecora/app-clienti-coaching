@@ -80,8 +80,11 @@ assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#bebebe 0%,#
 
 // 23 — contorno grigio arrotondato intorno a ciascun pasto, riga pasto+ricerca dentro.
 const selezione = generatore.slice(generatore.indexOf('SELEZIONE ALIMENTI'), generatore.indexOf('Alimento non in lista?'));
-const contorno = selezione.indexOf("border: '1px solid #b4b4b4', borderRadius: 10, padding: 6");
+const contorno = selezione.indexOf('style={contornoPasto}');
 assert.ok(contorno >= 0);
+assert.ok(generatore.includes("const contornoPasto = { marginBottom: 10, border: '1px solid #b4b4b4', borderRadius: 10, padding: 6 }"));
+const generata = generatore.slice(generatore.indexOf('GIORNATA GENERATA'));
+assert.ok(generata.includes('style={contornoPasto}'));
 assert.ok(selezione.indexOf('{pasto}</div>') > contorno);
 assert.ok(selezione.indexOf('Cerca alimento…') > contorno);
 assert.equal(selezione.includes("border: '2px solid #4d0000', borderRadius: 10"), false);

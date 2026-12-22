@@ -19,7 +19,7 @@ import { avviaSincronizzazioneNotificaTimer } from '../lib/notifica-timer-allena
 function useTimer() {
   useEffect(() => {
     caricaTimer();
-    // Push fine recupero separata: programma/annulla/suonato sul
+    // Push fine recupero separata: programma/annulla pre-scadenza sul
     // server seguendo lo stato timer, anche fuori programmazione.
     avviaSincronizzazioneNotificaTimer();
   }, []);
