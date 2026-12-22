@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   appuntamentiAttiviCalendario, appuntamentiCalendario, celleMese, clientiCalendario, dataIsoValida,
   isoDaData, oraValida, ORARI_MEZZORA, promemoriaGiaInviato,
@@ -187,6 +188,8 @@ export default function CalendarioCoach({
   const grigliaMeseRef = useRef(null);
   const meseAnimRef = useRef(null);
   const ruotaXRef = useRef({ accumulo: 0, ultimo: 0 });
+  const toccoGiornoPopupRef = useRef(null); // { iso, x, y } inizio tap giorno Cambia data
+  const clickGiornoPopupGestitoRef = useRef({ iso: '', fino: 0 }); // pointerup già gestito: click sintetico da ignorare
   const oraTimerRef = useRef(new Map());
   const oraInAttesaRef = useRef(new Map());
   const oraSalvataggioRef = useRef(new Set());
@@ -338,8 +341,22 @@ export default function CalendarioCoach({
     if (!dataIsoValida(data)) { setErrore('Scegli una data valida.'); return false; }
     if (!oraValida(ora)) { setErrore("Scegli anche l'orario."); return false; }
     setErrore(''); setSalvataggio(true);
-    const ok = await onSalvaCheck(voce, { data, ora });
-    setSalvataggio(false);
+    let ok = false;
+    try {
+      ok = await onSalvaCheck(voce, { data, ora });
+    } catch (e) {
+      ok = false;
+    } finally {
+      // Mai giorni disabilitati per sempre: anche se il salvataggio
+      // lancia un errore, lo stato si sblocca e si può riprovare.
+      setSalvataggio(false);
+    }
+    if (!ok) {
+      // Errore visibile anche dentro il pop-up Cambia data: il
+      // messaggio del pannello resta dietro l'overlay centrale e
+      // senza questo avviso i tocchi ripetuti sembrano inerti.
+      setErrore('Errore: appuntamento non salvato. Controlla la connessione e tocca di nuovo il giorno.');
+    }
     if (ok) {
       setGiornoSel(data);
       setMeseVista({ anno: Number(data.slice(0, 4)), mese: Number(data.slice(5, 7)) - 1 });
@@ -681,7 +698,7 @@ export default function CalendarioCoach({
               type="button"
               aria-label={`Cambia data ${nomeCliente(a.cliente)}`}
               disabled={salvataggio}
-              onClick={async () => { const ora = await completaOraInAttesa(a); setPopupData({ appuntamento: { ...a, ora }, meseVista: { anno: Number(a.data.slice(0, 4)), mese: Number(a.data.slice(5, 7)) - 1 }, dataSel: a.data, dataPronta: '' }); setConfermaEliminaId(null); setErrore(''); }}
+              onClick={async () => { const ora = await completaOraInAttesa(a); setPopupData({ appuntamento: { ...a, ora }, meseVista: { anno: Number(a.data.slice(0, 4)), mese: Number(a.data.slice(5, 7)) - 1 }, dataSel: a.data, dataPronta: '' }); setPopupOra(null); setMenuClienteId(null); setAssocia(null); setConfermaEliminaId(null); setConfermaEliminaOmbraId(null); setPosizioneConfermaElimina(null); setErrore(''); }}
               style={{ ...stileRiquadroRiga, position: 'relative', width: 36, minWidth: 36, maxWidth: 36, background: '#fff', border: '1px solid #4d0000', cursor: 'pointer', color: '#4d0000', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
@@ -841,7 +858,11 @@ export default function CalendarioCoach({
         const cellePopup = celleMese(popupData.meseVista.anno, popupData.meseVista.mese);
         const elencoSel = perGiorno.get(popupData.dataSel) || [];
         const spostaPopup = spostaPopupMese;
-        return (
+        // Portal su body: il pop-up centrale non vive più dentro
+        // Tendina/lista calendario (overflow, inert in chiusura e
+        // pop-up sul posto zIndex 1000 non possono coprirlo o
+        // intercettarne i tocchi). Grafica e posizione invariate.
+        return createPortal(
           <div
             role="dialog"
             aria-modal="true"
@@ -878,7 +899,7 @@ export default function CalendarioCoach({
                 key={`${popupData.meseVista.anno}-${popupData.meseVista.mese}`}
                 className={slideMesePopup > 0 ? 'slide-mese-avanti' : slideMesePopup < 0 ? 'slide-mese-indietro' : undefined}
                 {...swipeMesePopup.gestori}
-                style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 3, marginTop: 8, touchAction: 'pan-y', ...swipeMesePopup.stileSlide }}
+                style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 3, marginTop: 8, touchAction: 'none', ...swipeMesePopup.stileSlide }}
               >
                 {GIORNI.map((g) => (
                   <div key={g} style={{ textAlign: 'center', fontSize: 10, fontWeight: 700, color: '#666', padding: '2px 0' }}>{g}</div>
@@ -888,7 +909,33 @@ export default function CalendarioCoach({
                     key={iso}
                     type="button"
                     disabled={salvataggio}
-                    onClick={() => { if (salvataggio || swipeMesePopup.clickBloccato()) return; if (popupData.dataPronta !== iso) { setPopupData((v) => ({ ...v, dataSel: iso, dataPronta: iso })); setErrore(''); return; } salva(a, iso, a.ora || '', () => setPopupData(null)); }}
+                    onPointerDown={(e) => { toccoGiornoPopupRef.current = { iso, x: e.clientX, y: e.clientY }; }}
+                    onPointerUp={(e) => {
+                      // Tap gestito al rilascio sul giorno toccato:
+                      // non dipende dal click sintetico iOS, che può
+                      // essere ingoiato/riassegnato da transform
+                      // swipe, scroll interno pop-up o overlay.
+                      // Movimento ampio = swipe/scroll, mai selezione.
+                      const inizio = toccoGiornoPopupRef.current;
+                      toccoGiornoPopupRef.current = null;
+                      if (!inizio || inizio.iso !== iso || salvataggio) return;
+                      if (Math.hypot(e.clientX - inizio.x, e.clientY - inizio.y) > 24) return;
+                      clickGiornoPopupGestitoRef.current = { iso, fino: Date.now() + 700 };
+                      if (popupData.dataPronta !== iso) { setPopupData((v) => ({ ...v, dataSel: iso, dataPronta: iso })); setErrore(''); return; }
+                      salva(a, iso, a.ora || '', () => setPopupData(null));
+                    }}
+                    onPointerCancel={() => { toccoGiornoPopupRef.current = null; }}
+                    onClick={() => {
+                      // Click da tastiera/mouse senza pointerup tap;
+                      // click sintetico dopo pointerup già gestito va
+                      // ignorato, altrimenti primo/secondo tocco si
+                      // confondono nello stesso gesto.
+                      const gestito = clickGiornoPopupGestitoRef.current;
+                      if (gestito.iso === iso && Date.now() < gestito.fino) return;
+                      if (salvataggio || swipeMesePopup.clickBloccato()) return;
+                      if (popupData.dataPronta !== iso) { setPopupData((v) => ({ ...v, dataSel: iso, dataPronta: iso })); setErrore(''); return; }
+                      salva(a, iso, a.ora || '', () => setPopupData(null));
+                    }}
                     aria-label={iso === popupData.dataPronta ? `${titoloGiorno(iso)}, tocca di nuovo per spostare qui` : titoloGiorno(iso)}
                     aria-pressed={iso === popupData.dataSel}
                     style={{
@@ -926,7 +973,8 @@ export default function CalendarioCoach({
               ))}
               {errore && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginTop: 8 }}>{errore}</div>}
             </div>
-          </div>
+          </div>,
+          document.body,
         );
       })()}
       <div aria-hidden="true" style={{ height: 4, background: GRADIENTE_BORDEAUX, borderRadius: 999, marginTop: 12 }} />
