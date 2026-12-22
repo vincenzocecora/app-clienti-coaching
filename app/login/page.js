@@ -124,10 +124,10 @@ function ModuloLogin() {
     <>
       <div style={{ textAlign: 'center' }}>
         <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" className="login-logo" />
-        <div style={{ color: '#fff', fontWeight: 800, letterSpacing: '2px', fontSize: 15, textAlign: 'center', marginTop: 2 }}>VINCENZO CECORA</div>
-        <div className="login-titolo">NATURAL BODYBUILDING &amp; FITNESS</div>
-        <div className="login-sottotitolo">APP COACHING</div>
-        <div className="login-dettagli">Dott. Vincenzo Cecora</div>
+        <div className="testo-sfumato-login testo-sfumato-login-centrato" style={{ fontWeight: 800, letterSpacing: '2px', fontSize: 15, textAlign: 'center', marginTop: 2 }}>VINCENZO CECORA</div>
+        <div className="login-titolo testo-sfumato-login testo-sfumato-login-centrato">NATURAL BODYBUILDING &amp; FITNESS</div>
+        <div className="login-sottotitolo testo-sfumato-login testo-sfumato-login-centrato">APP COACHING</div>
+        <div className="login-dettagli testo-sfumato-login testo-sfumato-login-centrato">Dott. Vincenzo Cecora</div>
       </div>
       <div className="login-card">
         <h1>Accedi</h1>
@@ -140,11 +140,11 @@ function ModuloLogin() {
           <div style={{ marginBottom: 12 }}><label htmlFor="password">Password</label>
             <input id="password" name="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} onFocus={selezionaPassword} onClick={selezionaPassword} />
           </div>
-          <button type="submit" className="btn" disabled={caricamento}>{caricamento ? 'Accesso…' : 'Accedi'}</button>
+          <button type="submit" data-bounce="1" className="btn" disabled={caricamento}>{caricamento ? 'Accesso…' : 'Accedi'}</button>
         </form>
-        <Link href="/info" className="btn" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '50%', margin: '12px auto 0', padding: '3px 0', fontSize: 13, lineHeight: 1.2, textDecoration: 'none', textAlign: 'center', background: 'rgba(40,0,0,.58)', color: '#fff', border: '1px solid rgba(255,255,255,.65)' }}>INFO</Link>
-        <p style={{ margin: '14px 0 0' }}>Se non hai un account, <Link href="/registrati">registrati qui</Link>.</p>
-        <p className="etichetta" style={{ marginTop: 12 }}>Password dimenticata? In questa versione non c’è recupero via email: chiedi al coach di reimpostarla.</p>
+        <Link href="/info" data-bounce="1" className="btn tasto-info-login" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '50%', margin: '12px auto 0', padding: '3px 0', fontSize: 13, lineHeight: 1.2, textDecoration: 'none', textAlign: 'center' }}>INFO</Link>
+        <p className="testo-sfumato-login testo-sfumato-login-centrato" style={{ margin: '14px 0 0' }}>Se non hai un account, <Link href="/registrati">registrati qui</Link>.</p>
+        <p className="etichetta testo-sfumato-login testo-sfumato-login-centrato" style={{ marginTop: 12 }}>Password dimenticata? In questa versione non c’è recupero via email: chiedi al coach di reimpostarla.</p>
       </div>
       <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
     </>
