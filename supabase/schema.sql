@@ -357,23 +357,23 @@ security definer
 set search_path = public, pg_temp
 as $$
 declare
-  nome text := nullif(trim(regexp_replace(coalesce(p_nome, ''), '\s+', ' ', 'g')), '');
+  v_nome text := nullif(trim(regexp_replace(coalesce(p_nome, ''), '\s+', ' ', 'g')), '');
 begin
   if p_data is null or coalesce(p_ora, '') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' then
     return;
   end if;
-  if nome is null and p_cliente_id is not null then
-    select coalesce(nullif(trim(nome), ''), email) into nome
-    from public.profiles where id = p_cliente_id;
+  if v_nome is null and p_cliente_id is not null then
+    select coalesce(nullif(trim(p.nome), ''), p.email) into v_nome
+    from public.profiles p where p.id = p_cliente_id;
   end if;
-  if nome is null or position(' ' in nome) = 0 then
+  if v_nome is null or position(' ' in v_nome) = 0 then
     -- Nome non valido per il check tabella: niente ombra, mai
     -- bloccare il salvataggio dell'appuntamento attivo.
     return;
   end if;
   insert into public.storico_appuntamenti_calendario_coach
     (cliente_id, nome_calendario, data_check, ora_check)
-  values (p_cliente_id, nome, p_data, p_ora)
+  values (p_cliente_id, v_nome, p_data, p_ora)
   on conflict do nothing;
 end;
 $$;

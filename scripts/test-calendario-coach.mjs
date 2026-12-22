@@ -40,6 +40,8 @@ const schema = readFileSync(new URL('supabase/schema.sql', radice), 'utf8');
 const migrazioneSync = readFileSync(new URL('supabase/migrations/20261221_sync_check_editor_calendario.sql', radice), 'utf8');
 const editor = readFileSync(new URL('app/coach/scheda/[id]/page.js', radice), 'utf8');
 const migrazioneStorico = readFileSync(new URL('supabase/migrations/20261222_storico_appuntamenti_calendario_coach.sql', radice), 'utf8');
+const migrazioneFixNome = readFileSync(new URL('supabase/migrations/20261222_fix_nome_ambiguo_ombra.sql', radice), 'utf8');
+assert.ok(migrazioneFixNome.includes('v_nome text') && migrazioneFixNome.includes('trim(p.nome)') && !migrazioneFixNome.includes('trim(nome)'), 'fix 42702 nome ambiguo');
 
 // Barra: COACH (non più PANNELLO COACH), tasto calendario a sinistra.
 assert.ok(!coach.includes('>PANNELLO COACH</h1>'), 'titolo rinominato COACH');
