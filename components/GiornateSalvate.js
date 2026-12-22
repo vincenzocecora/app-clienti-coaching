@@ -61,7 +61,7 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
   if (!mese) return null;
   return (
     <div role="dialog" aria-modal="true" data-popup-centrale="1" aria-label="Scegli la data del diario" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
-      <div style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center', boxSizing: 'border-box', overflow: 'hidden' }}>
+      <div style={{ background: 'radial-gradient(ellipse at center, #fff 0%, #fff 35%, #b8b8b8 78%, #8f8f8f 100%)', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center', boxSizing: 'border-box', overflow: 'hidden' }}>
        <div {...swipeMese.gestori} style={{ ...swipeMese.stileSlide, touchAction: 'pan-y' }}>
         <div key={`${mese.getFullYear()}-${mese.getMonth()}`} className={slideMese > 0 ? 'slide-mese-avanti' : slideMese < 0 ? 'slide-mese-indietro' : undefined}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
