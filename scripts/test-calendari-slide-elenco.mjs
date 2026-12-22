@@ -87,13 +87,15 @@ const sfondoSalvaDiario = 'radial-gradient(ellipse at center, #fff 0%, #fff 35%,
 assert.ok(giornate.includes(sfondoSalvaDiario), 'sfondo radiale calendario salva diario');
 assert.ok(!calendario.includes(sfondoSalvaDiario), 'calendario COACH escluso sfondo radiale');
 assert.ok(calcolatrice.includes(sfondoSalvaDiario), 'calcolatrice macro stesso sfondo radiale salva diario');
-// Salva DATA: Annulla grigio-bianco, frecce piccole laterali senza
-// bordi bianchi, nomi giorni bordeaux; COACH invariato.
+// Salva DATA: Annulla grigio-bianco, tasti mese sopra ai lati del
+// titolo senza bordi bianchi, nomi giorni bordeaux; COACH invariato.
 assert.ok(css.includes('.popup-centrale-annulla.calendario-annulla') && css.includes('linear-gradient(90deg, #8f8f8f 0%, #fff 30%, #fff 70%, #8f8f8f 100%)'), 'annulla salva data lati grigi bianco centrale');
 assert.ok(giornate.includes('popup-centrale-annulla calendario-annulla'), 'annulla salva data classe dedicata');
-assert.ok(css.includes('.btn.calendario-mese { background: var(--gradiente-bordeaux); color: #fff; border: none;'), 'frecce mese senza bordi bianchi');
-assert.ok(css.includes('width: 32px; height: 32px'), 'frecce mese piccole');
-assert.ok(giornate.includes("left: -16, top: '50%'") && giornate.includes("right: -16, top: '50%'"), 'frecce mese centrate ai lati');
+assert.ok(css.includes('.btn.calendario-mese { background: var(--gradiente-bordeaux); color: #fff; border: none;'), 'tasti mese senza bordi bianchi');
+assert.ok(css.includes('width: 32px; height: 32px'), 'tasti mese piccoli');
+assert.ok(!giornate.includes("left: -16, top: '50%'") && !giornate.includes("right: -16, top: '50%'"), 'niente tasti mese laterali assoluti');
+const intestazioneSalvaData = giornate.slice(giornate.indexOf("justifyContent: 'space-between'"), giornate.indexOf('{...swipeMese.gestori}'));
+assert.ok(intestazioneSalvaData.indexOf('Mese precedente') < intestazioneSalvaData.indexOf('popup-centrale-titolo') && intestazioneSalvaData.indexOf('popup-centrale-titolo') < intestazioneSalvaData.indexOf('Mese successivo'), 'tasti mese sopra ai lati del titolo');
 assert.ok(giornate.includes("color: '#4d0000' }}>{giorno}"), 'nomi giorni bordeaux salva data');
 // Calendario Calcolatrice Macro: pop-up centrale, non pagina intera.
 assert.ok(calcolatrice.includes('useBloccoScrollPopupCentrale(calendarioAperto)'), 'scroll/refresh bloccati pop-up calendario calcolatrice');
