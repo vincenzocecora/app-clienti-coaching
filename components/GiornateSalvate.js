@@ -144,8 +144,8 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
                   <strong>P</strong>{formattaInteroPreciso(giornata.totali.p)}{'  '}
                   <strong>G</strong>{formattaInteroPreciso(giornata.totali.g)}
                 </div>
-                {giornata.pasti.filter((pasto) => pasto.alimenti.length > 0).map((pasto) => (
-                  <div key={pasto.pasto}>
+                {giornata.pasti.filter((pasto) => pasto.alimenti.length > 0).map((pasto, indicePasto) => (
+                  <div key={`${pasto.pasto}-${indicePasto}`}>
                     <strong>{nomePastoMostrato(pasto.pasto)}:</strong>{' '}
                     {pasto.alimenti.map((alimento) => `${alimento.nome} ${formattaGrammiEsatti(alimento.grammi)}g`).join(' · ')}
                   </div>

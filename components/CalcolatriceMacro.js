@@ -19,7 +19,7 @@ import { dataIsoValida, giorniNelMese as giorniRealiNelMese } from '../lib/date-
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
-import { righeMacroSnapshot, snapshotTargetMacro, snapshotTargetValido } from '../lib/diario-condiviso';
+import { eSpuntinoExtra, nomeSpuntinoExtra, righeMacroSnapshot, snapshotTargetMacro, snapshotTargetValido } from '../lib/diario-condiviso';
 import SwipeElimina from './SwipeElimina';
 import GiornateSalvate from './GiornateSalvate';
 import ConfermaCentrale from './ConfermaCentrale';
@@ -255,19 +255,30 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   };
 
   const aggiungiPasto = () => {
-    const nuoviPasti = [...pasti, { nome: 'SPUNTINO EXTRA', alimenti: [] }];
+    // Identità distinta alla radice: ogni nuovo extra nasce già
+    // col suo nome progressivo (+, ++, +++), mai duplicato.
+    const quantiExtra = pasti.filter((pasto) => eSpuntinoExtra(pasto.nome)).length;
+    const nuoviPasti = [...pasti, { nome: nomeSpuntinoExtra(quantiExtra), alimenti: [] }];
     setAperti({ ...aperti, [nuoviPasti.length - 1]: true });
     salvaGiorno(nuoviPasti);
   };
 
   const eliminaPasto = (indice) => {
-    // Riallinea le tendine agli indici dopo la rimozione del pasto.
-    const riallineati = {};
-    pasti.forEach((_, i) => {
-      if (i === indice) return;
-      riallineati[i > indice ? i - 1 : i] = !!aperti[i];
-    });
-    setAperti(riallineati);
+    // Riallinea tendine e campi per-pasto agli indici dopo la
+    // rimozione: con più SPUNTINO EXTRA ciascuno conserva ricerca,
+    // grammi e codice a barre propri, senza ereditarli dal vicino.
+    const riallinea = (stato, valore) => {
+      const riallineati = {};
+      pasti.forEach((_, i) => {
+        if (i === indice || stato[i] === undefined) return;
+        riallineati[i > indice ? i - 1 : i] = valore ? !!stato[i] : stato[i];
+      });
+      return riallineati;
+    };
+    setAperti(riallinea(aperti, true));
+    setRicerca(riallinea(ricerca));
+    setGrammi(riallinea(grammi));
+    setCodiceAperto(riallinea(codiceAperto));
     salvaGiorno(pasti.filter((_, i) => i !== indice));
   };
 
@@ -708,8 +719,8 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                 {aperto ? '▾' : '▸'} {pasto.nome}
               </button>
               {!aperto && <span style={{ fontSize: 10.5, whiteSpace: 'nowrap' }}>{testoValori(totalePasto)}</span>}
-              {pasto.nome === 'SPUNTINO EXTRA' && (
-                <button type="button" aria-label="Elimina spuntino extra" onClick={() => eliminaPasto(indicePasto)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: 14, fontWeight: 800, cursor: 'pointer', padding: '0 0 0 7px' }}>×</button>
+              {eSpuntinoExtra(pasto.nome) && (
+                <button type="button" aria-label={`Elimina ${pasto.nome.toLowerCase()}`} onClick={() => eliminaPasto(indicePasto)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: 14, fontWeight: 800, cursor: 'pointer', padding: '0 0 0 7px' }}>×</button>
               )}
             </div>
             <Tendina aperto={aperto}>
