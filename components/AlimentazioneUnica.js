@@ -67,8 +67,8 @@ export function CardAlimentazioneHome({ schede, onApri }) {
   return (
     <div className="riquadro-home riquadro-alimentazione" style={{ background: 'transparent', borderRadius: 18, overflow: 'hidden' }}>
       <button type="button" className="testata-alimentazione" aria-expanded={aperto} onClick={() => setAperto(!aperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
-        <span className="titolo-alimentazione" style={{ fontSize: 16, fontWeight: 700, color: '#fff' }}>{aperto ? '▾' : '▸'} Alimentazione</span><span aria-hidden="true" className="logo-alimentazione-rilievo" style={{ float: 'right', fontSize: 34, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><circle cx="32" cy="32" r="27" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 14v12M17 14v8a5 5 0 0 0 10 0v-8M22 26v24" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M42 14c4 5 4 12 0 17v19M42 14v36" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
-        <div className="didascalia-alimentazione" style={{ fontSize: 12, color: '#f0d9d9', marginTop: 2 }}>
+        <span className="titolo-alimentazione testo-sfumato-home" style={{ fontSize: 16, fontWeight: 700 }}>{aperto ? '▾' : '▸'} Alimentazione</span><span aria-hidden="true" className="logo-alimentazione-rilievo" style={{ float: 'right', fontSize: 34, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><circle cx="32" cy="32" r="27" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 14v12M17 14v8a5 5 0 0 0 10 0v-8M22 26v24" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M42 14c4 5 4 12 0 17v19M42 14v36" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+        <div className="didascalia-alimentazione" style={{ fontSize: 12, marginTop: 2 }}>
           Generatore e calcolatrice per i macronutrienti attuali, diario alimentare con storico e database
         </div>
       </button>
@@ -87,7 +87,7 @@ export function CardAlimentazioneHome({ schede, onApri }) {
               <img src="/logo-target-fogli.png" alt="" draggable={false} className="logo-target-fogli" />
               <img src="/logo-target-monitor.png" alt="" draggable={false} className="logo-target-monitor" />
             </div>
-            <div className="titolo-target-alimentazione" style={{ fontSize: 16, lineHeight: 1, letterSpacing: '0.5px', position: 'relative', zIndex: 1, transform: 'scaleY(0.82)', transformOrigin: 'center' }}>
+            <div className="titolo-target-alimentazione" style={{ fontSize: 15, lineHeight: 1, letterSpacing: '0.5px', position: 'relative', zIndex: 1, transform: 'scaleY(0.82)', transformOrigin: 'center' }}>
               TARGET MACRO
             </div>
             {righe.length === 0 && <div className="avviso-target-alimentazione" style={{ fontSize: 12, marginTop: 4, position: 'relative', zIndex: 1 }}>Nessuna riga macro: chiedi al coach di inserirla.</div>}
