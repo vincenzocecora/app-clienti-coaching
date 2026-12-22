@@ -19,8 +19,8 @@ import { avviaSincronizzazioneNotificaTimer } from '../lib/notifica-timer-allena
 function useTimer() {
   useEffect(() => {
     caricaTimer();
-    // Push fine recupero separata: programma/annulla pre-scadenza sul
-    // server seguendo lo stato timer, anche fuori programmazione.
+    // Push fine recupero separata: programma/annulla pre-scadenza e
+    // ack suonato solo primo piano, anche fuori programmazione.
     avviaSincronizzazioneNotificaTimer();
   }, []);
   return useSyncExternalStore(iscriviTimer, fotoTimer, fotoTimer);

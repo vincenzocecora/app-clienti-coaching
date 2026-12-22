@@ -6,7 +6,7 @@
 // 21) Timer: beep riprogrammati a reload/ritorno/tocco, minuti
 // 0-10 invariati; push fine recupero separata anche ad app chiusa
 // (cron ogni minuto che aspetta la scadenza esatta), annullamento
-// pausa/reset/cambio pre-scadenza; push+banner comunque se suona in
+// pausa/reset/cambio pre-scadenza; primo piano suona in app senza push, background push+banner;
 // app e' partito, tabella dedicata RLS+GRANT, migrazione file.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -293,9 +293,10 @@ function adminDispositivi(righe) {
 const { normalizzaTimerSalvato } = await import('../lib/timer-allenamento.js');
 const adesso = 1_700_000_000_000;
 assert.equal(normalizzaTimerSalvato({ minuti: 99, secondi: 0 }, adesso).minuti, 10);
+assert.equal(normalizzaTimerSalvato({ stato: 'finito' }, adesso).suonatoInApp, false);
 assert.equal(
-  'suonatoInApp' in normalizzaTimerSalvato({ stato: 'finito' }, adesso),
-  false,
+  normalizzaTimerSalvato({ stato: 'pausa', suonatoInApp: true, scadenzaFinito: adesso }, adesso).suonatoInApp,
+  true,
 );
 {
   const lib = leggi('lib/timer-allenamento.js');
@@ -304,7 +305,8 @@ assert.equal(
   assert.match(lib, /addEventListener\('pointerdown', gesto/);
   assert.match(lib, /addEventListener\('keydown', gesto\)/);
   assert.match(lib, /ctx\.resume\(\)\.then/);
-  assert.equal(lib.includes('suonatoInApp'), false);
+  assert.match(lib, /visibilityState !== 'visible'|visibilityState === 'visible'/);
+  assert.match(lib, /suonatoInApp: finitoInPrimoPiano && suonato/);
   assert.match(lib, /Math\.min\(10, Math\.max\(0/);
   const componente = leggi('components/TimerAllenamento.js');
   assert.match(componente, /avviaSincronizzazioneNotificaTimer/);
@@ -330,10 +332,43 @@ assert.deepEqual(
   azioneDesiderataTimer({ stato: 'fermo' }, memoria, adesso),
   { azione: 'annulla', scadenza: memoria.scadenza },
 );
-// Finito anche col suono in app: nessuna ack, push+banner resta.
+// Finito background: nessuna ack, push+banner resta.
 assert.equal(
-  azioneDesiderataTimer({ stato: 'finito' }, memoria, adesso),
+  azioneDesiderataTimer({ stato: 'finito', suonatoInApp: false }, memoria, adesso),
   null,
+);
+// Finito primo piano con suono in app: ack dedicata, niente push.
+assert.deepEqual(
+  azioneDesiderataTimer(
+    { stato: 'finito', suonatoInApp: true, scadenzaFinito: memoria.scadenza },
+    memoria, adesso,
+  ),
+  { azione: 'suonato', chiave: 'k1', scadenza: memoria.scadenza },
+);
+// Pausa sul finito dopo ack maturata: ack prioritaria, non annulla.
+assert.deepEqual(
+  azioneDesiderataTimer(
+    { stato: 'pausa', suonatoInApp: true, scadenzaFinito: memoria.scadenza },
+    memoria, adesso,
+  ),
+  { azione: 'suonato', chiave: 'k1', scadenza: memoria.scadenza },
+);
+// Ack gia' confermata + pausa: nessuna azione, push non riparte.
+assert.equal(
+  azioneDesiderataTimer(
+    { stato: 'pausa', suonatoInApp: true, scadenzaFinito: memoria.scadenza },
+    { ...memoria, ackConfermata: true }, adesso,
+  ),
+  null,
+);
+// Ack pendente precedente + nuovo avvio: ack prima di programma.
+assert.deepEqual(
+  azioneDesiderataTimer(
+    { stato: 'in-corso', scadenza: adesso + 90000 },
+    { chiave: 'k2', scadenza: adesso + 90000, confermata: false, ackPendente: { chiave: 'k1', scadenza: memoria.scadenza } },
+    adesso,
+  ),
+  { azione: 'suonato', chiave: 'k1', scadenza: memoria.scadenza },
 );
 // Finito e mai confermata, scadenza appena passata:
 // programma ancora (cron invia dentro la grace).
@@ -441,7 +476,7 @@ function rigaTimer(patch = {}) {
   };
 }
 
-// Scadenza tra 30s: il cron aspetta e invia alla scadenza esatta,
+// Scadenza tra 30s background: cron aspetta scadenza+finestra ack 4s,
 // testo fine recupero, tag unico, TTL breve, nessun numerino.
 {
   const righe = [rigaTimer()];
@@ -458,7 +493,7 @@ function rigaTimer(patch = {}) {
   });
   assert.equal(esito.prenotate, 1);
   assert.equal(invii.length, 1);
-  assert.equal(invii[0].quando, adesso + 30000);
+  assert.equal(invii[0].quando, adesso + 34000);
   assert.equal(invii[0].accountId, 'account-1');
   assert.equal(invii[0].opzioni.titolo, TITOLO_PUSH_TIMER);
   assert.equal(invii[0].opzioni.corpo, CORPO_PUSH_TIMER);
@@ -471,9 +506,9 @@ function rigaTimer(patch = {}) {
   assert.ok(righe[0].push_inviata_at);
 }
 
-// Annullamento pre-scadenza (pausa/reset/cambio) durante
-// l'attesa: nessuna push. Il suono in app non annulla mai.
-for (const statoFinale of ['annullata']) {
+// Annullamento pre-scadenza o ack foreground durante attesa:
+// nessuna push, decisione atomica invio->inviata non vince.
+for (const statoFinale of ['annullata', 'suonato-in-app']) {
   const righe = [rigaTimer()];
   let orologio = adesso;
   let invii = 0;
@@ -536,16 +571,17 @@ for (const statoFinale of ['annullata']) {
         : { inviate: 1, fallite: 0, configurata: true };
     },
   });
-  assert.deepEqual(attese, [5000]);
+  assert.deepEqual(attese, [4000, 5000]);
   assert.deepEqual(urls, ['/coach', '/coach']);
   assert.equal(righe[0].stato, 'inviata');
 
   const righe2 = [rigaTimer({ scadenza_at: new Date(adesso).toISOString() })];
   let invii2 = 0;
+  let orologio2 = adesso;
   await eseguiNotificaTimerAllenamento({
     admin: adminTimerFinto(righe2),
-    adesso: () => adesso,
-    attesa: async () => { throw new Error('nessuna attesa attesa'); },
+    adesso: () => orologio2,
+    attesa: async (ms) => { assert.equal(ms, 4000); orologio2 += ms; },
     inviaPush: async () => {
       invii2 += 1;
       return { inviate: 0, fallite: 0, configurata: true, motivo: 'nessuna-subscription-attiva' };
@@ -572,7 +608,8 @@ for (const statoFinale of ['annullata']) {
   const rotta = leggi('app/api/timer-allenamento/notifica/route.js');
   assert.match(rotta, /ruoli: \['cliente', 'coach'\]/);
   assert.match(rotta, /scadenzaTimerValida/);
-  assert.equal(rotta.includes("'suonato'"), false);
+  assert.match(rotta, /'programma', 'annulla', 'suonato'/);
+  assert.match(rotta, /stato: 'suonato-in-app'/);
   assert.match(rotta, /\.gt\('scadenza_at', new Date\(\)\.toISOString\(\)\)/);
   const cron = leggi('app/api/cron/notifica-timer-allenamento/route.js');
   assert.match(cron, /cronAutorizzato/);
@@ -586,7 +623,8 @@ for (const statoFinale of ['annullata']) {
   assert.match(client, /notifiche-dispositivo-id/);
   assert.equal(client.includes('numerino'), true); // solo commento: mai toccato
   assert.equal(client.includes('conteggioNumerino'), false);
-  assert.equal(client.includes("azione: 'suonato'"), false);
+  assert.match(client, /azione: 'suonato'/);
+  assert.match(client, /ackPendente/);
 }
 
 console.log('test-audit-ordine-14-21 ok');

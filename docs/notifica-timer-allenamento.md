@@ -15,9 +15,9 @@ campanella già attivi dell'account.
   `notifica_timer_allenamento`).
 - Cron Vercel ogni minuto su
   `GET /api/cron/notifica-timer-allenamento` (stesso `CRON_SECRET`):
-  prenota i timer in scadenza entro 65 secondi e aspetta fino alla
-  scadenza esatta prima di inviare, così la push arriva a fine
-  recupero e non fino a un minuto dopo. Claim atomico anti-doppioni
+  prenota i timer in scadenza entro 65 secondi, aspetta scadenza
+  + finestra ack foreground di 4 secondi e decide atomicamente
+  ack vs invio prima di chiamare la push. Claim atomico anti-doppioni
   tra giri sovrapposti; un giro saltato invia comunque entro 2
   minuti dalla scadenza, oltre la riga si marca `scaduta`.
 - Testo: titolo **Fine recupero**, corpo **Il timer è scaduto: è
@@ -25,14 +25,18 @@ campanella già attivi dell'account.
   numerino mai incluso/toccato. Campanella spenta o permesso
   negato: nessuna push, come gli altri banner.
 - Pausa, reset e cambio impostazione **prima della scadenza**
-  annullano la riga; il cron rilegge lo stato subito prima
-  dell'invio, anche dopo l'attesa. Pausa sul finito già scaduto
-  non annulla la push dovuta.
-- Push+banner sempre: reload durante il countdown riprogramma i
-  beep alla scadenza salvata, di nuovo a primo tocco/tasto e a
-  ritorno visibile/focus. A scadenza push/banner di sistema
-  arriva comunque anche se i beep in app suonano (nessuna ack
-  `suonato-in-app` la ferma); una sola push, tag unico.
+  annullano la riga. Pausa background sul finito già scaduto non
+  annulla la push dovuta; pausa dopo ack foreground non la riapre.
+- **App aperta in primo piano** a scadenza, pop-up o sezione
+  Allenamento: suona soltanto in app, ack dedicata `suonato`
+  chiude la riga `suonato-in-app`, nessun push/banner. Ack solo
+  se scadenza osservata puntuale con `visibilityState: visible`
+  e suono davvero partito; ritorno da background dopo scadenza
+  non ack-a la push dovuta.
+- **App in background/sospesa:** nessuna ack, push+banner dopo la
+  finestra ack di 4 secondi. App chiusa non è un requisito.
+- Reload durante il countdown riprogramma i beep alla scadenza
+  salvata, di nuovo a primo tocco/tasto e a ritorno visibile.
 - Pausa mentre il finito suona/lampeggia: silenzia suono/flash e
   il pop-up resta visibile sull'ultimo countdown selezionato
   (es. 01:30), pronto a ripartire con play; non 00:00.
@@ -41,18 +45,16 @@ campanella già attivi dell'account.
 
 ## Limiti iOS/PWA
 
-- Con app chiusa il suono è quello della notifica di sistema, non
+- In background il suono è quello della notifica di sistema, non
   i beep WebAudio: serve campanella attiva e permesso notifiche
-  sull'app installata in Home.
+  sull'app installata in Home. App chiusa non è un requisito.
 - Reload senza gesto utente: iOS può tenere l'AudioContext
   sospeso e il beep in app può non partire finché non si tocca lo
-  schermo; push/banner arriva comunque.
-- Beep in app e banner di sistema possono coincidere a scadenza:
-  è il comportamento richiesto (push+banner), non una doppia push.
-  iOS decide presentazione/suono del banner secondo permesso,
-  campanella attiva, app in primo piano o chiusa e impostazioni
-  notifiche: con app aperta il banner può essere meno visibile
-  o silenzioso rispetto ad app chiusa.
+  schermo; senza suono in app nessuna ack, push/banner fa fallback.
+- Race ack/cron: finestra ack 4s + transizione atomica
+  `invio -> inviata` prima della chiamata push. Se ack arriva
+  oltre finestra o rete la ritarda oltre decisione cron, banner
+  può ancora arrivare una volta.
 - Il cron Vercel può partire con qualche secondo di ritardo:
   scadenza già passata da pochi secondi = push immediata al giro
   utile, dentro la grace di 2 minuti.
@@ -65,11 +67,11 @@ campanella già attivi dell'account.
    espliciti `authenticated` e `service_role`).
 2. Deploy con `vercel.json` che dichiara anche il cron
    `/api/cron/notifica-timer-allenamento` ogni minuto.
-3. Prova telefono: campanella attiva, timer 1 minuto, chiudere
-   l'app: a scadenza deve arrivare **Fine recupero**. Ripetere con
-   pausa prima della scadenza (nessuna push), con app aperta
-   (beep in app più push/banner) e pausa sul finito (pop-up
-   visibile sull'ultimo countdown selezionato).
+3. Prova telefono: campanella attiva, timer 1 minuto in
+   background: deve arrivare **Fine recupero**. Ripetere con app
+   aperta pop-up e Allenamento (solo beep, nessun banner), pausa
+   prima della scadenza (nessuna push) e pausa sul finito
+   (pop-up visibile sull'ultimo countdown selezionato).
 
 ## Rimozione
 
