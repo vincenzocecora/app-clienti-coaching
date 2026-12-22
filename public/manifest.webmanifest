@@ -1,5 +1,5 @@
 {
-  "background_color": "#ffffff",
+  "background_color": "#4d0000",
   "description": "VINCENZO CECORA APP COACHING",
   "display": "standalone",
   "icons": [
@@ -19,7 +19,7 @@
   "name": "VINCENZO CECORA APP COACHING",
   "short_name": "VINCENZO CECORA APP COACHING",
   "start_url": "/",
-  "theme_color": "#ffffff",
+  "theme_color": "#4d0000",
   "id": "/",
   "scope": "/",
   "lang": "it"
