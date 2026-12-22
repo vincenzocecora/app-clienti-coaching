@@ -136,13 +136,15 @@ assert.ok(!calendario.includes('Rimuovere questo appuntamento?'), 'niente rigo d
 assert.ok(!calendario.includes('>Modifica</button>'), 'niente menu Modifica sotto la riga');
 assert.ok(!calendario.includes('type="time"'), 'niente campo orario libero');
 
-// Pop-up cambia data: calendario mese swipe/frecce, click data ->
-// elenco appuntamenti quel giorno orario a sinistra, Annulla/Conferma.
+// Pop-up cambia data: calendario mese swipe/frecce, tocco data ->
+// salva subito (sync scheda/ombra) e chiude, niente Conferma/Annulla;
+// X o fuori chiude senza salvare.
 assert.ok(calendario.includes('aria-label="Cambia data appuntamento"'));
 assert.ok(calendario.includes('>Cambia data</strong>'));
 assert.ok(calendario.includes('Appuntamenti di {titoloGiorno(popupData.dataSel).toLowerCase()}'), 'elenco giorno scelto nel pop-up');
-assert.ok(calendario.includes('salva(a, popupData.dataSel, a.ora'), 'conferma cambia solo la data, sync scheda');
-assert.ok(calendario.includes("'Conferma'}"));
+assert.ok(calendario.includes("salva(a, iso, a.ora || '', () => setPopupData(null))"), 'tocco data salva subito e chiude, sync scheda');
+assert.ok(!calendario.includes("salva(a, popupData.dataSel, a.ora"), 'vecchia conferma eliminata');
+assert.ok(!calendario.includes("'Conferma'}"), 'niente tasto Conferma nel cambia data');
 
 // Aggiungi: nessuna selezione giorno sotto, cliente aggiunto nel
 // giorno selezionato sopra; ricerca nome + orario preset 09:00 +
