@@ -677,11 +677,11 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
           position: 'sticky',
           top: 50,
           zIndex: 4,
-          background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) padding-box, linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) border-box',
-          border: '2px solid transparent',
+          background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)',
+          border: '1px solid #b4b4b4',
           borderRadius: 8,
           marginBottom: 8,
-          padding: 8,
+          padding: 9,
           color: '#000',
         }}
       >
