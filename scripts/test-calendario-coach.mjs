@@ -154,6 +154,15 @@ assert.ok(calendario.includes('tocca di nuovo per spostare qui'), 'stato primo t
 const popupCambiaData = calendario.slice(calendario.indexOf('aria-label="Cambia data appuntamento"'));
 assert.ok(!popupCambiaData.includes('>Conferma</button>') && !popupCambiaData.includes('>Annulla</button>'), 'niente Conferma/Annulla nel cambia data');
 assert.ok(popupCambiaData.includes('aria-label="Chiudi"') && popupCambiaData.includes('onClick={() => !salvataggio && setPopupData(null)}'), 'X/fuori chiude senza salvare');
+// Bug tocchi ripetuti senza inserimento: pop-up in portal su body
+// (fuori Tendina/lista/overlay sul posto), tap giorno gestito al
+// pointerup con click sintetico soppresso, griglia senza scroll
+// interno che cancella il tap, salvataggio mai bloccato/invisibile.
+assert.ok(calendario.includes('return createPortal(') && calendario.includes('document.body,'), 'cambia data portal su body');
+assert.ok(calendario.includes('setPopupOra(null); setMenuClienteId(null); setAssocia(null);'), 'apertura cambia data chiude pop-up sul posto');
+assert.ok(popupCambiaData.includes('onPointerUp={(e) => {') && popupCambiaData.includes('clickGiornoPopupGestitoRef.current = { iso, fino: Date.now() + 700 }'), 'tap giorno pointerup, click sintetico soppresso');
+assert.ok(popupCambiaData.includes("touchAction: 'none'"), 'griglia cambia data senza scroll che cancella tap');
+assert.ok(calendario.includes('} finally {') && calendario.includes('Errore: appuntamento non salvato. Controlla la connessione e tocca di nuovo il giorno.'), 'salvataggio sbloccato ed errore visibile nel pop-up');
 
 // Aggiungi: nessuna selezione giorno sotto, cliente aggiunto nel
 // giorno selezionato sopra; ricerca nome + orario preset 09:00 +
