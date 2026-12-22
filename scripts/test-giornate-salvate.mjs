@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   convertiPastiCalcolatrice,
   convertiPastiGeneratore,
@@ -11,6 +12,7 @@ import {
   normalizzaPastiDiario,
   unisciAlimentiDuplicati,
 } from '../lib/giornate-salvate.js';
+import { calcolaReport } from '../lib/nutrienti.js';
 import {
   aggiornaElencoAlimenti,
   creaAlimentoPersonalizzato,
@@ -68,7 +70,7 @@ assert.equal(titoloVuoto.titolo, '');
 assert.equal(titoloVuoto.riga, 'ON');
 assert.equal(formattaGrammiEsatti(150.5), '150,5');
 assert.equal(formattaGrammiEsatti(150), '150');
-assert.equal(nomePastoMostrato('SPUNTINO EXTRA'), 'Spuntino Extra');
+assert.equal(nomePastoMostrato('SPUNTINO EXTRA ++'), 'Spuntino Extra ++');
 
 // Vecchia giornata Generatore (solo nome+grammi): snapshot
 // completato dal database, grammi intatti.
@@ -132,7 +134,7 @@ const diario = giornataPerDiario({
     { pasto: 'SPUNTINO EXTRA', alimenti: [{ ...pollo, grammi: 100 }] },
   ],
 }, risolvi);
-assert.deepEqual(diario.pasti.map((p) => p.nome), ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO', 'SPUNTINO EXTRA']);
+assert.deepEqual(diario.pasti.map((p) => p.nome), ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO', 'SPUNTINO EXTRA +']);
 assert.equal(diario.rigaNome, 'ON');
 assert.equal(diario.pasti[4].alimenti[0].p, 24);
 
@@ -149,6 +151,63 @@ const senzaUnione = normalizzaPastiDiario([
   { nome: 'COLAZIONE', alimenti: [{ ...avena, grammi: 30 }, { ...avena, grammi: 20 }] },
 ], risolvi, { unisciDuplicati: false });
 assert.equal(senzaUnione[0].alimenti.length, 2);
+
+// Più SPUNTINO EXTRA stessa giornata: occorrenze separate nel
+// diario (anche vuote), nella giornata salvata, nel ritorno al
+// diario storico e in MOD Calcolatrice; alimenti e totali propri,
+// eliminazione di uno senza toccare gli altri.
+const pastiMultiExtra = normalizzaPastiDiario([
+  { nome: 'COLAZIONE', alimenti: [{ ...avena, grammi: 50 }] },
+  { nome: 'SPUNTINO', alimenti: [{ ...avena, grammi: 10 }] },
+  { nome: 'SPUNTINO EXTRA', alimenti: [{ ...pollo, grammi: 100 }] },
+  { nome: 'SPUNTINO EXTRA', alimenti: [] },
+  { nome: 'SPUNTINO EXTRA', alimenti: [{ ...avena, grammi: 20 }, { ...avena, grammi: 10 }] },
+], risolvi);
+assert.deepEqual(
+  pastiMultiExtra.map((p) => p.nome),
+  ['COLAZIONE', 'SPUNTINO', 'SPUNTINO EXTRA +', 'SPUNTINO EXTRA ++', 'SPUNTINO EXTRA +++'],
+);
+assert.equal(pastiMultiExtra[2].alimenti[0].nome, 'Petto di pollo');
+assert.equal(pastiMultiExtra[3].alimenti.length, 0, 'extra vuoto conservato nel diario');
+assert.equal(pastiMultiExtra[4].alimenti.length, 1, 'duplicati uniti solo dentro lo stesso extra');
+assert.equal(pastiMultiExtra[4].alimenti[0].grammi, 30);
+const senzaSecondoExtra = normalizzaPastiDiario(
+  pastiMultiExtra.filter((_, i) => i !== 3),
+  risolvi,
+);
+assert.deepEqual(senzaSecondoExtra.map((p) => p.nome), ['COLAZIONE', 'SPUNTINO', 'SPUNTINO EXTRA +', 'SPUNTINO EXTRA ++'], 'eliminato ++ vuoto, +++ scala a ++ senza doppioni/buchi');
+assert.equal(senzaSecondoExtra[3].alimenti[0].grammi, 30, 'eliminato un extra, gli altri restano intatti');
+
+const giornataMultiExtra = normalizzaGiornataSalvata({
+  riga: 'ON',
+  pasti: pastiMultiExtra.map((p) => ({ pasto: p.nome, alimenti: p.alimenti })),
+}, risolvi);
+assert.deepEqual(
+  giornataMultiExtra.pasti.map((p) => p.pasto),
+  ['COLAZIONE', 'SPUNTINO', 'SPUNTINO EXTRA +', 'SPUNTINO EXTRA ++'],
+  'giornata salvata: extra pieni separati, extra vuoto nascosto come gli altri vuoti',
+);
+assert.equal(Math.round(giornataMultiExtra.totali.kcal), Math.round(367 * 0.9 + 106));
+const diarioMultiExtra = giornataPerDiario(giornataMultiExtra, risolvi);
+assert.deepEqual(
+  diarioMultiExtra.pasti.map((p) => p.nome),
+  ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO', 'SPUNTINO EXTRA +', 'SPUNTINO EXTRA ++'],
+);
+assert.equal(convertiPastiCalcolatrice(giornataMultiExtra, risolvi)
+  .filter((p) => p.nome.startsWith('SPUNTINO EXTRA')).length, 2);
+// Report giornata: tutti gli extra entrano nel totale.
+const reportMultiExtra = calcolaReport(
+  pastiMultiExtra.flatMap((p) => p.alimenti),
+  (nome) => [avena, pollo].find((a) => a.nome === nome),
+);
+assert.equal(Math.round(reportMultiExtra.kcal), Math.round(367 * 0.9 + 106));
+// Trasferimento Generatore: tutti gli extra confluiscono in
+// Spuntino esistente, duplicati uniti, tutto libero.
+const generatoreMultiExtra = convertiPastiGeneratore(giornataMultiExtra, risolvi);
+assert.deepEqual(generatoreMultiExtra.scelti.Spuntino.sort(), ['Avena', 'Petto di pollo']);
+assert.equal(generatoreMultiExtra.generati.find((a) => a.pasto === 'Spuntino' && a.nome === 'Avena').grammi, 40);
+assert.equal(generatoreMultiExtra.generati.find((a) => a.pasto === 'Spuntino' && a.nome === 'Petto di pollo').grammi, 100);
+assert.ok(generatoreMultiExtra.generati.every((a) => a.fissato === false && a.grammiFissati === null));
 
 // MOD Generatore: extra in Spuntino, tutto libero, grammi riportati,
 // duplicati creati dalla fusione uniti, selezione coerente.
@@ -186,5 +245,17 @@ assert.deepEqual(elenco, [{ nome: 'skyr', kcal: 70 }]);
 const creato = creaAlimentoPersonalizzato({ nome: 'Test', c: '10', p: '20', g: '5' });
 assert.equal(creato.kcal, 165);
 assert.equal(creato.c, 10);
+
+// Componente Calcolatrice: + Aggiungi pasto aggiunge sempre un
+// nuovo SPUNTINO EXTRA (nessun controllo di unicità), ogni extra
+// ha la sua × per indice e l'eliminazione riallinea gli stati.
+const calcolatrice = readFileSync(new URL('../components/CalcolatriceMacro.js', import.meta.url), 'utf8');
+assert.ok(calcolatrice.includes('nome: nomeSpuntinoExtra(quantiExtra)'));
+assert.ok(calcolatrice.includes('eSpuntinoExtra(pasto.nome)'));
+assert.ok(calcolatrice.includes('onClick={() => eliminaPasto(indicePasto)}'));
+assert.ok(calcolatrice.includes('setRicerca(riallinea(ricerca));'));
+assert.ok(calcolatrice.includes('setGrammi(riallinea(grammi));'));
+const giornateSalvate = readFileSync(new URL('../components/GiornateSalvate.js', import.meta.url), 'utf8');
+assert.ok(giornateSalvate.includes('key={`${pasto.pasto}-${indicePasto}`}'), 'chiavi React distinte per extra omonimi');
 
 console.log('test-giornate-salvate: OK');

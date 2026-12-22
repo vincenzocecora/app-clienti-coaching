@@ -34,7 +34,54 @@ const colazione = conflitto.pasti.find((p) => p.nome === 'COLAZIONE');
 assert.equal(colazione.alimenti.filter((a) => a.nome === 'Avena').length, 2);
 assert.equal(colazione.alimenti.filter((a) => a.nome === 'Latte intero').length, 1);
 assert.equal(conflitto.pasti.find((p) => p.nome === 'PRANZO').alimenti.length, 1);
-assert.equal(conflitto.pasti.filter((p) => p.nome === 'SPUNTINO EXTRA').length, 2);
+assert.deepEqual(conflitto.pasti.filter((p) => p.nome.startsWith('SPUNTINO EXTRA')).map((p) => p.nome), ['SPUNTINO EXTRA +', 'SPUNTINO EXTRA ++']);
+
+// Più extra identici e vuoti nella stessa giornata restano
+// occorrenze separate anche nell'unione storica; copie identiche
+// tra schede non si moltiplicano.
+const multiExtra = unisciDiari([
+  {
+    '2026-12-18': giorno('ON', [
+      { nome: 'SPUNTINO EXTRA', alimenti: [alimento('Banana', 150)] },
+      { nome: 'SPUNTINO EXTRA', alimenti: [alimento('Banana', 150)] },
+      { nome: 'SPUNTINO EXTRA', alimenti: [] },
+      { nome: 'SPUNTINO EXTRA', alimenti: [] },
+    ]),
+  },
+  {
+    '2026-12-18': giorno('ON', [
+      { nome: 'SPUNTINO EXTRA', alimenti: [alimento('Banana', 150)] },
+      { nome: 'SPUNTINO EXTRA', alimenti: [alimento('Banana', 150)] },
+      { nome: 'SPUNTINO EXTRA', alimenti: [] },
+      { nome: 'SPUNTINO EXTRA', alimenti: [] },
+    ]),
+  },
+])['2026-12-18'];
+assert.deepEqual(multiExtra.pasti.map((p) => p.nome), ['SPUNTINO EXTRA +', 'SPUNTINO EXTRA ++', 'SPUNTINO EXTRA +++', 'SPUNTINO EXTRA ++++']);
+assert.equal(multiExtra.pasti.filter((p) => p.alimenti.length === 0).length, 2);
+
+// Rientro/refresh da copia canonica già salvata con nomi vecchi
+// duplicati: extra distinti rinumerati +, ++, +++, alimenti propri.
+const rientro = diarioCanonico([{
+  dati: {
+    diarioAlimentare: {
+      '2026-12-19': giorno('ON', [
+        { nome: 'SPUNTINO EXTRA', alimenti: [alimento('Banana', 150)] },
+        { nome: 'SPUNTINO EXTRA +++', alimenti: [alimento('Mela', 100)] },
+        { nome: 'SPUNTINO EXTRA +++', alimenti: [] },
+      ]),
+    },
+    diarioAlimentareMeta: { versione: 1, revisione: 3000 },
+  },
+}]);
+assert.deepEqual(
+  rientro.diario['2026-12-19'].pasti.map((p) => p.nome),
+  ['SPUNTINO EXTRA +', 'SPUNTINO EXTRA ++', 'SPUNTINO EXTRA +++'],
+);
+assert.deepEqual(
+  rientro.diario['2026-12-19'].pasti.map((p) => p.alimenti[0]?.nome || null),
+  ['Banana', 'Mela', null],
+);
 
 // Revisione più alta vince: una copia vecchia non fa ricomparire
 // alimenti eliminati nella copia nuova.
