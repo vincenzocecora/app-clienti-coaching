@@ -331,8 +331,6 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .home-trasparente .riquadro-home.riquadro-alimentazione .contenuto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;color:#000!important;border:2px solid #4d0000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .logo-tasto-alimentazione{color:#4d0000!important;line-height:0}
-.home-trasparente .riquadro-home.riquadro-alimentazione .logo-tasto-alimentazione svg{stroke:#4d0000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)!important;border:1px solid #4d0000!important;color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .titolo-target-alimentazione{color:#fff!important;font-weight:800!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#6f6f6f!important;font-weight:800!important}
