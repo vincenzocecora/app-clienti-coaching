@@ -32,6 +32,7 @@ import {
   sezioniAperteSingole, clienteApertoId,
 } from '../../lib/pannello-coach-riepilogo';
 import { GRADIENTE_BORDEAUX } from '../../lib/gradiente-bordeaux';
+import { ORDINAMENTI_CLIENTI, ordinaClienti } from '../../lib/ordinamento-clienti';
 
 const CHIAVE_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-aperto';
 const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
@@ -84,7 +85,7 @@ export default function Coach() {
   const [novitaViste, setNovitaViste] = useState({});
   useEffect(() => {
     try { const t=JSON.parse(window.localStorage.getItem('tendine-coach') || '{}'); if(t.attivi!==undefined) setAttiviAperti(t.attivi); if(t.disattivati!==undefined) setDisattivatiAperti(t.disattivati); if(t.cestino!==undefined) setCestinoAperto(t.cestino); if(t.reset!==undefined) setResetAperto(t.reset); if(t.sezioni) { const singola = sezioniAperteSingole(t.sezioni); const aperto = clienteApertoId(singola); setSezioniAperte(singola); if(aperto) setDettagliMontati([aperto]); if(t.chat) setChatAperte(aperto && t.chat[aperto] ? { [aperto]: true } : {}); if(t.pesi) setPesiAperti(aperto && t.pesi[aperto] ? { [aperto]: true } : {}); if(t.macro) setMacroAperti(aperto && t.macro[aperto] ? { [aperto]: true } : {}); } } catch (e) {}
-    try { const o=window.localStorage.getItem('ordinamento-clienti'); if(['iscrizione','nome','check'].includes(o)) setOrdinamento(o); } catch (e) {}
+    try { const oSalvato=window.localStorage.getItem('ordinamento-clienti'); if(ORDINAMENTI_CLIENTI.some((o) => o.valore === oSalvato)) setOrdinamento(oSalvato); } catch (e) {}
     try { setNovitaViste(JSON.parse(window.localStorage.getItem('novita-clienti-viste') || '{}')); } catch (e) {}
     try { setMacroVisti(JSON.parse(window.localStorage.getItem('macro-feedback-visti') || '{}')); } catch (e) {}
     setMacroVistiCaricati(true);
@@ -1446,20 +1447,9 @@ export default function Coach() {
   // Clienti attivi prima, in attesa di conferma raggruppati in fondo
   // all'elenco; dentro ciascun gruppo vale l'ordine scelto (con gli
   // spuntati "programmazione da sviluppare" in cima al proprio gruppo).
-  const prossimoCheckCliente = (cliente) => {
-    const mie = ordinaSchedePerDataProgrammazione(schedeAttivePerCliente.get(cliente.id) || []);
-    const data = mie[0]?.dati?.prossimoCheck?.data;
-    return dataIsoValida(data) ? new Date(`${data}T00:00:00`).getTime() : Number.POSITIVE_INFINITY;
-  };
-  const clientiAttivi = clientiFiltrati
-    .filter((c) => c.stato !== 'disabled' && !String(c.stato || '').startsWith('trashed'))
-    .sort((a, b) => {
-      const attesa = (a.stato === 'pending' ? 1 : 0) - (b.stato === 'pending' ? 1 : 0); if (attesa) return attesa;
-      const spunta = (b.programmazione_da_sviluppare ? 1 : 0) - (a.programmazione_da_sviluppare ? 1 : 0); if (spunta) return spunta;
-      if (ordinamento === 'nome') return (a.nome || a.email || '').localeCompare(b.nome || b.email || '', 'it') || (new Date(b.created_at || 0) - new Date(a.created_at || 0));
-      if (ordinamento === 'check') { const diff = prossimoCheckCliente(a) - prossimoCheckCliente(b); if (diff) return diff; }
-      return new Date(b.created_at || 0) - new Date(a.created_at || 0);
-    });
+  const clientiAttivi = ordinaClienti(clientiFiltrati.filter(
+    (c) => c.stato !== 'disabled' && !String(c.stato || '').startsWith('trashed'),
+  ), ordinamento, schedeAttivePerCliente);
   const sessoCliente = (c) => c.sesso || [...(schedePerCliente.get(c.id) || [])].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0]?.dati?.sesso || 'Uomo';
   const maschiAttivi = clientiAttivi.filter((c) => sessoCliente(c) !== 'Donna').length;
   const femmineAttive = clientiAttivi.filter((c) => sessoCliente(c) === 'Donna').length;
@@ -1722,9 +1712,9 @@ export default function Coach() {
       {menuOrdina && <div data-popup-sul-posto className="card" style={{ position: 'absolute', top: 0, right: 0, zIndex: 200, width: 260, boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
         <strong>Ordina clienti</strong>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
-          <button className="btn secondario" onClick={() => { setOrdinamento('iscrizione'); try { window.localStorage.setItem('ordinamento-clienti','iscrizione'); } catch (e) {} setMenuOrdina(false); }}>Data di iscrizione</button>
-          <button className="btn secondario" onClick={() => { setOrdinamento('nome'); try { window.localStorage.setItem('ordinamento-clienti','nome'); } catch (e) {} setMenuOrdina(false); }}>Nome</button>
-          <button className="btn secondario" onClick={() => { setOrdinamento('check'); try { window.localStorage.setItem('ordinamento-clienti','check'); } catch (e) {} setMenuOrdina(false); }}>Data prossimo check</button>
+          {ORDINAMENTI_CLIENTI.map((opzione) => (
+            <button key={opzione.valore} className="btn secondario" onClick={() => { setOrdinamento(opzione.valore); try { window.localStorage.setItem('ordinamento-clienti', opzione.valore); } catch (e) {} setMenuOrdina(false); }}>{opzione.etichetta}</button>
+          ))}
         </div>
       </div>}
       {messaggio && <div className="ok">{messaggio}</div>}
