@@ -887,7 +887,8 @@ export default function CalendarioCoach({
                   <button
                     key={iso}
                     type="button"
-                    onClick={() => { if (swipeMesePopup.clickBloccato()) return; setPopupData((v) => ({ ...v, dataSel: iso })); }}
+                    disabled={salvataggio}
+                    onClick={() => { if (salvataggio || swipeMesePopup.clickBloccato()) return; if (iso === a.data) { setPopupData(null); return; } setPopupData((v) => ({ ...v, dataSel: iso })); salva(a, iso, a.ora || '', () => setPopupData(null)); }}
                     aria-label={titoloGiorno(iso)}
                     aria-pressed={iso === popupData.dataSel}
                     style={{
@@ -923,16 +924,6 @@ export default function CalendarioCoach({
                 </div>
               ))}
               {errore && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginTop: 8 }}>{errore}</div>}
-              <div style={{ display: 'flex', gap: 5, marginTop: 12 }}>
-                <button type="button" className="btn secondario" disabled={salvataggio} onClick={() => setPopupData(null)} style={{ flex: 1 }}>Annulla</button>
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={salvataggio}
-                  onClick={() => salva(a, popupData.dataSel, a.ora || '', () => setPopupData(null))}
-                  style={{ flex: 1 }}
-                >{salvataggio ? 'Salvataggio…' : 'Conferma'}</button>
-              </div>
             </div>
           </div>
         );
