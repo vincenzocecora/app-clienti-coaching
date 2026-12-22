@@ -315,16 +315,21 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .home-trasparente .riquadro-home button,.home-trasparente .riquadro-home textarea{background:transparent!important;color:#fff!important}
 .home-trasparente button.riquadro-home,.home-trasparente .riquadro-home:has(textarea){background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;border-radius:18px!important;overflow:hidden!important;color:#4d0000!important}
 .home-trasparente button.riquadro-home *,.home-trasparente .riquadro-home:has(textarea)>button,.home-trasparente .riquadro-home:has(textarea)>button *{background:transparent!important;color:#4d0000!important}
-.home-trasparente .riquadro-home:first-child{border:2px solid #fff!important;border-radius:18px!important;overflow:hidden!important}
-.home-trasparente .riquadro-home:first-child>div:last-child{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important}
+.home-trasparente .riquadro-home:first-child{position:relative!important;border:2px solid transparent!important;border-radius:18px!important;overflow:visible!important}
+.home-trasparente .riquadro-home:first-child>div:last-child{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;border-radius:0 0 16px 16px!important}
 .home-trasparente .riquadro-home:first-child>div:last-child span{color:#230000!important}
 /* Alimentazione unica in HOME: stessi colori di Programmazioni
-   (testata su fondo bordeaux con bordo bianco, titolo bianco,
+   (testata su fondo bordeaux con bordo sfumato, titolo bianco,
    logo in rilievo a destra, riquadro bianco/argento a menu
    tendina, tasti argento con contorno bordeaux e scritta nera).
    Regole proprie della card, nessuna sovrascrittura delle altre
    sezioni HOME. */
-.home-trasparente .riquadro-home.riquadro-alimentazione{background:transparent!important;border:2px solid #fff!important;border-radius:18px!important;overflow:hidden!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione{position:relative!important;background:transparent!important;border:2px solid transparent!important;border-radius:18px!important;overflow:visible!important}
+/* Bordo unico Programmazioni e Alimentazione: anello sfumato grigio
+   ai lati e bianco al centro, stesso spessore e raggio di prima.
+   Il bordo trasparente conserva le dimensioni; l'anello occupa
+   esattamente i suoi 2px senza spostare contenuti o proporzioni. */
+.home-trasparente .riquadro-home:first-child::before,.home-trasparente .riquadro-home.riquadro-alimentazione::before{content:""!important;position:absolute!important;inset:-2px!important;border-radius:18px!important;padding:2px!important;background:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;-webkit-mask-composite:xor!important;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;mask-composite:exclude!important;pointer-events:none!important;z-index:1!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione button.testata-alimentazione{background:transparent!important;color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .titolo-alimentazione{color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#f0d9d9!important}
