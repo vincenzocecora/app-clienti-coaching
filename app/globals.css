@@ -331,10 +331,17 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    esattamente i suoi 2px senza spostare contenuti o proporzioni. */
 .home-trasparente .riquadro-home:first-child::before,.home-trasparente .riquadro-home.riquadro-alimentazione::before{content:""!important;position:absolute!important;inset:-2px!important;border-radius:18px!important;padding:2px!important;background:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;-webkit-mask-composite:xor!important;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;mask-composite:exclude!important;pointer-events:none!important;z-index:1!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione button.testata-alimentazione{background:transparent!important;color:#fff!important}
-/* Scritte HOME sfumate: ogni riga/titolo ha la propria sfumatura
-   ristretta alla scritta, grigio ai lati e bianco pieno al centro. */
+/* Scritte HOME sfumate: righe sotto il logo con sfumatura propria
+   ristretta alla scritta, grigio ai lati e bianco pieno al centro;
+   titoli Programmazioni e Alimentazione da sinistra grigio a
+   destra bianco, sempre ristretti alla sola scritta. */
 .home-trasparente .testo-sfumato-home{display:inline-block!important;width:fit-content!important;max-width:100%!important;background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
 .home-trasparente .testo-sfumato-home-centrato{display:block!important;margin-inline:auto!important}
+.home-trasparente .testo-sfumato-home-sinistra-destra{display:inline-block!important;width:fit-content!important;max-width:100%!important;background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+/* Scritte INFO su fondo bordeaux: sfumatura propria per riga,
+   grigio ai lati e bianco pieno al centro. Torna ad Home e
+   contatti non usano questa classe e restano invariati. */
+.pagina-login .testo-sfumato-info{display:block!important;width:fit-content!important;max-width:100%!important;margin-inline:auto!important;background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
 .home-trasparente .riquadro-home:first-child .didascalia-programmazioni,.home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#c7c7c7!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .contenuto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;color:#000!important;border:2px solid #4d0000!important}
@@ -368,13 +375,12 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .home-trasparente>div>div:first-child button:not([data-popup-centrale="1"] *,.popup-centrale *){background:#4d0000!important}
 .home-trasparente a[href="/info"]{background:#4d0000!important}
 /* Fondo pagina unico: gradiente chiaro fisso su html/body e strato
-   ::before. Barra di stato del telefono sfumata come lo sfondo
-   HOME (centro bordeaux più chiaro #6b0f0f, lati scuri #330000)
-   con orario/icone bianchi (statusBarStyle black-translucent,
-   theme-color e manifest bordeaux): la striscia superiore è un
-   elemento reale nel layout, tutta larghezza, con background-color
-   bordeaux pieno sotto la sfumatura, così le icone bianche
-   restano leggibili anche sulle pagine chiare, in tutta l'app.
+   ::before. Barra di stato del telefono bordeaux solida come
+   prima (#4d0000, nessuna sfumatura) con orario/icone bianchi
+   (statusBarStyle black-translucent, theme-color e manifest
+   bordeaux): la striscia superiore è un elemento reale nel
+   layout, tutta larghezza, così le icone bianche restano
+   leggibili anche sulle pagine chiare, in tutta l'app.
    Altezza max(12px, safe-area), mai zero; sta sotto le schermate
    a tutto schermo e le barre sticky bordeaux (z-index 40 contro
    55/100), che hanno il proprio colore pieno. iOS memorizza lo
@@ -385,7 +391,7 @@ body{background-color:#fff!important;background-image:linear-gradient(90deg,#beb
 html,body{overscroll-behavior-y:none}
 html,body{overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)}
-.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:linear-gradient(90deg,#330000 0%,#4d0000 22%,#6b0f0f 50%,#4d0000 78%,#330000 100%)}
+.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}
 /* Solo MENÙ: sfondo contatti/piè di pagina bordeaux sfumato da
    sotto la fascia PROSSIMO CHECK fino a fondo schermo, stessa
    sfumatura della fascia (lati #3a0000, centro #4d0000 dal 22%
