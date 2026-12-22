@@ -39,7 +39,7 @@ assert.ok(!css.includes('esplorazione-app'), 'CSS esplorazione rimosso');
 assert.ok(!css.includes('scivolamento'), 'CSS scivolamento rimosso');
 assert.ok(!css.includes('login-piede'), 'login-piede morto rimosso');
 assert.ok(!css.includes('.nota-btn'), 'nota-btn morta rimossa');
-assert.ok(!css.includes('calendario-annulla'), 'calendario-annulla inutilizzata rimossa');
+assert.ok(css.includes('.popup-centrale-annulla.calendario-annulla') && giornate.includes('calendario-annulla'), 'calendario-annulla usata solo Salva DATA');
 
 // Stile unico pop-up centrale, valori approvati.
 assert.ok(css.includes('.popup-centrale-riquadro { background: #fff; border: none; border-radius: 16px; padding: 20px; max-width: 360px;'), 'riquadro senza bordo esterno');

@@ -61,16 +61,16 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
   if (!mese) return null;
   return (
     <div role="dialog" aria-modal="true" data-popup-centrale="1" aria-label="Scegli la data del diario" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
-      <div style={{ background: 'radial-gradient(ellipse at center, #fff 0%, #fff 35%, #b8b8b8 78%, #8f8f8f 100%)', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center', boxSizing: 'border-box', overflow: 'hidden' }}>
-       <div {...swipeMese.gestori} style={{ ...swipeMese.stileSlide, touchAction: 'pan-y' }}>
+      <div style={{ position: 'relative', background: 'radial-gradient(ellipse at center, #fff 0%, #fff 35%, #b8b8b8 78%, #8f8f8f 100%)', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center', boxSizing: 'border-box' }}>
+       <button type="button" className="btn calendario-mese" aria-label="Mese precedente" onClick={() => cambiaMese(-1)} style={{ position: 'absolute', left: -16, top: '50%', transform: 'translateY(-50%)', zIndex: 2 }}>‹</button>
+       <button type="button" className="btn calendario-mese" aria-label="Mese successivo" onClick={() => cambiaMese(1)} style={{ position: 'absolute', right: -16, top: '50%', transform: 'translateY(-50%)', zIndex: 2 }}>›</button>
+       <div {...swipeMese.gestori} style={{ ...swipeMese.stileSlide, touchAction: 'pan-y', overflow: 'hidden' }}>
         <div key={`${mese.getFullYear()}-${mese.getMonth()}`} className={slideMese > 0 ? 'slide-mese-avanti' : slideMese < 0 ? 'slide-mese-indietro' : undefined}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <button type="button" className="btn calendario-mese" onClick={() => cambiaMese(-1)}>‹</button>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
           <span className="popup-centrale-titolo" style={{ fontSize: 16 }}>{mese.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</span>
-          <button type="button" className="btn calendario-mese" onClick={() => cambiaMese(1)}>›</button>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, marginTop: 14 }}>
-          {['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'].map((giorno) => <div key={giorno} style={{ fontSize: 11, fontWeight: 800, color: '#888' }}>{giorno}</div>)}
+          {['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'].map((giorno) => <div key={giorno} style={{ fontSize: 11, fontWeight: 800, color: '#4d0000' }}>{giorno}</div>)}
           {Array.from({ length: (new Date(mese.getFullYear(), mese.getMonth(), 1).getDay() + 6) % 7 }).map((_, i) => <div key={`vuoto-${i}`} />)}
           {/* Giorni reali: 29 febbraio solo anni bisestili. */}
           {Array.from({ length: giorniNelMese(mese.getFullYear(), mese.getMonth() + 1) }, (_, i) => i + 1).map((giorno) => {
@@ -83,7 +83,7 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
         </div>
         </div>
        </div>
-        <button type="button" className="popup-centrale-annulla" style={{ width: '100%', marginTop: 14 }} onClick={onChiudi}>Annulla</button>
+        <button type="button" className="popup-centrale-annulla calendario-annulla" onClick={onChiudi}>Annulla</button>
       </div>
     </div>
   );

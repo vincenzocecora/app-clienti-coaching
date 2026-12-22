@@ -574,8 +574,9 @@ body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}
 /* Calendario diario (Generatore/Calcolatrice): tasti mese/giorno
    con i valori finali di prima, classi autonome fuori dallo
    stile conferma. Da migrare insieme ai loro pop-up. */
-.btn.calendario-mese, .btn.calendario-giorno { border-radius: 10px; font-size: 15px; font-weight: 800; padding: 11px 8px; }
-.btn.calendario-mese { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; width: 64px; }
+.btn.calendario-giorno { border-radius: 10px; font-size: 15px; font-weight: 800; padding: 11px 8px; }
+.btn.calendario-mese { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 50%; width: 32px; height: 32px; padding: 0; font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer; }
+.popup-centrale-annulla.calendario-annulla { width: 100%; margin-top: 14px; background: linear-gradient(90deg, #8f8f8f 0%, #fff 30%, #fff 70%, #8f8f8f 100%); }
 .btn.calendario-giorno { background: #e6e6e6; color: #000; border: 1px solid #4d0000; }
 .btn.calendario-giorno.calendario-oggi { background: var(--gradiente-bordeaux); color: #fff; }
 
