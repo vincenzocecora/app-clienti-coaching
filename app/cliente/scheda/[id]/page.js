@@ -526,7 +526,7 @@ export default function SchedaCliente() {
             {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato }}>PROSSIMO CHECK</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 12, color: '#7f7f7f', fontWeight: 700 }}><span>DATA</span><span>ORA</span></div>
+                <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 12, color: '#6f6f6f', fontWeight: 700 }}><span>DATA</span><span>ORA</span></div>
                 <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 3, color: '#fff', fontWeight: 700 }}><span>{formattaData(dati.prossimoCheck?.data) || '—'}</span><span>{oraValidaOvuota(dati.prossimoCheck?.ora) || '—'}</span></div>
               </div>
             )}
