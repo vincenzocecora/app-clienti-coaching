@@ -11,13 +11,48 @@ import SelezioneSettimana from './SelezioneSettimana';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
-import { dataValidaOvuota, oraValida } from '../lib/date-orari';
+import { dataValidaOvuota, isoDaData, oraValida } from '../lib/date-orari';
+import { direzioneSwipeMese, spostaDataMesi } from '../lib/swipe-mese-calendario';
 // Orario del prossimo check: stessi orari 07:00-21:00 ogni 30 minuti
 // del calendario COACH, definizione unica in lib/calendario-coach.
 import { ORARI_MEZZORA } from '../lib/calendario-coach';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { programmiPrecedentiPerTastoP } from '../lib/programma-precedente';
 
+
+// Campo data editor: tap = picker nativo di sempre; swipe
+// orizzontale sul campo = un mese avanti/indietro (stessa
+// regola swipe mese-mese di ogni calendario), giorno
+// conservato/limitato ai giorni reali. Campo vuoto: base oggi.
+// Gesto verticale libero (scroll pagina), click dopo swipe
+// ignorato così il picker non si apre per sbaglio.
+function CampoDataSwipe({ value, onChange, style }) {
+  const toccoRef = useRef(null);
+  const bloccaClickRef = useRef(0);
+  return (
+    <input
+      type="date"
+      value={value}
+      onChange={onChange}
+      style={{ touchAction: 'pan-y', ...style }}
+      onTouchStart={(e) => { const t = e.touches?.[0]; toccoRef.current = t ? { x: t.clientX, y: t.clientY } : null; }}
+      onTouchEnd={(e) => {
+        const inizio = toccoRef.current;
+        toccoRef.current = null;
+        const t = e.changedTouches?.[0];
+        if (!inizio || !t) return;
+        const delta = direzioneSwipeMese(t.clientX - inizio.x, t.clientY - inizio.y);
+        if (!delta) return;
+        e.preventDefault();
+        bloccaClickRef.current = Date.now() + 400;
+        const base = dataValidaOvuota(value) || isoDaData(new Date());
+        onChange({ target: { value: spostaDataMesi(base, delta) } });
+      }}
+      onTouchCancel={() => { toccoRef.current = null; }}
+      onClick={(e) => { if (Date.now() < bloccaClickRef.current) e.preventDefault(); }}
+    />
+  );
+}
 
 // Editor completo della scheda. `dati` è l'oggetto JSON, `onChange(nuoviDati)` lo aggiorna.
 // Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
@@ -159,7 +194,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         </div>
         <div>
           <label>Data scheda</label>
-          <input type="date" value={dataValidaOvuota(dati.dataScheda)} onChange={(e) => set({ dataScheda: dataValidaOvuota(e.target.value) })} />
+          <CampoDataSwipe value={dataValidaOvuota(dati.dataScheda)} onChange={(e) => set({ dataScheda: dataValidaOvuota(e.target.value) })} />
         </div>
       </div>
 
@@ -170,7 +205,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           <h3 className="sottotitolo-dati">ANAGRAFICA</h3>
           <div className="griglia griglia-anagrafica-editor">
             <div style={{ gridColumn: 'span 2' }}><label>Data di nascita</label>
-              <input type="date" style={{ width: '100%' }} value={dataValidaOvuota(dati.anagrafica?.dataNascita)} onChange={(e) => setSotto('anagrafica', { dataNascita: dataValidaOvuota(e.target.value) })} />
+              <CampoDataSwipe style={{ width: '100%' }} value={dataValidaOvuota(dati.anagrafica?.dataNascita)} onChange={(e) => setSotto('anagrafica', { dataNascita: dataValidaOvuota(e.target.value) })} />
             </div>
             <div><label>Età (anni, calcolata)</label>
               <input value={eta === '' ? '' : eta} readOnly placeholder="—" />
@@ -486,7 +521,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         <div className="corpo">
           <div className="griglia-prossimo-check-editor">
             <div><label>Data prossimo check</label>
-              <input type="date" value={dataValidaOvuota(dati.prossimoCheck?.data)} onChange={(e) => setSotto('prossimoCheck', { data: dataValidaOvuota(e.target.value) })} />
+              <CampoDataSwipe value={dataValidaOvuota(dati.prossimoCheck?.data)} onChange={(e) => setSotto('prossimoCheck', { data: dataValidaOvuota(e.target.value) })} />
             </div>
             <div><label>Orario del check</label>
               <select value={dati.prossimoCheck?.ora || ''} onChange={(e) => setSotto('prossimoCheck', { ora: e.target.value })}>

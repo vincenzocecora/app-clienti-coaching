@@ -11,6 +11,7 @@ import {
   normalizzaGiornataSalvata,
 } from '../lib/giornate-salvate';
 import { giorniNelMese } from '../lib/date-orari';
+import { useSwipeMese } from '../lib/swipe-mese-calendario';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import { GRADIENTE_BORDEAUX as GRADIENTE } from '../lib/gradiente-bordeaux';
 
@@ -39,6 +40,12 @@ function isoOggi() {
 export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiario }) {
   const [mese, setMese] = useState(() => (modoIniziale === 'DATA' ? new Date() : null));
   const [conferma, setConferma] = useState(() => (modoIniziale === 'OGGI' ? isoOggi() : null));
+  const [slideMese, setSlideMese] = useState(0);
+  const cambiaMese = (delta) => {
+    setSlideMese(delta);
+    setMese((v) => (v ? new Date(v.getFullYear(), v.getMonth() + delta, 1) : v));
+  };
+  const swipeMese = useSwipeMese(cambiaMese);
   useBloccoScrollPopupCentrale(Boolean(mese));
 
   if (conferma) {
@@ -54,15 +61,13 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
   if (!mese) return null;
   return (
     <div role="dialog" aria-modal="true" data-popup-centrale="1" aria-label="Scegli la data del diario" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
-      <div
-        onTouchStart={(e) => { e.currentTarget.dataset.x = e.touches[0].clientX; }}
-        onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - Number(e.currentTarget.dataset.x || 0); if (Math.abs(dx) > 40) setMese(new Date(mese.getFullYear(), mese.getMonth() + (dx < 0 ? 1 : -1), 1)); }}
-        style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center', boxSizing: 'border-box' }}
-      >
+      <div style={{ background: '#fff', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center', boxSizing: 'border-box', overflow: 'hidden' }}>
+       <div {...swipeMese.gestori} style={{ ...swipeMese.stileSlide, touchAction: 'pan-y' }}>
+        <div key={`${mese.getFullYear()}-${mese.getMonth()}`} className={slideMese > 0 ? 'slide-mese-avanti' : slideMese < 0 ? 'slide-mese-indietro' : undefined}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <button type="button" className="btn calendario-mese" onClick={() => setMese(new Date(mese.getFullYear(), mese.getMonth() - 1, 1))}>‹</button>
+          <button type="button" className="btn calendario-mese" onClick={() => cambiaMese(-1)}>‹</button>
           <span className="popup-centrale-titolo" style={{ fontSize: 16 }}>{mese.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</span>
-          <button type="button" className="btn calendario-mese" onClick={() => setMese(new Date(mese.getFullYear(), mese.getMonth() + 1, 1))}>›</button>
+          <button type="button" className="btn calendario-mese" onClick={() => cambiaMese(1)}>›</button>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, marginTop: 14 }}>
           {['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'].map((giorno) => <div key={giorno} style={{ fontSize: 11, fontWeight: 800, color: '#888' }}>{giorno}</div>)}
@@ -72,10 +77,12 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
             const data = new Date(mese.getFullYear(), mese.getMonth(), giorno).toLocaleDateString('en-CA');
             const oggi = data === isoOggi();
             return (
-              <button key={giorno} type="button" className={`btn calendario-giorno${oggi ? ' calendario-oggi' : ''}`} style={{ padding: '8px 0' }} onClick={() => { setMese(null); setConferma(data); }}>{giorno}</button>
+              <button key={giorno} type="button" className={`btn calendario-giorno${oggi ? ' calendario-oggi' : ''}`} style={{ padding: '8px 0' }} onClick={() => { if (swipeMese.clickBloccato()) return; setMese(null); setConferma(data); }}>{giorno}</button>
             );
           })}
         </div>
+        </div>
+       </div>
         <button type="button" className="popup-centrale-annulla" style={{ width: '100%', marginTop: 14 }} onClick={onChiudi}>Annulla</button>
       </div>
     </div>

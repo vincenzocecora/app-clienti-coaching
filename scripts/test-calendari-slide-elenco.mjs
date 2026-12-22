@@ -6,10 +6,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { clientiCalendario, suggerimentiClientiCalendario } from '../lib/calendario-coach.js';
+import { direzioneSwipeMese, spostaDataMesi } from '../lib/swipe-mese-calendario.js';
 const radice = new URL('../', import.meta.url);
 const css = readFileSync(new URL('app/globals.css', radice), 'utf8');
 const calendario = readFileSync(new URL('components/CalendarioCoach.js', radice), 'utf8');
 const calcolatrice = readFileSync(new URL('components/CalcolatriceMacro.js', radice), 'utf8');
+const giornate = readFileSync(new URL('components/GiornateSalvate.js', radice), 'utf8');
+const editor = readFileSync(new URL('components/SchedaEditor.js', radice), 'utf8');
+const generatore = readFileSync(new URL('components/GeneratoreAlimentare.js', radice), 'utf8');
+const report = readFileSync(new URL('components/ReportGenerale.js', radice), 'utf8');
 
 // Editor: data scheda contenuta nello schermo.
 assert.ok(css.includes('grid-template-columns: minmax(0, 1fr) minmax(0, 138px)'), 'data scheda contenuta dentro schermo');
@@ -46,7 +51,7 @@ for (const dicitura of ['Nel giorno selezionato sopra:', 'Con scheda si sincroni
 assert.ok(css.includes('@keyframes slide-mese-avanti') && css.includes('@keyframes slide-mese-indietro'), 'animazioni slide mese');
 assert.ok(calendario.includes('setSlideMese(delta)'), 'slide da cambiaMese (swipe e tasti)');
 assert.ok(calendario.includes("meseAnimRef.current?.animate"), 'slide coach senza ricreare griglia');
-assert.ok(calendario.includes('onClick={() => cambiaMese(-1)}') && calendario.includes('cambiaMese(dx < 0 ? 1 : -1)'), 'tasti e swipe coach');
+assert.ok(calendario.includes('onClick={() => cambiaMese(-1)}') && calendario.includes('useSwipeMese(cambiaMese)'), 'tasti e swipe coach stessa via');
 
 // Calcolatrice storico: slide tasti e scorrimento, tasti piccoli
 // come pannello coach (40px, carattere 13, gap 3), bordo segue.
@@ -56,4 +61,31 @@ assert.ok(calcolatrice.includes('cambiaMeseCalendario(-1)') && calcolatrice.incl
 assert.ok(calcolatrice.includes('height: 40,'), 'tasti storico altezza pannello coach');
 assert.ok(calcolatrice.includes("flex: '1 0 calc((100% - 18px) / 7)'"), 'gap storico compatto');
 assert.ok(calcolatrice.includes("padding: '12px 12px 12px'"), 'bordo inferiore segue contenuto');
+// Swipe mese-mese su OGNI calendario (Vincenzo 2026-12-22):
+// regola pura unica, un gesto = un mese, verticale mai.
+assert.equal(direzioneSwipeMese(-55, 0), 1, 'sinistra mese successivo');
+assert.equal(direzioneSwipeMese(55, 0), -1, 'destra mese precedente');
+assert.equal(direzioneSwipeMese(-54, 0), 0, 'sotto soglia niente');
+assert.equal(direzioneSwipeMese(-80, 90), 0, 'verticale dominante niente (scroll/pull-refresh)');
+assert.equal(direzioneSwipeMese(-300, 0), 1, 'swipe lungo un solo mese');
+assert.equal(spostaDataMesi('2026-01-31', 1), '2026-02-28', '31 gen -> 28 feb');
+assert.equal(spostaDataMesi('2028-01-31', 1), '2028-02-29', 'bisestile 29 feb');
+assert.equal(spostaDataMesi('2026-12-15', 1), '2027-01-15', 'cambio anno avanti');
+assert.equal(spostaDataMesi('2026-01-15', -1), '2025-12-15', 'cambio anno indietro');
+assert.equal(spostaDataMesi('', 1), '', 'vuota resta vuota in helper');
+// COACH principale + pop-up cambia data: hook unico, click bloccato.
+assert.ok(calendario.includes('useSwipeMese(cambiaMese)') && calendario.includes('useSwipeMese(spostaPopupMese)'), 'coach e popup hook swipe unico');
+assert.ok(calendario.includes('swipeMese.clickBloccato()') && calendario.includes('swipeMesePopup.clickBloccato()'), 'click data dopo swipe ignorato coach/popup');
+assert.ok(!calendario.includes('inizioTocco'), 'vecchia regola tocco coach sostituita, niente doppioni');
+// Salva diario DATA (Generatore + Giornate Salvate Calcolatrice):
+// stesso hook, slide, click giorno bloccato, vecchia regola via.
+assert.ok(giornate.includes('useSwipeMese(cambiaMese)'), 'salva diario hook swipe unico');
+assert.ok(giornate.includes('swipeMese.clickBloccato()'), 'click giorno dopo swipe ignorato salva diario');
+assert.ok(!giornate.includes('dataset.x'), 'vecchia regola dataset salva diario sostituita');
+assert.ok(generatore.includes('PopupSalvaDiario'), 'generatore usa popup salva diario unico');
+// Editor: tre campi data (scheda, nascita, prossimo check) swipe.
+assert.equal(editor.split('<CampoDataSwipe').length - 1, 3, 'tre campi data editor swipe mese');
+assert.ok(editor.includes('direzioneSwipeMese') && editor.includes('spostaDataMesi'), 'editor regola swipe unica');
+// Report: nessun calendario/griglia mese, niente da coprire.
+assert.ok(!report.includes('calendario') && !report.includes('type="date"'), 'report senza calendario');
 console.log('test-calendari-slide-elenco ok');
