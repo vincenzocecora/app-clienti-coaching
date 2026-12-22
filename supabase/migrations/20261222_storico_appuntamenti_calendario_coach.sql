@@ -5,16 +5,17 @@
 --
 -- Quando un nuovo appuntamento sostituisce il vecchio cambiando
 -- DATA (calendario, editor, nuova programmazione, associazione,
--- sync offline), il vecchio resta solo come ombra sbiadita sulla
--- vecchia data, con etichetta "storico". Tabella SEPARATA dalle
+-- sync offline), il vecchio resta come ombra sbiadita sulla
+-- vecchia data SOLO se la sua data+ora è già superata; se era
+-- futuro, nessuna ombra sulla vecchia data. Tabella SEPARATA dalle
 -- fonti attive (prossimoCheck scheda più recente +
 -- appuntamenti_calendario_coach): conteggi/pallini, promemoria
 -- cliente, avviso coach 20 minuti e prossimo check non la leggono
 -- mai, nessun percorso notifiche toccato.
--- - Eliminare il nuovo appuntamento: resta solo l'ombra, nessun
---   attivo finché non se ne fissa un altro (la cancellazione da
---   sola non crea ombra).
--- - Spostarlo di nuovo: nuova ombra sulla data precedente.
+-- - Eliminare il nuovo appuntamento: resta l'eventuale ombra
+--   passata, nessun attivo finché non se ne fissa un altro (la
+--   cancellazione da sola non crea ombra).
+-- - Spostarlo di nuovo: ombra sulla data precedente solo se già passata.
 -- - Solo cambio orario stessa data: nessuna ombra.
 -- - X sull'ombra in calendario: elimina solo questa riga
 --   (persistente, non ricompare al refresh; ricompare solo se lo
@@ -68,7 +69,8 @@ grant select, delete on public.storico_appuntamenti_calendario_coach
 grant select, insert, update, delete
   on public.storico_appuntamenti_calendario_coach to service_role;
 
--- Registra un'ombra (idempotente sui doppioni).
+-- Registra un'ombra solo se data+ora sono già passate
+-- (idempotente sui doppioni).
 create or replace function public.registra_ombra_appuntamento(
   p_cliente_id uuid,
   p_nome text,
@@ -84,6 +86,13 @@ declare
   v_nome text := nullif(trim(regexp_replace(coalesce(p_nome, ''), '\s+', ' ', 'g')), '');
 begin
   if p_data is null or coalesce(p_ora, '') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' then
+    return;
+  end if;
+  -- Regola unica: ombra solo se data+ora sono già superate
+  -- (Europe/Rome, istante esatto ancora attivo). Un appuntamento
+  -- futuro spostato non lascia ombra sulla vecchia data, neppure
+  -- quando quella data passerà in seguito.
+  if (p_data + p_ora::time) at time zone 'Europe/Rome' >= now() then
     return;
   end if;
   if v_nome is null and p_cliente_id is not null then
@@ -306,7 +315,8 @@ insert into public.storico_appuntamenti_calendario_coach
   (cliente_id, nome_calendario, data_check, ora_check)
 select a.cliente_id, a.nome_calendario, a.data_check, a.ora_check
 from abbinati a
-where not exists (
+where (a.data_check + a.ora_check::time) at time zone 'Europe/Rome' < now()
+  and not exists (
   select 1
   from public.storico_appuntamenti_calendario_coach s
   where s.data_check = a.data_check

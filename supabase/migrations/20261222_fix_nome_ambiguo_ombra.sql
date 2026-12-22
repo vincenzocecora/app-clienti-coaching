@@ -16,6 +16,13 @@ begin
   if p_data is null or coalesce(p_ora, '') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' then
     return;
   end if;
+  -- Regola unica: ombra solo se data+ora sono già superate
+  -- (Europe/Rome, istante esatto ancora attivo). Un appuntamento
+  -- futuro spostato non lascia ombra sulla vecchia data, neppure
+  -- quando quella data passerà in seguito.
+  if (p_data + p_ora::time) at time zone 'Europe/Rome' >= now() then
+    return;
+  end if;
   if v_nome is null and p_cliente_id is not null then
     select coalesce(nullif(trim(p.nome), ''), p.email) into v_nome
     from public.profiles p where p.id = p_cliente_id;
