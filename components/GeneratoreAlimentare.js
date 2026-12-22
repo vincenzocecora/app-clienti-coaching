@@ -261,7 +261,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
     setTimeout(() => { if (risultatoRef.current) risultatoRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
   };
 
-  const titolo = { margin: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
+  const titolo = { margin: 0, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
   const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
   const corpo = { padding: 8 };
 
@@ -328,7 +328,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
             {['c', 'p', 'g'].map((k) => (
               <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={personalizzato[k]} onChange={(e) => setPersonalizzato({ ...personalizzato, [k]: pulisciNumeroNonNegativo(e.target.value) })} style={{ fontSize: 13, padding: '2px 4px', width: 44, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000' }} />
             ))}
-            <button type="button" aria-label="Aggiungi alimento" style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', height: 31, fontSize: 13, fontWeight: 800, cursor: 'pointer' }} onClick={() => {
+            <button type="button" aria-label="Aggiungi alimento" style={{ background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', height: 31, fontSize: 13, fontWeight: 800, cursor: 'pointer' }} onClick={() => {
               const errore = erroreNomeAlimentoCreato(personalizzato.nome, extra);
               if (errore) { setErrorePersonalizzato(errore); return; }
               if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(extra, creaAlimentoPersonalizzato(personalizzato)));

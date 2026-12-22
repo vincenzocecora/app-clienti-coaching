@@ -211,7 +211,7 @@ export default function PromemoriaPesoCoach({
                       style={{
                         minWidth: 52, height: 22, borderRadius: 999, cursor: 'pointer', padding: '2px 7px',
                         border: attiva ? '1px solid #4d0000' : '1px solid transparent',
-                        background: attiva ? '#4d0000' : 'transparent',
+                        background: attiva ? 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)' : 'transparent',
                         color: attiva ? '#fff' : '#666',
                         fontSize: 12, fontWeight: attiva ? 800 : 500, lineHeight: 1,
                       }}
@@ -316,7 +316,7 @@ export default function PromemoriaPesoCoach({
         })}
         {errore && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginTop: 8 }}>{errore}</div>}
       </div>
-      <div aria-hidden="true" style={{ height: 4, background: '#4d0000', borderRadius: 999, marginTop: 12 }} />
+      <div aria-hidden="true" style={{ height: 4, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', borderRadius: 999, marginTop: 12 }} />
     </div>
   );
 }

@@ -442,7 +442,7 @@ export default function CalendarioCoach({
             style={{
               ...stileCellaGiorno, padding: '3px 0 2px', cursor: 'pointer',
               border: iso === giornoSel ? '2px solid #4d0000' : '1px solid #d8d8d8',
-              background: iso === giornoSel ? '#4d0000' : iso === oggiIso ? '#e6e6e6' : '#fff',
+              background: iso === giornoSel ? 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)' : iso === oggiIso ? '#e6e6e6' : '#fff',
               color: iso === giornoSel ? '#fff' : '#000',
               display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, position: 'relative',
             }}
@@ -451,7 +451,7 @@ export default function CalendarioCoach({
             {(perGiorno.get(iso) || []).length > 0 && <span aria-hidden="true" style={{ position: 'absolute', top: 2, right: 4, fontSize: 14, fontWeight: 400, lineHeight: 1, color: iso === giornoSel ? '#fff' : '#888' }}>{(perGiorno.get(iso) || []).length}</span>}
             <span aria-hidden="true" style={{ display: 'flex', gap: 2, minHeight: 5 }}>
               {Array.from({ length: (perGiorno.get(iso) || []).length === 0 ? 0 : (perGiorno.get(iso) || []).length <= 2 ? 1 : (perGiorno.get(iso) || []).length <= 4 ? 2 : (perGiorno.get(iso) || []).length <= 6 ? 3 : (perGiorno.get(iso) || []).length <= 8 ? 4 : 5 }).map((_, indicePallino) => (
-                <span key={indicePallino} style={{ width: 5, height: 5, borderRadius: '50%', background: iso === giornoSel ? '#fff' : '#4d0000' }} />
+                <span key={indicePallino} style={{ width: 5, height: 5, borderRadius: '50%', background: iso === giornoSel ? '#fff' : 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)' }} />
               ))}
             </span>
           </button>
@@ -601,7 +601,7 @@ export default function CalendarioCoach({
                     const scelta = (oraLocale[a.cliente.id] || a.ora) === ora;
                     return (
                       <button key={ora} type="button" onClick={() => { setPopupOra(null); cambiaOraFissata(a, ora); }}
-                        style={{ display: 'block', width: '100%', height: 32, border: 'none', borderRadius: 7, background: scelta ? '#4d0000' : '#fff', color: scelta ? '#fff' : '#000', fontSize: 14, fontWeight: scelta ? 800 : 600, cursor: 'pointer' }}>{ora}</button>
+                        style={{ display: 'block', width: '100%', height: 32, border: 'none', borderRadius: 7, background: scelta ? 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)' : '#fff', color: scelta ? '#fff' : '#000', fontSize: 14, fontWeight: scelta ? 800 : 600, cursor: 'pointer' }}>{ora}</button>
                     );
                   })}
                 </div>
@@ -648,7 +648,7 @@ export default function CalendarioCoach({
               style={{ ...stileRiquadroRiga, position: 'relative', width: 36, minWidth: 36, maxWidth: 36, background: '#fff', border: '1px solid #4d0000', cursor: 'pointer', color: '#4d0000', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
-              <span aria-hidden="true" style={{ position: 'absolute', top: 3, right: 3, width: 7, height: 7, borderRadius: '50%', background: '#4d0000', border: '1px solid #fff' }} />
+              <span aria-hidden="true" style={{ position: 'absolute', top: 3, right: 3, width: 7, height: 7, borderRadius: '50%', background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', border: '1px solid #fff' }} />
             </button>
             <div data-popup-sul-posto style={{ position: 'relative', width: 36, minWidth: 36, maxWidth: 36, height: 36, display: 'flex' }}>
               <button
@@ -675,7 +675,7 @@ export default function CalendarioCoach({
                   }
                   setAssocia(null);
                 }}
-                style={{ ...stileRiquadroRiga, width: 36, minWidth: 36, maxWidth: 36, background: '#4d0000', border: 'none', cursor: 'pointer', color: '#fff', fontSize: 15, fontWeight: 800, padding: 0 }}
+                style={{ ...stileRiquadroRiga, width: 36, minWidth: 36, maxWidth: 36, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', border: 'none', cursor: 'pointer', color: '#fff', fontSize: 15, fontWeight: 800, padding: 0 }}
               >×</button>
               {confermaEliminaId === a.cliente.id && (
                 <div
@@ -783,7 +783,7 @@ export default function CalendarioCoach({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                 <strong className="popup-centrale-titolo" style={{ fontSize: 16 }}>Cambia data</strong>
-                <button type="button" aria-label="Chiudi" disabled={salvataggio} onClick={() => setPopupData(null)} style={{ width: 32, height: 32, background: '#4d0000', border: 'none', borderRadius: 8, color: '#fff', fontSize: 15, fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>
+                <button type="button" aria-label="Chiudi" disabled={salvataggio} onClick={() => setPopupData(null)} style={{ width: 32, height: 32, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', border: 'none', borderRadius: 8, color: '#fff', fontSize: 15, fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>
               </div>
               <p className="popup-centrale-sottotitolo" style={{ margin: '6px 0 0', fontSize: 13 }}>
                 <strong>{nomeCliente(a.cliente)}</strong> · {a.ora || '--:--'} · ora {titoloGiorno(a.data).toLowerCase()}
@@ -824,7 +824,7 @@ export default function CalendarioCoach({
                     style={{
                       ...stileCellaGiorno, padding: '3px 0 2px', cursor: 'pointer',
                       border: iso === popupData.dataSel ? '2px solid #4d0000' : '1px solid #d8d8d8',
-                      background: iso === popupData.dataSel ? '#4d0000' : iso === oggiIso ? '#e6e6e6' : '#fff',
+                      background: iso === popupData.dataSel ? 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)' : iso === oggiIso ? '#e6e6e6' : '#fff',
                       color: iso === popupData.dataSel ? '#fff' : '#000',
                       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, position: 'relative',
                     }}
@@ -832,7 +832,7 @@ export default function CalendarioCoach({
                     <span style={{ fontSize: 13, fontWeight: iso === oggiIso || iso === popupData.dataSel ? 800 : 500, lineHeight: 1 }}>{Number(iso.slice(8, 10))}</span>
                     <span aria-hidden="true" style={{ display: 'flex', gap: 2, minHeight: 5 }}>
                       {(perGiorno.get(iso) || []).slice(0, 3).map((altro) => (
-                        <span key={altro.cliente.id} style={{ width: 5, height: 5, borderRadius: '50%', background: iso === popupData.dataSel ? '#fff' : '#4d0000' }} />
+                        <span key={altro.cliente.id} style={{ width: 5, height: 5, borderRadius: '50%', background: iso === popupData.dataSel ? '#fff' : 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)' }} />
                       ))}
                     </span>
                   </button>
@@ -861,7 +861,7 @@ export default function CalendarioCoach({
           </div>
         );
       })()}
-      <div aria-hidden="true" style={{ height: 4, background: '#4d0000', borderRadius: 999, marginTop: 12 }} />
+      <div aria-hidden="true" style={{ height: 4, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', borderRadius: 999, marginTop: 12 }} />
     </div>
   );
 }

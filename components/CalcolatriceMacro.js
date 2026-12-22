@@ -34,7 +34,7 @@ import {
 
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
-const GRADIENTE = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
+const GRADIENTE = 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)';
 
 function isoData(data) {
   const anno = data.getFullYear();
@@ -840,7 +840,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-        {onSalvaGiornata && <button type="button" data-bounce="1" onClick={() => onSalvaGiornata(normalizzaGiornataSalvata({ titolo: nomeRigaGiorno, riga: nomeRigaGiorno, target, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })) }, risolviAlimento))} style={{ flex: 1, minWidth: 0, background: 'linear-gradient(90deg,#3a0000,#4d0000 50%,#3a0000)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>SALVA IN GIORNATE</button>}
+        {onSalvaGiornata && <button type="button" data-bounce="1" onClick={() => onSalvaGiornata(normalizzaGiornataSalvata({ titolo: nomeRigaGiorno, riga: nomeRigaGiorno, target, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })) }, risolviAlimento))} style={{ flex: 1, minWidth: 0, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>SALVA IN GIORNATE</button>}
         <button type="button" onClick={() => setReportAperto(true)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>REPORT GENERALE</button>
         <button type="button" data-bounce="1" onClick={() => setConfermaTrasferimento(true)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>TRASFERISCI<br />GENERATORE</button>
       </div>
@@ -901,7 +901,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                     style={{ ...campo, flex: 1, minWidth: 0 }}
                     aria-label="Cerca data"
                   />
-                  <button type="button" onClick={cercaData} style={{ background: '#4d0000', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 18px', fontWeight: 800, cursor: 'pointer' }}>Vai</button>
+                  <button type="button" onClick={cercaData} style={{ background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 18px', fontWeight: 800, cursor: 'pointer' }}>Vai</button>
                 </div>
                 {erroreData && <div style={{ color: '#4d0000', fontSize: 12, marginTop: 5 }}>{erroreData}</div>}
                 <div
@@ -952,7 +952,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                       >
                         {data.getDate()}
                         {compilata && (
-                          <span style={{ position: 'absolute', left: '50%', bottom: 3, transform: 'translateX(-50%)', width: 5, height: 5, borderRadius: '50%', background: selezionata ? '#fff' : '#4d0000' }} />
+                          <span style={{ position: 'absolute', left: '50%', bottom: 3, transform: 'translateX(-50%)', width: 5, height: 5, borderRadius: '50%', background: selezionata ? '#fff' : 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)' }} />
                         )}
                       </button>
                     );
@@ -962,7 +962,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                 </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#666', fontSize: 12, marginTop: 10 }}>
-                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#4d0000', display: 'inline-block' }} />
+                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', display: 'inline-block' }} />
                   Giornata compilata
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 7, padding: '3px 9px', minHeight: 31, boxSizing: 'border-box', marginTop: 10 }}>
@@ -1023,7 +1023,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                   <>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                       {[...alimentiPersonalizzati].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => (
-                        <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#6b0f0f', border: '1px solid #ccc', borderRadius: 7, padding: '6px 9px', fontSize: 13 }}>
+                        <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', border: '1px solid #ccc', borderRadius: 7, padding: '6px 9px', fontSize: 13 }}>
                           <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nome}</span>
                           <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
                           <button type="button" aria-label={`Elimina ${a.nome}`} onClick={() => eliminaAlimentoCreato(a.nome)} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>

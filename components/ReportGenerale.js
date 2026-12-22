@@ -3,7 +3,7 @@
 import { ALIMENTI } from './GeneratoreAlimentare';
 import { calcolaReport } from '../lib/nutrienti';
 
-const GRADIENTE = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
+const GRADIENTE = 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)';
 
 function formattaIso(iso) {
   const [anno, mese, giorno] = String(iso || '').split('-');
