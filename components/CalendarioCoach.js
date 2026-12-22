@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  appuntamentiCalendario, celleMese, clientiCalendario, dataIsoValida,
+  appuntamentiAttiviCalendario, appuntamentiCalendario, celleMese, clientiCalendario, dataIsoValida,
   isoDaData, oraValida, ORARI_MEZZORA, promemoriaGiaInviato,
-  nomeCalendarioValido, suggerimentiClientiCalendario, spostaMese,
+  nomeCalendarioValido, ombreCalendario, suggerimentiClientiCalendario, spostaMese,
 } from '../lib/calendario-coach';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
@@ -136,20 +136,21 @@ function TastoOrarioScroll({ valore, onCambia, disabilitato, etichetta, stile, t
 // scheda si sincronizza sul Prossimo check, senza scheda resta
 // solo nel calendario sotto quel cliente. Il pull-refresh lascia
 // il calendario aperto sullo stesso mese e giorno selezionato.
-// Passate data e ora dell'appuntamento, solo il carattere del
-// nome cliente diventa grigio (#555, sfondo invariato); gli
-// appuntamenti futuri restano con nome nero. Riquadri omogenei:
+// Passate data e ora, l'appuntamento diventa ombra storico
+// sbiadita su quella data (prossimo check intatto); futuri
+// normali con nome nero. Riquadri omogenei:
 // celle giorno (vuote incluse) identiche, riga aggiunta e righe
 // appuntamento su colonne fisse (orario/nome/azioni), così la
 // lunghezza del nome non cambia larghezza o altezza dei riquadri.
 export default function CalendarioCoach({
-  clienti, schede, appuntamentiSenzaScheda = [], promemoriaInviati = [], onSalvaCheck, onAssociaCheck,
+  clienti, schede, appuntamentiSenzaScheda = [], storicoAppuntamenti = [], ombreCancellate = [], promemoriaInviati = [], onSalvaCheck, onAssociaCheck, onEliminaOmbra,
 }) {
   const oggi = new Date();
   const [meseVista, setMeseVista] = useState(() => vistaCalendarioInMemoria?.meseVista || { anno: oggi.getFullYear(), mese: oggi.getMonth() });
   const [giornoSel, setGiornoSel] = useState(() => vistaCalendarioInMemoria?.giornoSel || isoDaData(oggi));
   const [menuClienteId, setMenuClienteId] = useState(null);
   const [confermaEliminaId, setConfermaEliminaId] = useState(null);
+  const [confermaEliminaOmbraId, setConfermaEliminaOmbraId] = useState(null);
   const [posizioneConfermaElimina, setPosizioneConfermaElimina] = useState(null); // { left, top/bottom, sopra } pop-up rimozione oltre il riquadro
   const [oraLocale, setOraLocale] = useState({}); // orario fissato scelto dal pop-up
   const [popupOra, setPopupOra] = useState(null); // { id, left, top/bottom } pop-up orario sul posto
@@ -162,7 +163,7 @@ export default function CalendarioCoach({
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState(false);
   const [adesso, setAdesso] = useState(() => new Date()); // per il nome grigio degli appuntamenti passati
-  useChiusuraClickFuori(() => { setPopupOra(null); setConfermaEliminaId(null); setPosizioneConfermaElimina(null); setMenuClienteId(null); setAssocia(null); });
+  useChiusuraClickFuori(() => { setPopupOra(null); setConfermaEliminaId(null); setConfermaEliminaOmbraId(null); setPosizioneConfermaElimina(null); setMenuClienteId(null); setAssocia(null); });
   useEffect(() => {
     vistaCalendarioInMemoria = { meseVista, giornoSel, aggiunta, elencoAperto };
   }, [meseVista, giornoSel, aggiunta, elencoAperto]);
@@ -226,15 +227,32 @@ export default function CalendarioCoach({
     return () => window.removeEventListener('prima-pull-refresh', salvaVista);
   }, [meseVista, giornoSel]);
 
-  const appuntamenti = useMemo(
+  const appuntamentiTutti = useMemo(
     () => appuntamentiCalendario(clienti, schede, appuntamentiSenzaScheda),
     [clienti, schede, appuntamentiSenzaScheda],
+  );
+  // Passati data+orario: solo ombra storico, fuori da attivi/
+  // conteggi/pallini. Prossimo check sulla scheda intatto.
+  const appuntamenti = useMemo(
+    () => appuntamentiAttiviCalendario(appuntamentiTutti, adesso),
+    [appuntamentiTutti, adesso],
   );
   const perGiorno = useMemo(() => {
     const mappa = new Map();
     appuntamenti.forEach((a) => mappa.set(a.data, [...(mappa.get(a.data) || []), a]));
     return mappa;
   }, [appuntamenti]);
+  // Ombre storico vecchi appuntamenti sostituiti: solo visuali,
+  // mai in perGiorno (conteggi/pallini solo attivi).
+  const ombre = useMemo(
+    () => ombreCalendario(clienti, appuntamentiTutti, storicoAppuntamenti, ombreCancellate, adesso),
+    [clienti, appuntamentiTutti, storicoAppuntamenti, ombreCancellate, adesso],
+  );
+  const ombrePerGiorno = useMemo(() => {
+    const mappa = new Map();
+    ombre.forEach((o) => mappa.set(o.data, [...(mappa.get(o.data) || []), o]));
+    return mappa;
+  }, [ombre]);
   const vociClienti = useMemo(
     () => clientiCalendario(clienti, schede, appuntamentiSenzaScheda),
     [clienti, schede, appuntamentiSenzaScheda],
@@ -260,6 +278,7 @@ export default function CalendarioCoach({
     return suggerimentiClientiCalendario(registrati, associa.testo);
   }, [vociClienti, associa]);
   const delGiorno = perGiorno.get(giornoSel) || [];
+  const ombreDelGiorno = ombrePerGiorno.get(giornoSel) || [];
   // Elenco tasto tre lineette: tutti gli utenti registrati, attivi
   // e disattivati (mai righe manuali non registrate).
   const elencoAttivi = vociClienti.filter((voce) => !voce.manuale && voce.cliente.stato === 'approved');
@@ -390,6 +409,17 @@ export default function CalendarioCoach({
     if (ok) { setConfermaEliminaId(null); setMenuClienteId(null); }
   };
 
+  // X sull'ombra: elimina solo la riga storico, conferma sul
+  // posto come per gli appuntamenti; attivo/prossimo check intatti.
+  const eliminaOmbra = async (ombra) => {
+    if (!onEliminaOmbra) return;
+    setErrore(''); setSalvataggio(true);
+    const ok = await onEliminaOmbra(ombra);
+    setSalvataggio(false);
+    if (ok) setConfermaEliminaOmbraId(null);
+    else setErrore('Errore: ombra non eliminata. Controlla la connessione e riprova.');
+  };
+
   // Associazione manuale nome inserito -> cliente dell'elenco:
   // se quel cliente ha già un check diverso, prima conferma sul
   // posto (il suo check verrebbe sostituito da questo appuntamento).
@@ -464,6 +494,9 @@ export default function CalendarioCoach({
                 <span key={indicePallino} style={{ width: 5, height: 5, borderRadius: '50%', background: iso === giornoSel ? '#fff' : GRADIENTE_BORDEAUX }} />
               ))}
             </span>
+            {(ombrePerGiorno.get(iso) || []).length > 0 && (
+              <span aria-hidden="true" style={{ position: 'absolute', bottom: 1, left: 0, right: 0, textAlign: 'center', fontSize: 7, lineHeight: 1, color: iso === giornoSel ? 'rgba(255,255,255,.55)' : '#b08a8a' }}>ombra</span>
+            )}
           </button>
         )))}
       </div>
@@ -572,7 +605,7 @@ export default function CalendarioCoach({
           )}
         </div>
       )}
-      {delGiorno.length === 0 && <p className="etichetta">Nessun appuntamento.</p>}
+      {delGiorno.length === 0 && ombreDelGiorno.length === 0 && <p className="etichetta">Nessun appuntamento.</p>}
       {delGiorno.map((a) => {
         const interagendo = menuClienteId === a.cliente.id || a.cliente.id in oraLocale
           || confermaEliminaId === a.cliente.id || popupData?.appuntamento?.cliente?.id === a.cliente.id;
@@ -769,6 +802,45 @@ export default function CalendarioCoach({
         );
       })}
 
+      {ombreDelGiorno.map((o) => (
+        <div key={o.id} style={{ marginBottom: 5, opacity: 0.45 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '58px minmax(0, 1fr) 36px', gap: 5, alignItems: 'stretch', height: 36 }}>
+            <div style={{ ...stileRiquadroRiga, width: 58, minWidth: 58, maxWidth: 58, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f2f2f2', border: '1px dashed #c9c9c9', padding: '0 6px', color: '#8a6a6a', fontSize: 13, fontWeight: 800 }}>{o.ora || '--:--'}</div>
+            <div aria-label={`Appuntamento storico ${nomeCliente(o.cliente)}`} style={{ ...stileRiquadroRiga, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, background: '#f2f2f2', border: '1px dashed #c9c9c9', padding: '0 10px', color: '#777', overflow: 'hidden' }}>
+              <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(o.cliente)}</span>
+              <span style={{ flex: '0 0 auto', fontSize: 10, fontStyle: 'italic', color: '#999' }}>storico</span>
+            </div>
+            <div data-popup-sul-posto style={{ position: 'relative', width: 36, minWidth: 36, maxWidth: 36, height: 36, display: 'flex' }}>
+              <button
+                type="button"
+                aria-label={`Elimina ombra storico ${nomeCliente(o.cliente)}`}
+                aria-haspopup="dialog"
+                aria-expanded={confermaEliminaOmbraId === o.id}
+                disabled={salvataggio}
+                onClick={() => setConfermaEliminaOmbraId(confermaEliminaOmbraId === o.id ? null : o.id)}
+                style={{ ...stileRiquadroRiga, width: 36, minWidth: 36, maxWidth: 36, background: '#f2f2f2', border: '1px dashed #c9c9c9', cursor: 'pointer', color: '#8a6a6a', fontSize: 15, fontWeight: 800, padding: 0 }}
+              >×</button>
+              {confermaEliminaOmbraId === o.id && (
+                <div
+                  role="alertdialog"
+                  aria-label={`Rimuovere ombra storico ${nomeCliente(o.cliente)}`}
+                  data-no-pull-refresh
+                  style={{ position: 'absolute', right: 0, top: 'calc(100% + 7px)', zIndex: 1000, width: 220, maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box', background: '#fff', border: '1px solid #4d0000', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.28)', padding: 10, color: '#000', opacity: 1 }}
+                >
+                  <div style={{ fontSize: 13, fontWeight: 800, color: '#4d0000' }}>Rimuovere ombra storico?</div>
+                  <div style={{ fontSize: 12, marginTop: 3, overflowWrap: 'anywhere' }}>
+                    {nomeCliente(o.cliente)}{o.ora ? ` · ${o.ora}` : ''} · solo storico, appuntamento attivo intatto
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', marginTop: 9 }}>
+                    <button type="button" className="btn secondario" disabled={salvataggio} onClick={() => setConfermaEliminaOmbraId(null)}>Annulla</button>
+                    <button type="button" className="btn pericolo" disabled={salvataggio} onClick={() => eliminaOmbra(o)}>{salvataggio ? 'Rimozione…' : 'Rimuovi'}</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ))}
       {errore && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginTop: 8 }}>{errore}</div>}
       {popupData && (() => {
         const a = popupData.appuntamento;
@@ -849,11 +921,18 @@ export default function CalendarioCoach({
                 )))}
               </div>
               <h4 style={{ margin: '12px 0 6px', color: '#4d0000' }}>Appuntamenti di {titoloGiorno(popupData.dataSel).toLowerCase()}</h4>
-              {elencoSel.length === 0 && <p className="etichetta">Nessun appuntamento.</p>}
+              {elencoSel.length === 0 && (ombrePerGiorno.get(popupData.dataSel) || []).length === 0 && <p className="etichetta">Nessun appuntamento.</p>}
               {elencoSel.map((altro) => (
                 <div key={altro.cliente.id} style={{ ...stileRiquadroRiga, display: 'grid', gridTemplateColumns: '52px minmax(0, 1fr)', alignItems: 'center', gap: 10, background: '#e6e6e6', border: '1px solid #b4b4b4', padding: '0 10px', marginBottom: 5, overflow: 'hidden' }}>
                   <strong style={{ color: '#4d0000', fontSize: 13, width: 52, minWidth: 52, maxWidth: 52 }}>{altro.ora || '--:--'}</strong>
                   <span style={{ minWidth: 0, fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(altro.cliente)}{altro.cliente.id === a.cliente.id ? ' (questo appuntamento)' : ''}</span>
+                </div>
+              ))}
+              {(ombrePerGiorno.get(popupData.dataSel) || []).map((o) => (
+                <div key={o.id} style={{ ...stileRiquadroRiga, display: 'grid', gridTemplateColumns: '52px minmax(0, 1fr) auto', alignItems: 'center', gap: 10, background: '#f2f2f2', border: '1px dashed #c9c9c9', padding: '0 10px', marginBottom: 5, overflow: 'hidden', opacity: 0.45 }}>
+                  <strong style={{ color: '#8a6a6a', fontSize: 13, width: 52, minWidth: 52, maxWidth: 52 }}>{o.ora || '--:--'}</strong>
+                  <span style={{ minWidth: 0, fontSize: 13, fontWeight: 700, color: '#777', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(o.cliente)}</span>
+                  <span style={{ fontSize: 10, fontStyle: 'italic', color: '#999' }}>storico</span>
                 </div>
               ))}
               {errore && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginTop: 8 }}>{errore}</div>}
