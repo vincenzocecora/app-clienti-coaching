@@ -143,7 +143,7 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
       <button
         type="button"
         onClick={() => setAperto(true)}
-        style={{ width: '100%', background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer', marginBottom: 12 }}
+        style={{ width: '100%', background: 'linear-gradient(90deg,#8f8f8f 0%,#fff 30%,#fff 70%,#8f8f8f 100%)', color: '#4d0000', border: '1px solid #fff', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer', marginBottom: 12 }}
       >
         DATABASE ALIMENTI
       </button>

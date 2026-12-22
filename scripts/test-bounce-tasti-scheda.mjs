@@ -15,6 +15,7 @@ const calcolatrice = leggi('components/CalcolatriceMacro.js');
 const generatore = leggi('components/GeneratoreAlimentare.js');
 const giornateSalvate = leggi('components/GiornateSalvate.js');
 const registrati = leggi('app/registrati/page.js');
+const login = leggi('app/login/page.js');
 const campanella = leggi('components/CampanellaNotifiche.js');
 const alimentazione = leggi('components/AlimentazioneUnica.js');
 
@@ -66,6 +67,7 @@ assert.equal((generatore.match(/data-bounce="1"/g) || []).length, 3, 'tre tasti 
 assert.ok(giornateSalvate.includes('<button type="button" data-bounce="1" aria-label={`Salva diario ${etichetta.toLowerCase()}`}'), 'calendari OGGI/DATA giornate salvate bounce comune');
 assert.equal((giornateSalvate.match(/data-bounce="1"/g) || []).length, 1, 'unico template IconaDiario per OGGI/DATA in entrambe le sezioni');
 assert.ok(registrati.includes('<button type="submit" data-bounce="1" className="btn" disabled={caricamento}>'), 'submit Registrati bounce comune');
+assert.ok(login.includes('<button type="submit" data-bounce="1" className="btn" disabled={caricamento}>') && login.includes('<Link href="/info" data-bounce="1" className="btn tasto-info-login"'), 'Accedi e INFO login bounce comune');
 for (const [nome, sorgente] of [['scheda', scheda], ['calcolatrice', calcolatrice], ['generatore', generatore], ['giornate salvate', giornateSalvate], ['registrati', registrati]]) {
   assert.ok(!sorgente.includes("classList.add('tasto-bounce')") && !sorgente.includes('tasto-bounce'), `${nome} senza bounce locale`);
 }

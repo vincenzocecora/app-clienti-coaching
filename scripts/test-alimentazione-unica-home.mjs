@@ -16,9 +16,11 @@ const home = leggi('app/cliente/page.js');
 const scheda = leggi('app/cliente/scheda/[id]/page.js');
 const componente = leggi('components/AlimentazioneUnica.js');
 const consigli = leggi('components/ConsigliDatabase.js');
+const databaseAlimenti = leggi('components/DatabaseAlimenti.js');
 const generatore = leggi('components/GeneratoreAlimentare.js');
 const css = leggi('app/globals.css');
 const info = leggi('app/info/page.js');
+const login = leggi('app/login/page.js');
 
 const schede = [
   {
@@ -98,13 +100,18 @@ assert.ok(componente.includes("fontSize: 15") && componente.includes("transform:
 assert.ok(home.includes('testo-sfumato-home testo-sfumato-home-centrato') && home.includes('VINCENZO CECORA') && home.includes('NATURAL BODYBUILDING') && home.includes('Prossimo check:'), 'scritte HOME sotto logo sfumate');
 assert.ok(home.includes('testo-sfumato-home-sinistra-destra') && home.includes('Programmazioni</span>'), 'titolo Programmazioni sinistra grigio destra bianco');
 assert.ok(componente.includes('titolo-alimentazione testo-sfumato-home-sinistra-destra'), 'titolo Alimentazione sinistra grigio destra bianco');
-assert.ok(css.includes('.home-trasparente .testo-sfumato-home{') && css.includes('background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important;-webkit-background-clip:text!important'), 'sfumatura propria ristretta a ogni scritta HOME');
+assert.ok(css.includes('.home-trasparente .testo-sfumato-home,.pagina-login .testo-sfumato-login{') && css.includes('background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important;-webkit-background-clip:text!important'), 'sfumatura propria ristretta a ogni scritta HOME');
 assert.ok(css.includes('.home-trasparente .testo-sfumato-home-sinistra-destra{') && css.includes('background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 45%,#fff 100%)!important;-webkit-background-clip:text!important'), 'titoli Programmazioni e Alimentazione sfumano prima nel bianco');
 assert.ok(info.includes('tasto-info-fascio tasto-info-fascio-chi-sono') && info.includes('tasto-info-fascio tasto-info-fascio-panoramica'), 'fascio solo nei tasti INFO');
 assert.ok(css.includes("points='43,0 57,0 79,100 21,100'") && css.includes("points='20,0 80,0 100,100 0,100'") && css.includes('feGaussianBlur stdDeviation=\'3.5\'') && !css.includes('tasto-info-fascio-chi-sono::before{clip-path') && css.includes('filter:blur(7px)!important'), 'fascio INFO stretto alto diagonale linea grigia meno dura');
 assert.ok(css.includes('a.tasto-info-fascio{position:relative!important;overflow:hidden!important;isolation:isolate!important;background:linear-gradient(90deg,#8f8f8f 0%,#b8b8b8 50%,#8f8f8f 100%)!important'), 'fuori fascio tasti INFO meno illuminati');
 assert.ok(css.includes('a.tasto-info-fascio>span{position:relative!important;z-index:1!important;color:#4d0000!important;-webkit-text-fill-color:#4d0000!important}'), 'testi Chi sono e Panoramica APP bordeaux leggibili sopra il fascio');
 assert.equal((info.match(/testo-sfumato-info/g) || []).length, 5, 'scritte INFO sfumate: intestazione e INFO');
+assert.equal((login.match(/testo-sfumato-login testo-sfumato-login-centrato/g) || []).length, 6, 'login: nome, Natural, APP COACHING, Dott e testi sotto tasti sfumati HOME');
+assert.ok(css.includes('.home-trasparente .testo-sfumato-home,.pagina-login .testo-sfumato-login{') && css.includes('background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important'), 'login riusa sfumatura scritture HOME');
+assert.ok(login.includes('<h1>Accedi</h1>') && login.includes('<label htmlFor="email">Email</label>') && login.includes('<label htmlFor="password">Password</label>') && css.includes('.pagina-login .login-card label { color: #fff; -webkit-text-fill-color: #fff; }'), 'Accedi Email Password bianchi senza sfumatura');
+assert.ok(css.includes('.pagina-login form button.btn{background:linear-gradient(90deg,#8f8f8f 0%,#fff 30%,#fff 70%,#8f8f8f 100%)!important;color:#4d0000!important;border:1px solid #fff!important}'), 'tasto Accedi grigio lati bianco centro testo bordeaux contorno bianco');
+assert.ok(login.includes('className="btn tasto-info-login"') && login.includes("width: '50%'") && css.includes('.pagina-login .login-card a.tasto-info-login{background:var(--gradiente-bordeaux)!important;color:#fff!important;border:1px solid #fff!important}'), 'INFO login bordeaux radiale HOME metà larghezza contorno bianco');
 assert.ok(css.includes('.pagina-login .testo-sfumato-info{') && css.includes('background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important;-webkit-background-clip:text!important'), 'scritte INFO grigio lati bianco centro');
 assert.ok(info.includes('<Link href="/login">Torna ad Home</Link>') && info.includes('<Contatti chiaro centro />') && !info.includes('testo-sfumato-info" style={{ margin'), 'Torna ad Home e contatti INFO invariati');
 assert.ok(home.includes('didascalia-programmazioni') && css.includes('.didascalia-programmazioni,.home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#c7c7c7!important}'), 'didascalie Programmazioni e Alimentazione grigio chiaro');
@@ -147,6 +154,7 @@ assert.ok(componente.includes('<CalcolatriceMacro dati={dati} schedeCliente={sch
 assert.ok(componente.includes('<ConsigliDatabase dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} />'), 'Consigli e Database unico con alimenti condivisi');
 assert.ok(componente.includes("{sezione !== 'consigli' && ("), 'Consigli senza nome/data sotto la barra');
 assert.ok(consigli.includes('<DatabaseAlimenti dati={dati} chiaveCondivisa={chiaveCondivisa} onAlimentiPersonalizzati={onAlimentiPersonalizzati} />'), 'Database alimenti in Consigli e Database');
+assert.ok(databaseAlimenti.includes("background: 'linear-gradient(90deg,#8f8f8f 0%,#fff 30%,#fff 70%,#8f8f8f 100%)', color: '#4d0000', border: '1px solid #fff'") && databaseAlimenti.includes('DATABASE ALIMENTI'), 'tasto DATABASE ALIMENTI grigio-bianco-grigio come Accedi login');
 assert.ok(consigli.includes('NOTE GENERALI E CONSIGLI') && consigli.includes('MIGLIORI ALIMENTI CONSIGLIATI PER IL RAGGIUNGIMENTO DEI MACRO E DELLE KCAL'), 'contenuto Consigli spostato intero');
 assert.equal((componente.match(/onSalvaGiornata=\{salvaGiornataSalvata\}/g) || []).length, 2, 'giornate salvate condivise entrambe');
 assert.ok(componente.includes("accoda({"), 'coda offline propagazione');
