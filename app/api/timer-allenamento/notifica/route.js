@@ -8,14 +8,15 @@ import {
 } from '../../../../lib/notifica-timer-allenamento';
 
 // POST /api/timer-allenamento/notifica
-// { azione: 'programma'|'annulla', chiave, dispositivoId, scadenzaAt }
+// { azione: 'programma'|'annulla'|'suonato', chiave, dispositivoId, scadenzaAt }
 // Percorso separato push fine recupero (punto 21): programma la
-// riga dedicata alla scadenza del timer e la annulla solo a
-// pausa/reset/cambio PRIMA della scadenza. A scadenza push/banner
-// arriva comunque anche se i beep in app suonano (nessuna azione
-// suonato). L'invio e' del cron dedicato; qui nessuna push parte e
-// campanella/numerino/chat non sono toccati. Cliente e coach
-// approvati, solo righe proprie (RLS account_id = auth.uid()).
+// riga dedicata, la annulla a pausa/reset/cambio PRIMA della
+// scadenza e la chiude 'suonato-in-app' con ack dedicata se a
+// scadenza l'app era in primo piano e ha suonato in app (nessuna
+// push/banner). Background/sospesa/chiusa: nessuna ack, cron
+// invia push+banner. Qui nessuna push parte e campanella/
+// numerino/chat non sono toccati. Cliente e coach approvati,
+// solo righe proprie (RLS account_id = auth.uid()).
 export const dynamic = 'force-dynamic';
 export const maxDuration = 15;
 
@@ -60,7 +61,7 @@ async function gestisci(req) {
   const azione = String(body?.azione || '');
   const chiave = String(body?.chiave || '');
   const dispositivoId = String(body?.dispositivoId || '');
-  if (!['programma', 'annulla'].includes(azione)
+  if (!['programma', 'annulla', 'suonato'].includes(azione)
     || !dispositivoNotificheValido(dispositivoId)
     || (azione !== 'annulla' && !uuidValido(chiave))
     || (chiave && !uuidValido(chiave))) {
@@ -75,9 +76,38 @@ async function gestisci(req) {
     return programma({ user, profile, admin, utente, chiave, dispositivoId, scadenzaMs });
   }
 
+  // Ack foreground: transizione atomica programmata/invio ->
+  // suonato-in-app sulla sola chiave propria. Se il cron ha gia'
+  // vinto la decisione atomica d'invio (stato inviata) aggiorna
+  // zero righe e il client smette di riprovare. Scadenza ammessa
+  // appena passata o entro pochi secondi (orologio telefono).
+  if (azione === 'suonato') {
+    const scadenzaMs = Date.parse(String(body?.scadenzaAt || ''));
+    if (!Number.isFinite(scadenzaMs)
+      || scadenzaMs > Date.now() + 10 * 1000
+      || scadenzaMs < Date.now() - 10 * 60 * 1000) {
+      return NextResponse.json({ errore: 'Scadenza timer non valida.' }, { status: 400 });
+    }
+    const esitoAck = await conRipiegoAdmin(utente, admin, (client) => client
+      .from(TABELLA_NOTIFICA_TIMER)
+      .update({ stato: 'suonato-in-app', updated_at: new Date().toISOString() })
+      .eq('account_id', user.id)
+      .eq('dispositivo_id', dispositivoId)
+      .eq('chiave', chiave)
+      .in('stato', ['programmata', 'invio'])
+      .select(COLONNE));
+    if (esitoAck.error) return erroreDb(esitoAck.error);
+    return NextResponse.json({
+      ok: true,
+      stato: 'suonato-in-app',
+      aggiornate: (esitoAck.data || []).length,
+    });
+  }
+
   // Annulla solo righe attive proprie con scadenza FUTURA:
-  // pausa/reset dopo la scadenza (finito che suona/lampeggia) non
-  // devono fermare push/banner dovuta. Con chiave, solo quella
+  // pausa/reset background dopo la scadenza non devono fermare
+  // push/banner dovuta; pausa dopo ack foreground trova riga gia'
+  // suonato-in-app e non la riapre. Con chiave, solo quella
   // scadenza (un annullamento tardivo non cancella un timer nuovo).
   const nuovoStato = 'annullata';
   const esito = await conRipiegoAdmin(utente, admin, (client) => {
@@ -126,8 +156,8 @@ async function programma({ user, profile, admin, utente, chiave, dispositivoId, 
   for (let tentativo = 0; tentativo < 2; tentativo += 1) {
     // Una sola riga attiva per dispositivo: il nuovo avvio annulla
     // la precedente solo se ancora futura (cambio/ripresa). Se la
-    // precedente e' gia' scaduta e push/banner non e' ancora
-    // partita, non si annulla: l'inserimento puo' fallire per
+    // precedente background e' gia' scaduta e push/banner non e'
+    // ancora partita, non si annulla: l'inserimento puo' fallire per
     // l'indice unico e il client riprova finche' il cron la invia,
     // poi la nuova programmazione entra senza doppia push.
     const annullaPrecedenti = await conRipiegoAdmin(utente, admin, (client) => client

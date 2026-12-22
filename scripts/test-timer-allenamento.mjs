@@ -21,7 +21,7 @@ assert.equal(normalizzaTimerSalvato({ minuti: 1, secondi: 25 }, adesso).secondi,
 // Scaduto ad app chiusa: resta finito, non si perde né riparte.
 assert.deepEqual(
   normalizzaTimerSalvato({ minuti: 2, secondi: 30, stato: 'in-corso', scadenza: adesso - 1 }, adesso),
-  { minuti: 2, secondi: 30, stato: 'finito', scadenza: null, rimastiMs: 0, posizionePopup: 'basso' },
+  { minuti: 2, secondi: 30, stato: 'finito', scadenza: null, rimastiMs: 0, posizionePopup: 'basso', suonatoInApp: false, finitoInPrimoPiano: false, scadenzaFinito: adesso - 1 },
 );
 assert.equal(normalizzaTimerSalvato({ minuti: 99, secondi: 7, stato: 'boh' }, adesso).minuti, 10);
 assert.equal(normalizzaTimerSalvato(null, adesso).minuti, 1);
@@ -121,10 +121,11 @@ assert.ok(!componente.includes("background: '#fff', borderRadius: 6"), 'vecchio 
 console.log('test-timer-allenamento ok');
 
 // Punto 21: reload durante il countdown riprogramma i beep alla
-// scadenza salvata. Push+banner comunque: nessuna ack del suono.
+// scadenza salvata. Primo piano+suono = ack, background = push.
 assert.match(lib, /riprogrammaBeepCountdown/);
 assert.match(lib, /Reload durante il countdown/);
-assert.equal(lib.includes('suonatoInApp'), false);
+assert.match(lib, /suonatoInApp: finitoInPrimoPiano && suonato/);
+assert.match(lib, /visibilityState === 'visible'/);
 // Pausa sul finito: pop-up visibile sull'ultimo countdown
 // selezionato (01:30), pronto play, non 00:00.
 assert.match(lib, /rimastiMs: \(stato\.minuti \* 60 \+ stato\.secondi\) \* 1000/);
