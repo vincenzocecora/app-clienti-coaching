@@ -68,11 +68,8 @@ assert.ok(editorPagina.includes('<ConfermaCentrale') && editorPagina.includes('o
 // Pop-up complessi: un solo dialog, classi proprie per struttura e
 // tasti, classi comuni solo per titolo nero grassetto/sottotitolo
 // grigio; nessun attributo duplicato nel calendario.
-assert.equal((calendario.match(/role="dialog"/g) || []).length, 1, 'calendario coach un solo dialog');
-assert.ok(calendario.includes('className="popup-calendario-coach"'), 'calendario coach classe propria');
-assert.ok(calendario.includes('className="popup-centrale-titolo"'), 'calendario coach titolo nero grassetto');
-assert.ok(calendario.includes('className="popup-centrale-sottotitolo"'), 'calendario coach sottotitolo grigio');
-assert.ok(!calendario.includes('popup-centrale-riquadro') && !calendario.includes('popup-centrale-annulla'), 'calendario coach struttura/tasti propri');
+assert.equal((calendario.match(/role="dialog"/g) || []).length, 0, 'calendario coach senza dialog cambia data');
+assert.ok(!calendario.includes('popup-calendario-coach') && !calendario.includes('popupData'), 'pop-up cambia data eliminato');
 assert.equal((editorPagina.match(/role="dialog"/g) || []).length, 1, 'editor un solo dialog proprio (Invia)');
 assert.ok(editorPagina.includes('className="popup-invia-coach"'), 'Invia classe propria');
 assert.equal((editorPagina.match(/className="popup-centrale-titolo"/g) || []).length, 2, 'Invia titoli nero grassetto');

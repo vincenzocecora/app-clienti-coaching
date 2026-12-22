@@ -2,7 +2,7 @@
 // calendario a sinistra, swipe mese-mese, click data -> elenco giorno
 // orario a sinistra con scroll 30 minuti diretto sul tasto come
 // nella barra di aggiunta, destra
-// tasto calendario cerchietto (pop-up cambia data con elenco del
+// tasto calendario cerchietto (spostamento calendario base con elenco del
 // giorno, orario a sinistra) e tasto X elimina con conferma sul
 // posto; aggiungi senza selezione giorno sotto (cliente aggiunto
 // nel giorno selezionato sopra) con ricerca libera/suggerimenti
@@ -58,7 +58,7 @@ assert.ok(coach.includes("eq('nome_normalizzato', normalizzaNomeCalendario(nomeM
 
 // Swipe dito mese-mese + frecce, click data, elenco orario a sinistra.
 assert.ok(calendario.includes('useSwipeMese(cambiaMese)'), 'swipe mese unico coach');
-assert.ok(calendario.includes('useSwipeMese(spostaPopupMese)'), 'swipe mese unico popup cambia data');
+assert.ok(!calendario.includes('useSwipeMese(spostaPopupMese)'), 'niente secondo swipe pop-up');
 assert.ok(calendario.includes("touchAction: 'pan-y'"), 'scroll verticale libero durante swipe');
 assert.ok(calendario.includes('swipeMese.clickBloccato()'), 'click dopo swipe non seleziona giorno');
 assert.ok(calendario.includes('setGiornoSel(iso);'), 'click data seleziona il giorno');
@@ -66,7 +66,7 @@ assert.ok(calendario.indexOf('testo={oraLocale[a.cliente.id]') < calendario.inde
 
 // Pull-to-refresh nella zona calendario: la card non lo blocca
 // più; restano esclusi solo tasti orario (scroll verticale sul
-// tasto), elenchi interni scorrevoli e pop-up cambia data. Lo
+// tasto) ed elenchi interni scorrevoli. Lo
 // swipe mese-mese orizzontale non lo attiva (serve gesto
 // verticale dominante dalla cima), scroll pagina invariato.
 assert.ok(calendario.includes('<div className="card calendario-coach">'), 'pull-refresh attivo sulla zona calendario');
@@ -76,7 +76,7 @@ assert.ok(pullRefresh.includes('Math.abs(dy) > Math.abs(dx)'), 'pull-refresh sol
 assert.ok(calendario.includes("aria-label={etichetta || \"Orario check"), 'tasto orario presente');
 assert.ok(calendario.slice(calendario.indexOf('function TastoOrarioScroll'), calendario.indexOf('// Calendario appuntamenti')).includes('data-no-pull-refresh'), 'scroll orario sul tasto senza pull-refresh');
 assert.ok(calendario.includes("maxHeight: 260, overflowY: 'auto'"), 'elenchi interni scorrevoli presenti');
-assert.ok(calendario.includes('aria-label="Cambia data appuntamento"\n            data-no-pull-refresh'), 'pop-up cambia data senza pull-refresh');
+assert.ok(!calendario.includes('Cambia data appuntamento'), 'pop-up cambia data eliminato');
 
 // Pull-refresh con calendario aperto: prima del reload si salvano
 // apertura, mese visualizzato e giorno selezionato in
@@ -108,7 +108,7 @@ assert.ok(refreshPagina.indexOf("window.dispatchEvent(new CustomEvent('prima-pul
 // uguale alla barra di aggiunta (stesso componente, 30 minuti per
 // scatto, salvataggio/switch cliente dopo 5 secondi dall'ultimo
 // cambio orario); destra tasto calendario
-// con cerchietto (pop-up cambia data) e tasto X con piccolo
+// con cerchietto (modalità spostamento calendario base) e tasto X con piccolo
 // pop-up di rimozione sul posto, niente rigo sotto.
 assert.ok(calendario.includes('aria-label={`Modifica orario ${nomeCliente(a.cliente)}`}'), 'pop-up orario fissato sul posto');
 assert.equal(calendario.split('<TastoOrarioScroll').length - 1, 1, 'scroll solo nuovo appuntamento');
@@ -136,33 +136,20 @@ assert.ok(!calendario.includes('Rimuovere questo appuntamento?'), 'niente rigo d
 assert.ok(!calendario.includes('>Modifica</button>'), 'niente menu Modifica sotto la riga');
 assert.ok(!calendario.includes('type="time"'), 'niente campo orario libero');
 
-// Pop-up cambia data: calendario mese swipe/frecce. Primo tocco
-// giorno: mostra solo elenco di quel giorno, cliente non spostato;
-// secondo tocco sullo stesso giorno: salva (sync scheda/ombra) e
-// chiude. Tocco su giorno diverso riparte dal primo tocco per quel
-// giorno. Niente Conferma/Annulla; X o fuori chiude senza salvare.
-assert.ok(calendario.includes('aria-label="Cambia data appuntamento"'));
-assert.ok(calendario.includes('>Cambia data</strong>'));
-assert.ok(calendario.includes('Appuntamenti di {titoloGiorno(popupData.dataSel).toLowerCase()}'), 'elenco giorno scelto nel pop-up');
-assert.ok(calendario.includes("dataSel: a.data, dataPronta: ''"), 'apertura pop-up: nessun giorno pronto al salvataggio');
-assert.ok(calendario.includes("if (popupData.dataPronta !== iso) { setPopupData((v) => ({ ...v, dataSel: iso, dataPronta: iso })); setErrore(''); return; }"), 'primo tocco/giorno diverso: solo elenco, nessuno spostamento');
-assert.ok(calendario.includes("salva(a, iso, a.ora || '', () => setPopupData(null))"), 'secondo tocco stesso giorno salva e chiude, sync scheda');
-assert.ok(!calendario.includes('if (iso === a.data) { setPopupData(null); return; }'), 'vecchio tocco singolo PR586 sostituito');
-assert.ok(calendario.includes("dataPronta: '' } : v));"), 'swipe/frecce mese azzerano il giorno pronto');
-assert.ok(calendario.includes("boxShadow: iso === popupData.dataPronta ? 'inset 0 0 0 2px #fff' : undefined"), 'stato primo tocco visibile senza cambiare grafica/layout');
+// Spostamento sul calendario base, pop-up Cambia data eliminato:
+// icona attiva modalità, primo tocco giorno lista, secondo stesso
+// giorno salva sync/ombra ed esce, giorno diverso riparte, annulla
+// chiaro, swipe/frecce azzerano giorno pronto.
+assert.ok(!calendario.includes('popupData') && !calendario.includes('createPortal'), 'pop-up cambia data e codice relativo eliminati');
+assert.ok(calendario.includes('const [spostamento, setSpostamento] = useState(null)'), 'modalità spostamento calendario base');
+assert.ok(calendario.includes("setSpostamento({ appuntamento: { ...a, ora }, dataPronta: '' })"), 'icona attiva modalità nessun giorno pronto');
+assert.ok(calendario.includes("if (spostamento.dataPronta !== iso) { setSpostamento((v) => (v ? { ...v, dataPronta: iso } : v)); setErrore(''); return; }"), 'primo tocco/giorno diverso solo lista');
+assert.ok(calendario.includes("salva(spostamento.appuntamento, iso, spostamento.appuntamento.ora || '', () => setSpostamento(null))"), 'secondo tocco salva sync/ombra ed esce modalità');
+assert.ok(calendario.includes('>Annulla spostamento</button>'), 'annulla modalità chiaro');
+assert.ok(calendario.includes("setSpostamento((v) => (v ? { ...v, dataPronta: '' } : v))"), 'cambio mese azzera giorno pronto');
+assert.ok(calendario.includes("boxShadow: spostamento?.dataPronta === iso ? 'inset 0 0 0 2px #fff' : undefined"), 'stato primo tocco visibile');
 assert.ok(calendario.includes('tocca di nuovo per spostare qui'), 'stato primo tocco dichiarato');
-const popupCambiaData = calendario.slice(calendario.indexOf('aria-label="Cambia data appuntamento"'));
-assert.ok(!popupCambiaData.includes('>Conferma</button>') && !popupCambiaData.includes('>Annulla</button>'), 'niente Conferma/Annulla nel cambia data');
-assert.ok(popupCambiaData.includes('aria-label="Chiudi"') && popupCambiaData.includes('onClick={() => !salvataggio && setPopupData(null)}'), 'X/fuori chiude senza salvare');
-// Bug tocchi ripetuti senza inserimento: pop-up in portal su body
-// (fuori Tendina/lista/overlay sul posto), tap giorno gestito al
-// pointerup con click sintetico soppresso, griglia senza scroll
-// interno che cancella il tap, salvataggio mai bloccato/invisibile.
-assert.ok(calendario.includes('return createPortal(') && calendario.includes('document.body,'), 'cambia data portal su body');
-assert.ok(calendario.includes('setPopupOra(null); setMenuClienteId(null); setAssocia(null);'), 'apertura cambia data chiude pop-up sul posto');
-assert.ok(popupCambiaData.includes('onPointerUp={(e) => {') && popupCambiaData.includes('clickGiornoPopupGestitoRef.current = { iso, fino: Date.now() + 700 }'), 'tap giorno pointerup, click sintetico soppresso');
-assert.ok(popupCambiaData.includes("touchAction: 'none'"), 'griglia cambia data senza scroll che cancella tap');
-assert.ok(calendario.includes('} finally {') && calendario.includes('Errore: appuntamento non salvato. Controlla la connessione e tocca di nuovo il giorno.'), 'salvataggio sbloccato ed errore visibile nel pop-up');
+assert.ok(calendario.includes('} finally {') && calendario.includes('Errore: appuntamento non salvato. Controlla la connessione e tocca di nuovo il giorno.'), 'salvataggio sbloccato ed errore visibile');
 
 // Aggiungi: nessuna selezione giorno sotto, cliente aggiunto nel
 // giorno selezionato sopra; ricerca nome + orario preset 09:00 +
@@ -405,7 +392,7 @@ assert.ok(calendario.includes("background: '#e6e6e6', border: '1px solid #b4b4b4
 // lunghezza del nome non cambia larghezza o altezza dei riquadri;
 // voci elenco/suggerimenti stessa altezza con testo su una riga.
 assert.ok(calendario.includes("gridTemplateColumns: 'repeat(7, minmax(0, 1fr))'"), 'colonne giorni uguali');
-assert.equal((calendario.match(/stileCellaVuota/g) || []).length, 3, 'celle vuote omogenee in calendario e pop-up');
+assert.equal((calendario.match(/stileCellaVuota/g) || []).length, 2, 'celle vuote omogenee solo calendario base');
 assert.ok(calendario.includes("background: '#f2f2f2', border: '1px solid #e3e3e3'"), 'cella vuota grigio chiarissimo');
 assert.ok(calendario.includes('height: 40, minHeight: 40, maxHeight: 40'), 'celle giorno stessa altezza');
 assert.ok(calendario.includes("gridTemplateColumns: '36px minmax(0, 1fr) 58px 36px'"), 'riga aggiunta colonne fisse');
@@ -414,7 +401,6 @@ assert.ok(calendario.includes('height: 36, minHeight: 36, maxHeight: 36'), 'riqu
 assert.ok(calendario.includes('width: 58, minWidth: 58, maxWidth: 58'), 'orari stessa larghezza');
 assert.ok(!calendario.includes("flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6'"), 'nome non più dimensionato dal contenuto');
 assert.ok(calendario.includes('height: 48, minHeight: 48, maxHeight: 48'), 'voci elenco stessa altezza');
-assert.ok(calendario.includes("gridTemplateColumns: '52px minmax(0, 1fr)'"), 'elenco pop-up orario/nome fissi');
 
 // Sync editor -> calendario (regola Vincenzo): cambiando
 // data/orario del check in editor la vecchia riga solo-calendario
