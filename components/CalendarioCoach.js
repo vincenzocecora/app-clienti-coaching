@@ -3,12 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   appuntamentiAttiviCalendario, appuntamentiCalendario, celleMese, clientiCalendario, dataIsoValida,
-  isoDaData, oraValida, ORARI_MEZZORA, promemoriaGiaInviato,
+  isoDaData, ORARI_MEZZORA, promemoriaGiaInviato,
   nomeCalendarioValido, ombreCalendario, suggerimentiClientiCalendario, spostaMese,
 } from '../lib/calendario-coach';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { useSwipeMese } from '../lib/swipe-mese-calendario';
+import {
+  avviaSpostamentoCalendario, cambiaMeseSpostamento, normalizzaOraCalendario, toccoGiornoSpostamento,
+} from '../lib/calendario-coach-percorso';
 
 const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
 // Vista del calendario in memoria di modulo: a tendina chiusa il
@@ -294,7 +297,7 @@ export default function CalendarioCoach({
     ], { duration: 260, easing: 'ease' });
     setMeseVista((v) => spostaMese(v.anno, v.mese, delta));
     setMenuClienteId(null); setConfermaEliminaId(null); setAssocia(null);
-    setSpostamento((v) => (v ? { ...v, dataPronta: '' } : v));
+    setSpostamento((v) => cambiaMeseSpostamento(v));
   };
 
   // Swipe dito mese-mese unico (lib/swipe-mese-calendario):
@@ -327,22 +330,26 @@ export default function CalendarioCoach({
 
   const salva = async (voce, data, ora, dopo) => {
     if (!voce) { setErrore('Scegli il cliente dai suggerimenti o inserisci nome e cognome solo nel calendario.'); return false; }
-    if (!dataIsoValida(data)) { setErrore('Scegli una data valida.'); return false; }
-    if (!oraValida(ora)) { setErrore("Scegli anche l'orario."); return false; }
+    if (data && !dataIsoValida(data)) { setErrore('Scegli una data valida.'); return false; }
+    // Orario storico normalizzato; senza orario preset 09:00
+    // come la riga di aggiunta, mai vicolo cieco nello spostamento.
+    const oraEffettiva = normalizzaOraCalendario(ora) || (data ? '09:00' : '');
     setErrore(''); setSalvataggio(true);
-    let ok = false;
+    let esito = null;
     try {
-      ok = await onSalvaCheck(voce, { data, ora });
+      esito = await onSalvaCheck(voce, { data, ora: oraEffettiva });
     } catch (e) {
-      ok = false;
+      esito = { ok: false, messaggio: `Errore: appuntamento non salvato. ${e?.message || 'Causa sconosciuta.'} Tocca di nuovo il giorno.` };
     } finally {
       // Mai giorni disabilitati per sempre: anche se il salvataggio
       // lancia un errore, lo stato si sblocca e si può riprovare.
       setSalvataggio(false);
     }
+    const ok = esito === true || esito?.ok === true;
     if (!ok) {
-      // Errore visibile sotto il calendario base.
-      setErrore('Errore: appuntamento non salvato. Controlla la connessione e tocca di nuovo il giorno.');
+      // Causa reale visibile sotto il calendario base, mai un
+      // generico falso problema di connessione.
+      setErrore(esito?.messaggio || 'Errore: appuntamento non salvato. Tocca di nuovo il giorno.');
     }
     if (ok) {
       setGiornoSel(data);
@@ -403,9 +410,16 @@ export default function CalendarioCoach({
   const elimina = async (appuntamento) => {
     annullaOraInAttesa(appuntamento.cliente.id);
     setErrore(''); setSalvataggio(true);
-    const ok = await onSalvaCheck(appuntamento, { data: '', ora: '' });
-    setSalvataggio(false);
-    if (ok) { setConfermaEliminaId(null); setMenuClienteId(null); }
+    let esito = null;
+    try {
+      esito = await onSalvaCheck(appuntamento, { data: '', ora: '' });
+    } catch (e) {
+      esito = { ok: false, messaggio: `Errore: appuntamento non eliminato. ${e?.message || 'Causa sconosciuta.'}` };
+    } finally {
+      setSalvataggio(false);
+    }
+    if (esito === true || esito?.ok === true) { setConfermaEliminaId(null); setMenuClienteId(null); }
+    else setErrore(esito?.messaggio || 'Errore: appuntamento non eliminato. Riprova.');
   };
 
   // X sull'ombra: elimina solo la riga storico, conferma sul
@@ -413,10 +427,10 @@ export default function CalendarioCoach({
   const eliminaOmbra = async (ombra) => {
     if (!onEliminaOmbra) return;
     setErrore(''); setSalvataggio(true);
-    const ok = await onEliminaOmbra(ombra);
+    const esito = await onEliminaOmbra(ombra);
     setSalvataggio(false);
-    if (ok) setConfermaEliminaOmbraId(null);
-    else setErrore('Errore: ombra non eliminata. Controlla la connessione e riprova.');
+    if (esito === true || esito?.ok) setConfermaEliminaOmbraId(null);
+    else setErrore(esito?.messaggio || 'Errore: ombra non eliminata. Riprova.');
   };
 
   // Associazione manuale nome inserito -> cliente dell'elenco:
@@ -424,9 +438,10 @@ export default function CalendarioCoach({
   // posto (il suo check verrebbe sostituito da questo appuntamento).
   const associaCliente = async (appuntamento, voce) => {
     setErrore(''); setSalvataggio(true);
-    const ok = await onAssociaCheck(appuntamento, voce);
+    const esito = await onAssociaCheck(appuntamento, voce);
     setSalvataggio(false);
-    if (ok) { setAssocia(null); setMenuClienteId(null); }
+    if (esito === true || esito?.ok) { setAssocia(null); setMenuClienteId(null); }
+    else setErrore(esito?.messaggio || 'Errore: appuntamento non associato. Riprova.');
   };
   const scegliAssociazione = (appuntamento, voce) => {
     const checkDiverso = dataIsoValida(voce.data)
@@ -478,8 +493,10 @@ export default function CalendarioCoach({
               if (swipeMese.clickBloccato() || salvataggio) return;
               setGiornoSel(iso); setMenuClienteId(null); setConfermaEliminaId(null); setAssocia(null);
               if (!spostamento) return;
-              if (spostamento.dataPronta !== iso) { setSpostamento((v) => (v ? { ...v, dataPronta: iso } : v)); setErrore(''); return; }
-              salva(spostamento.appuntamento, iso, spostamento.appuntamento.ora || '', () => setSpostamento(null));
+              const tocco = toccoGiornoSpostamento(spostamento, iso);
+              setSpostamento(tocco.spostamento);
+              if (tocco.azione === 'lista') { setErrore(''); return; }
+              salva(spostamento.appuntamento, tocco.data, spostamento.appuntamento.ora || '', () => setSpostamento(null));
             }}
             aria-label={spostamento?.dataPronta === iso ? `${titoloGiorno(iso)}, tocca di nuovo per spostare qui` : titoloGiorno(iso)}
             aria-pressed={iso === giornoSel}
@@ -705,7 +722,7 @@ export default function CalendarioCoach({
               onClick={async () => {
                 if (spostamento?.appuntamento?.cliente?.id === a.cliente.id) { setSpostamento(null); setErrore(''); return; }
                 const ora = await completaOraInAttesa(a);
-                setSpostamento({ appuntamento: { ...a, ora }, dataPronta: '' });
+                setSpostamento(avviaSpostamentoCalendario({ ...a, ora }));
                 setPopupOra(null); setMenuClienteId(null); setAssocia(null); setConfermaEliminaId(null); setConfermaEliminaOmbraId(null); setPosizioneConfermaElimina(null); setErrore('');
                 grigliaMeseRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}

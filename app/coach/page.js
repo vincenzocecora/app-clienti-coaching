@@ -23,7 +23,8 @@ import { useChiusuraClickFuori } from '../../lib/chiusura-click-fuori';
 import { motivoPushNonConsegnata } from '../../lib/testo-errori-push';
 import { fetchAutenticata } from '../../lib/sessione-api';
 import { controllaNotificaCoachCheck20 } from '../../lib/notifica-coach-check-20-client';
-import { dataIsoValida, nomeCalendarioValido, normalizzaNomeCalendario, oraValida } from '../../lib/calendario-coach';
+import { dataIsoValida, oraValida } from '../../lib/calendario-coach';
+import { salvaAppuntamentoCalendarioCoach } from '../../lib/calendario-coach-percorso';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 import { impostaNumerino } from '../../lib/numerino-client';
 import {
@@ -1151,7 +1152,7 @@ export default function Coach() {
   // riga storico salvata. Prossimo check attivo/passato, scheda
   // e notifiche mai toccati; non ricompare al refresh.
   const eliminaOmbraCalendario = async (ombra) => {
-    if (!ombra?.data || !ombra?.nome_calendario) return false;
+    if (!ombra?.data || !ombra?.nome_calendario) return { ok: false, messaggio: 'Errore: ombra non valida.' };
     const tombstone = {
       cliente_id: ombra.cliente_id || null,
       nome_calendario: ombra.nome_calendario,
@@ -1163,222 +1164,90 @@ export default function Coach() {
       .insert(tombstone)
       .select('*')
       .maybeSingle();
-    if (error && error.code !== '23505') return false;
+    if (error && error.code !== '23505') return { ok: false, messaggio: `Errore: ombra non eliminata (${error.code || 'errore'}: ${error.message}).` };
     if (!ombra.derivata && ombra.id) {
       const { error: erroreStorico } = await supabase
         .from('storico_appuntamenti_calendario_coach')
         .delete()
         .eq('id', ombra.id);
-      if (erroreStorico) return false;
+      if (erroreStorico) return { ok: false, messaggio: `Errore: ombra non eliminata (${erroreStorico.code || 'errore'}: ${erroreStorico.message}).` };
       setStoricoAppuntamenti((attuali) => attuali.filter((r) => r.id !== ombra.id));
     }
     setOmbreCancellate((attuali) => [...attuali, inserita || tombstone]);
-    return true;
+    return { ok: true, messaggio: 'Ombra storico eliminata.' };
+  };
+  // Salvataggio unico calendario base: logica completa in
+  // lib/calendario-coach-percorso (scheda più recente fresca o
+  // riga solo-calendario, errori specifici). Qui restano solo
+  // aggiornamento stato locale e messaggio.
+  const applicaEsitoCalendario = (esito) => {
+    if (esito.scheda) {
+      setSchede((attuali) => attuali.map((s) => (s.id === esito.scheda.id
+        ? (clienteApertoId(sezioniAperteRef.current) === esito.scheda.cliente_id
+          ? esito.scheda
+          : schedaRiepilogoDaRiga(esito.scheda))
+        : s)));
+    }
+    setAppuntamentiSenzaScheda((attuali) => {
+      const filtrate = attuali.filter((a) => (
+        a.id !== esito.rigaCalendario?.id
+        && a.id !== esito.rigaCalendarioRimossaId
+        && (!esito.rigaCalendarioRimossaClienteId
+          || a.cliente_id !== esito.rigaCalendarioRimossaClienteId)
+        && (!esito.rigaCalendarioRimossaNomeNormalizzato
+          || !(a.cliente_id == null
+            && a.nome_normalizzato === esito.rigaCalendarioRimossaNomeNormalizzato))
+        && (!esito.rigaCalendario?.cliente_id
+          || a.cliente_id !== esito.rigaCalendario.cliente_id)
+        && (!esito.rigaCalendario?.nome_normalizzato
+          || !(a.cliente_id == null
+            && a.nome_normalizzato === esito.rigaCalendario.nome_normalizzato))
+      ));
+      return esito.rigaCalendario ? [...filtrate, esito.rigaCalendario] : filtrate;
+    });
   };
   const salvaCheckCalendario = async (voce, prossimoCheck) => {
-    const clienteId = voce?.cliente?.id;
-    const nomeManuale = nomeCalendarioValido(
-      voce?.nomeManuale || (voce?.manuale ? voce?.cliente?.nome : ''),
-    );
-    if (!clienteId && !nomeManuale) { setMessaggio('Errore: cliente non trovato.'); return false; }
-    const rigaSoloCalendario = voce?.appuntamentoSenzaScheda || null;
-    const rimuoviSenzaScheda = async () => {
-      let query = supabase.from('appuntamenti_calendario_coach').delete();
-      query = rigaSoloCalendario?.id
-        ? query.eq('id', rigaSoloCalendario.id)
-        : query.eq('cliente_id', clienteId);
-      const { error } = await query;
-      if (error) return false;
-      setAppuntamentiSenzaScheda((attuali) => attuali.filter((a) => (
-        rigaSoloCalendario?.id ? a.id !== rigaSoloCalendario.id : a.cliente_id !== clienteId
-      )));
-      return true;
-    };
-    if (!voce.scheda) {
-      if (!prossimoCheck.data) {
-        if (!(await rimuoviSenzaScheda())) {
-          setMessaggio('Errore: appuntamento non eliminato. Controlla la connessione e riprova.');
-          return false;
-        }
-        setMessaggio('Appuntamento eliminato dal calendario.');
-        ricaricaStoricoCalendario();
-        return true;
-      }
-      let salvato; let error;
-      if (nomeManuale) {
-        // Persona non presente/omonimo non registrato: riga solo
-        // calendario con nome e cognome, cliente_id nullo. Se la
-        // stessa persona si registra, il trigger associa la riga.
-        const valori = {
-          cliente_id: null,
-          nome_calendario: nomeManuale,
-          data_check: prossimoCheck.data,
-          ora_check: prossimoCheck.ora,
-          updated_at: new Date().toISOString(),
-        };
-        if (rigaSoloCalendario?.id) {
-          ({ data: salvato, error } = await supabase
-            .from('appuntamenti_calendario_coach')
-            .update(valori).eq('id', rigaSoloCalendario.id).select('*').maybeSingle());
-        } else {
-          const { data: esistente, error: erroreLettura } = await supabase
-            .from('appuntamenti_calendario_coach')
-            .select('*')
-            .is('cliente_id', null)
-            .eq('nome_normalizzato', normalizzaNomeCalendario(nomeManuale))
-            .maybeSingle();
-          if (erroreLettura) error = erroreLettura;
-          else if (esistente?.id) {
-            ({ data: salvato, error } = await supabase
-              .from('appuntamenti_calendario_coach')
-              .update(valori).eq('id', esistente.id).select('*').maybeSingle());
-          } else {
-            ({ data: salvato, error } = await supabase
-              .from('appuntamenti_calendario_coach')
-              .insert(valori).select('*').maybeSingle());
-          }
-        }
-      } else {
-        ({ data: salvato, error } = await supabase
-          .from('appuntamenti_calendario_coach')
-          .upsert({
-            cliente_id: clienteId,
-            nome_calendario: null,
-            data_check: prossimoCheck.data,
-            ora_check: prossimoCheck.ora,
-            updated_at: new Date().toISOString(),
-          }, { onConflict: 'cliente_id' })
-          .select('*')
-          .maybeSingle());
-      }
-      if (error || !salvato || String(salvato.data_check).slice(0, 10) !== prossimoCheck.data || salvato.ora_check !== prossimoCheck.ora) {
-        setMessaggio('Errore: appuntamento non salvato. Controlla la connessione e riprova.');
-        return false;
-      }
-      setAppuntamentiSenzaScheda((attuali) => [
-        ...attuali.filter((a) => a.id !== salvato.id
-          && (nomeManuale
-            ? !(a.cliente_id == null && a.nome_normalizzato === salvato.nome_normalizzato)
-            : a.cliente_id !== clienteId)),
-        salvato,
-      ]);
-      setMessaggio(nomeManuale
-        ? 'Appuntamento salvato solo nel calendario (persona non registrata).'
-        : 'Appuntamento salvato nel calendario (cliente senza programmazione).');
-      ricaricaStoricoCalendario();
-      return true;
-    }
-    // Scheda creata dopo un appuntamento solo-calendario: in
-    // eliminazione la riga solo-calendario va via per prima, così
-    // l'appuntamento non ricompare dal calendario dopo l'azzeramento
-    // della scheda; in salvataggio viene assorbita nella scheda.
-    if (!prossimoCheck.data && voce.appuntamentoSenzaScheda && !(await rimuoviSenzaScheda())) {
-      setMessaggio('Errore: appuntamento non eliminato. Controlla la connessione e riprova.');
-      return false;
-    }
-    const scheda = await leggiSchedaCompleta(voce.scheda);
-    if (!scheda) { setMessaggio('Errore: appuntamento non salvato. Controlla la connessione e riprova.'); return false; }
-    const dati = { ...(scheda.dati || {}), prossimoCheck };
-    const { data: aggiornata, error } = await supabase
-      .from('schede')
-      .update({ dati, updated_at: new Date().toISOString() })
-      .eq('id', scheda.id)
-      .select('*')
-      .maybeSingle();
-    const salvato = aggiornata?.dati?.prossimoCheck;
-    if (error || !aggiornata || salvato?.data !== prossimoCheck.data || salvato?.ora !== prossimoCheck.ora) {
-      setMessaggio('Errore: appuntamento non salvato. Controlla la connessione e riprova.');
-      return false;
-    }
-    if (prossimoCheck.data && voce.appuntamentoSenzaScheda) await rimuoviSenzaScheda();
-    setSchede((attuali) => attuali.map((s) => (s.id === aggiornata.id ? (clienteApertoId(sezioniAperteRef.current) === aggiornata.cliente_id ? aggiornata : schedaRiepilogoDaRiga(aggiornata)) : s)));
-    setMessaggio(prossimoCheck.data ? 'Appuntamento salvato e sincronizzato con la scheda.' : 'Appuntamento eliminato anche dalla scheda.');
-    ricaricaStoricoCalendario();
-    return true;
+    const esito = await salvaAppuntamentoCalendarioCoach({ supabase, voce, prossimoCheck });
+    if (esito.ok) applicaEsitoCalendario(esito);
+    setMessaggio(esito.messaggio);
+    if (esito.ok) ricaricaStoricoCalendario();
+    return esito;
   };
 
-  // Associazione manuale dal calendario: il nome inserito a mano
-  // (riga solo-calendario senza cliente_id) viene associato al
-  // cliente scelto dai suggerimenti. Con scheda l'appuntamento
-  // scrive prossimoCheck sulla programmazione più recente (sync
-  // scheda/editor/promemoria) e la riga manuale viene rimossa;
-  // senza scheda la riga passa sotto quel cliente, nessuna scheda
-  // creata. Se il cliente aveva già un check, la conferma sul
-  // posto nel calendario ha già avvisato che viene sostituito.
+  // Associazione manuale: stesso salvataggio unico sul cliente
+  // scelto, poi via la riga manuale. Nessuna seconda logica
+  // scheda/calendario duplicata nel pannello.
   const associaCheckCalendario = async (appuntamento, voce) => {
     const rigaManuale = appuntamento?.appuntamentoSenzaScheda || null;
-    const clienteId = voce?.cliente?.id;
     const prossimoCheck = { data: appuntamento?.data || '', ora: appuntamento?.ora || '' };
-    if (!rigaManuale?.id || rigaManuale.cliente_id || !clienteId
+    if (!rigaManuale?.id || rigaManuale.cliente_id || !voce?.cliente?.id
       || !dataIsoValida(prossimoCheck.data) || !oraValida(prossimoCheck.ora)) {
-      setMessaggio('Errore: appuntamento non associato. Controlla la connessione e riprova.');
-      return false;
+      const messaggio = 'Errore: appuntamento non associato. Dati appuntamento/cliente non validi.';
+      setMessaggio(messaggio);
+      return { ok: false, messaggio };
     }
-    const rimuoviRiga = async (id) => {
-      const { error } = await supabase.from('appuntamenti_calendario_coach').delete().eq('id', id);
-      if (error) return false;
-      setAppuntamentiSenzaScheda((attuali) => attuali.filter((a) => a.id !== id));
-      return true;
-    };
-    if (voce.scheda) {
-      const schedaCompleta = await leggiSchedaCompleta(voce.scheda);
-      if (!schedaCompleta) { setMessaggio('Errore: appuntamento non associato. Controlla la connessione e riprova.'); return false; }
-      const dati = { ...(schedaCompleta.dati || {}), prossimoCheck };
-      const { data: aggiornata, error } = await supabase
-        .from('schede')
-        .update({ dati, updated_at: new Date().toISOString() })
-        .eq('id', voce.scheda.id)
-        .select('*')
-        .maybeSingle();
-      const salvato = aggiornata?.dati?.prossimoCheck;
-      if (error || !aggiornata || salvato?.data !== prossimoCheck.data || salvato?.ora !== prossimoCheck.ora) {
-        setMessaggio('Errore: appuntamento non associato. Controlla la connessione e riprova.');
-        return false;
-      }
-      setSchede((attuali) => attuali.map((sch) => (sch.id === aggiornata.id ? (clienteApertoId(sezioniAperteRef.current) === aggiornata.cliente_id ? aggiornata : schedaRiepilogoDaRiga(aggiornata)) : sch)));
-      // Riga manuale (e eventuale vecchia riga solo-calendario del
-      // cliente) assorbite nella scheda: via, niente doppioni. Se
-      // la rimozione fallisce resta un doppione da eliminare a
-      // mano, ma l'appuntamento è già sincronizzato sulla scheda.
-      const rimossaManuale = await rimuoviRiga(rigaManuale.id);
-      if (voce.appuntamentoSenzaScheda?.id) await rimuoviRiga(voce.appuntamentoSenzaScheda.id);
-      setMessaggio(rimossaManuale
-        ? 'Appuntamento associato al cliente e sincronizzato con la scheda.'
-        : 'Appuntamento sincronizzato con la scheda; elimina a mano il nome rimasto nel calendario.');
-      ricaricaStoricoCalendario();
-      return true;
+    const esito = await salvaAppuntamentoCalendarioCoach({ supabase, voce, prossimoCheck });
+    if (!esito.ok) {
+      const messaggio = esito.messaggio.replace('appuntamento non salvato', 'appuntamento non associato');
+      setMessaggio(messaggio);
+      return { ok: false, messaggio, dettaglio: esito.dettaglio || '' };
     }
-    // Senza scheda: se il cliente ha già una sua riga
-    // solo-calendario la si aggiorna con questo appuntamento e la
-    // riga manuale va via; altrimenti la riga manuale passa
-    // direttamente sotto il cliente (nome_calendario azzerato).
-    const valori = {
-      cliente_id: clienteId,
-      nome_calendario: null,
-      data_check: prossimoCheck.data,
-      ora_check: prossimoCheck.ora,
-      updated_at: new Date().toISOString(),
-    };
-    const idDaAggiornare = voce.appuntamentoSenzaScheda?.id || rigaManuale.id;
-    const { data: salvato, error } = await supabase
+    applicaEsitoCalendario(esito);
+    const { error } = await supabase
       .from('appuntamenti_calendario_coach')
-      .update(valori).eq('id', idDaAggiornare).select('*').maybeSingle();
-    if (error || !salvato || salvato.cliente_id !== clienteId
-      || String(salvato.data_check).slice(0, 10) !== prossimoCheck.data || salvato.ora_check !== prossimoCheck.ora) {
-      setMessaggio('Errore: appuntamento non associato. Controlla la connessione e riprova.');
-      return false;
+      .delete()
+      .eq('id', rigaManuale.id);
+    if (error) {
+      setMessaggio(`Appuntamento associato al cliente; elimina a mano il nome rimasto nel calendario (${error.code || 'errore'}: ${error.message}).`);
+      ricaricaStoricoCalendario();
+      return { ok: true, messaggio: 'Appuntamento associato al cliente.' };
     }
-    setAppuntamentiSenzaScheda((attuali) => [
-      ...attuali.filter((a) => a.id !== salvato.id && a.id !== rigaManuale.id && a.cliente_id !== clienteId),
-      salvato,
-    ]);
-    if (idDaAggiornare !== rigaManuale.id && !(await rimuoviRiga(rigaManuale.id))) {
-      setMessaggio('Appuntamento associato al cliente; elimina a mano il nome rimasto nel calendario.');
-      return true;
-    }
-    setMessaggio('Appuntamento associato al cliente (senza programmazione, solo calendario).');
+    setAppuntamentiSenzaScheda((attuali) => attuali.filter((a) => a.id !== rigaManuale.id));
+    setMessaggio(esito.tipo === 'scheda'
+      ? 'Appuntamento associato al cliente e sincronizzato con la scheda.'
+      : 'Appuntamento associato al cliente (senza programmazione, solo calendario).');
     ricaricaStoricoCalendario();
-    return true;
+    return { ok: true, messaggio: 'Appuntamento associato al cliente.' };
   };
 
   // Promemoria peso separato: aggiunta/rimozione scrivono solo

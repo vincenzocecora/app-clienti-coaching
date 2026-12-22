@@ -23,10 +23,15 @@ import {
   nomeCalendarioValido, normalizzaNomeCalendario, ombreCalendario, oraMezzoraValida, oraValida, ORARI_MEZZORA, promemoriaGiaInviato,
   suggerimentiClientiCalendario, spostaMese,
 } from '../lib/calendario-coach.js';
+import {
+  avviaSpostamentoCalendario, cambiaMeseSpostamento,
+  normalizzaOraCalendario, salvaAppuntamentoCalendarioCoach, toccoGiornoSpostamento,
+} from '../lib/calendario-coach-percorso.js';
 
 const radice = new URL('../', import.meta.url);
 const coach = readFileSync(new URL('app/coach/page.js', radice), 'utf8');
 const calendario = readFileSync(new URL('components/CalendarioCoach.js', radice), 'utf8');
+const percorso = readFileSync(new URL('lib/calendario-coach-percorso.js', radice), 'utf8');
 const pullRefresh = readFileSync(new URL('components/PullRefresh.js', radice), 'utf8');
 const refreshPagina = readFileSync(new URL('lib/refresh-pagina.js', radice), 'utf8');
 const migrazione = readFileSync(new URL('supabase/migrations/20261218_calendario_coach_senza_scheda.sql', radice), 'utf8');
@@ -45,16 +50,16 @@ assert.ok(coach.includes('<Tendina aperto={calendarioAperto}>{calendarioMontato 
 
 // Sincronizzazione: scrive prossimoCheck sulla scheda, verifica il
 // ritorno e aggiorna lo stato locale; elimina azzera data+orario.
-assert.ok(coach.includes('const dati = { ...(scheda.dati || {}), prossimoCheck };'));
-assert.ok(coach.includes("salvato?.data !== prossimoCheck.data || salvato?.ora !== prossimoCheck.ora"));
+assert.ok(percorso.includes('dati: { ...(scheda.dati || {}), prossimoCheck }'), 'sync prossimoCheck nel servizio unico');
+assert.ok(percorso.includes('dataSalvata(salvato.data) !== prossimoCheck.data'), 'verifica ritorno scheda normalizzata');
 assert.ok(calendario.includes("onSalvaCheck(appuntamento, { data: '', ora: '' })"), 'elimina rimuove data check dalla programmazione o dal calendario');
 assert.ok(coach.includes(".from('appuntamenti_calendario_coach')"), 'senza programmazione: tabella solo-calendario');
-assert.ok(coach.includes("onConflict: 'cliente_id'"), 'un solo appuntamento solo-calendario per cliente');
-assert.ok(coach.includes('Appuntamento salvato nel calendario (cliente senza programmazione).'));
+assert.ok(percorso.includes("onConflict: 'cliente_id'"), 'un solo appuntamento solo-calendario per cliente');
+assert.ok(percorso.includes('Appuntamento salvato nel calendario (cliente senza programmazione).'));
 assert.ok(!coach.includes('Cliente senza programmazione: crea prima una scheda.'), 'nessuna scheda creata/forzata per il calendario');
-assert.ok(coach.includes('nome_calendario: nomeManuale'), 'nome non presente salvato solo calendario');
-assert.ok(coach.includes('cliente_id: null'), 'nessun profilo creato per il nome manuale');
-assert.ok(coach.includes("eq('nome_normalizzato', normalizzaNomeCalendario(nomeManuale))"), 'omonimo manuale aggiornato, non duplicato');
+assert.ok(percorso.includes('nome_calendario: nomeManuale'), 'nome non presente salvato solo calendario');
+assert.ok(percorso.includes('cliente_id: null'), 'nessun profilo creato per il nome manuale');
+assert.ok(percorso.includes("eq('nome_normalizzato', normalizzaNomeCalendario(nomeManuale))"), 'omonimo manuale aggiornato, non duplicato');
 
 // Swipe dito mese-mese + frecce, click data, elenco orario a sinistra.
 assert.ok(calendario.includes('useSwipeMese(cambiaMese)'), 'swipe mese unico coach');
@@ -142,14 +147,14 @@ assert.ok(!calendario.includes('type="time"'), 'niente campo orario libero');
 // chiaro, swipe/frecce azzerano giorno pronto.
 assert.ok(!calendario.includes('popupData') && !calendario.includes('createPortal'), 'pop-up cambia data e codice relativo eliminati');
 assert.ok(calendario.includes('const [spostamento, setSpostamento] = useState(null)'), 'modalità spostamento calendario base');
-assert.ok(calendario.includes("setSpostamento({ appuntamento: { ...a, ora }, dataPronta: '' })"), 'icona attiva modalità nessun giorno pronto');
-assert.ok(calendario.includes("if (spostamento.dataPronta !== iso) { setSpostamento((v) => (v ? { ...v, dataPronta: iso } : v)); setErrore(''); return; }"), 'primo tocco/giorno diverso solo lista');
-assert.ok(calendario.includes("salva(spostamento.appuntamento, iso, spostamento.appuntamento.ora || '', () => setSpostamento(null))"), 'secondo tocco salva sync/ombra ed esce modalità');
+assert.ok(calendario.includes('setSpostamento(avviaSpostamentoCalendario({ ...a, ora }))'), 'icona attiva modalità nessun giorno pronto');
+assert.ok(calendario.includes('const tocco = toccoGiornoSpostamento(spostamento, iso);'), 'macchina stati unica primo/secondo tocco');
+assert.ok(calendario.includes("salva(spostamento.appuntamento, tocco.data, spostamento.appuntamento.ora || '', () => setSpostamento(null))"), 'secondo tocco salva sync/ombra ed esce modalità');
 assert.ok(calendario.includes('>Annulla spostamento</button>'), 'annulla modalità chiaro');
-assert.ok(calendario.includes("setSpostamento((v) => (v ? { ...v, dataPronta: '' } : v))"), 'cambio mese azzera giorno pronto');
+assert.ok(calendario.includes('setSpostamento((v) => cambiaMeseSpostamento(v));'), 'cambio mese azzera giorno pronto');
 assert.ok(calendario.includes("boxShadow: spostamento?.dataPronta === iso ? 'inset 0 0 0 2px #fff' : undefined"), 'stato primo tocco visibile');
 assert.ok(calendario.includes('tocca di nuovo per spostare qui'), 'stato primo tocco dichiarato');
-assert.ok(calendario.includes('} finally {') && calendario.includes('Errore: appuntamento non salvato. Controlla la connessione e tocca di nuovo il giorno.'), 'salvataggio sbloccato ed errore visibile');
+assert.ok(calendario.includes('} finally {') && calendario.includes('setErrore(esito?.messaggio'), 'salvataggio sbloccato ed errore specifico visibile');
 
 // Aggiungi: nessuna selezione giorno sotto, cliente aggiunto nel
 // giorno selezionato sopra; ricerca nome + orario preset 09:00 +
@@ -365,8 +370,8 @@ assert.ok(coach.includes('const associaCheckCalendario = async (appuntamento, vo
 assert.ok(coach.includes('Appuntamento associato al cliente e sincronizzato con la scheda.'));
 assert.ok(coach.includes('Appuntamento associato al cliente (senza programmazione, solo calendario).'));
 const associaCalendario = coach.slice(coach.indexOf('const associaCheckCalendario'), coach.indexOf('if (caricamento)'));
-assert.ok(associaCalendario.includes("from('schede')"), 'con scheda: sync prossimoCheck');
-assert.ok(associaCalendario.includes('nome_calendario: null'), 'senza scheda: riga passa sotto il cliente');
+assert.ok(associaCalendario.includes('salvaAppuntamentoCalendarioCoach({ supabase, voce, prossimoCheck })'), 'associazione usa salvataggio unico');
+assert.ok(percorso.includes('nome_calendario: null'), 'senza scheda: riga passa sotto il cliente');
 assert.ok(!associaCalendario.includes("from('messaggi')"), 'associazione: nessun messaggio automatico');
 assert.ok(!associaCalendario.includes("from('profiles')"), 'associazione: nessun profilo creato/modificato');
 
@@ -506,4 +511,173 @@ assert.ok(calendario.includes('appuntamentiAttiviCalendario(appuntamentiTutti, a
 assert.ok(coach.includes("from('ombre_appuntamenti_cancellate_coach')"), 'tombstone ombre persistente');
 assert.ok(migrazioneStorico.includes('create table if not exists public.ombre_appuntamenti_cancellate_coach'), 'migrazione tombstone ombre');
 assert.ok(migrazioneStorico.includes('grant select, insert, delete on public.ombre_appuntamenti_cancellate_coach'), 'GRANT tombstone authenticated');
+
+// Simulazione percorso completo senza pop-up e salvataggio unico:
+// primo tocco lista, secondo stesso giorno salva; scheda più
+// recente fresca, manuale con riga stale, senza scheda, RLS con
+// refresh sessione e rifiuto database specifico.
+{
+  assert.equal(normalizzaOraCalendario('9:00'), '09:00', 'orario storico senza zero');
+  assert.equal(normalizzaOraCalendario('09:00:00'), '09:00', 'orario storico con secondi');
+  assert.equal(normalizzaOraCalendario('25:00'), '', 'orario invalido azzerato');
+  let stato = avviaSpostamentoCalendario({ cliente: { id: 'v1', nome: 'Vincenzo Cecora' }, data: '2027-01-23', ora: '09:00' });
+  let tocco = toccoGiornoSpostamento(stato, '2027-01-29');
+  assert.equal(tocco.azione, 'lista', 'primo tocco 29 gennaio solo lista');
+  stato = tocco.spostamento;
+  tocco = toccoGiornoSpostamento(stato, '2027-01-30');
+  assert.equal(tocco.azione, 'lista', 'giorno diverso riparte');
+  stato = cambiaMeseSpostamento(tocco.spostamento);
+  assert.equal(stato.dataPronta, '', 'cambio mese azzera giorno pronto');
+  stato = toccoGiornoSpostamento(stato, '2027-01-29').spostamento;
+  assert.equal(toccoGiornoSpostamento(stato, '2027-01-29').azione, 'salva', 'secondo tocco stesso giorno salva');
+
+  const creaSupabaseFinto = ({ schedeDb = [], calendarioDb = [], errori = [] } = {}) => {
+    const db = {
+      schede: structuredClone(schedeDb),
+      appuntamenti_calendario_coach: structuredClone(calendarioDb),
+    };
+    let refresh = 0;
+    const applicaFiltri = (righe, filtri) => righe.filter((riga) => filtri.every(([tipo, campo, valore]) => (
+      tipo === 'eq' ? riga[campo] === valore : riga[campo] == null
+    )));
+    class Query {
+      constructor(tabella, operazione, valori = null) {
+        this.tabella = tabella; this.operazione = operazione; this.valori = valori; this.filtri = [];
+      }
+      select() { return this; }
+      eq(campo, valore) { this.filtri.push(['eq', campo, valore]); return this; }
+      is(campo, valore) { this.filtri.push(['is', campo, valore]); return this; }
+      esegui() {
+        const chiave = `${this.tabella}:${this.operazione}`;
+        const indiceErrore = errori.findIndex((e) => e.chiave === chiave && e.volte > 0);
+        if (indiceErrore >= 0) {
+          errori[indiceErrore].volte -= 1;
+          return { data: null, error: errori[indiceErrore].error };
+        }
+        const righe = db[this.tabella];
+        if (this.operazione === 'select') {
+          return { data: structuredClone(applicaFiltri(righe, this.filtri)), error: null };
+        }
+        if (this.operazione === 'delete') {
+          const daTenere = righe.filter((riga) => !applicaFiltri([riga], this.filtri).length);
+          db[this.tabella] = daTenere;
+          return { data: null, error: null };
+        }
+        if (this.operazione === 'update') {
+          const riga = applicaFiltri(righe, this.filtri)[0];
+          if (!riga) return { data: null, error: null };
+          Object.assign(riga, structuredClone(this.valori));
+          return { data: structuredClone(riga), error: null };
+        }
+        if (this.operazione === 'insert') {
+          const riga = { id: `riga-${righe.length + 1}`, nome_normalizzato: this.valori.nome_calendario ? normalizzaNomeCalendario(this.valori.nome_calendario) : null, ...structuredClone(this.valori) };
+          righe.push(riga);
+          return { data: structuredClone(riga), error: null };
+        }
+        if (this.operazione === 'upsert') {
+          let riga = righe.find((r) => r.cliente_id === this.valori.cliente_id);
+          if (!riga) { riga = { id: `riga-${righe.length + 1}` }; righe.push(riga); }
+          Object.assign(riga, structuredClone(this.valori), { nome_normalizzato: null });
+          return { data: structuredClone(riga), error: null };
+        }
+        return { data: null, error: { code: 'TEST', message: `operazione ${chiave}` } };
+      }
+      async maybeSingle() {
+        const esito = this.esegui();
+        if (Array.isArray(esito.data)) return { data: esito.data[0] || null, error: esito.error };
+        return esito;
+      }
+      then(risolvi, rifiuta) { return Promise.resolve(this.esegui()).then(risolvi, rifiuta); }
+    }
+    return {
+      db,
+      get refresh() { return refresh; },
+      auth: { refreshSession: async () => { refresh += 1; return { error: null }; } },
+      from(tabella) {
+        return {
+          select: () => new Query(tabella, 'select'),
+          update: (valori) => new Query(tabella, 'update', valori),
+          insert: (valori) => new Query(tabella, 'insert', valori),
+          upsert: (valori) => new Query(tabella, 'upsert', valori),
+          delete: () => new Query(tabella, 'delete'),
+        };
+      },
+    };
+  };
+
+  const target = { data: '2027-01-29', ora: '09:00' };
+  const fakeScheda = creaSupabaseFinto({
+    schedeDb: [
+      { id: 'vecchia', cliente_id: 'v1', created_at: '2026-11-01', dati: { dataScheda: '2026-11-01', prossimoCheck: { data: '2027-01-23', ora: '09:00' } } },
+      { id: 'ultima', cliente_id: 'v1', created_at: '2026-12-01', dati: { dataScheda: '2026-12-01', prossimoCheck: { data: '2027-01-23', ora: '09:00' } } },
+      { id: 'cestinata', cliente_id: 'v1', created_at: '2026-12-20', dati: { dataScheda: '2026-12-20', cestinata: true, prossimoCheck: { data: '2027-01-23', ora: '09:00' } } },
+    ],
+    calendarioDb: [{ id: 'solo', cliente_id: 'v1', nome_calendario: null, nome_normalizzato: null, data_check: '2027-01-23', ora_check: '09:00' }],
+  });
+  let esito = await salvaAppuntamentoCalendarioCoach({
+    supabase: fakeScheda,
+    voce: { cliente: { id: 'v1', nome: 'Vincenzo Cecora' }, scheda: { id: 'vecchia' }, appuntamentoSenzaScheda: { id: 'solo' } },
+    prossimoCheck: target,
+  });
+  assert.equal(esito.ok, true, 'spostamento Vincenzo 29 gennaio con scheda');
+  assert.equal(fakeScheda.db.schede.find((s) => s.id === 'ultima').dati.prossimoCheck.data, '2027-01-29', 'scrive scheda più recente fresca');
+  assert.equal(fakeScheda.db.schede.find((s) => s.id === 'vecchia').dati.prossimoCheck.data, '2027-01-23', 'scheda vecchia intatta');
+  assert.equal(fakeScheda.db.appuntamenti_calendario_coach.length, 0, 'riga solo-calendario assorbita');
+
+  const fakeManuale = creaSupabaseFinto({
+    calendarioDb: [{ id: 'manuale', cliente_id: null, nome_calendario: 'Vincenzo Cecora', nome_normalizzato: 'vincenzo cecora', data_check: '2027-01-23', ora_check: '09:00' }],
+  });
+  esito = await salvaAppuntamentoCalendarioCoach({
+    supabase: fakeManuale,
+    voce: { cliente: { id: 'calendario:stale', nome: 'Vincenzo Cecora' }, manuale: true, scheda: null, appuntamentoSenzaScheda: { id: 'stale' } },
+    prossimoCheck: target,
+  });
+  assert.equal(esito.ok, true, 'manuale con id stale ritrova riga per nome');
+  assert.equal(fakeManuale.db.appuntamenti_calendario_coach[0].data_check, '2027-01-29');
+
+  const fakeSenza = creaSupabaseFinto();
+  esito = await salvaAppuntamentoCalendarioCoach({
+    supabase: fakeSenza,
+    voce: { cliente: { id: 'v1', nome: 'Vincenzo Cecora' }, scheda: null },
+    prossimoCheck: target,
+  });
+  assert.equal(esito.ok, true, 'registrato senza scheda solo calendario');
+  assert.equal(fakeSenza.db.appuntamenti_calendario_coach[0].data_check, '2027-01-29');
+
+  const fakeRls = creaSupabaseFinto({
+    schedeDb: [{ id: 'ultima', cliente_id: 'v1', created_at: '2026-12-01', dati: { dataScheda: '2026-12-01', prossimoCheck: { data: '2027-01-23', ora: '09:00' } } }],
+    errori: [{ chiave: 'schede:update', volte: 1, error: { code: '42501', message: 'new row violates row-level security policy' } }],
+  });
+  esito = await salvaAppuntamentoCalendarioCoach({
+    supabase: fakeRls,
+    voce: { cliente: { id: 'v1', nome: 'Vincenzo Cecora' }, scheda: { id: 'ultima' } },
+    prossimoCheck: target,
+  });
+  assert.equal(esito.ok, true, 'RLS/session: refresh e riprova una volta');
+  assert.equal(fakeRls.refresh, 1);
+
+  const fakeTrigger = creaSupabaseFinto({
+    schedeDb: [{ id: 'ultima', cliente_id: 'v1', created_at: '2026-12-01', dati: { dataScheda: '2026-12-01', prossimoCheck: { data: '2027-01-23', ora: '09:00' } } }],
+    errori: [{ chiave: 'schede:update', volte: 2, error: { code: 'P0001', message: 'trigger storico rifiuta' } }],
+  });
+  esito = await salvaAppuntamentoCalendarioCoach({
+    supabase: fakeTrigger,
+    voce: { cliente: { id: 'v1', nome: 'Vincenzo Cecora' }, scheda: { id: 'ultima' } },
+    prossimoCheck: target,
+  });
+  assert.equal(esito.ok, false);
+  assert.match(esito.messaggio, /P0001.*trigger storico rifiuta/, 'errore database specifico, non connessione generica');
+  assert.doesNotMatch(esito.messaggio, /Controlla la connessione/);
+
+  const fakeVuoto = creaSupabaseFinto();
+  esito = await salvaAppuntamentoCalendarioCoach({
+    supabase: fakeVuoto,
+    voce: { cliente: { id: 'v1', nome: 'Vincenzo Cecora' }, scheda: { id: 'sparita' } },
+    prossimoCheck: target,
+  });
+  assert.equal(esito.ok, false);
+  assert.equal(esito.codice, 'NESSUNA_RIGA');
+  assert.match(esito.messaggio, /sessione coach\/permessi RLS/);
+}
+
 console.log('test-calendario-coach: ok');
