@@ -132,7 +132,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.
    Primari bordeaux/bianchi -> bianchi/bordeaux; secondari
    bianchi/bordeaux -> bordeaux/bianchi; pericolo -> bordeaux/bianco.
-   Campanella e Salva restano invariati (regole dedicate sotto);
+   Campanella invariata e Salva con regola dedicata sotto;
    anteprima cliente e scheda cliente non sono toccate. */
 .pannello-coach .btn, .barra-editor .btn, .scheda-editor .btn, .btn.btn-invertito-coach { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 .pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border: 1px solid #fff; }
@@ -143,8 +143,8 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    funzione invariate, nessun altro tasto toccato. */
 .pannello-coach .btn.btn-bianco-coach { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 .pannello-coach .btn.secondario.btn-nuova-coach { background: transparent; color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; }
-/* Salva invariato: stesso fondo, testo e bordo di prima. */
-.barra-editor .btn.btn-salva-invariato { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border: none; }
+/* Salva: contorno bianco come gli altri tasti bordeaux dell'editor. */
+.barra-editor .btn.btn-salva-invariato { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border: 1px solid #fff; }
 /* Campanella invariata, compresa l'eventuale richiesta SI/NO. */
 .pannello-coach .richiesta-notifiche .btn { background: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%); color: #fff; border: none; }
 .pannello-coach .richiesta-notifiche .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
