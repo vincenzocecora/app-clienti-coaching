@@ -1,20 +1,20 @@
 import { NextResponse } from 'next/server';
 import { clientAdmin, cronAutorizzato, segretoCronConfigurato } from '../../../../lib/api-auth';
 import { inviaPushCliente } from '../../../../lib/push-server';
-import { eseguiNotificaTimerAllenamento } from '../../../../lib/notifica-timer-allenamento';
+import { recuperaNotificheTimer } from '../../../../lib/notifica-timer-allenamento';
 
 // GET /api/cron/notifica-timer-allenamento
-// Cron Vercel ogni minuto, percorso separato push fine recupero
-// (punto 21): prenota i timer in scadenza entro 65s e aspetta fino
-// alla scadenza esatta prima di inviare (lib/notifica-timer-
-// allenamento.js). Modulo cancellabile: togliere questo cron da
-// vercel.json ferma solo la push timer, senza toccare campanella,
-// chat, promemoria check/peso e notifica coach check 20.
+// Cron Vercel ogni minuto, SOLO recupero push fine recupero:
+// invia righe gia' dovute entro grace che il waiter primario
+// (POST 'attendi' alla programmazione) non ha inviato perche'
+// morto/mai partito. Non prenota scadenze future e non detta i
+// tempi normali: era la causa dei ritardi 40-50s. Modulo
+// cancellabile senza toccare campanella/chat/promemoria/coach 20.
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 export const revalidate = 0;
-// Attesa massima ~65s + invii: tetto largo ma finito.
-export const maxDuration = 120;
+// Solo righe dovute: finestra ack residua + invii/riprove.
+export const maxDuration = 60;
 
 const INTESTAZIONI_SENZA_CACHE = {
   'Cache-Control': 'no-store, max-age=0',
@@ -42,7 +42,7 @@ export async function GET(req) {
     );
   }
   try {
-    const esito = await eseguiNotificaTimerAllenamento({
+    const esito = await recuperaNotificheTimer({
       admin, inviaPush: inviaPushCliente,
     });
     const conteggi = {};
@@ -54,14 +54,12 @@ export async function GET(req) {
     // Solo conteggi nei log/risposta: niente account o endpoint.
     console.log('Notifica timer:', JSON.stringify({
       candidate: esito.candidate,
-      prenotate: esito.prenotate,
       conteggi,
       motivi,
     }));
     return NextResponse.json({
       ok: true,
       candidate: esito.candidate,
-      prenotate: esito.prenotate,
       conteggi,
       motivi,
     }, { headers: INTESTAZIONI_SENZA_CACHE });

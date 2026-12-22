@@ -376,7 +376,7 @@ create index if not exists notifica_coach_check_20_dispositivi_attivi_idx
 
 -- Push fine recupero timer Allenamento separata: una riga per
 -- avvio, scadenza e stato; rotta propria programma/annulla/segna
--- suonato, cron dedicato invia ai dispositivi campanella attivi.
+-- suonato, waiter attendi invia puntuale, cron solo recupero dovuto.
 -- Vedi migrazione 20261222_notifica_timer_allenamento.sql.
 create table if not exists public.notifica_timer_allenamento (
   id uuid primary key default gen_random_uuid(),

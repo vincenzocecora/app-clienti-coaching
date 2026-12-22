@@ -10,9 +10,10 @@
 -- scadenza, stato programmata/invio/inviata/annullata/
 -- suonato-in-app/fallita/scaduta ed esito push. La rotta
 -- /api/timer-allenamento/notifica programma/annulla/segna suonato
--- solo righe proprie; il cron dedicato ogni minuto prenota le
--- scadenze entro 65s, aspetta la scadenza esatta e invia ai
--- dispositivi campanella gia' attivi (notifiche_dispositivi).
+-- solo righe proprie; il waiter 'attendi' avviato alla
+-- programmazione invia puntuale a scadenza+finestra ack 2s ai
+-- dispositivi campanella gia' attivi (notifiche_dispositivi), il
+-- cron ogni minuto recupera solo righe dovute entro grace.
 -- Non modifica campanella, chat, numerino, promemoria check/peso,
 -- notifica coach check 20 o nuova programmazione.
 --
@@ -40,7 +41,7 @@ create table if not exists public.notifica_timer_allenamento (
   updated_at timestamptz not null default now()
 );
 
--- Cron: scadenze prenotabili in ordine, senza scandire lo storico.
+-- Waiter/cron recupero: scadenze attive in ordine, senza storico.
 create index if not exists notifica_timer_allenamento_scadenza_idx
   on public.notifica_timer_allenamento (scadenza_at)
   where stato in ('programmata', 'invio');
@@ -66,7 +67,7 @@ revoke all on public.notifica_timer_allenamento from public, anon;
 -- GRANT espliciti: RLS da sola non basta, senza GRANT tabella il
 -- ruolo authenticated riceve "permission denied" (lezione
 -- messaggi 2026-12-11). service_role bypassa RLS, non i GRANT:
--- il cron legge/prenota/aggiorna e la consegna aggiorna l'esito
+-- waiter/cron leggono/aggiornano e la consegna aggiorna l'esito
 -- sui dispositivi campanella.
 grant select, insert, update, delete
   on public.notifica_timer_allenamento to authenticated;
