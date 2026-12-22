@@ -498,8 +498,9 @@ export default function SchedaCliente() {
     <div className="menu-cliente">
       <FiligranaLogo />
       <div className="no-stampa" style={{ position: 'relative', zIndex: 1 }}>
-        <div style={{ display: 'flex', gap: 8, marginTop: 10, marginBottom: 6, alignItems: 'center', justifyContent: 'space-between' }}>
-          <button className="btn secondario" style={{ background: 'transparent', height: 30, minHeight: 30, padding: '4px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center' }} onClick={() => router.push('/cliente')}>← TORNA AD HOME</button>
+        <div style={{ display: 'flex', gap: 8, marginTop: 10, marginBottom: 6, alignItems: 'center', justifyContent: 'space-between', position: 'relative' }}>
+          <button className="btn secondario" style={{ background: 'transparent', height: 30, minHeight: 30, padding: '4px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', position: 'relative', zIndex: 1 }} onClick={() => router.push('/cliente')}>← TORNA AD HOME</button>
+          <img src="/logo-black.png" alt="" aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 34, height: 30, objectFit: 'contain', pointerEvents: 'none' }} />
           <PulsanteRefresh style={{ background: sfondoBordeauxMenu, color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }} />
         </div>
         {separatoreMenu}
@@ -527,7 +528,7 @@ export default function SchedaCliente() {
             {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato }}>PROSSIMO CHECK</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 12, color: '#6f6f6f', fontWeight: 700 }}><span>DATA</span><span>ORA</span></div>
+                <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 12, color: '#6f6f6f', fontWeight: 700, WebkitTextStroke: '0.35px rgba(255,255,255,.95)' }}><span>DATA</span><span>ORA</span></div>
                 <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 3, color: '#fff', fontWeight: 700 }}><span>{formattaData(dati.prossimoCheck?.data) || '—'}</span><span>{oraValidaOvuota(dati.prossimoCheck?.ora) || '—'}</span></div>
               </div>
             )}

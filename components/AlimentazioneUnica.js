@@ -79,13 +79,20 @@ export function CardAlimentazioneHome({ schede, onApri }) {
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}><span className="testo-tasto-alimentazione">CALCOLATRICE<br />MACRO/DIARIO</span></button>
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('consigli')} style={tasto}><span className="testo-tasto-alimentazione">CONSIGLI E<br />DATABASE</span></button>
           </div>
-          <div className="target-alimentazione" style={{ marginTop: 10, borderRadius: 8, padding: '10px 12px' }}>
-            <div className="titolo-target-alimentazione" style={{ fontSize: 14.5, letterSpacing: '0.5px' }}>
+          <div className="target-alimentazione" style={{ marginTop: 10, borderRadius: 8, padding: '10px 12px', position: 'relative', overflow: 'hidden', textAlign: 'center' }}>
+            <div aria-hidden="true" className="filigrana-loghi-target-alimentazione">
+              <svg viewBox="0 0 72 44" className="logo-target-motore"><path d="M17 7h9l5 7h25l5 7v11l-7 5H24l-7-7h-7V19H5V11h7l5-4Z" /><path d="M24 14v16M56 21v11" /></svg>
+              <svg viewBox="0 0 44 44" className="logo-target-calendario"><rect x="6" y="6" width="32" height="32" rx="5" /><path d="M6 16h32" /><circle cx="15" cy="24" r="1.6" /><circle cx="22" cy="24" r="1.6" /><circle cx="29" cy="24" r="1.6" /><circle cx="15" cy="31" r="1.6" /><circle cx="22" cy="31" r="1.6" /><circle cx="29" cy="31" r="1.6" /></svg>
+              <svg viewBox="0 0 44 44" className="logo-target-calcolatrice"><rect x="10" y="4" width="24" height="36" rx="4" /><rect x="15" y="9" width="14" height="7" rx="1.5" /><circle cx="16" cy="22" r="1.5" /><circle cx="22" cy="22" r="1.5" /><circle cx="28" cy="22" r="1.5" /><circle cx="16" cy="28" r="1.5" /><circle cx="22" cy="28" r="1.5" /><circle cx="28" cy="28" r="1.5" /><circle cx="16" cy="34" r="1.5" /><circle cx="22" cy="34" r="1.5" /><circle cx="28" cy="34" r="1.5" /></svg>
+              <svg viewBox="0 0 44 44" className="logo-target-fogli"><rect x="7" y="10" width="24" height="30" rx="3" /><path d="M15 10V7a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v27a3 3 0 0 1-3 3h-3" /></svg>
+              <svg viewBox="0 0 52 44" className="logo-target-monitor"><rect x="7" y="6" width="38" height="27" rx="4" /><path d="M26 33v6M16 41h20" /></svg>
+            </div>
+            <div className="titolo-target-alimentazione" style={{ fontSize: 14.5, letterSpacing: '0.5px', position: 'relative', zIndex: 1 }}>
               TARGET MACRO
             </div>
-            {righe.length === 0 && <div className="avviso-target-alimentazione" style={{ fontSize: 12, marginTop: 4 }}>Nessuna riga macro: chiedi al coach di inserirla.</div>}
+            {righe.length === 0 && <div className="avviso-target-alimentazione" style={{ fontSize: 12, marginTop: 4, position: 'relative', zIndex: 1 }}>Nessuna riga macro: chiedi al coach di inserirla.</div>}
             {righe.map((r, i) => (
-              <div key={i} style={{ display: 'flex', flexWrap: 'wrap', columnGap: 14, rowGap: 2, fontSize: 12.5, marginTop: 4 }}>
+              <div key={i} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, rowGap: 2, fontSize: 12.5, marginTop: 4, position: 'relative', zIndex: 1 }}>
                 <span className="nome-riga-target-alimentazione" style={{ minWidth: 34 }}>{r.nome || '•'}</span>
                 <span><span className="etichetta-macro-target-alimentazione">K</span><span className="valore-macro-target-alimentazione">{r.target || '—'}</span></span>
                 <span><span className="etichetta-macro-target-alimentazione">C</span><span className="valore-macro-target-alimentazione">{r.carboidrati || '—'}</span></span>
@@ -94,7 +101,7 @@ export function CardAlimentazioneHome({ schede, onApri }) {
               </div>
             ))}
             {scaduta && (
-              <div className="avviso-target-alimentazione" style={{ fontSize: 12, fontWeight: 700, marginTop: 6 }}>
+              <div className="avviso-target-alimentazione" style={{ fontSize: 12, fontWeight: 700, marginTop: 6, position: 'relative', zIndex: 1 }}>
                 Programmazione scaduta: contatta il coach per riattivarla.
               </div>
             )}

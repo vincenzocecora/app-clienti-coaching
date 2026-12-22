@@ -333,7 +333,12 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)!important;border:1px solid #4d0000!important;color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .titolo-target-alimentazione{color:#fff!important;font-weight:800!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#6f6f6f!important;font-weight:800!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#6f6f6f!important;font-weight:800!important;-webkit-text-stroke:.35px rgba(255,255,255,.95)!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 14px!important;pointer-events:none!important;z-index:0!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione svg{height:54px!important;fill:none!important;stroke:rgba(255,170,170,.30)!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.35))!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-motore{width:23%!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-calendario,.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-calcolatrice,.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-fogli{width:15%!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-monitor{width:18%!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .valore-macro-target-alimentazione{color:#fff!important;font-weight:400!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .avviso-target-alimentazione{color:#fff!important}
 .home-trasparente .riquadro-home:has(textarea) textarea{background:#fff!important;color:#000!important;border:2px solid #bebebe!important}
