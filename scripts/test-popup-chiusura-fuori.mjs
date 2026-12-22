@@ -26,10 +26,10 @@ const superfici = [
   ['components/SchedaEditor.js', ['chiudiPopUpPennello()', 'setPopUpInverti(null)']],
   ['components/CalendarioCoach.js', [
     'setPopupOra(null)', 'setConfermaEliminaId(null)',
-    'setPosizioneConfermaElimina(null)', 'setMenuClienteId(null)',
+    'setAncoraConfermaElimina(null)', 'setMenuClienteId(null)',
     'setAssocia(null)',
   ]],
-  ['components/PromemoriaPesoCoach.js', ['setConfermaRimuoviId(null)', 'setPosizioneConferma(null)']],
+  ['components/PromemoriaPesoCoach.js', ['setConfermaRimuoviId(null)', 'setAncoraConferma(null)']],
   ['components/CampanellaNotifiche.js', ['setPopUp(null)']],
 ];
 for (const [file, chiusure] of superfici) {

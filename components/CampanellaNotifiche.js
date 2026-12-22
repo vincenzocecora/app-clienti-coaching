@@ -7,6 +7,7 @@ import { attivaSubscriptionSicura } from '../lib/notifiche-subscription-client';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import PopupSulPosto from './PopupSulPosto';
 
 // Campanella notifiche ricostruita da zero (2026-12-18).
 // Home cliente, destra di Aggiorna: bounce al tocco, attiva normale,
@@ -179,6 +180,7 @@ export default function CampanellaNotifiche({
   const [rispondendo, setRispondendo] = useState(false);
   const timerPopUp = useRef(null);
   const occupataRef = useRef(false);
+  const tastoCampanellaRef = useRef(null);
   const sincronizzandoRef = useRef(false);
   const sincronizzazioneRef = useRef(null);
   const utenteRef = useRef(userId);
@@ -453,6 +455,7 @@ export default function CampanellaNotifiche({
           bounce resta quello di sempre, anche quando la scelta
           parte dal riquadro SI/NO. */}
       <button
+        ref={tastoCampanellaRef}
         key={bounce}
         type="button"
         data-bounce="0"
@@ -467,15 +470,18 @@ export default function CampanellaNotifiche({
         <IconaCampanella sbarrata={!attive} />
       </button>
       {popUp && (
-        <span
+        <PopupSulPosto
+          ancora={tastoCampanellaRef}
+          allineamento="destra"
+          scarto={8}
           role="status"
-          style={{ position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 60, background: GRADIENTE_BORDEAUX, color: '#d3d3d3', border: '1px solid #d3d3d3', borderRadius: 8, padding: '7px 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 4px 14px rgba(0,0,0,.35)', textAlign: 'center' }}
+          stile={{ background: GRADIENTE_BORDEAUX, color: '#d3d3d3', border: '1px solid #d3d3d3', borderRadius: 8, padding: '7px 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 4px 14px rgba(0,0,0,.35)', textAlign: 'center' }}
         >
           {popUp.testo}
           {popUp.dettaglio && (
             <span style={{ display: 'block', fontWeight: 400, fontSize: 11, color: '#d3d3d3', whiteSpace: 'normal', width: 190, marginTop: 2 }}>{popUp.dettaglio}</span>
           )}
-        </span>
+        </PopupSulPosto>
       )}
       {richiestaAperta && (
         <span
