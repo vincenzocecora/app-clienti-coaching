@@ -76,9 +76,9 @@ assert.equal(spostaDataMesi('2028-01-31', 1), '2028-02-29', 'bisestile 29 feb');
 assert.equal(spostaDataMesi('2026-12-15', 1), '2027-01-15', 'cambio anno avanti');
 assert.equal(spostaDataMesi('2026-01-15', -1), '2025-12-15', 'cambio anno indietro');
 assert.equal(spostaDataMesi('', 1), '', 'vuota resta vuota in helper');
-// COACH principale + pop-up cambia data: hook unico, click bloccato.
-assert.ok(calendario.includes('useSwipeMese(cambiaMese)') && calendario.includes('useSwipeMese(spostaPopupMese)'), 'coach e popup hook swipe unico');
-assert.ok(calendario.includes('swipeMese.clickBloccato()') && calendario.includes('swipeMesePopup.clickBloccato()'), 'click data dopo swipe ignorato coach/popup');
+// COACH base: hook unico, click bloccato, niente pop-up.
+assert.ok(calendario.includes('useSwipeMese(cambiaMese)') && !calendario.includes('spostaPopupMese'), 'coach hook swipe unico senza pop-up');
+assert.ok(calendario.includes('swipeMese.clickBloccato()') && !calendario.includes('swipeMesePopup'), 'click dopo swipe ignorato, niente swipe pop-up');
 assert.ok(readFileSync(new URL('../lib/swipe-mese-calendario.js', import.meta.url), 'utf8').includes('Math.abs(dx) > 24'), 'tap naturale non sposta griglia sotto il dito');
 assert.ok(!calendario.includes('inizioTocco'), 'vecchia regola tocco coach sostituita, niente doppioni');
 // Salva diario DATA (Generatore + Giornate Salvate Calcolatrice):

@@ -11,11 +11,11 @@ assert.ok(hook.includes("addEventListener('keydown', fermaTasti"), 'tasti scroll
 const css = leggi('app/globals.css');
 assert.ok(css.includes('[data-popup-centrale="1"] > * { max-height: calc(100dvh - 36px); overflow-y: auto; overscroll-behavior: contain; }'), 'scroll solo interno riquadro centrale');
 
+assert.ok(!leggi('components/CalendarioCoach.js').includes('popupData'), 'calendario coach senza pop-up cambia data');
 for (const [file, uso] of [
   ['components/ConfermaCentrale.js', 'useBloccoScrollPopupCentrale()'],
   ['components/GiornateSalvate.js', 'useBloccoScrollPopupCentrale(Boolean(mese))'],
   ['components/CampanellaNotifiche.js', 'useBloccoScrollPopupCentrale(richiestaAperta)'],
-  ['components/CalendarioCoach.js', 'useBloccoScrollPopupCentrale(Boolean(popupData))'],
   ['app/coach/scheda/[id]/page.js', 'useBloccoScrollPopupCentrale(Boolean(popUpInvia))'],
 ]) {
   const testo = leggi(file);

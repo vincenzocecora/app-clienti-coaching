@@ -1,14 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   appuntamentiAttiviCalendario, appuntamentiCalendario, celleMese, clientiCalendario, dataIsoValida,
   isoDaData, oraValida, ORARI_MEZZORA, promemoriaGiaInviato,
   nomeCalendarioValido, ombreCalendario, suggerimentiClientiCalendario, spostaMese,
 } from '../lib/calendario-coach';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
-import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { useSwipeMese } from '../lib/swipe-mese-calendario';
 
@@ -110,8 +108,8 @@ function TastoOrarioScroll({ valore, onCambia, disabilitato, etichetta, stile, t
 // come nella barra di aggiunta, 30 minuti per scatto (modifica
 // diretta salvata dopo 5 secondi dall'ultimo cambio, così il
 // cliente switcha posizione solo dopo quell'attesa); a destra tasto calendario
-// con cerchietto = pop-up cambia data (con elenco appuntamenti del
-// giorno scelto, orario a sinistra) e tasto X = piccolo pop-up di
+// con cerchietto = modalità spostamento sul calendario base
+// (primo tocco elenco giorno, secondo stesso giorno sposta) e tasto X = piccolo pop-up di
 // rimozione sul posto, ancorato alla X stessa, senza rigo sotto e
 // senza spostare il layout. Il pop-up è in posizione fissa, così
 // va oltre il riquadro del calendario senza essere tagliato dai
@@ -156,13 +154,11 @@ export default function CalendarioCoach({
   const [posizioneConfermaElimina, setPosizioneConfermaElimina] = useState(null); // { left, top/bottom, sopra } pop-up rimozione oltre il riquadro
   const [oraLocale, setOraLocale] = useState({}); // orario fissato scelto dal pop-up
   const [popupOra, setPopupOra] = useState(null); // { id, left, top/bottom } pop-up orario sul posto
-  const [popupData, setPopupData] = useState(null); // { appuntamento, meseVista, dataSel, dataPronta }
-  useBloccoScrollPopupCentrale(Boolean(popupData));
+  const [spostamento, setSpostamento] = useState(null); // { appuntamento, dataPronta } modalità sul calendario base, nessun pop-up
   const [associa, setAssocia] = useState(null); // { id, testo, confermaId } nome manuale -> cliente elenco
   const [aggiunta, setAggiunta] = useState(() => vistaCalendarioInMemoria?.aggiunta || { clienteId: '', nomeManuale: '', testo: '', ora: '09:00' });
   const [elencoAperto, setElencoAperto] = useState(() => Boolean(vistaCalendarioInMemoria?.elencoAperto)); // tasto tre lineette: tutti gli utenti registrati attivi e disattivati
   const [slideMese, setSlideMese] = useState(0); // direzione effetto slide cambio mese
-  const [slideMesePopup, setSlideMesePopup] = useState(0);
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState(false);
   const [adesso, setAdesso] = useState(() => new Date()); // per il nome grigio degli appuntamenti passati
@@ -188,8 +184,6 @@ export default function CalendarioCoach({
   const grigliaMeseRef = useRef(null);
   const meseAnimRef = useRef(null);
   const ruotaXRef = useRef({ accumulo: 0, ultimo: 0 });
-  const toccoGiornoPopupRef = useRef(null); // { iso, x, y } inizio tap giorno Cambia data
-  const clickGiornoPopupGestitoRef = useRef({ iso: '', fino: 0 }); // pointerup già gestito: click sintetico da ignorare
   const oraTimerRef = useRef(new Map());
   const oraInAttesaRef = useRef(new Map());
   const oraSalvataggioRef = useRef(new Set());
@@ -300,18 +294,13 @@ export default function CalendarioCoach({
     ], { duration: 260, easing: 'ease' });
     setMeseVista((v) => spostaMese(v.anno, v.mese, delta));
     setMenuClienteId(null); setConfermaEliminaId(null); setAssocia(null);
+    setSpostamento((v) => (v ? { ...v, dataPronta: '' } : v));
   };
 
   // Swipe dito mese-mese unico (lib/swipe-mese-calendario):
   // griglia segue il dito, un gesto = un mese, verticale libero,
-  // click data sotto il dito ignorato. Stesso gesto nel pop-up
-  // cambia data; ruota touchpad solo qui sotto (già sua).
+  // click data sotto il dito ignorato.
   const swipeMese = useSwipeMese(cambiaMese);
-  const spostaPopupMese = (delta) => {
-    setSlideMesePopup(delta);
-    setPopupData((v) => (v ? { ...v, meseVista: spostaMese(v.meseVista.anno, v.meseVista.mese, delta), dataPronta: '' } : v));
-  };
-  const swipeMesePopup = useSwipeMese(spostaPopupMese);
 
   // PC touchpad  // PC touchpad due dita destra/sinistra sulla griglia mese:
   // sinistra = mese successivo, destra = precedente, come swipe
@@ -352,9 +341,7 @@ export default function CalendarioCoach({
       setSalvataggio(false);
     }
     if (!ok) {
-      // Errore visibile anche dentro il pop-up Cambia data: il
-      // messaggio del pannello resta dietro l'overlay centrale e
-      // senza questo avviso i tocchi ripetuti sembrano inerti.
+      // Errore visibile sotto il calendario base.
       setErrore('Errore: appuntamento non salvato. Controlla la connessione e tocca di nuovo il giorno.');
     }
     if (ok) {
@@ -465,8 +452,8 @@ export default function CalendarioCoach({
   return (
     // Pull-to-refresh attivo su tutta la zona calendario: restano
     // esclusi solo i controlli con gesto verticale proprio (tasti
-    // orario), gli elenchi interni scorrevoli e il pop-up cambia
-    // data, che portano data-no-pull-refresh. Lo swipe mese-mese
+    // orario) e gli elenchi interni scorrevoli, che portano
+    // data-no-pull-refresh. Lo swipe mese-mese
     // è orizzontale (touchAction pan-y) e non attiva il refresh.
     <div className="card calendario-coach">
       <div ref={grigliaMeseRef} style={{ overflow: 'hidden' }}>
@@ -487,14 +474,21 @@ export default function CalendarioCoach({
           <button
             key={iso}
             type="button"
-            onClick={() => { if (swipeMese.clickBloccato()) return; setGiornoSel(iso); setMenuClienteId(null); setConfermaEliminaId(null); setAssocia(null); }}
-            aria-label={titoloGiorno(iso)}
+            onClick={() => {
+              if (swipeMese.clickBloccato() || salvataggio) return;
+              setGiornoSel(iso); setMenuClienteId(null); setConfermaEliminaId(null); setAssocia(null);
+              if (!spostamento) return;
+              if (spostamento.dataPronta !== iso) { setSpostamento((v) => (v ? { ...v, dataPronta: iso } : v)); setErrore(''); return; }
+              salva(spostamento.appuntamento, iso, spostamento.appuntamento.ora || '', () => setSpostamento(null));
+            }}
+            aria-label={spostamento?.dataPronta === iso ? `${titoloGiorno(iso)}, tocca di nuovo per spostare qui` : titoloGiorno(iso)}
             aria-pressed={iso === giornoSel}
             style={{
               ...stileCellaGiorno, padding: '3px 0 2px', cursor: 'pointer',
               border: iso === giornoSel ? '2px solid #4d0000' : '1px solid #d8d8d8',
               background: iso === giornoSel ? GRADIENTE_BORDEAUX : iso === oggiIso ? '#e6e6e6' : '#fff',
               color: iso === giornoSel ? '#fff' : '#000',
+              boxShadow: spostamento?.dataPronta === iso ? 'inset 0 0 0 2px #fff' : undefined,
               display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, position: 'relative',
             }}
           >
@@ -514,6 +508,15 @@ export default function CalendarioCoach({
       </div>
       </div>
 
+      {spostamento && (
+        <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 8, padding: '7px 10px', marginTop: 10, fontSize: 12 }}>
+          <span style={{ flex: '1 1 auto', minWidth: 0 }}>
+            <strong style={{ color: '#4d0000' }}>Sposta {nomeCliente(spostamento.appuntamento.cliente)}</strong>
+            {spostamento.dataPronta ? ' · tocca di nuovo lo stesso giorno per inserirlo qui' : ' · tocca un giorno per vedere la lista'}
+          </span>
+          <button type="button" className="btn secondario" disabled={salvataggio} onClick={() => { setSpostamento(null); setErrore(''); }}>Annulla spostamento</button>
+        </div>
+      )}
       <h4 style={{ margin: '12px 0 6px', color: '#4d0000' }}>{titoloGiorno(giornoSel)}</h4>
       {(
         <div style={{ marginBottom: 6 }}>
@@ -619,7 +622,7 @@ export default function CalendarioCoach({
       {delGiorno.length === 0 && ombreDelGiorno.length === 0 && <p className="etichetta">Nessun appuntamento.</p>}
       {delGiorno.map((a) => {
         const interagendo = menuClienteId === a.cliente.id || a.cliente.id in oraLocale
-          || confermaEliminaId === a.cliente.id || popupData?.appuntamento?.cliente?.id === a.cliente.id;
+          || confermaEliminaId === a.cliente.id || spostamento?.appuntamento?.cliente?.id === a.cliente.id;
         // Appuntamento passato (data+ora): solo il carattere del
         // nome diventa grigio, sfondo e resto invariati. Senza
         // orario conta la fine della giornata.
@@ -698,8 +701,15 @@ export default function CalendarioCoach({
               type="button"
               aria-label={`Cambia data ${nomeCliente(a.cliente)}`}
               disabled={salvataggio}
-              onClick={async () => { const ora = await completaOraInAttesa(a); setPopupData({ appuntamento: { ...a, ora }, meseVista: { anno: Number(a.data.slice(0, 4)), mese: Number(a.data.slice(5, 7)) - 1 }, dataSel: a.data, dataPronta: '' }); setPopupOra(null); setMenuClienteId(null); setAssocia(null); setConfermaEliminaId(null); setConfermaEliminaOmbraId(null); setPosizioneConfermaElimina(null); setErrore(''); }}
-              style={{ ...stileRiquadroRiga, position: 'relative', width: 36, minWidth: 36, maxWidth: 36, background: '#fff', border: '1px solid #4d0000', cursor: 'pointer', color: '#4d0000', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+              aria-pressed={spostamento?.appuntamento?.cliente?.id === a.cliente.id}
+              onClick={async () => {
+                if (spostamento?.appuntamento?.cliente?.id === a.cliente.id) { setSpostamento(null); setErrore(''); return; }
+                const ora = await completaOraInAttesa(a);
+                setSpostamento({ appuntamento: { ...a, ora }, dataPronta: '' });
+                setPopupOra(null); setMenuClienteId(null); setAssocia(null); setConfermaEliminaId(null); setConfermaEliminaOmbraId(null); setPosizioneConfermaElimina(null); setErrore('');
+                grigliaMeseRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              style={{ ...stileRiquadroRiga, position: 'relative', width: 36, minWidth: 36, maxWidth: 36, background: spostamento?.appuntamento?.cliente?.id === a.cliente.id ? GRADIENTE_BORDEAUX : '#fff', border: '1px solid #4d0000', cursor: 'pointer', color: spostamento?.appuntamento?.cliente?.id === a.cliente.id ? '#fff' : '#4d0000', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
               <span aria-hidden="true" style={{ position: 'absolute', top: 3, right: 3, width: 7, height: 7, borderRadius: '50%', background: GRADIENTE_BORDEAUX, border: '1px solid #fff' }} />
@@ -853,130 +863,6 @@ export default function CalendarioCoach({
         </div>
       ))}
       {errore && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginTop: 8 }}>{errore}</div>}
-      {popupData && (() => {
-        const a = popupData.appuntamento;
-        const cellePopup = celleMese(popupData.meseVista.anno, popupData.meseVista.mese);
-        const elencoSel = perGiorno.get(popupData.dataSel) || [];
-        const spostaPopup = spostaPopupMese;
-        // Portal su body: il pop-up centrale non vive più dentro
-        // Tendina/lista calendario (overflow, inert in chiusura e
-        // pop-up sul posto zIndex 1000 non possono coprirlo o
-        // intercettarne i tocchi). Grafica e posizione invariate.
-        return createPortal(
-          <div
-            role="dialog"
-            aria-modal="true"
-            data-popup-centrale="1"
-            aria-label="Cambia data appuntamento"
-            data-no-pull-refresh
-            className="popup-calendario-coach"
-            style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14, boxSizing: 'border-box' }}
-            onClick={() => !salvataggio && setPopupData(null)}
-          >
-            <div
-              className="popup-calendario-coach-riquadro"
-              style={{ background: '#fff', borderRadius: 12, padding: 14, width: '100%', maxWidth: 420, maxHeight: '90dvh', overflowY: 'auto', overflowX: 'hidden', boxSizing: 'border-box' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <strong className="popup-centrale-titolo" style={{ fontSize: 16 }}>Cambia data</strong>
-                <button type="button" aria-label="Chiudi" disabled={salvataggio} onClick={() => setPopupData(null)} style={{ width: 32, height: 32, background: GRADIENTE_BORDEAUX, border: 'none', borderRadius: 8, color: '#fff', fontSize: 15, fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>
-              </div>
-              <p className="popup-centrale-sottotitolo" style={{ margin: '6px 0 0', fontSize: 13 }}>
-                <strong>{nomeCliente(a.cliente)}</strong> · {a.ora || '--:--'} · ora {titoloGiorno(a.data).toLowerCase()}
-              </p>
-              {promemoriaGiaInviato(promemoriaInviati, a.cliente.id, a.data) && (
-                <div role="note" style={{ background: '#e6e6e6', border: '1px solid #b4b4b4', color: '#000', borderRadius: 8, padding: '7px 10px', fontSize: 12, marginTop: 8 }}>
-                  <strong>Avviso solo coach: promemoria già inviato</strong> — Se modifichi o elimini questo check, avvisa tu il cliente in chat: nessun messaggio automatico.
-                </div>
-              )}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 10 }}>
-                <button type="button" className="btn secondario" aria-label="Mese precedente" onClick={() => spostaPopup(-1)} style={{ width: 34, height: 34, minWidth: 34, padding: 0 }}>‹</button>
-                <strong style={{ color: '#4d0000', fontSize: 15 }}>{MESI[popupData.meseVista.mese]} {popupData.meseVista.anno}</strong>
-                <button type="button" className="btn secondario" aria-label="Mese successivo" onClick={() => spostaPopup(1)} style={{ width: 34, height: 34, minWidth: 34, padding: 0 }}>›</button>
-              </div>
-              <div
-                key={`${popupData.meseVista.anno}-${popupData.meseVista.mese}`}
-                className={slideMesePopup > 0 ? 'slide-mese-avanti' : slideMesePopup < 0 ? 'slide-mese-indietro' : undefined}
-                {...swipeMesePopup.gestori}
-                style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 3, marginTop: 8, touchAction: 'none', ...swipeMesePopup.stileSlide }}
-              >
-                {GIORNI.map((g) => (
-                  <div key={g} style={{ textAlign: 'center', fontSize: 10, fontWeight: 700, color: '#666', padding: '2px 0' }}>{g}</div>
-                ))}
-                {cellePopup.map((iso, i) => (iso === null ? <div key={`vuota-popup-${i}`} aria-hidden="true" style={stileCellaVuota} /> : (
-                  <button
-                    key={iso}
-                    type="button"
-                    disabled={salvataggio}
-                    onPointerDown={(e) => { toccoGiornoPopupRef.current = { iso, x: e.clientX, y: e.clientY }; }}
-                    onPointerUp={(e) => {
-                      // Tap gestito al rilascio sul giorno toccato:
-                      // non dipende dal click sintetico iOS, che può
-                      // essere ingoiato/riassegnato da transform
-                      // swipe, scroll interno pop-up o overlay.
-                      // Movimento ampio = swipe/scroll, mai selezione.
-                      const inizio = toccoGiornoPopupRef.current;
-                      toccoGiornoPopupRef.current = null;
-                      if (!inizio || inizio.iso !== iso || salvataggio) return;
-                      if (Math.hypot(e.clientX - inizio.x, e.clientY - inizio.y) > 24) return;
-                      clickGiornoPopupGestitoRef.current = { iso, fino: Date.now() + 700 };
-                      if (popupData.dataPronta !== iso) { setPopupData((v) => ({ ...v, dataSel: iso, dataPronta: iso })); setErrore(''); return; }
-                      salva(a, iso, a.ora || '', () => setPopupData(null));
-                    }}
-                    onPointerCancel={() => { toccoGiornoPopupRef.current = null; }}
-                    onClick={() => {
-                      // Click da tastiera/mouse senza pointerup tap;
-                      // click sintetico dopo pointerup già gestito va
-                      // ignorato, altrimenti primo/secondo tocco si
-                      // confondono nello stesso gesto.
-                      const gestito = clickGiornoPopupGestitoRef.current;
-                      if (gestito.iso === iso && Date.now() < gestito.fino) return;
-                      if (salvataggio || swipeMesePopup.clickBloccato()) return;
-                      if (popupData.dataPronta !== iso) { setPopupData((v) => ({ ...v, dataSel: iso, dataPronta: iso })); setErrore(''); return; }
-                      salva(a, iso, a.ora || '', () => setPopupData(null));
-                    }}
-                    aria-label={iso === popupData.dataPronta ? `${titoloGiorno(iso)}, tocca di nuovo per spostare qui` : titoloGiorno(iso)}
-                    aria-pressed={iso === popupData.dataSel}
-                    style={{
-                      ...stileCellaGiorno, padding: '3px 0 2px', cursor: 'pointer',
-                      border: iso === popupData.dataSel ? '2px solid #4d0000' : '1px solid #d8d8d8',
-                      background: iso === popupData.dataSel ? GRADIENTE_BORDEAUX : iso === oggiIso ? '#e6e6e6' : '#fff',
-                      color: iso === popupData.dataSel ? '#fff' : '#000',
-                      boxShadow: iso === popupData.dataPronta ? 'inset 0 0 0 2px #fff' : undefined,
-                      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, position: 'relative',
-                    }}
-                  >
-                    <span style={{ fontSize: 13, fontWeight: iso === oggiIso || iso === popupData.dataSel ? 800 : 500, lineHeight: 1 }}>{Number(iso.slice(8, 10))}</span>
-                    <span aria-hidden="true" style={{ display: 'flex', gap: 2, minHeight: 5 }}>
-                      {(perGiorno.get(iso) || []).slice(0, 3).map((altro) => (
-                        <span key={altro.cliente.id} style={{ width: 5, height: 5, borderRadius: '50%', background: iso === popupData.dataSel ? '#fff' : GRADIENTE_BORDEAUX }} />
-                      ))}
-                    </span>
-                  </button>
-                )))}
-              </div>
-              <h4 style={{ margin: '12px 0 6px', color: '#4d0000' }}>Appuntamenti di {titoloGiorno(popupData.dataSel).toLowerCase()}</h4>
-              {elencoSel.length === 0 && (ombrePerGiorno.get(popupData.dataSel) || []).length === 0 && <p className="etichetta">Nessun appuntamento.</p>}
-              {elencoSel.map((altro) => (
-                <div key={altro.cliente.id} style={{ ...stileRiquadroRiga, display: 'grid', gridTemplateColumns: '52px minmax(0, 1fr)', alignItems: 'center', gap: 10, background: '#e6e6e6', border: '1px solid #b4b4b4', padding: '0 10px', marginBottom: 5, overflow: 'hidden' }}>
-                  <strong style={{ color: '#4d0000', fontSize: 13, width: 52, minWidth: 52, maxWidth: 52 }}>{altro.ora || '--:--'}</strong>
-                  <span style={{ minWidth: 0, fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(altro.cliente)}{altro.cliente.id === a.cliente.id ? ' (questo appuntamento)' : ''}</span>
-                </div>
-              ))}
-              {(ombrePerGiorno.get(popupData.dataSel) || []).map((o) => (
-                <div key={o.id} style={{ ...stileRiquadroRiga, display: 'grid', gridTemplateColumns: '52px minmax(0, 1fr) auto', alignItems: 'center', gap: 10, background: '#f2f2f2', border: '1px dashed #c9c9c9', padding: '0 10px', marginBottom: 5, overflow: 'hidden', opacity: 0.45 }}>
-                  <strong style={{ color: '#8a6a6a', fontSize: 13, width: 52, minWidth: 52, maxWidth: 52 }}>{o.ora || '--:--'}</strong>
-                  <span style={{ minWidth: 0, fontSize: 13, fontWeight: 700, color: '#777', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeCliente(o.cliente)}</span>
-                  <span style={{ fontSize: 10, fontStyle: 'italic', color: '#999' }}>storico</span>
-                </div>
-              ))}
-              {errore && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginTop: 8 }}>{errore}</div>}
-            </div>
-          </div>,
-          document.body,
-        );
-      })()}
       <div aria-hidden="true" style={{ height: 4, background: GRADIENTE_BORDEAUX, borderRadius: 999, marginTop: 12 }} />
     </div>
   );
