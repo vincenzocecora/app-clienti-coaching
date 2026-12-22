@@ -321,11 +321,16 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .errore,.errore *,.ok,.ok *{color:#000!important}
 .messaggio,.messaggio *{color:#000!important}
 .messaggio{background:rgba(190,190,190,.55)!important;border-color:#bebebe!important}
+/* Sfondo pagina HOME: solo sfumatura verticale dal basso scuro
+   verso l'alto, colore finale in alto identico alla barra di
+   stato (#4d0000) senza stacco; strato fisso a tutto schermo
+   dietro i contenuti, nessuna variazione ai lati. */
+.home-trasparente::before{content:""!important;position:fixed!important;inset:0!important;z-index:-1!important;background:linear-gradient(180deg,#4d0000 0%,#330000 100%)!important;pointer-events:none!important}
 .home-trasparente .riquadro-home{background:transparent!important;color:#fff!important}
 .home-trasparente .riquadro-home button,.home-trasparente .riquadro-home textarea{background:transparent!important;color:#fff!important}
 .home-trasparente button.riquadro-home,.home-trasparente .riquadro-home:has(textarea){background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;border-radius:18px!important;overflow:hidden!important;color:#4d0000!important}
 .home-trasparente button.riquadro-home *,.home-trasparente .riquadro-home:has(textarea)>button,.home-trasparente .riquadro-home:has(textarea)>button *{background:transparent!important;color:#4d0000!important}
-.home-trasparente .riquadro-home:first-child{position:relative!important;border:2px solid transparent!important;border-radius:18px!important;overflow:visible!important}
+.home-trasparente .riquadro-home:first-child{position:relative!important;background:radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)!important;border:2px solid transparent!important;border-radius:18px!important;overflow:visible!important}
 .home-trasparente .riquadro-home:first-child>div:last-child{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;border-radius:0 0 16px 16px!important}
 .home-trasparente .riquadro-home:first-child>div:last-child span{color:#230000!important}
 /* Alimentazione unica in HOME: stessi colori di Programmazioni
@@ -334,7 +339,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    tendina, tasti argento con contorno bordeaux e scritta nera).
    Regole proprie della card, nessuna sovrascrittura delle altre
    sezioni HOME. */
-.home-trasparente .riquadro-home.riquadro-alimentazione{position:relative!important;background:transparent!important;border:2px solid transparent!important;border-radius:18px!important;overflow:visible!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione{position:relative!important;background:radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)!important;border:2px solid transparent!important;border-radius:18px!important;overflow:visible!important}
 /* Bordo unico Programmazioni e Alimentazione: anello sfumato grigio
    ai lati e bianco al centro, stesso spessore e raggio di prima.
    Il bordo trasparente conserva le dimensioni; l'anello occupa
