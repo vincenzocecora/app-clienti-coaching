@@ -11,6 +11,8 @@ import SelezioneSettimana from './SelezioneSettimana';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
+import PopupSulPosto from './PopupSulPosto';
+import { Z_POPUP_SUL_POSTO } from '../lib/popup-sul-posto';
 import { dataValidaOvuota, isoDaData, oraValida } from '../lib/date-orari';
 import { direzioneSwipeMese, spostaDataMesi } from '../lib/swipe-mese-calendario';
 // Orario del prossimo check: stessi orari 07:00-21:00 ogni 30 minuti
@@ -64,6 +66,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
   const [precedenteAperto, setPrecedenteAperto] = useState(null);
   const [popUpPennello, setPopUpPennello] = useState(null);
   const [popUpInverti, setPopUpInverti] = useState(null);
+  const [ancoraInverti, setAncoraInverti] = useState(null);
   const [rigaCopiata, setRigaCopiata] = useState(null);
   const timerPennelloRef = useRef(null);
   useEffect(() => {
@@ -359,7 +362,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
             <div key={pi} style={{ marginBottom: 20 }}>
               {pi > 0 && <div aria-hidden="true" style={{ height: 10, background: GRADIENTE_BORDEAUX, margin: '4px -11px 16px' }} />}
               <div className="riga-programma-settimana">
-                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={() => setPopUpInverti(popUpInverti === pi ? null : pi)} className="titolo-programma-lettera" style={{ background: popUpInverti === pi ? GRADIENTE_BORDEAUX : 'transparent', color: popUpInverti === pi ? '#fff' : '#4d0000', border: 'none', borderRadius: 8, padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<span style={{ position: 'absolute', left: 0, top: 'calc(100% + 4px)', zIndex: 60, background: '#fff', border: '2px solid #4d0000', borderRadius: 10, padding: 4, boxShadow: '0 8px 24px rgba(0,0,0,.25)', display: 'flex', flexDirection: 'column' }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, border: 'none', borderRadius: 7, background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</span>)}</span></h3>
+                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={(e) => { setAncoraInverti(e.currentTarget); setPopUpInverti(popUpInverti === pi ? null : pi); }} className="titolo-programma-lettera" style={{ background: popUpInverti === pi ? GRADIENTE_BORDEAUX : 'transparent', color: popUpInverti === pi ? '#fff' : '#4d0000', border: 'none', borderRadius: 8, padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<PopupSulPosto ancora={ancoraInverti} scarto={4} stile={{ background: '#fff', border: '2px solid #4d0000', borderRadius: 10, padding: 4, boxShadow: '0 8px 24px rgba(0,0,0,.25)', display: 'flex', flexDirection: 'column' }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, border: 'none', borderRadius: 7, background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</PopupSulPosto>)}</span></h3>
                 <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />
                 {dati.programmi.length > 1 && (
                   <button type="button" className="x x-riga-editor" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi).map((p, k) => ({ ...p, nome: lettere[k] || `P${k + 1}` })) })} style={{ color: '#4d0000', marginLeft: 'auto', marginBottom: 9 }}>×</button>
@@ -439,7 +442,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                         onPointerDown={apri} onPointerMove={scorri} onPointerUp={chiudi} onPointerCancel={chiudi} onContextMenu={(ev) => ev.preventDefault()}
                       ><span aria-hidden="true">P</span><span aria-hidden="true" style={{ fontSize: 9 }}>{lettera}</span></button>
                       {aperto && (
-                        <div id={`popup-precedente-editor-${pi}-${lettera}`} className="no-stampa" style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: `${precedenteAperto.basso}px`, width: 'min(99vw, 1100px)', maxHeight: `${Math.max(0, precedenteAperto.alto - 16)}px`, overflowX: 'auto', overflowY: 'hidden', zIndex: 1000, pointerEvents: 'none', background: '#f7f7f7', color: '#000', border: '2px solid #4d0000', borderRadius: 14, boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box' }}>
+                        <div id={`popup-precedente-editor-${pi}-${lettera}`} className="no-stampa" style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: `${precedenteAperto.basso}px`, width: 'min(99vw, 1100px)', maxHeight: `${Math.max(0, precedenteAperto.alto - 16)}px`, overflowX: 'auto', overflowY: 'hidden', zIndex: Z_POPUP_SUL_POSTO, pointerEvents: 'none', background: '#f7f7f7', color: '#000', border: '2px solid #4d0000', borderRadius: 14, boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box' }}>
                           <div style={{ color: '#4d0000', fontWeight: 800, fontSize: 10, letterSpacing: '.04em', padding: '6px 10px 2px', lineHeight: 1.2, whiteSpace: 'nowrap' }}>ULTIMI KG E REP CHIUSE DELLA PROGRAMMAZIONE PRECEDENTE.</div>
                           <table style={{ width: 'max-content', minWidth: '100%', borderCollapse: 'collapse', tableLayout: 'auto', fontSize: carattere, whiteSpace: 'nowrap' }}>
                             <colgroup><col style={{ width: '27%' }} /><col style={{ width: '7%' }} /><col style={{ width: '8%' }} /><col style={{ width: '8%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '18%' }} /></colgroup>
@@ -470,7 +473,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           role="menu"
           aria-label="Copia o incolla riga esercizio"
           style={{
-            position: 'absolute', zIndex: 1000,
+            position: 'absolute', zIndex: Z_POPUP_SUL_POSTO,
             left: Math.max(8, Math.min(popUpPennello.x, (typeof window !== 'undefined' ? window.scrollX + window.innerWidth : 400) - 132)),
             top: popUpPennello.y + 4,
             width: 92, background: '#fff', border: 'none', borderRadius: 12,

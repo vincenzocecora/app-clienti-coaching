@@ -10,6 +10,7 @@ import {
   oraPromemoriaPesoValida,
 } from '../lib/promemoria-peso-testo';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
+import PopupSulPosto from './PopupSulPosto';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 
 const CHIAVE_VISTA_PROMEMORIA_PESO = 'promemoria-peso-vista';
@@ -66,10 +67,10 @@ export default function PromemoriaPesoCoach({
   const [oraSel, setOraSel] = useState(() => selezionePromemoriaInMemoria?.ora ?? iniziale.ora);
   const [clienteSel, setClienteSel] = useState(() => selezionePromemoriaInMemoria?.clienteSel || '');
   const [confermaRimuoviId, setConfermaRimuoviId] = useState(null);
-  const [posizioneConferma, setPosizioneConferma] = useState(null);
+  const [ancoraConferma, setAncoraConferma] = useState(null);
   const [errore, setErrore] = useState('');
   const [salvataggio, setSalvataggio] = useState(false);
-  useChiusuraClickFuori(() => { setConfermaRimuoviId(null); setPosizioneConferma(null); });
+  useChiusuraClickFuori(() => { setConfermaRimuoviId(null); setAncoraConferma(null); });
   useEffect(() => {
     selezionePromemoriaInMemoria = { giorno: giornoSel, ora: oraSel, clienteSel };
   }, [giornoSel, oraSel, clienteSel]);
@@ -101,7 +102,7 @@ export default function PromemoriaPesoCoach({
   // staccato dalla x a cui era ancorato.
   useEffect(() => {
     if (!confermaRimuoviId) return undefined;
-    const chiudi = () => { setConfermaRimuoviId(null); setPosizioneConferma(null); };
+    const chiudi = () => { setConfermaRimuoviId(null); setAncoraConferma(null); };
     window.addEventListener('resize', chiudi);
     return () => {
       window.removeEventListener('resize', chiudi);
@@ -136,7 +137,7 @@ export default function PromemoriaPesoCoach({
     setOraSel(ora);
     setClienteSel('');
     setConfermaRimuoviId(null);
-    setPosizioneConferma(null);
+    setAncoraConferma(null);
     setErrore('');
   };
   const ruota = (giorno, delta) => {
@@ -157,7 +158,7 @@ export default function PromemoriaPesoCoach({
     setErrore(''); setSalvataggio(true);
     const ok = await onRimuovi(assegnazione);
     setSalvataggio(false);
-    if (ok) { setConfermaRimuoviId(null); setPosizioneConferma(null); }
+    if (ok) { setConfermaRimuoviId(null); setAncoraConferma(null); }
     else setErrore('Promemoria non rimosso. Controlla la connessione e riprova.');
   };
 
@@ -286,15 +287,9 @@ export default function PromemoriaPesoCoach({
                   disabled={salvataggio}
                   onClick={(e) => {
                     if (confermaRimuoviId === assegnazione.id) {
-                      setConfermaRimuoviId(null); setPosizioneConferma(null);
+                      setConfermaRimuoviId(null); setAncoraConferma(null);
                     } else {
-                      const r = e.currentTarget.getBoundingClientRect();
-                      const larghezza = Math.min(260, window.innerWidth - 24);
-                      const left = Math.max(12, Math.min(r.right - larghezza, window.innerWidth - larghezza - 12));
-                      const sopra = r.bottom + 7 + 140 > window.innerHeight - 12 && r.top > 140;
-                      setPosizioneConferma(sopra
-                        ? { left, bottom: window.innerHeight - r.top + 7, sopra: true }
-                        : { left, top: r.bottom + 7, sopra: false });
+                      setAncoraConferma(e.currentTarget);
                       setConfermaRimuoviId(assegnazione.id);
                     }
                     setErrore('');
@@ -302,22 +297,26 @@ export default function PromemoriaPesoCoach({
                   style={{ width: 32, minWidth: 32, height: 22, background: 'transparent', border: 'none', cursor: 'pointer', color: '#4d0000', fontSize: 18, fontWeight: 800, padding: 0, lineHeight: 1 }}
                 >×</button>
                 {confermaRimuoviId === assegnazione.id && (
-                  <div
+                  <PopupSulPosto
+                    ancora={ancoraConferma}
+                    allineamento="destra"
                     role="alertdialog"
                     aria-label={`Rimuovere ${nomeCliente(cliente)} dal promemoria`}
-                    data-no-pull-refresh data-popup-sul-posto
-                    style={{ position: 'absolute', right: 0, top: 'calc(100% + 7px)', zIndex: 1000, width: 260, maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box', background: '#fff', border: '1px solid #4d0000', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.28)', padding: 10, color: '#000' }}
+                    data-no-pull-refresh
+                    stile={{ width: 260, maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box', background: '#fff', border: '1px solid #4d0000', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.28)', padding: 10, color: '#000' }}
                   >
-                    <span aria-hidden="true" style={{ position: 'absolute', ...(posizioneConferma?.sopra ? { bottom: -6, borderBottom: '1px solid #4d0000', borderRight: '1px solid #4d0000' } : { top: -6, borderTop: '1px solid #4d0000', borderLeft: '1px solid #4d0000' }), right: 12, width: 10, height: 10, background: '#fff', transform: 'rotate(45deg)' }} />
+                    {({ sopra }) => (<>
+                    <span aria-hidden="true" style={{ position: 'absolute', ...(sopra ? { bottom: -6, borderBottom: '1px solid #4d0000', borderRight: '1px solid #4d0000' } : { top: -6, borderTop: '1px solid #4d0000', borderLeft: '1px solid #4d0000' }), right: 12, width: 10, height: 10, background: '#fff', transform: 'rotate(45deg)' }} />
                     <div style={{ fontSize: 13, fontWeight: 800, color: '#4d0000' }}>Rimuovere dal promemoria?</div>
                     <div style={{ fontSize: 12, marginTop: 3, overflowWrap: 'anywhere' }}>
                       {nomeCliente(cliente)} · {nomeGiornoPromemoriaPeso(giornoSel)} {formattaOraPromemoriaPeso(oraSel)}
                     </div>
                     <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', marginTop: 9 }}>
-                      <button type="button" className="btn secondario" disabled={salvataggio} onClick={() => { setConfermaRimuoviId(null); setPosizioneConferma(null); }}>Annulla</button>
+                      <button type="button" className="btn secondario" disabled={salvataggio} onClick={() => { setConfermaRimuoviId(null); setAncoraConferma(null); }}>Annulla</button>
                       <button type="button" className="btn pericolo" disabled={salvataggio} onClick={() => rimuovi(assegnazione)}>{salvataggio ? 'Rimozione…' : 'Rimuovi'}</button>
                     </div>
-                  </div>
+                    </>)}
+                  </PopupSulPosto>
                 )}
               </div>
             </div>

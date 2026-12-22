@@ -217,8 +217,7 @@ assert.match(tendina, /Seleziona cliente attivo/);
 assert.equal(tendina.includes('Clienti attivi'), false);
 assert.equal(tendina.includes('Messaggio inviato al cliente'), false);
 assert.match(tendina, /Rimuovere dal promemoria\?/);
-assert.match(tendina, /position: 'absolute'/);
-assert.match(tendina, /zIndex: 1000/);
+assert.match(tendina, /<PopupSulPosto/);
 assert.match(tendina, /promemoria-peso-vista/);
 assert.match(tendina, /stato === 'approved'/);
 
