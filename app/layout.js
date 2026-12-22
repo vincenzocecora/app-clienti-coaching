@@ -29,6 +29,7 @@ export default function RootLayout({ children }) {
         <TransizionePagina />
         <Offline />
         <TimerAllenamentoPopup />
+        <div className="striscia-superiore no-stampa" aria-hidden="true" />
         <main className="container">{children}</main>
         <footer className="container no-stampa">
           <Contatti centro />
