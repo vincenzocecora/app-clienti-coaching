@@ -63,7 +63,7 @@ assert.ok(coach.includes('Caricamento dettagli…'));
 assert.ok(coach.includes('{montato && (dettaglio.stato !== \'pronto\''));
 // Dal riepilogo non si scrivono dati parziali.
 assert.ok(coach.includes('leggiSchedaCompleta'));
-assert.ok(coach.includes('schedaRiepilogoDaRiga(aggiornata)'));
+assert.ok(coach.includes('schedaRiepilogoDaRiga(esito.scheda)'), 'calendario: scheda fresca dal servizio unico, riepilogo aggiornato');
 // Numerino invariato: messaggi + pesi + feedback + pending.
 assert.ok(coach.includes('impostaNumerino(messaggiNonLetti + pesiNonVisti + feedbackNuovi + pending)'));
 
