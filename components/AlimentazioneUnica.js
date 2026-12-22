@@ -81,11 +81,11 @@ export function CardAlimentazioneHome({ schede, onApri }) {
           </div>
           <div className="target-alimentazione" style={{ marginTop: 10, borderRadius: 8, padding: '10px 12px', position: 'relative', overflow: 'hidden', textAlign: 'center' }}>
             <div aria-hidden="true" className="filigrana-loghi-target-alimentazione">
-              <svg viewBox="0 0 72 44" className="logo-target-motore"><path d="M17 7h9l5 7h25l5 7v11l-7 5H24l-7-7h-7V19H5V11h7l5-4Z" /><path d="M24 14v16M56 21v11" /></svg>
-              <svg viewBox="0 0 44 44" className="logo-target-calendario"><rect x="6" y="6" width="32" height="32" rx="5" /><path d="M6 16h32" /><circle cx="15" cy="24" r="1.6" /><circle cx="22" cy="24" r="1.6" /><circle cx="29" cy="24" r="1.6" /><circle cx="15" cy="31" r="1.6" /><circle cx="22" cy="31" r="1.6" /><circle cx="29" cy="31" r="1.6" /></svg>
-              <svg viewBox="0 0 44 44" className="logo-target-calcolatrice"><rect x="10" y="4" width="24" height="36" rx="4" /><rect x="15" y="9" width="14" height="7" rx="1.5" /><circle cx="16" cy="22" r="1.5" /><circle cx="22" cy="22" r="1.5" /><circle cx="28" cy="22" r="1.5" /><circle cx="16" cy="28" r="1.5" /><circle cx="22" cy="28" r="1.5" /><circle cx="28" cy="28" r="1.5" /><circle cx="16" cy="34" r="1.5" /><circle cx="22" cy="34" r="1.5" /><circle cx="28" cy="34" r="1.5" /></svg>
-              <svg viewBox="0 0 44 44" className="logo-target-fogli"><rect x="7" y="10" width="24" height="30" rx="3" /><path d="M15 10V7a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v27a3 3 0 0 1-3 3h-3" /></svg>
-              <svg viewBox="0 0 52 44" className="logo-target-monitor"><rect x="7" y="6" width="38" height="27" rx="4" /><path d="M26 33v6M16 41h20" /></svg>
+              <svg viewBox="0 0 72 44" className="logo-target-motore"><path d="M28 9h14M32 9v5h11l6 7h8v8h-6v7l-7 5H27l-7-7h-7v-8H7v-9h6v-3h15Z" /><path d="M20 14v20M51 21v15" /></svg>
+              <svg viewBox="0 0 44 44" className="logo-target-calendario"><rect x="6" y="7" width="32" height="31" rx="4" /><path d="M6 16h32" /><circle cx="15" cy="24" r="1.5" /><circle cx="22" cy="24" r="1.5" /><circle cx="29" cy="24" r="1.5" /><circle cx="15" cy="31" r="1.5" /><circle cx="22" cy="31" r="1.5" /><circle cx="29" cy="31" r="1.5" /></svg>
+              <svg viewBox="0 0 44 44" className="logo-target-calcolatrice"><rect x="10" y="5" width="24" height="34" rx="4" /><rect x="15" y="10" width="14" height="6" rx="1" /><circle cx="16" cy="22" r="1.4" /><circle cx="22" cy="22" r="1.4" /><circle cx="28" cy="22" r="1.4" /><circle cx="16" cy="28" r="1.4" /><circle cx="22" cy="28" r="1.4" /><circle cx="28" cy="28" r="1.4" /><circle cx="16" cy="34" r="1.4" /><circle cx="22" cy="34" r="1.4" /><circle cx="28" cy="34" r="1.4" /></svg>
+              <svg viewBox="0 0 44 44" className="logo-target-fogli"><path d="M15 9V7a3 3 0 0 1 3-3h15a3 3 0 0 1 3 3v25a3 3 0 0 1-3 3h-3" /><rect x="7" y="10" width="23" height="30" rx="3" /><path d="M13 19h11M13 25h11M13 31h8" /></svg>
+              <svg viewBox="0 0 52 44" className="logo-target-monitor"><rect x="8" y="7" width="36" height="25" rx="3" /><path d="M22 32l-3 6M30 32l3 6M15 40h22" /></svg>
             </div>
             <div className="titolo-target-alimentazione" style={{ fontSize: 14.5, letterSpacing: '0.5px', position: 'relative', zIndex: 1 }}>
               TARGET MACRO
