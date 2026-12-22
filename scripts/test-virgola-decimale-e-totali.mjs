@@ -91,4 +91,12 @@ assert.ok(selezione.indexOf('{pasto}</div>') > contorno);
 assert.ok(selezione.indexOf('Cerca alimento…') > contorno);
 assert.equal(selezione.includes("border: '2px solid #4d0000', borderRadius: 10"), false);
 
+// Tabelle pasti Calcolatrice: intestazione colore Generatore, bordi grigi,
+// tasti trasparenti contorno/testo grigi, KCPG grassetto bordeaux.
+assert.ok(calcolatrice.includes("const riquadro = { border: '2px solid #b4b4b4'"));
+assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', color: '#4d0000', display: 'flex'"));
+assert.equal(calcolatrice.split("background: 'transparent',\n            color: '#666',\n            border: '2px dashed #8f8f8f'").length - 1, 2);
+assert.ok(calcolatrice.includes("const lettera = { color: '#4d0000', fontWeight: 800 }"));
+assert.equal(calcolatrice.split('<ValoriTotali valori={totalePasto} />').length - 1, 2);
+
 console.log('test-virgola-decimale-e-totali ok');

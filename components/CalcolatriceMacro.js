@@ -63,12 +63,14 @@ function testoValori(valori) {
   return `K${Math.round(valori.kcal)}  C${Math.round(valori.c)}  P${Math.round(valori.p)}  G${Math.round(valori.g)}`;
 }
 
-// Totali: lettere K C P G in grassetto, valori numerici non in grassetto.
+// Totali pasto e tendina chiusa: lettere K C P G in grassetto
+// bordeaux, valori numerici non in grassetto.
 function ValoriTotali({ valori }) {
+  const lettera = { color: '#4d0000', fontWeight: 800 };
   return (
     <>
-      <strong>K</strong>{Math.round(valori.kcal)}{'  '}
-      <strong>C</strong>{Math.round(valori.c)}{'  '}<strong>P</strong>{Math.round(valori.p)}{'  '}<strong>G</strong>{Math.round(valori.g)}
+      <strong style={lettera}>K</strong>{Math.round(valori.kcal)}{'  '}
+      <strong style={lettera}>C</strong>{Math.round(valori.c)}{'  '}<strong style={lettera}>P</strong>{Math.round(valori.p)}{'  '}<strong style={lettera}>G</strong>{Math.round(valori.g)}
     </>
   );
 }
@@ -564,7 +566,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const meseCalendarioTesto = meseCalendarioData.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
 
   const titolo = { margin: 0, background: GRADIENTE, color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
-  const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
+  const riquadro = { border: '2px solid #b4b4b4', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
   const corpo = { padding: 8 };
   const campo = { fontSize: 16, padding: '2px 8px', background: '#fff', color: '#000', boxSizing: 'border-box' };
 
@@ -712,17 +714,17 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
           : [];
         return (
           <div key={`${pasto.nome}-${indicePasto}`} style={riquadro}>
-            <div style={{ background: GRADIENTE, color: '#fff', display: 'flex', alignItems: 'center', paddingRight: 8 }}>
+            <div style={{ background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', color: '#4d0000', display: 'flex', alignItems: 'center', paddingRight: 8 }}>
               <button
                 type="button"
                 onClick={() => setAperti({ ...aperti, [indicePasto]: !aperto })}
-                style={{ flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px', cursor: 'pointer' }}
+                style={{ flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none', color: '#4d0000', fontWeight: 700, fontSize: 12, padding: '5px 9px', cursor: 'pointer' }}
               >
                 {aperto ? '▾' : '▸'} {pasto.nome}
               </button>
-              {!aperto && <span style={{ fontSize: 10.5, whiteSpace: 'nowrap' }}>{testoValori(totalePasto)}</span>}
+              {!aperto && <span style={{ color: '#000', fontSize: 10.5, whiteSpace: 'nowrap' }}><ValoriTotali valori={totalePasto} /></span>}
               {eSpuntinoExtra(pasto.nome) && (
-                <button type="button" aria-label={`Elimina ${pasto.nome.toLowerCase()}`} onClick={() => eliminaPasto(indicePasto)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: 14, fontWeight: 800, cursor: 'pointer', padding: '0 0 0 7px' }}>×</button>
+                <button type="button" aria-label={`Elimina ${pasto.nome.toLowerCase()}`} onClick={() => eliminaPasto(indicePasto)} style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 14, fontWeight: 800, cursor: 'pointer', padding: '0 0 0 7px' }}>×</button>
               )}
             </div>
             <Tendina aperto={aperto}>
@@ -825,9 +827,9 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
           style={{
             flex: 1,
             minWidth: 0,
-            background: 'rgba(255,255,255,.55)',
-            color: '#4d0000',
-            border: '2px dashed #4d0000',
+            background: 'transparent',
+            color: '#666',
+            border: '2px dashed #8f8f8f',
             borderRadius: 8,
             padding: '3px 10px',
             fontWeight: 700,
@@ -843,9 +845,9 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
           style={{
             flex: 1,
             minWidth: 0,
-            background: 'rgba(255,255,255,.55)',
-            color: '#4d0000',
-            border: '2px dashed #4d0000',
+            background: 'transparent',
+            color: '#666',
+            border: '2px dashed #8f8f8f',
             borderRadius: 8,
             padding: '3px 10px',
             fontWeight: 700,

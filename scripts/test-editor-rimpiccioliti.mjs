@@ -62,8 +62,7 @@ assert.ok(editor.includes('<button type="button" className="x x-riga-editor" onC
 // bordeaux in grassetto, bordo bordeaux tratteggiato), dimensione
 // editor invariata.
 const calcolatrice = readFileSync(new URL('components/CalcolatriceMacro.js', radice), 'utf8');
-assert.ok(calcolatrice.includes("background: 'rgba(255,255,255,.55)'"), 'riferimento crea alimento fondo');
-assert.ok(calcolatrice.includes("border: '2px dashed #4d0000'"), 'riferimento crea alimento bordo tratteggiato');
+assert.ok(calcolatrice.includes("background: 'transparent',\n            color: '#666',\n            border: '2px dashed #8f8f8f'"), 'crea alimento calcolatrice trasparente contorno/testo grigi');
 assert.equal(conta(editor, 'btn-aggiungi-editor'), 5, 'aggiungi riga macro, esercizio, riga, cardio, programma');
 for (const testo of ['+ Aggiungi riga', '+ Aggiungi cardio', '+ Aggiungi esercizio', '+ Aggiungi programma']) {
   assert.ok(editor.includes(`btn-aggiungi-editor`), 'classe aggiungi presente');
