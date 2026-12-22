@@ -21,7 +21,7 @@ import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValor
 import ReportGenerale from './ReportGenerale';
 import { eSpuntinoExtra, nomeSpuntinoExtra, righeMacroSnapshot, snapshotTargetMacro, snapshotTargetValido } from '../lib/diario-condiviso';
 import SwipeElimina from './SwipeElimina';
-import GiornateSalvate from './GiornateSalvate';
+import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';
 import ConfermaCentrale from './ConfermaCentrale';
 import PulsanteRefresh from './PulsanteRefresh';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
@@ -134,6 +134,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   useBloccoScrollPopupCentrale(calendarioAperto);
   const [creaAperto, setCreaAperto] = useState(false);
   const [reportAperto, setReportAperto] = useState(false);
+  const [modoDiarioCorrente, setModoDiarioCorrente] = useState(null);
   const [confermaTrasferimento, setConfermaTrasferimento] = useState(false);
   const [messaggioTrasferimento, setMessaggioTrasferimento] = useState(null);
   const [confermaEliminaCreati, setConfermaEliminaCreati] = useState(false);
@@ -231,6 +232,15 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     pasti.flatMap((pasto) => pasto.alimenti || []),
     (nome) => tuttiAlimenti.find((a) => a.nome.toLowerCase() === String(nome || '').toLowerCase()),
   );
+
+  // Giornata corrente unica per SALVA IN GIORNATE e SALVA DIARIO
+  // SU DATA: stesso schema del Generatore, nessuna costruzione doppia.
+  const giornataCorrente = () => normalizzaGiornataSalvata({
+    titolo: nomeRigaGiorno,
+    riga: nomeRigaGiorno,
+    target,
+    pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })),
+  }, risolviAlimento);
 
   useEffect(() => {
     // Le tendine non si resettano cambiando giornata: ogni giornata
@@ -687,9 +697,10 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
           color: '#000',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <strong style={{ color: '#4d0000', fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
-          <span style={{ color: '#000', fontSize: 10.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
+          <button type="button" onClick={() => setReportAperto(true)} style={{ flex: '0 0 auto', width: 'auto', background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 7, padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
+          <span style={{ marginLeft: 'auto', color: '#000', fontSize: 10.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
             <strong>Na</strong>: {fmtValore(totaleGiornata.sodioMg, 0)}mg - <strong>K</strong>: {fmtValore(totaleGiornata.potassioMg, 0)}mg
           </span>
         </div>
@@ -860,8 +871,8 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-        {onSalvaGiornata && <button type="button" data-bounce="1" onClick={() => onSalvaGiornata(normalizzaGiornataSalvata({ titolo: nomeRigaGiorno, riga: nomeRigaGiorno, target, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })) }, risolviAlimento))} style={{ flex: 1, minWidth: 0, background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>SALVA IN GIORNATE</button>}
-        <button type="button" onClick={() => setReportAperto(true)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>REPORT GENERALE</button>
+        {onSalvaGiornata && <button type="button" data-bounce="1" onClick={() => onSalvaGiornata(giornataCorrente())} style={{ flex: 1, minWidth: 0, background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>SALVA IN GIORNATE</button>}
+        {onSalvaDiario && <button type="button" data-bounce="1" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => setModoDiarioCorrente('DATA')}>SALVA DIARIO<br />SU DATA</button>}
         <button type="button" data-bounce="1" onClick={() => setConfermaTrasferimento(true)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>TRASFERISCI<br />GENERATORE</button>
       </div>
       {messaggioTrasferimento && (
@@ -881,6 +892,14 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
         onSalvaDiario={onSalvaDiario}
         style={{ marginTop: 8 }}
       />
+      {modoDiarioCorrente && (
+        <PopupSalvaDiario
+          giornata={giornataCorrente()}
+          modoIniziale={modoDiarioCorrente}
+          onChiudi={() => setModoDiarioCorrente(null)}
+          onSalvaDiario={onSalvaDiario}
+        />
+      )}
 
       {confermaTrasferimento && (
         <ConfermaCentrale

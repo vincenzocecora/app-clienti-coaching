@@ -36,7 +36,7 @@ function isoOggi() {
 
 // Flusso unico "Salva diario su oggi/data": calendario (se DATA) e
 // conferma di sovrascrittura. Usato dalle giornate salvate e dalla
-// giornata corrente del Generatore.
+// giornata corrente di Generatore e Calcolatrice.
 export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiario }) {
   const [mese, setMese] = useState(() => (modoIniziale === 'DATA' ? new Date() : null));
   const [conferma, setConferma] = useState(() => (modoIniziale === 'OGGI' ? isoOggi() : null));
