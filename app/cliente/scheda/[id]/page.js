@@ -496,7 +496,7 @@ export default function SchedaCliente() {
   return (
     <div className="menu-cliente">
       <FiligranaLogo />
-      <div className="no-stampa" style={{ position: 'relative', zIndex: 1 }}>
+      <div className="no-stampa menu-contenuto" style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', gap: 8, marginTop: 10, marginBottom: 6, alignItems: 'center', justifyContent: 'space-between' }}>
           <button className="btn secondario" style={{ background: 'transparent', height: 30, minHeight: 30, padding: '4px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center' }} onClick={() => router.push('/cliente')}>← TORNA AD HOME</button>
           <PulsanteRefresh style={{ background: sfondoBordeauxMenu, color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }} />
@@ -512,7 +512,7 @@ export default function SchedaCliente() {
         <div style={{ marginTop: 14 }}>
           <NomeData dati={dati} centro />
         </div>
-        <div style={{ width: '100%', maxWidth: 560, aspectRatio: '100 / 81', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div style={{ width: 'min(100%, 560px, calc((100dvh - 450px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 100 / 81))', aspectRatio: '100 / 81', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <div style={{ width: '100%', display: 'flex', justifyContent: 'center', gap: '7%' }}>
             {tastiMenu.slice(0, 2).map(tastoMenu)}
           </div>
@@ -520,9 +520,9 @@ export default function SchedaCliente() {
             {tastoMenu(tastiMenu[2])}
           </div>
         </div>
-        <div style={{ marginTop: 16 }}>
+        <div className="menu-prossimo" style={{ marginTop: 16 }}>
           {separatoreMenu}
-          <div style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '16px 12px 34px', minHeight: 112, boxSizing: 'border-box' }}>
+          <div className="menu-prossimo-fascia" style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '16px 12px 34px', boxSizing: 'border-box' }}>
             {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato }}>PROSSIMO CHECK</div>
