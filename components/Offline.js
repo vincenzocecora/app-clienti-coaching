@@ -113,7 +113,7 @@ export default function Offline() {
         // rete non torna.
         position: 'fixed', left: '50%', transform: 'translateX(-50%)',
         top: 'calc(60px + env(safe-area-inset-top))', zIndex: 500,
-        background: 'linear-gradient(90deg, #3a0000 0%, #4d0000 22%, #4d0000 78%, #3a0000 100%)',
+        background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)',
         color: '#fff', fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap',
         border: '1px solid #1a0000', borderRadius: 999, padding: '8px 22px',
         boxShadow: '0 4px 14px rgba(0,0,0,.35)', pointerEvents: 'none',

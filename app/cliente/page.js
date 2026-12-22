@@ -421,7 +421,7 @@ export default function Cliente() {
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
-        <div style={{ background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+        <div style={{ background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <button type="button" onClick={() => apriVista('menu')} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
         </div>
@@ -439,7 +439,7 @@ export default function Cliente() {
               <div style={{ fontSize: 15, fontWeight: 700, color: '#555' }}>kg</div>
             </div>
             <div style={{ textAlign: 'center', fontSize: 15, fontWeight: 800, color: '#4d0000', margin: '12px 0' }}>Peso selezionato: {pesoKg || '70'},{pesoGr} kg</div>
-            <button type="button" onClick={inviaPeso} style={{ display: 'flex', margin: '0 auto', alignItems: 'center', gap: 8, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '10px 22px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>Invia peso <Spunta /></button>
+            <button type="button" onClick={inviaPeso} style={{ display: 'flex', margin: '0 auto', alignItems: 'center', gap: 8, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', border: 'none', borderRadius: 6, padding: '10px 22px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>Invia peso <Spunta /></button>
           </div>
           {pesi.length === 0 && <p className="etichetta">Nessun peso registrato ancora. Invia il primo peso qui sopra.</p>}
           {pesi.length >= 2 && (
@@ -496,7 +496,7 @@ export default function Cliente() {
                 {schedeOrdinate.map((s) => (
                   <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: schedeOrdinate.length > 1 ? 8 : 0 }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: '#1a1a1a' }}>Programma {formattaData(s.dati?.dataScheda)}</span>
-                    <Link href={`/cliente/scheda/${s.id}`} data-bounce="1" aria-label="Apri la scheda" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#4d0000', color: '#fff', borderRadius: 6, padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}><svg aria-hidden="true" width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h5l2 2.5H20.5A1.5 1.5 0 0 1 22 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 14.5v-10Z" /></svg>Apri</Link>
+                    <Link href={`/cliente/scheda/${s.id}`} data-bounce="1" aria-label="Apri la scheda" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', borderRadius: 6, padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}><svg aria-hidden="true" width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h5l2 2.5H20.5A1.5 1.5 0 0 1 22 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 14.5v-10Z" /></svg>Apri</Link>
                   </div>
                 ))}
               </div>
@@ -527,7 +527,7 @@ export default function Cliente() {
                 {thread.length > 0 && (
                   <div ref={threadRef} style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 260, overflowY: 'auto', border: '2px solid #b4b4b4', borderRadius: 14, padding: 8 }}>
                     {thread.map((msg) => (
-                      <div key={msg.id} style={{ alignSelf: msg.lato === 'cliente' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'cliente' ? '#4d0000' : '#fff', border: msg.lato === 'cliente' ? 'none' : '2px solid #4d0000', color: msg.lato === 'cliente' ? '#fff' : '#000', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
+                      <div key={msg.id} style={{ alignSelf: msg.lato === 'cliente' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'cliente' ? 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)' : '#fff', border: msg.lato === 'cliente' ? 'none' : '2px solid #4d0000', color: msg.lato === 'cliente' ? '#fff' : '#000', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
                         <div><TestoMessaggioChat testo={msg.testo} /></div>
                         <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
                       </div>
@@ -541,7 +541,7 @@ export default function Cliente() {
                 <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ width: '100%', boxSizing: 'border-box', padding: '3px 6px', fontSize: 13, minHeight: 31, background: 'rgba(40,0,0,.58)', color: '#fff' }} />
                 <ContatoreMessaggioChat testo={feedback} />
               </div>
-              <button type="button" data-bounce="1" onClick={inviaFeedback} disabled={messaggioChatTroppoLungo(feedback)} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: '#4d0000', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: messaggioChatTroppoLungo(feedback) ? 'not-allowed' : 'pointer', opacity: messaggioChatTroppoLungo(feedback) ? 0.45 : 1 }}><Spunta /></button>
+              <button type="button" data-bounce="1" onClick={inviaFeedback} disabled={messaggioChatTroppoLungo(feedback)} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: messaggioChatTroppoLungo(feedback) ? 'not-allowed' : 'pointer', opacity: messaggioChatTroppoLungo(feedback) ? 0.45 : 1 }}><Spunta /></button>
             </div>
           </div>
         </div>

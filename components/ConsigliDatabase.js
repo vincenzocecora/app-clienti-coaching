@@ -6,7 +6,7 @@ import DatabaseAlimenti from './DatabaseAlimenti';
 // Database alimenti, note generali e alimenti consigliati, uguali
 // per tutti i clienti (testi del coach).
 export default function ConsigliDatabase({ dati, chiaveCondivisa, onAlimentiPersonalizzati }) {
-  const titolo = { margin: 0, background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', fontWeight: 700, fontSize: 13.5, padding: '8px 11px' };
+  const titolo = { margin: 0, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', fontWeight: 700, fontSize: 13.5, padding: '8px 11px' };
   const voce = { fontWeight: 800, fontSize: 12.5, color: '#4d0000', margin: '10px 0 4px' };
   const testo = { fontSize: 12.5, lineHeight: 1.45 };
   const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 12, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };

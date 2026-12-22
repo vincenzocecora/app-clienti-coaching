@@ -76,7 +76,7 @@ export default function ConfermaAlimentoWeb({ scelto, onUsa, notaSalvataggio = '
       </div>
       {errore && <div role="alert" style={{ fontSize: 11.5, color: '#4d0000', fontWeight: 700, marginBottom: 7 }}>{errore}</div>}
       <div style={{ display: 'flex', gap: 6 }}>
-        <button type="button" onClick={() => usa(true)} style={{ flex: 1, background: '#4d0000', color: '#fff', border: 'none', borderRadius: 7, padding: '8px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Salva nella scheda</button>
+        <button type="button" onClick={() => usa(true)} style={{ flex: 1, background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', color: '#fff', border: 'none', borderRadius: 7, padding: '8px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Salva nella scheda</button>
         <button type="button" onClick={() => usa(false)} style={{ flex: 1, background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 7, padding: '7px 6px', fontWeight: 700, cursor: 'pointer', fontSize: 12.5 }}>Usa senza salvare</button>
       </div>
       <div style={{ fontSize: 10.5, color: '#333', marginTop: 6 }}>{notaSalvataggio}</div>
