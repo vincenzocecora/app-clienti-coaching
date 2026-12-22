@@ -495,7 +495,7 @@ export default function SchedaCliente() {
     </div>
   );
   return (
-    <div>
+    <div className="menu-cliente">
       <FiligranaLogo />
       <div className="no-stampa" style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', gap: 8, marginTop: 10, marginBottom: 6, alignItems: 'center', justifyContent: 'space-between' }}>
