@@ -477,7 +477,8 @@ export default function SchedaCliente() {
   }
 
   // Menu della scheda: titolo sopra il nome, triangolo Dati/Macro/Allenamento.
-  const separatoreMenu = <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', margin: '0 -12px' }} />;
+  const fasciaMenu = { width: '100vw', marginLeft: 'calc(50% - 50vw)' };
+  const separatoreMenu = <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', ...fasciaMenu }} />;
   const sfondoBordeauxMenu = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
   const testoBiancoSfumato = { display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: 'linear-gradient(90deg,#7f7f7f 0%,#ffffff 30%,#ffffff 70%,#7f7f7f 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
   const tastiMenu = [
@@ -502,7 +503,7 @@ export default function SchedaCliente() {
           <PulsanteRefresh style={{ background: sfondoBordeauxMenu, color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }} />
         </div>
         {separatoreMenu}
-        <div style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '14px 12px 12px' }}>
+        <div style={{ background: sfondoBordeauxMenu, ...fasciaMenu, padding: '14px 12px 12px', boxSizing: 'border-box' }}>
           <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.push('/info')} style={{ width: '100%', textAlign: 'center', lineHeight: 1.08, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}>
             <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: 0.5, ...testoBiancoSfumato }}>VINCENZO CECORA</div>
             <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, ...testoBiancoSfumato }}>APP COACHING</div>
@@ -522,7 +523,7 @@ export default function SchedaCliente() {
         </div>
         <div className="menu-prossimo" style={{ marginTop: 16 }}>
           {separatoreMenu}
-          <div className="menu-prossimo-fascia" style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '16px 12px 34px', boxSizing: 'border-box' }}>
+          <div className="menu-prossimo-fascia" style={{ background: sfondoBordeauxMenu, ...fasciaMenu, padding: '16px 12px 34px', boxSizing: 'border-box' }}>
             {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato }}>PROSSIMO CHECK</div>
