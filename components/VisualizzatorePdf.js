@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Contatti from './Contatti';
-import { rendiFondoSlideTrasparente } from '../lib/info-slide-fondo';
+import { adattaFondoSlideGradiente } from '../lib/info-slide-fondo';
 export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
   const [pagina, setPagina] = useState(1);
   const [zoom, setZoom] = useState(null);
@@ -14,18 +14,36 @@ export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
   const trascina = useRef(null);
   const ref = useRef(null);
   const ultimoTocco = useRef(0);
-  // Fondo slide trasparente (gradiente viewer traspare): cache
-  // per pagina, processa solo pagina mostrata e adiacenti.
-  const [slideTrasparenti, setSlideTrasparenti] = useState({});
+  // Fondo+filigrana slide ricolorati sul gradiente viewer,
+  // ancorati alla y reale della slide: cache per pagina,
+  // processa solo pagina mostrata e adiacenti. Al resize la
+  // geometria cambia: cache svuotata e slide riprocessate.
+  const [slideAdattate, setSlideAdattate] = useState({});
+  const [versioneGeometria, setVersioneGeometria] = useState(0);
   const inLavorazione = useRef(new Set());
   const srcPagina = (n) => `/info-immagini/${cartella}/pagina-${n}.jpg`;
-  const srcMostrata = (n) => slideTrasparenti[srcPagina(n)] || srcPagina(n);
+  const srcMostrata = (n) => slideAdattate[srcPagina(n)] || srcPagina(n);
+  useEffect(() => {
+    const alResize = () => {
+      setSlideAdattate((prima) => {
+        Object.values(prima).forEach((url) => URL.revokeObjectURL(url));
+        return {};
+      });
+      setVersioneGeometria((v) => v + 1);
+    };
+    window.addEventListener('resize', alResize);
+    window.addEventListener('orientationchange', alResize);
+    return () => {
+      window.removeEventListener('resize', alResize);
+      window.removeEventListener('orientationchange', alResize);
+    };
+  }, []);
   useEffect(() => {
     let annullato = false;
     const daProcessare = [zoom || pagina, pagina, pagina - 1, pagina + 1]
       .filter((n) => n >= 1 && n <= pagine)
       .map(srcPagina)
-      .filter((src) => !slideTrasparenti[src] && !inLavorazione.current.has(src));
+      .filter((src) => !slideAdattate[src] && !inLavorazione.current.has(src));
     if (!daProcessare.length) return undefined;
     const processa = async (src) => {
       inLavorazione.current.add(src);
@@ -40,12 +58,27 @@ export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
         if (!ctx) return;
         ctx.drawImage(img, 0, 0);
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        if (!rendiFondoSlideTrasparente(imageData)) return;
+        // Geometria reale: slide centrata nell'area di scorrimento
+        // (padding laterale 8px), gradiente su tutto il viewer.
+        const area = ref.current;
+        if (!area) return;
+        const rettArea = area.getBoundingClientRect();
+        const scalaSlide = Math.min(
+          (area.clientWidth - 16) / img.naturalWidth,
+          area.clientHeight / img.naturalHeight,
+        );
+        const altezzaSlide = img.naturalHeight * scalaSlide;
+        const geometria = {
+          altezzaViewer: window.innerHeight,
+          topSlide: rettArea.top + (area.clientHeight - altezzaSlide) / 2,
+          altezzaSlide,
+        };
+        if (!adattaFondoSlideGradiente(imageData, geometria)) return;
         ctx.putImageData(imageData, 0, 0);
         const blob = await new Promise((risolvi) => canvas.toBlob(risolvi, 'image/png'));
         if (!blob || annullato) return;
         const url = URL.createObjectURL(blob);
-        setSlideTrasparenti((prima) => (prima[src] ? prima : { ...prima, [src]: url }));
+        setSlideAdattate((prima) => (prima[src] ? prima : { ...prima, [src]: url }));
       } catch {
         // Canvas/decode falliti: resta l'immagine originale.
       } finally {
@@ -56,7 +89,7 @@ export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
     (async () => { for (const src of daProcessare) { if (annullato) break; await processa(src); } })();
     return () => { annullato = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pagina, zoom, cartella, pagine]);
+  }, [pagina, zoom, cartella, pagine, versioneGeometria]);
   function doppioTocco(e, azione) { const ora = Date.now(); const r = e.currentTarget.getBoundingClientRect(); puntoZoom.current = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; if (ora - ultimoTocco.current < 350) { ultimoTocco.current = 0; azione(); } else ultimoTocco.current = ora; }
   function centraZoom() { const el = zoomRef.current; if (!el) return; el.scrollLeft = Math.max(0, puntoZoom.current.x * el.scrollWidth - el.clientWidth / 2); el.scrollTop = Math.max(0, puntoZoom.current.y * el.scrollHeight - el.clientHeight / 2); }
   function scorri() {
