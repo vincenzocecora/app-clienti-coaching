@@ -234,3 +234,86 @@ revoke all on function public.ombra_storico_da_calendario()
   from public, anon, authenticated;
 grant execute on function public.ombra_storico_da_calendario()
   to service_role;
+
+-- Ombre cancellate con la X: tombstone persistente, così anche
+-- l'ombra derivata da un appuntamento attivo già passato (che
+-- resta prossimo check sulla scheda) non ricompare al refresh.
+-- Cancellare l'ombra non tocca scheda/prossimo check/notifiche.
+create table if not exists public.ombre_appuntamenti_cancellate_coach (
+  id uuid primary key default gen_random_uuid(),
+  cliente_id uuid references public.profiles(id) on delete cascade,
+  nome_calendario text not null
+    check (char_length(trim(nome_calendario)) between 3 and 120
+      and position(' ' in trim(nome_calendario)) > 0),
+  nome_normalizzato text generated always as (
+    public.nome_calendario_normalizzato(nome_calendario)
+  ) stored,
+  data_check date not null,
+  ora_check text
+    check (ora_check is null or ora_check ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+  created_at timestamptz not null default now()
+);
+create unique index if not exists ombre_cancellate_cliente_uidx
+  on public.ombre_appuntamenti_cancellate_coach
+  (cliente_id, data_check, ora_check)
+  where cliente_id is not null;
+create unique index if not exists ombre_cancellate_nome_uidx
+  on public.ombre_appuntamenti_cancellate_coach
+  (nome_normalizzato, data_check, ora_check)
+  where cliente_id is null;
+alter table public.ombre_appuntamenti_cancellate_coach
+  enable row level security;
+drop policy if exists "ombre cancellate solo coach"
+  on public.ombre_appuntamenti_cancellate_coach;
+create policy "ombre cancellate solo coach"
+  on public.ombre_appuntamenti_cancellate_coach
+  for all using (public.is_coach()) with check (public.is_coach());
+revoke all on public.ombre_appuntamenti_cancellate_coach
+  from public, anon;
+grant select, insert, delete on public.ombre_appuntamenti_cancellate_coach
+  to authenticated;
+grant select, insert, update, delete
+  on public.ombre_appuntamenti_cancellate_coach to service_role;
+
+-- Seed storico richiesto da Vincenzo (2026-12-22): appuntamenti
+-- di oggi già svolti, visibili solo come ombre sulla data
+-- 2026-12-22. cliente_id solo se il nome normalizzato individua
+-- un unico profilo cliente non cestinato; altrimenti null (nome
+-- manuale), così l'ombra compare comunque. Idempotente: niente
+-- doppioni per nome/data/orario né per cliente/data/orario, anche
+-- rieseguendo la migrazione. Se un appuntamento attivo coincide
+-- ancora con data/orario, la UI nasconde l'ombra (solo attivo).
+with richiesti(nome_calendario, data_check, ora_check) as (
+  values
+    ('Giovanni Principe', date '2026-12-22', '15:00'),
+    ('Andrea Tizzano', date '2026-12-22', '16:00'),
+    ('Walter Rossi', date '2026-12-22', '17:00')
+), abbinati as (
+  select
+    r.nome_calendario,
+    r.data_check,
+    r.ora_check,
+    case when count(p.id) = 1 then (array_agg(p.id))[1] end as cliente_id
+  from richiesti r
+  left join public.profiles p
+    on p.ruolo = 'cliente'
+   and coalesce(p.stato, '') not like 'trashed%'
+   and public.nome_calendario_normalizzato(p.nome)
+       = public.nome_calendario_normalizzato(r.nome_calendario)
+  group by r.nome_calendario, r.data_check, r.ora_check
+)
+insert into public.storico_appuntamenti_calendario_coach
+  (cliente_id, nome_calendario, data_check, ora_check)
+select a.cliente_id, a.nome_calendario, a.data_check, a.ora_check
+from abbinati a
+where not exists (
+  select 1
+  from public.storico_appuntamenti_calendario_coach s
+  where s.data_check = a.data_check
+    and s.ora_check = a.ora_check
+    and (
+      s.nome_normalizzato = public.nome_calendario_normalizzato(a.nome_calendario)
+      or (a.cliente_id is not null and s.cliente_id = a.cliente_id)
+    )
+)
+on conflict do nothing;

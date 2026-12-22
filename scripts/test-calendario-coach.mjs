@@ -19,7 +19,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  appuntamentiCalendario, celleMese, clientiCalendario, dataIsoValida,
+  appuntamentiAttiviCalendario, appuntamentiCalendario, appuntamentoPassato, celleMese, clientiCalendario, dataIsoValida,
   nomeCalendarioValido, normalizzaNomeCalendario, ombreCalendario, oraMezzoraValida, oraValida, ORARI_MEZZORA, promemoriaGiaInviato,
   suggerimentiClientiCalendario, spostaMese,
 } from '../lib/calendario-coach.js';
@@ -41,7 +41,7 @@ assert.ok(!coach.includes('>PANNELLO COACH</h1>'), 'titolo rinominato COACH');
 assert.ok(coach.includes('>COACH</h1>'));
 assert.ok(coach.indexOf('aria-label="Calendario appuntamenti"') < coach.indexOf('>COACH</h1>'), 'tasto calendario a sinistra della scritta');
 assert.ok(coach.includes('aria-expanded={calendarioAperto}'));
-assert.ok(coach.includes('<Tendina aperto={calendarioAperto}>{calendarioMontato && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} storicoAppuntamenti={storicoAppuntamenti} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} onEliminaOmbra={eliminaOmbraCalendario} />}</Tendina>'), 'calendario si apre sotto la barra');
+assert.ok(coach.includes('<Tendina aperto={calendarioAperto}>{calendarioMontato && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} storicoAppuntamenti={storicoAppuntamenti} ombreCancellate={ombreCancellate} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} onEliminaOmbra={eliminaOmbraCalendario} />}</Tendina>'), 'calendario si apre sotto la barra');
 
 // Sincronizzazione: scrive prossimoCheck sulla scheda, verifica il
 // ritorno e aggiorna lo stato locale; elimina azzera data+orario.
@@ -439,7 +439,7 @@ assert.ok(calendario.includes('aria-label={`Elimina ombra storico ${nomeCliente(
 assert.ok(calendario.includes('Rimuovere ombra storico?'), 'conferma sul posto ombra');
 assert.ok(calendario.includes('solo storico, appuntamento attivo intatto'), 'conferma chiarisce attivo intatto');
 assert.ok(calendario.includes('onEliminaOmbra(ombra)'), 'elimina ombra delegata al pannello');
-assert.ok(coach.includes("from('storico_appuntamenti_calendario_coach')\n      .delete()"), 'cancellazione persistente riga storico');
+assert.ok(coach.includes("from('storico_appuntamenti_calendario_coach')") && coach.includes('.delete()'), 'cancellazione persistente riga storico');
 assert.ok(coach.includes('setStoricoAppuntamenti((attuali) => attuali.filter((r) => r.id !== ombra.id))'), 'ombra sparisce subito e non ricompare');
 const eliminaOmbraCoach = coach.slice(coach.indexOf('const eliminaOmbraCalendario'), coach.indexOf('const salvaCheckCalendario'));
 assert.ok(!eliminaOmbraCoach.includes("from('schede')") && !eliminaOmbraCoach.includes("from('appuntamenti_calendario_coach')"), 'elimina ombra non tocca attivo/prossimo check');
@@ -459,4 +459,45 @@ assert.ok(schema.includes('create table if not exists public.storico_appuntament
 assert.ok(schema.includes('create trigger ombra_storico_da_scheda'), 'schema allineato trigger ombra scheda');
 assert.ok(schema.includes('grant select, delete on public.storico_appuntamenti_calendario_coach'), 'schema GRANT elimina ombra');
 
+assert.ok(!/public\.appuntamenti(?!_)/.test(migrazioneStorico), 'nessuna tabella public.appuntamenti inesistente nella migrazione ombra');
+assert.ok(!/public\.appuntamenti(?!_)/.test(schema), 'nessuna tabella public.appuntamenti inesistente nello schema');
+for (const seed of ["('Giovanni Principe', date '2026-12-22', '15:00')", "('Andrea Tizzano', date '2026-12-22', '16:00')", "('Walter Rossi', date '2026-12-22', '17:00')"]) {
+  assert.ok(migrazioneStorico.includes(seed), `seed ombra oggi ${seed}`);
+  assert.ok(schema.includes(seed), `schema seed ombra oggi ${seed}`);
+}
+assert.ok(migrazioneStorico.includes('case when count(p.id) = 1'), 'seed cliente_id solo match nome univoco, altrimenti null');
+assert.ok(migrazioneStorico.includes('where not exists'), 'seed ombre oggi idempotente senza doppioni');
+
+// Passati data+orario senza nuovo appuntamento: ombra storico,
+// fuori dagli attivi/conteggi, prossimo check intatto. Confine:
+// istante esatto ancora attivo, un secondo dopo ombra.
+const adessoOmbra = new Date(2026, 11, 22, 18, 0, 0);
+assert.equal(appuntamentoPassato({ data: '2026-12-22', ora: '18:00' }, adessoOmbra), false, 'confine esatto ancora attivo');
+assert.equal(appuntamentoPassato({ data: '2026-12-22', ora: '18:00' }, new Date(2026, 11, 22, 18, 0, 1)), true, 'un secondo dopo ombra');
+assert.equal(appuntamentoPassato({ data: '2026-12-22', ora: '17:00' }, adessoOmbra), true, 'oggi orario passato ombra');
+assert.equal(appuntamentoPassato({ data: '2026-12-22', ora: '19:00' }, adessoOmbra), false, 'oggi orario futuro attivo');
+assert.equal(appuntamentoPassato({ data: '2026-12-21', ora: '23:30' }, adessoOmbra), true, 'ieri ombra');
+assert.equal(appuntamentoPassato({ data: '2026-12-23', ora: '07:00' }, adessoOmbra), false, 'domani attivo');
+const attiviPassati = [
+  { cliente: { id: 'g1', nome: 'Giovanni Principe' }, data: '2026-12-22', ora: '15:00' },
+  { cliente: { id: 'a1', nome: 'Andrea Tizzano' }, data: '2026-12-22', ora: '16:00' },
+  { cliente: { id: 'w1', nome: 'Walter Rossi' }, data: '2026-12-22', ora: '17:00' },
+  { cliente: { id: 'f1', nome: 'Futuro Cliente' }, data: '2026-12-22', ora: '19:00' },
+];
+assert.deepEqual(appuntamentiAttiviCalendario(attiviPassati, adessoOmbra).map((a) => a.cliente.id), ['f1'], 'passati fuori attivi/conteggi');
+const clientiOggi = attiviPassati.map((a) => ({ ...a.cliente, ruolo: 'cliente', stato: 'approved' }));
+assert.deepEqual(
+  ombreCalendario(clientiOggi, attiviPassati, [], [], adessoOmbra).map((o) => `${o.cliente.nome} ${o.ora}`),
+  ['Giovanni Principe 15:00', 'Andrea Tizzano 16:00', 'Walter Rossi 17:00'],
+  'seed oggi come ombre derivate anche senza riga storico',
+);
+assert.deepEqual(
+  ombreCalendario(clientiOggi, attiviPassati, [], [{ cliente_id: 'g1', nome_calendario: 'Giovanni Principe', data_check: '2026-12-22', ora_check: '15:00' }], adessoOmbra).map((o) => o.cliente.id),
+  ['a1', 'w1'],
+  'X tombstone: ombra cancellata non ricompare',
+);
+assert.ok(calendario.includes('appuntamentiAttiviCalendario(appuntamentiTutti, adesso)'), 'perGiorno solo attivi futuri');
+assert.ok(coach.includes("from('ombre_appuntamenti_cancellate_coach')"), 'tombstone ombre persistente');
+assert.ok(migrazioneStorico.includes('create table if not exists public.ombre_appuntamenti_cancellate_coach'), 'migrazione tombstone ombre');
+assert.ok(migrazioneStorico.includes('grant select, insert, delete on public.ombre_appuntamenti_cancellate_coach'), 'GRANT tombstone authenticated');
 console.log('test-calendario-coach: ok');

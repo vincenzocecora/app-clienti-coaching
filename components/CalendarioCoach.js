@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  appuntamentiCalendario, celleMese, clientiCalendario, dataIsoValida,
+  appuntamentiAttiviCalendario, appuntamentiCalendario, celleMese, clientiCalendario, dataIsoValida,
   isoDaData, oraValida, ORARI_MEZZORA, promemoriaGiaInviato,
   nomeCalendarioValido, ombreCalendario, suggerimentiClientiCalendario, spostaMese,
 } from '../lib/calendario-coach';
@@ -136,14 +136,14 @@ function TastoOrarioScroll({ valore, onCambia, disabilitato, etichetta, stile, t
 // scheda si sincronizza sul Prossimo check, senza scheda resta
 // solo nel calendario sotto quel cliente. Il pull-refresh lascia
 // il calendario aperto sullo stesso mese e giorno selezionato.
-// Passate data e ora dell'appuntamento, solo il carattere del
-// nome cliente diventa grigio (#555, sfondo invariato); gli
-// appuntamenti futuri restano con nome nero. Riquadri omogenei:
+// Passate data e ora, l'appuntamento diventa ombra storico
+// sbiadita su quella data (prossimo check intatto); futuri
+// normali con nome nero. Riquadri omogenei:
 // celle giorno (vuote incluse) identiche, riga aggiunta e righe
 // appuntamento su colonne fisse (orario/nome/azioni), così la
 // lunghezza del nome non cambia larghezza o altezza dei riquadri.
 export default function CalendarioCoach({
-  clienti, schede, appuntamentiSenzaScheda = [], storicoAppuntamenti = [], promemoriaInviati = [], onSalvaCheck, onAssociaCheck, onEliminaOmbra,
+  clienti, schede, appuntamentiSenzaScheda = [], storicoAppuntamenti = [], ombreCancellate = [], promemoriaInviati = [], onSalvaCheck, onAssociaCheck, onEliminaOmbra,
 }) {
   const oggi = new Date();
   const [meseVista, setMeseVista] = useState(() => vistaCalendarioInMemoria?.meseVista || { anno: oggi.getFullYear(), mese: oggi.getMonth() });
@@ -227,9 +227,15 @@ export default function CalendarioCoach({
     return () => window.removeEventListener('prima-pull-refresh', salvaVista);
   }, [meseVista, giornoSel]);
 
-  const appuntamenti = useMemo(
+  const appuntamentiTutti = useMemo(
     () => appuntamentiCalendario(clienti, schede, appuntamentiSenzaScheda),
     [clienti, schede, appuntamentiSenzaScheda],
+  );
+  // Passati data+orario: solo ombra storico, fuori da attivi/
+  // conteggi/pallini. Prossimo check sulla scheda intatto.
+  const appuntamenti = useMemo(
+    () => appuntamentiAttiviCalendario(appuntamentiTutti, adesso),
+    [appuntamentiTutti, adesso],
   );
   const perGiorno = useMemo(() => {
     const mappa = new Map();
@@ -239,8 +245,8 @@ export default function CalendarioCoach({
   // Ombre storico vecchi appuntamenti sostituiti: solo visuali,
   // mai in perGiorno (conteggi/pallini solo attivi).
   const ombre = useMemo(
-    () => ombreCalendario(clienti, appuntamenti, storicoAppuntamenti),
-    [clienti, appuntamenti, storicoAppuntamenti],
+    () => ombreCalendario(clienti, appuntamentiTutti, storicoAppuntamenti, ombreCancellate, adesso),
+    [clienti, appuntamentiTutti, storicoAppuntamenti, ombreCancellate, adesso],
   );
   const ombrePerGiorno = useMemo(() => {
     const mappa = new Map();
