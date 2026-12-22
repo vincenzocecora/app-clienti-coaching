@@ -25,5 +25,5 @@ export default function Home() {
       </div>
     );
   }
-  return <p>Caricamento…</p>;
+  return <p className="caricamento-pagina">Caricamento…</p>;
 }

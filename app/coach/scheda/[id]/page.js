@@ -410,7 +410,7 @@ export default function EditorScheda() {
   };
 
   if (errore) return <div className="errore">{errore}</div>;
-  if (!dati) return <p>Caricamento…</p>;
+  if (!dati) return <p className="caricamento-pagina">Caricamento…</p>;
 
   // Una scheda cestinata non si modifica dall'editor: si ripristina
   // prima dal Cestino nel pannello coach.

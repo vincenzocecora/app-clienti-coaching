@@ -1355,7 +1355,7 @@ export default function Coach() {
     return true;
   };
 
-  if (caricamento) return <p>Caricamento…</p>;
+  if (caricamento) return <p className="caricamento-pagina">Caricamento…</p>;
 
   // Indici leggeri per cliente: niente scansioni complete ripetute
   // per ogni riga del pannello.

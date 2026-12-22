@@ -120,7 +120,8 @@ const piatti = unisciAlimentiDuplicati([
 ], (a) => a.pasto);
 assert.equal(piatti.length, 2);
 assert.equal(piatti[0].grammi, 40);
-assert.equal(piatti[0].fissato, true);
+assert.equal(piatti[0].fissato, false, 'duplicato libero+fissato resta libero');
+assert.equal(piatti[0].grammiFissati, null);
 
 // Diario: 4 pasti base sempre presenti + extra conservato con
 // snapshot e grammi esatti (prima lo SPUNTINO EXTRA si perdeva).
@@ -149,7 +150,7 @@ const senzaUnione = normalizzaPastiDiario([
 ], risolvi, { unisciDuplicati: false });
 assert.equal(senzaUnione[0].alimenti.length, 2);
 
-// MOD Generatore: extra in Spuntino, fissati, grammi esatti,
+// MOD Generatore: extra in Spuntino, tutto libero, grammi riportati,
 // duplicati creati dalla fusione uniti, selezione coerente.
 const perGeneratore = convertiPastiGeneratore({
   riga: 'ON',
@@ -163,8 +164,9 @@ assert.deepEqual(perGeneratore.scelti.Spuntino, ['Avena']);
 assert.equal(perGeneratore.generati.find((a) => a.pasto === 'Spuntino').grammi, 50);
 const polloGenerato = perGeneratore.generati.find((a) => a.pasto === 'Cena');
 assert.equal(polloGenerato.grammi, 180.5);
-assert.equal(polloGenerato.fissato, true);
-assert.equal(polloGenerato.grammiFissati, 180.5);
+assert.equal(polloGenerato.fissato, false);
+assert.equal(polloGenerato.grammiFissati, null);
+assert.ok(perGeneratore.generati.every((a) => a.fissato === false && a.grammiFissati === null));
 
 // MOD Calcolatrice: snapshot salvato vince sul database corrente.
 const perCalcolatrice = convertiPastiCalcolatrice({

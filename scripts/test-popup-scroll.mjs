@@ -36,10 +36,12 @@ const vista = leggi('components/SchedaView.js');
 assert.equal((vista.match(/data-no-pull-refresh="1"/g) || []).length, 2, 'D/M e P cliente senza pull-refresh');
 assert.ok(leggi('components/SchedaEditor.js').includes('data-no-pull-refresh="1"'), 'P editor senza pull-refresh');
 
-// Pop-up a comparsa P/D/M: absolute attaccati alla pagina, mai fixed.
+// Eccezione Vincenzo solo tasto P: fixed ancorato subito sopra il
+// tasto premuto. D/M cliente restano absolute attaccati alla pagina.
 for (const file of ['components/SchedaView.js', 'components/SchedaEditor.js']) {
   const testo = leggi(file);
-  assert.ok(!testo.includes("position: 'fixed', left: '50%'"), `${file} niente pop-up sul posto fixed`);
-  assert.ok(testo.includes("position: 'absolute', left: '50%'"), `${file} pop-up sul posto absolute`);
+  assert.ok(testo.includes("position: 'fixed', left: '50%'"), `${file} P fixed sopra tasto`);
+  assert.ok(testo.includes('window.innerHeight - r.top + 8'), `${file} P bottom dal rect`);
 }
+assert.ok(vista.includes("position: 'absolute', left: '50%'"), 'D/M cliente absolute');
 console.log('test-popup-scroll: ok');

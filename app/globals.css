@@ -273,7 +273,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .pagina-login .login-card { background: transparent; border-radius: 12px; max-width: 380px; margin: 26px auto 0; padding: 20px; color: #fff; }
 .pagina-login .login-card h1 { font-size: 19px; font-weight: 800; color: #fff; margin: 0 0 14px; }
 .pagina-login .login-card .btn { width: 100%; padding: 12px; font-size: 15px; }
-.pagina-login .login-attesa { color: #fff; text-align: center; margin-top: 40px; }
+.caricamento-pagina { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; margin: 0; background: linear-gradient(180deg, #4d0000 0%, #330000 100%); color: #fff; text-align: center; }
 
 
 /* Animazione tendine: il contenuto appare morbido all'apertura. */

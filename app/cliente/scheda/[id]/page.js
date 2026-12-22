@@ -436,7 +436,7 @@ export default function SchedaCliente() {
     setModificato(true);
   };
   if (errore) return <div className="errore">{errore}</div>;
-  if (!dati) return <p>Caricamento…</p>;
+  if (!dati) return <p className="caricamento-pagina">Caricamento…</p>;
 
   // Blocco calcolato solo sull'ultima programmazione: se attivo,
   // vale per tutte le programmazioni del cliente.

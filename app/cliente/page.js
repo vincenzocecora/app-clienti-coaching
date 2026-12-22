@@ -382,7 +382,7 @@ export default function Cliente() {
     }
   };
 
-  if (caricamento) return <p>Caricamento…</p>;
+  if (caricamento) return <p className="caricamento-pagina">Caricamento…</p>;
 
   const schedeOrdinate = ordinaSchedePerDataProgrammazione(schede);
   const primaScheda = schedeOrdinate[0];

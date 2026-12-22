@@ -8,12 +8,12 @@ import {
 } from '../../../../lib/notifica-timer-allenamento';
 
 // POST /api/timer-allenamento/notifica
-// { azione: 'programma'|'annulla'|'suonato', chiave, dispositivoId,
-//   scadenzaAt }
+// { azione: 'programma'|'annulla', chiave, dispositivoId, scadenzaAt }
 // Percorso separato push fine recupero (punto 21): programma la
-// riga dedicata alla scadenza del timer, la annulla a pausa/reset/
-// cambio e la segna suonato-in-app quando il beep in app e' davvero
-// partito. L'invio e' del cron dedicato; qui nessuna push parte e
+// riga dedicata alla scadenza del timer e la annulla solo a
+// pausa/reset/cambio PRIMA della scadenza. A scadenza push/banner
+// arriva comunque anche se i beep in app suonano (nessuna azione
+// suonato). L'invio e' del cron dedicato; qui nessuna push parte e
 // campanella/numerino/chat non sono toccati. Cliente e coach
 // approvati, solo righe proprie (RLS account_id = auth.uid()).
 export const dynamic = 'force-dynamic';
@@ -60,7 +60,7 @@ async function gestisci(req) {
   const azione = String(body?.azione || '');
   const chiave = String(body?.chiave || '');
   const dispositivoId = String(body?.dispositivoId || '');
-  if (!['programma', 'annulla', 'suonato'].includes(azione)
+  if (!['programma', 'annulla'].includes(azione)
     || !dispositivoNotificheValido(dispositivoId)
     || (azione !== 'annulla' && !uuidValido(chiave))
     || (chiave && !uuidValido(chiave))) {
@@ -75,17 +75,19 @@ async function gestisci(req) {
     return programma({ user, profile, admin, utente, chiave, dispositivoId, scadenzaMs });
   }
 
-  // Annulla/suonato: solo righe attive proprie di questo
-  // dispositivo; con chiave, solo quella scadenza (un ack tardivo
-  // non cancella un timer nuovo avviato dopo).
-  const nuovoStato = azione === 'suonato' ? 'suonato-in-app' : 'annullata';
+  // Annulla solo righe attive proprie con scadenza FUTURA:
+  // pausa/reset dopo la scadenza (finito che suona/lampeggia) non
+  // devono fermare push/banner dovuta. Con chiave, solo quella
+  // scadenza (un annullamento tardivo non cancella un timer nuovo).
+  const nuovoStato = 'annullata';
   const esito = await conRipiegoAdmin(utente, admin, (client) => {
     let query = client
       .from(TABELLA_NOTIFICA_TIMER)
       .update({ stato: nuovoStato, updated_at: new Date().toISOString() })
       .eq('account_id', user.id)
       .eq('dispositivo_id', dispositivoId)
-      .in('stato', ['programmata', 'invio']);
+      .in('stato', ['programmata', 'invio'])
+      .gt('scadenza_at', new Date().toISOString());
     if (chiave) query = query.eq('chiave', chiave);
     return query.select(COLONNE);
   });
@@ -123,14 +125,18 @@ async function programma({ user, profile, admin, utente, chiave, dispositivoId, 
 
   for (let tentativo = 0; tentativo < 2; tentativo += 1) {
     // Una sola riga attiva per dispositivo: il nuovo avvio annulla
-    // la precedente (cambio/ripresa), l'indice parziale unico lo
-    // garantisce anche in corsa tra due schede.
+    // la precedente solo se ancora futura (cambio/ripresa). Se la
+    // precedente e' gia' scaduta e push/banner non e' ancora
+    // partita, non si annulla: l'inserimento puo' fallire per
+    // l'indice unico e il client riprova finche' il cron la invia,
+    // poi la nuova programmazione entra senza doppia push.
     const annullaPrecedenti = await conRipiegoAdmin(utente, admin, (client) => client
       .from(TABELLA_NOTIFICA_TIMER)
       .update({ stato: 'annullata', updated_at: new Date().toISOString() })
       .eq('account_id', user.id)
       .eq('dispositivo_id', dispositivoId)
-      .in('stato', ['programmata', 'invio']));
+      .in('stato', ['programmata', 'invio'])
+      .gt('scadenza_at', new Date().toISOString()));
     if (annullaPrecedenti.error) return erroreDb(annullaPrecedenti.error);
 
     const inserimento = await conRipiegoAdmin(utente, admin, (client) => client

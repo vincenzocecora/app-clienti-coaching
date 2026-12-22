@@ -16,7 +16,7 @@ import { dataValidaOvuota, oraValida } from '../lib/date-orari';
 // del calendario COACH, definizione unica in lib/calendario-coach.
 import { ORARI_MEZZORA } from '../lib/calendario-coach';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
-import { programmaPrecedentePerLettera } from '../lib/programma-precedente';
+import { programmiPrecedentiPerTastoP } from '../lib/programma-precedente';
 
 
 // Editor completo della scheda. `dati` è l'oggetto JSON, `onChange(nuoviDati)` lo aggiorna.
@@ -383,77 +383,43 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
               </table></div>
               <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center' }}>
                 <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
-                {(() => {
-                  const precedente = programmaPrecedentePerLettera(dati.programmi, pr.nome, programmiPrecedenti);
-                  if (!precedente || !(precedente.esercizi || []).length) return null;
+              </div>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                <div style={{ flex: 1, minWidth: 0 }}><NoteGenerali compatta titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={(testo, settimana) => { const nota = { settimana, testo, autore: 'coach' }; set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), nota] } : p)) }); }} onElimina={(i) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: (p.noteGenerali || []).filter((_, j) => j !== i) } : p)) })} /></div>
+                {(settimane[pi] || settimanaCorrente) === 1 && programmiPrecedentiPerTastoP(dati.programmi, pi, programmiPrecedenti).filter(({ programma }) => (programma.esercizi || []).length).map(({ lettera, programma: precedente }) => {
                   const vista = programmaPrecedenteUltimaSettimana(precedente);
                   const righe = Math.max(1, vista.esercizi.length);
                   const baseCarattere = righe <= 6 ? 12 : righe <= 8 ? 11 : righe <= 10 ? 10 : righe <= 13 ? 9 : 8;
-                  // Niente a capo nelle colonne: tutto su una riga e
-                  // sempre visibile. Testi lunghi = caratteri e
-                  // tabella rimpiccioliti/schiacciati quanto serve.
                   const lunghezzaMax = Math.max(34, ...vista.esercizi.map((e) => String(e.nome || '').length + String(e.tecnica || '').length * 0.8));
                   const carattere = Math.max(6, Math.floor(baseCarattere * (34 / lunghezzaMax) * 10) / 10);
                   const cella = { padding: '1px 2px', borderBottom: '1px solid #e5e5e5', whiteSpace: 'nowrap', lineHeight: 1.05, verticalAlign: 'middle' };
-                  const apri = (ev) => { ev.currentTarget.setPointerCapture?.(ev.pointerId); ev.currentTarget.dataset.xInizio = ev.clientX; const r = ev.currentTarget.getBoundingClientRect(); setPrecedenteAperto({ pi, alto: r.top, documento: r.top + window.scrollY }); };
-                  const scorri = (ev) => { const inizio = Number(ev.currentTarget.dataset.xInizio); if (!Number.isFinite(inizio)) return; const popup = document.getElementById('popup-precedente-editor-' + pi); if (popup) popup.scrollLeft = Math.max(0, inizio - ev.clientX); };
+                  const aperto = precedenteAperto?.pi === pi && precedenteAperto?.lettera === lettera;
+                  const apri = (ev) => { ev.currentTarget.setPointerCapture?.(ev.pointerId); ev.currentTarget.dataset.xInizio = ev.clientX; const r = ev.currentTarget.getBoundingClientRect(); setPrecedenteAperto({ pi, lettera, alto: r.top, basso: window.innerHeight - r.top + 8 }); };
+                  const scorri = (ev) => { const inizio = Number(ev.currentTarget.dataset.xInizio); if (!Number.isFinite(inizio)) return; const popup = document.getElementById(`popup-precedente-editor-${pi}-${lettera}`); if (popup) popup.scrollLeft = Math.max(0, inizio - ev.clientX); };
                   const chiudi = () => setPrecedenteAperto(null);
                   return (
-                    <>
-                      <button
-                        type="button"
-                        className="btn"
-                        data-no-pull-refresh="1"
-                        aria-label={`Tieni premuto e scorri a sinistra per vedere il Programma ${pr.nome} precedente`}
-                        style={{ marginLeft: 'auto', width: 30, height: 30, minWidth: 30, minHeight: 30, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(precedenteAperto?.pi === pi ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: GRADIENTE_BORDEAUX, color: '#fff', border: '2px solid #4d0000' }) }}
-                        onPointerDown={apri}
-                        onPointerMove={scorri}
-                        onPointerUp={chiudi}
-                        onPointerCancel={chiudi}
-                        onContextMenu={(ev) => ev.preventDefault()}
-                      ><span aria-hidden="true">P</span><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style={{ display: 'block', filter: 'drop-shadow(1px 1px 0 rgba(0,0,0,.45)) drop-shadow(-.5px -.5px 0 rgba(255,255,255,.35))' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
-                      {precedenteAperto?.pi === pi && (
-                        <div id={`popup-precedente-editor-${pi}`}
-                          className="no-stampa"
-                          style={{
-                            position: 'absolute', left: '50%', transform: 'translate(-50%, -100%)',
-                            top: `${precedenteAperto.documento - 8}px`,
-                            width: 'min(99vw, 1100px)', maxHeight: `calc(${precedenteAperto.alto}px - 16px)`,
-                            overflowX: 'auto', overflowY: 'hidden', zIndex: 1000, pointerEvents: 'none',
-                            background: '#f7f7f7', color: '#000', border: '2px solid #4d0000', borderRadius: 14,
-                            boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box',
-                          }}
-                        >
-                          <div style={{ color: '#4d0000', fontWeight: 800, fontSize: 10, letterSpacing: '.04em', padding: '6px 10px 2px', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
-                            ULTIMI KG E REP CHIUSE DELLA PROGRAMMAZIONE PRECEDENTE.
-                          </div>
+                    <span key={lettera} style={{ display: 'contents' }}>
+                      <button type="button" className="btn no-stampa" data-no-pull-refresh="1" aria-label={`Tieni premuto e scorri a sinistra per vedere il Programma ${lettera} precedente`}
+                        style={{ flex: '0 0 auto', marginTop: 14, width: 38, height: 30, minWidth: 38, minHeight: 30, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 2, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(aperto ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: GRADIENTE_BORDEAUX, color: '#fff', border: '2px solid #4d0000' }) }}
+                        onPointerDown={apri} onPointerMove={scorri} onPointerUp={chiudi} onPointerCancel={chiudi} onContextMenu={(ev) => ev.preventDefault()}
+                      ><span aria-hidden="true">P</span><span aria-hidden="true" style={{ fontSize: 9 }}>{lettera}</span></button>
+                      {aperto && (
+                        <div id={`popup-precedente-editor-${pi}-${lettera}`} className="no-stampa" style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: `${precedenteAperto.basso}px`, width: 'min(99vw, 1100px)', maxHeight: `${Math.max(0, precedenteAperto.alto - 16)}px`, overflowX: 'auto', overflowY: 'hidden', zIndex: 1000, pointerEvents: 'none', background: '#f7f7f7', color: '#000', border: '2px solid #4d0000', borderRadius: 14, boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box' }}>
+                          <div style={{ color: '#4d0000', fontWeight: 800, fontSize: 10, letterSpacing: '.04em', padding: '6px 10px 2px', lineHeight: 1.2, whiteSpace: 'nowrap' }}>ULTIMI KG E REP CHIUSE DELLA PROGRAMMAZIONE PRECEDENTE.</div>
                           <table style={{ width: 'max-content', minWidth: '100%', borderCollapse: 'collapse', tableLayout: 'auto', fontSize: carattere, whiteSpace: 'nowrap' }}>
                             <colgroup><col style={{ width: '27%' }} /><col style={{ width: '7%' }} /><col style={{ width: '8%' }} /><col style={{ width: '8%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '18%' }} /></colgroup>
                             <thead><tr>{['Esercizio', 'Set', 'Rep', 'Rec', 'Kg', 'Rep chiuse', 'Tecnica'].map((h, i) => <th key={h} style={{ ...cella, textAlign: i === 0 ? 'left' : 'center', color: '#666' }}>{h}</th>)}</tr></thead>
-                            <tbody>
-                              {vista.esercizi.map((e, ei) => (
-                                <tr key={ei}>
-                                  <td style={{ ...cella, fontWeight: 700 }}>{e.nome || '—'}</td>
-                                  <td style={{ ...cella, textAlign: 'center' }}>{e.set || '—'}</td>
-                                  <td style={{ ...cella, textAlign: 'center' }}>{e.rep || '—'}</td>
-                                  <td style={{ ...cella, textAlign: 'center' }}>{e.rec || '—'}</td>
-                                  <td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.kg.precedente ? '#888' : '#000' }}>{e.kg.valore || '—'}</td>
-                                  <td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.repChiuse.precedente ? '#888' : '#000' }}>{e.repChiuse.valore || '—'}</td>
-                                  <td style={{ ...cella, textAlign: 'center' }}>{e.tecnica || '—'}</td>
-                                </tr>
-                              ))}
-                            </tbody>
+                            <tbody>{vista.esercizi.map((e, ei) => (
+                              <tr key={ei}><td style={{ ...cella, fontWeight: 700 }}>{e.nome || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.set || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.rep || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.rec || '—'}</td><td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.kg.precedente ? '#888' : '#000' }}>{e.kg.valore || '—'}</td><td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.repChiuse.precedente ? '#888' : '#000' }}>{e.repChiuse.valore || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.tecnica || '—'}</td></tr>
+                            ))}</tbody>
                           </table>
-                          <div style={{ fontSize: Math.max(9, carattere - 1), color: '#666', padding: '5px 10px 7px', lineHeight: 1.25, overflowWrap: 'anywhere' }}>
-                            {(vista.noteGenerali || []).length > 0 && <> Note generali {pr.nome}: {vista.noteGenerali.map((n) => n.testo).filter(Boolean).join(' · ')}</>}
-                          </div>
+                          <div style={{ fontSize: Math.max(9, carattere - 1), color: '#666', padding: '5px 10px 7px', lineHeight: 1.25, overflowWrap: 'anywhere' }}>{(vista.noteGenerali || []).length > 0 && <> Note generali {lettera}: {vista.noteGenerali.map((n) => n.testo).filter(Boolean).join(' · ')}</>}</div>
                         </div>
                       )}
-                    </>
+                    </span>
                   );
-                })()}
+                })}
               </div>
-              <NoteGenerali compatta titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={(testo, settimana) => { const nota = { settimana, testo, autore: 'coach' }; set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), nota] } : p)) }); }} onElimina={(i) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: (p.noteGenerali || []).filter((_, j) => j !== i) } : p)) })} />
             </div>
           ))}
           <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => {

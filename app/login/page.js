@@ -79,7 +79,7 @@ function ModuloLogin() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (verificaSessione) return <p className="login-attesa">Caricamento…</p>;
+  if (verificaSessione) return <p className="caricamento-pagina">Caricamento…</p>;
 
   const accedi = async (e) => {
     e.preventDefault();
@@ -154,7 +154,7 @@ function ModuloLogin() {
 export default function Login() {
   return (
     <div className="pagina-login">
-      <Suspense fallback={<p className="login-attesa">Caricamento…</p>}>
+      <Suspense fallback={<p className="caricamento-pagina">Caricamento…</p>}>
         <ModuloLogin />
       </Suspense>
     </div>

@@ -6,7 +6,7 @@
 // 21) Timer: beep riprogrammati a reload/ritorno/tocco, minuti
 // 0-10 invariati; push fine recupero separata anche ad app chiusa
 // (cron ogni minuto che aspetta la scadenza esatta), annullamento
-// pausa/reset/cambio/suonato-in-app, niente doppia se il suono in
+// pausa/reset/cambio pre-scadenza; push+banner comunque se suona in
 // app e' partito, tabella dedicata RLS+GRANT, migrazione file.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -294,13 +294,7 @@ const { normalizzaTimerSalvato } = await import('../lib/timer-allenamento.js');
 const adesso = 1_700_000_000_000;
 assert.equal(normalizzaTimerSalvato({ minuti: 99, secondi: 0 }, adesso).minuti, 10);
 assert.equal(
-  normalizzaTimerSalvato({ stato: 'finito', suonatoInApp: true }, adesso).suonatoInApp,
-  true,
-);
-assert.equal(
-  normalizzaTimerSalvato(
-    { stato: 'in-corso', scadenza: adesso - 1, suonatoInApp: true }, adesso,
-  ).suonatoInApp,
+  'suonatoInApp' in normalizzaTimerSalvato({ stato: 'finito' }, adesso),
   false,
 );
 {
@@ -310,7 +304,7 @@ assert.equal(
   assert.match(lib, /addEventListener\('pointerdown', gesto/);
   assert.match(lib, /addEventListener\('keydown', gesto\)/);
   assert.match(lib, /ctx\.resume\(\)\.then/);
-  assert.match(lib, /suonatoInApp/);
+  assert.equal(lib.includes('suonatoInApp'), false);
   assert.match(lib, /Math\.min\(10, Math\.max\(0/);
   const componente = leggi('components/TimerAllenamento.js');
   assert.match(componente, /avviaSincronizzazioneNotificaTimer/);
@@ -336,20 +330,16 @@ assert.deepEqual(
   azioneDesiderataTimer({ stato: 'fermo' }, memoria, adesso),
   { azione: 'annulla', scadenza: memoria.scadenza },
 );
-assert.deepEqual(
-  azioneDesiderataTimer({ stato: 'finito', suonatoInApp: true }, memoria, adesso),
-  { azione: 'suonato', scadenza: memoria.scadenza },
-);
-// Finito senza suono, programmazione confermata: lascia la push.
+// Finito anche col suono in app: nessuna ack, push+banner resta.
 assert.equal(
-  azioneDesiderataTimer({ stato: 'finito', suonatoInApp: false }, memoria, adesso),
+  azioneDesiderataTimer({ stato: 'finito' }, memoria, adesso),
   null,
 );
-// Finito senza suono e mai confermata, scadenza appena passata:
+// Finito e mai confermata, scadenza appena passata:
 // programma ancora (cron invia dentro la grace).
 assert.deepEqual(
   azioneDesiderataTimer(
-    { stato: 'finito', suonatoInApp: false },
+    { stato: 'finito' },
     { chiave: 'k1', scadenza: adesso - 5000, confermata: false },
     adesso,
   ),
@@ -481,9 +471,9 @@ function rigaTimer(patch = {}) {
   assert.ok(righe[0].push_inviata_at);
 }
 
-// Annullamento (pausa/reset/cambio) o suonato-in-app durante
-// l'attesa: nessuna push.
-for (const statoFinale of ['annullata', 'suonato-in-app']) {
+// Annullamento pre-scadenza (pausa/reset/cambio) durante
+// l'attesa: nessuna push. Il suono in app non annulla mai.
+for (const statoFinale of ['annullata']) {
   const righe = [rigaTimer()];
   let orologio = adesso;
   let invii = 0;
@@ -582,7 +572,8 @@ for (const statoFinale of ['annullata', 'suonato-in-app']) {
   const rotta = leggi('app/api/timer-allenamento/notifica/route.js');
   assert.match(rotta, /ruoli: \['cliente', 'coach'\]/);
   assert.match(rotta, /scadenzaTimerValida/);
-  assert.match(rotta, /suonato-in-app/);
+  assert.equal(rotta.includes("'suonato'"), false);
+  assert.match(rotta, /\.gt\('scadenza_at', new Date\(\)\.toISOString\(\)\)/);
   const cron = leggi('app/api/cron/notifica-timer-allenamento/route.js');
   assert.match(cron, /cronAutorizzato/);
   assert.match(cron, /eseguiNotificaTimerAllenamento/);
@@ -595,6 +586,7 @@ for (const statoFinale of ['annullata', 'suonato-in-app']) {
   assert.match(client, /notifiche-dispositivo-id/);
   assert.equal(client.includes('numerino'), true); // solo commento: mai toccato
   assert.equal(client.includes('conteggioNumerino'), false);
+  assert.equal(client.includes("azione: 'suonato'"), false);
 }
 
 console.log('test-audit-ordine-14-21 ok');

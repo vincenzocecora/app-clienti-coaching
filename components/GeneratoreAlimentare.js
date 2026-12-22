@@ -198,15 +198,14 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
     return '';
   };
 
-  // Cambio riga ON/OFF (punto 16): se la giornata è già generata,
-  // le grammature si ricalcolano subito sulla nuova riga (fissati
-  // esatti come sempre), senza dover premere di nuovo Genera.
+  // Cambio riga ON/OFF: ricalcolo immediato sulla nuova riga con
+  // tutti gli alimenti liberi, nessuno fissato.
   const cambiaRiga = (indice) => {
     const nuovoIndice = Math.min(Math.max(0, indice), Math.max(0, righe.length - 1));
     setRigaIdx(nuovoIndice);
     if (!risultato?.generati?.length || nuovoIndice === rigaIdxValido) return;
     const perPasto = {};
-    PASTI.forEach((pasto) => { perPasto[pasto] = risultato.generati.filter((a) => a.pasto === pasto); });
+    PASTI.forEach((pasto) => { perPasto[pasto] = risultato.generati.filter((a) => a.pasto === pasto).map(({ fissato, grammiFissati, ...alimento }) => ({ ...alimento, fissato: false, grammiFissati: null })); });
     const generati = generaGiornata(perPasto, targetDaRiga(righe[nuovoIndice]));
     setRisultato({ generati, totali: calcolaTotaliAlimenti(generati) });
   };
@@ -290,6 +289,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
   const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
   const corpo = { padding: 8 };
   // Intestazione pasto grigio-bianco unica: selezione alimenti e giornata generata.
+  const contornoPasto = { marginBottom: 10, border: '1px solid #b4b4b4', borderRadius: 10, padding: 6 };
   const intestazionePasto = { fontWeight: 800, fontSize: 14, textTransform: 'uppercase', color: '#4d0000', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) padding-box, linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) border-box', border: '1px solid transparent', borderRadius: 6, padding: '4px 8px', marginBottom: 4 };
 
   if (!righe.length) return <p className="etichetta">Nessuna riga macro nella scheda: chiedi al coach di inserirla.</p>;
@@ -310,7 +310,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
           <div aria-hidden="true" style={{ borderTop: '2px solid #4d0000', margin: '14px -8px 0' }} />
           <div style={{ fontWeight: 700, fontSize: 13, margin: '14px 0 6px' }}>SELEZIONE ALIMENTI</div>
           {PASTI.map((pasto) => (
-            <div key={pasto} style={{ marginBottom: 10, border: '1px solid #b4b4b4', borderRadius: 10, padding: 6 }}>
+            <div key={pasto} style={contornoPasto}>
               <div style={intestazionePasto}>{pasto}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, margin: '4px 0' }}>
                 {scelti[pasto].map((nome) => (
@@ -378,7 +378,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
               const items = risultato.generati.filter((a) => a.pasto === pasto);
               if (!items.length) return null;
               return (
-                <div key={pasto} style={{ marginBottom: 8 }}>
+                <div key={pasto} style={contornoPasto}>
                   <div style={intestazionePasto}>{pasto}</div>
                   {items.map((a, i) => (
                     <SwipeElimina
