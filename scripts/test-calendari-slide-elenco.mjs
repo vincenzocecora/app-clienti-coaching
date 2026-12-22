@@ -60,7 +60,6 @@ assert.ok(calcolatrice.includes("slideMeseCalendario > 0 ? 'slide-mese-avanti'")
 assert.ok(calcolatrice.includes('cambiaMeseCalendario(-1)') && calcolatrice.includes('cambiaMeseCalendario(1)'), 'tasti e swipe calcolatrice');
 assert.ok(calcolatrice.includes('height: 40,'), 'tasti storico altezza pannello coach');
 assert.ok(calcolatrice.includes("flex: '1 0 calc((100% - 18px) / 7)'"), 'gap storico compatto');
-assert.ok(calcolatrice.includes("padding: '12px 12px 12px'"), 'bordo inferiore segue contenuto');
 // Swipe mese-mese su OGNI calendario (Vincenzo 2026-12-22):
 // regola pura unica, un gesto = un mese, verticale mai.
 assert.equal(direzioneSwipeMese(-55, 0), 1, 'sinistra mese successivo');
@@ -83,6 +82,19 @@ assert.ok(giornate.includes('useSwipeMese(cambiaMese)'), 'salva diario hook swip
 assert.ok(giornate.includes('swipeMese.clickBloccato()'), 'click giorno dopo swipe ignorato salva diario');
 assert.ok(!giornate.includes('dataset.x'), 'vecchia regola dataset salva diario sostituita');
 assert.ok(generatore.includes('PopupSalvaDiario'), 'generatore usa popup salva diario unico');
+// Sfondo intero solo Salva diario DATA: grigio angoli, bianco centro.
+const sfondoSalvaDiario = 'radial-gradient(ellipse at center, #fff 0%, #fff 35%, #b8b8b8 78%, #8f8f8f 100%)';
+assert.ok(giornate.includes(sfondoSalvaDiario), 'sfondo radiale calendario salva diario');
+assert.ok(!calendario.includes(sfondoSalvaDiario), 'calendario COACH escluso sfondo radiale');
+assert.ok(calcolatrice.includes(sfondoSalvaDiario), 'calcolatrice macro stesso sfondo radiale salva diario');
+// Calendario Calcolatrice Macro: pop-up centrale, non pagina intera.
+assert.ok(calcolatrice.includes('useBloccoScrollPopupCentrale(calendarioAperto)'), 'scroll/refresh bloccati pop-up calendario calcolatrice');
+assert.ok(calcolatrice.includes('data-popup-centrale="1"') && calcolatrice.includes('aria-label="Calendario"'), 'dialog centrale calendario calcolatrice');
+assert.ok(calcolatrice.includes('aria-label="Chiudi calendario"') && calcolatrice.includes('>Chiudi</button>'), 'X e Chiudi calendario calcolatrice');
+assert.ok(calcolatrice.includes('if (e.target === e.currentTarget) setCalendarioAperto(false)'), 'chiusura fuori pop-up calendario calcolatrice');
+assert.ok(calcolatrice.includes('placeholder="Cerca data: GG-MM-AAAA"') && calcolatrice.includes('Giornata compilata') && calcolatrice.includes('testoValori(totaleDataCalendario)'), 'ricerca pallini totale invariati pop-up');
+const bloccoCalendarioCalcolatrice = calcolatrice.slice(calcolatrice.indexOf('{calendarioAperto && ('), calcolatrice.indexOf('{reportAperto && ('));
+assert.ok(!bloccoCalendarioCalcolatrice.includes('barra-bordeaux-scroll') && !bloccoCalendarioCalcolatrice.includes('maxWidth: 960'), 'niente pagina intera calendario calcolatrice');
 // Editor: tre campi data (scheda, nascita, prossimo check) swipe.
 assert.equal(editor.split('<CampoDataSwipe').length - 1, 3, 'tre campi data editor swipe mese');
 assert.ok(editor.includes('direzioneSwipeMese') && editor.includes('spostaDataMesi'), 'editor regola swipe unica');

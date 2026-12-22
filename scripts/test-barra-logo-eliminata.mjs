@@ -104,7 +104,8 @@ const barre = {
   // 2: sezione Alimentazione + schermata avviso senza programmazione
   // (return alternativi, mai insieme nel DOM).
   'components/AlimentazioneUnica.js': 2,
-  'components/CalcolatriceMacro.js': 3,
+  // 2: Report + Crea alimento; calendario ora pop-up centrale.
+  'components/CalcolatriceMacro.js': 2,
   'components/DatabaseAlimenti.js': 1,
   'app/coach/page.js': 0,
   'app/coach/scheda/[id]/page.js': 0,

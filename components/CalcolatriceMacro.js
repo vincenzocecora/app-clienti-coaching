@@ -24,6 +24,7 @@ import SwipeElimina from './SwipeElimina';
 import GiornateSalvate from './GiornateSalvate';
 import ConfermaCentrale from './ConfermaCentrale';
 import PulsanteRefresh from './PulsanteRefresh';
+import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import {
   calcolaTotaliAlimenti,
   convertiPastiCalcolatrice,
@@ -128,6 +129,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const [scostamentoCalendario, setScostamentoCalendario] = useState(0);
   const [animazioneCalendario, setAnimazioneCalendario] = useState(false);
   const [slideMeseCalendario, setSlideMeseCalendario] = useState(0); // direzione effetto slide cambio mese (tasti e swipe)
+  useBloccoScrollPopupCentrale(calendarioAperto);
   const [creaAperto, setCreaAperto] = useState(false);
   const [reportAperto, setReportAperto] = useState(false);
   const [confermaTrasferimento, setConfermaTrasferimento] = useState(false);
@@ -896,18 +898,20 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       )}
 
       {calendarioAperto && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 120, overflowY: 'auto', background: '#fff' }}>
-          <div style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
-            <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
-            <button type="button" onClick={() => setCalendarioAperto(false)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
-            <span style={{ color: '#fff', fontWeight: 700, fontSize: 12 }}>CALENDARIO</span>
-          </div>
-          <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 12px' }}>
-            {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
-            {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', margin: '1px 0 12px' }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
-            <div style={riquadro}>
-              <h2 style={titolo}>CALENDARIO</h2>
-              <div style={corpo}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          data-popup-centrale="1"
+          aria-label="Calendario"
+          onClick={(e) => { if (e.target === e.currentTarget) setCalendarioAperto(false); }}
+          style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, boxSizing: 'border-box' }}
+        >
+          <div style={{ background: 'radial-gradient(ellipse at center, #fff 0%, #fff 35%, #b8b8b8 78%, #8f8f8f 100%)', borderRadius: 16, padding: '14px 14px 16px', maxWidth: 520, width: '100%', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box' }}>
+              <div style={{ position: 'relative', textAlign: 'center', marginBottom: 10 }}>
+                <div className="popup-centrale-titolo" style={{ fontSize: 16 }}>CALENDARIO</div>
+                <button type="button" aria-label="Chiudi calendario" onClick={() => setCalendarioAperto(false)} style={{ position: 'absolute', right: 0, top: -2, background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, fontSize: 20, lineHeight: 1, cursor: 'pointer', padding: 2 }}>×</button>
+              </div>
+              <div>
                 <div style={{ display: 'flex', gap: 5 }}>
                   <input
                     placeholder="Cerca data: GG-MM-AAAA"
@@ -986,8 +990,8 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                   <strong style={{ color: '#4d0000', fontSize: 13 }}>{formattaData(dataCalendario)}</strong>
                   <strong style={{ color: '#000', fontSize: 13, whiteSpace: 'nowrap' }}>{testoValori(totaleDataCalendario)}</strong>
                 </div>
+                <button type="button" onClick={() => setCalendarioAperto(false)} style={{ width: '100%', background: GRADIENTE, color: '#fff', border: '1px solid #fff', borderRadius: 8, padding: '11px 10px', fontWeight: 700, fontSize: 14, cursor: 'pointer', marginTop: 14 }}>Chiudi</button>
               </div>
-            </div>
           </div>
         </div>
       )}
