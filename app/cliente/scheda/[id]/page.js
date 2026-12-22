@@ -446,7 +446,7 @@ export default function SchedaCliente() {
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
-        <div className="no-stampa" data-barra-sezione="1" style={{ background: 'radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+        <div className="no-stampa" data-barra-sezione="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <button type="button" onClick={() => apriSezione(null)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           {sezione === 'allenamento' && <TimerAllenamento />}
           <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
@@ -524,7 +524,7 @@ export default function SchedaCliente() {
         </div>
         <div style={{ marginTop: 16 }}>
           {separatoreMenu}
-          <div style={{ background: sfondoBordeauxMenu, ...fasciaMenu, minHeight: 112, padding: '16px 12px 34px', boxSizing: 'border-box' }}>
+          <div className="fascia-check-contatti" style={{ ...fasciaMenu, minHeight: 112, padding: '16px 12px 34px', boxSizing: 'border-box' }}>
             {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato }}>PROSSIMO CHECK</div>
