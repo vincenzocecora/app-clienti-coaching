@@ -332,6 +332,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;color:#000!important;border:2px solid #4d0000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .logo-tasto-alimentazione{color:#4d0000!important;line-height:0}
+.home-trasparente .riquadro-home.riquadro-alimentazione .logo-tasto-alimentazione svg{stroke:#4d0000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)!important;border:1px solid #4d0000!important;color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .titolo-target-alimentazione{color:#fff!important;font-weight:800!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#6f6f6f!important;font-weight:800!important}
@@ -362,17 +363,22 @@ html,body{overscroll-behavior-y:none}
 html,body{overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)}
 .striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}
-/* Solo MENÙ scheda: flusso normale, nessuna catena flex elastica.
-   I cerchi Dati/Macro/Allenamento hanno priorità e altezza
-   esplicita e non vengono mai compressi. Sotto il PROSSIMO CHECK
-   il bordeaux continua anche scorrendo oltre il fondo: ampio
-   padding inferiore bordeaux del footer contatti (solo MENÙ) e
-   sfondo html bordeaux solo MENÙ per il rimbalzo oltre il fondo.
-   Il gradiente chiaro resta dietro la parte superiore tramite
-   body::before. Altre pagine e loro contatti invariati. */
-html:has(.menu-cliente){background-color:#4d0000!important;background-image:none!important}
-body:has(.menu-cliente) main.container{padding-bottom:0}
-body:has(.menu-cliente) footer.container{width:100%;padding-bottom:calc(max(220px,42dvh) + env(safe-area-inset-bottom));background-color:#4d0000;background-image:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)}
+/* Solo MENÙ scheda: pagina fissa a altezza schermo, non scorre.
+   Griglia a righe fisse con ultima riga spaziatrice bordeaux:
+   nessuna catena flex elastica, i cerchi Dati/Macro/Allenamento
+   hanno altezza esplicita, non vengono mai compressi e su schermi
+   bassi il triangolo si riduce in proporzione (larghezza limitata
+   dall'altezza disponibile), così contatti e PROSSIMO CHECK
+   restano sempre visibili. Il bordeaux riempie la zona sotto
+   fino al fondo schermo, footer contatti compreso. */
+html:has(.menu-cliente){height:100dvh;overflow:hidden;background-color:#4d0000!important;background-image:none!important}
+body:has(.menu-cliente){height:100dvh;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto}
+body:has(.menu-cliente) main.container{grid-row:1;min-height:0;overflow:hidden;padding-bottom:0}
+.menu-cliente{height:100%;touch-action:none}
+.menu-contenuto{height:100%;display:grid;grid-template-rows:auto auto auto auto auto auto minmax(0,1fr)}
+.menu-prossimo{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.menu-prossimo-fascia{min-height:0}
+body:has(.menu-cliente) footer.container{grid-row:2;position:relative;z-index:2;width:100%;box-sizing:border-box;padding-bottom:calc(12px + env(safe-area-inset-bottom));background-color:#4d0000;background-image:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)}
 body:has(.menu-cliente) footer.container,body:has(.menu-cliente) footer.container a{color:rgba(255,255,255,.75)!important}
 body:has(.menu-cliente) footer.container svg{fill:rgba(255,255,255,.75)!important}
 

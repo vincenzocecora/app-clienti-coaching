@@ -38,7 +38,7 @@ const isoOggi = () => {
 
 // Tre loghi bordeaux, stesso stile (tratto 3.5, estremità tonde),
 // liberi senza cerchi intorno, sopra i tasti rettangolari.
-const stileLogoAlimentazione = { fill: 'none', stroke: 'currentColor', strokeWidth: 3.5, strokeLinecap: 'round', strokeLinejoin: 'round' };
+const stileLogoAlimentazione = { fill: 'none', stroke: '#4d0000', strokeWidth: 3.5, strokeLinecap: 'round', strokeLinejoin: 'round' };
 function LogoGeneratore() {
   return (
     <svg aria-hidden="true" width="34" height="34" viewBox="0 0 64 64" {...stileLogoAlimentazione}>
@@ -109,15 +109,15 @@ export function CardAlimentazioneHome({ schede, onApri }) {
         <div className="contenuto-alimentazione" style={{ margin: '0 10px 10px', borderRadius: 12, padding: 10 }}>
           <div style={{ display: 'flex', gap: 8 }}>
             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-              <span aria-hidden="true" className="logo-tasto-alimentazione" style={{ opacity: scaduta ? 0.5 : 1 }}><LogoGeneratore /></span>
+              <span aria-hidden="true" className="logo-tasto-alimentazione" style={{ color: '#4d0000', opacity: scaduta ? 0.5 : 1 }}><LogoGeneratore /></span>
               <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('generatore')} style={tasto}><span className="testo-tasto-alimentazione">GENERATORE<br />MACRO</span></button>
             </div>
             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-              <span aria-hidden="true" className="logo-tasto-alimentazione" style={{ opacity: scaduta ? 0.5 : 1 }}><LogoCalcolatrice /></span>
+              <span aria-hidden="true" className="logo-tasto-alimentazione" style={{ color: '#4d0000', opacity: scaduta ? 0.5 : 1 }}><LogoCalcolatrice /></span>
               <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('calcolatrice')} style={tasto}><span className="testo-tasto-alimentazione">CALCOLATRICE<br />MACRO/DIARIO</span></button>
             </div>
             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-              <span aria-hidden="true" className="logo-tasto-alimentazione" style={{ opacity: scaduta ? 0.5 : 1 }}><LogoDatabase /></span>
+              <span aria-hidden="true" className="logo-tasto-alimentazione" style={{ color: '#4d0000', opacity: scaduta ? 0.5 : 1 }}><LogoDatabase /></span>
               <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('consigli')} style={tasto}><span className="testo-tasto-alimentazione">CONSIGLI E<br />DATABASE</span></button>
             </div>
           </div>
