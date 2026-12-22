@@ -317,7 +317,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .pagina-login a.tasto-info-fascio::before{content:""!important;position:absolute!important;inset:-14px 0!important;z-index:0!important;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.55) 18%,#fff 38%,#fff 62%,rgba(255,255,255,.55) 82%,transparent 100%)!important;filter:blur(7px)!important;pointer-events:none!important}
 .pagina-login a.tasto-info-fascio-chi-sono::before{clip-path:polygon(43% 0,57% 0,79% 100%,21% 100%)!important}
 .pagina-login a.tasto-info-fascio-panoramica::before{clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)!important}
-.pagina-login a.tasto-info-fascio>span{position:relative!important;z-index:1!important}
+.pagina-login a.tasto-info-fascio>span{position:relative!important;z-index:1!important;color:#4d0000!important;-webkit-text-fill-color:#4d0000!important}
 .errore,.errore *,.ok,.ok *{color:#000!important}
 .messaggio,.messaggio *{color:#000!important}
 .messaggio{background:rgba(190,190,190,.55)!important;border-color:#bebebe!important}
