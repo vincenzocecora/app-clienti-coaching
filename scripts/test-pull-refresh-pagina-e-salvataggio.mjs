@@ -1,6 +1,6 @@
-// Punto 3: abbassando la pagina dall'alto scende anche la pagina
-// insieme al cerchietto refresh, sopra bordeaux continuo niente
-// bianco, su tutte le pagine col pull-refresh attivo, esclusioni
+// Punto 3 corretto Vincenzo 2026-12-22: tirando giù scende solo
+// il cerchietto refresh sopra la pagina ferma; la pagina non si
+// sposta mai e non compare nessuna striscia sopra. Esclusioni
 // esistenti invariate (pop-up centrali/sul posto, testo
 // scorrevole, P/D/M, timer).
 // Punto 12: tasto aggiorna e pull-refresh salvano le modifiche in
@@ -14,21 +14,17 @@ const pull = leggi('components/PullRefresh.js');
 const pulsante = leggi('components/PulsanteRefresh.js');
 const refresh = leggi('lib/refresh-pagina.js');
 
-// Pagina e cerchietto scendono insieme, stessa distanza.
-assert.ok(pull.includes('const px = Math.min(dy * 0.5, 90);'));
-assert.ok(pull.includes('setDistanza(px);'));
-assert.ok(pull.includes('spostaPagina(px);'));
-// Schermate a tutto schermo: si sposta il riquadro fisso; pagine
-// normali: margine superiore del main (filigrana/pop-up fissi non
-// saltano).
-assert.ok(pull.includes("window.getComputedStyle(nodo).position === 'fixed'"));
-assert.ok(pull.includes("document.querySelector('main.container')"));
-assert.ok(pull.includes("elemento.style.transform = px ? `translateY(${px}px)` : '';"));
-assert.ok(pull.includes("elemento.style.marginTop = px ? `${px}px` : '';"));
-// Sopra bordeaux continuo colore barra, niente bianco.
-assert.ok(pull.includes("height: distanza, backgroundColor: '#4d0000'"));
-// Sotto soglia la pagina torna su morbida; sopra soglia ricarica.
-assert.ok(pull.includes('spostaPagina(56, true);'));
+// Solo il cerchietto scende, con la stessa distanza di prima.
+assert.ok(pull.includes('setDistanza(Math.min(dy * 0.5, 90));'));
+assert.ok(pull.includes('transform: `translate(-50%, ${distanza - 52}px)`'));
+// Pagina mai spostata: nessuna logica di spostamento pagina e
+// nessuna striscia bordeaux sopra.
+for (const vietato of ['paginaDaSpostare', 'spostaPagina', 's.pagina', 's.spostata', "document.querySelector('main.container')", 'elemento.style.transform', 'elemento.style.marginTop', "height: distanza, backgroundColor: '#4d0000'"]) {
+  assert.ok(!pull.includes(vietato), `niente spostamento pagina: ${vietato}`);
+}
+// Soglia invariata: sotto torna su morbido, sopra ricarica.
+assert.ok(pull.includes('if (s.attivo && s.dy > 70)'));
+assert.ok(pull.includes('setDistanza(56);'));
 assert.ok(pull.includes('tornaSu();'));
 // Esclusioni esistenti invariate.
 assert.ok(pull.includes('[data-popup-sul-posto], [data-popup-centrale="1"], .popup-centrale'));
