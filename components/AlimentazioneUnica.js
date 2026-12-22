@@ -46,12 +46,9 @@ const isoOggi = () => {
 export function CardAlimentazioneHome({ schede, onApri }) {
   const [aperto, setAperto] = useState(false);
   const oggi = isoOggi();
-  const { dati, periodo, schedaAttuale } = useMemo(() => datiAlimentazioneUnica(schede, oggi), [schede, oggi]);
+  const { dati } = useMemo(() => datiAlimentazioneUnica(schede, oggi), [schede, oggi]);
   const scaduta = programmazioneScadutaCliente(schede, oggi);
   const righe = (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi);
-  const schedaPeriodo = (schede || []).find((s) => periodo?.schedaId != null && String(s.id) === String(periodo.schedaId)) || schedaAttuale;
-  const dataProgrammazione = formattaData(periodo?.dataProgrammazione || dati.dataScheda);
-  const dataCheck = formattaData(schedaPeriodo?.dati?.prossimoCheck?.data);
   const tasto = {
     flex: 1,
     minWidth: 0,
@@ -96,11 +93,6 @@ export function CardAlimentazioneHome({ schede, onApri }) {
                 <span><span className="etichetta-macro-target-alimentazione">G</span><span className="valore-macro-target-alimentazione">{r.grassi || '—'}</span></span>
               </div>
             ))}
-            {(dataProgrammazione || dataCheck) && (
-              <div className="date-target-alimentazione" style={{ fontSize: 12, marginTop: 6 }}>
-                {dataProgrammazione && dataCheck ? `${dataProgrammazione} → ${dataCheck}` : dataProgrammazione || dataCheck}
-              </div>
-            )}
             {scaduta && (
               <div className="avviso-target-alimentazione" style={{ fontSize: 12, fontWeight: 700, marginTop: 6 }}>
                 Programmazione scaduta: contatta il coach per riattivarla.

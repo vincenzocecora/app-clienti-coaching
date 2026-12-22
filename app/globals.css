@@ -334,7 +334,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)!important;border:1px solid #4d0000!important;color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .titolo-target-alimentazione{color:#fff!important;font-weight:800!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#6f6f6f!important;font-weight:800!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .valore-macro-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .date-target-alimentazione{color:#fff!important;font-weight:400!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .valore-macro-target-alimentazione{color:#fff!important;font-weight:400!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .avviso-target-alimentazione{color:#fff!important}
 .home-trasparente .riquadro-home:has(textarea) textarea{background:#fff!important;color:#000!important;border:2px solid #bebebe!important}
 .home-trasparente .riquadro-home:has(textarea) textarea::placeholder{color:#666!important}
