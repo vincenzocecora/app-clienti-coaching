@@ -476,19 +476,19 @@ export default function Cliente() {
         </div>
         <div style={{ textAlign: 'center', marginTop: 8 }}>
           <img src="/logo-black.png" alt="Natural Bodybuilding & Fitness" style={{ width: 170, maxWidth: '65%', height: 'auto', display: 'block', margin: '0 auto 8px' }} />
-          <div style={{ color: '#fff', fontWeight: 800, letterSpacing: '2px', fontSize: 15, marginTop: 2 }}>VINCENZO CECORA</div>
-          <div style={{ color: '#fff', fontWeight: 700, letterSpacing: '2.5px', fontSize: 11, marginTop: 2, whiteSpace: 'nowrap' }}>NATURAL BODYBUILDING &amp; FITNESS</div>
+          <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ fontWeight: 800, letterSpacing: '2px', fontSize: 15, marginTop: 2 }}>VINCENZO CECORA</div>
+          <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ fontWeight: 700, letterSpacing: '2.5px', fontSize: 11, marginTop: 2, whiteSpace: 'nowrap' }}>NATURAL BODYBUILDING &amp; FITNESS</div>
         </div>
-        <div style={{ textAlign: 'center', fontSize: 21, fontWeight: 800, color: '#fff', margin: '18px 0 2px' }}>Ciao{nomeCliente ? `, ${nomeCliente}` : '!'}</div>
-        <div style={{ textAlign: 'center', fontSize: 13, color: '#f0d9d9' }}>
+        <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ textAlign: 'center', fontSize: 21, fontWeight: 800, margin: '18px auto 2px' }}>Ciao{nomeCliente ? `, ${nomeCliente}` : '!'}</div>
+        <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ textAlign: 'center', fontSize: 13 }}>
           {formattaData(prossimo?.data) ? `Prossimo check: ${formattaData(prossimo.data)}${oraValida(prossimo.ora) ? ` ore ${prossimo.ora}` : ''}` : (primaScheda ? '' : 'Nessuna scheda ancora')}
         </div>
         {messaggio && <div style={{ background: 'rgba(255,255,255,.15)', color: '#fff', borderRadius: 6, padding: '8px 10px', fontSize: 12, marginTop: 12 }}>{messaggio}</div>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
           <div className="riquadro-home" style={{ background: 'transparent', borderRadius: 10, overflow: 'hidden' }}>
             <button type="button" onClick={() => setProgAperto(!progAperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
-              <span style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{progAperto ? '▾' : '▸'} Programmazioni</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><path d="M16 6h24l10 10v42H16z" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><path d="M40 6v10h10" fill="#e6e6e6" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><line x1="24" y1="28" x2="42" y2="28" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="38" x2="42" y2="38" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="48" x2="36" y2="48" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/></svg></span>
-              <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Tutte le schede, in ordine di data</div>
+              <span className="testo-sfumato-home" style={{ fontSize: 16, fontWeight: 700 }}>{progAperto ? '▾' : '▸'} Programmazioni</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><path d="M16 6h24l10 10v42H16z" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><path d="M40 6v10h10" fill="#e6e6e6" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><line x1="24" y1="28" x2="42" y2="28" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="38" x2="42" y2="38" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="48" x2="36" y2="48" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/></svg></span>
+              <div className="didascalia-programmazioni" style={{ fontSize: 12, marginTop: 2 }}>Tutte le schede, in ordine di data</div>
             </button>
             <Tendina aperto={progAperto}>
               <div style={{ borderTop: '1px solid #eee', padding: '10px 14px 14px' }}>
