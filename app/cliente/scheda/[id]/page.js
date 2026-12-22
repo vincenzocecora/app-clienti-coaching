@@ -504,8 +504,8 @@ export default function SchedaCliente() {
         {separatoreMenu}
         <div style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '14px 12px 12px' }}>
           <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.push('/info')} style={{ width: '100%', textAlign: 'center', lineHeight: 1.08, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}>
-            <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: 0.5, color: '#fff' }}>VINCENZO CECORA</div>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, color: '#fff' }}>APP COACHING</div>
+            <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: 0.5, ...testoBiancoSfumato('#c8c8c8') }}>VINCENZO CECORA</div>
+            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, ...testoBiancoSfumato('#d9d9d9') }}>APP COACHING</div>
           </button>
         </div>
         {separatoreMenu}
