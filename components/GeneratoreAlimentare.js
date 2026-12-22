@@ -284,7 +284,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
           <div style={{ fontWeight: 700, fontSize: 13, margin: '14px 0 6px' }}>SELEZIONE ALIMENTI</div>
           {PASTI.map((pasto) => (
             <div key={pasto} style={{ marginBottom: 10 }}>
-              <div style={{ fontWeight: 800, fontSize: 14, color: '#4d0000', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 6, padding: '4px 8px', marginBottom: 4 }}>{pasto}</div>
+              <div style={{ fontWeight: 800, fontSize: 14, textTransform: 'uppercase', color: '#4d0000', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) padding-box, linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) border-box', border: '1px solid transparent', borderRadius: 6, padding: '4px 8px', marginBottom: 4 }}>{pasto}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, margin: '4px 0' }}>
                 {scelti[pasto].map((nome) => (
                   <SwipeElimina
@@ -352,7 +352,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
               if (!items.length) return null;
               return (
                 <div key={pasto} style={{ marginBottom: 8 }}>
-                  <div style={{ fontWeight: 800, fontSize: 14, color: '#4d0000', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 6, padding: '4px 8px', marginBottom: 4 }}>{pasto}</div>
+                  <div style={{ fontWeight: 800, fontSize: 14, textTransform: 'uppercase', color: '#4d0000', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) padding-box, linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) border-box', border: '1px solid transparent', borderRadius: 6, padding: '4px 8px', marginBottom: 4 }}>{pasto}</div>
                   {items.map((a, i) => (
                     <SwipeElimina
                       key={`${a.nome}-${a.grammi}-${a.fissato ? 'fissato' : 'libero'}`}
