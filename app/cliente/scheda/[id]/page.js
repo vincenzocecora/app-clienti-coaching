@@ -431,7 +431,7 @@ export default function SchedaCliente() {
           Sono passati più di 10 giorni dalla data del tuo check.<br />
           Contatta il coach per fissare il nuovo check e riattivare la tua programmazione.
         </p>
-        <a href="https://wa.me/393468272627" style={{ display: 'inline-block', background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', textDecoration: 'none', fontWeight: 700, borderRadius: 8, padding: '12px 22px', marginBottom: 18 }}>WhatsApp 346 82 72 627</a>
+        <a href="https://wa.me/393468272627" style={{ display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)', color: '#fff', textDecoration: 'none', fontWeight: 700, borderRadius: 8, padding: '12px 22px', marginBottom: 18 }}>WhatsApp 346 82 72 627</a>
         <Contatti centro />
         <div style={{ marginTop: 26 }}>
           <button type="button" className="btn secondario" onClick={esci}>Esci</button>
@@ -479,7 +479,7 @@ export default function SchedaCliente() {
   // Menu della scheda: titolo sopra il nome, triangolo Dati/Macro/Allenamento.
   const separatoreMenu = <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', margin: '0 -12px' }} />;
   const sfondoBordeauxMenu = 'linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)';
-  const testoBiancoSfumato = { background: 'linear-gradient(90deg,#7f7f7f 0%,#ffffff 30%,#ffffff 70%,#7f7f7f 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
+  const testoBiancoSfumato = { display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: 'linear-gradient(90deg,#7f7f7f 0%,#ffffff 30%,#ffffff 70%,#7f7f7f 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
   const tastiMenu = [
     { sezione: 'dati', testo: 'Dati', icona: <IconaGrafico /> },
     { sezione: 'macro', testo: <>Macro &amp;<br />Integrazione</>, icona: <IconaPiatto /> },
@@ -494,7 +494,7 @@ export default function SchedaCliente() {
     </div>
   );
   return (
-    <div>
+    <div className="menu-cliente">
       <FiligranaLogo />
       <div className="no-stampa" style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', gap: 8, marginTop: 10, marginBottom: 6, alignItems: 'center', justifyContent: 'space-between' }}>
@@ -520,9 +520,9 @@ export default function SchedaCliente() {
             {tastoMenu(tastiMenu[2])}
           </div>
         </div>
-        <div style={{ marginTop: 16 }}>
+        <div style={{ marginTop: 16, flex: 1, display: 'flex', flexDirection: 'column' }}>
           {separatoreMenu}
-          <div style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '16px 12px 34px', minHeight: 112, boxSizing: 'border-box' }}>
+          <div style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '16px 12px 34px', minHeight: 112, boxSizing: 'border-box', flex: 1 }}>
             {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato }}>PROSSIMO CHECK</div>
