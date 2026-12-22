@@ -332,7 +332,8 @@ insert into public.storico_appuntamenti_calendario_coach
   (cliente_id, nome_calendario, data_check, ora_check)
 select a.cliente_id, a.nome_calendario, a.data_check, a.ora_check
 from abbinati a
-where not exists (
+where (a.data_check + a.ora_check::time) at time zone 'Europe/Rome' < now()
+  and not exists (
   select 1
   from public.storico_appuntamenti_calendario_coach s
   where s.data_check = a.data_check
@@ -344,7 +345,8 @@ where not exists (
 )
 on conflict do nothing;
 
--- Registra un'ombra (idempotente sui doppioni).
+-- Registra un'ombra solo se data+ora sono già passate
+-- (idempotente sui doppioni).
 create or replace function public.registra_ombra_appuntamento(
   p_cliente_id uuid,
   p_nome text,
@@ -360,6 +362,13 @@ declare
   v_nome text := nullif(trim(regexp_replace(coalesce(p_nome, ''), '\s+', ' ', 'g')), '');
 begin
   if p_data is null or coalesce(p_ora, '') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' then
+    return;
+  end if;
+  -- Regola unica: ombra solo se data+ora sono già superate
+  -- (Europe/Rome, istante esatto ancora attivo). Un appuntamento
+  -- futuro spostato non lascia ombra sulla vecchia data, neppure
+  -- quando quella data passerà in seguito.
+  if (p_data + p_ora::time) at time zone 'Europe/Rome' >= now() then
     return;
   end if;
   if v_nome is null and p_cliente_id is not null then
@@ -385,7 +394,8 @@ grant execute on function public.registra_ombra_appuntamento(uuid, text, date, t
 -- Ombra da scheda: prossimoCheck della scheda più recente cambia
 -- DATA (editor/calendario/sync offline) oppure una nuova
 -- programmazione diventa la più recente con data diversa dalla
--- precedente. Cancellare il check non crea ombra.
+-- precedente; registra_ombra_appuntamento la crea solo se la
+-- vecchia data+ora è già passata. Cancellare il check non crea ombra.
 create or replace function public.ombra_storico_da_scheda()
 returns trigger
 language plpgsql
@@ -458,7 +468,8 @@ grant execute on function public.ombra_storico_da_scheda()
   to service_role;
 
 -- Ombra da riga solo-calendario (senza programmazione / nome
--- manuale): cambio DATA in update = vecchio sostituito. Delete:
+-- manuale): cambio DATA in update = vecchio sostituito solo se
+-- già passato. Delete:
 -- ombra solo se la riga viene assorbita/sostituita da un check
 -- scheda con data diversa (sync); eliminazione diretta del nuovo
 -- appuntamento non crea ombra e lascia quella esistente.

@@ -41,6 +41,7 @@ const migrazioneSync = readFileSync(new URL('supabase/migrations/20261221_sync_c
 const editor = readFileSync(new URL('app/coach/scheda/[id]/page.js', radice), 'utf8');
 const migrazioneStorico = readFileSync(new URL('supabase/migrations/20261222_storico_appuntamenti_calendario_coach.sql', radice), 'utf8');
 const migrazioneFixNome = readFileSync(new URL('supabase/migrations/20261222_fix_nome_ambiguo_ombra.sql', radice), 'utf8');
+const migrazioneOmbraPassata = readFileSync(new URL('supabase/migrations/20261222_ombra_solo_appuntamento_passato.sql', radice), 'utf8');
 assert.ok(migrazioneFixNome.includes('v_nome text') && migrazioneFixNome.includes('trim(p.nome)') && !migrazioneFixNome.includes('trim(nome)'), 'fix 42702 nome ambiguo');
 
 // Barra: COACH (non più PANNELLO COACH), tasto calendario a sinistra.
@@ -437,7 +438,7 @@ const storicoOmbra = [
   { id: 'o5', cliente_id: null, nome_calendario: 'Anna Verdi', data_check: '2027-01-10', ora_check: '12:00' },
   { id: 'o6', cliente_id: 'c1', nome_calendario: 'Mario Rossi', data_check: '2027-02-31', ora_check: '10:30' },
 ];
-const ombre = ombreCalendario(clientiOmbra, attiviOmbra, storicoOmbra);
+const ombre = ombreCalendario(clientiOmbra, attiviOmbra, storicoOmbra, [], new Date(2027, 0, 14, 12, 0, 0));
 assert.deepEqual(ombre.map((o) => o.id), ['o1', 'o5'], 'ombra vecchia data + manuale, niente doppioni/attivo/cestinato/data invalida');
 assert.ok(ombre.every((o) => o.storico === true), 'ombre marcate storico');
 assert.ok(calendario.includes('ombrePerGiorno'), 'ombre separate da perGiorno attivi');
@@ -466,6 +467,18 @@ assert.ok(migrazioneStorico.includes('create trigger ombra_storico_da_calendario
 assert.ok(migrazioneStorico.includes('vecchia_data <> nuova_data'), 'ombra solo cambio data scheda');
 assert.ok(migrazioneStorico.includes('old.data_check is distinct from new.data_check'), 'ombra solo cambio data calendario');
 assert.ok(migrazioneStorico.includes('on conflict do nothing'), 'ombre doppie idempotenti');
+// Regola unica temporale in funzione condivisa dai due trigger,
+// schema e migrazioni allineati (anche fix nome: rieseguirlo non
+// deve far tornare la vecchia regola).
+const cancelloOmbraPassata = "if (p_data + p_ora::time) at time zone 'Europe/Rome' >= now() then";
+for (const [nomeSql, sql] of [['schema', schema], ['migrazione storico', migrazioneStorico], ['fix nome', migrazioneFixNome], ['migrazione ombra passata', migrazioneOmbraPassata]]) {
+  assert.ok(sql.includes(cancelloOmbraPassata), `ombra solo passata in ${nomeSql}`);
+  assert.ok(sql.includes('v_nome text') && sql.includes('trim(p.nome)') && !sql.includes('trim(nome)'), `nome qualificato in ${nomeSql}`);
+}
+assert.equal((migrazioneOmbraPassata.match(/create or replace function public\.registra_ombra_appuntamento/g) || []).length, 1, 'una sola funzione ombra, niente doppioni');
+assert.ok(migrazioneOmbraPassata.includes('delete from public.storico_appuntamenti_calendario_coach'), 'pulizia ombre premature future');
+assert.ok(migrazioneOmbraPassata.includes('delete from public.ombre_appuntamenti_cancellate_coach'), 'pulizia tombstone future premature');
+assert.ok(migrazioneOmbraPassata.includes("coalesce(ora_check, '23:59')"), 'tombstone senza orario solo a giornata finita');
 assert.ok(schema.includes('create table if not exists public.storico_appuntamenti_calendario_coach'), 'schema allineato storico');
 assert.ok(schema.includes('create trigger ombra_storico_da_scheda'), 'schema allineato trigger ombra scheda');
 assert.ok(schema.includes('grant select, delete on public.storico_appuntamenti_calendario_coach'), 'schema GRANT elimina ombra');
@@ -477,7 +490,9 @@ for (const seed of ["('Giovanni Principe', date '2026-12-22', '15:00')", "('Andr
   assert.ok(schema.includes(seed), `schema seed ombra oggi ${seed}`);
 }
 assert.ok(migrazioneStorico.includes('case when count(p.id) = 1'), 'seed cliente_id solo match nome univoco, altrimenti null');
-assert.ok(migrazioneStorico.includes('where not exists'), 'seed ombre oggi idempotente senza doppioni');
+assert.ok(migrazioneStorico.includes('and not exists ('), 'seed ombre oggi idempotente senza doppioni');
+assert.ok(migrazioneStorico.includes("(a.data_check + a.ora_check::time) at time zone 'Europe/Rome' < now()"), 'seed ombre solo se già passate');
+assert.ok(schema.includes("(a.data_check + a.ora_check::time) at time zone 'Europe/Rome' < now()"), 'schema seed ombre solo se già passate');
 
 // Passati data+orario senza nuovo appuntamento: ombra storico,
 // fuori dagli attivi/conteggi, prossimo check intatto. Confine:
@@ -508,6 +523,43 @@ assert.deepEqual(
   'X tombstone: ombra cancellata non ricompare',
 );
 assert.ok(calendario.includes('appuntamentiAttiviCalendario(appuntamentiTutti, adesso)'), 'perGiorno solo attivi futuri');
+
+// Simulazione spostamento (adesso 22/12 18:00): futuro spostato =
+// nessuna ombra sulla vecchia data; passato spostato = ombra
+// storico; istante esatto ancora attivo, nessuna ombra.
+{
+  const clientiSpostamento = [{ id: 's1', nome: 'Mario Rossi', ruolo: 'cliente', stato: 'approved' }];
+  const attivoNuovo = [{ cliente: clientiSpostamento[0], data: '2026-12-29', ora: '09:00' }];
+  const rigaStorico = (id, data, ora) => ({ id, cliente_id: 's1', nome_calendario: 'Mario Rossi', data_check: data, ora_check: ora });
+  assert.deepEqual(
+    ombreCalendario(clientiSpostamento, attivoNuovo, [rigaStorico('futura', '2026-12-23', '09:00')], [], adessoOmbra),
+    [],
+    'futuro spostato: nessuna ombra vecchia data',
+  );
+  assert.deepEqual(
+    ombreCalendario(clientiSpostamento, attivoNuovo, [rigaStorico('esatta', '2026-12-22', '18:00')], [], adessoOmbra),
+    [],
+    'istante esatto: ancora attivo, nessuna ombra',
+  );
+  assert.deepEqual(
+    ombreCalendario(clientiSpostamento, attivoNuovo, [rigaStorico('passata', '2026-12-22', '17:00')], [], adessoOmbra).map((o) => o.id),
+    ['passata'],
+    'passato spostato: ombra storico sulla vecchia data',
+  );
+  assert.deepEqual(
+    ombreCalendario(
+      clientiSpostamento,
+      attivoNuovo,
+      [rigaStorico('passata', '2026-12-22', '17:00'), rigaStorico('doppione', '2026-12-22', '17:00')],
+      [{ cliente_id: 's1', nome_calendario: 'Mario Rossi', data_check: '2026-12-22', ora_check: '17:00' }],
+      adessoOmbra,
+    ),
+    [],
+    'X su ombra passata: eliminata, doppione non ricompare',
+  );
+  const segmentoOmbra = calendario.slice(calendario.indexOf('{ombreDelGiorno.map'), calendario.indexOf('{errore &&'));
+  assert.ok(segmentoOmbra.includes('>×</button>') && segmentoOmbra.includes('<PopupSulPosto'), 'X ombra con pop-up sul posto sopra tutto');
+}
 assert.ok(coach.includes("from('ombre_appuntamenti_cancellate_coach')"), 'tombstone ombre persistente');
 assert.ok(migrazioneStorico.includes('create table if not exists public.ombre_appuntamenti_cancellate_coach'), 'migrazione tombstone ombre');
 assert.ok(migrazioneStorico.includes('grant select, insert, delete on public.ombre_appuntamenti_cancellate_coach'), 'GRANT tombstone authenticated');
