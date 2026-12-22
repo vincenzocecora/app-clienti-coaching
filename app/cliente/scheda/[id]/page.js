@@ -512,17 +512,17 @@ export default function SchedaCliente() {
         <div style={{ marginTop: 14 }}>
           <NomeData dati={dati} centro />
         </div>
-        <div style={{ maxWidth: 560, margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
-          <div style={{ width: '100%', display: 'flex', justifyContent: 'center', gap: '7%', flexShrink: 0 }}>
+        <div style={{ width: '100%', maxWidth: 560, aspectRatio: '100 / 81', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'center', gap: '7%' }}>
             {tastiMenu.slice(0, 2).map(tastoMenu)}
           </div>
-          <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '-3%', flexShrink: 0 }}>
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '-3%' }}>
             {tastoMenu(tastiMenu[2])}
           </div>
         </div>
-        <div style={{ marginTop: 16, flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ marginTop: 16 }}>
           {separatoreMenu}
-          <div style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '16px 12px 34px', minHeight: 112, boxSizing: 'border-box', flex: 1 }}>
+          <div style={{ background: sfondoBordeauxMenu, margin: '0 -12px', padding: '16px 12px 34px', minHeight: 112, boxSizing: 'border-box' }}>
             {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato }}>PROSSIMO CHECK</div>
