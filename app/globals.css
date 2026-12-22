@@ -331,8 +331,8 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .home-trasparente .riquadro-home.riquadro-alimentazione .contenuto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)!important;color:#000!important;border:2px solid #4d0000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:linear-gradient(90deg,#3a0000 0%,#4d0000 22%,#4d0000 78%,#3a0000 100%)!important;border:1px solid #4d0000!important;color:#fff!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .titolo-target-alimentazione{color:#fff!important;font-weight:800!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:linear-gradient(90deg,#300000 0%,#4d0000 22%,#5c0000 50%,#4d0000 78%,#300000 100%)!important;border:1px solid #4d0000!important;color:#fff!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .titolo-target-alimentazione{width:fit-content!important;margin-inline:auto!important;background-image:linear-gradient(90deg,#7f7f7f 0%,#fff 30%,#fff 70%,#7f7f7f 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;font-weight:800!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#6f6f6f!important;font-weight:800!important}
 /* Bordo bianco solo esterno alle lettere grigie: la copia dietro ha
    tratto doppio (.7px) e il glifo grigio davanti copre la metà interna,

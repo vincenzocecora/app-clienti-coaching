@@ -87,7 +87,7 @@ export function CardAlimentazioneHome({ schede, onApri }) {
               <img src="/logo-target-fogli.png" alt="" draggable={false} className="logo-target-fogli" />
               <img src="/logo-target-monitor.png" alt="" draggable={false} className="logo-target-monitor" />
             </div>
-            <div className="titolo-target-alimentazione" style={{ fontSize: 14.5, letterSpacing: '0.5px', position: 'relative', zIndex: 1 }}>
+            <div className="titolo-target-alimentazione" style={{ fontSize: 16, lineHeight: 1, letterSpacing: '0.5px', position: 'relative', zIndex: 1, transform: 'scaleY(0.82)', transformOrigin: 'center' }}>
               TARGET MACRO
             </div>
             {righe.length === 0 && <div className="avviso-target-alimentazione" style={{ fontSize: 12, marginTop: 4, position: 'relative', zIndex: 1 }}>Nessuna riga macro: chiedi al coach di inserirla.</div>}
