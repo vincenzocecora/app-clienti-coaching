@@ -493,6 +493,14 @@ body,body *{touch-action:pan-y}
 html,body{overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}
 .striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}
+/* Anti-flash tastiera: sopra ogni barra in alto un riempimento
+   bordeaux alto quanto lo schermo (ombra senza sfocatura).
+   Quando la tastiera sposta la pagina e la barra la segue,
+   sopra la barra continua il bordeaux: mai la pagina chiara
+   che scorre, mai un lampo. A riposo l'ombra è fuori schermo. */
+[data-barra-superiore="1"],.striscia-superiore,.pannello-coach>.barra-fissa{box-shadow:0 -100vh 0 0 #4d0000}
+.barra-fissa{box-shadow:0 -100vh 0 0 #4d0000,0 2px 6px rgba(0,0,0,0.08)}
+.pannello-coach>.barra-fissa{box-shadow:0 -100vh 0 0 #4d0000}
 /* Tutte le pagine dell'app: abbassando la pagina scrollando,
    sopra continua il bordeaux colore barra (#4d0000, uguale a
    barra di stato), niente zona bianca sotto la barra di stato.

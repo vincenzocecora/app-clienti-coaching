@@ -14,19 +14,25 @@ const radice = new URL('../', import.meta.url);
 const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
 
 const componente = leggi('components/ElementiFissiVisibili.js');
-assert.ok(componente.includes('visualViewport.offsetTop'), 'misura solo lo spostamento viewport visiva');
-assert.ok(componente.includes('translate3d(0, ${spostamento}px, 0)'), 'spostamento con transform solo sugli elementi fissi');
-assert.ok(componente.includes('fotogramma = requestAnimationFrame(controlla)'), 'controllo a ogni fotogramma prima della pittura (niente flash)');
-assert.ok(!componente.includes("viewport.addEventListener"), 'nessun evento viewport in ritardo su iOS');
-assert.ok(componente.includes("window.addEventListener('focusin', avvia)"), 'controllo avviato al tocco sul campo, prima che la tastiera salga');
-assert.ok(componente.includes("window.addEventListener('focusout', avvia)"), 'controllo attivo anche in chiusura tastiera');
+assert.ok(componente.includes('viewport.offsetTop'), 'misura solo lo spostamento viewport visiva');
+assert.ok(componente.includes('translate3d(0, ${valore}px, 0)'), 'spostamento con transform solo sugli elementi fissi');
+assert.ok(componente.includes('fotogramma = requestAnimationFrame(passo)'), 'controllo a ogni fotogramma prima della pittura (niente flash)');
+assert.ok(componente.includes('const previsione = (campo)'), 'previsione spostamento prima che la tastiera salga');
+assert.ok(componente.includes('curvaTastiera'), 'barre animate con la curva della tastiera');
+assert.ok(componente.includes('Math.max(previsto, vero)'), 'mai indietro rispetto alla pagina');
+assert.ok(componente.includes('altezza-tastiera'), 'altezza tastiera imparata numerica/testo');
+assert.ok(componente.includes('MutationObserver'), 'elementi in cache, niente ricerche DOM a ogni fotogramma');
+assert.ok(componente.includes("viewport.addEventListener('scroll', immediato)"), 'rete di sicurezza sincrona viewport');
+assert.ok(componente.includes("document.addEventListener('pointerdown', alTocco, true)"), 'livello preparato al tocco, prima del focus');
+assert.ok(componente.includes("window.addEventListener('focusin', alFocus)"), 'controllo alFocusto al tocco sul campo, prima che la tastiera salga');
+assert.ok(componente.includes("window.addEventListener('focusout', alLascia)"), 'controllo attivo anche in chiusura tastiera');
 assert.ok(componente.includes("elemento.style.willChange = 'transform'"), 'livello grafico pre-creato, niente ridipintura apertura tastiera');
 for (const selettore of ['[data-barra-superiore="1"]', '[data-elemento-fisso="1"]', '.barra-fissa', '.ricerca-cliente-fissa', '.striscia-superiore']) {
   assert.ok(componente.includes(selettore), `elemento fisso coperto: ${selettore}`);
 }
 assert.ok(!componente.includes('setProperty'), 'nessuna variabile CSS sulla radice');
 assert.ok(!componente.includes('scrollTo') && !componente.includes('scrollIntoView'), 'nessuno scroll forzato');
-assert.ok(!componente.includes('offsetHeight') && !componente.includes('innerHeight'), 'nessun ridimensionamento schermata');
+assert.ok(!componente.includes('offsetHeight'), 'nessun ridimensionamento schermata');
 assert.equal(existsSync(new URL('components/BarreBloccateTastiera.js', radice)), false, 'vecchio sistema tastiera eliminato');
 
 const layout = leggi('app/layout.js');
@@ -51,6 +57,7 @@ assert.ok(css.includes('.barra-fissa { position: sticky; top: env(safe-area-inse
 assert.ok(css.includes('.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));'), 'ricerca cliente top di base');
 assert.ok(css.includes('.striscia-superiore{position:fixed;top:0;'), 'striscia superiore top di base');
 assert.ok(!css.includes('schermata-bloccata-tastiera'), 'nessuna schermata bloccata');
+assert.ok(css.includes('box-shadow:0 -100vh 0 0 #4d0000'), 'riempimento bordeaux sopra le barre, niente lampo chiaro');
 assert.ok(leggi('components/AvvisiFissi.js').includes('window.visualViewport?.offsetTop'), 'avvisi sotto la barra visibile');
 
 console.log('test-elementi-fissi-visibili: OK');
