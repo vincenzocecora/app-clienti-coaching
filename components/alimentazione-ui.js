@@ -194,7 +194,8 @@ export function RigaMacro({ nome, valori, selezionata, onClick }) {
 // A17 — btn-azione unico per i bottoni grandi salva: radius 8,
 // altezza 44, padding 10x4, font 12 (SALVA DIARIO da radius 6 a 8).
 // Varianti: primario bordeaux, secondario bianco/bordeaux,
-// trasparente, argento (DATABASE ALIMENTI). I +Aggiungi pasto /
+// trasparente, argento con contorno grigio di sistema #b4b4b4
+// (DATABASE ALIMENTI). I +Aggiungi pasto /
 // +Crea alimento restano dashed trasparenti bassi, NON h44.
 export const stileBtnAzione = {
   height: 44,
@@ -211,7 +212,7 @@ export function BtnAzione({ variante = 'primario', style, className, children, .
     primario: { background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none' },
     secondario: { background: '#fff', color: BORDEAUX, border: `1px solid ${BORDEAUX}` },
     trasparente: { background: 'transparent', color: BORDEAUX, border: `1px solid ${BORDEAUX}` },
-    argento: { background: GRADIENTE_ARGENTO, color: BORDEAUX, border: '1px solid #fff' },
+    argento: { background: GRADIENTE_ARGENTO, color: BORDEAUX, border: `1px solid ${BORDO_PASTO}` },
   };
   return (
     <button
