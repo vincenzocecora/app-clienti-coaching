@@ -75,7 +75,7 @@ assert.deepEqual([petto.kcal, petto.c, petto.p, petto.g, petto.grassiSaturi], [1
 // 48 ambigui corretti con tabella approvata da Vincenzo
 // (2026-12-23), nomi senza «crudo»: valori esatti K/C/P/G.
 const CORRETTI48 = {
-  'Manzo magro': [160, 0, 26, 6],
+  'Manzo magro': [117, 0, 21.5, 3.4],
   'Vitello': [107, 0, 20.7, 2.7],
   'Verdure miste': [26, 2.6, 2.2, 0.3],
   'Legumi cotti': [117, 17, 7.9, 0.7],
@@ -84,15 +84,15 @@ const CORRETTI48 = {
   'Olive': [113, 1, 1.2, 11],
   'Pancetta': [530, 0, 15.1, 52.2],
   'Pizza margherita': [255, 35.5, 12.1, 7.6],
-  'Prosciutto crudo': [235, 0.1, 27.8, 13.7],
+  'Prosciutto crudo': [224, 0, 26.9, 12.9],
   'Salsiccia': [304, 0.6, 15.4, 26.7],
   'Salame': [384, 1.1, 25.4, 31],
   'Torta / crostata': [419, 64.3, 4.5, 15.5],
   'Succo di frutta': [56, 14.5, 0.3, 0.1],
   'Salsa yogurt': [149, 7.3, 1.5, 12.4],
   'Hamburger di manzo': [246, 0, 21, 18],
-  'Cotoletta di pollo': [224, 15, 14, 12],
-  'Nuggets di pollo': [228, 16, 14, 12],
+  'Cotoletta di pollo': [235, 18, 12, 13],
+  'Nuggets di pollo': [253, 24, 14, 11],
   'Frutta secca mista': [642, 12, 17, 57],
   'Biscotti dell\'infanzia': [419, 76.6, 8.9, 8],
   'Cereali per colazione': [378, 84, 7, 0.9],
@@ -132,4 +132,44 @@ for (const [nome, valori] of Object.entries(CORRETTI48)) {
 }
 assert.ok(!ALIMENTI.some((a) => a.nome === 'Cous cous integrale (crudo)'), 'Cous cous senza (crudo)');
 
-console.log('test-audit-alimenti-330: OK (330 voci, 188 CREA, 48 ambigui corretti)');
+
+// Ricontrollo completo 2026-12-23: manzo magro a crudo (tagli
+// posteriori CREA), niente proteine da cotto su voci da crudo.
+const manzo = ALIMENTI.find((a) => a.nome === 'Manzo magro');
+assert.deepEqual([manzo.kcal, manzo.c, manzo.p, manzo.g, manzo.sodioMg, manzo.potassioMg],
+  [117, 0, 21.5, 3.4, 55, 335], 'manzo magro crudo corretto');
+for (const [nome, valori] of Object.entries({
+  'Pesce spada': [135, 0, 20, 5.5], 'Platessa': [82, 0, 17, 1.5],
+  'Parmigiano': [397, 0, 32.4, 29.7], 'Mortadella': [288, 0, 15.7, 25],
+  'Fiocchi di latte': [98, 3.1, 10.5, 4.5], 'Robiola': [310, 2, 7, 30],
+  'Stracchino': [310, 2.6, 14, 27], 'Burrata': [250, 1.5, 11.5, 21],
+  'Milk Pro (Müller)': [85, 7.5, 10, 1.5], 'Semi di chia': [486, 7.7, 17, 31],
+  'Coca-Cola': [42, 10.6, 0, 0], 'Pomodori secchi': [258, 43.7, 14, 3],
+})) {
+  const a = ALIMENTI.find((x) => x.nome === nome);
+  assert.deepEqual([a.kcal, a.c, a.p, a.g], valori, `${nome} ricontrollo`);
+}
+// Extra non più da categoria sbagliata.
+const extra = (n) => ALIMENTI.find((a) => a.nome === n);
+assert.equal(extra('Coca-Cola').fibre, 0); assert.ok(extra('Coca-Cola').sodioMg < 20);
+assert.equal(extra('Semi di chia').fibre, 34.4);
+assert.equal(extra('Latte di avena').fibre, 1.5);
+assert.equal(extra('Panna da cucina').sodioMg, 60);
+assert.equal(extra('High Protein Pudding').proteineNobili, 10);
+assert.ok(extra('Cioccolato al latte').proteineNobili < extra('Cioccolato al latte').p);
+// Categorie porzione: nessuna voce in 'altro', trappole corrette.
+import { limitiAlimento } from '../lib/generatore-giornata.js';
+for (const a of ALIMENTI) assert.notEqual(limitiAlimento(a).categoria, 'altro', `${a.nome} categoria`);
+assert.equal(limitiAlimento(extra('Sale')).max, 10);
+assert.equal(limitiAlimento(extra('Caseina in polvere')).categoria, 'proteinePolvere');
+assert.equal(limitiAlimento(extra("Tonno sott'olio")).categoria, 'tonno');
+assert.equal(limitiAlimento(extra('Cioccolato al latte')).categoria, 'cioccolato');
+assert.equal(limitiAlimento(extra('Fiocchi di mais')).categoria, 'carboBase');
+// Ricerca senza falsi positivi da sottostringa.
+import { cercaAlimenti } from '../lib/alimenti.js';
+assert.equal(cercaAlimenti('cola', ALIMENTI)[0].alimento.nome, 'Coca-Cola');
+assert.equal(cercaAlimenti('chia', ALIMENTI)[0].alimento.nome, 'Semi di chia');
+assert.equal(cercaAlimenti('olio', ALIMENTI)[0].alimento.nome, 'Olio EVO');
+assert.ok(cercaAlimenti('proteine', ALIMENTI).some((r) => r.alimento.nome === 'Caseina in polvere'));
+
+console.log('test-audit-alimenti-330: OK (330 voci, ricontrollo completo)');

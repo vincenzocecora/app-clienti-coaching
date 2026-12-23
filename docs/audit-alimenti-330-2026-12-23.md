@@ -105,8 +105,50 @@ di manzo preservati come già corretti da Vincenzo; Hamburger di
 pollo già corretto sopra). Nomi generici originali conservati per
 non creare doppioni con voci già presenti (es. Corn flakes,
 Sgombro, Crescenza) e non rompere diario/giornate salvate;
-unica rinomina: «Cous cous integrale» → «Cous cous
+unica rinomina: «Cous cous integrale (crudo)» → «Cous cous
 integrale». «Prosciutto crudo» resta perché è il nome del
 prodotto. Le voci restano categorie generiche: per il prodotto
 esatto restano Cerca sul web/codice a barre. Valori esatti
 verificati in `scripts/test-audit-alimenti-330.mjs`.
+
+## Ricontrollo completo e correzione di tutto ciò che non tornava
+
+Vincenzo ha segnalato Manzo magro 160/0/26/6: proteine da cotto su
+voce da crudo. Ricontrollate tutte le 330 voci (macro, extra,
+categorie porzione, proteine nobili, ricerca). Correzioni:
+
+- **Manzo magro 117/0/21,5/3,4** (CREA bovino adulto tagli
+  posteriori crudi, saturi 1,14, sodio 55, potassio 335). CREA non
+  ha una voce generica "carne magra": i tagli magri crudi stanno a
+  P20,5–22, G1,8–6,1; P26/G6 era da cotto.
+- Altre proteine da cotto/residui corretti: Pesce spada, Platessa
+  (kcal), Totani, Cotoletta/Nuggets (etichette), Parmigiano C4→0,
+  Mortadella C3→0, Fiocchi di latte, Robiola, Stracchino, Burrata,
+  Stracciatella, Mozzarella light, Formaggio a fette, Kefir,
+  Milk Pro budino (etichetta), Tofu/Seitan/Tempeh/Edamame,
+  Prosciutto crudo (CREA disossato), Pancake mix, Fesa affettata.
+- Carboidrati disponibili (fibre escluse) anche per semi, tahina,
+  burro di mandorle, bulgur, popcorn, pomodori secchi: prima C
+  includeva le fibre e le kcal non tornavano.
+- Extra da categoria sbagliata sostituiti da valori da
+  etichetta/fonte: bevande senza fibre/sodio inventati, oli puri
+  sodio/potassio 0, cereali crudi sodio ~5, salse e piatti pronti
+  sodio da etichetta, zuccheri biscotti non più 85% dei
+  carboidrati, proteici commerciali con zuccheri/fibre/sodio reali,
+  pomodori secchi fibre/potassio reali. Gli extra corretti valgono
+  anche per gli snapshot già nel diario.
+- Categorie porzione Generatore: mappa esplicita per le trappole
+  (Sale max 10 g, Caseina polvere, Tonno sott'olio, Cioccolato al
+  latte, Salsa di soia, Pasta di legumi, Fiocchi di mais, bevande,
+  frutta essiccata, formaggi/pesci prima in "altro/proteina").
+  Nessuna delle 330 voci resta in categoria "altro".
+- Proteine nobili: High Protein Pudding/Drink contano come i
+  gemelli; prodotti misti frazione unica dichiarata (70%
+  proteici misti, 50% piatti), Cioccolato al latte non più 100%
+  per sottostringa "latte". Ricalcolate sempre con la regola unica.
+- Ricerca: match a confini di parola e stopword (cola≠cioccolato,
+  chia≠chiarificato, olio di cocco senza petto di pollo), gruppi
+  legumi/soia/proteine completi (caseina, tofu, tempeh, edamame).
+- Tuple base in `lib/alimenti.js` sincronizzate ai valori
+  effettivi: nessun vecchio valore mascherato dalla mappa CREA che
+  possa resuscitare. Override Vincenzo intatti.

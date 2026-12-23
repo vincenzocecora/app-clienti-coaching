@@ -54,7 +54,7 @@ export default function ConsigliDatabase({ dati, chiaveCondivisa, onAlimentiPers
         </div>
         <div style={voce}>OLIO / FRUTTA SECCA</div>
         <div style={testo}>
-          Olio d'oliva, olio extravergine d'oliva, olio di semi di lino, mandorle, noci, anacardi, arachidi, pistacchi, nocciole, burro di arachidi/mandole e simili. <em>Inserire come fonte di grassi obbligatoriamente almeno 10g di olio al giorno. Selezionare frutta secca senza aggiunta di sale.</em>
+          Olio d'oliva, olio extravergine d'oliva, olio di semi di lino, mandorle, noci, anacardi, arachidi, pistacchi, nocciole, burro di arachidi/mandorle e simili. <em>Inserire come fonte di grassi obbligatoriamente almeno 10g di olio al giorno. Selezionare frutta secca senza aggiunta di sale.</em>
         </div>
         </div>
       </section>
