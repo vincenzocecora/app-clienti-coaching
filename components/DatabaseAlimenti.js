@@ -9,14 +9,13 @@ import {
   BadgeCreato,
   BtnAzione,
   CampoAlimentazione,
-  GRADIENTE_BORDEAUX,
+  GRADIENTE_ALIMENTO,
   GRIGIO_MEDIO,
   GRIGIO_SCURO,
   OverlayPagina,
   RigaNutriente,
   TastoMod,
   TastoX,
-  VALORI_SU_BORDEAUX,
 } from './alimentazione-ui';
 import ConfermaCentrale from './ConfermaCentrale';
 import {
@@ -47,16 +46,16 @@ function ValoriDatabase({ alimento, creato, onModifica, onElimina }) {
   ];
   return (
     <div style={{ border: `2px solid ${BORDO_PASTO}`, borderRadius: 8, background: 'rgba(255,255,255,.55)', marginBottom: 8, overflow: 'hidden', contentVisibility: 'auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: GRADIENTE_BORDEAUX, color: '#fff', padding: '6px 10px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: GRADIENTE_ALIMENTO, color: '#000', padding: '6px 10px' }}>
         <strong style={{ fontSize: 15, minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nome}</strong>
         {creato && <BadgeCreato />}
         <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto', flexShrink: 0 }}>
-          <span style={{ color: VALORI_SU_BORDEAUX, fontSize: 11, whiteSpace: 'nowrap' }}>per 100g{a.fonte === 'CREA' ? ' · CREA' : ''}{a.extraStimati ? ' · valori extra stimati' : ''}</span>
+          <span style={{ color: '#000', fontSize: 11, whiteSpace: 'nowrap' }}>per 100g{a.fonte === 'CREA' ? ' · CREA' : ''}{a.extraStimati ? ' · valori extra stimati' : ''}</span>
           {creato && onModifica && (
-            <TastoMod suBordeaux onClick={() => onModifica(a)} aria-label={`Modifica ${a.nome}`} />
+            <TastoMod onClick={() => onModifica(a)} aria-label={`Modifica ${a.nome}`} />
           )}
           {creato && onElimina && (
-            <TastoX suBordeaux onClick={() => onElimina(a)} aria-label={`Elimina ${a.nome}`} />
+            <TastoX onClick={() => onElimina(a)} aria-label={`Elimina ${a.nome}`} />
           )}
         </span>
       </div>

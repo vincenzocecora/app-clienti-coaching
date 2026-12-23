@@ -26,6 +26,7 @@ export const GRIGIO_FONDO = '#F2F2F2';
 export const BORDO = 'var(--bordo, #D8D8D8)';
 export const BORDO_PASTO = '#b4b4b4';
 export const VALORI_SU_BORDEAUX = '#e8d6d6';
+export const GRADIENTE_ALIMENTO = 'linear-gradient(90deg,#4d0000 0,#4d0000 3px,#bebebe 3px,#fff 33%,#fff 100%)';
 export const GRADIENTE_ARGENTO = 'var(--gradiente-argento, linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%))';
 export const GRADIENTE_BORDEAUX_VERTICALE = 'var(--gradiente-bordeaux-verticale, linear-gradient(180deg,#4d0000 0%,#330000 100%))';
 export { GRADIENTE_BORDEAUX };
@@ -244,9 +245,8 @@ export function CampoAlimentazione({ style, ...props }) {
   return <input style={{ ...stileCampo, ...style }} {...props} />;
 }
 
-// A19/A23 — campo grammi unico sulla barra bordeaux: bordo bianco
-// 2px solo se fissato, chiaro 1px se libero. Altezze h16 (riga) /
-// h20 (aggiunta Calcolatrice) fuori dal campo unico A18.
+// Campo grammi unico su alimento chiaro: testo nero su bianco,
+// bordo bordeaux marcato solo se fissato, grigio se libero.
 export function CampoGrammi({ fissato = false, altezza = 16, style, ...props }) {
   return (
     <input
@@ -257,9 +257,9 @@ export function CampoGrammi({ fissato = false, altezza = 16, style, ...props }) 
         fontSize: 11,
         padding: '0 3px',
         textAlign: 'center',
-        background: 'transparent',
-        color: '#fff',
-        border: fissato ? '2px solid #fff' : `1px solid ${VALORI_SU_BORDEAUX}`,
+        background: '#fff',
+        color: '#000',
+        border: fissato ? `2px solid ${BORDEAUX}` : `1px solid ${BORDO_PASTO}`,
         borderRadius: 3,
         boxSizing: 'border-box',
         fontWeight: 800,
@@ -348,8 +348,8 @@ export function BadgeCreato() {
     <span
       style={{
         flexShrink: 0,
-        background: '#fff',
-        color: BORDEAUX,
+        background: BORDEAUX,
+        color: '#fff',
         borderRadius: 999,
         padding: '1px 5px',
         fontSize: 8,
@@ -363,15 +363,16 @@ export function BadgeCreato() {
   );
 }
 
-// A19/A23 — riga alimento unica su barra bordeaux per TUTTI gli
-// alimenti inseriti, base e creati (righe e chip Generatore +
-// Calcolatrice): nome bianco con ellipsis, valori chiari
-// #e8d6d6, × bianca, badge CREATO solo per i creati. Swipe-elimina
-// invariato. Variante chip: pillola selezione Generatore.
+// Riga alimento unica chiara per TUTTI gli alimenti inseriti:
+// striscia bordeaux sottile a sinistra, fondo grigio nel primo
+// terzo che sfuma nel bianco, nome decisamente nero, macro neri
+// a destra; solo fissato: macro/etichetta bordeaux e contorno
+// bordeaux. Badge CREATO solo creati. Swipe invariato.
 export function RigaAlimento({
   nome,
   valori,
   creato = false,
+  fissato = false,
   variante = 'riga',
   sottoNome,
   grammi,
@@ -394,8 +395,9 @@ export function RigaAlimento({
         fontSize: chip ? 12 : 13,
         lineHeight: 1.15,
         padding: chip ? '2px 8px' : '2px 6px',
-        background: GRADIENTE_BORDEAUX,
-        color: '#fff',
+        background: GRADIENTE_ALIMENTO,
+        color: '#000',
+        border: `1px solid ${fissato ? BORDEAUX : 'transparent'}`,
         borderRadius: chip ? 12 : 6,
         boxSizing: 'border-box',
       }}
@@ -407,7 +409,7 @@ export function RigaAlimento({
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
-          fontWeight: chip ? 600 : 400,
+          fontWeight: 700,
         }}
       >
         {nome}
@@ -415,7 +417,7 @@ export function RigaAlimento({
       </span>
       {creato && <BadgeCreato />}
       {valori && (
-        <span style={{ fontSize: 9, color: VALORI_SU_BORDEAUX, whiteSpace: 'nowrap', flexShrink: 0 }}>
+        <span style={{ fontSize: 9, color: fissato ? BORDEAUX : '#000', whiteSpace: 'nowrap', flexShrink: 0 }}>
           {valori}
         </span>
       )}
