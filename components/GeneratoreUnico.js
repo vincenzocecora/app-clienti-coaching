@@ -684,30 +684,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
               </button>
             ))}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '0 0 6px' }}>
-            <div style={{ fontWeight: 700, fontSize: 13 }}>MACRO DA SEGUIRE</div>
-            <button
-              type="button"
-              disabled={dataSelezionata === oggi}
-              onClick={() => { setDataSelezionata(oggi); setMeseCalendario(oggi); setDataCalendario(oggi); setDataProntaCalendario(null); }}
-              style={{
-                background: dataSelezionata === oggi ? '#fff' : GRADIENTE,
-                border: dataSelezionata === oggi ? `1px solid ${GRIGIO_MEDIO}` : '1px solid transparent',
-                borderRadius: 6,
-                color: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
-                WebkitTextFillColor: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
-                opacity: 1,
-                fontWeight: 700,
-                fontSize: 10.5,
-                lineHeight: 1,
-                padding: '5px 8px',
-                cursor: dataSelezionata === oggi ? 'default' : 'pointer',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              Torna ad oggi
-            </button>
-          </div>
+          <div style={{ fontWeight: 700, fontSize: 13, margin: '0 0 6px' }}>MACRO DA SEGUIRE</div>
           {righe.length ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
               {righe.map((r, i) => (
@@ -729,10 +706,33 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
             <StatoVuoto>Nessuna riga macro nella scheda: chiedi al coach di inserirla.</StatoVuoto>
           )}
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '13px 0 6px' }}>
-            <FrecciaNavigazione direzione="precedente" ariaLabel="Settimana precedente" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, -7)))} />
-            <button type="button" onClick={apriCalendario} aria-expanded={calendarioAperto} aria-label="Apri calendario completo" style={{ flex: 1, textAlign: 'center', fontWeight: 700, fontSize: 12.5, color: BORDEAUX, textTransform: 'capitalize', background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>{meseAnno} ▾</button>
-            <FrecciaNavigazione direzione="successivo" ariaLabel="Settimana successiva" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, 7)))} />
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '13px 0 6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <FrecciaNavigazione direzione="precedente" ariaLabel="Settimana precedente" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, -7)))} />
+              <button type="button" onClick={apriCalendario} aria-expanded={calendarioAperto} aria-label="Apri calendario completo" style={{ textAlign: 'left', fontWeight: 700, fontSize: 12.5, color: BORDEAUX, textTransform: 'capitalize', background: 'none', border: 'none', cursor: 'pointer', padding: 2, whiteSpace: 'nowrap' }}>{meseAnno} ▾</button>
+              <FrecciaNavigazione direzione="successivo" ariaLabel="Settimana successiva" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, 7)))} />
+            </div>
+            <button
+              type="button"
+              disabled={dataSelezionata === oggi}
+              onClick={() => { setDataSelezionata(oggi); setMeseCalendario(oggi); setDataCalendario(oggi); setDataProntaCalendario(null); }}
+              style={{
+                background: dataSelezionata === oggi ? '#fff' : GRADIENTE,
+                border: dataSelezionata === oggi ? `1px solid ${GRIGIO_MEDIO}` : '1px solid transparent',
+                borderRadius: 6,
+                color: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
+                WebkitTextFillColor: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
+                opacity: 1,
+                fontWeight: 700,
+                fontSize: 10.5,
+                lineHeight: 1,
+                padding: '5px 8px',
+                cursor: dataSelezionata === oggi ? 'default' : 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Torna ad oggi
+            </button>
           </div>
           <div
             onPointerDown={iniziaScorrimentoGiorni}

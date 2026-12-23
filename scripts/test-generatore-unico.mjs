@@ -26,6 +26,8 @@ assert.ok(!componente.includes('TRASFERISCI'), 'trasferimento eliminato');
 assert.ok(componente.includes("[['manuale', 'MANUALE'], ['automatico', 'AUTOMATICO']]"), 'selettore MANUALE sinistra, AUTOMATICO destra');
 assert.ok(componente.indexOf('aria-label="Modalità Generatore"') < componente.indexOf('MACRO DA SEGUIRE'), 'selettore sopra MACRO');
 assert.ok(componente.indexOf('MACRO DA SEGUIRE') < componente.indexOf('aria-label="Apri calendario completo"'), 'MACRO sopra calendario');
+assert.ok(componente.indexOf('aria-label="Apri calendario completo"') < componente.indexOf('Torna ad oggi'), 'data a sinistra, Torna ad oggi a destra sulla riga data');
+assert.ok(componente.indexOf('Torna ad oggi') > componente.indexOf('MACRO DA SEGUIRE'), 'Torna ad oggi non più accanto a MACRO');
 assert.ok(componente.includes('fissato={!!alimento.fissato}'), 'FIX visibili in MANUALE e AUTOMATICO');
 assert.ok(!componente.includes("modalita === 'automatico' && !!alimento.fissato"), 'nessuna regola FIX solo AUTOMATICO');
 assert.ok(componente.includes('sottoNome={alimento.fissato ?'), 'badge FIX in entrambe le modalità');
