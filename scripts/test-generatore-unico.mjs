@@ -43,10 +43,13 @@ assert.ok(componente.includes('>TOTALE GIORNATA</strong>') && componente.include
 assert.ok(componente.includes('function ColonnaTarget') && !componente.includes('function BarraTarget'), 'TOTALE GIORNATA variante 2: colonne, vecchia barra eliminata');
 assert.ok(componente.includes("gridTemplateColumns: 'repeat(4, minmax(0, 1fr))'"), 'quattro colonne K/C/P/G');
 assert.ok(componente.includes('principale = false') && componente.includes('target={target.kcal} principale'), 'KCAL colonna principale');
-assert.ok(componente.includes('fontSize: principale ? 21 : 19') && componente.includes('fontSize: principale ? 9.5 : 8.5') && componente.includes('fontSize: principale ? 10 : 9'), 'macro leggermente più piccoli di KCAL');
+assert.ok(componente.includes('fontSize: principale ? 22 : 20') && componente.includes('fontSize: principale ? 10 : 9') && componente.includes('fontSize: principale ? 10.5 : 9.5'), 'macro leggermente più piccoli di KCAL');
 assert.ok(componente.includes("{!principale && <span aria-hidden=\"true\"") && componente.includes("left: -4, top: 0, bottom: 0, width: 1, background: '#D8D8D8'"), 'barretta verticale grigio chiaro tra KCAL e ogni macro');
 assert.ok(componente.includes('background: GRADIENTE,') && componente.includes("color: '#fff', border: '1px solid #fff'"), 'sfondo bordeaux e REPORT bianco');
 assert.ok(componente.includes('-1px 0 0 #888') && componente.includes('+{Math.round(eccesso)}'), 'oltre limite: numero scontornato grigio medio #888 e pillola eccesso');
+assert.ok(componente.includes('etichetta="C"') && componente.includes('etichetta="P"') && componente.includes('etichetta="G"') && !componente.includes('etichetta="CARBOIDRATI"') && !componente.includes('etichetta="PROTEINE"') && !componente.includes('etichetta="GRASSI"'), 'etichette C P G, vecchie scritte eliminate');
+assert.ok(componente.indexOf('{etichetta}</strong>') < componente.indexOf('+{Math.round(eccesso)}') && !componente.includes('height: 15'), 'numerino eccesso a destra etichetta, nessuno spazio riservato sotto');
+assert.ok(componente.includes('height: 5, borderRadius: 999') && componente.includes('marginTop: 5'), 'TOTALE GIORNATA compatto, mini-barra sottile');
 assert.ok(componente.indexOf('placeholder="Cerca alimento…"') < componente.indexOf('>Totale pasto</strong>'), 'totale pasto sotto ricerca');
 const basso = componente.slice(componente.indexOf('+ Aggiungi pasto'));
 assert.ok(basso.indexOf('+ Aggiungi pasto') < basso.indexOf('SALVA IN GIORNATE'), 'aggiungi/crea sopra Salva');

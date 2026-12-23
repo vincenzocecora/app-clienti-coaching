@@ -93,31 +93,31 @@ function testoValori(valori) {
   return `K${formattaIntero(valori.kcal)}  C${formattaIntero(valori.c)}  P${formattaIntero(valori.p)}  G${formattaIntero(valori.g)}`;
 }
 
-// TOTALE GIORNATA variante 2 bordeaux: quattro colonne K/C/P/G
-// con valore grande e mini-barra. KCAL resta la più grande;
-// CARBOIDRATI, PROTEINE e GRASSI sono leggermente più piccoli e
-// separati da una barretta verticale grigio chiaro di sistema.
-// Oltre il limite: pillola bianca con l'eccesso, barra piena e
-// numero scontornato di grigio medio di sistema (#888, opzione 2).
+// TOTALE GIORNATA variante 2 bordeaux: quattro colonne KCAL/C/P/G
+// con valore grande e mini-barra sottile. KCAL resta la più grande;
+// C, P e G sono leggermente più piccoli e separati da una barretta
+// verticale grigio chiaro di sistema. Oltre il limite: pillola
+// bianca con l'eccesso a destra dell'etichetta (mai sotto), barra
+// piena e numero scontornato di grigio medio di sistema (#888).
 function ColonnaTarget({ etichetta, valore, target, principale = false }) {
   const percentuale = target > 0 ? Math.min(100, Math.max(0, (valore / target) * 100)) : 0;
   const eccesso = target > 0 ? valore - target : 0;
   const oltre = eccesso > 0.5;
   return (
-    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, minWidth: 0 }}>
+    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, minWidth: 0 }}>
       {!principale && <span aria-hidden="true" style={{ position: 'absolute', left: -4, top: 0, bottom: 0, width: 1, background: '#D8D8D8' }} />}
-      <strong style={{ fontSize: principale ? 9.5 : 8.5, lineHeight: 1.2, minHeight: 12, display: 'flex', alignItems: 'center', color: '#D8D8D8', whiteSpace: 'nowrap', letterSpacing: 0.2 }}>{etichetta}</strong>
-      <span style={{ height: 15, display: 'flex', alignItems: 'center' }}>
+      <span style={{ minHeight: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, maxWidth: '100%' }}>
+        <strong style={{ fontSize: principale ? 10 : 9, lineHeight: 1.2, color: '#D8D8D8', whiteSpace: 'nowrap', letterSpacing: 0.2 }}>{etichetta}</strong>
         {oltre && (
-          <span style={{ background: '#fff', color: BORDEAUX, borderRadius: 999, padding: '1px 6px', fontSize: principale ? 9.5 : 9, fontWeight: 800, lineHeight: 1.2 }}>+{Math.round(eccesso)}</span>
+          <span style={{ background: '#fff', color: BORDEAUX, borderRadius: 999, padding: '1px 5px', fontSize: principale ? 9 : 8.5, fontWeight: 800, lineHeight: 1.2, whiteSpace: 'nowrap' }}>+{Math.round(eccesso)}</span>
         )}
       </span>
       <span
         style={{
-          fontSize: principale ? 21 : 19,
+          fontSize: principale ? 22 : 20,
           fontWeight: 800,
           lineHeight: 1,
-          height: 21,
+          height: 22,
           display: 'flex',
           alignItems: 'center',
           color: '#fff',
@@ -126,14 +126,14 @@ function ColonnaTarget({ etichetta, valore, target, principale = false }) {
       >
         {Math.round(valore)}
       </span>
-      <span style={{ fontSize: principale ? 10 : 9, lineHeight: 1.2, minHeight: 12, display: 'flex', alignItems: 'center', color: '#D8D8D8', whiteSpace: 'nowrap' }}>su {target > 0 ? Math.round(target) : '—'}</span>
+      <span style={{ fontSize: principale ? 10.5 : 9.5, lineHeight: 1.2, minHeight: 12, display: 'flex', alignItems: 'center', color: '#D8D8D8', whiteSpace: 'nowrap' }}>su {target > 0 ? Math.round(target) : '—'}</span>
       <div
         role="progressbar"
         aria-label={`${etichetta} ${Math.round(valore)} su target ${target > 0 ? Math.round(target) : 'non impostato'}`}
         aria-valuemin={0}
         aria-valuemax={target > 0 ? Math.round(target) : undefined}
         aria-valuenow={Math.round(valore)}
-        style={{ width: '100%', height: 7, borderRadius: 999, padding: 1, background: oltre ? '#fff' : '#D8D8D8', boxSizing: 'border-box', marginTop: 2 }}
+        style={{ width: '100%', height: 5, borderRadius: 999, padding: 1, background: oltre ? '#fff' : '#D8D8D8', boxSizing: 'border-box', marginTop: 1 }}
       >
         <div style={{ position: 'relative', height: '100%', borderRadius: 999, background: GRIGIO_SCURO, overflow: 'hidden' }}>
           <div style={{ position: 'absolute', left: 0, top: 0, width: `${percentuale}%`, height: '100%', borderRadius: 999, background: 'linear-gradient(90deg,#D8D8D8 0%,#fff 100%)' }} />
@@ -816,11 +816,11 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         </div>
         {righe.length > 0 && (
           <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, marginTop: 7 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, marginTop: 5 }}>
               <ColonnaTarget etichetta="KCAL" valore={totaleGiornata.kcal} target={target.kcal} principale />
-              <ColonnaTarget etichetta="CARBOIDRATI" valore={totaleGiornata.c} target={target.c} />
-              <ColonnaTarget etichetta="PROTEINE" valore={totaleGiornata.p} target={target.p} />
-              <ColonnaTarget etichetta="GRASSI" valore={totaleGiornata.g} target={target.g} />
+              <ColonnaTarget etichetta="C" valore={totaleGiornata.c} target={target.c} />
+              <ColonnaTarget etichetta="P" valore={totaleGiornata.p} target={target.p} />
+              <ColonnaTarget etichetta="G" valore={totaleGiornata.g} target={target.g} />
             </div>
             {modalita === 'automatico' && (
               <div style={{ color: '#D8D8D8', fontSize: 11, marginTop: 6, textAlign: 'center' }}>
