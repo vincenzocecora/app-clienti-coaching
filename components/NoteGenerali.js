@@ -1,8 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Tendina from './Tendina';
-import ConfermaCentrale from './ConfermaCentrale';
+import TastoX from './TastoX';
+import { ConfermaEliminaCentrale } from './ConfermaEliminazione';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { formattaDataOra } from '../lib/date-orari';
 function RotellaFame({ valore, onChange }) {
   const ref = useRef(null);
   useEffect(() => { if (ref.current) ref.current.scrollTop = (valore - 1) * 24; }, []);
@@ -37,9 +39,9 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
   const noteTendina = coachInAlto ? ordinate.filter(({ n }) => n?.autore !== 'coach') : ordinate;
   const rigaNota = ({ n, i }) => (
     <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 6 }}>
-      <strong style={{ color: '#4d0000', whiteSpace: 'nowrap' }}>{coachInAlto && n?.autore === 'coach' ? 'Coach' : `sett${n.settimana}`}</strong>
+      <strong style={{ color: '#4d0000', whiteSpace: 'nowrap' }}>{coachInAlto && n?.autore === 'coach' ? 'Coach' : `sett${n.settimana}${conFame && formattaDataOra(n?.dataOra) ? ` · ${formattaDataOra(n.dataOra)}` : ''}`}</strong>
       <span style={{ color: '#000', whiteSpace: 'pre-wrap', flex: 1 }}>{n.testo}</span>
-      {onElimina && <button type="button" className={compatta ? 'x x-riga-editor' : undefined} aria-label="Elimina nota" onClick={() => setNotaDaEliminare(i)} style={compatta ? { color: 'var(--grigio-attenuato)', cursor: 'pointer', flex: '0 0 auto' } : { background: 'none', border: 'none', color: 'var(--grigio-attenuato)', fontSize: 13, lineHeight: 1, padding: 0, width: 16, height: 16, cursor: 'pointer', flex: '0 0 auto' }}>×</button>}
+      {onElimina && <TastoX variante={compatta ? 'compatta' : 'riga'} aria-label="Elimina nota" onClick={() => setNotaDaEliminare(i)} style={compatta ? { flex: '0 0 auto' } : { padding: 0, width: 16, height: 16, flex: '0 0 auto' }} />}
     </div>
   );
   const invia = () => { const t = testo.trim(); if (!onInvia) return; if (!conFame && !t) return; onInvia(conFame ? `Fame ${fame}/10${t ? ` — ${t}` : ''}` : t, settimana); setTesto(''); };
@@ -74,9 +76,9 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
       </Tendina>
     </div>
     {notaDaEliminare !== null && (
-      <ConfermaCentrale
+      <ConfermaEliminaCentrale
         titolo={conFame ? 'Eliminare il feedback?' : 'Eliminare la nota?'}
-        testoConferma="Elimina"
+        sottotitolo="Sarà eliminato definitivamente."
         onAnnulla={() => setNotaDaEliminare(null)}
         onConferma={() => { const indice = notaDaEliminare; setNotaDaEliminare(null); if (onElimina) onElimina(indice); }}
       />

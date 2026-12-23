@@ -49,7 +49,7 @@ assert.ok(transizione.includes("el.classList.add('tasto-bounce')"), 'classe boun
 assert.ok(!transizione.includes('}, 320);'), 'nessun ritardo prima del cambio pagina');
 assert.ok(transizione.includes("routerRef.current.replace(href)"), 'navigazione immediata dopo avvio bounce');
 assert.ok(
-  css.includes('.tasto-bounce { animation: bounce-tasto .35s cubic-bezier(.34,1.56,.64,1) both; }'),
+  css.includes('.tasto-bounce { animation: bounce-tasto var(--movimento-tocco) cubic-bezier(.34,1.56,.64,1) both; }') && css.includes('--movimento-tocco: .35s;'),
   'stessa durata e curva bounce',
 );
 assert.equal((css.match(/\.tasto-bounce\s*\{/g) || []).length, 1, 'nessuna velocità bounce separata');

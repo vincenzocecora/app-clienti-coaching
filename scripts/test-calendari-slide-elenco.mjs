@@ -36,13 +36,13 @@ assert.deepEqual(suggerimentiClientiCalendario(voci, 'Mario').map((v) => v.clien
 
 // Tre lineette a sinistra della ricerca, elenco diviso.
 assert.ok(calendario.includes('aria-label="Elenco clienti attivi e disattivati"'), 'tasto tre lineette');
-assert.ok(calendario.indexOf('Elenco clienti attivi') < calendario.indexOf('aria-label="Cliente"'), 'tre lineette a sinistra ricerca');
+assert.ok(calendario.indexOf('Elenco clienti attivi') < calendario.indexOf('ariaLabel="Cliente"'), 'tre lineette a sinistra ricerca');
 assert.ok(calendario.includes("'Clienti attivi', elencoAttivi") && calendario.includes("'Clienti disattivati', elencoDisattivati"), 'elenco diviso attivi/disattivati');
 assert.ok(calendario.includes("voce.cliente.stato === 'disabled' ? 'Disattivato' : 'Attivo'"), 'stato nei suggerimenti ricerca');
 
 // Riga elenco/ricerca/orario/+ in cima agli appuntamenti, niente
 // titolo Aggiungi appuntamento né diciture grigie.
-assert.ok(calendario.indexOf('aria-label="Cliente"') < calendario.indexOf('delGiorno.map'), 'riga ricerca sopra appuntamenti');
+assert.ok(calendario.indexOf('ariaLabel="Cliente"') < calendario.indexOf('delGiorno.map'), 'riga ricerca sopra appuntamenti');
 assert.ok(!calendario.includes('>Aggiungi appuntamento</h4>'), 'titolo eliminato');
 for (const dicitura of ['Nel giorno selezionato sopra:', 'Con scheda si sincronizza con il Prossimo check; senza', 'Scorri sul calendario: mese precedente']) {
   assert.ok(!calendario.includes(dicitura), `dicitura grigia eliminata: ${dicitura}`);
@@ -121,6 +121,28 @@ assert.ok(calcolatrice.includes('const cambiaMeseCalendario = (delta) => {\n    
 assert.ok(!calcolatrice.includes('Cerca data') && !calcolatrice.includes('ricercaData') && calcolatrice.includes('Giornata compilata') && calcolatrice.includes('<ValoriKCPG valori={totaleDataCalendario} />'), 'ricerca data eliminata, pallini e totale invariati pop-up');
 const bloccoCalendarioCalcolatrice = calcolatrice.slice(calcolatrice.indexOf('{calendarioAperto && ('), calcolatrice.indexOf('{reportAperto && ('));
 assert.ok(!bloccoCalendarioCalcolatrice.includes('barra-bordeaux-scroll') && !bloccoCalendarioCalcolatrice.includes('maxWidth: 960'), 'niente pagina intera calendario calcolatrice');
+// Punto 4, calendari a griglia a due tocchi, una sola regola:
+// Salva diario su DATA come COACH e macro — primo tocco giorno
+// pronto con avviso di sovrascrittura visibile nel calendario,
+// secondo tocco sullo stesso giorno salva; altro giorno o cambio
+// mese ricominciano. Niente pop-up centrale dopo il calendario:
+// resta solo per OGGI. Eccezioni dichiarate: striscia date
+// Calcolatrice immediata e campo data editor (sotto).
+assert.ok(giornate.includes('const [dataPronta, setDataPronta] = useState(null);'), 'stato primo tocco salva diario su data');
+assert.ok(giornate.includes('if (data !== dataPronta) { setDataPronta(data); return; }'), 'primo tocco salva diario prepara senza salvare');
+assert.ok(giornate.includes('onChiudi();\n          onSalvaDiario(giornata, data);'), 'secondo tocco stesso giorno salva diario e chiude');
+assert.ok(giornate.includes('pronta: data === dataPronta'), 'giorno pronto salva diario distinto');
+assert.ok(giornate.includes('Altri dati segnati nel diario di questa data saranno sovrascritti. Tocca di nuovo lo stesso giorno per salvare.'), 'avviso sovrascrittura visibile nel calendario salva diario');
+assert.ok(!giornate.includes('setConferma(data)'), 'vecchio pop-up centrale dopo calendario salva diario eliminato');
+assert.ok(giornate.includes("const conferma = modoIniziale === 'OGGI' ? isoOggi() : null;"), 'conferma centrale solo salva diario su oggi');
+assert.ok(giornate.includes('const cambiaMese = (delta) => {\n    setDataPronta(null);'), 'cambio mese azzera giorno pronto salva diario');
+// Stesso segno giorno pronto ovunque: bordo bordeaux, fondo
+// grigio, anello interno bianco; in CalendarioCliente vince
+// sulla giornata selezionata piena, nel COACH idem.
+assert.ok(alimentazioneUi.includes('background: cella.pronta ? GRIGIO_FONDO : cella.selezionata ? GRADIENTE_BORDEAUX'), 'segno pronta calendario cliente vince su selezionata');
+assert.ok(alimentazioneUi.includes('color: cella.pronta ? BORDEAUX : cella.selezionata'), 'testo pronta bordeaux calendario cliente');
+assert.ok(calendario.includes("border: spostamento?.dataPronta === iso ? '2px solid #4d0000'"), 'bordo pronta calendario coach');
+assert.ok(calendario.includes("background: spostamento?.dataPronta === iso ? '#F2F2F2'"), 'fondo grigio pronta calendario coach');
 // Editor: tre campi data (scheda, nascita, prossimo check) swipe.
 assert.equal(editor.split('<CampoDataSwipe').length - 1, 3, 'tre campi data editor swipe mese');
 assert.ok(editor.includes('direzioneSwipeMese') && editor.includes('spostaDataMesi'), 'editor regola swipe unica');

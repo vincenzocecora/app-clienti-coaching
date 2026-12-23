@@ -78,7 +78,7 @@ assert.ok(corpoFine.includes('bersaglio.click()'));
 assert.ok(corpoFine.includes('e.changedTouches'));
 assert.ok(t.includes('diametroRotellaIndietro'));
 assert.ok(t.includes("background: '#fff'"));
-assert.ok(t.includes("border: scattata ? '2px solid #4d0000' : '1px solid #ddd'"));
+assert.ok(t.includes("border: scattata ? '2px solid #4d0000' : '1px solid #D8D8D8'"));
 assert.ok(!t.includes('swipeIndietroConfermato'));
 assert.ok(!t.includes('passoIndietroPila'));
 assert.ok(!t.includes('pila-navigazione'));
@@ -97,7 +97,8 @@ assert.ok(css.includes('.selezione-settimana-barra,.selezione-settimana-barra *,
 assert.ok(css.includes('.tabella-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }'));
 assert.ok(css.includes('.selezione-settimana-barra') && css.includes('overscroll-behavior-x: contain'));
 assert.ok(leggi('components/VisualizzatorePdf.js').includes("overscrollBehaviorX: 'contain'"));
-// Tasti Indietro esistenti marcati, nessuna nuova navigazione
+// Tasti Indietro esistenti marcati (Punto 9: componente unico
+// TastoIndietro, data-indietro solo lì), nessuna nuova navigazione
 for (const [file, attesi] of [
   ['app/cliente/page.js', 1],
   ['app/cliente/scheda/[id]/page.js', 2],
@@ -109,7 +110,7 @@ for (const [file, attesi] of [
   ['app/privacy/page.js', 1],
   ['components/VisualizzatorePdf.js', 1],
 ]) {
-  assert.equal(leggi(file).split('data-indietro="1"').length - 1, attesi, file);
+  assert.equal(leggi(file).split('<TastoIndietro variante=').length - 1, attesi, file);
 }
 // Altri swipe approvati intatti
 assert.ok(leggi('lib/swipe-mese-calendario.js').includes('SOGLIA_SWIPE_MESE = 55'));

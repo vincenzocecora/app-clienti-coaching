@@ -7,10 +7,15 @@ import {
 } from '../lib/scheda';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
+import { ConfermaEliminaCentrale, ConfermaEliminaRiga } from './ConfermaEliminazione';
 import SelezioneSettimana from './SelezioneSettimana';
 import { useEffect, useRef, useState } from 'react';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 import PopupSulPosto from './PopupSulPosto';
+import MenuSelezione, { SceltaDue, STILE_MENU_SELEZIONE } from './MenuSelezione';
+import TastoAggiungi from './TastoAggiungi';
+import TastoX from './TastoX';
+import StatoVuoto from './StatoVuoto';
 import { Z_POPUP_SUL_POSTO } from '../lib/popup-sul-posto';
 import { dataValidaOvuota, isoDaData, oraValida } from '../lib/date-orari';
 import { direzioneSwipeMese, spostaDataMesi } from '../lib/swipe-mese-calendario';
@@ -19,6 +24,7 @@ import { direzioneSwipeMese, spostaDataMesi } from '../lib/swipe-mese-calendario
 import { ORARI_MEZZORA } from '../lib/calendario-coach';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { programmiPrecedentiPerTastoP } from '../lib/programma-precedente';
+import { SEGNO_CAMPO_DA_COMPILARE, formattaNumero } from '../lib/numeri-non-negativi';
 
 
 // Audit grafico coach (B1-B9), editor: preset MENU pop-up
@@ -32,11 +38,11 @@ import { programmiPrecedentiPerTastoP } from '../lib/programma-precedente';
 // opzione/tasto 32, aggiungi editor 30, P 30x38; proporzioni
 // editor intatte (eccezione dichiarata barra 42/icone 32).
 // Font 13 titoli, 12 corpo, 11 secondario, 10 dettaglio, 9
-// meta; eccezioni P dinamico, lettera programma, X editor,
-// x-riga-editor. Divisore testa h4 radius 999; separatore
-// tra programmi h10 dichiarato forte. x editor bordeaux da
-// regola unica, nessun override inline.
-const STILE_POPUP_MENU_COACH = { background: '#fff', border: '1px solid #D8D8D8', borderRadius: 10, padding: 8, boxSizing: 'border-box', boxShadow: '0 8px 24px rgba(0,0,0,.25)' };
+// meta; eccezioni P dinamico, lettera programma. Divisore testa
+// h4 radius 999; separatore tra programmi h10 dichiarato forte.
+// × editor: componente unico TastoX (Punto 20), compatta 11 nelle
+// righe e riga 15 per la programmazione, bordeaux su chiaro.
+// Punto 5: scocca menu unica in components/MenuSelezione.js (pennello radius 12 eccezione dichiarata).
 
 // Campo data editor: tap = picker nativo di sempre; swipe
 // orizzontale sul campo = un mese avanti/indietro (stessa
@@ -84,6 +90,10 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
   const [popUpInverti, setPopUpInverti] = useState(null);
   const [ancoraInverti, setAncoraInverti] = useState(null);
   const [rigaCopiata, setRigaCopiata] = useState(null);
+  // Punto 3: riga piccola = Elimina/Annulla sul posto; programma
+  // intero = pop-up centrale.
+  const [confermaEliminaRiga, setConfermaEliminaRiga] = useState(null);
+  const [programmaDaEliminare, setProgrammaDaEliminare] = useState(null);
   const timerPennelloRef = useRef(null);
   useEffect(() => {
     try {
@@ -205,7 +215,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
       <div className="griglia2 griglia-cliente-data-editor" style={{ marginBottom: 16 }}>
         <div>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            {onEliminaProgrammazione && <button type="button" onClick={onEliminaProgrammazione} aria-label="Elimina programmazione" title="Elimina programmazione" style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 16, fontWeight: 800, lineHeight: 1, padding: 0, cursor: 'pointer' }}>✕</button>}
+            {onEliminaProgrammazione && <TastoX onClick={onEliminaProgrammazione} aria-label="Elimina programmazione" title="Elimina programmazione" style={{ padding: 0 }} />}
             Cliente
           </label>
           <CampoMultiriga value={dati.clienteNome || ''} onChange={(e) => set({ clienteNome: e.target.value })} placeholder="•" />
@@ -239,13 +249,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           <h3 className="sottotitolo-dati">PLICOMETRIA (mm)</h3>
           <div className="sesso-plicometria-editor">
             <label>Sesso</label>
-            <div style={{ display: 'flex', gap: 12 }}>
-              {['Uomo', 'Donna'].map((s) => (
-                <label key={s} style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 400 }}>
-                  <input type="radio" style={{ width: 14, height: 14, minHeight: 0 }} checked={dati.sesso === s} onChange={() => set({ sesso: s })} /> {s}
-                </label>
-              ))}
-            </div>
+            <SceltaDue valore={dati.sesso || ''} opzioni={[{ valore: 'Uomo', etichetta: 'M' }, { valore: 'Donna', etichetta: 'F' }]} onScegli={(s) => set({ sesso: s })} ariaLabel="Sesso" />
           </div>
           <div className="griglia griglia-compatta-editor">
             {PLICHE.map((k) => (
@@ -256,10 +260,10 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           </div>
           {jp ? (
             <div className="risultato-jp risultato-jp-editor">
-              <div>Somma 7 pliche: <strong>{jp.somma.toFixed(1)} mm</strong></div>
-              <div>% massa grassa: <strong>{jp.perc.toFixed(1)} %</strong></div>
+              <div>Somma 7 pliche: <strong>{formattaNumero(jp.somma, 1, 1)} mm</strong></div>
+              <div>% massa grassa: <strong>{formattaNumero(jp.perc, 1, 1)} %</strong></div>
               {jp.fm != null && (
-                <div>Massa grassa: <strong>{jp.fm.toFixed(1)} kg</strong> · Massa magra: <strong>{jp.ffm.toFixed(1)} kg</strong></div>
+                <div>Massa grassa: <strong>{formattaNumero(jp.fm, 1, 1)} kg</strong> · Massa magra: <strong>{formattaNumero(jp.ffm, 1, 1)} kg</strong></div>
               )}
             </div>
           ) : (
@@ -302,13 +306,17 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                     <td><input inputMode="decimal" value={r.carboidrati || ''} onChange={(e) => aggiornaRiga('kcal', i, { carboidrati: e.target.value })} placeholder="•" /></td>
                     <td><input inputMode="decimal" value={r.proteine || ''} onChange={(e) => aggiornaRiga('kcal', i, { proteine: e.target.value })} placeholder="•" /></td>
                     <td><input inputMode="decimal" value={r.grassi || ''} onChange={(e) => aggiornaRiga('kcal', i, { grassi: e.target.value })} placeholder="•" /></td>
-                    <td>{dati.kcal.length > 1 && <button type="button" className="x x-riga-editor" onClick={() => rimuoviRiga('kcal', i)} aria-label="Rimuovi riga">×</button>}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{dati.kcal.length > 1 && (confermaEliminaRiga === `kcal-${i}` ? (
+                      <ConfermaEliminaRiga onElimina={() => { setConfermaEliminaRiga(null); rimuoviRiga('kcal', i); }} onAnnulla={() => setConfermaEliminaRiga(null)} />
+                    ) : (
+                      <TastoX variante="compatta" onClick={() => setConfermaEliminaRiga(`kcal-${i}`)} aria-label="Elimina riga" />
+                    ))}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
-          <button type="button" className="btn secondario btn-aggiungi-editor" style={{ marginTop: 8 }} onClick={() => aggiungiRiga('kcal', { nome: '', target: '', proteine: '', carboidrati: '', grassi: '' })}>+ Aggiungi riga</button>
+          <TastoAggiungi style={{ marginTop: 8 }} onClick={() => aggiungiRiga('kcal', { nome: '', target: '', proteine: '', carboidrati: '', grassi: '' })}>+ Aggiungi riga</TastoAggiungi>
         </div>
       </section>
 
@@ -317,7 +325,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         <h2>Note</h2>
         <div className="corpo">
           <textarea className="note-macro-editor" value={dati.noteMacro || ''} onChange={(e) => set({ noteMacro: e.target.value })} placeholder="Scrivi qui le note sui macro…" rows={3} style={{ width: '100%' }} />
-          <NoteGenerali compatta titolo="Feedback su macro e kcal" conFame recentiInAlto note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={(testo, settimana) => set({ feedbackMacro: [...(dati.feedbackMacro || []), { settimana, testo }] })} onElimina={(i) => set({ feedbackMacro: (dati.feedbackMacro || []).filter((_, j) => j !== i) })} />
+          <NoteGenerali compatta titolo="Feedback su macro e kcal" conFame recentiInAlto note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={(testo, settimana) => set({ feedbackMacro: [...(dati.feedbackMacro || []), { settimana, testo, dataOra: new Date().toISOString() }] })} onElimina={(i) => set({ feedbackMacro: (dati.feedbackMacro || []).filter((_, j) => j !== i) })} />
         </div>
       </section>
 
@@ -378,10 +386,10 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
               {/* Separatore tra programmi h10: eccezione forte dichiarata, non il divisore h4. */}
               {pi > 0 && <div aria-hidden="true" style={{ height: 10, background: GRADIENTE_BORDEAUX, margin: '4px -11px 16px' }} />}
               <div className="riga-programma-settimana">
-                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={(e) => { setAncoraInverti(e.currentTarget); setPopUpInverti(popUpInverti === pi ? null : pi); }} className="titolo-programma-lettera" aria-expanded={popUpInverti === pi} style={{ background: popUpInverti === pi ? '#fff' : 'transparent', color: '#4d0000', border: 'none', borderRadius: 8, boxShadow: popUpInverti === pi ? 'inset 0 0 0 1px #4d0000' : 'none', padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<PopupSulPosto contesto="coach" ancora={ancoraInverti} scarto={4} stile={{ ...STILE_POPUP_MENU_COACH, display: 'flex', flexDirection: 'column', gap: 4 }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, minHeight: 32, padding: '0 8px', border: '1px solid #D8D8D8', borderRadius: 6, background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</PopupSulPosto>)}</span></h3>
+                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={(e) => { setAncoraInverti(e.currentTarget); setPopUpInverti(popUpInverti === pi ? null : pi); }} className="titolo-programma-lettera" aria-expanded={popUpInverti === pi} style={{ background: popUpInverti === pi ? '#fff' : 'transparent', color: '#4d0000', border: 'none', borderRadius: 8, boxShadow: popUpInverti === pi ? 'inset 0 0 0 1px #4d0000' : 'none', padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<PopupSulPosto contesto="coach" ancora={ancoraInverti} scarto={4} stile={{ ...STILE_MENU_SELEZIONE, display: 'flex', flexDirection: 'column', gap: 4 }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, minHeight: 32, padding: '0 8px', border: '1px solid #D8D8D8', borderRadius: 6, background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</PopupSulPosto>)}</span></h3>
                 <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />
                 {dati.programmi.length > 1 && (
-                  <button type="button" className="x x-riga-editor" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi).map((p, k) => ({ ...p, nome: lettere[k] || `P${k + 1}` })) })} style={{ marginLeft: 'auto', marginBottom: 9 }}>×</button>
+                  <TastoX variante="compatta" aria-label={`Elimina programma ${pr.nome}`} onClick={() => setProgrammaDaEliminare(pi)} style={{ marginLeft: 'auto', marginBottom: 9 }} />
                 )}
               </div>
               {/* Colonne a sinistra di REP CHIUSE fisse come prima: REP CHIUSE
@@ -422,21 +430,22 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                       <td><CampoMultiriga scorrevole value={e.set || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { set: ev.target.value })} placeholder="•" /></td>
                       <td><CampoMultiriga scorrevole value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
                       <td><CampoMultiriga scorrevole value={e.rec || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rec: ev.target.value })} placeholder="•" /></td>
-                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || ''} onChange={(ev) => { const w = settimane[pi] || settimanaCorrente; aggiornaEsercizio(pi, ei, { ...(w === 1 ? { kg: ev.target.value } : {}), settimane: { ...(e.settimane || {}), [w]: { ...(e.settimane?.[w] || {}), kg: ev.target.value } } }); }} placeholder={suggerimentoCaricoSettimana(e, 'kg', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || "•"} /></td>
-                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || ''} onChange={(ev) => { const w = settimane[pi] || settimanaCorrente; aggiornaEsercizio(pi, ei, { ...(w === 1 ? { repChiuse: ev.target.value } : {}), settimane: { ...(e.settimane || {}), [w]: { ...(e.settimane?.[w] || {}), repChiuse: ev.target.value } } }); }} placeholder={suggerimentoCaricoSettimana(e, 'repChiuse', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || "•"} ariaLabel={`Rep chiuse ${e.nome || ''}`} /></td>
+                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || ''} onChange={(ev) => { const w = settimane[pi] || settimanaCorrente; aggiornaEsercizio(pi, ei, { ...(w === 1 ? { kg: ev.target.value } : {}), settimane: { ...(e.settimane || {}), [w]: { ...(e.settimane?.[w] || {}), kg: ev.target.value } } }); }} placeholder={suggerimentoCaricoSettimana(e, 'kg', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || SEGNO_CAMPO_DA_COMPILARE} /></td>
+                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || ''} onChange={(ev) => { const w = settimane[pi] || settimanaCorrente; aggiornaEsercizio(pi, ei, { ...(w === 1 ? { repChiuse: ev.target.value } : {}), settimane: { ...(e.settimane || {}), [w]: { ...(e.settimane?.[w] || {}), repChiuse: ev.target.value } } }); }} placeholder={suggerimentoCaricoSettimana(e, 'repChiuse', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Rep chiuse ${e.nome || ''}`} /></td>
                       <td>
-                        <select value={e.tecnica || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { tecnica: ev.target.value })}>
-                          <option value="">—</option>
-                          {TECNICHE.map((t) => <option key={t} value={t}>{t}</option>)}
-                        </select>
+                        <MenuSelezione contesto="coach" valore={e.tecnica || ''} opzioneVuota opzioni={TECNICHE.map((t) => ({ valore: t, etichetta: t }))} onScegli={(v) => aggiornaEsercizio(pi, ei, { tecnica: v })} ariaLabel="Tecnica" larghezzaMenu={240} stile={{ width: '100%' }} />
                       </td>
-                      <td><button type="button" className="x x-riga-editor" aria-label="Rimuovi esercizio" onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: p.esercizi.filter((_, j) => j !== ei) } : p)) })}>×</button></td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{confermaEliminaRiga === `esercizio-${pi}-${ei}` ? (
+                        <ConfermaEliminaRiga onElimina={() => { setConfermaEliminaRiga(null); set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: p.esercizi.filter((_, j) => j !== ei) } : p)) }); }} onAnnulla={() => setConfermaEliminaRiga(null)} />
+                      ) : (
+                        <TastoX variante="compatta" aria-label="Elimina esercizio" onClick={() => setConfermaEliminaRiga(`esercizio-${pi}-${ei}`)} />
+                      )}</td>
                     </tr>
                   ))}
                 </tbody>
               </table></div>
               <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center' }}>
-                <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</button>
+                <TastoAggiungi onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</TastoAggiungi>
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
                 <div style={{ flex: 1, minWidth: 0 }}><NoteGenerali compatta titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={(testo, settimana) => { const nota = { settimana, testo, autore: 'coach' }; set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), nota] } : p)) }); }} onElimina={(i) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: (p.noteGenerali || []).filter((_, j) => j !== i) } : p)) })} /></div>
@@ -476,10 +485,10 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
               </div>
             </div>
           ))}
-          <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => {
+          <TastoAggiungi onClick={() => {
             const prossimo = lettere[(dati.programmi || []).length] || `P${(dati.programmi || []).length + 1}`;
             set({ programmi: [...(dati.programmi || []), { nome: prossimo, esercizi: [] }] });
-          }}>+ Aggiungi programma</button>
+          }}>+ Aggiungi programma</TastoAggiungi>
         </div>
       </section>
 
@@ -492,7 +501,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           role="menu"
           aria-label="Copia o incolla riga esercizio"
           data-popup-sul-posto
-          stile={{ ...STILE_POPUP_MENU_COACH, width: 92, borderRadius: 12, display: 'flex', flexDirection: 'column', gap: 4 }}
+          stile={{ ...STILE_MENU_SELEZIONE, width: 92, borderRadius: 12, display: 'flex', flexDirection: 'column', gap: 4 }}
         >
           <button type="button" className="btn" style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 6, background: GRADIENTE_BORDEAUX, color: '#fff', fontWeight: 700 }} onClick={() => {
             const esercizio = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei] || {};
@@ -522,7 +531,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         <h2>Tecniche di intensità</h2>
         <div className="corpo">
           {tecniche.length === 0 ? (
-            <p>Nessuna tecnica selezionata negli esercizi.</p>
+            <StatoVuoto>Nessuna tecnica selezionata negli esercizi.</StatoVuoto>
           ) : tecniche.map((t) => (
             <div key={t} className="testo-tecniche" style={{ marginBottom: 12 }}>
               <strong>{t}</strong>
@@ -536,24 +545,35 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
       <section className="sezione">
         <h2>Prossimo check</h2>
         <div className="corpo">
-          <div className="griglia-prossimo-check-editor">
+          <div className="griglia-prossimo-check-editor" style={confermaEliminaRiga === 'prossimo-check' ? { gridTemplateColumns: 'minmax(0, 138px) minmax(0, 138px) auto' } : undefined}>
             <div><label>Data prossimo check</label>
               <CampoDataSwipe value={dataValidaOvuota(dati.prossimoCheck?.data)} onChange={(e) => setSotto('prossimoCheck', { data: dataValidaOvuota(e.target.value) })} />
             </div>
             <div><label>Orario del check</label>
-              <select value={dati.prossimoCheck?.ora || ''} onChange={(e) => setSotto('prossimoCheck', { ora: e.target.value })}>
-                <option value="">—</option>
-                {/* Orario già presente fuori lista solo se 00:00-23:59: 25:99 mai riproposto. */}
-                {oraValida(dati.prossimoCheck?.ora) && !ORARI_MEZZORA.includes(dati.prossimoCheck.ora) && (
-                  <option value={dati.prossimoCheck.ora}>{dati.prossimoCheck.ora}</option>
-                )}
-                {ORARI_MEZZORA.map((ora) => <option key={ora} value={ora}>{ora}</option>)}
-              </select>
+              {/* Orario già presente fuori lista solo se 00:00-23:59: 25:99 mai riproposto. */}
+              <MenuSelezione contesto="coach" valore={dati.prossimoCheck?.ora || ''} opzioneVuota opzioni={[...(oraValida(dati.prossimoCheck?.ora) && !ORARI_MEZZORA.includes(dati.prossimoCheck.ora) ? [dati.prossimoCheck.ora] : []), ...ORARI_MEZZORA].map((ora) => ({ valore: ora, etichetta: ora }))} onScegli={(v) => setSotto('prossimoCheck', { ora: v })} ariaLabel="Orario del check" larghezzaMenu={92} stile={{ width: '100%', height: 30, minHeight: 30, fontSize: 12.5, padding: '3px 6px' }} />
             </div>
-            <button type="button" className="x x-riga-editor x-prossimo-check-editor" aria-label="Cancella data e orario del prossimo check" title="Cancella data e orario" onClick={() => set({ prossimoCheck: { data: '', ora: '' } })}>×</button>
+            {confermaEliminaRiga === 'prossimo-check' ? (
+              <ConfermaEliminaRiga style={{ alignSelf: 'center' }} onElimina={() => { setConfermaEliminaRiga(null); set({ prossimoCheck: { data: '', ora: '' } }); }} onAnnulla={() => setConfermaEliminaRiga(null)} />
+            ) : (
+              <TastoX variante="compatta" aria-label="Elimina data e orario del prossimo check" title="Elimina data e orario" onClick={() => setConfermaEliminaRiga('prossimo-check')} style={{ alignSelf: 'end', height: 30, marginBottom: 0 }} />
+            )}
           </div>
         </div>
       </section>
+      {programmaDaEliminare !== null && (
+        <ConfermaEliminaCentrale
+          titolo={`Eliminare il programma ${dati.programmi[programmaDaEliminare]?.nome || ''}?`}
+          sottotitolo="Esercizi e note del programma saranno eliminati definitivamente."
+          onAnnulla={() => setProgrammaDaEliminare(null)}
+          onSfondo={() => setProgrammaDaEliminare(null)}
+          onConferma={() => {
+            const pi = programmaDaEliminare;
+            setProgrammaDaEliminare(null);
+            set({ programmi: dati.programmi.filter((_, k) => k !== pi).map((p, k) => ({ ...p, nome: lettere[k] || `P${k + 1}` })) });
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -569,6 +589,7 @@ function larghezzaTecnica(pr) {
 
 function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga, rimuoviRiga, spostaRigaSezione }) {
   const [trascinata, setTrascinata] = useState(null);
+  const [confermaEliminaRiga, setConfermaEliminaRiga] = useState(null);
   return (
     <section className="sezione">
       <h2>{titolo}</h2>
@@ -586,9 +607,7 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                 <td>
                   {r.tipo === 'cardio' ? (
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      <select style={{ fontWeight: 700 }} value={r.attrezzo || ''} onChange={(e) => aggiornaRiga(sezione, i, { attrezzo: e.target.value })}>
-                        {ATTREZZI_CARDIO.map((a) => <option key={a} value={a}>{a}</option>)}
-                      </select>
+                      <MenuSelezione contesto="coach" valore={r.attrezzo || ''} opzioni={ATTREZZI_CARDIO.map((a) => ({ valore: a, etichetta: a }))} onScegli={(v) => aggiornaRiga(sezione, i, { attrezzo: v })} ariaLabel="Attrezzo cardio" larghezzaMenu={200} stile={{ fontWeight: 700 }} />
                     </div>
                   ) : (
                     <CampoMultiriga scorrevole style={{ fontWeight: 700 }} value={r.nome || ''} onChange={(e) => aggiornaRiga(sezione, i, { nome: e.target.value })} placeholder="•" />
@@ -596,18 +615,9 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                 </td>
                 {r.tipo === 'cardio' ? (
                   <>
-                    <td><select value={r.tempo || ''} onChange={(e) => aggiornaRiga(sezione, i, { tempo: e.target.value })} aria-label="Tempo">
-                      <option value="">Tempo -</option>
-                      {TEMPI_CARDIO.filter(Boolean).map((t) => <option key={t} value={t}>{t}</option>)}
-                    </select></td>
-                    <td><select value={r.penRes || ''} onChange={(e) => aggiornaRiga(sezione, i, { penRes: e.target.value })} aria-label="Pen/Res">
-                      <option value="">Pen/Res -</option>
-                      {PEN_RES.filter(Boolean).map((v) => <option key={v} value={v}>P{v}</option>)}
-                    </select></td>
-                    <td><select value={r.velocita || ''} onChange={(e) => aggiornaRiga(sezione, i, { velocita: e.target.value })} aria-label="Velocità">
-                      <option value="">Velocità -</option>
-                      {VELOCITA.filter(Boolean).map((v) => <option key={v} value={v}>V{v}</option>)}
-                    </select></td>
+                    <td><MenuSelezione contesto="coach" valore={r.tempo || ''} opzioneVuota etichettaVuota="Tempo -" opzioni={TEMPI_CARDIO.filter(Boolean).map((v) => ({ valore: v, etichetta: `${v}` }))} onScegli={(v) => aggiornaRiga(sezione, i, { tempo: v })} ariaLabel="Tempo" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
+                    <td><MenuSelezione contesto="coach" valore={r.penRes || ''} opzioneVuota etichettaVuota="Pen/Res -" opzioni={PEN_RES.filter(Boolean).map((v) => ({ valore: v, etichetta: `P${v}` }))} onScegli={(v) => aggiornaRiga(sezione, i, { penRes: v })} ariaLabel="Pen/Res" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
+                    <td><MenuSelezione contesto="coach" valore={r.velocita || ''} opzioneVuota etichettaVuota="Velocità -" opzioni={VELOCITA.filter(Boolean).map((v) => ({ valore: v, etichetta: `V${v}` }))} onScegli={(v) => aggiornaRiga(sezione, i, { velocita: v })} ariaLabel="Velocità" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
                   </>
                 ) : (
                   <>
@@ -622,14 +632,18 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                     resto della riga, mai il contrario; il resto del
                     testo si vede con lo swipe dentro il riquadro. */}
                 <td><textarea className="nota-attivazione-editor" rows={1} value={r.nota || ''} onChange={(e) => aggiornaRiga(sezione, i, { nota: e.target.value, notaAperta: true })} placeholder="Nota" aria-label="Nota" /></td>
-                <td><button type="button" className="x x-riga-editor" aria-label="Rimuovi riga" onClick={() => rimuoviRiga(sezione, i)}>×</button></td>
+                <td style={{ whiteSpace: 'nowrap' }}>{confermaEliminaRiga === i ? (
+                  <ConfermaEliminaRiga onElimina={() => { setConfermaEliminaRiga(null); rimuoviRiga(sezione, i); }} onAnnulla={() => setConfermaEliminaRiga(null)} />
+                ) : (
+                  <TastoX variante="compatta" aria-label="Elimina riga" onClick={() => setConfermaEliminaRiga(i)} />
+                )}</td>
               </tr>
             ))}
           </tbody>
         </table></div>
         <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-          <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => aggiungiRiga(sezione, { tipo: 'esercizio', nome: '', set: '', rep: '', rec: '', nota: '', notaAperta: false })}>+ Aggiungi riga</button>
-          <button type="button" className="btn secondario btn-aggiungi-editor" onClick={() => aggiungiRiga(sezione, { tipo: 'cardio', attrezzo: 'Tapis roulant', tempo: '', penRes: '', velocita: '', nota: '', notaAperta: false })}>+ Aggiungi cardio</button>
+          <TastoAggiungi onClick={() => aggiungiRiga(sezione, { tipo: 'esercizio', nome: '', set: '', rep: '', rec: '', nota: '', notaAperta: false })}>+ Aggiungi riga</TastoAggiungi>
+          <TastoAggiungi onClick={() => aggiungiRiga(sezione, { tipo: 'cardio', attrezzo: 'Tapis roulant', tempo: '', penRes: '', velocita: '', nota: '', notaAperta: false })}>+ Aggiungi cardio</TastoAggiungi>
         </div>
       </div>
     </section>

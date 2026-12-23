@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { extraDaOpenFoodFacts } from '../lib/nutrienti';
 import { ordinaRisultatiWeb } from '../lib/ricerca-web';
 import ConfermaAlimentoWeb from './ConfermaAlimentoWeb';
+import { CaricamentoRicerca } from './Caricamento';
+import { formattaNumeroEsatto } from '../lib/numeri-non-negativi';
 import { BORDO, GRIGIO_FONDO, GRIGIO_SCURO, PannelloEsterno, SuggerimentoAlimento } from './alimentazione-ui';
 
 const numero = (v) => {
@@ -11,7 +13,7 @@ const numero = (v) => {
   return Number.isFinite(n) ? Math.round(n * 10) / 10 : null;
 };
 
-const mostra = (v) => (v === null || v === undefined ? '—' : String(v).replace('.', ','));
+const mostra = (v) => formattaNumeroEsatto(v);
 
 export default function CercaSulWeb({ ricerca, onUsa }) {
   const [aperto, setAperto] = useState(false);
@@ -72,10 +74,10 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
         return true;
       }).slice(0, 6);
       setRisultati(trovati);
-      if (!trovati.length) setErrore('Nessun risultato sul web: crealo manualmente con i valori per 100g.');
+      if (!trovati.length) setErrore('Alimento non trovato sul web. Crealo manualmente con i valori per 100g.');
     } catch (e) {
       setRisultati([]);
-      setErrore('Ricerca sul web non riuscita: riprova oppure crealo manualmente.');
+      setErrore('Ricerca sul web non riuscita. Riprova oppure crealo manualmente.');
     } finally {
       setCaricamento(false);
     }
@@ -88,7 +90,7 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
         onClick={cerca}
         disabled={caricamento}
         aria-expanded={aperto}
-        style={{ width: '100%', textAlign: 'left', background: GRIGIO_FONDO, border: `1px solid ${BORDO}`, borderRadius: 8, padding: '8px 10px', cursor: caricamento ? 'default' : 'pointer', color: '#000', opacity: caricamento ? 0.55 : 1 }}
+        style={{ width: '100%', textAlign: 'left', background: GRIGIO_FONDO, border: `1px solid ${BORDO}`, borderRadius: 8, padding: '8px 10px', cursor: caricamento ? 'default' : 'pointer', color: '#000' }}
       >
         <strong style={{ color: '#000', fontSize: 14 }}>Cerca sul web</strong>
         <span style={{ display: 'block', fontSize: 11, color: GRIGIO_SCURO }}>“{query}”</span>
@@ -96,7 +98,7 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
       {aperto && (
         <PannelloEsterno>
           <div style={{ fontWeight: 700, fontSize: 12, color: '#000', marginBottom: 6 }}>RISULTATI DAL WEB · per 100g</div>
-          {caricamento && <div style={{ fontSize: 12.5, color: GRIGIO_SCURO }}>Ricerca in corso…</div>}
+          {caricamento && <CaricamentoRicerca />}
           {!caricamento && errore && <div style={{ fontSize: 12.5, color: GRIGIO_SCURO }}>{errore}</div>}
           {!caricamento && !scelto && risultati.map((a) => (
             <div key={`${a.nome}-${a.marca}`} style={{ marginBottom: 5 }}>

@@ -19,12 +19,12 @@ assert.ok(!cliente.includes('scheda-editor'), 'cliente senza ambito editor');
 
 // Caratteri a sinistra e centrati in verticale dentro i riquadri.
 assert.ok(
-  css.includes('.scheda-editor input, .scheda-editor select, .scheda-editor textarea { text-align: left; }'),
+  css.includes('.scheda-editor input, .scheda-editor textarea { text-align: left; }'),
   'caratteri editor a sinistra',
 );
 assert.ok(
-  css.includes('.scheda-editor input, .scheda-editor select { vertical-align: middle; }'),
-  'input e select editor centrati in verticale',
+  css.includes('.scheda-editor input { vertical-align: middle; }'),
+  'input editor centrati in verticale',
 );
 assert.ok(
   css.includes('.scheda-editor textarea { align-content: center; }'),
@@ -59,27 +59,21 @@ assert.ok(!cliente.includes('nota-attivazione-editor'), 'cliente senza nota edit
 // Tutte le x di cancellazione dell'editor si adattano alla riga:
 // macro, programma, esercizio, attivazione/defaticamento, prossimo
 // check e note/feedback (solo compatta, cioe solo editor).
-assert.ok(editor.includes('className="x x-riga-editor" onClick={() => rimuoviRiga(\'kcal\', i)}'), 'x macro adattata');
-assert.ok(editor.includes('className="x x-riga-editor" aria-label={`Rimuovi programma ${pr.nome}`}'), 'x programma adattata');
-assert.ok(editor.includes('className="x x-riga-editor" aria-label="Rimuovi esercizio"'), 'x esercizio adattata');
-assert.ok(editor.includes('className="x x-riga-editor" aria-label="Rimuovi riga" onClick={() => rimuoviRiga(sezione, i)}'), 'x attivazione/defaticamento adattata');
-assert.ok(editor.includes('className="x x-riga-editor x-prossimo-check-editor"'), 'x prossimo check adattata');
-assert.ok(note.includes("className={compatta ? 'x x-riga-editor' : undefined}"), 'x nota solo editor adattata');
+assert.ok(editor.includes('<TastoX variante="compatta" onClick={() => setConfermaEliminaRiga(`kcal-${i}`)}'), 'x macro compatta, conferma riga');
+assert.ok(editor.includes('<TastoX variante="compatta" aria-label={`Elimina programma ${pr.nome}`}'), 'x programma compatta, conferma centrale');
+assert.ok(editor.includes('<TastoX variante="compatta" aria-label="Elimina esercizio"'), 'x esercizio compatta, conferma riga');
+assert.ok(editor.includes('<TastoX variante="compatta" aria-label="Elimina riga" onClick={() => setConfermaEliminaRiga(i)}'), 'x attivazione/defaticamento compatta, conferma riga');
+assert.ok(editor.includes('<TastoX variante="compatta" aria-label="Elimina data e orario del prossimo check"'), 'x prossimo check compatta');
+assert.ok(note.includes("variante={compatta ? 'compatta' : 'riga'}"), 'x nota compatta editor, riga cliente (Punto 20)');
 assert.ok(note.includes('width: 16, height: 16'), 'x nota cliente invariata');
+assert.ok(!css.includes('button.x.x-riga-editor {'), 'vecchia classe x editor eliminata (Punto 20)');
 assert.ok(
-  css.includes('button.x.x-riga-editor { background: none; border: none; font-size: 11px; font-weight: 800; line-height: 1; width: auto; min-width: 0; height: 1em; min-height: 0; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }'),
-  'x altezza 1em, nessun minimo che allunghi la riga, centrata in verticale',
-);
-assert.ok(
-  css.includes('.scheda-editor .tabella td:has(> textarea.nota-attivazione-editor), .scheda-editor .tabella td:has(> button.x.x-riga-editor) { vertical-align: middle; }'),
+  css.includes('.scheda-editor .tabella td:has(> textarea.nota-attivazione-editor), .scheda-editor .tabella td:has(> button[data-tasto-x="compatta"]) { vertical-align: middle; }'),
   'nota e x centrate in verticale nella riga',
 );
 // La x del prossimo check resta alta quanto il riquadro orario (30px):
 // si adatta alla riga senza modificarne lo spessore.
-assert.ok(
-  css.includes('button.x.x-riga-editor.x-prossimo-check-editor { align-self: end; height: 30px; margin-bottom: 0; }'),
-  'x prossimo check alta quanto il riquadro orario',
-);
-assert.ok(!cliente.includes('x-riga-editor'), 'cliente senza x editor');
+assert.ok(editor.includes("style={{ alignSelf: 'end', height: 30, marginBottom: 0 }}"), 'x prossimo check alta quanto il riquadro orario');
+assert.ok(!cliente.includes('data-tasto-x'), 'cliente senza x editor');
 
 console.log('test-editor-allineamenti: ok');

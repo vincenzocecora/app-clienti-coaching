@@ -1,7 +1,7 @@
 'use client';
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Contatti from './Contatti';
+import TastoIndietro from './TastoIndietro';
 import { adattaFondoSlideGradiente } from '../lib/info-slide-fondo';
 export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
   const [pagina, setPagina] = useState(1);
@@ -100,7 +100,7 @@ export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
   return (
     <div data-no-pull-refresh="1" data-slide-info="1" style={{ position: 'fixed', inset: 0, top: 0, background: 'linear-gradient(180deg, #4d0000 0%, #330000 100%)', zIndex: 200, display: 'flex', flexDirection: 'column' }}>
       <div style={{ height: 56, flex: '0 0 56px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, position: 'relative' }}>
-        <Link href="/info" data-indietro="1" style={{ position: 'absolute', left: 12, top: 9, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 8, width: 38, padding: 0, fontSize: 22, fontWeight: 800, textDecoration: 'none' }}><svg width="16" height="22" viewBox="0 0 16 22" fill="none" aria-hidden="true"><path d="M13 2 L3 11 L13 20" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg></Link>
+        <TastoIndietro variante="slide" href="/info" />
         {titolo}
       </div>
       <div ref={ref} onScroll={scorri} className="slide-info-scorrimento" style={{ flex: 1, display: 'flex', overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', overscrollBehaviorX: 'contain', touchAction: 'pan-x pan-y' }}>

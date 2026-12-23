@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
+import { MOVIMENTO_RITORNO_MS } from '../lib/movimenti';
 
 // Eliminazione veloce con swipe verso sinistra sull'alimento:
 // scorrendo compare a destra solo il testo bordeaux "Elimina" (toccabile),
@@ -43,7 +44,7 @@ export default function SwipeElimina({ onElimina, onDestra, etichetta, raggio = 
     setEliminando(true);
     setTrascinando(false);
     setScostamento(-(larghezza || 400) - 24);
-    timer.current = window.setTimeout(() => { if (onElimina) onElimina(); }, 260);
+    timer.current = window.setTimeout(() => { if (onElimina) onElimina(); }, MOVIMENTO_RITORNO_MS);
   };
 
   const inizio = (e) => {
@@ -89,7 +90,7 @@ export default function SwipeElimina({ onElimina, onDestra, etichetta, raggio = 
     const sogliaDestra = Math.min(Math.max(90, g.larghezza * 0.35), g.larghezza * 0.6);
     if (onDestra && scostamento >= sogliaDestra) {
       setScostamento(0);
-      timer.current = window.setTimeout(() => { onDestra(); }, 180);
+      timer.current = window.setTimeout(() => { onDestra(); }, MOVIMENTO_RITORNO_MS);
       return;
     }
     if (scostamento < -LARGHEZZA_ELIMINA / 2) {
@@ -125,7 +126,7 @@ export default function SwipeElimina({ onElimina, onDestra, etichetta, raggio = 
           position: 'absolute', inset: 0, background: 'transparent', borderRadius: raggio,
           display: 'flex', justifyContent: 'flex-end', alignItems: 'stretch',
           opacity: Math.min(1, Math.max(0, -scostamento / 40)),
-          transition: trascinando ? 'none' : 'opacity .25s ease',
+          transition: trascinando ? 'none' : 'opacity var(--movimento-ritorno) ease',
         }}
       >
         <button
@@ -136,7 +137,7 @@ export default function SwipeElimina({ onElimina, onDestra, etichetta, raggio = 
           style={{
             width: larghezzaPulsante, background: 'transparent', color: '#4d0000', border: 'none',
             fontSize: 13, fontWeight: 800, cursor: 'pointer', padding: 0,
-            transition: trascinando ? 'none' : 'width .25s ease',
+            transition: trascinando ? 'none' : 'width var(--movimento-ritorno) ease',
           }}
         >
           Elimina
@@ -149,7 +150,7 @@ export default function SwipeElimina({ onElimina, onDestra, etichetta, raggio = 
             position: 'absolute', inset: 0, background: 'transparent', borderRadius: raggio,
             display: 'flex', justifyContent: 'flex-start', alignItems: 'center',
             opacity: Math.min(1, Math.max(0, scostamento / 40)),
-            transition: trascinando ? 'none' : 'opacity .25s ease',
+            transition: trascinando ? 'none' : 'opacity var(--movimento-ritorno) ease',
           }}
         >
           <span style={{ width: LARGHEZZA_DESTRA, color: '#4d0000', fontSize: 13, fontWeight: 800, textAlign: 'center' }}>
@@ -168,7 +169,7 @@ export default function SwipeElimina({ onElimina, onDestra, etichetta, raggio = 
           userSelect: 'none', WebkitUserSelect: 'none',
           transform: `translateX(${scostamento}px)`,
           opacity: eliminando ? 0.35 : 1,
-          transition: trascinando ? 'none' : 'transform .25s ease, opacity .25s ease',
+          transition: trascinando ? 'none' : 'transform var(--movimento-ritorno) ease, opacity var(--movimento-ritorno) ease',
           ...stilePrimoPiano,
         }}
       >

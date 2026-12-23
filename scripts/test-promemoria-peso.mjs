@@ -216,8 +216,8 @@ assert.match(tendina, /ORARI_PROMEMORIA_PESO\.map/);
 assert.match(tendina, /Seleziona cliente attivo/);
 assert.equal(tendina.includes('Clienti attivi'), false);
 assert.equal(tendina.includes('Messaggio inviato al cliente'), false);
-assert.match(tendina, /Rimuovere dal promemoria\?/);
-assert.match(tendina, /<PopupSulPosto/);
+assert.match(tendina, /<ConfermaEliminaRiga/);
+assert.equal(tendina.includes('<PopupSulPosto'), false);
 assert.match(tendina, /promemoria-peso-vista/);
 assert.match(tendina, /stato === 'approved'/);
 

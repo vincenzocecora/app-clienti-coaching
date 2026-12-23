@@ -7,18 +7,20 @@ import { creaGestioneSessioneApi } from '../lib/sessione-api-core.js';
 
 const radice = new URL('../', import.meta.url);
 const pannello = readFileSync(new URL('app/coach/page.js', radice), 'utf8');
-assert.match(pannello, /<form onSubmit=\{\(e\) => \{ e\.preventDefault\(\); inviaChat\(cliente\.id\); \}\}/);
-assert.match(pannello, /type="submit"[^>]*disabled=\{!!chatInInvio\[cliente\.id\] \|\| messaggioChatTroppoLungo\(chatDraft\[cliente\.id\] \|\| ''\)\}/);
-assert.match(pannello, /chatInInvio\[cliente\.id\] \? 'Invio…' : 'Invia'/);
-assert.match(pannello, /role="alert"[^>]*>\{chatErrore\[cliente\.id\]\}/);
-assert.match(pannello, /e\.key === 'Enter' && !e\.shiftKey/);
+const chatUnica = readFileSync(new URL('components/ChatUnica.js', radice), 'utf8');
+assert.match(pannello, /<CampoInvioChat[\s\S]*?onInvia=\{\(\) => inviaChat\(cliente\.id\)\} invioInCorso=\{!!chatInInvio\[cliente\.id\]\}/);
+assert.match(chatUnica, /onSubmit=\{\(e\) => \{ e\.preventDefault\(\); onInvia\(\); \}\}/);
+assert.match(chatUnica, /type="submit"[\s\S]*?disabled=\{invioInCorso \|\| troppoLungo\}/);
+assert.match(chatUnica, /testoTastoInAzione\(invioInCorso, 'Invio…', 'Invia'\)/);
+assert.match(pannello, /mostraErrore\(dati\.errore, \{ esito: 'Invio non riuscito', ruolo: 'coach' \}\)/);
+assert.match(chatUnica, /e\.key === 'Enter' && !e\.shiftKey/);
 // Bozza pulita solo se invariata durante l'invio.
 assert.match(pannello, /correnti\[clienteId\] === bozza/);
-// Nessun errore chat solo in cima al pannello.
+// Errore chat nella pila fissa sotto la barra, non in pagina.
 assert.equal(pannello.includes("setMessaggio(`Errore: ${dati.errore"), false);
 // X elimina messaggio sempre a destra della data, anche bolla cliente.
 assert.match(pannello, /aria-label="Elimina messaggio"[^>]*order: 2/);
-assert.match(pannello, /fontSize: 9, color: msg\.lato === 'coach' \? '#D8D8D8' : '#555', order: 1/); // meta chat: grigi di sistema, niente colori fuori sistema
+assert.match(chatUnica, /fontSize: 10, color: proprio \? '#D8D8D8' : '#555', order: 1/); // meta chat unica: grigi di sistema
 assert.equal(pannello.includes("order: msg.lato === 'coach'"), false);
 
 // getSession appesa (lock altra scheda): timeout, errore visibile,

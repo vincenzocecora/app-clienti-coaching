@@ -8,6 +8,8 @@ import Contatti from '../../components/Contatti';
 import { leggiCache, riprendiSincronizzazioneCoda } from '../../lib/offline';
 import { leggiEmailRicordata, ricordaEmail } from '../../lib/email-ricordata';
 import { riprendiSessioneApi } from '../../lib/sessione-api';
+import { mostraAvviso } from '../../lib/avvisi';
+import { CaricamentoPagina, testoTastoInAzione } from '../../components/Caricamento';
 
 // Come nelle grammature: clic/focus sulla password seleziona subito
 // tutti i caratteri già presenti, così si scrive sopra quelli inseriti.
@@ -26,7 +28,8 @@ function ModuloLogin() {
   const inAttesa = params.get('attesa') === '1';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errore, setErrore] = useState(params.get('nonriuscito') === '1' ? 'Accesso non riuscito.' : '');
+  const setErrore = (testo) => mostraAvviso(testo, 'errore');
+  useEffect(() => { if (params.get('nonriuscito') === '1') mostraAvviso('Accesso non riuscito.', 'errore'); }, []);
   const [caricamento, setCaricamento] = useState(false);
   const [verificaSessione, setVerificaSessione] = useState(true);
 
@@ -79,7 +82,7 @@ function ModuloLogin() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (verificaSessione) return <p className="caricamento-pagina">Caricamento…</p>;
+  if (verificaSessione) return <CaricamentoPagina />;
 
   const accedi = async (e) => {
     e.preventDefault();
@@ -94,7 +97,7 @@ function ModuloLogin() {
     setPassword(passwordInserita);
     const { data, error } = await supabase.auth.signInWithPassword({ email: emailInserita, password: passwordInserita });
     if (error) {
-      setErrore('Accesso non riuscito: controlla email e password. Se hai dimenticato la password, chiedi al coach di reimpostarla.');
+      setErrore('Accesso non riuscito. Controlla email e password; se hai dimenticato la password, chiedi al coach di reimpostarla.');
       setCaricamento(false);
       return;
     }
@@ -103,7 +106,7 @@ function ModuloLogin() {
     const user = data.user;
     const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
     if (!profile) {
-      setErrore('Account senza profilo: contatta il coach.');
+      setErrore('Accesso non riuscito. Account senza profilo: contatta il coach.');
       setCaricamento(false);
       return;
     }
@@ -131,8 +134,7 @@ function ModuloLogin() {
       </div>
       <div className="login-card">
         <h1>Accedi</h1>
-        {inAttesa && !errore && <div className="messaggio messaggio-info">Registrazione ricevuta. Il tuo account è in attesa di approvazione da parte del coach: appena ti approva potrai accedere.</div>}
-        {errore && <div className="messaggio messaggio-errore">{errore}</div>}
+        {inAttesa && <div className="messaggio messaggio-info">Registrazione ricevuta. Il tuo account è in attesa di approvazione da parte del coach: appena ti approva potrai accedere.</div>}
         <form id="login-form" name="login" method="post" autoComplete="on" onSubmit={accedi}>
           <div style={{ marginBottom: 12 }}><label htmlFor="email">Email</label>
             <input id="email" name="username" type="email" autoComplete="username" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -140,7 +142,7 @@ function ModuloLogin() {
           <div style={{ marginBottom: 12 }}><label htmlFor="password">Password</label>
             <input id="password" name="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} onFocus={selezionaPassword} onClick={selezionaPassword} />
           </div>
-          <button type="submit" data-bounce="1" className="btn" disabled={caricamento}>{caricamento ? 'Accesso…' : 'Accedi'}</button>
+          <button type="submit" data-bounce="1" className="btn" disabled={caricamento}>{testoTastoInAzione(caricamento, 'Accesso…', 'Accedi')}</button>
         </form>
         <Link href="/info" data-bounce="1" className="btn tasto-info-login" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '50%', margin: '12px auto 0', padding: '3px 0', fontSize: 13, lineHeight: 1.2, textDecoration: 'none', textAlign: 'center' }}>INFO</Link>
         <p className="testo-sfumato-login testo-sfumato-login-centrato" style={{ margin: '14px 0 0' }}>Se non hai un account, <Link href="/registrati">registrati qui</Link>.</p>
@@ -154,7 +156,7 @@ function ModuloLogin() {
 export default function Login() {
   return (
     <div className="pagina-login">
-      <Suspense fallback={<p className="caricamento-pagina">Caricamento…</p>}>
+      <Suspense fallback={<CaricamentoPagina />}>
         <ModuloLogin />
       </Suspense>
     </div>

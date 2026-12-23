@@ -212,8 +212,9 @@ assert.match(componente, /#4d0000/);
 assert.match(componente, /fontWeight: 800/);
 assert.equal(componente.includes('<a'), false);
 for (const file of ['app/cliente/page.js', 'app/coach/page.js']) {
-  assert.match(readFileSync(new URL(file, radice), 'utf8'), /TestoMessaggioChat/);
+  assert.match(readFileSync(new URL(file, radice), 'utf8'), /ChatUnica/);
 }
+assert.match(readFileSync(new URL('components/ChatUnica.js', radice), 'utf8'), /TestoMessaggioChat/);
 const layout = readFileSync(new URL('app/layout.js', radice), 'utf8');
 assert.match(layout, /format-detection.*date=no/);
 const vercel = JSON.parse(readFileSync(new URL('vercel.json', radice), 'utf8'));

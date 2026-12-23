@@ -8,6 +8,7 @@ import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-central
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import PopupSulPosto from './PopupSulPosto';
+import { traduciErrore } from '../lib/errori';
 
 // Campanella notifiche ricostruita da zero (2026-12-18).
 // Home cliente, destra di Aggiorna: bounce al tocco, attiva normale,
@@ -420,7 +421,7 @@ export default function CampanellaNotifiche({
     } catch (e) {
       if (vuoleAttive) {
         setAttive(false);
-        mostraPopUp('notifiche disattivate', String(e?.message || e).slice(0, 120));
+        mostraPopUp('notifiche disattivate', traduciErrore(e, { esito: 'Notifiche non attivate' }));
       }
     } finally {
       occupataRef.current = false;

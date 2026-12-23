@@ -74,10 +74,13 @@ assert.match(css, /\.pannello-coach>\.barra-fissa\{width:auto;margin:-12px 0 0;/
 assert.match(css, /\.barra-editor\{width:auto;margin:-12px 0 0;/);
 assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\)\);/);
 
-// Pop-up Offline sotto le barre sticky, non più sotto la barra logo.
+// Pastiglia Offline nella pila avvisi (punto 17), non più pop-up
+// fisso suo a 60px né agganciata alla barra logo.
 const offline = leggi('components/Offline.js');
-assert.match(offline, /top: 'calc\(60px \+ env\(safe-area-inset-top\)\)'/);
+assert.ok(offline.includes('impostaPastigliaOffline'), 'offline decide la pastiglia nella pila');
+assert.equal(offline.includes('60px'), false, 'vecchia posizione fissa offline eliminata');
 assert.equal(offline.includes('113px'), false, 'offline non più agganciato alla barra logo');
+assert.ok(leggi('components/AvvisiFissi.js').includes('⚠️ Offline'), 'pastiglia disegnata nella pila avvisi');
 
 // Loghi dentro le pagine invariati (non erano la barra).
 assert.match(leggi('app/login/page.js'), /className="login-logo"/);

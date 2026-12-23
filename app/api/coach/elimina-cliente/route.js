@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { utenteAutorizzato } from '../../../../lib/api-auth';
 import { uuidValido } from '../../../../lib/uuid';
+import { traduciErrore } from '../../../../lib/errori';
 
 // POST /api/coach/elimina-cliente
 // Elimina completamente un cliente: messaggi, check, schede, profilo
@@ -35,7 +36,7 @@ export async function POST(req) {
 
   // Il target non deve essere un coach.
   const { data: target, error: targetError } = await admin.from('profiles').select('ruolo, stato').eq('id', userId).maybeSingle();
-  if (targetError) return NextResponse.json({ errore: targetError.message }, { status: 500 });
+  if (targetError) return NextResponse.json({ errore: traduciErrore(targetError, { esito: 'Cliente non eliminato', ruolo: 'coach' }) }, { status: 500 });
   if (!target || target.ruolo !== 'cliente') {
     return NextResponse.json({ errore: target ? 'Non puoi eliminare un account coach.' : 'Cliente non trovato.' }, { status: target ? 403 : 404 });
   }
@@ -64,30 +65,30 @@ export async function POST(req) {
   // nome manuale conservato resterebbero come frammenti del cliente
   // eliminato definitivamente (o bloccherebbero il profilo).
   const { error: calendarioError } = await admin.from('appuntamenti_calendario_coach').delete().eq('cliente_id', userId);
-  if (calendarioError) return NextResponse.json({ errore: calendarioError.message }, { status: 500 });
+  if (calendarioError) return NextResponse.json({ errore: traduciErrore(calendarioError, { esito: 'Cliente non eliminato', ruolo: 'coach' }) }, { status: 500 });
   const { error: logCoachError } = await admin.from('notifica_coach_check_20_log').delete().eq('cliente_id', userId);
-  if (logCoachError) return NextResponse.json({ errore: logCoachError.message }, { status: 500 });
+  if (logCoachError) return NextResponse.json({ errore: traduciErrore(logCoachError, { esito: 'Cliente non eliminato', ruolo: 'coach' }) }, { status: 500 });
   const { error: subError } = await admin.from('notifiche_dispositivi').delete().eq('cliente_id', userId);
-  if (subError) return NextResponse.json({ errore: subError.message }, { status: 500 });
+  if (subError) return NextResponse.json({ errore: traduciErrore(subError, { esito: 'Cliente non eliminato', ruolo: 'coach' }) }, { status: 500 });
   // I messaggi vanno eliminati prima del profilo: altrimenti il vincolo
   // cliente_id -> profiles blocca l'eliminazione del cliente intero.
   const { error: messaggiError } = await admin.from('messaggi').delete().eq('cliente_id', userId);
-  if (messaggiError) return NextResponse.json({ errore: messaggiError.message }, { status: 500 });
+  if (messaggiError) return NextResponse.json({ errore: traduciErrore(messaggiError, { esito: 'Cliente non eliminato', ruolo: 'coach' }) }, { status: 500 });
 
   const { error: checksError } = await admin.from('checks').delete().eq('cliente_id', userId);
-  if (checksError) return NextResponse.json({ errore: checksError.message }, { status: 500 });
+  if (checksError) return NextResponse.json({ errore: traduciErrore(checksError, { esito: 'Cliente non eliminato', ruolo: 'coach' }) }, { status: 500 });
 
   const { error: schedeError } = await admin.from('schede').delete().eq('cliente_id', userId);
-  if (schedeError) return NextResponse.json({ errore: schedeError.message }, { status: 500 });
+  if (schedeError) return NextResponse.json({ errore: traduciErrore(schedeError, { esito: 'Cliente non eliminato', ruolo: 'coach' }) }, { status: 500 });
 
   const { error: profileError } = await admin.from('profiles').delete().eq('id', userId);
-  if (profileError) return NextResponse.json({ errore: profileError.message }, { status: 500 });
+  if (profileError) return NextResponse.json({ errore: traduciErrore(profileError, { esito: 'Cliente non eliminato', ruolo: 'coach' }) }, { status: 500 });
 
   // Se l'account Auth non esiste più (ad esempio era già stato rimosso),
   // la cancellazione è comunque riuscita: non far fallire tutto.
   const { error: authError } = await admin.auth.admin.deleteUser(userId);
   if (authError && !/not found|non trovato|user not found/i.test(authError.message)) {
-    return NextResponse.json({ errore: authError.message }, { status: 500 });
+    return NextResponse.json({ errore: traduciErrore(authError, { esito: 'Cliente non eliminato', ruolo: 'coach' }) }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });

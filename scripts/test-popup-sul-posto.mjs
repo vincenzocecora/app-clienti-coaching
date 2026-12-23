@@ -42,9 +42,8 @@ assert.ok(componente.includes("addEventListener('scroll', aggiorna, true)"), 'se
 
 // Inventario completo: ogni pop-up flottante sul posto usa la regola.
 for (const [file, minimo] of [
-  ['components/CalendarioCoach.js', 3], // orario, conferma elimina, ombra
-  ['components/PromemoriaPesoCoach.js', 1], // conferma rimuovi
-  ['app/coach/page.js', 2], // M/F, ordina clienti
+  ['components/CalendarioCoach.js', 1], // solo orario (eliminazioni sulla riga, Punto 3)
+  ['app/coach/page.js', 1], // ordina clienti (M/F due tasti, Punto 5)
   ['components/CampanellaNotifiche.js', 1], // avviso campanella
   ['components/SchedaEditor.js', 1], // inverti programma (+ pennello/P con z unico)
 ]) {

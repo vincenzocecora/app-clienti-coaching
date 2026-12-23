@@ -40,8 +40,13 @@ assert.ok(coach.includes('partiFeedbackMacro(f.testo)'), 'separazione Fame/comme
 // conferma sul posto, nessuna cancellazione immediata dalla ×.
 assert.ok(coach.includes('const [confermaEliminaMacroFeedback, setConfermaEliminaMacroFeedback] = useState(null);'), 'stato conferma feedback');
 assert.ok(coach.includes('onClick={() => setConfermaEliminaMacroFeedback(f.chiave)}'), '× apre conferma sul posto');
-assert.ok(coach.includes('onClick={() => eliminaMacroFeedback(f.scheda, f.idx)}'), 'Conferma elimina cancella feedback giusto');
-assert.ok(coach.includes('onClick={() => setConfermaEliminaMacroFeedback(null)}'), 'Annulla chiude conferma');
+assert.ok(coach.includes('onElimina={() => eliminaMacroFeedback(f.scheda, f.idx)}'), 'Elimina cancella feedback giusto');
+assert.ok(coach.includes('onAnnulla={() => setConfermaEliminaMacroFeedback(null)}'), 'Annulla chiude conferma');
+// Stesso schema di Pesi inviati: Elimina e Annulla affiancati sulla
+// stessa riga, mai in colonna; testo solo Elimina in entrambe.
+assert.equal(conta(coach, '<ConfermaEliminaRiga'), 3, 'chat, pesi e macro feedback: conferma riga unica');
+assert.ok(!coach.includes("flexDirection: 'column', alignItems: 'flex-end', gap: 2"), 'niente conferma macro feedback in colonna');
+assert.ok(!coach.includes('>Conferma elimina</button>'), 'niente Conferma elimina in pesi/macro feedback');
 assert.ok(!coach.includes('onClick={() => eliminaMacroFeedback(f.scheda, f.idx)} aria-label="Elimina macro feedback"'), '× non cancella subito');
 
 console.log('test-macro-feedback-ordine-pannello: ok');

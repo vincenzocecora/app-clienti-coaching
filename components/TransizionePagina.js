@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { MOVIMENTO_TOCCO_MS } from '../lib/movimenti';
 import { avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo, daFermareTouchStartBordo, decisioneRotellaIndietro, diametroRotellaIndietro, progressoRotellaIndietro, deveTornareIndietroAlRilascio } from '../lib/swipe-bordo-pagina';
 
 // Unico gestore bounce dell'app: stessa classe .tasto-bounce e stessa
@@ -142,8 +143,8 @@ export default function TransizionePagina() {
         reale = document.elementFromPoint(t.clientX, t.clientY) || e.target;
         e.target.style.pointerEvents = '';
       }
-      const escluso = reale.closest && reale.closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh], [data-popup-sul-posto], [data-popup-centrale="1"], .popup-centrale');
-      const campo = reale.closest && reale.closest('input, textarea, select');
+      const escluso = reale.closest && reale.closest('input, textarea, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh], [data-popup-sul-posto], [data-popup-centrale="1"], .popup-centrale');
+      const campo = reale.closest && reale.closest('input, textarea');
       // Slide INFO a tutto schermo: swipe laterale approvato,
       // libero anche partendo dall'estremo bordo. Niente blocco
       // touchstart né rotella qui dentro (cronologia singola:
@@ -235,8 +236,8 @@ export default function TransizionePagina() {
       if (inizio && (inizio.suStriscia || inizio.bloccoNativo) && inizio.deciso !== 'rotella') {
         const t = e.changedTouches && e.changedTouches[0];
         if (t && Math.hypot(t.clientX - inizio.x, t.clientY - inizio.y) < 10 && Date.now() - inizio.tempo < 500) {
-          const sotto = inizio.reale.closest && inizio.reale.closest('button, a[href], input, textarea, select, [role="button"]');
-          if (sotto) { if (sotto.matches('input, textarea, select')) sotto.focus(); else sotto.click(); }
+          const sotto = inizio.reale.closest && inizio.reale.closest('button, a[href], input, textarea, [role="button"]');
+          if (sotto) { if (sotto.matches('input, textarea')) sotto.focus(); else sotto.click(); }
         }
       }
       inizio = null;
@@ -287,7 +288,7 @@ export default function TransizionePagina() {
         || (link && (link.target === '_blank' || link.hasAttribute('download')))
         || (href && (/^(https?:)?\/\//.test(href) || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')));
       if (nativo) {
-        const t = setTimeout(() => { el.classList.remove('tasto-bounce'); timer.delete(t); }, 350);
+        const t = setTimeout(() => { el.classList.remove('tasto-bounce'); timer.delete(t); }, MOVIMENTO_TOCCO_MS);
         timer.add(t);
         return;
       }
@@ -299,7 +300,7 @@ export default function TransizionePagina() {
         inRigloco.add(el);
         el.click();
         inRigloco.delete(el);
-        const t = setTimeout(() => { el.classList.remove('tasto-bounce'); timer.delete(t); }, 350);
+        const t = setTimeout(() => { el.classList.remove('tasto-bounce'); timer.delete(t); }, MOVIMENTO_TOCCO_MS);
         timer.add(t);
       }
     };
@@ -319,8 +320,8 @@ export default function TransizionePagina() {
   return (<>
     <div aria-hidden="true" data-bordo-swipe="sinistro" style={striscia('left')} />
     <div aria-hidden="true" data-bordo-swipe="destro" style={striscia('right')} />
-    {rotella && <div aria-hidden="true" style={{ position: 'fixed', left: 0, top: rotella.y, zIndex: 210, pointerEvents: 'none', transform: `translate(${rotella.avanzamento - diametro / 2}px, -50%)`, transition: rotella.rilascio ? 'transform .25s ease' : undefined }}>
-      <div style={{ width: diametro, height: diametro, borderRadius: '50%', background: '#fff', border: scattata ? '2px solid #4d0000' : '1px solid #ddd', boxShadow: '0 2px 8px rgba(0,0,0,.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4d0000', boxSizing: 'border-box', transition: rotella.rilascio ? 'width .25s ease, height .25s ease' : undefined }}>
+    {rotella && <div aria-hidden="true" style={{ position: 'fixed', left: 0, top: rotella.y, zIndex: 210, pointerEvents: 'none', transform: `translate(${rotella.avanzamento - diametro / 2}px, -50%)`, transition: rotella.rilascio ? 'transform var(--movimento-ritorno) ease' : undefined }}>
+      <div style={{ width: diametro, height: diametro, borderRadius: '50%', background: '#fff', border: scattata ? '2px solid #4d0000' : '1px solid #D8D8D8', boxShadow: '0 2px 8px rgba(0,0,0,.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4d0000', boxSizing: 'border-box', transition: rotella.rilascio ? 'width var(--movimento-ritorno) ease, height var(--movimento-ritorno) ease' : undefined }}>
         <svg width={diametro * 0.55} height={diametro * 0.55} viewBox="0 0 36 36" fill="none" aria-hidden="true">
           <path d="M21 7 L10 18 L21 29" stroke="#4d0000" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M11 18 H29" stroke="#4d0000" strokeWidth="4" strokeLinecap="round" />

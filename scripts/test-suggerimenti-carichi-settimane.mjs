@@ -65,13 +65,13 @@ assert.equal(suggerimentoCaricoSettimana(ciclo, 'kg', 1, false), '');
 assert.equal(suggerimentoCaricoSettimana({}, 'kg', 1, true), '');
 
 // Stesso helper in scheda cliente ed editor, per Kg e Rep chiuse,
-// con i placeholder vuoti di prima (— cliente, • editor) e senza
+// con il placeholder vuoto unico • (Punto 22, cliente ed editor) e senza
 // più il vecchio sguardo alla sola settimana precedente.
-for (const [nome, sorgente, vuoto] of [['cliente', cliente, '—'], ['editor', editor, '•']]) {
+for (const [nome, sorgente] of [['cliente', cliente], ['editor', editor]]) {
   assert.ok(sorgente.includes('suggerimentoCaricoSettimana,'), `${nome}: helper importato`);
   for (const campo of ['kg', 'repChiuse']) {
     assert.ok(
-      sorgente.includes(`placeholder={suggerimentoCaricoSettimana(e, '${campo}', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || "${vuoto}"}`),
+      sorgente.includes(`placeholder={suggerimentoCaricoSettimana(e, '${campo}', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || SEGNO_CAMPO_DA_COMPILARE}`),
       `${nome}: suggerimento ${campo} settimane successive`,
     );
   }

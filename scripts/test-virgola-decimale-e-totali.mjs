@@ -18,6 +18,7 @@ const generatore = leggi('components/GeneratoreAlimentare.js');
 const calcolatrice = leggi('components/CalcolatriceMacro.js');
 const visualizzatore = leggi('components/VisualizzatorePdf.js');
 const alimentazioneUi = leggi('components/alimentazione-ui.js');
+const tastoAggiungi = leggi('components/TastoAggiungi.js');
 
 // 2 — helper unico con virgola.
 assert.equal(numeroConVirgola('150,5'), 150.5);
@@ -60,7 +61,7 @@ assert.ok(generatore.includes('formattaScartoPreciso(risultato.totali.c - target
 const creati = calcolatrice.slice(calcolatrice.indexOf('ALIMENTI CREATI'));
 assert.ok(creati.includes("...stileFondoAlimento,"));
 assert.ok(creati.includes("whiteSpace: 'nowrap', color: '#000', fontWeight: 700 }}>{a.nome}"));
-assert.ok(creati.includes("color: '#000', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}"));
+assert.ok(creati.includes("color: '#000', whiteSpace: 'nowrap' }}>{testoValoriAlimento(a)}"));
 assert.ok(creati.includes('<TastoX '), '× token unico su lista creati chiara');
 
 // 7 — visualizzatore: verticale alto #4d0000 basso #330000, niente radiale.
@@ -99,9 +100,10 @@ assert.equal(selezione.includes("border: '2px solid #4d0000', borderRadius: 10")
 assert.ok(calcolatrice.includes('<SezioneAlimentazione titolo="CALCOLATRICE MACRO">'));
 assert.ok(alimentazioneUi.includes("border: `2px solid ${BORDEAUX}`,\n  borderRadius: 8,"), 'riquadro sezione bordeaux 2px');
 assert.ok(calcolatrice.includes('<IntestazionePasto'), 'intestazione pasto unica Calcolatrice');
-// A17: +Aggiungi pasto/+Crea alimento dashed trasparenti bassi, non h44.
-assert.equal(calcolatrice.split('style={stileBtnAggiungi}').length - 1, 2);
-assert.ok(alimentazioneUi.includes("border: `2px dashed ${GRIGIO_MEDIO}`"), 'dashed grigio ruolo');
+// Punto 11: +Aggiungi pasto/+Crea alimento grigi, h30, non h44.
+assert.equal(calcolatrice.split('variante="grigio"').length - 1, 2);
+assert.ok(tastoAggiungi.includes("border: '2px dashed #888'"), 'dashed grigio di sistema');
+assert.ok(!alimentazioneUi.includes('stileBtnAggiungi'), 'vecchio token aggiungi eliminato');
 assert.ok(alimentazioneUi.includes("const lettera = { color: BORDEAUX, fontWeight: 800 }"), 'lettere KCPG bordeaux 800 uniche');
 assert.equal(calcolatrice.split('<ValoriKCPG valori={totalePasto} />').length - 1, 2);
 

@@ -1,0 +1,68 @@
+// Punto 11 (audit 2026-12-23, approvato da Vincenzo): aggiunte con
+// una sola regola in TastoAggiungi. Scritta: fondo trasparente,
+// tratteggio 2px, angoli 8, altezza 30, font 12, grassetto.
+// Bordeaux #4d0000 per + Nuova, editor e tasto "+" alimento;
+// "+ Aggiungi pasto" e "+ Crea alimento" restano grigi di sistema
+// (testo #555, tratteggio #888) come chiesto da Vincenzo. Tasto
+// "+" alimento alto 31 come il campo ricerca a fianco. Nomi e
+// funzioni invariati, vecchie regole eliminate.
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const radice = new URL('../', import.meta.url);
+const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
+const tasto = leggi('components/TastoAggiungi.js');
+const pannello = leggi('app/coach/page.js');
+const editor = leggi('components/SchedaEditor.js');
+const calcolatrice = leggi('components/CalcolatriceMacro.js');
+const generatore = leggi('components/GeneratoreAlimentare.js');
+
+// Definizione unica: misure e colori di sistema.
+for (const regola of [
+  'height: 30,',
+  'minHeight: 30,',
+  "background: 'transparent'",
+  "color: '#4d0000'",
+  "border: '2px dashed #4d0000'",
+  'borderRadius: 8,',
+  "padding: '4px 8px'",
+  'fontSize: 12,',
+  'fontWeight: 700,',
+  "color: '#555'",
+  "border: '2px dashed #888'",
+  'height: 31,',
+  'minHeight: 31,',
+  'width: 36,',
+]) {
+  assert.ok(tasto.includes(regola), `regola unica: ${regola}`);
+}
+assert.ok(tasto.includes("variante === 'grigio' ? stileTastoAggiungiGrigio : stileTastoAggiungi"), 'variante grigia solo su richiesta');
+
+// Occorrenze reali dal componente unico, nomi invariati.
+assert.ok(pannello.includes('<TastoAggiungi onClick={() => nuovaScheda(cliente)}>+ Nuova</TastoAggiungi>'), '+ Nuova pannello');
+assert.equal(editor.split('<TastoAggiungi').length - 1, 5, 'editor: riga macro, esercizio, programma, riga, cardio');
+for (const nome of ['+ Aggiungi riga', '+ Aggiungi esercizio', '+ Aggiungi programma', '+ Aggiungi cardio']) {
+  assert.ok(editor.includes(nome), `editor: ${nome}`);
+}
+assert.equal(calcolatrice.split('variante="grigio"').length - 1, 2, 'pasto/crea alimento grigi');
+assert.ok(calcolatrice.includes('+ Aggiungi pasto') && calcolatrice.includes('+ Crea alimento'), 'nomi Calcolatrice invariati');
+assert.ok(calcolatrice.includes('stile={stileTastoAggiungiPiu}'), 'Calcolatrice: + alimento bordeaux h31');
+assert.ok(generatore.includes('stile={stileTastoAggiungiPiu}'), 'Generatore: + alimento bordeaux h31');
+
+// Vecchie definizioni eliminate ovunque in app/components.
+function* fileSorgente(dir) {
+  for (const e of readdirSync(new URL(dir, radice), { withFileTypes: true })) {
+    if (e.isDirectory()) yield* fileSorgente(`${dir}${e.name}/`);
+    else if (e.name.endsWith('.js') || e.name.endsWith('.css')) yield `${dir}${e.name}`;
+  }
+}
+for (const dir of ['app/', 'components/']) {
+  for (const file of fileSorgente(dir)) {
+    const testo = leggi(file);
+    for (const vecchia of ['btn-aggiungi-editor', 'btn-nuova-coach', 'stileBtnAggiungi']) {
+      assert.ok(!testo.includes(vecchia), `${file}: vecchia regola ${vecchia} eliminata`);
+    }
+  }
+}
+
+console.log('test-punto11-aggiunte: ok');

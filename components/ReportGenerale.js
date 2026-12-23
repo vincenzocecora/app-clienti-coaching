@@ -3,6 +3,8 @@
 import { ALIMENTI } from './GeneratoreAlimentare';
 import { calcolaReport } from '../lib/nutrienti';
 import { GRIGIO_SCURO, RigaNutriente, SezioneAlimentazione } from './alimentazione-ui';
+import StatoVuoto from './StatoVuoto';
+import { formattaNumero } from '../lib/numeri-non-negativi';
 
 
 function formattaIso(iso) {
@@ -10,10 +12,7 @@ function formattaIso(iso) {
   return anno && mese && giorno ? `${giorno}-${mese}-${anno}` : '';
 }
 
-const fmt = (v, decimali = 0) => (parseFloat(v) || 0).toLocaleString('it-IT', {
-  minimumFractionDigits: decimali,
-  maximumFractionDigits: decimali,
-});
+const fmt = (v, decimali = 0) => formattaNumero(v, decimali, decimali);
 
 // Report della giornata selezionata nel diario della Calcolatrice macro:
 // ogni data ha il suo report, dai cibi registrati in quella giornata.
@@ -47,9 +46,9 @@ export default function ReportGenerale({ dati, dataIso }) {
     <SezioneAlimentazione titolo={`REPORT GENERALE · ${formattaIso(dataIso)}`}>
       <div style={{ padding: 2 }}>
         {!r.alimenti && (
-          <div style={{ fontSize: 13, color: GRIGIO_SCURO, marginBottom: 10 }}>
+          <StatoVuoto>
             Nessun alimento inserito in questa giornata nella Calcolatrice macro: il report si aggiorna dai cibi della giornata selezionata.
-          </div>
+          </StatoVuoto>
         )}
         {righe.map(([etichetta, valore, sottovoce]) => (
           <RigaNutriente key={etichetta} etichetta={etichetta} valore={valore} sottovoce={!!sottovoce} />

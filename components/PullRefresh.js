@@ -58,7 +58,7 @@ export default function PullRefresh() {
     const inizio = (e) => {
       if (e.touches.length !== 1) { annulla(); return; }
       const bersaglio = e.target;
-      if (bersaglio.closest && bersaglio.closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh], [data-popup-sul-posto], [data-popup-centrale="1"], .popup-centrale')) { annulla(); return; }
+      if (bersaglio.closest && bersaglio.closest('input, textarea, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh], [data-popup-sul-posto], [data-popup-centrale="1"], .popup-centrale')) { annulla(); return; }
       // Pull-to-refresh anche in Generatore e Calcolatrice: i dati inseriti
       // restano sempre (stato Generatore salvato in locale, diario
       // Calcolatrice salvato nella scheda), quindi ricaricare non li perde.
@@ -124,10 +124,10 @@ export default function PullRefresh() {
 
   if (distanza === 0 && !ricarica && !rilascio) return null;
   return (
-    <div style={{ position: 'fixed', top: 0, left: '50%', transform: `translate(-50%, ${distanza - 52}px)`, zIndex: 200, pointerEvents: 'none', transition: rilascio ? 'transform .25s ease' : undefined }}>
+    <div style={{ position: 'fixed', top: 0, left: '50%', transform: `translate(-50%, ${distanza - 52}px)`, zIndex: 200, pointerEvents: 'none', transition: rilascio ? 'transform var(--movimento-ritorno) ease' : undefined }}>
       <style>{'@keyframes gira-refresh { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }'}</style>
-      <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#fff', border: '1px solid #ddd', boxShadow: '0 2px 8px rgba(0,0,0,.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4d0000' }}>
-        <IconaRefresh dimensione={24} style={{ transform: ricarica ? undefined : `rotate(${distanza * 3}deg)`, animation: ricarica ? 'gira-refresh .7s linear infinite' : undefined }} />
+      <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#fff', border: '1px solid #D8D8D8', boxShadow: '0 2px 8px rgba(0,0,0,.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4d0000' }}>
+        <IconaRefresh dimensione={24} style={{ transform: ricarica ? undefined : `rotate(${distanza * 3}deg)`, animation: ricarica ? 'gira-refresh var(--movimento-rotella-refresh) linear infinite' : undefined }} />
       </div>
     </div>
   );

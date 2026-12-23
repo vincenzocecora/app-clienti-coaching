@@ -1,6 +1,7 @@
 'use client';
 
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
+import { testoTastoInAzione } from './Caricamento';
 
 // Unico pop-up centrale di conferma dell'app, stile ufficiale
 // audit grafico 2026-12-22: scocca argento orizzontale (gradiente
@@ -16,6 +17,8 @@ import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-central
 // inline, niente regole globali su div[role="dialog"] e nessun
 // bounce sui tasti Annulla/Conferma/Elimina.
 //
+// Punto 14: tasto in azione sempre con scritta …
+// (testoConfermaInAzione) e disattivato con opacita unica 0,55.
 // children facoltativo tra sottotitolo e tasti (es. campo rinomina).
 // onSfondo facoltativo: chiamato solo toccando fuori dal riquadro.
 export default function ConfermaCentrale({
@@ -23,6 +26,7 @@ export default function ConfermaCentrale({
   sottotitolo,
   testoAnnulla = 'Annulla',
   testoConferma = 'Conferma',
+  testoConfermaInAzione,
   onAnnulla,
   onConferma,
   onSfondo,
@@ -46,7 +50,7 @@ export default function ConfermaCentrale({
         {children}
         <div className="popup-centrale-azioni">
           <button type="button" className="popup-centrale-annulla" onClick={onAnnulla} disabled={disabilitato}>{testoAnnulla}</button>
-          <button type="button" className="popup-centrale-conferma" onClick={onConferma} disabled={disabilitato}>{testoConferma}</button>
+          <button type="button" className="popup-centrale-conferma" onClick={onConferma} disabled={disabilitato}>{testoTastoInAzione(disabilitato, testoConfermaInAzione || testoConferma, testoConferma)}</button>
         </div>
       </div>
     </div>

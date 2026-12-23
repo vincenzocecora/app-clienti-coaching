@@ -48,7 +48,7 @@ assert.ok(editor.includes('Messaggio inviato.'));
 assert.ok(editor.includes("fetchAutenticata('/api/coach/invia-programmazione'"));
 assert.equal(editor.includes("fetchAutenticata('/api/coach/messaggio'"), false);
 assert.ok(editor.indexOf('salvata = await salva()') < editor.indexOf("fetchAutenticata('/api/coach/invia-programmazione'"));
-assert.ok(editor.includes('Scheda non salvata online: messaggio non inviato.'));
+assert.ok(editor.includes('Messaggio non inviato. Scheda non salvata online.'));
 
 // Rotta separata: coach approvato, scheda del cliente, testo solo
 // server, log dedicato, chiave idempotenza su log e messaggio.

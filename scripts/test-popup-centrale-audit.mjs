@@ -62,9 +62,9 @@ assert.ok(conferma.includes('className="popup-centrale-titolo"'), 'titolo classe
 assert.ok(conferma.includes('className="popup-centrale-sottotitolo"'), 'sottotitolo classe unica');
 assert.ok(!conferma.includes('titoloNero') && !giornate.includes('titoloNero'), 'niente prop titoloNero residua');
 assert.ok(!conferma.includes('data-bounce'), 'nessun bounce tasti pop-up centrale');
-assert.ok(note.includes('<ConfermaCentrale') && note.includes('testoConferma="Elimina"'), 'NoteGenerali usa ConfermaCentrale');
+assert.ok(note.includes('<ConfermaEliminaCentrale'), 'NoteGenerali usa centrale eliminazione unica');
 assert.ok(!note.includes('role="dialog"'), 'NoteGenerali senza dialog proprio');
-assert.ok(editorPagina.includes('<ConfermaCentrale') && editorPagina.includes('onSfondo='), 'elimina programmazione usa ConfermaCentrale');
+assert.ok(editorPagina.includes('<ConfermaEliminaCentrale') && editorPagina.includes('onSfondo='), 'elimina programmazione usa centrale eliminazione unica');
 
 // Pop-up complessi: un solo dialog, classi proprie per struttura e
 // tasti, classi comuni solo per titolo nero grassetto/sottotitolo
@@ -96,7 +96,7 @@ assert.ok(css.includes('.home-trasparente>div>div:first-child button:not([data-p
 assert.ok(!css.includes('.home-trasparente .richiesta-notifiche *'), 'niente eccezione colore richiesta notifiche');
 assert.ok(!css.includes('.richiesta-notifiche-testo { color: #555'), 'sottotitolo richiesta solo grigio unico #888');
 assert.ok(css.includes('.home-trasparente .richiesta-notifiche-si { background: var(--gradiente-bordeaux); color: #fff; border: none; }'), 'tasto SI invariato');
-assert.ok(css.includes('.home-trasparente .richiesta-notifiche-no { background: #e6e6e6; color: #4d0000; border: 1px solid #4d0000; }'), 'tasto NO invariato');
+assert.ok(css.includes('.home-trasparente .richiesta-notifiche-no { background: #F2F2F2; color: #4d0000; border: 1px solid #4d0000; }'), 'tasto NO invariato');
 
 // Login/home consolidati: niente override morti in cascata.
 assert.equal((css.match(/\.pagina-login \.login-card \{/g) || []).length, 1, 'login-card regola unica');

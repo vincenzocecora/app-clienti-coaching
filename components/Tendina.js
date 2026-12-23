@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { MOVIMENTO_TENDINA_MS } from '../lib/movimenti';
 
 const useEffettoLayout = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -8,7 +9,8 @@ const useEffettoLayout = typeof window !== 'undefined' ? useLayoutEffect : useEf
 // DOM (niente select alimenti da ~1320 option per pasto chiuso in
 // Calcolatrice, niente righe clienti/chat nascoste nel pannello) e
 // non è focusabile. Si monta all'apertura e si smonta a chiusura
-// finita, con la stessa animazione grid .45s di sempre: in
+// finita, con la stessa animazione grid della scala movimenti
+// unica (--movimento-tendina in globals.css): in
 // apertura il contenuto nasce chiuso e la classe aperta entra
 // subito dopo il primo layout, in chiusura resta montato finché
 // l'animazione non è finita. Riaprire durante la chiusura tiene
@@ -28,7 +30,7 @@ export default function Tendina({ aperto, children, style }) {
   useEffect(() => {
     if (aperto) return undefined;
     setClasseAperta(false);
-    const timer = setTimeout(() => setMontato(false), 460);
+    const timer = setTimeout(() => setMontato(false), MOVIMENTO_TENDINA_MS + 10);
     return () => clearTimeout(timer);
   }, [aperto]);
 

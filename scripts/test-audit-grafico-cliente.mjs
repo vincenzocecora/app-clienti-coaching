@@ -47,14 +47,14 @@ for (const [nome, pagina, classe] of [['registrati', registrati, 'pagina-registr
   assert.ok(pagina.includes(`className="pagina-login ${classe}"`), `${nome} shell pagina-login`);
   assert.ok(pagina.includes('className="login-logo"') && pagina.includes('APP COACHING'), `${nome} logo e APP COACHING`);
   assert.ok(pagina.includes('className="login-card"'), `${nome} login-card`);
-  assert.ok(pagina.includes('className="torna-shell"'), `${nome} unico Torna bianco sottolineato`);
+  assert.ok(pagina.includes('<TastoIndietro variante="shell"'), `${nome} unico Torna bianco sottolineato (Punto 9)`);
   assert.ok(pagina.includes('<Contatti chiaro centro />'), `${nome} contatti propri in shell`);
   assert.ok(!pagina.includes('className="card"'), `${nome} vecchia card eliminata`);
 }
 assert.ok(registrati.includes('className="riga-sesso-shell"'), 'M/F riga propria');
-assert.ok(css.includes('.pagina-login input[type="radio"]') && css.includes('accent-color: #fff'), 'M/F accento chiaro');
+assert.ok(registrati.includes('SceltaDue'), 'M/F due tasti affiancati (Punto 5)');
 assert.ok(registrati.includes('Hai già un account? <Link href="/login">Accedi</Link>'), 'registrati mantiene link Accedi');
-assert.ok(privacy.includes('<a href="/registrati" data-indietro="1" className="torna-shell">Torna indietro</a>'), 'privacy Torna resta /registrati');
+assert.ok(privacy.includes('<TastoIndietro variante="shell" href="/registrati" testo="‹ Torna a Registrati" />'), 'Punto 9: privacy Torna a Registrati, destinazione /registrati');
 assert.ok(registrati.includes('Registrazione ricevuta') && registrati.includes('pagina-registrati'), 'stato fatto in shell');
 assert.ok(footer.includes("pathname === '/registrati' || pathname === '/privacy'"), 'footer esclude registrati/privacy');
 assert.ok(css.includes('.pagina-login .login-card h1 { font-size: 19px; font-weight: 800;'), 'titolo shell 19/800');
@@ -62,9 +62,9 @@ assert.ok(css.includes('.pagina-login .login-card .btn { width: 100%; min-height
 
 // A3 inline morti e selettore fragile eliminati, classi bolla/thread.
 assert.ok(!css.includes('div[style*='), 'selettore fragile bolla eliminato');
-assert.ok(home.includes("className={msg.lato === 'cliente' ? 'bolla-cliente' : 'bolla-coach'}"), 'bolla coach classe vera');
+assert.ok(home.includes('<BollaChat') && home.includes('ChatUnica'), 'bolla chat componente unico Punto 6');
 assert.ok(home.includes('className="thread-chat"'), 'thread chat classe vera');
-assert.ok(css.includes('.home-trasparente .bolla-coach{') && css.includes('.home-trasparente .thread-chat{'), 'classi bolla/thread in globals');
+assert.ok(!css.includes('.bolla-coach') && css.includes('.home-trasparente .thread-chat{'), 'vecchia bolla eliminata, thread in globals');
 assert.ok(!home.includes("background: 'rgba(40,0,0,.58)', color: '#fff' }}"), 'textarea chat inline morto rimosso');
 assert.ok(!home.includes("borderRadius: 10, overflow: 'hidden'") && !home.includes("borderRadius: 10, padding: 14"), 'card HOME radius inline morto rimosso');
 assert.ok(!css.includes('opacity: 0.75'), 'opacity login morta rimossa');
@@ -76,7 +76,7 @@ assert.equal((consigli.match(/<div className="corpo">/g) || []).length, 2, 'Cons
 assert.ok(!consigli.includes('style={titolo}') && !consigli.includes('style={riquadro}'), 'Consigli niente stili sezione inline');
 
 // A6 radius e rientri.
-assert.ok(home.includes('borderRadius: 6, display: \'flex\'') && !home.includes('borderRadius: 5'), 'invia chat radius 6');
+assert.ok(!home.includes('borderRadius: 5'), 'niente radius 5 HOME (invia chat unico in ChatUnica)');
 assert.ok(timer.includes('borderRadius: 6, width: 30'), 'timer radius 6');
 assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; border-radius: 6px; }'), 'settimana attiva radius 6');
 assert.ok(alimentazione.includes('borderRadius: 6,') && alimentazione.includes("margin: '0 14px 14px'"), 'tasti Alimentazione HOME radius 6, rientro contenuto 14');
@@ -93,7 +93,7 @@ assert.ok(scheda.includes('className="ruolo-app-coaching-menu"'), 'APP COACHING 
 assert.ok(scheda.includes('fontSize: 24') && !scheda.includes('fontSize: 28'), 'titolo schermata vuota 24');
 
 // A9 disabilitato, aria-expanded, focus, messaggi.
-assert.ok(css.includes('button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled="true"] { opacity: .55;'), 'disabilitato unico .55');
+assert.ok(css.includes('button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opacity: .55;'), 'disabilitato unico .55');
 assert.ok(alimentazione.includes('? 0.55 : 1'), 'Alimentazione HOME disabilitato .55');
 assert.ok(!home.includes('opacity: messaggioChatTroppoLungo'), 'invia chat disabilitato da regola unica');
 for (const [nome, testo] of [['home prog', home], ['note', note], ['schedaView', schedaView], ['alimentazione', alimentazione]]) {
@@ -104,8 +104,8 @@ assert.ok(css.includes('.pagina-login :focus-visible, .home-trasparente :focus-v
 for (const v of ['messaggio-info', 'messaggio-ok', 'messaggio-errore', 'messaggio-neutro', 'messaggio-su-scuro']) {
   assert.ok(css.includes(`.${v}`), `variante messaggio ${v}`);
 }
-assert.ok(home.includes('className="messaggio messaggio-su-scuro"'), 'HOME messaggio su-scuro');
-assert.ok(login.includes('messaggio messaggio-info') && login.includes('messaggio messaggio-errore'), 'login varianti messaggio');
+assert.ok(!home.includes('messaggio-su-scuro'), 'HOME avvisi nella pila fissa, non in pagina');
+assert.ok(login.includes('messaggio messaggio-info') && login.includes("mostraAvviso(testo, 'errore')"), 'login attesa in pagina, errore nella pila fissa');
 
 // A10 icone HOME 40x40 ombra singola.
 assert.ok(!home.includes('width="42" height="42"'), 'icona Chat 40 non 42');

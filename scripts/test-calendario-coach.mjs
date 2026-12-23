@@ -79,7 +79,7 @@ assert.ok(calendario.indexOf('testo={oraLocale[a.cliente.id]') < calendario.inde
 // verticale dominante dalla cima), scroll pagina invariato.
 assert.ok(calendario.includes('<div className="card calendario-coach">'), 'pull-refresh attivo sulla zona calendario');
 assert.ok(!calendario.includes('<div className="card calendario-coach" data-no-pull-refresh>'), 'card calendario non blocca il pull-refresh');
-assert.ok(pullRefresh.includes("closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh], [data-popup-sul-posto], [data-popup-centrale=\"1\"], .popup-centrale')"), 'pull-refresh rispetta zone escluse e pop-up centrali');
+assert.ok(pullRefresh.includes("closest('input, textarea, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh], [data-popup-sul-posto], [data-popup-centrale=\"1\"], .popup-centrale')"), 'pull-refresh rispetta zone escluse e pop-up centrali');
 assert.ok(pullRefresh.includes('Math.abs(dy) > Math.abs(dx)'), 'pull-refresh solo gesto verticale dominante, swipe mese libero');
 assert.ok(calendario.includes("aria-label={etichetta || \"Orario check"), 'tasto orario presente');
 assert.ok(calendario.slice(calendario.indexOf('function TastoOrarioScroll'), calendario.indexOf('// Calendario appuntamenti')).includes('data-no-pull-refresh'), 'scroll orario sul tasto senza pull-refresh');
@@ -117,7 +117,7 @@ assert.ok(refreshPagina.indexOf("window.dispatchEvent(new CustomEvent('prima-pul
 // scatto, salvataggio/switch cliente dopo 5 secondi dall'ultimo
 // cambio orario); destra tasto calendario
 // con cerchietto (modalità spostamento calendario base) e tasto X con piccolo
-// pop-up di rimozione sul posto, niente rigo sotto.
+// conferma Elimina/Annulla sulla stessa riga (Punto 3).
 assert.ok(calendario.includes('aria-label={`Modifica orario ${nomeCliente(a.cliente)}`}'), 'pop-up orario fissato sul posto');
 assert.equal(calendario.split('<TastoOrarioScroll').length - 1, 1, 'scroll solo nuovo appuntamento');
 assert.ok(!calendario.includes('RotellaOrario'), 'niente rotella separata appuntamenti fissati');
@@ -130,15 +130,15 @@ assert.ok(calendario.includes('const ora = await completaOraInAttesa(a)'), 'camb
 assert.ok(calendario.includes('aria-label={`Cambia data ${nomeCliente(a.cliente)}`}'), 'tasto calendario destra');
 assert.ok(calendario.includes("position: 'absolute', top: 3, right: 3"), 'cerchietto in alto a destra sul tasto calendario');
 assert.ok(calendario.includes('aria-label={`Elimina appuntamento ${nomeCliente(a.cliente)}`}'), 'tasto X elimina destra');
-assert.ok(calendario.includes('>×</button>'));
-assert.ok(calendario.includes('role="alertdialog"'), 'rimozione in piccolo pop-up');
-assert.ok((calendario.match(/<PopupSulPosto/g) || []).length === 3, 'orario/conferma/ombra con regola unica sopra tutto');
+assert.ok(calendario.includes('<TastoX\n                suBordeaux'), '× appuntamento componente unico bianco su bordeaux (Punto 20)');
+assert.ok(!calendario.includes('role="alertdialog"'), 'niente pop-up eliminazione');
+assert.ok((calendario.match(/<PopupSulPosto/g) || []).length === 1, 'solo pop-up orario con regola unica sopra tutto');
+assert.equal((calendario.match(/<ConfermaEliminaRiga/g) || []).length, 2, 'appuntamento e ombra: Elimina/Annulla sulla riga');
 assert.ok(calendario.includes('ancora={popupOra.elemento}'), 'pop-up orario ancorato al tasto ora');
 assert.ok(!calendario.includes("window.addEventListener('scroll', chiudi, true)"), 'pop-up resta attaccato allo scroll');
-assert.ok(calendario.includes('Rimuovere appuntamento?'), 'titolo pop-up rimozione');
-assert.ok(calendario.includes("{nomeCliente(a.cliente)}{oraEffettiva ? ` · ${oraEffettiva}` : ''}"), 'pop-up con nome e orario');
-assert.ok(calendario.includes("salvataggio ? 'Rimozione…' : 'Rimuovi'"), 'tasto Rimuovi nel pop-up');
-assert.ok(!calendario.includes('Rimuovere questo appuntamento?'), 'niente rigo di conferma sotto');
+assert.ok(!calendario.includes('Rimuovere appuntamento?'), 'vecchio titolo pop-up eliminato');
+assert.ok(calendario.includes('onElimina={() => elimina(a)}'), 'Elimina sulla riga appuntamento');
+assert.ok(!calendario.includes('Rimuovi'), 'vecchia dicitura Rimuovi eliminata');
 assert.ok(!calendario.includes('>Modifica</button>'), 'niente menu Modifica sotto la riga');
 assert.ok(!calendario.includes('type="time"'), 'niente campo orario libero');
 
@@ -162,7 +162,7 @@ assert.ok(calendario.includes('} finally {') && calendario.includes('setErrore(e
 // tasto + stretto affiancati, carattere piccolo, scroll orari
 // 30 minuti direttamente sul tasto orario (niente tendina).
 assert.ok(!calendario.includes('>Aggiungi appuntamento</h4>'), 'titolo Aggiungi appuntamento eliminato');
-assert.ok(calendario.includes('aria-label="Cliente"'));
+assert.ok(calendario.includes('ariaLabel="Cliente"'));
 assert.ok(!calendario.includes('aria-label="Data check"'), 'eliminata selezione giorno sotto');
 assert.ok(!calendario.includes('type="date"'), 'niente campo data sotto');
 assert.ok(calendario.includes('salva(voce, giornoSel, aggiunta.ora'), 'cliente aggiunto nel giorno selezionato sopra');
@@ -173,21 +173,21 @@ assert.ok(calendario.includes("addEventListener('touchmove'"), 'scroll dito sul 
 assert.ok(calendario.includes("addEventListener('wheel'"), 'scroll rotella mouse sul tasto');
 assert.ok(calendario.includes("touchAction: 'none'"), 'scroll sul tasto senza muovere la pagina');
 assert.ok(!calendario.includes('rotellaNuova'), 'niente rotella/tendina separata per il nuovo orario');
-assert.ok(calendario.includes('const stileInput = { fontSize: 13'), 'ricerca cliente carattere piccolo');
+assert.ok(calendario.includes("import CampoRicerca from './CampoRicerca';"), 'Punto 12: ricerca cliente campo unico font 13 h31');
 assert.ok(calendario.includes("height: 28, minHeight: 28, minWidth: 58"), 'tasto orario piccolo affiancato');
 assert.ok(calendario.includes("fontSize: 13, fontWeight: 800, padding: '2px 6px'"), 'carattere orario piccolo');
 assert.ok(calendario.includes('aria-label="Aggiungi appuntamento"'));
 assert.ok(calendario.includes("width: 36, minWidth: 36, maxWidth: 36, height: 32"), 'tasto + stretto stessa altezza della riga');
 assert.ok(calendario.includes('>+</button>'), 'Aggiungi rinominato +');
 assert.ok(!calendario.includes('>Aggiungi</button>'));
-assert.ok(calendario.indexOf('aria-label="Cliente"') < calendario.indexOf('<TastoOrarioScroll'), 'ricerca nome prima dell\'orario');
+assert.ok(calendario.indexOf('ariaLabel="Cliente"') < calendario.indexOf('<TastoOrarioScroll'), 'ricerca nome prima dell\'orario');
 assert.ok(calendario.indexOf('<TastoOrarioScroll') < calendario.indexOf('aria-label="Aggiungi appuntamento"'), 'tasto + a destra di ricerca e orario');
 assert.ok(!calendario.includes('Con scheda si sincronizza con il Prossimo check; senza programmazione o non registrato resta solo nel calendario.'), 'dicitura grigia finale eliminata');
 
 // Ricerca libera aggiungi: scrittura libera, suggerimenti sotto con
 // stato scheda/senza programmazione, niente più select.
-assert.ok(calendario.includes('placeholder="Scrivi nome e cognome"'));
-assert.ok(calendario.includes("height: 32, minHeight: 32, maxHeight: 32, padding: '2px 6px'"), 'barra ricerca cliente stessa altezza della riga aggiunta');
+assert.ok(calendario.includes('placeholder="Cerca o scrivi nome…"'), 'Punto 12: formula unica, nome manuale resta possibile');
+assert.ok(calendario.includes('<CampoRicerca'), 'Punto 12: campo ricerca unico h31');
 assert.ok(calendario.includes('solo nel calendario'), 'inserimento nome non presente solo calendario');
 assert.ok(calendario.includes('omonimo non registrato'));
 assert.ok(calendario.includes('se si registra con lo stesso nome e cognome, l’appuntamento si associa al suo profilo'));
@@ -354,8 +354,8 @@ assert.ok(calendario.includes('aria-label={`Associa cliente ${nomeCliente(a.clie
 assert.ok(calendario.includes('<path d="M18 3v6M15 6h6" />'), 'più in alto a destra dell’omino');
 assert.ok(!calendario.includes('>Associa cliente</button>'), 'nessun tasto Associa cliente separato sotto la riga');
 assert.ok(calendario.includes('menuClienteId === a.cliente.id && a.manuale &&'), 'associazione solo per nomi inseriti a mano');
-assert.ok(calendario.includes('aria-label="Cerca cliente da associare"'));
-assert.ok(calendario.includes('placeholder="Cerca cliente da associare"'));
+assert.ok(calendario.includes('ariaLabel="Cerca cliente da associare"'));
+assert.ok(calendario.includes('placeholder="Cerca cliente da associare…"'), 'Punto 12: puntini di sospensione uguali ovunque');
 assert.ok(calendario.includes('vociClienti.filter((voce) => !voce.manuale)'), 'ricerca associazione solo clienti registrati');
 assert.ok(calendario.includes('const suggerimentiAssocia = useMemo'), 'click omino: solo ricerca nome con suggerimenti');
 assert.ok(calendario.includes('suggerimentiClientiCalendario(registrati, associa.testo)'), 'suggerimenti associazione mentre scrive');
@@ -445,11 +445,14 @@ assert.ok(calendario.includes('ombrePerGiorno'), 'ombre separate da perGiorno at
 assert.ok(!calendario.includes('perGiorno.set(o.data'), 'ombre mai nei conteggi/pallini');
 assert.ok(calendario.includes('>storico</span>'), 'etichetta storico sulla riga ombra');
 assert.ok(!calendario.includes('opacity: 0.45') && calendario.includes("background: '#F2F2F2', border: '1px dashed #D8D8D8', padding: '0 10px', color: '#555'"), 'ombra una sola attenuazione audit B9');
-assert.ok(calendario.includes('>ombra</span>'), 'etichetta ombra nella cella giorno');
+assert.ok(!calendario.includes('>ombra</span>'), 'niente scritta ombra nella cella giorno');
+assert.ok(calendario.includes('const palliniPienezza = (numero) => (numero <= 0 ? 0 : numero <= 2 ? 1 : numero <= 4 ? 2 : numero <= 6 ? 3 : numero <= 8 ? 4 : 5)'), 'scala pienezza unica 1-2/3-4/5-6/7-8/9+');
+assert.ok(calendario.includes('palliniPienezza((perGiorno.get(iso) || []).length)'), 'pallini attivi con scala unica');
+assert.ok(calendario.includes('palliniPienezza((ombrePerGiorno.get(iso) || []).length)'), 'pallini storico con stessa scala');
+assert.ok(calendario.includes("background: iso === giornoSel && spostamento?.dataPronta !== iso ? '#D8D8D8' : '#888'"), 'pallini storico grigi di sistema, leggibili su selezionato e su giorno pronto');
 // X elimina solo ombra: conferma sul posto, persistente via coach.
 assert.ok(calendario.includes('aria-label={`Elimina ombra storico ${nomeCliente(o.cliente)}`}'), 'X su ombra');
-assert.ok(calendario.includes('Rimuovere ombra storico?'), 'conferma sul posto ombra');
-assert.ok(calendario.includes('solo storico, appuntamento attivo intatto'), 'conferma chiarisce attivo intatto');
+assert.ok(calendario.includes('onElimina={() => eliminaOmbra(o)}'), 'conferma riga ombra Elimina/Annulla');
 assert.ok(calendario.includes('onEliminaOmbra(ombra)'), 'elimina ombra delegata al pannello');
 assert.ok(coach.includes("from('storico_appuntamenti_calendario_coach')") && coach.includes('.delete()'), 'cancellazione persistente riga storico');
 assert.ok(coach.includes('setStoricoAppuntamenti((attuali) => attuali.filter((r) => r.id !== ombra.id))'), 'ombra sparisce subito e non ricompare');
@@ -558,7 +561,7 @@ assert.ok(calendario.includes('appuntamentiAttiviCalendario(appuntamentiTutti, a
     'X su ombra passata: eliminata, doppione non ricompare',
   );
   const segmentoOmbra = calendario.slice(calendario.indexOf('{ombreDelGiorno.map'), calendario.indexOf('{errore &&'));
-  assert.ok(segmentoOmbra.includes('>×</button>') && segmentoOmbra.includes('<PopupSulPosto'), 'X ombra con pop-up sul posto sopra tutto');
+  assert.ok(segmentoOmbra.includes('<TastoX') && segmentoOmbra.includes('attenuata') && segmentoOmbra.includes('<ConfermaEliminaRiga'), 'X ombra unica attenuata con Elimina/Annulla sulla riga');
 }
 assert.ok(coach.includes("from('ombre_appuntamenti_cancellate_coach')"), 'tombstone ombre persistente');
 assert.ok(migrazioneStorico.includes('create table if not exists public.ombre_appuntamenti_cancellate_coach'), 'migrazione tombstone ombre');
@@ -718,7 +721,7 @@ assert.ok(migrazioneStorico.includes('grant select, insert, delete on public.omb
     prossimoCheck: target,
   });
   assert.equal(esito.ok, false);
-  assert.match(esito.messaggio, /P0001.*trigger storico rifiuta/, 'errore database specifico, non connessione generica');
+  assert.equal(esito.messaggio, 'Appuntamento non salvato. Riprova.', 'Punto 16: italiano chiaro, codice/dettaglio solo nei log');
   assert.doesNotMatch(esito.messaggio, /Controlla la connessione/);
 
   const fakeVuoto = creaSupabaseFinto();
@@ -729,7 +732,7 @@ assert.ok(migrazioneStorico.includes('grant select, insert, delete on public.omb
   });
   assert.equal(esito.ok, false);
   assert.equal(esito.codice, 'NESSUNA_RIGA');
-  assert.match(esito.messaggio, /sessione coach\/permessi RLS/);
+  assert.match(esito.messaggio, /dati sono cambiati nel frattempo/, 'Punto 16: stato cambiato in italiano chiaro');
 }
 
 console.log('test-calendario-coach: ok');

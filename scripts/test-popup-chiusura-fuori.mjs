@@ -18,24 +18,22 @@ assert.ok(hook.includes('REGOLA UNICA'), 'regola vecchi/futuri documentata');
 const superfici = [
   ['app/coach/page.js', [
     'setSessoPopupId(null)', 'setMenuOrdina(false)',
-    'setConfermaElimina(null)', 'setConfermaEliminaCliente(null)',
-    'setConfermaEliminaDefinitiva(null)', 'setConfermaSvuotaCestino(false)',
     'setConfermaEliminaMsg(null)', 'setConfermaEliminaPesata(null)',
     'setConfermaEliminaMacroFeedback(null)',
   ]],
   ['components/SchedaEditor.js', ['chiudiPopUpPennello()', 'setPopUpInverti(null)']],
   ['components/CalendarioCoach.js', [
     'setPopupOra(null)', 'setConfermaEliminaId(null)',
-    'setAncoraConfermaElimina(null)', 'setMenuClienteId(null)',
-    'setAssocia(null)',
+    'setMenuClienteId(null)', 'setAssocia(null)',
   ]],
-  ['components/PromemoriaPesoCoach.js', ['setConfermaRimuoviId(null)', 'setAncoraConferma(null)']],
+  ['components/PromemoriaPesoCoach.js', ['setConfermaRimuoviId(null)']],
   ['components/CampanellaNotifiche.js', ['setPopUp(null)']],
 ];
 for (const [file, chiusure] of superfici) {
   const testo = leggi(file);
   assert.ok(testo.includes('useChiusuraClickFuori('), `${file} usa hook unico`);
-  assert.ok(testo.includes('data-popup-sul-posto'), `${file} marca pop-up sul posto`);
+  // Promemoria: marcatore nel componente conferma riga unico.
+  assert.ok(testo.includes('data-popup-sul-posto') || testo.includes('<ConfermaEliminaRiga'), `${file} marca pop-up sul posto`);
   for (const chiusura of chiusure) {
     assert.ok(testo.includes(chiusura), `${file} chiude fuori: ${chiusura}`);
   }

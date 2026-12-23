@@ -12,19 +12,31 @@ import { alimentiPersonalizzatiCanonici } from '../../lib/alimenti-personalizzat
 import { giornateSalvateCanoniche } from '../../lib/giornate-salvate';
 import Tendina from '../../components/Tendina';
 import PopupSulPosto from '../../components/PopupSulPosto';
-import TestoMessaggioChat from '../../components/TestoMessaggioChat';
-import ContatoreMessaggioChat from '../../components/ContatoreMessaggioChat';
+import MenuSelezione, { SceltaDue, STILE_MENU_SELEZIONE, stileOpzioneMenuSelezione } from '../../components/MenuSelezione';
+import { BollaChat, CampoInvioChat, StatoVuotoChat } from '../../components/ChatUnica';
 import { ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO, messaggioChatTroppoLungo } from '../../lib/limite-messaggio-chat';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import CalendarioCoach from '../../components/CalendarioCoach';
 import PromemoriaPesoCoach from '../../components/PromemoriaPesoCoach';
+import { ConfermaEliminaCentrale, ConfermaEliminaRiga } from '../../components/ConfermaEliminazione';
 import FiligranaLogo from '../../components/FiligranaLogo';
 import PulsanteRefresh from '../../components/PulsanteRefresh';
+import TastoAggiungi from '../../components/TastoAggiungi';
+import TastoX from '../../components/TastoX';
+import CampoRicerca from '../../components/CampoRicerca';
+import StatoVuoto from '../../components/StatoVuoto';
+import { CaricamentoPagina, CaricamentoSezione, testoTastoInAzione } from '../../components/Caricamento';
 import { useChiusuraClickFuori } from '../../lib/chiusura-click-fuori';
 import { motivoPushNonConsegnata } from '../../lib/testo-errori-push';
 import { fetchAutenticata } from '../../lib/sessione-api';
+import { mostraAvviso, mostraErrore } from '../../lib/avvisi';
+import { traduciErrore } from '../../lib/errori';
+import { formattaNumero } from '../../lib/numeri-non-negativi';
+
+const traduciErroreCoach = (errore, esito) => traduciErrore(errore, { esito, ruolo: 'coach' });
 import { controllaNotificaCoachCheck20 } from '../../lib/notifica-coach-check-20-client';
 import { dataIsoValida, oraValida } from '../../lib/calendario-coach';
+import { formattaDataOra } from '../../lib/date-orari';
 import { salvaAppuntamentoCalendarioCoach } from '../../lib/calendario-coach-percorso';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 import { impostaNumerino } from '../../lib/numerino-client';
@@ -34,6 +46,7 @@ import {
   sezioniAperteSingole, clienteApertoId,
 } from '../../lib/pannello-coach-riepilogo';
 import { GRADIENTE_BORDEAUX } from '../../lib/gradiente-bordeaux';
+import { BadgeConteggio, PallinoStato } from '../../components/Badge';
 import { ORDINAMENTI_CLIENTI, ordinaClienti } from '../../lib/ordinamento-clienti';
 
 const CHIAVE_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-aperto';
@@ -55,8 +68,7 @@ const CHIAVE_PROMEMORIA_PESO_APERTO = 'promemoria-peso-aperto';
 // scocca unica bianca bordo #D8D8D8 radius 10 padding 8 ombra
 // unica, opzioni 32 padding 8 radius 6, selezionato gradiente
 // bordeaux/testo bianco; CONFERMA larghezza unica 240.
-const STILE_POPUP_MENU_COACH = { background: '#fff', border: '1px solid #D8D8D8', borderRadius: 10, padding: 8, boxSizing: 'border-box', boxShadow: '0 8px 24px rgba(0,0,0,.25)' };
-const stileOpzioneMenuCoach = (selezionata) => ({ height: 32, minHeight: 32, padding: '0 8px', border: selezionata ? '1px solid #4d0000' : '1px solid #D8D8D8', borderRadius: 6, background: selezionata ? GRADIENTE_BORDEAUX : '#fff', color: selezionata ? '#fff' : '#4d0000', fontSize: 12, fontWeight: 700, cursor: 'pointer' });
+// Punto 5: scocca/opzioni menu uniche in components/MenuSelezione.js.
 const CHIAVE_VISTA_PROMEMORIA_PESO = 'promemoria-peso-vista';
 
 export default function Coach() {
@@ -72,8 +84,6 @@ export default function Coach() {
   const [storicoAppuntamenti, setStoricoAppuntamenti] = useState([]);
   const [ombreCancellate, setOmbreCancellate] = useState([]);
   const [promemoriaInviati, setPromemoriaInviati] = useState([]);
-  const [sessoPopupId, setSessoPopupId] = useState(null);
-  const [ancoraSesso, setAncoraSesso] = useState(null);
   // Promemoria peso separato: assegnazioni giorno/orario impostate
   // dal pulsante bilancia, modulo cancellabile senza intaccare
   // campanella, chat e promemoria check.
@@ -91,7 +101,6 @@ export default function Coach() {
   const timerSezioneRef = useRef(null);
   const [chatDraft, setChatDraft] = useState({});
   const [chatInInvio, setChatInInvio] = useState({});
-  const [chatErrore, setChatErrore] = useState({});
   // Chiave idempotenza per bozza chat: generata al primo invio e
   // riusata a ogni riprova dello stesso testo, così timeout/rete non
   // duplicano messaggio e banner. Cambiare testo = nuova chiave.
@@ -119,7 +128,8 @@ export default function Coach() {
   const threadLen = useRef({});
   const chatApertePrec = useRef({});
   const sequenzaCaricaRef = useRef(0);
-  const [messaggio, setMessaggio] = useState('');
+  // Avvisi conferma/errore: pila fissa unica sotto la barra (lib/avvisi).
+  const setMessaggio = (testo, tipo = 'ok') => mostraAvviso(testo, tipo);
   const [sezioniAperte, setSezioniAperte] = useState({});
   useEffect(() => {
     sezioniAperteRef.current = sezioniAperte;
@@ -257,18 +267,18 @@ export default function Coach() {
   const [nuovaPassword, setNuovaPassword] = useState({});
   const [rinominaAperta, setRinominaAperta] = useState({});
   const [nuovoNome, setNuovoNome] = useState({});
-  const [confermaElimina, setConfermaElimina] = useState(null);
-  const [confermaEliminaCliente, setConfermaEliminaCliente] = useState(null);
-  const [confermaEliminaDefinitiva, setConfermaEliminaDefinitiva] = useState(null);
+  // Punto 3: eliminazioni importanti sempre pop-up centrale.
+  const [clienteDaCestinare, setClienteDaCestinare] = useState(null);
+  const [schedaDaCestinare, setSchedaDaCestinare] = useState(null);
+  const [clienteDaEliminare, setClienteDaEliminare] = useState(null);
+  const [schedaDaEliminare, setSchedaDaEliminare] = useState(null);
   const [confermaSvuotaCestino, setConfermaSvuotaCestino] = useState(false);
   const [svuotamentoCestino, setSvuotamentoCestino] = useState(false);
-  // Pop-up a comparsa pannello: M/F, Ordina e ogni conferma sul
-  // posto (cliente/scheda/messaggio/pesata/macro feedback/cestino)
-  // scompaiono premendo fuori, regola unica hook.
+  // Pop-up a comparsa pannello: M/F, Ordina e conferme riga
+  // (messaggio/pesata/macro feedback) scompaiono premendo fuori,
+  // regola unica hook. Le eliminazioni importanti sono centrali.
   useChiusuraClickFuori(() => {
     setSessoPopupId(null); setMenuOrdina(false);
-    setConfermaElimina(null); setConfermaEliminaCliente(null);
-    setConfermaEliminaDefinitiva(null); setConfermaSvuotaCestino(false);
     setConfermaEliminaMsg(null); setConfermaEliminaPesata(null);
     setConfermaEliminaMacroFeedback(null);
   });
@@ -672,7 +682,7 @@ export default function Coach() {
   const impostaStato = async (id, stato, registra = true) => {
     const cliente = clienti.find((c) => c.id === id);
     const { data: aggiornato, error } = await supabase.from('profiles').update({ stato }).eq('id', id).select('id, stato').maybeSingle();
-    if (error || !aggiornato || aggiornato.stato !== stato) setMessaggio(`Errore: ${error?.message || 'stato non aggiornato'}`);
+    if (error || !aggiornato || aggiornato.stato !== stato) mostraErrore(error || new Error('stato cambiato'), { esito: 'Stato cliente non aggiornato', ruolo: 'coach' });
     else {
       if (registra && cliente) registraAzione({ tipo: 'stato-cliente', etichetta: `stato di ${cliente.nome || cliente.email}`, clienteId: id, statoPrecedente: cliente.stato });
       setMessaggio(`Cliente ${stato === 'approved' ? 'approvato' : 'disattivato'}.`); carica();
@@ -681,9 +691,9 @@ export default function Coach() {
 
   const rinominaCliente = async (cliente) => {
     const nome = (nuovoNome[cliente.id] || '').trim();
-    if (!nome) { setMessaggio('Scrivi il nuovo nome.'); return; }
+    if (!nome) { setMessaggio('Nome non scritto. Scrivi il nuovo nome.', 'errore'); return; }
     const { data: aggiornato, error } = await supabase.from('profiles').update({ nome }).eq('id', cliente.id).select('id, nome').maybeSingle();
-    if (error || !aggiornato || aggiornato.nome !== nome) setMessaggio(`Errore: ${error?.message || 'nome non aggiornato'}`);
+    if (error || !aggiornato || aggiornato.nome !== nome) mostraErrore(error || new Error('stato cambiato'), { esito: 'Nome cliente non aggiornato', ruolo: 'coach' });
     else { setRinominaAperta({ ...rinominaAperta, [cliente.id]: false }); setMessaggio('Cliente rinominato.'); carica(); }
   };
 
@@ -706,7 +716,7 @@ export default function Coach() {
   // errore vero e rollback di profilo e schede già toccate.
   const cambiaSesso = async (cliente, schedeCliente, nuovo) => {
     const complete = await caricaTutteLeRighe(() => supabase.from('schede').select('*').eq('cliente_id', cliente.id).order('updated_at', { ascending: false }).order('id', { ascending: false }));
-    if (complete.error) { setMessaggio('Errore: sesso non aggiornato. Controlla la connessione e riprova.'); return; }
+    if (complete.error) { setMessaggio('Sesso non aggiornato. Controlla la connessione e riprova.', 'errore'); return; }
     const sessoPrima = cliente.sesso || null;
     const schedeToccate = [];
     let profiloToccato = false;
@@ -714,14 +724,14 @@ export default function Coach() {
       const { data: profiloAggiornato, error: erroreProfilo } = await supabase.from('profiles')
         .update({ sesso: nuovo }).eq('id', cliente.id).select('id, sesso').maybeSingle();
       if (erroreProfilo || !profiloAggiornato || profiloAggiornato.sesso !== nuovo) {
-        throw new Error(erroreProfilo?.message || 'profilo non aggiornato');
+        throw erroreProfilo || new Error('stato cambiato');
       }
       profiloToccato = true;
       for (const sch of complete.data || []) {
         const { data: aggiornata, error } = await supabase.from('schede')
           .update({ dati: { ...(sch.dati || {}), sesso: nuovo }, updated_at: new Date().toISOString() })
           .eq('id', sch.id).select('id').maybeSingle();
-        if (error || !aggiornata) throw new Error(error?.message || 'scheda non aggiornata');
+        if (error || !aggiornata) throw error || new Error('stato cambiato');
         schedeToccate.push(sch);
       }
     } catch (e) {
@@ -733,7 +743,7 @@ export default function Coach() {
       if (profiloToccato) {
         await supabase.from('profiles').update({ sesso: sessoPrima }).eq('id', cliente.id);
       }
-      setMessaggio(`Errore: sesso non aggiornato (${e.message}). Controlla la connessione e riprova.`);
+      mostraErrore(e, { esito: 'Sesso non aggiornato', ruolo: 'coach' });
       carica();
       return;
     }
@@ -743,14 +753,14 @@ export default function Coach() {
   const segnaDaSviluppare = async (cliente) => {
     const nuovo = !cliente.programmazione_da_sviluppare;
     const { data: aggiornato, error } = await supabase.from('profiles').update({ programmazione_da_sviluppare: nuovo }).eq('id', cliente.id).select('id, programmazione_da_sviluppare').maybeSingle();
-    if (error || !aggiornato || aggiornato.programmazione_da_sviluppare !== nuovo) setMessaggio(`Errore: ${error?.message || 'segno non aggiornato'}`);
+    if (error || !aggiornato || aggiornato.programmazione_da_sviluppare !== nuovo) mostraErrore(error || new Error('stato cambiato'), { esito: 'Segno non aggiornato', ruolo: 'coach' });
     else carica();
   };
 
   const reimpostaPassword = async (cliente) => {
     const pwd = nuovaPassword[cliente.id];
     if (!pwd || pwd.length < 8) {
-      setMessaggio('La nuova password deve avere almeno 8 caratteri.');
+      setMessaggio('Password non valida. Deve avere almeno 8 caratteri.', 'errore');
       return;
     }
     let res;
@@ -761,11 +771,11 @@ export default function Coach() {
         body: JSON.stringify({ userId: cliente.id, nuovaPassword: pwd }),
       });
     } catch (e) {
-      setMessaggio(`Errore: ${e.message || 'Sessione scaduta: accedi di nuovo.'}`);
+      mostraErrore(e, { esito: 'Password non reimpostata', ruolo: 'coach' });
       return;
     }
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) setMessaggio(`Errore: ${body.errore || 'impossibile reimpostare la password'}`);
+    if (!res.ok) mostraErrore(body.errore, { esito: 'Password non reimpostata', ruolo: 'coach' });
     else {
       setMessaggio(`Password di ${cliente.nome || cliente.email} reimpostata. Comunicala al cliente in privato (non via email automatica).`);
       setNuovaPassword({ ...nuovaPassword, [cliente.id]: '' });
@@ -774,7 +784,7 @@ export default function Coach() {
 
   const reimpostaPasswordSelezionato = () => {
     const cliente = clienti.find((c) => c.id === clienteResetId);
-    if (!cliente) { setMessaggio('Scegli il cliente.'); return; }
+    if (!cliente) { setMessaggio('Cliente non scelto. Scegli il cliente.', 'errore'); return; }
     reimpostaPassword(cliente);
   };
 
@@ -785,7 +795,7 @@ export default function Coach() {
       ? null
       : await caricaDettaglioCliente(cliente.id, { forza: true });
     const schedeDettaglio = dettaglio?.schede || schede.filter((x) => x.cliente_id === cliente.id);
-    if (schedeDettaglio.some((x) => x.__riepilogo)) { setMessaggio('Dettagli cliente non caricati. Controlla la connessione e riprova.'); return; }
+    if (schedeDettaglio.some((x) => x.__riepilogo)) { setMessaggio('Dettagli cliente non caricati. Controlla la connessione e riprova.', 'errore'); return; }
     const dati = nuovaSchedaVuota();
     dati.clienteNome = cliente.nome || cliente.email;
     // Precompila dalla programmazione più recente del cliente: solo sesso,
@@ -833,7 +843,7 @@ export default function Coach() {
       dati.giornateAlimentariMeta = giornateCanoniche.meta;
     }
     const { data, error } = await supabase.from('schede').insert({ cliente_id: cliente.id, dati }).select().single();
-    if (error) setMessaggio(`Errore: ${error.message}`);
+    if (error) mostraErrore(error, { esito: 'Nuova scheda non creata', ruolo: 'coach' });
     else router.replace(`/coach/scheda/${data.id}`);
   };
 
@@ -842,13 +852,13 @@ export default function Coach() {
   // definitivamente. Le schede cestinate non sono visibili al cliente.
   const eliminaScheda = async (schedaRiepilogo, registra = true) => {
     const scheda = await leggiSchedaCompleta(schedaRiepilogo);
-    if (!scheda) { setMessaggio('Errore: scheda non caricata. Controlla la connessione e riprova.'); return; }
-    if (scheda.dati?.cestinata) { setMessaggio('La scheda è già nel Cestino.'); setConfermaElimina(null); carica(); return; }
+    if (!scheda) { setMessaggio('Scheda non caricata. Controlla la connessione e riprova.', 'errore'); return; }
+    if (scheda.dati?.cestinata) { setMessaggio('La scheda è già nel Cestino.', 'info'); setSchedaDaCestinare(null); carica(); return; }
     const { data: aggiornata, error } = await supabase.from('schede').update({ dati: { ...(scheda.dati || {}), cestinata: true }, updated_at: new Date().toISOString() }).eq('id', scheda.id).select('id').maybeSingle();
-    if (error || !aggiornata) setMessaggio(`Errore: ${error?.message || 'scheda non spostata nel Cestino'}`);
+    if (error || !aggiornata) mostraErrore(error || new Error('stato cambiato'), { esito: 'Scheda non spostata nel Cestino', ruolo: 'coach' });
     else {
       if (registra) registraAzione({ tipo: 'cestina', etichetta: `cancellazione di ${scheda.dati?.clienteNome || 'scheda'}`, scheda });
-      setMessaggio('Scheda spostata nel Cestino. Puoi annullare con ↩ o ripristinarla dal Cestino.'); setConfermaElimina(null); carica();
+      setMessaggio('Scheda spostata nel Cestino. Puoi annullare con ↩ o ripristinarla dal Cestino.'); setSchedaDaCestinare(null); carica();
     }
   };
 
@@ -857,12 +867,12 @@ export default function Coach() {
   // Cestino o la scrittura fallisce, errore vero e lista riallineata.
   const ripristinaScheda = async (schedaRiepilogo, registra = true) => {
     const scheda = await leggiSchedaCompleta(schedaRiepilogo);
-    if (!scheda) { setMessaggio('Errore: scheda non caricata. Controlla la connessione e riprova.'); return; }
-    if (!scheda.dati?.cestinata) { setMessaggio('Errore: la scheda non è nel Cestino, niente da ripristinare.'); carica(); return; }
+    if (!scheda) { setMessaggio('Scheda non caricata. Controlla la connessione e riprova.', 'errore'); return; }
+    if (!scheda.dati?.cestinata) { setMessaggio('Scheda non ripristinata. La scheda non è nel Cestino: aggiorna la pagina e riprova.', 'errore'); carica(); return; }
     const dati = { ...(scheda.dati || {}) };
     delete dati.cestinata;
     const { data: aggiornata, error } = await supabase.from('schede').update({ dati, updated_at: new Date().toISOString() }).eq('id', scheda.id).select('id').maybeSingle();
-    if (error || !aggiornata) { setMessaggio(`Errore: ${error?.message || 'scheda non ripristinata'}`); carica(); }
+    if (error || !aggiornata) { mostraErrore(error || new Error('stato cambiato'), { esito: 'Scheda non ripristinata', ruolo: 'coach' }); carica(); }
     else {
       if (registra) registraAzione({ tipo: 'ripristina', etichetta: `ripristino di ${scheda.dati?.clienteNome || 'scheda'}`, scheda });
       setMessaggio('Scheda ripristinata.'); carica();
@@ -876,21 +886,21 @@ export default function Coach() {
   const eliminaDefinitivamente = async (id, registra = true, opzioni = {}) => {
     const scheda = await leggiSchedaCompleta({ id });
     if (!scheda) {
-      if (!opzioni.silenzioso) { setMessaggio('Errore: scheda non trovata sul server.'); setConfermaEliminaDefinitiva(null); carica(); }
+      if (!opzioni.silenzioso) { setMessaggio('Scheda non eliminata. I dati sono cambiati nel frattempo: aggiorna la pagina e riprova.', 'errore'); setSchedaDaEliminare(null); carica(); }
       return false;
     }
     if (!scheda.dati?.cestinata) {
-      if (!opzioni.silenzioso) { setMessaggio('Errore: la scheda non è nel Cestino, eliminazione definitiva annullata.'); setConfermaEliminaDefinitiva(null); carica(); }
+      if (!opzioni.silenzioso) { setMessaggio('Scheda non eliminata. La scheda non è nel Cestino: aggiorna la pagina e riprova.', 'errore'); setSchedaDaEliminare(null); carica(); }
       return false;
     }
     const { data: eliminate, error } = await supabase.from('schede').delete()
       .eq('id', id).eq('dati->>cestinata', 'true').select('id');
     if (error || !eliminate?.length) {
-      if (!opzioni.silenzioso) { setMessaggio(`Errore: ${error?.message || 'scheda non eliminata (stato cambiato nel frattempo)'}`); carica(); }
+      if (!opzioni.silenzioso) { mostraErrore(error || new Error('stato cambiato'), { esito: 'Scheda non eliminata', ruolo: 'coach' }); carica(); }
       return false;
     }
     if (registra && scheda) registraAzione({ tipo: 'elimina-definitiva', etichetta: `eliminazione definitiva di ${scheda.dati?.clienteNome || 'scheda'}`, scheda });
-    if (!opzioni.silenzioso) { setMessaggio('Scheda eliminata definitivamente.'); setConfermaEliminaDefinitiva(null); carica(); }
+    if (!opzioni.silenzioso) { setMessaggio('Scheda eliminata definitivamente.'); setSchedaDaEliminare(null); carica(); }
     return true;
   };
 
@@ -906,14 +916,14 @@ export default function Coach() {
       // schermata si riallinea con carica().
       if (ultima.tipo === 'cestina' || ultima.tipo === 'ripristina') {
         const fresca = await leggiSchedaCompleta({ id: ultima.scheda.id });
-        if (!fresca) throw new Error('scheda non trovata sul server');
+        if (!fresca) throw new Error('stato cambiato');
         const dati = { ...(fresca.dati || {}) };
         if (ultima.tipo === 'cestina') delete dati.cestinata;
         else dati.cestinata = true;
         const { data: aggiornata, error } = await supabase.from('schede')
           .update({ dati, updated_at: new Date().toISOString() }).eq('id', ultima.scheda.id)
           .select('id').maybeSingle();
-        if (error || !aggiornata) throw new Error(error?.message || 'scheda non aggiornata');
+        if (error || !aggiornata) throw error || new Error('stato cambiato');
         setMessaggio(ultima.tipo === 'cestina'
           ? 'Operazione annullata: scheda tornata dov\'era.'
           : 'Operazione annullata: scheda rimessa nel Cestino.');
@@ -921,21 +931,21 @@ export default function Coach() {
         const { data: inserita, error } = await supabase.from('schede')
           .insert({ id: ultima.scheda.id, cliente_id: ultima.scheda.cliente_id, dati: ultima.scheda.dati })
           .select('id').maybeSingle();
-        if (error || !inserita) throw new Error(error?.message || 'scheda non ripristinata');
+        if (error || !inserita) throw error || new Error('stato cambiato');
         setMessaggio('Operazione annullata: scheda ripristinata dal Cestino.');
       } else if (ultima.tipo === 'stato-cliente') {
         const { data: aggiornato, error } = await supabase.from('profiles')
           .update({ stato: ultima.statoPrecedente }).eq('id', ultima.clienteId)
           .select('id, stato').maybeSingle();
         if (error || !aggiornato || aggiornato.stato !== ultima.statoPrecedente) {
-          throw new Error(error?.message || 'stato non aggiornato');
+          throw error || new Error('stato cambiato');
         }
         setMessaggio('Operazione annullata.');
       }
       setCronologia((c) => c.slice(1));
       carica();
     } catch (e) {
-      setMessaggio(`Errore nell'annullamento: ${e.message}`);
+      mostraErrore(e, { esito: 'Annullamento non riuscito', ruolo: 'coach' });
       carica();
     }
   };
@@ -950,19 +960,19 @@ export default function Coach() {
         body: JSON.stringify({ userId: cliente.id }),
       });
     } catch (e) {
-      if (!opzioni.silenzioso) setMessaggio(`Errore: ${e.message || 'Sessione scaduta: accedi di nuovo.'}`);
+      if (!opzioni.silenzioso) mostraErrore(e, { esito: 'Cliente non eliminato', ruolo: 'coach' });
       return false;
     }
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) { if (!opzioni.silenzioso) setMessaggio(`Errore: ${body.errore || 'impossibile eliminare il cliente'}`); return false; }
-    if (!opzioni.silenzioso) { setMessaggio(`Cliente ${cliente.nome || cliente.email} eliminato.`); setConfermaEliminaCliente(null); carica(); }
+    if (!res.ok) { if (!opzioni.silenzioso) mostraErrore(body.errore, { esito: 'Cliente non eliminato', ruolo: 'coach' }); return false; }
+    if (!opzioni.silenzioso) { setMessaggio(`Cliente ${cliente.nome || cliente.email} eliminato.`); setClienteDaEliminare(null); setClienteDaCestinare(null); carica(); }
     return true;
   };
 
   // Svuota tutto il Cestino (non solo ciò che è visibile con la ricerca):
   // prima i clienti cestinati, eliminati definitivamente con la rotta
   // sicura esistente, poi le schede cestinate rimaste. Parte solo dalla
-  // conferma sul posto Annulla / Elimina tutto.
+  // conferma centrale Annulla / Elimina.
   const svuotaCestino = async () => {
     if (svuotamentoCestino) return;
     setSvuotamentoCestino(true);
@@ -974,7 +984,7 @@ export default function Coach() {
     ]);
     if (profiliFreschi.error || schedeFresche.error) {
       setSvuotamentoCestino(false);
-      setMessaggio('Errore: Cestino non ricontrollato sul server. Controlla la connessione e riprova.');
+      setMessaggio('Cestino non svuotato. Controlla la connessione e riprova.', 'errore');
       return;
     }
     const clientiDaEliminare = (profiliFreschi.data || []).filter((c) => c.ruolo === 'cliente' && String(c.stato || '').startsWith('trashed'));
@@ -982,7 +992,7 @@ export default function Coach() {
     if (clientiDaEliminare.length === 0 && schedeDaEliminare.length === 0) {
       setSvuotamentoCestino(false);
       setConfermaSvuotaCestino(false);
-      setMessaggio('Il Cestino è già vuoto.');
+      setMessaggio('Il Cestino è già vuoto.', 'info');
       carica();
       return;
     }
@@ -995,9 +1005,9 @@ export default function Coach() {
     }
     setSvuotamentoCestino(false);
     setConfermaSvuotaCestino(false);
-    setConfermaEliminaCliente(null);
-    setConfermaEliminaDefinitiva(null);
-    setMessaggio(errori.length > 0 ? `Cestino svuotato solo in parte: non eliminati ${errori.join(', ')}.` : 'Cestino svuotato definitivamente.');
+    setClienteDaEliminare(null); setClienteDaCestinare(null);
+    setSchedaDaEliminare(null);
+    setMessaggio(errori.length > 0 ? `Cestino svuotato solo in parte. Non eliminati: ${errori.join(', ')}. Riprova.` : 'Cestino svuotato definitivamente.', errori.length > 0 ? 'errore' : 'ok');
     carica();
   };
 
@@ -1008,14 +1018,14 @@ export default function Coach() {
     if (!cliente || cliente.ruolo === 'coach' || String(cliente.stato || '').startsWith('trashed')) return;
     const statoCestino = `trashed:${cliente.stato || 'approved'}`;
     const { data: aggiornato, error } = await supabase.from('profiles').update({ stato: statoCestino }).eq('id', cliente.id).select('id, stato').maybeSingle();
-    if (error || !aggiornato || aggiornato.stato !== statoCestino) setMessaggio(`Errore: ${error?.message || 'cliente non spostato nel Cestino'}`);
-    else { setMessaggio(`Cliente ${cliente.nome || cliente.email} spostato nel Cestino.`); setConfermaEliminaCliente(null); carica(); }
+    if (error || !aggiornato || aggiornato.stato !== statoCestino) mostraErrore(error || new Error('stato cambiato'), { esito: 'Cliente non spostato nel Cestino', ruolo: 'coach' });
+    else { setMessaggio(`Cliente ${cliente.nome || cliente.email} spostato nel Cestino.`); setClienteDaEliminare(null); setClienteDaCestinare(null); carica(); }
   };
 
   const ripristinaCliente = async (cliente) => {
     const precedente = String(cliente.stato || '').split(':')[1] || 'approved';
     const { data: aggiornato, error } = await supabase.from('profiles').update({ stato: precedente }).eq('id', cliente.id).select('id, stato').maybeSingle();
-    if (error || !aggiornato || aggiornato.stato !== precedente) setMessaggio(`Errore: ${error?.message || 'cliente non ripristinato'}`);
+    if (error || !aggiornato || aggiornato.stato !== precedente) mostraErrore(error || new Error('stato cambiato'), { esito: 'Cliente non ripristinato', ruolo: 'coach' });
     else { setMessaggio(`Cliente ${cliente.nome || cliente.email} ripristinato.`); carica(); }
   };
 
@@ -1024,7 +1034,7 @@ export default function Coach() {
     const testo = bozza.trim();
     if (!testo || inviiChatRef.current[clienteId]) return;
     if (messaggioChatTroppoLungo(bozza)) {
-      setChatErrore((correnti) => ({ ...correnti, [clienteId]: ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO }));
+      mostraAvviso(ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO, 'errore');
       return;
     }
     inviiChatRef.current[clienteId] = true;
@@ -1033,7 +1043,6 @@ export default function Coach() {
     // l'eventuale errore compariva solo in cima al pannello, fuori
     // schermo rispetto alla chat aperta ("clicco Invia e non parte").
     setChatInInvio((correnti) => ({ ...correnti, [clienteId]: true }));
-    setChatErrore((correnti) => ({ ...correnti, [clienteId]: '' }));
     // Chiave idempotenza stabile per questa bozza: timeout, rete
     // caduta o riprova manuale riusano la stessa chiave e il server
     // ritrova lo stesso messaggio/esito push. Niente più ripiego
@@ -1071,7 +1080,7 @@ export default function Coach() {
       }
       if (!risposta.ok) {
         // Bozza e chiave restano: riprovare non duplica.
-        setChatErrore((correnti) => ({ ...correnti, [clienteId]: dati.errore || 'Invio non riuscito. Riprova.' }));
+        mostraErrore(dati.errore, { esito: 'Invio non riuscito', ruolo: 'coach' });
         return;
       }
       delete chiaviChatRef.current[clienteId];
@@ -1080,13 +1089,13 @@ export default function Coach() {
       const push = dati?.push;
       if (push && !push.inviate) {
         const motivo = motivoPushNonConsegnata(push.motivo);
-        setChatErrore((correnti) => ({ ...correnti, [clienteId]: `Messaggio salvato in chat, ma banner non consegnato: ${motivo}.` }));
+        mostraAvviso(`Messaggio salvato in chat, ma banner non consegnato. ${motivo}`, 'errore');
       }
       carica();
     } catch (e) {
       // Rete/timeout/auth: bozza e chiave conservate, nessun inserimento
       // diretto duplicabile. Riprovare riusa la stessa chiave.
-      setChatErrore((correnti) => ({ ...correnti, [clienteId]: e?.message || 'Invio non riuscito. Riprova: il messaggio non verrà duplicato.' }));
+      mostraErrore(e, { esito: 'Invio non riuscito', ruolo: 'coach' });
     } finally {
       inviiChatRef.current[clienteId] = false;
       setChatInInvio((correnti) => ({ ...correnti, [clienteId]: false }));
@@ -1099,7 +1108,7 @@ export default function Coach() {
   // da qui perché sono nella cronologia dei check.
   const eliminaMessaggio = async (id) => {
     const { error } = await supabase.from('messaggi').delete().eq('id', id);
-    if (error) setMessaggio(`Errore: ${error.message}`);
+    if (error) mostraErrore(error, { esito: 'Messaggio non eliminato', ruolo: 'coach' });
     else { setConfermaEliminaMsg(null); carica(); }
   };
 
@@ -1107,13 +1116,13 @@ export default function Coach() {
   const eliminaMacroFeedback = async (scheda, idx) => {
     const dati = { ...scheda.dati, feedbackMacro: (scheda.dati?.feedbackMacro || []).filter((_, j) => j !== idx) };
     const { error } = await supabase.from('schede').update({ dati, updated_at: new Date().toISOString() }).eq('id', scheda.id);
-    if (error) setMessaggio(`Errore: ${error.message}`);
+    if (error) mostraErrore(error, { esito: 'Macro feedback non eliminato', ruolo: 'coach' });
     else { setConfermaEliminaMacroFeedback(null); carica(); }
   };
 
   const eliminaPesata = async (id) => {
     const { error } = await supabase.from('checks').delete().eq('id', id);
-    if (error) setMessaggio(`Errore: ${error.message}`);
+    if (error) mostraErrore(error, { esito: 'Pesata non eliminata', ruolo: 'coach' });
     else { setConfermaEliminaPesata(null); carica(); }
   };
 
@@ -1173,7 +1182,7 @@ export default function Coach() {
   // riga storico salvata. Prossimo check attivo/passato, scheda
   // e notifiche mai toccati; non ricompare al refresh.
   const eliminaOmbraCalendario = async (ombra) => {
-    if (!ombra?.data || !ombra?.nome_calendario) return { ok: false, messaggio: 'Errore: ombra non valida.' };
+    if (!ombra?.data || !ombra?.nome_calendario) return { ok: false, messaggio: 'Storico non eliminato. Aggiorna la pagina e riprova.' };
     const tombstone = {
       cliente_id: ombra.cliente_id || null,
       nome_calendario: ombra.nome_calendario,
@@ -1185,13 +1194,13 @@ export default function Coach() {
       .insert(tombstone)
       .select('*')
       .maybeSingle();
-    if (error && error.code !== '23505') return { ok: false, messaggio: `Errore: ombra non eliminata (${error.code || 'errore'}: ${error.message}).` };
+    if (error && error.code !== '23505') return { ok: false, messaggio: traduciErroreCoach(error, 'Storico non eliminato') };
     if (!ombra.derivata && ombra.id) {
       const { error: erroreStorico } = await supabase
         .from('storico_appuntamenti_calendario_coach')
         .delete()
         .eq('id', ombra.id);
-      if (erroreStorico) return { ok: false, messaggio: `Errore: ombra non eliminata (${erroreStorico.code || 'errore'}: ${erroreStorico.message}).` };
+      if (erroreStorico) return { ok: false, messaggio: traduciErroreCoach(erroreStorico, 'Storico non eliminato') };
       setStoricoAppuntamenti((attuali) => attuali.filter((r) => r.id !== ombra.id));
     }
     setOmbreCancellate((attuali) => [...attuali, inserita || tombstone]);
@@ -1230,7 +1239,7 @@ export default function Coach() {
   const salvaCheckCalendario = async (voce, prossimoCheck) => {
     const esito = await salvaAppuntamentoCalendarioCoach({ supabase, voce, prossimoCheck });
     if (esito.ok) applicaEsitoCalendario(esito);
-    setMessaggio(esito.messaggio);
+    setMessaggio(esito.messaggio, esito.ok ? 'ok' : 'errore');
     if (esito.ok) ricaricaStoricoCalendario();
     return esito;
   };
@@ -1243,15 +1252,15 @@ export default function Coach() {
     const prossimoCheck = { data: appuntamento?.data || '', ora: appuntamento?.ora || '' };
     if (!rigaManuale?.id || rigaManuale.cliente_id || !voce?.cliente?.id
       || !dataIsoValida(prossimoCheck.data) || !oraValida(prossimoCheck.ora)) {
-      const messaggio = 'Errore: appuntamento non associato. Dati appuntamento/cliente non validi.';
-      setMessaggio(messaggio);
+      const messaggio = 'Appuntamento non associato. Controlla data, orario e cliente, poi riprova.';
+      setMessaggio(messaggio, 'errore');
       return { ok: false, messaggio };
     }
     const esito = await salvaAppuntamentoCalendarioCoach({ supabase, voce, prossimoCheck });
     if (!esito.ok) {
       const messaggio = esito.messaggio.replace('appuntamento non salvato', 'appuntamento non associato');
-      setMessaggio(messaggio);
-      return { ok: false, messaggio, dettaglio: esito.dettaglio || '' };
+      setMessaggio(messaggio, 'errore');
+      return { ok: false, messaggio };
     }
     applicaEsitoCalendario(esito);
     const { error } = await supabase
@@ -1259,7 +1268,8 @@ export default function Coach() {
       .delete()
       .eq('id', rigaManuale.id);
     if (error) {
-      setMessaggio(`Appuntamento associato al cliente; elimina a mano il nome rimasto nel calendario (${error.code || 'errore'}: ${error.message}).`);
+      console.error('Errore tecnico:', error.code || '', error.message || '');
+      setMessaggio('Appuntamento associato al cliente. Elimina a mano il nome rimasto nel calendario.', 'errore');
       ricaricaStoricoCalendario();
       return { ok: true, messaggio: 'Appuntamento associato al cliente.' };
     }
@@ -1303,7 +1313,7 @@ export default function Coach() {
     return true;
   };
 
-  if (caricamento) return <p className="caricamento-pagina">Caricamento…</p>;
+  if (caricamento) return <CaricamentoPagina />;
 
   // Indici leggeri per cliente: niente scansioni complete ripetute
   // per ogni riga del pannello.
@@ -1396,7 +1406,7 @@ export default function Coach() {
     const nuoviMacro = montato ? macroNonVisti(mieiMacroCronologici, macroVisti[cliente.id]).length : 0;
     const macroAnteprimaNuovi = macroNonVisti(mieiMacroCronologici, macroAnteprimaVisti[cliente.id]);
     const novita = [
-      ...mieiCheck.filter((k) => !k.letto && k.peso != null).map((k) => ({ id: `p-${k.id}`, testo: `Peso aggiornato: ${k.peso} kg`, data: k.created_at })),
+      ...mieiCheck.filter((k) => !k.letto && k.peso != null).map((k) => ({ id: `p-${k.id}`, testo: `Peso aggiornato: ${formattaNumero(k.peso, 1)} kg`, data: k.created_at })),
       ...mieiCheck.filter((k) => !k.letto && k.note).map((k) => ({ id: `n-${k.id}`, testo: k.note, data: k.created_at })),
       ...mieiMessaggi.filter((m) => m.autore === 'cliente' && !m.letto).map((m) => ({ id: `m-${m.id}`, testo: m.testo, data: m.created_at })),
       ...macroAnteprimaNuovi.map((f) => ({ id: `mf-${f.chiave}`, tipo: 'macro', testo: `Macro feedback: ${f.testo}`, data: f.scheda.updated_at || f.scheda.created_at || new Date(0).toISOString() })),
@@ -1407,30 +1417,15 @@ export default function Coach() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
             <button type="button" onClick={() => segnaDaSviluppare(cliente)} title={cliente.programmazione_da_sviluppare ? 'Programmazione da sviluppare: tocca per togliere il segno' : 'Segna: programmazione da sviluppare'} aria-label="Programmazione da sviluppare" style={{ width: 13, height: 13, minWidth: 13, minHeight: 13, padding: 0, borderRadius: 3, border: cliente.programmazione_da_sviluppare ? '2px solid #4d0000' : '2px solid #888', background: cliente.programmazione_da_sviluppare ? GRADIENTE_BORDEAUX : '#fff', color: '#fff', fontSize: 9, fontWeight: 700, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>{cliente.programmazione_da_sviluppare ? '✓' : ''}</button>
             <button type="button" onClick={() => apriChiudiSezione(cliente)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: cliente.programmazione_da_sviluppare ? '#4d0000' : cliente.stato === 'pending' ? '#888' : '#000' }}>
-              {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <span title="Online adesso" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: '#22c55e', marginRight: 5, verticalAlign: 'middle' }} />} {cliente.nome || cliente.email} ({mieSchede.length}){nuoviCheck > 0 && <span style={{ display: 'inline-block', background: '#F2F2F2', color: '#000', borderRadius: 999, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviCheck} {nuoviCheck === 1 ? 'nuovo' : 'nuovi'}</span>}
+              {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <PallinoStato stato="ok" titolo="Online adesso" style={{ marginRight: 5 }} />} {cliente.nome || cliente.email} ({mieSchede.length})<BadgeConteggio numero={nuoviCheck} />
             </button>
           </div>
-          <div data-popup-sul-posto style={{ position: 'relative' }}>
-            <button type="button" onClick={(e) => { setAncoraSesso(e.currentTarget); setSessoPopupId(sessoPopupId === cliente.id ? null : cliente.id); }} title="Cambia sesso M/F" aria-label="Cambia sesso M/F" aria-expanded={sessoPopupId === cliente.id} style={{ background: sessoPopupId === cliente.id ? '#fff' : 'none', border: 'none', borderRadius: 6, boxShadow: sessoPopupId === cliente.id ? 'inset 0 0 0 1px #4d0000' : 'none', padding: '0 4px', fontSize: 13, fontWeight: 700, color: sessoPopupId === cliente.id ? '#4d0000' : '#888', cursor: 'pointer' }}>{(cliente.sesso || mieSchede[0]?.dati?.sesso) === 'Donna' ? 'F' : 'M'}</button>
-            {sessoPopupId === cliente.id && (
-              <PopupSulPosto contesto="coach" ancora={ancoraSesso} allineamento="destra" scarto={4} stile={{ ...STILE_POPUP_MENU_COACH, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                {['Uomo', 'Donna'].map((sx) => {
-                  const selezionato = (cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo') === sx;
-                  return (
-                  <button key={sx} type="button" aria-pressed={selezionato} onClick={() => cambiaSesso(cliente, mieSchede, sx)} style={{ ...stileOpzioneMenuCoach(selezionato), display: 'block', width: 44, fontSize: 13, fontWeight: 800 }}>{sx === 'Donna' ? 'F' : 'M'}</button>
-                  );
-                })}
-              </PopupSulPosto>
-            )}
-          </div>
+          <SceltaDue valore={(cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo')} opzioni={[{ valore: 'Uomo', etichetta: 'M' }, { valore: 'Donna', etichetta: 'F' }]} onScegli={(sx) => cambiaSesso(cliente, mieSchede, sx)} ariaLabel="Cambia sesso M/F" stileTasto={{ minWidth: 32, height: 26, minHeight: 26, padding: '0 6px', fontSize: 12 }} />
         </div>
         {!aperta && novita.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 8 }}>
             {novita.map((n) => (
-              <div key={n.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#F2F2F2', border: '1px solid #D8D8D8', color: '#000', borderRadius: 10, padding: '6px 9px', fontSize: 12, lineHeight: 1.25 }}>
-                <div><TestoMessaggioChat testo={n.testo} coloreEvidenziazione="#4d0000" /></div>
-                <div style={{ fontSize: 9, color: '#888', marginTop: 2, textAlign: 'right' }}>{new Date(n.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
-              </div>
+              <BollaChat key={n.id} proprio={false} testo={n.testo} data={n.data} />
             ))}
           </div>
         )}
@@ -1442,27 +1437,22 @@ export default function Coach() {
                   <p className="etichetta">{dettaglio.errore}</p>
                   <button type="button" className="btn secondario" onClick={() => caricaDettaglioCliente(cliente.id, { forza: true })}>Riprova</button>
                 </div>
-              ) : <p className="etichetta">Caricamento dettagli…</p>}
+              ) : <CaricamentoSezione />}
             </div>
           ) : (
           <div className="dettaglio-cliente" style={{ marginTop: 8 }}>
             <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
               <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}>
                 {cliente.stato === 'disabled' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Riattiva</button>}
-                <button className="btn secondario btn-nuova-coach" onClick={() => nuovaScheda(cliente)}>+ Nuova</button>
+                <TastoAggiungi onClick={() => nuovaScheda(cliente)}>+ Nuova</TastoAggiungi>
               </div>
               <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'flex-end', marginLeft: 'auto' }}>
                 <button type="button" className="btn secondario" onClick={() => { setRinominaAperta({ ...rinominaAperta, [cliente.id]: !rinominaAperta[cliente.id] }); setNuovoNome({ ...nuovoNome, [cliente.id]: cliente.nome || '' }); }}>Rinomina</button>
                 {cliente.stato === 'pending' && <button className="btn" onClick={() => impostaStato(cliente.id, 'approved')}>Approva</button>}
                 {cliente.stato === 'approved' && <button className="btn secondario" onClick={() => impostaStato(cliente.id, 'disabled')}>Disattiva</button>}
-                {cliente.ruolo !== 'coach' && (confermaEliminaCliente === cliente.id ? (
-                  <span data-popup-sul-posto style={{ display: 'flex', gap: 5 }}>
-                    <button type="button" className="btn pericolo" onClick={() => spostaClienteCestino(cliente)}>→ Cestino</button>
-                    <button type="button" className="btn secondario" onClick={() => setConfermaEliminaCliente(null)}>Annulla</button>
-                  </span>
-                ) : (
-                  <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaCliente(cliente.id)}>Elimina</button>
-                ))}
+                {cliente.ruolo !== 'coach' && (
+                  <button type="button" className="btn pericolo" onClick={() => setClienteDaCestinare(cliente)}>Elimina</button>
+                )}
               </div>
             </div>
             {rinominaAperta[cliente.id] && (
@@ -1471,7 +1461,7 @@ export default function Coach() {
                 <button type="button" className="btn" onClick={() => rinominaCliente(cliente)} aria-label="Conferma rinomina" style={{ height: 31, minHeight: 31, padding: '3px 10px', fontSize: 12, flexShrink: 0 }}>✓</button>
               </div>
             )}
-            {mieSchede.length === 0 && <p className="etichetta">Nessuna scheda.</p>}
+            {mieSchede.length === 0 && <StatoVuoto>Nessuna scheda.</StatoVuoto>}
             {mieSchede.map((s) => (
               <div key={s.id} style={{ marginBottom: 8 }}>
                 <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap', justifyContent: 'space-between' }}>
@@ -1480,12 +1470,7 @@ export default function Coach() {
                     <span style={{ fontSize: 12, fontWeight: 700 }}>{formattaData(s.dati?.dataScheda)}</span>
                   </div>
                   <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
-                    {confermaElimina === s.id ? (
-                      <span data-popup-sul-posto style={{ display: 'flex', gap: 5 }}><button type="button" className="btn pericolo" onClick={() => eliminaScheda(s)}>→ Cestino</button>
-                      <button type="button" className="btn secondario" onClick={() => setConfermaElimina(null)}>Annulla</button></span>
-                    ) : (
-                      <button type="button" className="btn pericolo" onClick={() => setConfermaElimina(s.id)}>Elimina</button>
-                    )}
+                    <button type="button" className="btn pericolo" onClick={() => setSchedaDaCestinare(s)}>Elimina</button>
                   </div>
                 </div>
               </div>
@@ -1495,63 +1480,50 @@ export default function Coach() {
             </button>
             <Tendina aperto={!!chatAperte[cliente.id]}>
               <div style={{ background: '#F2F2F2', border: '1px solid #D8D8D8', borderRadius: 10, padding: 8 }}>
-                {mieiThread.length === 0 && <p className="etichetta">Nessun messaggio.</p>}
+                {mieiThread.length === 0 && <StatoVuotoChat />}
                 {mieiThread.length > 0 && (
                   <div ref={(el) => { threadRefs.current[cliente.id] = el; }} style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6, maxHeight: 220, overflowY: 'auto' }}>
                     {mieiThread.map((msg) => (
-                      <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? GRADIENTE_BORDEAUX : '#D8D8D8', color: msg.lato === 'coach' ? '#fff' : '#000', borderRadius: 10, padding: '6px 9px', fontSize: 11, lineHeight: 1.25 }}>
-                        <div><TestoMessaggioChat testo={msg.testo} coloreEvidenziazione={msg.lato === 'coach' ? '#fff' : '#4d0000'} /></div>
-                        <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end', marginTop: msg.lato === 'coach' ? 2 : 1, lineHeight: 1 }}>
-                          {msg.id.startsWith('m-') && (
-                            confermaEliminaMsg === msg.id ? (
-                              <span data-popup-sul-posto style={{ order: 2 }}>
-                                <button type="button" onClick={() => eliminaMessaggio(msg.id.slice(2))} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, fontWeight: 700, textDecoration: 'underline', color: msg.lato === 'coach' ? '#fff' : '#000' }}>Elimina</button>{' '}
-                                <button type="button" onClick={() => setConfermaEliminaMsg(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, color: msg.lato === 'coach' ? '#D8D8D8' : '#555' }}>Annulla</button>
-                              </span>
-                            ) : (
-                              <button type="button" onClick={() => setConfermaEliminaMsg(msg.id)} aria-label="Elimina messaggio" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 800, lineHeight: 1, order: 2, color: msg.lato === 'coach' ? '#fff' : '#000' }}>✕</button>
-                            )
-                          )}
-                          <span style={{ fontSize: 9, color: msg.lato === 'coach' ? '#D8D8D8' : '#555', order: 1 }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
-                        </div>
-                      </div>
+                      <BollaChat
+                        key={msg.id}
+                        proprio={msg.lato === 'coach'}
+                        testo={msg.testo}
+                        data={msg.data}
+                        azioneElimina={msg.id.startsWith('m-') ? (
+                          confermaEliminaMsg === msg.id ? (
+                            <ConfermaEliminaRiga dimensione={10} suBordeaux={msg.lato === 'coach'} style={{ order: 2 }} onElimina={() => eliminaMessaggio(msg.id.slice(2))} onAnnulla={() => setConfermaEliminaMsg(null)} />
+                          ) : (
+                            <TastoX variante="compatta" suBordeaux={msg.lato === 'coach'} onClick={() => setConfermaEliminaMsg(msg.id)} aria-label="Elimina messaggio" style={{ padding: 0, order: 2 }} />
+                          )
+                        ) : null}
+                      />
                     ))}
                   </div>
                 )}
-                <form onSubmit={(e) => { e.preventDefault(); inviaChat(cliente.id); }} style={{ display: 'flex', gap: 5, alignItems: 'flex-start', marginBottom: 6 }}>
-                  <div style={{ flex: 1 }}>
-                    <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); inviaChat(cliente.id); } }} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ width: '100%', boxSizing: 'border-box', padding: '3px 6px', fontSize: 12, minHeight: 31, color: '#000' }} />
-                    <ContatoreMessaggioChat testo={chatDraft[cliente.id] || ''} />
-                  </div>
-                  <button type="submit" className="btn" data-bounce="1" disabled={!!chatInInvio[cliente.id] || messaggioChatTroppoLungo(chatDraft[cliente.id] || '')} style={{ height: 26, minHeight: 26, padding: '3px 8px', fontSize: 11 }}>{chatInInvio[cliente.id] ? 'Invio…' : 'Invia'}</button>
-                </form>
-                {chatErrore[cliente.id] && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginBottom: 6 }}>{chatErrore[cliente.id]}</div>}
+                <CampoInvioChat valore={chatDraft[cliente.id] || ''} onChange={(testo) => setChatDraft({ ...chatDraft, [cliente.id]: testo })} onInvia={() => inviaChat(cliente.id)} invioInCorso={!!chatInInvio[cliente.id]} style={{ marginTop: mieiThread.length === 0 ? 6 : 0, marginBottom: 6 }} />
               </div>
             </Tendina>
             <button type="button" onClick={() => setPesiAperti({ ...pesiAperti, [cliente.id]: !pesiAperti[cliente.id] })} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
               <span style={{ fontSize: 13, fontWeight: 700 }}>{pesiAperti[cliente.id] ? '▾' : '▸'} Pesi inviati</span>
             </button>
             <Tendina aperto={!!pesiAperti[cliente.id]}>
-            {mieiPesi.length === 0 && <p className="etichetta">Nessun peso inviato.</p>}
+            {mieiPesi.length === 0 && <StatoVuoto>Nessun peso inviato.</StatoVuoto>}
             {mieiPesi.map((k) => (
               <div key={k.id} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2, background: k.letto ? 'transparent' : '#F2F2F2', color: '#000', padding: '2px 4px', borderRadius: 6, fontSize: 12, lineHeight: 1.2 }}>
-                <span style={{ flex: 1, minWidth: 0 }}><strong>{new Date(k.created_at).toLocaleString('it-IT')}</strong> — Peso: {k.peso} kg</span>
+                <span style={{ flex: 1, minWidth: 0 }}><strong>{formattaDataOra(k.created_at)}</strong> — Peso: {formattaNumero(k.peso, 1)} kg</span>
                 {confermaEliminaPesata === k.id ? (
-                  <span data-popup-sul-posto style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <button type="button" onClick={() => eliminaPesata(k.id)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 700, textDecoration: 'underline', color: '#4d0000' }}>Conferma elimina</button>
-                    <button type="button" onClick={() => setConfermaEliminaPesata(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, color: '#555' }}>Annulla</button>
-                  </span>
+                  <ConfermaEliminaRiga onElimina={() => eliminaPesata(k.id)} onAnnulla={() => setConfermaEliminaPesata(null)} />
                 ) : (
-                  <button type="button" aria-label="Elimina pesata" title="Elimina pesata" onClick={() => setConfermaEliminaPesata(k.id)} style={{ background: 'none', border: 'none', padding: '0 2px', cursor: 'pointer', fontSize: 15, fontWeight: 700, lineHeight: 1, color: '#4d0000' }}>×</button>
+                  <TastoX aria-label="Elimina pesata" title="Elimina pesata" onClick={() => setConfermaEliminaPesata(k.id)} />
                 )}
               </div>
             ))}
             </Tendina>
             <button type="button" onClick={() => { const aprendo = !macroAperti[cliente.id]; setMacroAperti({ ...macroAperti, [cliente.id]: aprendo }); if (aprendo) { const visti = { ...macroVisti, [cliente.id]: mieiMacro.map((f) => f.chiave) }; setMacroVisti(visti); try { window.localStorage.setItem('macro-feedback-visti', JSON.stringify(visti)); } catch (e) {} const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: mieiMacro.map((f) => f.chiave) }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {} } }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>{macroAperti[cliente.id] ? '▾' : '▸'} Macro feedback{nuoviMacro > 0 && <span style={{ display: 'inline-block', background: '#F2F2F2', color: '#000', borderRadius: 999, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviMacro} {nuoviMacro === 1 ? 'nuovo' : 'nuovi'}</span>}</span>
+              <span style={{ fontSize: 13, fontWeight: 700 }}>{macroAperti[cliente.id] ? '▾' : '▸'} Macro feedback<BadgeConteggio numero={nuoviMacro} /></span>
             </button>
             <Tendina aperto={!!macroAperti[cliente.id]}>
-              {mieiMacro.length === 0 && <p className="etichetta">Nessun macro feedback.</p>}
+              {mieiMacro.length === 0 && <StatoVuoto>Nessun macro feedback.</StatoVuoto>}
               {[...mieiMacroCronologici].reverse().map((f) => {
                 const macro = macroFeedbackPannello(f.scheda);
                 const parti = partiFeedbackMacro(f.testo);
@@ -1559,19 +1531,16 @@ export default function Coach() {
                   <div key={f.chiave} style={{ display: 'flex', alignItems: 'flex-start', gap: 6, marginBottom: 8, color: '#000', fontSize: 12, lineHeight: 1.25 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div>
-                        <strong style={{ color: '#4d0000' }}>s{f.settimana ?? '—'}</strong>{' '}
+                        <strong style={{ color: '#4d0000' }}>s{f.settimana ?? '—'}</strong>{formattaDataOra(f.dataOra) ? ` · ${formattaDataOra(f.dataOra)}` : ''}{' '}
                         {parti.fame !== null && <><strong>F</strong> {parti.fame}/10{' · '}</>}
                         <strong>K</strong>{macro.k}{' '}<strong>C</strong>{macro.c}{' '}<strong>P</strong>{macro.p}{' '}<strong>G</strong>{macro.g}{macro.media ? ' (M)' : ''}
                       </div>
                       {parti.commento && <div style={{ marginLeft: 28, color: '#555', fontSize: 11, lineHeight: 1.25, whiteSpace: 'pre-wrap' }}>{parti.commento}</div>}
                     </div>
                     {confermaEliminaMacroFeedback === f.chiave ? (
-                      <span data-popup-sul-posto style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
-                        <button type="button" onClick={() => eliminaMacroFeedback(f.scheda, f.idx)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 700, textDecoration: 'underline', color: '#4d0000', whiteSpace: 'nowrap' }}>Conferma elimina</button>
-                        <button type="button" onClick={() => setConfermaEliminaMacroFeedback(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, color: '#555' }}>Annulla</button>
-                      </span>
+                      <ConfermaEliminaRiga onElimina={() => eliminaMacroFeedback(f.scheda, f.idx)} onAnnulla={() => setConfermaEliminaMacroFeedback(null)} />
                     ) : (
-                      <button type="button" aria-label="Elimina macro feedback" title="Elimina macro feedback" onClick={() => setConfermaEliminaMacroFeedback(f.chiave)} style={{ background: 'none', border: 'none', padding: '0 2px', cursor: 'pointer', fontSize: 15, fontWeight: 700, lineHeight: 1, color: '#4d0000' }}>×</button>
+                      <TastoX aria-label="Elimina macro feedback" title="Elimina macro feedback" onClick={() => setConfermaEliminaMacroFeedback(f.chiave)} />
                     )}
                   </div>
                 );
@@ -1587,7 +1556,7 @@ export default function Coach() {
   return (
     <div className="pannello-coach">
       <FiligranaLogo />
-      <div className="barra-fissa" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
+      <div className="barra-fissa" data-barra-superiore="1" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button type="button" className="btn secondario" onClick={() => alternaTendinaBarra('calendario')} title="Calendario appuntamenti" aria-label="Calendario appuntamenti" aria-expanded={calendarioAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(calendarioAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></button>
           <button type="button" className="btn secondario" onClick={() => alternaTendinaBarra('promemoria')} title="Promemoria peso" aria-label="Promemoria peso" aria-expanded={promemoriaPesoAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(promemoriaPesoAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M7.5 10a5 5 0 0 1 9 0" /><path d="M12 10l2.4-2.4" /><circle cx="8" cy="16.5" r="1.15" fill="currentColor" stroke="none" /><circle cx="16" cy="16.5" r="1.15" fill="currentColor" stroke="none" /></svg></button>
@@ -1595,22 +1564,21 @@ export default function Coach() {
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
-          <PulsanteRefresh className="btn secondario" dimensioneIcona={22} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
+          <PulsanteRefresh variante="pannello" />
           <button ref={tastoOrdinaRef} data-popup-sul-posto className="btn secondario" onClick={() => setMenuOrdina(!menuOrdina)} title="Ordina clienti" aria-label="Ordina clienti" aria-expanded={menuOrdina} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(menuOrdina ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 3l4 4H9v9H7V7H4zM16 21l-4-4h3V8h2v9h3z"/></svg></button>
           {coachId && <CampanellaNotifiche userId={coachId} endpoint="/api/coach/notifiche" altezza={34} />}
           <button className="btn secondario" onClick={esci} style={{ height: 34, minHeight: 34, padding: '0 10px', display: 'flex', alignItems: 'center' }}>Esci</button>
         </div>
       </div>
       <div style={{ position: 'relative', zIndex: 1 }}>
-      {menuOrdina && <PopupSulPosto contesto="coach" ancora={tastoOrdinaRef} allineamento="destra" scarto={4} stile={{ ...STILE_POPUP_MENU_COACH, width: 260 }}>
+      {menuOrdina && <PopupSulPosto contesto="coach" ancora={tastoOrdinaRef} allineamento="destra" scarto={4} stile={{ ...STILE_MENU_SELEZIONE, width: 260 }}>
         <strong style={{ fontSize: 13, color: '#4d0000' }}>Ordina clienti</strong>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
           {ORDINAMENTI_CLIENTI.map((opzione) => (
-            <button key={opzione.valore} type="button" aria-pressed={ordinamento === opzione.valore} style={{ ...stileOpzioneMenuCoach(ordinamento === opzione.valore), textAlign: 'left' }} onClick={() => { setOrdinamento(opzione.valore); try { window.localStorage.setItem('ordinamento-clienti', opzione.valore); } catch (e) {} setMenuOrdina(false); }}>{opzione.etichetta}</button>
+            <button key={opzione.valore} type="button" aria-pressed={ordinamento === opzione.valore} style={{ ...stileOpzioneMenuSelezione(ordinamento === opzione.valore) }} onClick={() => { setOrdinamento(opzione.valore); try { window.localStorage.setItem('ordinamento-clienti', opzione.valore); } catch (e) {} setMenuOrdina(false); }}>{opzione.etichetta}</button>
           ))}
         </div>
       </PopupSulPosto>}
-      {messaggio && <div className="ok">{messaggio}</div>}
       <Tendina aperto={calendarioAperto}>{calendarioMontato && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} storicoAppuntamenti={storicoAppuntamenti} ombreCancellate={ombreCancellate} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} onEliminaOmbra={eliminaOmbraCalendario} />}</Tendina>
       <Tendina aperto={promemoriaPesoAperto}>{promemoriaPesoMontato && <PromemoriaPesoCoach clienti={clienti} assegnazioni={promemoriaPeso} onAggiungi={aggiungiPromemoriaPeso} onRimuovi={rimuoviPromemoriaPeso} />}</Tendina>
       {chatNonLette.length > 0 && (
@@ -1630,8 +1598,7 @@ export default function Coach() {
       )}
       <div className="ricerca-cliente-fissa">
         <div style={{ marginBottom: 10 }}>
-          <label>Cerca cliente</label>
-          <input value={ricerca} onChange={(e) => setRicerca(e.target.value)} placeholder="Nome cliente" style={{ height: 32, minHeight: 32, fontSize: 12, borderRadius: 6 }} />
+          <CampoRicerca valore={ricerca} onCambia={setRicerca} placeholder="Cerca cliente…" ariaLabel="Cerca cliente" />
         </div>
         <p className="etichetta">{clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'pending').length} clienti in attesa di approvazione.</p>
       </div>
@@ -1659,15 +1626,7 @@ export default function Coach() {
               <p className="etichetta">Clienti e schede nel Cestino non sono visibili al cliente. Da qui puoi ripristinarli o eliminarli definitivamente.</p>
               {(clienti.some((c) => c.ruolo === 'cliente' && String(c.stato || '').startsWith('trashed')) || schedeCestinate.length > 0) && (
                 <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap', marginBottom: 10 }}>
-                  {confermaSvuotaCestino ? (
-                    <span data-popup-sul-posto style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap' }}>
-                      <span style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Svuota cestino?</span>
-                      <button type="button" className="btn secondario" disabled={svuotamentoCestino} onClick={() => setConfermaSvuotaCestino(false)}>Annulla</button>
-                      <button type="button" className="btn pericolo" disabled={svuotamentoCestino} onClick={svuotaCestino}>{svuotamentoCestino ? 'Eliminazione…' : 'Elimina tutto'}</button>
-                    </span>
-                  ) : (
-                    <button type="button" className="btn pericolo" onClick={() => setConfermaSvuotaCestino(true)}>Svuota cestino</button>
-                  )}
+                  <button type="button" className="btn pericolo" disabled={svuotamentoCestino} onClick={() => setConfermaSvuotaCestino(true)}>{testoTastoInAzione(svuotamentoCestino, 'Svuotamento…', 'Svuota cestino')}</button>
                 </div>
               )}
               {clientiCestinati.length > 0 && <h4 style={{ fontSize: 13 }}>Clienti nel Cestino</h4>}
@@ -1676,14 +1635,7 @@ export default function Coach() {
                   <div style={{ marginBottom: 4, fontSize: 12 }}>{cliente.nome || cliente.email} — cliente</div>
                   <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap' }}>
                     <button type="button" className="btn secondario" onClick={() => ripristinaCliente(cliente)}>Ripristina</button>
-                    {confermaEliminaCliente === cliente.id ? (
-                      <span data-popup-sul-posto style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}>
-                        <button type="button" className="btn pericolo" onClick={() => eliminaCliente(cliente)}>Conferma elimina definitiva</button>
-                        <button type="button" className="btn secondario" onClick={() => setConfermaEliminaCliente(null)}>Annulla</button>
-                      </span>
-                    ) : (
-                      <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaCliente(cliente.id)}>Elimina definitivamente</button>
-                    )}
+                    <button type="button" className="btn pericolo" onClick={() => setClienteDaEliminare(cliente)}>Elimina</button>
                   </div>
                 </div>
               ))}
@@ -1693,12 +1645,7 @@ export default function Coach() {
                   <div style={{ marginBottom: 4, fontSize: 12 }}>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</div>
                   <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap' }}>
                     <button type="button" className="btn secondario" onClick={() => ripristinaScheda(s)}>Ripristina</button>
-                    {confermaEliminaDefinitiva === s.id ? (
-                      <span data-popup-sul-posto style={{ display: 'flex', gap: 5, flexWrap: 'nowrap' }}><button type="button" className="btn pericolo" onClick={() => eliminaDefinitivamente(s.id)}>Conferma elimina definitiva</button>
-                      <button type="button" className="btn secondario" onClick={() => setConfermaEliminaDefinitiva(null)}>Annulla</button></span>
-                    ) : (
-                      <button type="button" className="btn pericolo" onClick={() => setConfermaEliminaDefinitiva(s.id)}>Elimina definitivamente</button>
-                    )}
+                    <button type="button" className="btn pericolo" onClick={() => setSchedaDaEliminare(s)}>Elimina</button>
                   </div>
                 </div>
               ))}
@@ -1714,12 +1661,7 @@ export default function Coach() {
           <div style={{ marginTop: 8 }}>
             <p className="etichetta">Scegli il cliente e inserisci la nuova password (almeno 8 caratteri). Comunicala al cliente in privato.</p>
             <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap' }}>
-              <select value={clienteResetId} onChange={(e) => setClienteResetId(e.target.value)} style={{ maxWidth: 260, height: 32, minHeight: 32, fontSize: 12, borderRadius: 6 }}>
-                <option value="">Scegli il cliente</option>
-                {clienti.filter((c) => c.ruolo === 'cliente').map((c) => (
-                  <option key={c.id} value={c.id}>{c.nome || c.email}</option>
-                ))}
-              </select>
+              <MenuSelezione contesto="coach" valore={clienteResetId} etichettaVuota="Scegli il cliente" opzioni={clienti.filter((c) => c.ruolo === 'cliente').map((c) => ({ valore: c.id, etichetta: c.nome || c.email }))} onScegli={setClienteResetId} ariaLabel="Scegli il cliente" larghezzaMenu={280} stile={{ maxWidth: 260, height: 32, minHeight: 32, fontSize: 12 }} />
               <input
                 type="password"
                 style={{ maxWidth: 260, height: 32, minHeight: 32, fontSize: 12, borderRadius: 6 }}
@@ -1732,6 +1674,52 @@ export default function Coach() {
           </div>
         </Tendina>
       </div>
+      {clienteDaCestinare && (
+        <ConfermaEliminaCentrale
+          titolo="Eliminare il cliente?"
+          sottotitolo={`${clienteDaCestinare.nome || clienteDaCestinare.email} va nel Cestino: da lì puoi ripristinarlo.`}
+          onAnnulla={() => setClienteDaCestinare(null)}
+          onSfondo={() => setClienteDaCestinare(null)}
+          onConferma={() => spostaClienteCestino(clienteDaCestinare)}
+        />
+      )}
+      {schedaDaCestinare && (
+        <ConfermaEliminaCentrale
+          titolo="Eliminare la programmazione?"
+          sottotitolo="Va nel Cestino: da lì puoi ripristinarla."
+          onAnnulla={() => setSchedaDaCestinare(null)}
+          onSfondo={() => setSchedaDaCestinare(null)}
+          onConferma={() => eliminaScheda(schedaDaCestinare)}
+        />
+      )}
+      {clienteDaEliminare && (
+        <ConfermaEliminaCentrale
+          titolo="Eliminare il cliente?"
+          sottotitolo={`${clienteDaEliminare.nome || clienteDaEliminare.email} sarà eliminato definitivamente.`}
+          onAnnulla={() => setClienteDaEliminare(null)}
+          onSfondo={() => setClienteDaEliminare(null)}
+          onConferma={() => eliminaCliente(clienteDaEliminare)}
+        />
+      )}
+      {schedaDaEliminare && (
+        <ConfermaEliminaCentrale
+          titolo="Eliminare la programmazione?"
+          sottotitolo="Sarà eliminata definitivamente."
+          onAnnulla={() => setSchedaDaEliminare(null)}
+          onSfondo={() => setSchedaDaEliminare(null)}
+          onConferma={() => eliminaDefinitivamente(schedaDaEliminare.id)}
+        />
+      )}
+      {confermaSvuotaCestino && (
+        <ConfermaEliminaCentrale
+          titolo="Svuotare il Cestino?"
+          sottotitolo="Clienti e schede nel Cestino saranno eliminati definitivamente."
+          disabilitato={svuotamentoCestino}
+          onAnnulla={() => setConfermaSvuotaCestino(false)}
+          onSfondo={() => setConfermaSvuotaCestino(false)}
+          onConferma={svuotaCestino}
+        />
+      )}
       </div>
     </div>
   );

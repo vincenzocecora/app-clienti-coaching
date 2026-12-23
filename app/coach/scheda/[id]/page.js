@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente } from '../../../../lib/auth';
-import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
+import { salvaCache, leggiCache, accoda, schedaInCodaOffline } from '../../../../lib/offline';
 import { nuovaSchedaVuota, pulisciScheda, formattaData, programmiSenzaCarichi, ordinaSchedePerDataProgrammazione } from '../../../../lib/scheda';
 import { dataIsoValida } from '../../../../lib/calendario-coach';
 import { dataDaIso } from '../../../../lib/date-orari';
@@ -13,18 +13,25 @@ import { TESTO_NUOVA_PROGRAMMAZIONE } from '../../../../lib/messaggio-nuova-prog
 import SchedaEditor from '../../../../components/SchedaEditor';
 import SchedaView from '../../../../components/SchedaView';
 import TestoMessaggioChat from '../../../../components/TestoMessaggioChat';
-import ConfermaCentrale from '../../../../components/ConfermaCentrale';
+import { ConfermaEliminaCentrale } from '../../../../components/ConfermaEliminazione';
 import FiligranaLogo from '../../../../components/FiligranaLogo';
 import PulsanteRefresh from '../../../../components/PulsanteRefresh';
+import TastoIndietro from '../../../../components/TastoIndietro';
 import { motivoPushNonConsegnata } from '../../../../lib/testo-errori-push';
 import { useBloccoScrollPopupCentrale } from '../../../../lib/blocco-scroll-popup-centrale';
 import { aggiornaStoricoTargetMacro, dataProgrammazioneIso } from '../../../../lib/diario-condiviso';
+import { mostraAvviso, mostraAvvisoOfflineUnaVolta, mostraErrore, riarmaAvvisoOffline } from '../../../../lib/avvisi';
+import { traduciErrore } from '../../../../lib/errori';
+import { CaricamentoPagina, testoTastoInAzione } from '../../../../components/Caricamento';
+import { RITARDO_AUTOSAVE_MS, TESTO_SALVATO_TELEFONO, TESTO_SALVATAGGIO_IN_CORSO, TESTO_SALVATO } from '../../../../lib/salvataggio-automatico';
 
 export default function EditorScheda() {
   const params = useParams();
   const router = useRouter();
   const [dati, setDati] = useState(null);
-  const [salvataggio, setSalvataggio] = useState('');
+  const [salvataggio, setSalvataggioStato] = useState('');
+  // Stato salvataggio in barra; errori/offline nella pila avvisi fissa.
+  const setSalvataggio = (testo, tipo) => { if (tipo) mostraAvviso(testo, tipo); else setSalvataggioStato(testo); };
   const [errore, setErrore] = useState('');
   const [modificato, setModificato] = useState(false);
   const [anteprimaClienteVisibile, setAnteprimaClienteVisibile] = useState(false);
@@ -92,6 +99,21 @@ export default function EditorScheda() {
   useEffect(() => { datiRef.current = dati; }, [dati]);
   const modificatoRef = useRef(false);
   useEffect(() => { modificatoRef.current = modificato; }, [modificato]);
+  // Punto 17: barra mai ferma/vuota — «Salvato sul telefono»
+  // finché questa scheda è in coda offline, «Salvato» appena la
+  // sincronizzazione la svuota. Vale anche riaprendo l'editor.
+  useEffect(() => {
+    const aggiorna = () => setSalvataggioStato((prev) => (schedaInCodaOffline(params.id)
+      ? TESTO_SALVATO_TELEFONO
+      : (prev === TESTO_SALVATO_TELEFONO ? TESTO_SALVATO : prev)));
+    aggiorna();
+    window.addEventListener('offline-coda', aggiorna);
+    window.addEventListener('offline-sincronizzato', aggiorna);
+    return () => {
+      window.removeEventListener('offline-coda', aggiorna);
+      window.removeEventListener('offline-sincronizzato', aggiorna);
+    };
+  }, [params.id]);
 
   useEffect(() => {
     sessioneCorrente().then(async ({ user, profile }) => {
@@ -145,7 +167,7 @@ export default function EditorScheda() {
   const eseguiSalvataggio = async () => {
     const snapshot = datiRef.current;
     if (!snapshot) return false;
-    setSalvataggio('Salvataggio…');
+    setSalvataggio(TESTO_SALVATAGGIO_IN_CORSO);
     const pulita = pulisciScheda(snapshot);
     // Storico target macro: confronto con le righe già salvate
     // (server se leggibile, altrimenti base locale/offline). Il
@@ -226,7 +248,8 @@ export default function EditorScheda() {
             .delete()
             .eq('cliente_id', clienteIdRef.current);
           if (erroreCalendario) {
-            setSalvataggio('Scheda salvata, calendario non sincronizzato: riprova Salva.');
+            setSalvataggioStato(TESTO_SALVATO);
+            setSalvataggio('Scheda salvata, calendario non sincronizzato. Riprova Salva.', 'errore');
             setModificato(true);
             return false;
           }
@@ -235,11 +258,13 @@ export default function EditorScheda() {
       }
     }
     if (error) {
-      setSalvataggio('Offline: modifiche salvate sul telefono, sincronizzate al ritorno della rete.');
+      setSalvataggioStato(TESTO_SALVATO_TELEFONO);
+      mostraAvvisoOfflineUnaVolta();
       if (datiRef.current === snapshot) setModificato(false); else setModificato(true);
       return false;
     }
-    setSalvataggio('Salvata.');
+    riarmaAvvisoOffline();
+    setSalvataggio(TESTO_SALVATO);
     // Non fare setDati(pulita): la pulizia toglie le righe vuote e
     // una riga appena aggiunta sparirebbe dall'editor. Lo stato
     // locale resta com'è; solo il dato salvato è pulito.
@@ -309,7 +334,7 @@ export default function EditorScheda() {
       if (!salvata) {
         setPopUpInvia({
           fase: 'errore',
-          testo: 'Scheda non salvata online: messaggio non inviato. Controlla la connessione e riprova.',
+          testo: 'Messaggio non inviato. Scheda non salvata online. Controlla la connessione e riprova.',
         });
         return;
       }
@@ -332,7 +357,7 @@ export default function EditorScheda() {
         await new Promise((risolvi) => setTimeout(risolvi, 3000));
       }
       if (!risposta.ok) {
-        setPopUpInvia({ fase: 'errore', testo: esito.errore || 'Invio non riuscito. Riprova.' });
+        setPopUpInvia({ fase: 'errore', testo: traduciErrore(esito.errore, { esito: 'Invio non riuscito', ruolo: 'coach' }) });
         return;
       }
 
@@ -344,7 +369,7 @@ export default function EditorScheda() {
         const motivo = motivoPushNonConsegnata(push.motivo, { clienteNonApprovato: 'il cliente non è approvato' });
         setPopUpInvia({
           fase: 'esito',
-          testo: `Messaggio salvato in chat, ma notifica non consegnata: ${motivo}.`,
+          testo: `Messaggio salvato in chat, ma notifica non consegnata. ${motivo}`,
         });
       }
     } catch (e) {
@@ -352,24 +377,25 @@ export default function EditorScheda() {
       // duplica messaggio o notifica.
       setPopUpInvia({
         fase: 'errore',
-        testo: e?.message || 'Invio non riuscito. Riprova: il messaggio non verrà duplicato.',
+        testo: traduciErrore(e, { esito: 'Invio non riuscito', ruolo: 'coach' }),
       });
     } finally {
       invioProgrammazioneInCorsoRef.current = false;
     }
   };
 
-  // Salvataggio automatico 2 secondi dopo l'ultima modifica.
+  // Salvataggio automatico unico (punto 7): 500 ms dopo l'ultima
+  // modifica, come scheda cliente e Alimentazione.
   // Dipende da dati e modificato: ogni battitura azzera e riavvia il timer.
   useEffect(() => {
     if (!modificato || !dati) return;
-    const t = setTimeout(salva, 2000);
+    const t = setTimeout(salva, RITARDO_AUTOSAVE_MS);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dati, modificato]);
 
   // Refresh (tasto aggiorna e pull-to-refresh): salva subito le
-  // modifiche in attesa nell'autosave da 2 secondi, o aspetta il
+  // modifiche in attesa nell'autosave da 500 ms, o aspetta il
   // salvataggio già in corso, prima che la pagina si ricarichi.
   // Se durante il salvataggio i dati cambiano ancora, seconda
   // passata con i dati più recenti.
@@ -400,7 +426,20 @@ export default function EditorScheda() {
   };
 
   // Riporta la scheda alla versione precedente e la salva in automatico
-  // dopo 2 secondi. Un secondo tocco torna alla versione ancora prima.
+  // dopo 500 ms. Un secondo tocco torna alla versione ancora prima.
+
+  // Cambio schermata (punto 7): salva prima le modifiche in
+  // attesa nell'autosave o aspetta il salvataggio in corso,
+  // poi torna al pannello. Seconda passata se i dati cambiano
+  // durante il salvataggio.
+  const tornaAlPannello = async () => {
+    if (modificatoRef.current || salvataggioInCorsoRef.current) {
+      await salva();
+      if (modificatoRef.current) await salva();
+    }
+    router.replace('/coach');
+  };
+
   const annullaUltima = () => {
     if (!storia.length) return;
     const precedente = storia[storia.length - 1];
@@ -410,7 +449,7 @@ export default function EditorScheda() {
   };
 
   if (errore) return <div className="errore">{errore}</div>;
-  if (!dati) return <p className="caricamento-pagina">Caricamento…</p>;
+  if (!dati) return <CaricamentoPagina />;
 
   // Una scheda cestinata non si modifica dall'editor: si ripristina
   // prima dal Cestino nel pannello coach.
@@ -418,21 +457,20 @@ export default function EditorScheda() {
     return (
       <div>
         <div className="errore">Questa scheda è nel Cestino e non è visibile al cliente.</div>
-        {salvataggio && <div className="errore" style={{ marginTop: 8 }}>{salvataggio}</div>}
         <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
           <button className="btn btn-invertito-coach" onClick={async () => {
             // Punto 19: schermata cambia solo dopo conferma server;
             // in errore resta nel Cestino e l'errore è vero.
             const { data: fresca, error: erroreLettura } = await supabase.from('schede').select('dati').eq('id', params.id).maybeSingle();
-            if (erroreLettura || !fresca?.dati) { setSalvataggio('Errore: scheda non letta sul server. Controlla la connessione e riprova.'); return; }
+            if (erroreLettura || !fresca?.dati) { setSalvataggio('Scheda non letta sul server. Controlla la connessione e riprova.', 'errore'); return; }
             if (!fresca.dati.cestinata) { setDati(fresca.dati); return; }
             const rest = { ...fresca.dati };
             delete rest.cestinata;
             const { data: aggiornata, error } = await supabase.from('schede').update({ dati: rest, updated_at: new Date().toISOString() }).eq('id', params.id).select('id').maybeSingle();
-            if (error || !aggiornata) { setSalvataggio(`Errore: ${error?.message || 'scheda non ripristinata'}`); return; }
+            if (error || !aggiornata) { mostraErrore(error || new Error('stato cambiato'), { esito: 'Scheda non ripristinata', ruolo: 'coach' }); return; }
             setDati(rest);
           }}>Ripristina scheda</button>
-          <button className="btn secondario btn-invertito-coach" data-indietro="1" onClick={() => router.replace('/coach')}>← Torna al pannello</button>
+          <TastoIndietro variante="editor" onClick={tornaAlPannello} />
         </div>
       </div>
     );
@@ -440,11 +478,11 @@ export default function EditorScheda() {
 
   return (
     <div>
-      <div className="no-stampa barra-fissa barra-editor" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+      <div className="no-stampa barra-fissa barra-editor" data-barra-superiore="1" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
         <button className="btn btn-salva-invariato" onClick={salva}>Salva</button>
         <button className="btn secondario" onClick={annullaUltima} disabled={storia.length === 0} title="Annulla operazione" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
-        <PulsanteRefresh className="btn secondario" dimensioneIcona={32} style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
-        <button className="btn secondario" data-indietro="1" onClick={() => router.replace('/coach')}>← Torna al pannello</button>
+        <PulsanteRefresh variante="editor" />
+        <TastoIndietro variante="editor" onClick={tornaAlPannello} />
         <button className="btn secondario" onClick={() => window.print()}>exp</button>
         <span className="etichetta">{salvataggio}</span>
       </div>
@@ -474,18 +512,18 @@ export default function EditorScheda() {
         {programmiCopiati && <span className="etichetta" style={{ flexBasis: '100%' }}>Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi)</span>}
       </div>
       {confermaEliminaProgrammazione && (
-        <ConfermaCentrale
+        <ConfermaEliminaCentrale
           className="no-stampa"
           titolo="Eliminare la programmazione?"
-          testoConferma="Elimina"
+          sottotitolo="Va nel Cestino: da lì puoi ripristinarla."
           onAnnulla={() => setConfermaEliminaProgrammazione(false)}
           onSfondo={() => setConfermaEliminaProgrammazione(false)}
           onConferma={async () => {
             const { data: fresca, error: erroreLettura } = await supabase.from('schede').select('dati').eq('id', params.id).maybeSingle();
-            if (erroreLettura || !fresca?.dati) { setConfermaEliminaProgrammazione(false); setSalvataggio('Errore: scheda non letta sul server. Controlla la connessione e riprova.'); return; }
+            if (erroreLettura || !fresca?.dati) { setConfermaEliminaProgrammazione(false); setSalvataggio('Scheda non letta sul server. Controlla la connessione e riprova.', 'errore'); return; }
             const { data: aggiornata, error } = await supabase.from('schede').update({ dati: { ...fresca.dati, cestinata: true }, updated_at: new Date().toISOString() }).eq('id', params.id).select('id').maybeSingle();
             if (!error && aggiornata) router.replace('/coach');
-            else { setConfermaEliminaProgrammazione(false); setSalvataggio(`Errore: ${error?.message || 'programmazione non spostata nel Cestino'}`); }
+            else { setConfermaEliminaProgrammazione(false); mostraErrore(error || new Error('stato cambiato'), { esito: 'Programmazione non spostata nel Cestino', ruolo: 'coach' }); }
           }}
         />
       )}
@@ -512,7 +550,7 @@ export default function EditorScheda() {
                 <div style={{ display: 'flex', gap: 10 }}>
                   <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0 }} onClick={chiudiPopUpInvia} disabled={popUpInvia.fase === 'invio'}>Annulla</button>
                   <button type="button" className="btn" style={{ flex: '1 1 0', minWidth: 0 }} onClick={confermaInviaProgrammazione} disabled={popUpInvia.fase === 'invio'}>
-                    {popUpInvia.fase === 'invio' ? 'Invio…' : 'Invia'}
+                    {testoTastoInAzione(popUpInvia.fase === 'invio', 'Invio…', 'Invia')}
                   </button>
                 </div>
               </>

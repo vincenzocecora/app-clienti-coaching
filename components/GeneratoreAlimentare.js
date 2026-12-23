@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { numeroNonNegativo, pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
+import { formattaValoreOMancante, numeroNonNegativo, primoValorePresente, pulisciNumeroNonNegativo, testoValoriAlimento } from '../lib/numeri-non-negativi';
 import { kcalDaMacro } from '../lib/scheda';
 import { arricchisciAlimento } from '../lib/nutrienti';
 import {
@@ -14,6 +14,10 @@ import {
   unisciDatabaseAlimenti,
 } from '../lib/alimenti';
 import CercaSulWeb from './CercaSulWeb';
+import MenuSelezione from './MenuSelezione';
+import { stileTastoAggiungiPiu } from './TastoAggiungi';
+import CampoRicerca from './CampoRicerca';
+import StatoVuoto from './StatoVuoto';
 import { erroreNomeAlimentoCreato } from '../lib/alimenti-personalizzati';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';
@@ -40,11 +44,10 @@ import {
   SezioneAlimentazione,
   BoxTotali,
   SuggerimentoAlimento,
-  TastoX,
   ValoriKCPG,
-  stileCampo,
   stileContornoPasto,
 } from './alimentazione-ui';
+import TastoX from './TastoX';
 
 // Compatibilità: ReportGenerale importa ancora da qui; il database
 // vive in lib/alimenti.js.
@@ -303,7 +306,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
   };
 
 
-  if (!righe.length) return <p className="etichetta">Nessuna riga macro nella scheda: chiedi al coach di inserirla.</p>;
+  if (!righe.length) return <StatoVuoto>Nessuna riga macro nella scheda: chiedi al coach di inserirla.</StatoVuoto>;
 
   return (
     <div>
@@ -315,10 +318,10 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
                 key={i}
                 nome={righe.length === 1 && (!r.nome || r.nome.trim().toLowerCase() === 'riga') ? '•' : (r.nome || 'Riga')}
                 valori={{
-                  kcal: kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—',
-                  c: r.carboidrati || '—',
-                  p: r.proteine || '—',
-                  g: r.grassi || '—',
+                  kcal: formattaValoreOMancante(primoValorePresente(kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || null, r.target, [r.carboidrati, r.proteine, r.grassi].some((v) => v !== null && v !== undefined && String(v).trim() !== '') ? 0 : null)),
+                  c: formattaValoreOMancante(r.carboidrati),
+                  p: formattaValoreOMancante(r.proteine),
+                  g: formattaValoreOMancante(r.grassi),
                 }}
                 selezionata={i === rigaIdxValido}
                 onClick={() => cambiaRiga(i)}
@@ -339,22 +342,18 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
                       variante="chip"
                       nome={nome}
                       creato={nomiCreati.has(nome.toLowerCase())}
-                      valori={a ? `K${a.kcal} C${a.c} P${a.p} G${a.g}` : null}
+                      valori={testoValoriAlimento(a)}
                       onElimina={() => rimuovi(pasto, nome)}
-                      azione={<TastoX onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} />}
+                      azione={<TastoX onClick={() => rimuovi(pasto, nome)} aria-label={`Elimina ${nome}`} />}
                     />
                   );
                 })}
               </div>
               <div style={{ display: 'flex', gap: 5 }}>
-                <select value="" onChange={(e) => aggiungi(pasto, e.target.value)} style={{ ...stileCampo, padding: '2px 4px', width: 36, flex: '0 0 36px', fontWeight: 800, textAlign: 'center' }} aria-label={`Aggiungi alimento ${pasto}`}>
-                  <option value="">+</option>
-                  {[...tutti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => <option key={a.nome} value={a.nome}>{a.nome} — K{a.kcal} C{a.c} P{a.p} G{a.g}</option>)}
-                </select>
-                <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-                  <CampoAlimentazione placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onFocus={selezionaGrammatura} onClick={selezionaGrammatura} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ padding: '2px 42px 2px 8px', width: '100%', minWidth: 0, fontWeight: 700 }} aria-label={`Cerca alimento ${pasto}`} />
+                <MenuSelezione valore="" testoTasto="+" opzioni={[...tutti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => ({ valore: a.nome, etichetta: `${a.nome} — ${testoValoriAlimento(a)}` }))} onScegli={(v) => aggiungi(pasto, v)} ariaLabel={`Aggiungi alimento ${pasto}`} larghezzaMenu={300} stile={stileTastoAggiungiPiu} />
+                <CampoRicerca conCodiceABarre placeholder="Cerca alimento…" valore={ricerca[pasto] || ''} onCambia={(testo) => setRicerca({ ...ricerca, [pasto]: testo })} ariaLabel={`Cerca alimento ${pasto}`}>
                   <IconaCodiceABarre label={`Codice a barre ${pasto}`} ariaExpanded={!!codiceAperto[pasto]} onClick={() => setCodiceAperto(codiceAperto[pasto] ? {} : { [pasto]: true })} />
-                </div>
+                </CampoRicerca>
               </div>
               <CodiceABarre aperto={!!codiceAperto[pasto]} setAperto={(v) => setCodiceAperto({ ...codiceAperto, [pasto]: v })} onUsa={(alimento, salva) => usaAlimentoEsterno(pasto, alimento, salva)} />
               {(ricerca[pasto] || '').trim() && (
@@ -364,7 +363,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
                       key={a.nome}
                       nome={a.nome}
                       motivo={motivo}
-                      valori={`K${a.kcal} C${a.c} P${a.p} G${a.g}`}
+                      valori={testoValoriAlimento(a)}
                       onClick={() => { aggiungi(pasto, a.nome); setRicerca({ ...ricerca, [pasto]: '' }); }}
                     />
                   ))}

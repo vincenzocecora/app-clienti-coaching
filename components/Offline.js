@@ -1,19 +1,21 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { pendentiOffline, sincronizzaCoda } from '../lib/offline';
 import {
   creaAggiornatoreServiceWorker,
   registrazioneServiceWorker,
 } from '../lib/notifiche-service-worker';
-import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { impostaPastigliaOffline, riarmaAvvisoOffline } from '../lib/avvisi';
 
-// Registra il service worker, mostra solo l'avviso ⚠️ Offline e sincronizza
+// Registra il service worker, decide la pastiglia ⚠️ Offline e sincronizza
 // la coda delle modifiche appena la rete torna. Nessun avviso "Di nuovo
 // online": al ritorno della rete la sincronizzazione avviene in silenzio.
+// Punto 17: la pastiglia non è più un pop-up fisso suo: vive
+// nella stessa pila degli avvisi (AvvisiFissi), prima posizione,
+// così gli avvisi scorrono sotto e non si sovrappongono mai.
 export default function Offline() {
-  const [online, setOnline] = useState(true);
-  const [mostraOffline, setMostraOffline] = useState(false);
+  const setMostraOffline = impostaPastigliaOffline;
   const offlineDa = useRef(null);
   const timerOffline = useRef(null);
 
@@ -31,17 +33,15 @@ export default function Offline() {
         .then((registrazione) => { registrazioneSW = registrazione; })
         .catch(() => { /* offline non disponibile su questo browser */ });
     }
-    setOnline(navigator.onLine);
     if (navigator.onLine) sincronizzaCoda();
 
-    // Il pop-up ⚠️ Offline compare fisso al centro appena sotto le
-    // barre sticky solo se la rete manca da più di 30 secondi (dall'apertura, se già
-    // offline, o da quando la rete cade) e sparisce appena si torna online.
+    // La pastiglia ⚠️ Offline compare nella pila avvisi solo se la rete
+    // manca da più di 30 secondi (dall'apertura, se già offline, o da
+    // quando la rete cade) e sparisce appena si torna online.
     // L'inizio del periodo offline resta nella sessione: refresh, Indietro
     // (anche da cache del browser) e passaggio pannello coach/editor non
     // fanno ripartire i 30 secondi. Il componente è nel layout radice,
-    // quindi vale anche su /coach e /coach/scheda/[id], sopra le loro
-    // barre sticky (z-index 500 contro 55 delle barre).
+    // quindi vale anche su /coach e /coach/scheda/[id].
     const CHIAVE_OFFLINE_DA = 'offline-da';
     const leggiOfflineDa = () => {
       try {
@@ -64,20 +64,20 @@ export default function Offline() {
       timerOffline.current = setTimeout(() => { if (!navigator.onLine) setMostraOffline(true); }, resta);
     };
     if (!navigator.onLine) programmaBadge();
-    else salvaOfflineDa(null);
+    else { salvaOfflineDa(null); riarmaAvvisoOffline(); setMostraOffline(false); }
 
     const suOnline = () => {
-      setOnline(true);
+      riarmaAvvisoOffline();
       offlineDa.current = null;
       salvaOfflineDa(null);
       clearTimeout(timerOffline.current);
       setMostraOffline(false);
       sincronizzaCoda();
     };
-    const suOffline = () => { setOnline(false); programmaBadge(); };
+    const suOffline = () => { programmaBadge(); };
     const ricontrolla = () => {
       if (navigator.onLine) suOnline();
-      else { setOnline(false); programmaBadge(); }
+      else programmaBadge();
     };
     const suVisibile = () => {
       if (document.visibilityState !== 'visible') return;
@@ -99,28 +99,9 @@ export default function Offline() {
       document.removeEventListener('visibilitychange', suVisibile);
       clearInterval(timer);
       clearTimeout(timerOffline.current);
+      setMostraOffline(false);
     };
   }, []);
 
-  if (!mostraOffline || online) return null;
-  return (
-    <div
-      role="status"
-      className="no-stampa"
-      style={{
-        // Pop-up in sovrimpressione fisso al centro appena sotto le
-        // barre sticky (alte 50px + safe-area): resta visibile
-        // scrollando, dopo refresh e tornando indietro, finché la
-        // rete non torna.
-        position: 'fixed', left: '50%', transform: 'translateX(-50%)',
-        top: 'calc(60px + env(safe-area-inset-top))', zIndex: 500,
-        background: GRADIENTE_BORDEAUX,
-        color: '#fff', fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap',
-        border: '1px solid #1a0000', borderRadius: 999, padding: '8px 22px',
-        boxShadow: '0 4px 14px rgba(0,0,0,.35)', pointerEvents: 'none',
-      }}
-    >
-      ⚠️ Offline
-    </div>
-  );
+  return null;
 }
