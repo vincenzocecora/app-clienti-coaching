@@ -82,7 +82,7 @@ assert.equal(css.includes('.pannello-coach .barra-fissa{width:100vw'), false);
 // Niente righetto beige sotto la barra (bordo/ombra della regola
 // generica .barra-fissa rimossi solo qui): il bordeaux prevale
 // fino al bordo inferiore, sopra "Cerca cliente".
-assert.match(css, /\.barra-fissa \{ position: sticky; top: calc\(env\(safe-area-inset-top\) \+ var\(--spostamento-viewport-visivo, 0px\)\); z-index: 55;/);
+assert.match(css, /\.barra-fissa \{ position: sticky; top: env\(safe-area-inset-top\); z-index: 55;/);
 assert.match(css, /\.pannello-coach>\.barra-fissa\{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
 assert.match(css, /@media \(max-width:600px\)\{\.pannello-coach>\.barra-fissa\{margin-top:-9px\}\}/);
 // Solo i lati della barra: riempimenti bordeaux fino ai bordi dello
@@ -117,7 +117,7 @@ assert.equal(css.includes('102px'), false);
 // dentro lo stesso blocco, resto invariato.
 assert.match(pannello, /<div className="ricerca-cliente-fissa">\s*<div style=\{\{ marginBottom: 10 \}\}>\s*<CampoRicerca valore=\{ricerca\} onCambia=\{setRicerca\} placeholder="Cerca cliente…"/);
 assert.match(pannello, /clienti in attesa di approvazione\.<\/p>\s*<\/div>/);
-assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\) \+ var\(--spostamento-viewport-visivo, 0px\)\);z-index:54;padding-bottom:10px\}/);
+assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\)\);z-index:54;padding-bottom:10px\}/);
 assert.match(css, /\.ricerca-cliente-fissa::before\{content:"";position:absolute;top:0;bottom:0;left:calc\(50% - 50vw\);right:calc\(50% - 50vw\);background-image: var\(--gradiente-argento\);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none\}/);
 assert.match(css, /\.ricerca-cliente-fissa \.etichetta\{margin-bottom:0\}/);
 

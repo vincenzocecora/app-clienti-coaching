@@ -1,16 +1,24 @@
 // Elementi fissi sempre visibili (2026-12-23): tastiera e
-// scorrimento pagina invariati; solo le barre fissate in alto
-// sommano lo spostamento della viewport visiva al proprio top.
+// scorrimento pagina invariati; solo gli elementi fissati in
+// alto seguono lo spostamento della viewport visiva, con
+// transform applicato a loro soli. La vecchia variabile CSS
+// sulla radice è eliminata: a ogni evento tastiera invalidava
+// tutta la pagina e in Allenamento righe e barra si
+// sovrapponevano con flash.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 const radice = new URL('../', import.meta.url);
 const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
-const VAR = 'var(--spostamento-viewport-visivo, 0px)';
 
 const componente = leggi('components/ElementiFissiVisibili.js');
 assert.ok(componente.includes('visualViewport.offsetTop'), 'misura solo lo spostamento viewport visiva');
-assert.ok(componente.includes("setProperty(\n        '--spostamento-viewport-visivo'"), 'pubblica la variabile unica');
+assert.ok(componente.includes('translateY(${spostamento}px)'), 'spostamento con transform solo sugli elementi fissi');
+assert.ok(componente.includes('requestAnimationFrame(applica)'), 'aggiornamento sincronizzato col frame, niente flash');
+for (const selettore of ['[data-barra-superiore="1"]', '[data-elemento-fisso="1"]', '.barra-fissa', '.ricerca-cliente-fissa', '.striscia-superiore']) {
+  assert.ok(componente.includes(selettore), `elemento fisso coperto: ${selettore}`);
+}
+assert.ok(!componente.includes('setProperty'), 'nessuna variabile CSS sulla radice');
 assert.ok(!componente.includes('scrollTo') && !componente.includes('scrollIntoView'), 'nessuno scroll forzato');
 assert.ok(!componente.includes('offsetHeight') && !componente.includes('innerHeight'), 'nessun ridimensionamento schermata');
 assert.equal(existsSync(new URL('components/BarreBloccateTastiera.js', radice)), false, 'vecchio sistema tastiera eliminato');
@@ -20,14 +28,22 @@ assert.ok(layout.includes("import ElementiFissiVisibili from '../components/Elem
 assert.ok(layout.includes('<ElementiFissiVisibili />'), 'montato una volta');
 assert.ok(!layout.includes('interactiveWidget'), 'viewport invariata, tastiera come prima');
 
-for (const p of ['components/AlimentazioneUnica.js', 'components/alimentazione-ui.js', 'app/cliente/page.js', 'app/cliente/scheda/[id]/page.js']) {
-  assert.ok(leggi(p).includes(`top: '${VAR}'`), `${p}: barra Indietro sempre visibile`);
+// Top di base invariati ovunque: la vecchia variabile non deve
+// restare in nessun file dell'app.
+for (const p of ['components/AlimentazioneUnica.js', 'components/alimentazione-ui.js', 'app/cliente/page.js', 'app/cliente/scheda/[id]/page.js', 'components/GeneratoreUnico.js', 'app/globals.css']) {
+  assert.ok(!leggi(p).includes('--spostamento-viewport-visivo'), `${p}: vecchia variabile eliminata`);
 }
-assert.ok(leggi('components/GeneratoreUnico.js').includes(`top: 'calc(50px + ${VAR})'`), 'TOTALE GIORNATA sempre visibile sotto la barra');
+for (const p of ['components/AlimentazioneUnica.js', 'app/cliente/page.js', 'app/cliente/scheda/[id]/page.js']) {
+  assert.ok(leggi(p).includes("position: 'sticky', top: 0"), `${p}: barra Indietro top di base`);
+}
+assert.ok(leggi('components/alimentazione-ui.js').includes('top: 0,'), 'overlay top di base');
+assert.ok(leggi('components/alimentazione-ui.js').includes("data-elemento-fisso={fisso ? '1' : undefined}"), 'TOTALE marcato elemento fisso');
+assert.ok(leggi('components/GeneratoreUnico.js').includes('top: 50,'), 'TOTALE GIORNATA top di base sotto la barra');
+assert.ok(leggi('components/GeneratoreUnico.js').includes('<BoxTotali\n        fisso'), 'TOTALE GIORNATA elemento fisso');
 const css = leggi('app/globals.css');
-assert.ok(css.includes(`.barra-fissa { position: sticky; top: calc(env(safe-area-inset-top) + ${VAR});`), 'barra pannello COACH/editor sempre visibile');
-assert.ok(css.includes(`.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top) + ${VAR});`), 'ricerca cliente sempre visibile');
-assert.ok(css.includes(`.striscia-superiore{position:fixed;top:${VAR};`), 'striscia superiore sempre visibile');
+assert.ok(css.includes('.barra-fissa { position: sticky; top: env(safe-area-inset-top);'), 'barra pannello COACH/editor top di base');
+assert.ok(css.includes('.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));'), 'ricerca cliente top di base');
+assert.ok(css.includes('.striscia-superiore{position:fixed;top:0;'), 'striscia superiore top di base');
 assert.ok(!css.includes('schermata-bloccata-tastiera'), 'nessuna schermata bloccata');
 assert.ok(leggi('components/AvvisiFissi.js').includes('window.visualViewport?.offsetTop'), 'avvisi sotto la barra visibile');
 
