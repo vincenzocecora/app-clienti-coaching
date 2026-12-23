@@ -679,7 +679,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
 
   return (
-    <div>
+    <div className="generatore-macro">
       <SezioneAlimentazione titolo="GENERATORE MACRO">
           <div role="group" aria-label="Modalità Generatore" style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
             {[['manuale', 'MANUALE'], ['automatico', 'AUTOMATICO']].map(([valore, etichetta]) => (
