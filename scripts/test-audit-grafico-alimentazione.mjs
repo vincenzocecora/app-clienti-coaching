@@ -70,6 +70,8 @@ assert.ok(giornate.includes('useSwipeMese(cambiaMese)') && calcolatrice.includes
 assert.ok(ui.includes('height: 44,\n  borderRadius: 8,\n  padding: \'10px 4px\',\n  fontSize: 12,'), 'A17 btn-azione unico');
 assert.ok(calcolatrice.includes('borderRadius: 6, padding: \'2px 8px\''), 'A17 REPORT basso radius 6');
 assert.ok(database.includes('variante="argento"'), 'A17 DATABASE ALIMENTI btn-azione');
+assert.ok(ui.includes('argento: { background: GRADIENTE_ARGENTO, color: BORDEAUX, border: `1px solid ${BORDO_PASTO}` }'), 'A17 DATABASE ALIMENTI contorno grigio di sistema #b4b4b4');
+assert.ok(!ui.includes("argento: { background: GRADIENTE_ARGENTO, color: BORDEAUX, border: '1px solid #fff' }"), 'A17 vecchio contorno bianco DATABASE ALIMENTI eliminato');
 assert.equal(calcolatrice.split('style={stileBtnAggiungi}').length - 1, 2, 'A17 aggiungi dashed trasparenti');
 assert.ok(!ui.includes('stileBtnAggiungi = {\n  height: 44'), 'A17 aggiungi non h44');
 
