@@ -40,6 +40,10 @@ assert.ok(!componente.includes("Correggere i grammi fissa l'alimento in entrambe
 assert.ok(!componente.includes('annullaFissaggio'), 'vecchia regola sblocco-only eliminata');
 assert.ok(componente.includes('FIX · fissato a mano'), 'badge FIX');
 assert.ok(componente.includes('>TOTALE GIORNATA</strong>') && componente.includes('>REPORT</button>'), 'totale giornata con REPORT');
+assert.ok(componente.includes('function ColonnaTarget') && !componente.includes('function BarraTarget'), 'TOTALE GIORNATA variante 2: colonne, vecchia barra eliminata');
+assert.ok(componente.includes("gridTemplateColumns: 'repeat(4, minmax(0, 1fr))'"), 'quattro colonne K/C/P/G');
+assert.ok(componente.includes('background: GRADIENTE,') && componente.includes("color: '#fff', border: '1px solid #fff'"), 'sfondo bordeaux e REPORT bianco');
+assert.ok(componente.includes('-1px 0 0 #888') && componente.includes('+{Math.round(eccesso)}'), 'oltre limite: numero scontornato grigio medio #888 e pillola eccesso');
 assert.ok(componente.indexOf('placeholder="Cerca alimento…"') < componente.indexOf('>Totale pasto</strong>'), 'totale pasto sotto ricerca');
 const basso = componente.slice(componente.indexOf('+ Aggiungi pasto'));
 assert.ok(basso.indexOf('+ Aggiungi pasto') < basso.indexOf('SALVA IN GIORNATE'), 'aggiungi/crea sopra Salva');

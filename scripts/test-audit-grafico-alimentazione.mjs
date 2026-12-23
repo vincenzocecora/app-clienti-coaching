@@ -48,7 +48,7 @@ assert.ok(ui.includes('aria-expanded={aperto}'), 'A12 tendina aria-expanded');
 // A13: lettere KCPG bordeaux 800 solo totali, box radius 8, scarto #888.
 assert.ok(ui.includes('const lettera = { color: BORDEAUX, fontWeight: 800 }'), 'A13 lettere totali bordeaux 800');
 assert.ok(giornate.includes('<ValoriKCPG valori={giornata.totali}'), 'A13 Giornate totali KCPG');
-assert.ok(generatore.includes("color: GRIGIO_MEDIO, fontSize: 11, marginTop: 5") && generatore.includes('Scarto: K'), 'A13 scarto grigio #888 in AUTOMATICO');
+assert.ok(generatore.includes("color: '#D8D8D8', fontSize: 11, marginTop: 6") && generatore.includes('Scarto: K'), 'scarto grigio chiaro su bordeaux in AUTOMATICO');
 assert.ok(ui.includes('borderRadius: 8,\n  padding: 9,'), 'A13 box totali radius 8');
 
 // A14: RigaMacro bordo 1px sempre, inset 5px, aria-pressed, lettere nere.
@@ -101,9 +101,9 @@ assert.ok(database.includes('...stileFondoAlimento') && calcolatrice.includes('.
 assert.ok(ui.includes("backgroundOrigin: 'border-box'") && ui.includes("backgroundClip: 'border-box'") && ui.includes("backgroundSize: '100% 100%'") && ui.includes("backgroundRepeat: 'no-repeat'"), 'fondo alimento senza ripetizione: niente frammento striscia a destra');
 assert.ok(calcolatrice.includes('data-bounce="1" onClick={() => setReportAperto(true)}'), 'bounce REPORT');
 assert.ok(calcolatrice.includes('useEffettoLayout(() => {') && calcolatrice.includes('niente flash Colazione'), 'stato Calcolatrice prima del paint, niente flash');
-assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#555 0%,#D8D8D8 100%)'"), 'barra target grigia sfuma grigio chiaro');
-assert.ok(calcolatrice.includes("linear-gradient(90deg,#555 0%,#555 55%,#8a1f1f 82%,#4d0000 100%)"), 'eccesso contorno sfuma bordeaux destra');
-assert.ok(calcolatrice.includes("'linear-gradient(90deg,#555 0%,#fff 100%)'"), 'entro target contorno barra sfuma bianco destra');
+assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#D8D8D8 0%,#fff 100%)'"), 'mini-barra totale grigio chiaro sfuma bianco su bordeaux');
+assert.ok(calcolatrice.includes('-1px 0 0 #888') && calcolatrice.includes('+{Math.round(eccesso)}'), 'oltre limite numero scontornato #888 e pillola eccesso');
+assert.ok(!calcolatrice.includes('function BarraTarget'), 'vecchia barra target orizzontale eliminata');
 
 // A20: token ×/MOD/matita. Punto 20: la × vive nel componente
 // unico TastoX (riga 15, chiusura calendario 20 dichiarata).
