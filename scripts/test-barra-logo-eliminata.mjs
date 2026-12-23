@@ -17,7 +17,7 @@ assert.equal(layout.includes('TestataLogo'), false, 'layout senza testata logo')
 assert.equal(layout.includes('logo-black.png'), false, 'layout senza barra logo');
 // Le schermate di caricamento vivono dentro <main>: senza testata
 // nel layout non possono più mostrarla.
-assert.ok(layout.includes('<main className="container">') && layout.includes('{children}'));
+assert.match(layout, /<main className="container">\{children\}<\/main>/);
 
 const css = leggi('app/globals.css');
 assert.equal(css.includes('.header'), false, 'niente regole .header');
@@ -42,11 +42,11 @@ assert.match(css, /main\.container \{ padding-top: calc\(9px \+ env\(safe-area-i
 // statusBarStyle default può valere 0.
 assert.match(css, /html\{background-color:#fff!important;background-image: var\(--gradiente-argento\)!important;/);
 assert.match(css, /body\{background-color:#fff!important;background-image: var\(--gradiente-argento\)!important;/);
-assert.match(css, /body::before\{content:"";position:fixed;left:0;right:0;top:var\(--vv-top\);height:var\(--vv-altezza\);z-index:-1;background-color:#fff;background-image: var\(--gradiente-argento\)\}/);
+assert.match(css, /body::before\{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var\(--gradiente-argento\)\}/);
 assert.equal(css.includes('body::after'), false, 'vecchia striscia pseudo-elemento rimossa');
 assert.match(layout, /<div className="striscia-superiore no-stampa" aria-hidden="true" \/>/);
-assert.match(css, /\.striscia-superiore\{position:fixed;top:var\(--vv-top\);left:0;right:0;height:max\(12px,env\(safe-area-inset-top\)\);z-index:40;background-color:#4d0000;background-image:none\}/);
-assert.equal(css.includes('.striscia-superiore{position:fixed;top:var(--vv-top);left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:linear-gradient'), false, 'vecchia sfumatura barra di stato eliminata');
+assert.match(css, /\.striscia-superiore\{position:fixed;top:0;left:0;right:0;height:max\(12px,env\(safe-area-inset-top\)\);z-index:40;background-color:#4d0000;background-image:none\}/);
+assert.equal(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:linear-gradient'), false, 'vecchia sfumatura barra di stato eliminata');
 // Barre sticky/fisse bordeaux e login/INFO: colore pieno sotto
 // il gradiente, altrimenti restano loro a bloccare in alto.
 assert.match(css, /\.barra-fissa \{[^}]*background-color: #4d0000; background-size: 100vw 100%;/);
@@ -58,7 +58,7 @@ assert.match(css, /\.pagina-login \{[^}]*background-color: #4d0000; background-i
 // superiore e contenitore HOME restano a fondo pieno.
 assert.match(css, /\.home-trasparente>div>div:first-child\{[^}]*background-color:transparent!important;background-image:none!important/);
 assert.match(css, /\.home-trasparente>div>div:first-child button:not\(\[data-popup-centrale="1"\] \*,\.popup-centrale \*\)\{background:var\(--gradiente-bordeaux\)!important\}/);
-assert.match(leggi('app/cliente/page.js'), /className="home-trasparente schermata-intera"[^}]*backgroundColor: '#4d0000'/);
+assert.match(leggi('app/cliente/page.js'), /className="home-trasparente"[^}]*backgroundColor: '#4d0000'/);
 for (const f of ['app/cliente/scheda/[id]/page.js', 'app/cliente/page.js', 'components/AlimentazioneUnica.js', 'components/GeneratoreUnico.js', 'components/DatabaseAlimenti.js']) {
   const codice = leggi(f);
   assert.equal(/position: 'sticky', top: 0/.test(codice) && !codice.includes("backgroundColor: '#4d0000'"), false, `${f}: barra sticky con colore pieno`);

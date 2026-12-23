@@ -101,7 +101,7 @@ for (const f of ['components/SchedaView.js', 'components/SchedaEditor.js']) {
 }
 // Caricamento mai bianco: classe unica bordeaux su tutte le pagine.
 const css = leggi('app/globals.css');
-assert.ok(css.includes('.caricamento-pagina { position: fixed; left: 0; right: 0; top: var(--vv-top); height: var(--vv-altezza);'));
+assert.ok(css.includes('.caricamento-pagina { position: fixed; inset: 0;'));
 assert.ok(css.includes('linear-gradient(180deg, #4d0000 0%, #330000 100%)'));
 assert.ok(!css.includes('login-attesa'));
 for (const f of ['app/page.js','app/cliente/page.js','app/coach/page.js','app/cliente/scheda/[id]/page.js','app/coach/scheda/[id]/page.js','app/login/page.js']) {

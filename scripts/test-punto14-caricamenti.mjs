@@ -27,7 +27,7 @@ for (const regola of [
 ]) {
   assert.ok(componente.includes(regola), `regola unica: ${regola}`);
 }
-assert.ok(css.includes('.caricamento-pagina { position: fixed; left: 0; right: 0; top: var(--vv-top); height: var(--vv-altezza);'), 'pagina bordeaux unica');
+assert.ok(css.includes('.caricamento-pagina { position: fixed; inset: 0;'), 'pagina bordeaux unica');
 assert.ok(css.includes('button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opacity: .55;'), 'opacita disattivato unica 0,55');
 
 // Livello 1: tutte le pagine dal componente unico.

@@ -49,29 +49,12 @@
   --movimento-ritorno: .25s;
   --movimento-flash-timer: .6s;
   --movimento-rotella-refresh: .7s;
-  /* Guscio app: zona visibile sopra la tastiera, aggiornata da
-     components/GuscioApp.js. A riposo tutto lo schermo. */
-  --vv-top: 0px;
-  --vv-altezza: 100dvh;
 }
 * { box-sizing: border-box; }
 /* L'iPhone ingrandisce i testi da solo quando si ruota in landscape: questa
    regola blocca l'ingrandimento automatico in tutta l'app, così i caratteri
    restano della stessa grandezza in verticale e in orizzontale. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-/* Barre ferme fuori, contenuto scorrevole dentro (Vincenzo
-   2026-12-23): la pagina fuori non scorre mai, cosi' la tastiera
-   non la sposta e le barre in alto non fanno flash. Scorre solo
-   l'interno del guscio: main.container per le pagine normali,
-   .schermata-intera per le schermate a tutto schermo. Il guscio
-   e' alto quanto la zona visibile sopra la tastiera
-   (--vv-top/--vv-altezza da GuscioApp); le barre sticky restano
-   attaccate in alto al guscio, sempre visibili. */
-html, body { height: 100%; overflow: hidden; }
-body { background-color: #4d0000; }
-main.container { position: fixed; left: 0; right: 0; top: var(--vv-top); height: var(--vv-altezza); overflow-y: auto; overflow-x: clip; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-.schermata-intera { position: fixed; left: 0; right: 0; top: var(--vv-top); height: var(--vv-altezza); overflow-y: auto; overflow-x: clip; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-main.container > footer.container { padding-left: 0; padding-right: 0; }
 body { margin: 0; font-size: 12.5px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--testo); }
 a { color: var(--bordeaux); }
 button { font: inherit; cursor: pointer; }
@@ -264,7 +247,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    bordo superiore (regola qui sotto). Punto 17: la pastiglia
    ⚠️ Offline sta in questa pila in prima posizione, gli avvisi
    scorrono sotto, mai sovrapposti. */
-.pila-avvisi { position: fixed; top: calc(var(--vv-top) + 12px + env(safe-area-inset-top)); left: 12px; right: 12px; max-width: 560px; margin: 0 auto; z-index: 600; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.pila-avvisi { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 12px; right: 12px; max-width: 560px; margin: 0 auto; z-index: 600; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 .avviso-fisso { margin: 0; font-size: 13px; font-weight: 600; box-shadow: 0 6px 18px rgba(0,0,0,.25); animation: avviso-entra var(--movimento-ritorno) ease; }
 @keyframes avviso-entra { from { transform: translateY(-8px); } to { transform: translateY(0); } }
 .risultato-jp { background: var(--gradiente-bordeaux); color: #fff; border-radius: 8px; padding: 9px 11px; margin-top: 11px; }
@@ -331,8 +314,6 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
   .anteprima-cliente-nascosta { display: none; }
 }
 @media print {
-  html, body { height: auto; overflow: visible; }
-  main.container, .schermata-intera { position: static; height: auto; overflow: visible; }
   body { background: #fff; }
   .no-stampa { display: none !important; }
   .container { max-width: none; padding: 0; }
@@ -348,7 +329,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    viene proprio reso (FooterContatti). Ruoli APP COACHING, misure
    invariate: shell .login-sottotitolo 13px, MENÙ
    .ruolo-app-coaching-menu 11px/800 (inline in scheda cliente). */
-.pagina-login { position: fixed; left: 0; right: 0; top: var(--vv-top); height: var(--vv-altezza); z-index: 100; overflow-y: auto; overscroll-behavior: contain; background-color: #4d0000; background-image: var(--gradiente-bordeaux-verticale); padding: 28px 18px 24px; }
+.pagina-login { position: fixed; inset: 0; z-index: 100; overflow-y: auto; background-color: #4d0000; background-image: var(--gradiente-bordeaux-verticale); padding: 28px 18px 24px; }
 .pagina-login .login-logo { width: 190px; max-width: 60%; height: auto; display: block; margin: 0 auto 14px; }
 .pagina-login .login-titolo { color: #fff; font-weight: 700; letter-spacing: 2px; font-size: 11px; line-height: 1.3; text-align: center; white-space: nowrap; }
 .pagina-login .login-sottotitolo { color: #fff; font-size: 13px; margin-top: 6px; text-align: center; }
@@ -363,7 +344,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .pagina-registrati .login-card p, .pagina-privacy .login-card p { line-height: 1.55; }
 .pagina-privacy .login-card { max-width: 560px; }
 .pagina-privacy .login-card h2 { font-size: 15px; margin: 18px 0 6px; color: #fff; }
-.caricamento-pagina { position: fixed; left: 0; right: 0; top: var(--vv-top); height: var(--vv-altezza); z-index: 200; display: flex; align-items: center; justify-content: center; margin: 0; background-image: var(--gradiente-bordeaux-verticale); color: #fff; text-align: center; }
+.caricamento-pagina { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; margin: 0; background-image: var(--gradiente-bordeaux-verticale); color: #fff; text-align: center; }
 
 
 /* Animazione tendine: il contenuto appare morbido all'apertura. */
@@ -412,7 +393,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    verso l'alto, colore finale in alto identico alla barra di
    stato (#4d0000) senza stacco; strato fisso a tutto schermo
    dietro i contenuti, nessuna variazione ai lati. */
-.home-trasparente::before{content:""!important;position:fixed!important;left:0!important;right:0!important;top:var(--vv-top)!important;height:var(--vv-altezza)!important;z-index:-1!important;background-image: var(--gradiente-bordeaux-verticale)!important;pointer-events:none!important}
+.home-trasparente::before{content:""!important;position:fixed!important;inset:0!important;z-index:-1!important;background-image: var(--gradiente-bordeaux-verticale)!important;pointer-events:none!important}
 .home-trasparente button.riquadro-home,.home-trasparente .riquadro-home:has(textarea){background-image:var(--gradiente-argento);border-radius:18px;overflow:hidden;color:#4d0000!important}
 .home-trasparente button.riquadro-home *,.home-trasparente .riquadro-home:has(textarea)>button,.home-trasparente .riquadro-home:has(textarea)>button *{background:transparent!important;color:#4d0000!important}
 .home-trasparente .riquadro-home:first-child{position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;border-radius:18px;overflow:visible}
@@ -510,16 +491,8 @@ body,body *{touch-action:pan-y}
 .tabella-scroll,.tabella-scroll *,.tecnica-scorrevole,.tecnica-scorrevole *,.selezione-settimana-barra,.selezione-settimana-barra *,.slide-info-scorrimento,.slide-info-scorrimento *{touch-action:pan-x pan-y}
 .slide-info-zoom,.slide-info-zoom *{touch-action:none}
 html,body{overflow-x:clip}
-body::before{content:"";position:fixed;left:0;right:0;top:var(--vv-top);height:var(--vv-altezza);z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}
-.striscia-superiore{position:fixed;top:var(--vv-top);left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}
-/* Anti-flash tastiera: sopra ogni barra in alto un riempimento
-   bordeaux alto quanto lo schermo (ombra senza sfocatura).
-   Quando la tastiera sposta la pagina e la barra la segue,
-   sopra la barra continua il bordeaux: mai la pagina chiara
-   che scorre, mai un lampo. A riposo l'ombra è fuori schermo. */
-[data-barra-superiore="1"],.striscia-superiore,.pannello-coach>.barra-fissa{box-shadow:0 -100vh 0 0 #4d0000}
-.barra-fissa{box-shadow:0 -100vh 0 0 #4d0000,0 2px 6px rgba(0,0,0,0.08)}
-.pannello-coach>.barra-fissa{box-shadow:0 -100vh 0 0 #4d0000}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}
+.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}
 /* Tutte le pagine dell'app: abbassando la pagina scrollando,
    sopra continua il bordeaux colore barra (#4d0000, uguale a
    barra di stato), niente zona bianca sotto la barra di stato.
@@ -544,11 +517,11 @@ body::before{content:"";position:fixed;left:0;right:0;top:var(--vv-top);height:v
    identici (niente flex, griglia o altezze). Contatti in chiaro,
    stessa posizione. */
 .fascia-check-contatti{anchor-name:--fascia-check-contatti;background:transparent}
-body:has(.menu-cliente) main>footer{position:relative;z-index:1;background:transparent}
+body:has(.menu-cliente)>footer{position:relative;z-index:1;background:transparent}
 body:has(.menu-cliente)::after{content:"";position:fixed;top:anchor(--fascia-check-contatti top);left:0;right:0;bottom:0;z-index:0;pointer-events:none;background-color:#4d0000;background-image:var(--gradiente-bordeaux)}
 @media print{body:has(.menu-cliente)::after{display:none}}
-body:has(.menu-cliente) main>footer,body:has(.menu-cliente) main>footer a{color:#D8D8D8!important}
-body:has(.menu-cliente) main>footer svg{fill:#D8D8D8!important}
+body:has(.menu-cliente)>footer,body:has(.menu-cliente)>footer a{color:#D8D8D8!important}
+body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
 /* Barra PANNELLO COACH: stessa larghezza dei riquadri clienti
    (entrambi pieni dentro .container), bordi allineati. Niente
    barra logo in tutta l'app: la barra COACH è la prima cosa in

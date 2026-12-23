@@ -63,7 +63,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
         const rettangolo = pannello.getBoundingClientRect();
         const margine = 16;
         if (rettangolo.bottom > window.innerHeight - margine) {
-          pannello.closest('.schermata-intera, main.container')?.scrollBy({ top: rettangolo.bottom - window.innerHeight + margine, behavior: 'smooth' });
+          window.scrollBy({ top: rettangolo.bottom - window.innerHeight + margine, behavior: 'smooth' });
         }
       }, 350);
     }
