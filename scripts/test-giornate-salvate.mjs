@@ -257,10 +257,10 @@ assert.ok(calcolatrice.includes('setRicerca(riallinea(ricerca));'));
 assert.ok(!calcolatrice.includes('setGrammi'), 'nessun campo grammi ricerca da riallineare');
 const giornateSalvate = readFileSync(new URL('../components/GiornateSalvate.js', import.meta.url), 'utf8');
 assert.ok(giornateSalvate.includes('key={`${pasto.pasto}-${indicePasto}`}'), 'chiavi React distinte per extra omonimi');
-// Tasto salva su data: calendario DATA sopra, floppy e scritto
-// salva sotto, unico tocco; vecchia voce OGGI eliminata.
+// Tasto salva su data: floppy e scritto salva sotto al posto del
+// calendario DATA eliminato, unico tocco; vecchia voce OGGI eliminata.
 assert.ok(giornateSalvate.includes('function TastoSalvaData({ onClick })'), 'tasto unico salva su data');
-assert.ok(giornateSalvate.includes('>DATA</text>') && giornateSalvate.includes('>salva</span>'), 'DATA sopra e salva sotto il floppy');
+assert.ok(!giornateSalvate.includes('>DATA</text>') && giornateSalvate.includes('>salva</span>'), 'calendario DATA eliminato, salva sotto il floppy');
 assert.ok(!giornateSalvate.includes("'OGGI'") && !giornateSalvate.includes('IconaDiario'), 'vecchia voce OGGI eliminata');
 
 console.log('test-giornate-salvate: OK');

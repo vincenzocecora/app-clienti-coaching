@@ -31,7 +31,8 @@ import TastoX from './TastoX';
 // Componente unico GIORNATE SALVATE per Generatore unico:
 // stesse caratteristiche in entrambe le sezioni (tendina chiusa a
 // ogni ingresso, recenti in alto, titolo scorrevole oltre 25
-// caratteri, DATA con floppy salva sotto, matita rinomina il solo titolo (la riga
+// caratteri, floppy con salva sotto al posto del calendario DATA
+// eliminato, matita rinomina il solo titolo (la riga
 // macro collegata resta intatta) al posto di ON/OFF e puntino,
 // MOD grigio a sinistra della X a fondo destra, righino
 // tra le giornate, pasti Titlecase con vuoti nascosti, macro sotto
@@ -115,14 +116,13 @@ export function PopupSalvaDiario({ giornata, onChiudi, onSalvaDiario }) {
   );
 }
 
-// Tasto unico salva su data nelle giornate salvate: calendario
-// DATA sopra, floppy con scritto salva sotto, stesso tocco apre
-// il calendario.
+// Tasto unico salva su data nelle giornate salvate: floppy con
+// scritto salva sotto, al posto del calendario DATA eliminato,
+// sulla riga del titolo; stesso tocco apre il calendario.
 function TastoSalvaData({ onClick }) {
   return (
     <button type="button" data-bounce="1" aria-label="Salva diario su data" onClick={onClick} style={{ background: 'none', border: 'none', padding: 0, marginLeft: 6, cursor: 'pointer', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', width: 34 }}>
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="4" width="30" height="27" rx="4" fill="#4d0000" /><rect x="5" y="11" width="24" height="17" fill="#fff" /><text x="17" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#000">DATA</text></svg>
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style={{ marginTop: 2 }}><path d="M5 3h11l5 5v13H5z" fill="none" stroke="#4d0000" strokeWidth="2" strokeLinejoin="round" /><path d="M8 3v6h9V3" fill="none" stroke="#4d0000" strokeWidth="2" strokeLinejoin="round" /><rect x="8" y="14" width="8" height="6" fill="#4d0000" /></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l5 5v13H5z" fill="none" stroke="#4d0000" strokeWidth="2" strokeLinejoin="round" /><path d="M8 3v6h9V3" fill="none" stroke="#4d0000" strokeWidth="2" strokeLinejoin="round" /><rect x="8" y="14" width="8" height="6" fill="#4d0000" /></svg>
       <span style={{ color: BORDEAUX, fontSize: 9, fontWeight: 700, lineHeight: 1.1 }}>salva</span>
     </button>
   );
