@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import {
   avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo,
   decisioneRotellaIndietro, diametroRotellaIndietro, progressoRotellaIndietro,
-  deveTornareIndietroAlRilascio,
+  deveTornareIndietroAlRilascio, daFermareTouchStartBordo,
   RESISTENZA_ROTELLA_INDIETRO, SOGLIA_ROTELLA_INDIETRO,
 } from '../lib/swipe-bordo-pagina.js';
 const L = 390;
@@ -91,7 +91,9 @@ assert.ok(!t.includes('dx > 8'));
 // Radice pan-y: il browser non prende mai lo swipe
 // orizzontale di pagina; interni approvati contenuti
 const css = leggi('app/globals.css');
-assert.ok(css.includes('html,body{overscroll-behavior:none;touch-action:pan-y}'));
+assert.ok(css.includes('html,body{overscroll-behavior:none}'));
+assert.ok(css.includes('body,body *{touch-action:pan-y}'));
+assert.ok(css.includes('.selezione-settimana-barra *{touch-action:pan-x pan-y}'));
 assert.ok(css.includes('.tabella-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }'));
 assert.ok(css.includes('.selezione-settimana-barra') && css.includes('overscroll-behavior-x: contain'));
 assert.ok(leggi('components/VisualizzatorePdf.js').includes("overscrollBehaviorX: 'contain'"));
@@ -116,3 +118,31 @@ assert.ok(leggi('components/PullRefresh.js').includes('ricaricaPaginaDopoSalvata
 assert.ok(t.includes('data-no-pull-refresh'));
 assert.ok(t.includes('data-popup-centrale'));
 console.log('rotella indietro resistenza rilascio dito ok');
+
+// Cronologia singola: nessuna navigazione interna crea una
+// pagina precedente che iOS possa trascinare dal bordo.
+assert.ok(t.includes('routerRef.current.replace(href)'));
+assert.ok(t.includes('data-bordo-swipe="sinistro"') && t.includes("touchAction: 'none'"));
+for (const file of ['app/login/page.js','app/registrati/page.js','lib/auth.js','app/coach/page.js','app/coach/scheda/[id]/page.js','app/cliente/scheda/[id]/page.js','components/TransizionePagina.js']) {
+  const codice = leggi(file);
+  assert.ok(!codice.includes('router.push('), file);
+  assert.ok(!/window\.location\.href\s*=/.test(codice), file);
+  assert.ok(!codice.includes('history.pushState'), file);
+}
+console.log('cronologia singola niente swipe pagina ok');
+// Blocco nativo al touchstart: zona bordo fermata subito,
+// listener non passivo (passivo = iOS prende lo swipe pagina)
+assert.equal(daFermareTouchStartBordo(0, L), true);
+assert.equal(daFermareTouchStartBordo(20, L), true);
+assert.equal(daFermareTouchStartBordo(21, L), false);
+assert.equal(daFermareTouchStartBordo(L - 20, L), true);
+assert.equal(daFermareTouchStartBordo(L - 21, L), false);
+assert.ok(t.includes("document.addEventListener('touchstart', partenza, { passive: false, capture: true })"));
+assert.ok(t.includes('if (bloccoNativo) e.preventDefault()'));
+assert.ok(!t.includes("{ passive: true, capture: true });\n    document.addEventListener('touchmove'"));
+// Interni orizzontali approvati non uccisi dal pan-y globale
+assert.ok(leggi('components/VisualizzatorePdf.js').includes("touchAction: 'pan-x pan-y'"));
+assert.ok(leggi('components/CampoMultiriga.js').includes("touchAction: 'pan-x pan-y'"));
+// SW nuova versione: cache vecchie purgate, niente codice stale
+assert.ok(leggi('public/sw.js').includes("const VERSIONE = 'v11';"));
+console.log('blocco touchstart bordo e cache v11 ok');

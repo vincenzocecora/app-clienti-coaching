@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo, decisioneRotellaIndietro, diametroRotellaIndietro, progressoRotellaIndietro, deveTornareIndietroAlRilascio } from '../lib/swipe-bordo-pagina';
+import { avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo, daFermareTouchStartBordo, decisioneRotellaIndietro, diametroRotellaIndietro, progressoRotellaIndietro, deveTornareIndietroAlRilascio } from '../lib/swipe-bordo-pagina';
 
 // Unico gestore bounce dell'app: stessa classe .tasto-bounce e stessa
 // durata per ogni tasto, senza ritardare azione o cambio pagina.
@@ -12,8 +12,12 @@ import { avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo, dec
 // Il blocco è per singolo tasto (niente lucchetto globale): un secondo
 // tasto toccato durante il bounce del primo non viene ingoiato.
 // I link interni navigano con il router Next (niente ricaricamento
-// completo della pagina); link esterni, nuova scheda, download,
-// tasti modificatori e ancore restano nativi, col solo bounce visivo.
+// completo della pagina) sempre in sostituzione (replace): l'app
+// tiene una sola pagina nella cronologia, così il gesto nativo
+// iOS dal bordo non ha nessuna schermata precedente da trascinare
+// sopra quella corrente. Indietro resta solo rotella/tasti.
+// Link esterni, nuova scheda, download, tasti modificatori e
+// ancore restano nativi, col solo bounce visivo.
 // Solo diciture di tasti senza data-bounce="1": Apri, Dati/Macro &
 // Integrazione/Allenamento e GENERATORE MACRO/CALCOLATRICE
 // MACRO/DIARIO/CONSIGLI E DATABASE entrano già dal data-bounce.
@@ -129,10 +133,32 @@ export default function TransizionePagina() {
       const t = e.touches[0];
       const bordo = bordoSwipePagina(t.clientX, window.innerWidth);
       if (!bordo) { inizio = null; return; }
-      const escluso = e.target.closest && e.target.closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh], [data-popup-sul-posto], [data-popup-centrale="1"], .popup-centrale');
+      // Sulla striscia bordo il bersaglio vero è sotto di lei:
+      // tap e scroll verticale devono arrivare a lui come prima.
+      const suStriscia = !!(e.target.dataset && e.target.dataset.bordoSwipe);
+      let reale = e.target;
+      if (suStriscia) {
+        e.target.style.pointerEvents = 'none';
+        reale = document.elementFromPoint(t.clientX, t.clientY) || e.target;
+        e.target.style.pointerEvents = '';
+      }
+      const escluso = reale.closest && reale.closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh], [data-popup-sul-posto], [data-popup-centrale="1"], .popup-centrale');
+      const campo = reale.closest && reale.closest('input, textarea, select');
+      // Errore eliminato: touchstart passivo + blocco solo al
+      // touchmove = iOS aveva già preso lo swipe pagina (foto
+      // MENÙ sopra HOME). Nella zona del gesto nativo il
+      // touchstart si ferma subito, listener non passivo,
+      // anche fuori dalla striscia (15-20px). Campi liberi.
+      const bloccoNativo = !campo && daFermareTouchStartBordo(t.clientX, window.innerWidth);
+      if (bloccoNativo) e.preventDefault();
+      let verticale = document.scrollingElement || document.documentElement;
+      for (let nodo = reale; nodo && nodo !== document.body; nodo = nodo.parentElement) {
+        if (nodo.scrollHeight > nodo.clientHeight + 1 && ['auto', 'scroll'].includes(window.getComputedStyle(nodo).overflowY)) { verticale = nodo; break; }
+      }
       inizio = {
-        x: t.clientX, y: t.clientY, bordo,
-        contenitore: contenitoreOrizzontale(e.target),
+        x: t.clientX, y: t.clientY, bordo, suStriscia, bloccoNativo, reale, verticale,
+        ultimoY: t.clientY, tempo: Date.now(),
+        contenitore: contenitoreOrizzontale(reale),
         bersaglio: bordo === 'sinistro' && !escluso ? tastoIndietro() : null,
         deciso: null,
         dx: 0,
@@ -144,7 +170,17 @@ export default function TransizionePagina() {
       const t = e.touches[0];
       const dx = t.clientX - inizio.x;
       const dy = t.clientY - inizio.y;
-      if (inizio.deciso !== 'rotella' && internoPossibile(dx)) return;
+      // Scroll verticale partito sulla striscia bordo: lo
+      // inoltriamo al contenitore sotto, pagina come prima.
+      if (inizio.suStriscia && inizio.deciso !== 'rotella' && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 2) {
+        inizio.deciso = 'libero';
+        e.preventDefault();
+        inizio.verticale.scrollTop -= t.clientY - inizio.ultimoY;
+        inizio.ultimoY = t.clientY;
+        return;
+      }
+      inizio.ultimoY = t.clientY;
+      if (!inizio.bloccoNativo && inizio.deciso !== 'rotella' && internoPossibile(dx)) return;
       if (inizio.bordo === 'sinistro' && inizio.bersaglio) {
         if (!inizio.deciso) {
           // Aggancio immediato al primo movimento orizzontale
@@ -188,13 +224,22 @@ export default function TransizionePagina() {
         }
         return;
       }
+      // Tap sulla striscia/zona bordo: click/focus al tasto
+      // sotto (il touchstart fermato ha impedito il click nativo).
+      if (inizio && (inizio.suStriscia || inizio.bloccoNativo) && inizio.deciso !== 'rotella') {
+        const t = e.changedTouches && e.changedTouches[0];
+        if (t && Math.hypot(t.clientX - inizio.x, t.clientY - inizio.y) < 10 && Date.now() - inizio.tempo < 500) {
+          const sotto = inizio.reale.closest && inizio.reale.closest('button, a[href], input, textarea, select, [role="button"]');
+          if (sotto) { if (sotto.matches('input, textarea, select')) sotto.focus(); else sotto.click(); }
+        }
+      }
       inizio = null;
     };
     const annulla = () => {
       if (inizio && inizio.deciso === 'rotella') rientraRotella();
       inizio = null;
     };
-    document.addEventListener('touchstart', partenza, { passive: true, capture: true });
+    document.addEventListener('touchstart', partenza, { passive: false, capture: true });
     document.addEventListener('touchmove', muovi, { passive: false, capture: true });
     document.addEventListener('touchend', fine, { passive: true, capture: true });
     document.addEventListener('touchcancel', annulla, { passive: true, capture: true });
@@ -218,13 +263,18 @@ export default function TransizionePagina() {
       const el = e.target.closest && e.target.closest('button, a[href]');
       if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
       if (inRigloco.has(el)) return;
-      if (el.dataset.bounce === '0') return;
+      const linkIniziale = el.closest('a[href]');
+      const hrefIniziale = linkIniziale ? linkIniziale.getAttribute('href') : null;
+      const interno = hrefIniziale && hrefIniziale.startsWith('/') && !hrefIniziale.startsWith('//')
+        && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
+        && linkIniziale.target !== '_blank' && !linkIniziale.hasAttribute('download');
+      if (el.dataset.bounce === '0' && !interno) return;
       const testo = (el.textContent || '').trim().toLowerCase().replace(/\s+/g, ' ');
       const aria = (el.getAttribute('aria-label') || '').toLowerCase();
       const titolo = (el.getAttribute('title') || '').toLowerCase();
       const match = el.dataset.bounce === '1' || TESTI.some((t) => testo === t || testo.startsWith(t)) || aria.includes('invia feedback') || titolo.includes('ricarica');
-      if (!match) return;
-      el.classList.remove('tasto-bounce'); void el.offsetWidth; el.classList.add('tasto-bounce');
+      if (!match && !interno) return;
+      if (match && el.dataset.bounce !== '0') { el.classList.remove('tasto-bounce'); void el.offsetWidth; el.classList.add('tasto-bounce'); }
       const link = el.closest('a[href]');
       const href = link ? link.getAttribute('href') : null;
       const nativo = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0
@@ -238,7 +288,7 @@ export default function TransizionePagina() {
       e.preventDefault(); e.stopPropagation();
       // Cambio istantaneo: il bounce parte al tocco, ma non trattiene
       // la pagina precedente sullo schermo né ritarda l'azione.
-      if (href && href.startsWith('/')) routerRef.current.push(href);
+      if (href && href.startsWith('/')) routerRef.current.replace(href);
       else {
         inRigloco.add(el);
         el.click();
@@ -253,17 +303,23 @@ export default function TransizionePagina() {
       timer.forEach(clearTimeout);
     };
   }, []);
-  if (!rotella) return null;
-  const diametro = diametroRotellaIndietro(rotella.progresso);
-  const scattata = rotella.progresso >= 1;
-  return (
-    <div aria-hidden="true" style={{ position: 'fixed', left: 0, top: rotella.y, zIndex: 210, pointerEvents: 'none', transform: `translate(${rotella.avanzamento - diametro / 2}px, -50%)`, transition: rotella.rilascio ? 'transform .25s ease' : undefined }}>
+  const diametro = rotella ? diametroRotellaIndietro(rotella.progresso) : 0;
+  const scattata = !!rotella && rotella.progresso >= 1;
+  // Strisce bordo invisibili touch-action:none: il dito
+  // all'estremo bordo tocca l'app, non il gesto nativo iOS che
+  // trascina la pagina precedente; gli eventi arrivano al
+  // gestore unico qui sopra e solo la rotella torna indietro.
+  const striscia = (lato) => ({ position: 'fixed', [lato]: 0, top: 0, bottom: 0, width: 14, zIndex: 199, touchAction: 'none', background: 'transparent' });
+  return (<>
+    <div aria-hidden="true" data-bordo-swipe="sinistro" style={striscia('left')} />
+    <div aria-hidden="true" data-bordo-swipe="destro" style={striscia('right')} />
+    {rotella && <div aria-hidden="true" style={{ position: 'fixed', left: 0, top: rotella.y, zIndex: 210, pointerEvents: 'none', transform: `translate(${rotella.avanzamento - diametro / 2}px, -50%)`, transition: rotella.rilascio ? 'transform .25s ease' : undefined }}>
       <div style={{ width: diametro, height: diametro, borderRadius: '50%', background: '#fff', border: scattata ? '2px solid #4d0000' : '1px solid #ddd', boxShadow: '0 2px 8px rgba(0,0,0,.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4d0000', boxSizing: 'border-box', transition: rotella.rilascio ? 'width .25s ease, height .25s ease' : undefined }}>
         <svg width={diametro * 0.55} height={diametro * 0.55} viewBox="0 0 36 36" fill="none" aria-hidden="true">
           <path d="M21 7 L10 18 L21 29" stroke="#4d0000" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M11 18 H29" stroke="#4d0000" strokeWidth="4" strokeLinecap="round" />
         </svg>
       </div>
-    </div>
-  );
+    </div>}
+  </>);
 }

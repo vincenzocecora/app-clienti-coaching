@@ -47,7 +47,7 @@ assert.ok(scheda.includes("testo: 'Allenamento'"), 'Allenamento invariato');
 assert.ok(transizione.includes("el.dataset.bounce === '1'"), 'gestore bounce comune');
 assert.ok(transizione.includes("el.classList.add('tasto-bounce')"), 'classe bounce comune');
 assert.ok(!transizione.includes('}, 320);'), 'nessun ritardo prima del cambio pagina');
-assert.ok(transizione.includes("routerRef.current.push(href)"), 'navigazione immediata dopo avvio bounce');
+assert.ok(transizione.includes("routerRef.current.replace(href)"), 'navigazione immediata dopo avvio bounce');
 assert.ok(
   css.includes('.tasto-bounce { animation: bounce-tasto .35s cubic-bezier(.34,1.56,.64,1) both; }'),
   'stessa durata e curva bounce',
@@ -58,7 +58,7 @@ assert.equal((css.match(/\.tasto-bounce\s*\{/g) || []).length, 1, 'nessuna veloc
 // campanella; Reset, titolo INFO, SALVA/TRASFERISCI Calcolatrice e
 // submit Registrati passano dal gestore unico.
 assert.ok(alimentazione.includes('<button type="button" data-bounce="1" onClick={() => window.dispatchEvent(new Event(\'generatore-reset\'))}'), 'Reset bounce comune in HOME Alimentazione');
-assert.ok(scheda.includes('data-bounce="1" aria-label="Vai a INFO" onClick={() => router.push(\'/info\')}'), 'titolo INFO bounce comune con router');
+assert.ok(scheda.includes('data-bounce="1" aria-label="Vai a INFO" onClick={() => router.replace(\'/info\')}'), 'titolo INFO bounce comune con router');
 assert.ok(calcolatrice.includes('<BtnAzione data-bounce="1" onClick={() => onSalvaGiornata(giornataCorrente())}'), 'SALVA IN GIORNATE Calcolatrice bounce comune');
 assert.ok(calcolatrice.includes('<BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1 }} onClick={() => setModoDiarioCorrente(\'DATA\')}>SALVA DIARIO<br />SU DATA</BtnAzione>'), 'SALVA DIARIO SU DATA Calcolatrice identico Generatore, bounce comune');
 assert.ok(calcolatrice.includes('<BtnAzione variante="trasparente" data-bounce="1" onClick={() => setConfermaTrasferimento(true)}'), 'TRASFERISCI bounce comune');

@@ -432,7 +432,7 @@ export default function EditorScheda() {
             if (error || !aggiornata) { setSalvataggio(`Errore: ${error?.message || 'scheda non ripristinata'}`); return; }
             setDati(rest);
           }}>Ripristina scheda</button>
-          <button className="btn secondario btn-invertito-coach" data-indietro="1" onClick={() => router.push('/coach')}>← Torna al pannello</button>
+          <button className="btn secondario btn-invertito-coach" data-indietro="1" onClick={() => router.replace('/coach')}>← Torna al pannello</button>
         </div>
       </div>
     );
@@ -444,7 +444,7 @@ export default function EditorScheda() {
         <button className="btn btn-salva-invariato" onClick={salva}>Salva</button>
         <button className="btn secondario" onClick={annullaUltima} disabled={storia.length === 0} title="Annulla operazione" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
         <PulsanteRefresh className="btn secondario" dimensioneIcona={32} style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
-        <button className="btn secondario" data-indietro="1" onClick={() => router.push('/coach')}>← Torna al pannello</button>
+        <button className="btn secondario" data-indietro="1" onClick={() => router.replace('/coach')}>← Torna al pannello</button>
         <button className="btn secondario" onClick={() => window.print()}>exp</button>
         <span className="etichetta">{salvataggio}</span>
       </div>
@@ -484,7 +484,7 @@ export default function EditorScheda() {
             const { data: fresca, error: erroreLettura } = await supabase.from('schede').select('dati').eq('id', params.id).maybeSingle();
             if (erroreLettura || !fresca?.dati) { setConfermaEliminaProgrammazione(false); setSalvataggio('Errore: scheda non letta sul server. Controlla la connessione e riprova.'); return; }
             const { data: aggiornata, error } = await supabase.from('schede').update({ dati: { ...fresca.dati, cestinata: true }, updated_at: new Date().toISOString() }).eq('id', params.id).select('id').maybeSingle();
-            if (!error && aggiornata) router.push('/coach');
+            if (!error && aggiornata) router.replace('/coach');
             else { setConfermaEliminaProgrammazione(false); setSalvataggio(`Errore: ${error?.message || 'programmazione non spostata nel Cestino'}`); }
           }}
         />
