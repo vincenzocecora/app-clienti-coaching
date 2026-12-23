@@ -56,13 +56,25 @@ export default function SchedaCliente() {
     if (nome) url.searchParams.set('sezione', nome);
     else url.searchParams.delete('sezione');
     window.history.replaceState(null, '', url);
+    // Ogni apertura/chiusura di sezione aggiorna la pila di
+    // navigazione unica (swipe indietro gradino per gradino).
+    window.dispatchEvent(new Event('pila-url-cambiato'));
   };
   useEffect(() => {
-    const nome = new URLSearchParams(window.location.search).get('sezione');
-    // Generatore, Calcolatrice e Consigli e Database sono unici in
-    // HOME (Alimentazione): i vecchi link dentro la scheda portano lì.
-    if (nome === 'generatore' || nome === 'calcolatrice' || nome === 'consigli') { router.replace(`/cliente?vista=${nome}`); return; }
-    if (['dati', 'macro', 'allenamento'].includes(nome)) setSezione(nome);
+    const sincronizzaSezione = () => {
+      const nome = new URLSearchParams(window.location.search).get('sezione');
+      // Generatore, Calcolatrice e Consigli e Database sono unici in
+      // HOME (Alimentazione): i vecchi link dentro la scheda portano lì.
+      if (nome === 'generatore' || nome === 'calcolatrice' || nome === 'consigli') { router.replace(`/cliente?vista=${nome}`); return; }
+      setSezione(['dati', 'macro', 'allenamento'].includes(nome) ? nome : null);
+    };
+    sincronizzaSezione();
+    window.addEventListener('pila-navigazione', sincronizzaSezione);
+    window.addEventListener('popstate', sincronizzaSezione);
+    return () => {
+      window.removeEventListener('pila-navigazione', sincronizzaSezione);
+      window.removeEventListener('popstate', sincronizzaSezione);
+    };
   }, []);
   // Dati più recenti, sempre aggiornati: salva() deve leggere da qui,
   // mai da una closure di un timer creato con dati vecchi (stesso

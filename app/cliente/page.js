@@ -131,10 +131,22 @@ export default function Cliente() {
     if (['peso', 'generatore', 'calcolatrice', 'consigli'].includes(nome)) url.searchParams.set('vista', nome);
     else url.searchParams.delete('vista');
     window.history.replaceState(null, '', url);
+    // Ogni apertura/chiusura di sezione aggiorna la pila di
+    // navigazione unica (swipe indietro gradino per gradino).
+    window.dispatchEvent(new Event('pila-url-cambiato'));
   };
   useEffect(() => {
-    const vistaUrl = new URLSearchParams(window.location.search).get('vista');
-    if (['peso', 'generatore', 'calcolatrice', 'consigli'].includes(vistaUrl)) setVista(vistaUrl);
+    const sincronizzaVista = () => {
+      const vistaUrl = new URLSearchParams(window.location.search).get('vista');
+      setVista(['peso', 'generatore', 'calcolatrice', 'consigli'].includes(vistaUrl) ? vistaUrl : 'menu');
+    };
+    sincronizzaVista();
+    window.addEventListener('pila-navigazione', sincronizzaVista);
+    window.addEventListener('popstate', sincronizzaVista);
+    return () => {
+      window.removeEventListener('pila-navigazione', sincronizzaVista);
+      window.removeEventListener('popstate', sincronizzaVista);
+    };
   }, []);
   const [progAperto, setProgAperto] = useState(false);
   const [chatAperta, setChatAperta] = useState(false);
