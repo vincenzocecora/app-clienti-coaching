@@ -167,7 +167,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    position: sticky si blocca se un antenato ha overflow nascosto: su telefono
    serve overflow-x: clip (non crea un contenitore di scorrimento), con hidden
    solo come ripiego per i browser vecchi. */
-.barra-fissa { position: sticky; top: env(safe-area-inset-top); z-index: 55; background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+.barra-fissa { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-viewport-visivo, 0px)); z-index: 55; background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
 .btn { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.
@@ -492,7 +492,7 @@ body,body *{touch-action:pan-y}
 .slide-info-zoom,.slide-info-zoom *{touch-action:none}
 html,body{overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}
-.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}
+.striscia-superiore{position:fixed;top:var(--spostamento-viewport-visivo, 0px);left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}
 /* Tutte le pagine dell'app: abbassando la pagina scrollando,
    sopra continua il bordeaux colore barra (#4d0000, uguale a
    barra di stato), niente zona bianca sotto la barra di stato.
@@ -585,7 +585,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    lati. padding-bottom pari al vecchio margine inferiore del
    numero in attesa (azzerato qui sotto): a riposo le distanze
    restano identiche, resto invariato. */
-.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));z-index:54;padding-bottom:10px}
+.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top) + var(--spostamento-viewport-visivo, 0px));z-index:54;padding-bottom:10px}
 .ricerca-cliente-fissa::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background-image: var(--gradiente-argento);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none}
 .ricerca-cliente-fissa .etichetta{margin-bottom:0}
 

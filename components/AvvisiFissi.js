@@ -34,7 +34,7 @@ function misuraTopSottoBarra() {
       fondoBarra = fondoBarra === null ? r.bottom : Math.max(fondoBarra, r.bottom);
     }
   });
-  return fondoBarra === null ? null : Math.round(fondoBarra) + DISTANZA_SOTTO_BARRA_PX;
+  return fondoBarra === null ? null : Math.round(fondoBarra + (window.visualViewport?.offsetTop || 0)) + DISTANZA_SOTTO_BARRA_PX;
 }
 
 export default function AvvisiFissi() {
