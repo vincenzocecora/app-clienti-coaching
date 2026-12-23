@@ -51,8 +51,11 @@ assert.ok(transizione.includes('avviaBounce(el, true)'), 'avvio bounce da tocco'
 assert.ok(transizione.includes('avviaBounce(el, false)'), 'click solo fallback bounce');
 assert.ok(transizione.includes('MOVIMENTO_TOCCO_MS * 2'), 'click dopo tocco non riavvia bounce');
 assert.ok(transizione.includes("e.type === 'pointercancel'"), 'scorrimento dal tasto annulla bounce');
-assert.ok(!transizione.includes('}, 320);'), 'nessun ritardo prima del cambio pagina');
-assert.ok(transizione.includes("routerRef.current.replace(href)"), 'navigazione immediata dopo avvio bounce');
+assert.ok(transizione.includes('Bounce finito, poi pagina/azione'), 'bounce finito prima di pagina/azione');
+assert.ok(transizione.includes('MOVIMENTO_TOCCO_MS - (Date.now() - (ultimoAvvio.get(el)'), 'attesa solo tempo rimasto dal tocco');
+assert.ok(transizione.includes('inAttesaBounce'), 'doppio tocco in attesa: una sola esecuzione');
+assert.ok(transizione.includes("routerRef.current.replace(href)"), 'navigazione a bounce finito');
+assert.ok(alimentazione.includes("onClick={() => onApri('generatore')}"), 'GENERATORE MACRO apre a bounce finito, niente flash/taglio');
 assert.ok(
   css.includes('.tasto-bounce { animation: bounce-tasto var(--movimento-tocco) cubic-bezier(.34,1.56,.64,1) both; }') && css.includes('--movimento-tocco: .35s;'),
   'stessa durata e curva bounce',

@@ -5,10 +5,12 @@ import { MOVIMENTO_TOCCO_MS } from '../lib/movimenti';
 import { avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo, daFermareTouchStartBordo, decisioneRotellaIndietro, diametroRotellaIndietro, progressoRotellaIndietro, deveTornareIndietroAlRilascio } from '../lib/swipe-bordo-pagina';
 
 // Unico gestore bounce dell'app: stessa classe .tasto-bounce e stessa
-// durata per ogni tasto. Il bounce parte al tocco (pointerdown),
-// prima che azione o cambio pagina possano smontare il tasto e
-// tagliarlo; il click resta solo fallback (tastiera) e non lo
-// riavvia. Azione e cambio pagina restano immediati.
+// durata per ogni tasto. Il bounce parte al tocco (pointerdown) e
+// finisce per intero prima di azione o cambio pagina: solo a
+// bounce finito parte il click/navigazione, così il tasto non viene
+// smontato a metà effetto e l'apertura (GENERATORE MACRO compreso)
+// non lampeggia tagliando il bounce. Il click resta solo fallback
+// (tastiera) e non lo riavvia. Tasti senza bounce: immediati.
 // Entrano nel bounce
 // i tasti con data-bounce="1" e quelli con le diciture approvate qui
 // sotto; data-bounce="0" esclude un tasto che ha già il suo bounce
@@ -267,6 +269,7 @@ export default function TransizionePagina() {
     // bounce: il secondo passaggio deve arrivare al gestore vero
     // senza rimbalzare ancora.
     const inRigloco = new WeakSet();
+    const inAttesaBounce = new WeakSet();
     const bounceAttivi = new WeakMap();
     const ultimoAvvio = new WeakMap();
     const timer = new Set();
@@ -347,14 +350,23 @@ export default function TransizionePagina() {
         || (href && (/^(https?:)?\/\//.test(href) || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')));
       if (nativo) return;
       e.preventDefault(); e.stopPropagation();
-      // Cambio istantaneo: il bounce è già partito al tocco, ma non
-      // trattiene la pagina precedente né ritarda l'azione.
-      if (href && href.startsWith('/')) routerRef.current.replace(href);
-      else {
-        inRigloco.add(el);
-        el.click();
-        inRigloco.delete(el);
-      }
+      const esegui = () => {
+        if (href && href.startsWith('/')) routerRef.current.replace(href);
+        else {
+          inRigloco.add(el);
+          el.click();
+          inRigloco.delete(el);
+        }
+      };
+      if (!match) { esegui(); return; }
+      // Bounce finito, poi pagina/azione: si aspetta solo il tempo
+      // rimasto dal tocco (o l'intera durata dal click tastiera).
+      // Doppio tocco durante l'attesa: una sola esecuzione.
+      if (inAttesaBounce.has(el)) return;
+      inAttesaBounce.add(el);
+      const attesa = Math.max(0, MOVIMENTO_TOCCO_MS - (Date.now() - (ultimoAvvio.get(el) || Date.now())));
+      const t = setTimeout(() => { timer.delete(t); inAttesaBounce.delete(el); esegui(); }, attesa);
+      timer.add(t);
     };
     document.addEventListener('pointerdown', tocco, true);
     document.addEventListener('pointermove', muoviPressione, { passive: true, capture: true });

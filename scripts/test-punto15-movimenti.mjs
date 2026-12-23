@@ -77,7 +77,7 @@ assert.ok(pull.includes("'gira-refresh var(--movimento-rotella-refresh) linear i
 const transizione = leggi('components/TransizionePagina.js');
 assert.ok(transizione.includes("'transform var(--movimento-ritorno) ease'"), 'rotella indietro ritorno .25s');
 assert.ok(transizione.includes("'width var(--movimento-ritorno) ease, height var(--movimento-ritorno) ease'"), 'rotella indietro misura .25s');
-assert.equal((transizione.match(/MOVIMENTO_TOCCO_MS/g) || []).length, 3, 'timer bounce gemelli (import + 2)');
+assert.equal((transizione.match(/MOVIMENTO_TOCCO_MS/g) || []).length, 4, 'durata bounce unica anche per attesa fine bounce');
 assert.ok(leggi('components/Tendina.js').includes('MOVIMENTO_TENDINA_MS + 10'), 'smontaggio tendina a animazione finita');
 // Campanella intatta: stesso bounce unico, nessuna durata sua.
 assert.ok(leggi('components/CampanellaNotifiche.js').includes("className={bounce ? 'tasto-bounce' : undefined}"), 'campanella bounce unico');
