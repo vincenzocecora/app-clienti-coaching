@@ -15,7 +15,7 @@ const avvisi = leggi('components/AvvisiFissi.js');
 assert.ok(layout.includes('<BarreBloccateTastiera />'), 'misuratore viewport visiva montato nel layout');
 assert.ok(layout.includes("interactiveWidget: 'resizes-content'"), 'tastiera ridimensiona il contenuto dove supportato');
 assert.ok(componente.includes('window.visualViewport') && componente.includes('offsetTop'), 'spostamento viewport visiva misurato');
-assert.ok(componente.includes("'--spostamento-viewport-visivo'") && componente.includes("'--altezza-viewport-visivo'"), 'variabili uniche pubblicate');
+assert.ok(componente.includes("'--spostamento-viewport-visivo'") && componente.includes("'--altezza-viewport-visivo'") && componente.includes("'--altezza-tastiera'"), 'variabili uniche pubblicate');
 assert.ok(componente.includes("addEventListener('resize'") && componente.includes("addEventListener('scroll'"), 'aggiornamento su resize/scroll viewport visiva');
 assert.ok(css.includes('--spostamento-viewport-visivo: 0px;'), 'a tastiera chiusa spostamento zero');
 // Solo i fixed sommano lo spostamento: le barre sticky si
@@ -45,5 +45,16 @@ for (const f of ['components/AlimentazioneUnica.js', 'app/cliente/page.js', 'app
 }
 assert.ok(ui.includes('className="schermata-bloccata-tastiera"'), 'overlay Report/Database/Crea fermo con tastiera');
 assert.ok(css.includes('.pagina-login { position: fixed; left: 0; right: 0; top: var(--spostamento-viewport-visivo); height: var(--altezza-viewport-visivo);'), 'login/registrati/privacy/INFO fermi con tastiera');
+
+// Ultimi riquadri sopra la tastiera, barre ferme: spazio in
+// fondo alle pagine normali e margini di scorrimento dei campi
+// sotto le barre bloccate.
+assert.ok(componente.includes('window.innerHeight - vv.height'), 'altezza tastiera misurata dalla viewport visiva');
+assert.ok(css.includes('--altezza-tastiera: 0px;'), 'a tastiera chiusa altezza tastiera zero');
+assert.ok(css.includes('main.container { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: calc(12px + var(--altezza-tastiera)); }'), 'ultimi riquadri pagine normali sopra la tastiera');
+assert.ok(css.includes('main.container { padding-top: calc(9px + env(safe-area-inset-top)); padding-bottom: calc(9px + var(--altezza-tastiera)); }'), 'ultimi riquadri telefono sopra la tastiera');
+assert.ok(css.includes('input, textarea, [contenteditable="true"] { scroll-margin-top: 72px; scroll-margin-bottom: 16px; }'), 'campi sotto barra bloccata e sopra tastiera');
+assert.ok(css.includes('.pannello-coach input'), 'campi pannello COACH sotto barra e ricerca bloccate');
+assert.ok(generatore.includes('className="generatore-macro"') && css.includes('.generatore-macro input'), 'campi Generatore sotto barra e TOTALE GIORNATA bloccati');
 
 console.log('test-barre-bloccate-tastiera: OK');

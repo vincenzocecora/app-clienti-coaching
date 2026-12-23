@@ -24,8 +24,8 @@ assert.equal(css.includes('.header'), false, 'niente regole .header');
 assert.equal(css.includes('103px'), false, 'niente agganci alla vecchia barra logo');
 assert.equal(css.includes('.menu-scheda'), false, 'niente regola menu-scheda');
 // Contenuto sotto la safe-area anche in caricamento.
-assert.match(css, /main\.container \{ padding-top: calc\(12px \+ env\(safe-area-inset-top\)\); \}/);
-assert.match(css, /main\.container \{ padding-top: calc\(9px \+ env\(safe-area-inset-top\)\); \}/);
+assert.match(css, /main\.container \{ padding-top: calc\(12px \+ env\(safe-area-inset-top\)\); padding-bottom: calc\(12px \+ var\(--altezza-tastiera\)\); \}/);
+assert.match(css, /main\.container \{ padding-top: calc\(9px \+ env\(safe-area-inset-top\)\); padding-bottom: calc\(9px \+ var\(--altezza-tastiera\)\); \}/);
 // Barra di stato bordeaux solida come prima (#4d0000, nessuna
 // sfumatura), orario/icone bianchi (statusBarStyle
 // black-translucent, theme-color e manifest bordeaux): striscia

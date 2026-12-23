@@ -55,6 +55,7 @@
      tastiera chiusa spostamento 0: nessuna differenza. */
   --spostamento-viewport-visivo: 0px;
   --altezza-viewport-visivo: 100dvh;
+  --altezza-tastiera: 0px;
 }
 * { box-sizing: border-box; }
 /* L'iPhone ingrandisce i testi da solo quando si ruota in landscape: questa
@@ -168,7 +169,7 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .container { max-width: 960px; margin: 0 auto; padding: 12px; }
 /* Niente barra logo in tutta l'app: il contenuto parte sotto la
    safe-area del telefono (schermate di caricamento incluse). */
-main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
+main.container { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: calc(12px + var(--altezza-tastiera)); }
 /* Barra con Salva / Annulla operazione: resta fissa in alto mentre si scorre.
    position: sticky si blocca se un antenato ha overflow nascosto: su telefono
    serve overflow-x: clip (non crea un contenitore di scorrimento), con hidden
@@ -209,7 +210,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
   .griglia2 { grid-template-columns: 1fr; }
   html, body { overflow-x: hidden; overflow-x: clip; }
   .container { padding: 9px 8px; }
-  main.container { padding-top: calc(9px + env(safe-area-inset-top)); }
+  main.container { padding-top: calc(9px + env(safe-area-inset-top)); padding-bottom: calc(9px + var(--altezza-tastiera)); }
   .scheda-titolo { font-size: 14px; }
   .card { padding: 9px; }
   .sezione > h2 { font-size: 12.5px; padding: 7px 8px; }
@@ -718,3 +719,15 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    scorrimento interno mostra il campo senza trascinare su
    barre e schermata. A tastiera chiusa identiche a prima. */
 .schermata-bloccata-tastiera { top: var(--spostamento-viewport-visivo) !important; height: var(--altezza-viewport-visivo) !important; bottom: auto !important; }
+/* Ultimi riquadri sopra la tastiera, barre ferme: quando un
+   campo viene toccato il browser lo porta in vista solo se la
+   tastiera lo copre, lasciando sopra lo spazio delle barre
+   bloccate e sotto un margine dal bordo della tastiera. Nelle
+   pagine normali main.container aggiunge in fondo l'altezza
+   della tastiera, così anche l'ultimo riquadro può salire;
+   nelle schermate fisse l'altezza è già quella visibile. */
+input, textarea, [contenteditable="true"] { scroll-margin-top: 72px; scroll-margin-bottom: 16px; }
+.pannello-coach input, .pannello-coach textarea, .pannello-coach [contenteditable="true"] { scroll-margin-top: 120px; }
+.generatore-macro input, .generatore-macro textarea, .generatore-macro [contenteditable="true"] { scroll-margin-top: 164px; }
+.pagina-login input, .pagina-login textarea, .pagina-login [contenteditable="true"],
+.popup-centrale input, .popup-centrale textarea, .popup-centrale [contenteditable="true"] { scroll-margin-top: 16px; }
