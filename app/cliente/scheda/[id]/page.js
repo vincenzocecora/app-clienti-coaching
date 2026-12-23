@@ -16,6 +16,7 @@ import Contatti from '../../../../components/Contatti';
 import { TELEFONO_COACH, LINK_WHATSAPP_COACH } from '../../../../lib/contatti';
 import FiligranaLogo from '../../../../components/FiligranaLogo';
 import PulsanteRefresh from '../../../../components/PulsanteRefresh';
+import LampadinaIstruzioni from '../../../../components/LampadinaIstruzioni';
 import TastoIndietro from '../../../../components/TastoIndietro';
 import { caricaTutteLeRighe } from '../../../../lib/paginazione-supabase';
 import { risolutoreAlimenti, unisciDatabaseAlimenti } from '../../../../lib/alimenti';
@@ -511,7 +512,10 @@ export default function SchedaCliente() {
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
           <TastoIndietro variante="barra" onClick={() => apriSezione(null)} />
           {sezione === 'allenamento' && <TimerAllenamento />}
-          <PulsanteRefresh variante="barra" />
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <PulsanteRefresh variante="barra" />
+            {sezione === 'allenamento' && <LampadinaIstruzioni tipo="allenamento" />}
+          </span>
         </div>
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative' }}>
           <NomeData dati={dati} />
