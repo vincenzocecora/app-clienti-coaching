@@ -182,24 +182,49 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [erroreCreazione, setErroreCreazione] = useState('');
   const radiceRef = useRef(null);
 
-  // Regola TOTALE GIORNATA con tastiera: quando la tastiera fa
-  // scorrere la pagina verso l'alto, il totale non passa mai la
-  // barra superiore e non si nasconde sopra di essa. La barra resta
-  // dov'è e la pagina scorre come prima: si compensa soltanto lo
-  // spostamento della viewport visiva (visualViewport.offsetTop)
-  // nel punto in cui il totale si fissa, così resta sempre sotto
-  // la barra. Tastiera chiusa: spostamento zero, totale come prima.
+  // Regola TOTALE GIORNATA con tastiera: il totale scorre in alto
+  // insieme alla pagina e si blocca all'estremità superiore alla
+  // stessa distanza di quando la tastiera è chiusa (50px dal bordo
+  // superiore, sotto la barra Indietro), anche quando la tastiera
+  // fa scorrere la pagina e la barra esce dalla zona visibile.
+  // Lo spostamento della viewport visiva (visualViewport.offsetTop)
+  // è solo la base: a ogni fotogramma si misura la distanza reale
+  // del totale dal bordo superiore e si corregge finché non torna
+  // esattamente 50px, così non resta né più in basso né nascosto
+  // sopra. Tastiera chiusa: spostamento zero, totale come prima.
   useEffettoLayout(() => {
     const viewport = window.visualViewport;
     if (!viewport) return undefined;
-    const aggiorna = () => {
-      const spostamento = Math.max(0, viewport.offsetTop || 0);
+    let spostamento = 0;
+    let fotogramma = 0;
+    const applica = () => {
       radiceRef.current?.style.setProperty('--spostamento-tastiera-totale', `${spostamento}px`);
+    };
+    const correggi = () => {
+      fotogramma = 0;
+      const totale = radiceRef.current?.querySelector('[data-totale-giornata="1"]');
+      if (!totale) return;
+      const distanza = totale.getBoundingClientRect().top;
+      // Solo quando il totale è bloccato all'estremità: se è ancora
+      // nel flusso più in basso non si tocca niente.
+      if (distanza > 50 + spostamento + 1) return;
+      const correzione = 50 - distanza;
+      if (Math.abs(correzione) > 0.5) {
+        spostamento = Math.max(0, spostamento + correzione);
+        applica();
+        fotogramma = window.requestAnimationFrame(correggi);
+      }
+    };
+    const aggiorna = () => {
+      spostamento = Math.max(0, viewport.offsetTop || 0);
+      applica();
+      if (!fotogramma) fotogramma = window.requestAnimationFrame(correggi);
     };
     aggiorna();
     viewport.addEventListener('resize', aggiorna);
     viewport.addEventListener('scroll', aggiorna);
     return () => {
+      if (fotogramma) window.cancelAnimationFrame(fotogramma);
       viewport.removeEventListener('resize', aggiorna);
       viewport.removeEventListener('scroll', aggiorna);
     };
@@ -824,10 +849,13 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       </SezioneAlimentazione>
 
       <BoxTotali
+        data-totale-giornata="1"
         style={{
           position: 'sticky',
-          // Sotto la barra superiore (50px) più lo spostamento
-          // della tastiera: mai sopra la barra, mai nascosto.
+          // Bloccato all'estremità superiore alla stessa distanza
+          // di quando la tastiera è chiusa: 50px dal bordo, con lo
+          // spostamento della tastiera compensato e corretto sulla
+          // distanza reale misurata a schermo.
           top: 'calc(50px + var(--spostamento-tastiera-totale, 0px))',
           zIndex: 4,
           marginBottom: 8,
