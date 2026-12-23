@@ -1,10 +1,12 @@
 // Elementi fissi sempre visibili (2026-12-23): tastiera e
-// scorrimento pagina invariati; solo gli elementi fissati in
-// alto seguono lo spostamento della viewport visiva, con
-// transform applicato a loro soli, sincrono nell'evento e con
-// livello grafico pre-creato: il rinvio al frame successivo e
-// la creazione del livello all'apertura tastiera facevano
-// lampeggiare la barra (flash Allenamento).
+// scorrimento pagina invariati; solo le barre in alto e gli
+// elementi fissati in alto seguono lo spostamento della
+// viewport visiva, con transform applicato a loro soli e
+// livello grafico pre-creato. Niente flash: gli eventi della
+// viewport su iOS arrivano dopo la pittura e la barra spariva
+// per qualche fotogramma, quindi lo spostamento si legge e si
+// applica a ogni fotogramma prima della pittura finche un
+// campo e attivo o la tastiera si sta chiudendo.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -14,8 +16,10 @@ const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
 const componente = leggi('components/ElementiFissiVisibili.js');
 assert.ok(componente.includes('visualViewport.offsetTop'), 'misura solo lo spostamento viewport visiva');
 assert.ok(componente.includes('translate3d(0, ${spostamento}px, 0)'), 'spostamento con transform solo sugli elementi fissi');
-assert.ok(!componente.includes('requestAnimationFrame'), 'applicazione sincrona, nessun rinvio al frame successivo (flash)');
-assert.ok(componente.includes("viewport.addEventListener('scroll', applica)"), 'evento viewport applicato subito');
+assert.ok(componente.includes('fotogramma = requestAnimationFrame(controlla)'), 'controllo a ogni fotogramma prima della pittura (niente flash)');
+assert.ok(!componente.includes("viewport.addEventListener"), 'nessun evento viewport in ritardo su iOS');
+assert.ok(componente.includes("window.addEventListener('focusin', avvia)"), 'controllo avviato al tocco sul campo, prima che la tastiera salga');
+assert.ok(componente.includes("window.addEventListener('focusout', avvia)"), 'controllo attivo anche in chiusura tastiera');
 assert.ok(componente.includes("elemento.style.willChange = 'transform'"), 'livello grafico pre-creato, niente ridipintura apertura tastiera');
 for (const selettore of ['[data-barra-superiore="1"]', '[data-elemento-fisso="1"]', '.barra-fissa', '.ricerca-cliente-fissa', '.striscia-superiore']) {
   assert.ok(componente.includes(selettore), `elemento fisso coperto: ${selettore}`);
