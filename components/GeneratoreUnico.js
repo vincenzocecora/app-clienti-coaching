@@ -314,8 +314,9 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
   // AUTOMATICO: generazione dopo 500 ms dall'ultima modifica
   // (stesso ritardo dell'autosave). MANUALE è manuale al 100%:
-  // nessuna generazione, FIX nascosti ma conservati nella
-  // giornata, grammature dell'ultima generazione mantenute.
+  // nessuna generazione e grammature mantenute. I FIX restano
+  // visibili e attivi in entrambe le modalità e in entrambe le
+  // direzioni MANUALE <-> AUTOMATICO.
   const programmaGenerazione = () => {
     if (modalitaRef.current !== 'automatico') return;
     if (timerGenerazioneRef.current) clearTimeout(timerGenerazioneRef.current);
@@ -449,15 +450,13 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
             if (j !== indiceAlimento) return alimento;
             const numeroGrammi = parseFloat(String(valore).replace(',', '.'));
             const valido = Number.isFinite(numeroGrammi) && numeroGrammi >= 0;
-            // AUTOMATICO: correggere i grammi fissa l'alimento.
-            // MANUALE: FIX nascosto segue i grammi correnti, così
-            // tornando in AUTOMATICO ricompare senza annullare la
-            // modifica manuale.
-            if (modalitaRef.current === 'automatico' && valido) {
-              return { ...alimento, grammi: valore, fissato: true, grammiFissati: numeroGrammi };
-            }
-            return alimento.fissato && valido
-              ? { ...alimento, grammi: valore, grammiFissati: numeroGrammi }
+            // Correggere i grammi fissa l'alimento in entrambe le
+            // modalità. In MANUALE non ricalcola nessun altro
+            // alimento; in AUTOMATICO gli altri si ricalcolano
+            // intorno al FIX. Il FIX resta cambiando modalità in
+            // entrambe le direzioni.
+            return valido
+              ? { ...alimento, grammi: valore, fissato: true, grammiFissati: numeroGrammi }
               : { ...alimento, grammi: valore };
           }),
         }
@@ -820,15 +819,15 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                     key={alimento.id || indiceAlimento}
                     nome={alimento.nome}
                     creato={nomiCreati.has(alimento.nome.toLowerCase())}
-                    fissato={modalita === 'automatico' && !!alimento.fissato}
-                    sottoNome={modalita === 'automatico' && alimento.fissato ? <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: BORDEAUX }}>FIX · fissato a mano</span> : null}
+                    fissato={!!alimento.fissato}
+                    sottoNome={alimento.fissato ? <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: BORDEAUX }}>FIX · fissato a mano</span> : null}
                     valori={testoValori(calcolaTotaliAlimenti([alimento]))}
                     onElimina={() => eliminaAlimento(indicePasto, indiceAlimento)}
-                    onDestra={modalita === 'automatico' && alimento.fissato ? () => annullaFissaggio(indicePasto, indiceAlimento) : undefined}
+                    onDestra={alimento.fissato ? () => annullaFissaggio(indicePasto, indiceAlimento) : undefined}
                     grammi={(
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
                         <CampoGrammi
-                          fissato={modalita === 'automatico' && !!alimento.fissato}
+                          fissato={!!alimento.fissato}
                           value={testoCampoNumero(alimento.grammi)}
                           onFocus={selezionaGrammatura}
                           onClick={selezionaGrammatura}

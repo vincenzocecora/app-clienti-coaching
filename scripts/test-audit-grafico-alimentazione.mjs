@@ -96,7 +96,7 @@ assert.ok(ui.includes("GRADIENTE_ALIMENTO = 'linear-gradient(90deg,#4d0000 0,#4d
 assert.ok(!ui.includes('#bebebe 3px,#fff 33%'), 'alimenti niente bianco nel fondo riga');
 assert.ok(ui.includes("background: '#fff',\n        color: '#000',\n        border: fissato"), 'solo riquadro grammi bianco pieno');
 assert.ok(ui.includes("color: fissato ? BORDEAUX : '#000'"), 'macro neri, solo fissato bordeaux');
-assert.ok(generatore.includes("fissato={modalita === 'automatico' && !!alimento.fissato}"), 'Generatore fissato contorno/macro bordeaux');
+assert.ok(generatore.includes('fissato={!!alimento.fissato}'), 'Generatore FIX contorno/macro bordeaux in MANUALE e AUTOMATICO');
 assert.ok(database.includes('...stileFondoAlimento') && calcolatrice.includes('...stileFondoAlimento'), 'Database e Crea alimenti chiari');
 assert.ok(ui.includes("backgroundOrigin: 'border-box'") && ui.includes("backgroundClip: 'border-box'") && ui.includes("backgroundSize: '100% 100%'") && ui.includes("backgroundRepeat: 'no-repeat'"), 'fondo alimento senza ripetizione: niente frammento striscia a destra');
 assert.ok(calcolatrice.includes('data-bounce="1" onClick={() => setReportAperto(true)}'), 'bounce REPORT');
