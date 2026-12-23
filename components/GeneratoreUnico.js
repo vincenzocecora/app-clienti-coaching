@@ -798,9 +798,10 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       </SezioneAlimentazione>
 
       <BoxTotali
+        barraBloccata
         style={{
           position: 'sticky',
-          top: 50,
+          top: 'calc(50px + var(--spostamento-viewport-visivo))',
           zIndex: 4,
           marginBottom: 8,
           background: GRADIENTE,

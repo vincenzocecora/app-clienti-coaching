@@ -45,7 +45,7 @@ assert.match(css, /body\{background-color:#fff!important;background-image: var\(
 assert.match(css, /body::before\{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var\(--gradiente-argento\)\}/);
 assert.equal(css.includes('body::after'), false, 'vecchia striscia pseudo-elemento rimossa');
 assert.match(layout, /<div className="striscia-superiore no-stampa" aria-hidden="true" \/>/);
-assert.match(css, /\.striscia-superiore\{position:fixed;top:0;left:0;right:0;height:max\(12px,env\(safe-area-inset-top\)\);z-index:40;background-color:#4d0000;background-image:none\}/);
+assert.match(css, /\.striscia-superiore\{position:fixed;top:var\(--spostamento-viewport-visivo\);left:0;right:0;height:max\(12px,env\(safe-area-inset-top\)\);z-index:40;background-color:#4d0000;background-image:none\}/);
 assert.equal(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:linear-gradient'), false, 'vecchia sfumatura barra di stato eliminata');
 // Barre sticky/fisse bordeaux e login/INFO: colore pieno sotto
 // il gradiente, altrimenti restano loro a bloccare in alto.
@@ -58,7 +58,7 @@ assert.match(css, /\.pagina-login \{[^}]*background-color: #4d0000; background-i
 // superiore e contenitore HOME restano a fondo pieno.
 assert.match(css, /\.home-trasparente>div>div:first-child\{[^}]*background-color:transparent!important;background-image:none!important/);
 assert.match(css, /\.home-trasparente>div>div:first-child button:not\(\[data-popup-centrale="1"\] \*,\.popup-centrale \*\)\{background:var\(--gradiente-bordeaux\)!important\}/);
-assert.match(leggi('app/cliente/page.js'), /className="home-trasparente"[^}]*backgroundColor: '#4d0000'/);
+assert.match(leggi('app/cliente/page.js'), /className="home-trasparente schermata-bloccata-tastiera"[^}]*backgroundColor: '#4d0000'/);
 for (const f of ['app/cliente/scheda/[id]/page.js', 'app/cliente/page.js', 'components/AlimentazioneUnica.js', 'components/GeneratoreUnico.js', 'components/DatabaseAlimenti.js']) {
   const codice = leggi(f);
   assert.equal(/position: 'sticky', top: 0/.test(codice) && !codice.includes("backgroundColor: '#4d0000'"), false, `${f}: barra sticky con colore pieno`);
@@ -69,10 +69,10 @@ assert.equal(layout.includes("statusBarStyle: 'default'"), false, 'vecchie icone
 assert.match(leggi('public/manifest.webmanifest'), /"theme_color": "#4d0000"/);
 assert.match(leggi('public/manifest.webmanifest'), /"background_color": "#4d0000"/);
 // Barre sticky agganciate alla safe-area con la regola unica.
-assert.match(css, /\.barra-fissa \{ position: sticky; top: env\(safe-area-inset-top\); z-index: 55;/);
+assert.match(css, /\.barra-fissa \{ position: sticky; top: calc\(env\(safe-area-inset-top\) \+ var\(--spostamento-viewport-visivo\)\); z-index: 55;/);
 assert.match(css, /\.pannello-coach>\.barra-fissa\{width:auto;margin:-12px 0 0;/);
 assert.match(css, /\.barra-editor\{width:auto;margin:-12px 0 0;/);
-assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\)\);/);
+assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\) \+ var\(--spostamento-viewport-visivo\)\);/);
 
 // Pastiglia Offline nella pila avvisi (punto 17), non più pop-up
 // fisso suo a 60px né agganciata alla barra logo.

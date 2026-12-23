@@ -160,8 +160,8 @@ export const stileBoxTotali = {
   color: '#000',
 };
 
-export function BoxTotali({ style, children }) {
-  return <div style={{ ...stileBoxTotali, ...style }}>{children}</div>;
+export function BoxTotali({ style, children, barraBloccata }) {
+  return <div data-barra-bloccata={barraBloccata ? '1' : undefined} style={{ ...stileBoxTotali, ...style }}>{children}</div>;
 }
 
 // A14 — riga macro ON/OFF unica Generatore unico: bordo 1px
@@ -621,6 +621,7 @@ export function CalendarioCliente({
 export function OverlayPagina({ ariaLabel, onIndietro, clienteNome, dataScheda, children }) {
   return (
     <div
+      className="schermata-bloccata-tastiera"
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}

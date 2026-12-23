@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const leggi = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const css = leggi('app/globals.css');
+const layout = leggi('app/layout.js');
+const componente = leggi('components/BarreBloccateTastiera.js');
+const generatore = leggi('components/GeneratoreUnico.js');
+const ui = leggi('components/alimentazione-ui.js');
+const avvisi = leggi('components/AvvisiFissi.js');
+
+// Regola unica barre bloccate con tastiera (Vincenzo 2026-12-23):
+// ovunque ci sia compilazione, le barre bloccate restano visibili
+// e non scorrono su con tastierino/tastiera.
+assert.ok(layout.includes('<BarreBloccateTastiera />'), 'misuratore viewport visiva montato nel layout');
+assert.ok(layout.includes("interactiveWidget: 'resizes-content'"), 'tastiera ridimensiona il contenuto dove supportato');
+assert.ok(componente.includes('window.visualViewport') && componente.includes('offsetTop'), 'spostamento viewport visiva misurato');
+assert.ok(componente.includes("'--spostamento-viewport-visivo'") && componente.includes("'--altezza-viewport-visivo'"), 'variabili uniche pubblicate');
+assert.ok(componente.includes("addEventListener('resize'") && componente.includes("addEventListener('scroll'"), 'aggiornamento su resize/scroll viewport visiva');
+assert.ok(css.includes('--spostamento-viewport-visivo: 0px;'), 'a tastiera chiusa spostamento zero');
+// Ogni barra bloccata somma lo spostamento al proprio top.
+assert.match(css, /\.barra-fissa \{ position: sticky; top: calc\(env\(safe-area-inset-top\) \+ var\(--spostamento-viewport-visivo\)\);/, 'pannello COACH ed editor bloccati con tastiera');
+assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\) \+ var\(--spostamento-viewport-visivo\)\);/, 'ricerca cliente bloccata sotto barra COACH con tastiera');
+assert.ok(css.includes('[data-barra-superiore="1"]:not(.barra-fissa) { top: var(--spostamento-viewport-visivo) !important; }'), 'barre superiori sezioni bloccate con tastiera');
+assert.ok(css.includes('[data-barra-bloccata="1"] { top: calc(50px + var(--spostamento-viewport-visivo)) !important; }'), 'TOTALE GIORNATA bloccato sotto barra sezione con tastiera');
+assert.match(css, /\.home-trasparente>div>div:first-child\{position:sticky!important;top:var\(--spostamento-viewport-visivo\)!important;/, 'riga alta HOME bloccata con tastiera');
+assert.ok(generatore.includes('barraBloccata') && generatore.includes("top: 'calc(50px + var(--spostamento-viewport-visivo))'"), 'TOTALE GIORNATA marcato barra bloccata');
+assert.ok(ui.includes("data-barra-bloccata={barraBloccata ? '1' : undefined}"), 'BoxTotali espone la marca barra bloccata');
+// Vicini coerenti: avvisi sotto barra, pop-up centrali e timer
+// restano nella viewport visibile con tastiera aperta.
+assert.ok(css.includes('.pila-avvisi { position: fixed; top: calc(12px + env(safe-area-inset-top) + var(--spostamento-viewport-visivo));'), 'pila avvisi segue il bordo visibile');
+assert.ok(avvisi.includes('window.visualViewport.offsetTop'), 'misura avvisi riportata in coordinate layout');
+assert.ok(css.includes('.popup-centrale { position: fixed; left: 0; right: 0; top: var(--spostamento-viewport-visivo); height: var(--altezza-viewport-visivo);'), 'pop-up centrali nella viewport visibile');
+assert.ok(css.includes('max-height: calc(var(--altezza-viewport-visivo) - 36px)'), 'interno pop-up centrale entro viewport visibile');
+
+// Schermata ferma: le schermate a tutto schermo con
+// compilazione si agganciano alla viewport visiva.
+assert.ok(css.includes('.schermata-bloccata-tastiera { top: var(--spostamento-viewport-visivo) !important; height: var(--altezza-viewport-visivo) !important; bottom: auto !important; }'), 'schermata ferma sopra la tastiera');
+for (const f of ['components/AlimentazioneUnica.js', 'app/cliente/page.js', 'app/cliente/scheda/[id]/page.js']) {
+  assert.ok(leggi(f).includes('schermata-bloccata-tastiera'), `${f}: schermata ferma con tastiera`);
+}
+assert.ok(ui.includes('className="schermata-bloccata-tastiera"'), 'overlay Report/Database/Crea fermo con tastiera');
+assert.ok(css.includes('.pagina-login { position: fixed; left: 0; right: 0; top: var(--spostamento-viewport-visivo); height: var(--altezza-viewport-visivo);'), 'login/registrati/privacy/INFO fermi con tastiera');
+
+console.log('test-barre-bloccate-tastiera: OK');
