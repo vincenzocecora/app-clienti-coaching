@@ -32,6 +32,16 @@ assert.ok(coach.includes("background: '#F2F2F2', border: '1px solid #D8D8D8', co
 assert.ok(coach.includes('<TestoMessaggioChat testo={n.testo} coloreEvidenziazione="#4d0000" />'));
 assert.ok(!coach.includes("background: '#6b0f0f'"), 'anteprime non più bordeaux');
 
+// Chat pannello coach: fondo contenitore #F2F2F2, messaggi cliente
+// #D8D8D8 di sistema ben distinti, data cliente #555; messaggi coach
+// bordeaux con evidenziazioni bianche grassetto e data/annulla #D8D8D8.
+// Nessun colore fuori sistema nella chat.
+assert.ok(coach.includes("background: '#F2F2F2', border: '1px solid #D8D8D8', borderRadius: 10, padding: 8"), 'fondo chat grigio tenue sistema');
+assert.ok(coach.includes("background: msg.lato === 'coach' ? GRADIENTE_BORDEAUX : '#D8D8D8'"), 'messaggi cliente grigio sistema distinto dal fondo');
+assert.ok(coach.includes("coloreEvidenziazione={msg.lato === 'coach' ? '#fff' : '#4d0000'}"), 'evidenziazioni coach bianche sistema');
+assert.ok(coach.includes("color: msg.lato === 'coach' ? '#D8D8D8' : '#555'"), 'data/annulla chat grigi sistema');
+assert.ok(!coach.includes('#ffd9d9') && !coach.includes('rgba(255,255,255,.7)'), 'niente colori fuori sistema in chat coach');
+
 // Pesata non letta grigio chiaro/nero.
 assert.ok(coach.includes("background: k.letto ? 'transparent' : '#F2F2F2', color: '#000'"));
 assert.ok(!coach.includes('#fff8e1'), 'pesata non più giallina');
