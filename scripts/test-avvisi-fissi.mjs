@@ -24,7 +24,7 @@ assert.ok(pila.includes('DURATA_AVVISO_MS'), 'timer 5s per avviso');
 assert.ok(!/className=.*countdown|secondiResidui|tempoResiduo/.test(pila), 'niente barra countdown');
 // Punto 2: niente altezza fissa unica; senza barra 12px dal bordo,
 // con barra misura vera + 8px sotto (marcatori data-barra-superiore).
-assert.ok(css.includes('.pila-avvisi { position: fixed; top: calc(12px + env(safe-area-inset-top))'), 'senza barra: 12px dal bordo');
+assert.ok(css.includes('.pila-avvisi { position: fixed; top: calc(var(--vv-top) + 12px + env(safe-area-inset-top))'), 'senza barra: 12px dal bordo');
 assert.ok(!css.includes('top: calc(60px'), 'vecchia regola 60px eliminata');
 assert.ok(pila.includes('data-barra-superiore="1"') && pila.includes('DISTANZA_SOTTO_BARRA_PX = 8'), 'misura barra vera, 8px sotto');
 for (const file of ['app/coach/page.js','app/coach/scheda/[id]/page.js','app/cliente/page.js','app/cliente/scheda/[id]/page.js','components/AlimentazioneUnica.js','components/alimentazione-ui.js']) {

@@ -133,7 +133,7 @@ assert.ok(componente.includes("onApri('consigli')"), 'tasto Consigli e Database 
 assert.ok(css.includes('.riquadro-alimentazione{position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;'), 'Alimentazione sfondo radiale come gli altri bordeaux');
 assert.ok(css.includes('.home-trasparente .riquadro-home:first-child{position:relative;background:var(--gradiente-bordeaux);'), 'Programmazioni sfondo radiale come gli altri bordeaux');
 assert.ok(css.includes('.home-trasparente::before{') && css.includes('background-image: var(--gradiente-bordeaux-verticale)!important'), 'sfondo pagina HOME solo basso scuro verso alto barra');
-assert.ok(home.includes('className="home-trasparente"') && !home.includes("overflowY: 'auto', background: 'radial-gradient"), 'vecchio radiale sfondo pagina HOME eliminato');
+assert.ok(home.includes('className="home-trasparente schermata-intera"') && !home.includes("overflowY: 'auto', background: 'radial-gradient"), 'vecchio radiale sfondo pagina HOME eliminato');
 assert.ok(css.includes('.riquadro-home:first-child::before,.home-trasparente .riquadro-home.riquadro-alimentazione::before') && css.includes('background-image: var(--gradiente-testo)!important') && css.includes('mask-composite:exclude!important'), 'bordi Programmazioni e Alimentazione grigio lati bianco centro');
 assert.ok(!css.includes('.riquadro-home:first-child{border:2px solid #fff!important') && !css.includes('.riquadro-alimentazione{background:transparent!important;border:2px solid #fff!important'), 'vecchio bordo bianco Programmazioni e Alimentazione eliminato');
 assert.ok(!css.includes('button.testata-alimentazione{'), 'testata Alimentazione: regola morta rimossa, inline background none');

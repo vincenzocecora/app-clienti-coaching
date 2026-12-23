@@ -548,7 +548,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     modalitaRef.current = 'manuale';
     setModalita('manuale');
     salvaGiorno(nuoviPasti, rigaSalvata);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelector('.schermata-intera')?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const dataCorrente = dataDaIso(dataSelezionata);

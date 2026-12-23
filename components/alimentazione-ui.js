@@ -624,11 +624,9 @@ export function OverlayPagina({ ariaLabel, onIndietro, clienteNome, dataScheda, 
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}
+      className="schermata-intera"
       style={{
-        position: 'fixed',
-        inset: 0,
         zIndex: 120,
-        overflowY: 'auto',
         background: GRADIENTE_ARGENTO,
         backgroundColor: '#fff',
       }}

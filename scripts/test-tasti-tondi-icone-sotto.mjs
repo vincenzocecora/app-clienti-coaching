@@ -66,13 +66,13 @@ assert.ok(scheda.includes('<div className="menu-cliente">'), 'classe MENÙ per i
 assert.ok(!scheda.includes('menu-contenuto') && !scheda.includes('menu-prossimo'), 'classi fisse/griglia MENÙ eliminate');
 assert.ok(scheda.includes('<div className="fascia-check-contatti"'), 'fascia prossimo check ancorata al radiale unico');
 assert.ok(css.includes('.fascia-check-contatti{anchor-name:--fascia-check-contatti;background:transparent}'), 'fascia trasparente sul radiale unico');
-assert.ok(css.includes('body:has(.menu-cliente)>footer{position:relative;z-index:1;background:transparent}'), 'contatti trasparenti sul radiale unico');
+assert.ok(css.includes('body:has(.menu-cliente) main>footer{position:relative;z-index:1;background:transparent}'), 'contatti trasparenti sul radiale unico');
 assert.ok(css.includes('body:has(.menu-cliente)::after{content:"";position:fixed;top:anchor(--fascia-check-contatti top);left:0;right:0;bottom:0;z-index:0;pointer-events:none;background-color:#4d0000;background-image:var(--gradiente-bordeaux)}'), 'unico radiale continuo da prossimo check a contatti fino a fondo schermo');
 assert.ok(!css.includes('box-shadow:0 calc(100vmax'), 'vecchio bordeaux pieno con ombra solida eliminato');
-assert.ok(css.includes('body:has(.menu-cliente)>footer,body:has(.menu-cliente)>footer a{color:#D8D8D8!important}'), 'contatti #D8D8D8 sul bordeaux (Punto 23)');
-assert.ok(css.includes('body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}'), 'loghi contatti #D8D8D8 sul bordeaux (Punto 23)');
+assert.ok(css.includes('body:has(.menu-cliente) main>footer,body:has(.menu-cliente) main>footer a{color:#D8D8D8!important}'), 'contatti #D8D8D8 sul bordeaux (Punto 23)');
+assert.ok(css.includes('body:has(.menu-cliente) main>footer svg{fill:#D8D8D8!important}'), 'loghi contatti #D8D8D8 sul bordeaux (Punto 23)');
 assert.ok(!css.includes('.menu-contenuto') && !css.includes('.menu-prossimo'), 'regole MENÙ fisso/no-scroll eliminate');
 assert.ok(!css.includes('max(220px,42dvh)'), 'ampio padding scrollabile PR #540 rimosso');
-assert.ok(css.includes('body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}'), 'parte bianca/grigia sotto la fascia');
-assert.ok(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000'), 'barra di stato bordeaux mantenuta');
+assert.ok(css.includes('body::before{content:"";position:fixed;left:0;right:0;top:var(--vv-top);height:var(--vv-altezza);z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}'), 'parte bianca/grigia sotto la fascia');
+assert.ok(css.includes('.striscia-superiore{position:fixed;top:var(--vv-top);left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000'), 'barra di stato bordeaux mantenuta');
 console.log('test-tasti-tondi-icone-sotto: ok');

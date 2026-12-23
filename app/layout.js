@@ -5,7 +5,7 @@ import FooterContatti from '../components/FooterContatti';
 import TransizionePagina from '../components/TransizionePagina';
 import Offline from '../components/Offline';
 import AvvisiFissi from '../components/AvvisiFissi';
-import ElementiFissiVisibili from '../components/ElementiFissiVisibili';
+import GuscioApp from '../components/GuscioApp';
 import { TimerAllenamentoPopup } from '../components/TimerAllenamento';
 
 export const metadata = {
@@ -20,7 +20,7 @@ export const metadata = {
   other: { 'format-detection': 'telephone=no, date=no, address=no, email=no' },
 };
 
-export const viewport = { width: 'device-width', initialScale: 1, maximumScale: 1, userScalable: false, themeColor: '#4d0000', viewportFit: 'cover' };
+export const viewport = { width: 'device-width', initialScale: 1, maximumScale: 1, userScalable: false, themeColor: '#4d0000', viewportFit: 'cover', interactiveWidget: 'resizes-content' };
 
 export default function RootLayout({ children }) {
   return (
@@ -31,12 +31,14 @@ export default function RootLayout({ children }) {
         <TransizionePagina />
         <Offline />
         <AvvisiFissi />
-        <ElementiFissiVisibili />
+        <GuscioApp />
         <TimerAllenamentoPopup />
         <div className="striscia-superiore no-stampa" aria-hidden="true" />
         <span className="bordeaux-scroll-pagina no-stampa" aria-hidden="true" />
-        <main className="container">{children}</main>
-        <FooterContatti />
+        <main className="container">
+          {children}
+          <FooterContatti />
+        </main>
       </body>
     </html>
   );
