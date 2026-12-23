@@ -92,7 +92,7 @@ for (const f of ['components/PullRefresh.js', 'components/TransizionePagina.js']
 assert.ok(leggi('components/TimerAllenamento.js').includes("color: n === valore ? '#4d0000' : '#c9c9c9'"), 'numeri timer #c9c9c9 dichiarato');
 assert.ok(leggi('components/Contatti.js').includes("chiaro ? '#D8D8D8' : '#555555'"), 'contatti #D8D8D8 su bordeaux, #555555 su chiaro (Punto 23)');
 const alimentazione = leggi('components/AlimentazioneUnica.js');
-assert.ok(alimentazione.includes("color: '#1c1c1c'") && alimentazione.includes("color: '#555'"), 'Consigli nero sistema, data #555');
+assert.ok(alimentazione.includes("color: '#1c1c1c'") && leggi('components/NomeDataProgrammazione.js').includes("color: '#555'"), 'Consigli nero sistema, data #555');
 const calendario = leggi('components/CalendarioCoach.js');
 assert.ok((calendario.match(/color: '#888'/g) || []).length >= 2, 'storico calendario #888');
 
