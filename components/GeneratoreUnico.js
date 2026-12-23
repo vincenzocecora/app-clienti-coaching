@@ -801,7 +801,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         barraBloccata
         style={{
           position: 'sticky',
-          top: 'calc(50px + var(--spostamento-viewport-visivo))',
+          top: 50,
           zIndex: 4,
           marginBottom: 8,
           background: GRADIENTE,

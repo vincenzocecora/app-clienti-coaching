@@ -10,15 +10,17 @@ import { useEffect } from 'react';
 // apre tastierino/tastiera.
 //
 // Causa: su iPhone la tastiera non ridimensiona il layout, sposta
-// la viewport visiva (visualViewport.offsetTop > 0): sticky e
+// la viewport visiva (visualViewport.offsetTop > 0): gli elementi
 // fixed restano ancorati al layout e finiscono sopra lo schermo
 // visibile. Qui si misura quello spostamento e lo si pubblica
 // nelle variabili CSS uniche --spostamento-viewport-visivo /
-// --altezza-viewport-visivo (globals.css): ogni barra bloccata
-// somma lo spostamento al proprio top e resta agganciata al
-// bordo visibile, senza transform (nessun contenitore nuovo per
-// pop-up/campanella dentro le barre). A tastiera chiusa lo
-// spostamento torna 0 e tutto è identico a prima.
+// --altezza-viewport-visivo (globals.css): solo i fixed sommano
+// lo spostamento al proprio top e restano agganciati al bordo
+// visibile, senza transform. Le barre sticky invece si
+// agganciano da sole al bordo visibile del proprio contenitore:
+// sommare lo spostamento anche a loro lasciava un vuoto sopra
+// la barra (campo ricerca, Vincenzo 2026-12-23). A tastiera
+// chiusa lo spostamento torna 0 e tutto è identico a prima.
 export default function BarreBloccateTastiera() {
   useEffect(() => {
     const radice = document.documentElement;

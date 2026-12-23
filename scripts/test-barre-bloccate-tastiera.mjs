@@ -18,13 +18,17 @@ assert.ok(componente.includes('window.visualViewport') && componente.includes('o
 assert.ok(componente.includes("'--spostamento-viewport-visivo'") && componente.includes("'--altezza-viewport-visivo'"), 'variabili uniche pubblicate');
 assert.ok(componente.includes("addEventListener('resize'") && componente.includes("addEventListener('scroll'"), 'aggiornamento su resize/scroll viewport visiva');
 assert.ok(css.includes('--spostamento-viewport-visivo: 0px;'), 'a tastiera chiusa spostamento zero');
-// Ogni barra bloccata somma lo spostamento al proprio top.
-assert.match(css, /\.barra-fissa \{ position: sticky; top: calc\(env\(safe-area-inset-top\) \+ var\(--spostamento-viewport-visivo\)\);/, 'pannello COACH ed editor bloccati con tastiera');
-assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\) \+ var\(--spostamento-viewport-visivo\)\);/, 'ricerca cliente bloccata sotto barra COACH con tastiera');
-assert.ok(css.includes('[data-barra-superiore="1"]:not(.barra-fissa) { top: var(--spostamento-viewport-visivo) !important; }'), 'barre superiori sezioni bloccate con tastiera');
-assert.ok(css.includes('[data-barra-bloccata="1"] { top: calc(50px + var(--spostamento-viewport-visivo)) !important; }'), 'TOTALE GIORNATA bloccato sotto barra sezione con tastiera');
-assert.match(css, /\.home-trasparente>div>div:first-child\{position:sticky!important;top:var\(--spostamento-viewport-visivo\)!important;/, 'riga alta HOME bloccata con tastiera');
-assert.ok(generatore.includes('barraBloccata') && generatore.includes("top: 'calc(50px + var(--spostamento-viewport-visivo))'"), 'TOTALE GIORNATA marcato barra bloccata');
+// Solo i fixed sommano lo spostamento: le barre sticky si
+// agganciano già al bordo visibile del proprio contenitore;
+// sommarlo anche a loro lasciava un vuoto sopra la barra
+// (campo ricerca, Vincenzo 2026-12-23).
+assert.match(css, /\.barra-fissa \{ position: sticky; top: env\(safe-area-inset-top\);/, 'pannello COACH ed editor bloccati senza vuoto con tastiera');
+assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\)\);/, 'ricerca cliente bloccata sotto barra COACH senza vuoto con tastiera');
+assert.ok(css.includes('[data-barra-superiore="1"]:not(.barra-fissa) { top: 0 !important; }'), 'barre superiori sezioni bloccate senza vuoto con tastiera');
+assert.ok(css.includes('[data-barra-bloccata="1"] { top: 50px !important; }'), 'TOTALE GIORNATA bloccato sotto barra sezione senza vuoto con tastiera');
+assert.match(css, /\.home-trasparente>div>div:first-child\{position:sticky!important;top:0!important;/, 'riga alta HOME bloccata senza vuoto con tastiera');
+assert.ok(generatore.includes('barraBloccata') && generatore.includes('top: 50,'), 'TOTALE GIORNATA marcato barra bloccata');
+assert.ok(!css.split('\n').some((riga) => riga.includes('sticky') && riga.includes('--spostamento-viewport-visivo')), 'nessuna barra sticky somma lo spostamento: niente vuoto sopra');
 assert.ok(ui.includes("data-barra-bloccata={barraBloccata ? '1' : undefined}"), 'BoxTotali espone la marca barra bloccata');
 // Vicini coerenti: avvisi sotto barra, pop-up centrali e timer
 // restano nella viewport visibile con tastiera aperta.
