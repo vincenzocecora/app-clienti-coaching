@@ -133,7 +133,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const setAperti = (nuovi) => setApertiPerGiorno((prec) => ({ ...prec, [dataSelezionata]: nuovi }));
   const [ricerca, setRicerca] = useState({});
   const [codiceAperto, setCodiceAperto] = useState({});
-  const [grammi, setGrammi] = useState({});
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [meseCalendario, setMeseCalendario] = useState(oggi);
   const [dataCalendario, setDataCalendario] = useState(oggi);
@@ -287,7 +286,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     // Le tendine non si resettano cambiando giornata: ogni giornata
     // ritrova le sue aperte/chiuse come lasciate.
     setRicerca({});
-    setGrammi({});
   }, [dataSelezionata]);
 
   const salvaGiorno = (nuoviPasti, rigaNome = riga.nome || '', opzioni) => {
@@ -397,7 +395,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const eliminaPasto = (indice) => {
     // Riallinea tendine e campi per-pasto agli indici dopo la
     // rimozione: con più SPUNTINO EXTRA ciascuno conserva ricerca,
-    // grammi e codice a barre propri, senza ereditarli dal vicino.
+    // codice a barre proprio, senza ereditarlo dal vicino.
     const riallinea = (stato, valore) => {
       const riallineati = {};
       pasti.forEach((_, i) => {
@@ -408,7 +406,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     };
     setAperti(riallinea(aperti, true));
     setRicerca(riallinea(ricerca));
-    setGrammi(riallinea(grammi));
     setCodiceAperto(riallinea(codiceAperto));
     salvaGiorno(pasti.filter((_, i) => i !== indice));
     programmaGenerazione();
@@ -416,20 +413,18 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
   // Clic sull'alimento (ricerca, elenco +, web o barcode): entra
   // subito nella selezione del pasto, senza tasto di conferma.
-  // Grammatura: quella scritta nel campo g, altrimenti 100g
-  // (modificabile poi nella riga dell'alimento inserito).
+  // Nessun campo grammi accanto alla ricerca: MANUALE entra a
+  // 100 g; AUTOMATICO ricalcola tutto dopo 500 ms.
   const aggiungiAlimento = (indicePasto, alimentoDiretto) => {
     const alimento = alimentoDiretto
       || tuttiAlimenti.find((a) => a.nome.toLowerCase() === (ricerca[indicePasto] || '').trim().toLowerCase());
-    const quantita = Math.max(0, parseFloat(String(grammi[indicePasto] || '100').replace(',', '.')) || 0);
-    if (!alimento || quantita <= 0) return;
+    if (!alimento) return;
     const nuoviPasti = pasti.map((pasto, i) => i === indicePasto
-      ? { ...pasto, alimenti: [...(pasto.alimenti || []), { ...alimento, grammi: quantita }] }
+      ? { ...pasto, alimenti: [...(pasto.alimenti || []), { ...alimento, grammi: 100 }] }
       : pasto);
     salvaGiorno(nuoviPasti);
     programmaGenerazione();
     setRicerca({ ...ricerca, [indicePasto]: '' });
-    setGrammi({ ...grammi, [indicePasto]: '' });
   };
 
   const scegliAlimento = (indicePasto, nome) => {
@@ -649,7 +644,76 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   return (
     <div>
       <SezioneAlimentazione titolo="GENERATORE MACRO">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+          <div role="group" aria-label="Modalità Generatore" style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
+            {[['automatico', 'AUTOMATICO'], ['manuale', 'MANUALE']].map(([valore, etichetta]) => (
+              <button
+                key={valore}
+                type="button"
+                data-bounce="1"
+                aria-pressed={modalita === valore}
+                onClick={() => cambiaModalita(valore)}
+                style={{
+                  flex: 1,
+                  minHeight: 34,
+                  borderRadius: 8,
+                  border: `2px solid ${BORDEAUX}`,
+                  background: modalita === valore ? GRADIENTE : '#fff',
+                  color: modalita === valore ? '#fff' : BORDEAUX,
+                  fontWeight: 800,
+                  fontSize: 12,
+                  cursor: 'pointer',
+                }}
+              >
+                {etichetta}
+              </button>
+            ))}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '0 0 6px' }}>
+            <div style={{ fontWeight: 700, fontSize: 13 }}>MACRO DA SEGUIRE</div>
+            <button
+              type="button"
+              disabled={dataSelezionata === oggi}
+              onClick={() => { setDataSelezionata(oggi); setMeseCalendario(oggi); setDataCalendario(oggi); setDataProntaCalendario(null); }}
+              style={{
+                background: dataSelezionata === oggi ? '#fff' : GRADIENTE,
+                border: dataSelezionata === oggi ? `1px solid ${GRIGIO_MEDIO}` : '1px solid transparent',
+                borderRadius: 6,
+                color: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
+                WebkitTextFillColor: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
+                opacity: 1,
+                fontWeight: 700,
+                fontSize: 10.5,
+                lineHeight: 1,
+                padding: '5px 8px',
+                cursor: dataSelezionata === oggi ? 'default' : 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Torna ad oggi
+            </button>
+          </div>
+          {righe.length ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              {righe.map((r, i) => (
+                <RigaMacro
+                  key={i}
+                  nome={righe.length === 1 && (!r.nome || r.nome.trim().toLowerCase() === 'riga') ? '•' : (r.nome || 'Riga')}
+                  valori={{
+                    kcal: formattaValoreOMancante(primoValorePresente(kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || null, r.target, [r.carboidrati, r.proteine, r.grassi].some((v) => v !== null && v !== undefined && String(v).trim() !== '') ? 0 : null)),
+                    c: formattaValoreOMancante(r.carboidrati),
+                    p: formattaValoreOMancante(r.proteine),
+                    g: formattaValoreOMancante(r.grassi),
+                  }}
+                  selezionata={i === rigaIdx}
+                  onClick={() => selezionaRiga(i)}
+                />
+              ))}
+            </div>
+          ) : (
+            <StatoVuoto>Nessuna riga macro nella scheda: chiedi al coach di inserirla.</StatoVuoto>
+          )}
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '13px 0 6px' }}>
             <FrecciaNavigazione direzione="precedente" ariaLabel="Settimana precedente" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, -7)))} />
             <button type="button" onClick={apriCalendario} aria-expanded={calendarioAperto} aria-label="Apri calendario completo" style={{ flex: 1, textAlign: 'center', fontWeight: 700, fontSize: 12.5, color: BORDEAUX, textTransform: 'capitalize', background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>{meseAnno} ▾</button>
             <FrecciaNavigazione direzione="successivo" ariaLabel="Settimana successiva" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, 7)))} />
@@ -694,74 +758,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
             })}
           </div>
 
-          <div role="group" aria-label="Modalità Generatore" style={{ display: 'flex', gap: 6, marginTop: 10 }}>
-            {[['automatico', 'AUTOMATICO'], ['manuale', 'MANUALE']].map(([valore, etichetta]) => (
-              <button
-                key={valore}
-                type="button"
-                data-bounce="1"
-                aria-pressed={modalita === valore}
-                onClick={() => cambiaModalita(valore)}
-                style={{
-                  flex: 1,
-                  minHeight: 34,
-                  borderRadius: 8,
-                  border: `2px solid ${BORDEAUX}`,
-                  background: modalita === valore ? GRADIENTE : '#fff',
-                  color: modalita === valore ? '#fff' : BORDEAUX,
-                  fontWeight: 800,
-                  fontSize: 12,
-                  cursor: 'pointer',
-                }}
-              >
-                {etichetta}
-              </button>
-            ))}
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '13px 0 6px' }}>
-            <div style={{ fontWeight: 700, fontSize: 13 }}>MACRO DA SEGUIRE</div>
-            <button
-              type="button"
-              disabled={dataSelezionata === oggi}
-              onClick={() => { setDataSelezionata(oggi); setMeseCalendario(oggi); setDataCalendario(oggi); setDataProntaCalendario(null); }}
-              style={{
-                background: dataSelezionata === oggi ? '#fff' : GRADIENTE,
-                border: dataSelezionata === oggi ? `1px solid ${GRIGIO_MEDIO}` : '1px solid transparent',
-                borderRadius: 6,
-                color: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
-                WebkitTextFillColor: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
-                opacity: 1,
-                fontWeight: 700,
-                fontSize: 10.5,
-                lineHeight: 1,
-                padding: '5px 8px',
-                cursor: dataSelezionata === oggi ? 'default' : 'pointer',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              Torna ad oggi
-            </button>
-          </div>
-          {righe.length ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              {righe.map((r, i) => (
-                <RigaMacro
-                  key={i}
-                  nome={righe.length === 1 && (!r.nome || r.nome.trim().toLowerCase() === 'riga') ? '•' : (r.nome || 'Riga')}
-                  valori={{
-                    kcal: formattaValoreOMancante(primoValorePresente(kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || null, r.target, [r.carboidrati, r.proteine, r.grassi].some((v) => v !== null && v !== undefined && String(v).trim() !== '') ? 0 : null)),
-                    c: formattaValoreOMancante(r.carboidrati),
-                    p: formattaValoreOMancante(r.proteine),
-                    g: formattaValoreOMancante(r.grassi),
-                  }}
-                  selezionata={i === rigaIdx}
-                  onClick={() => selezionaRiga(i)}
-                />
-              ))}
-            </div>
-          ) : (
-            <StatoVuoto>Nessuna riga macro nella scheda: chiedi al coach di inserirla.</StatoVuoto>
-          )}
       </SezioneAlimentazione>
 
       <BoxTotali
@@ -858,16 +854,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                   >
                     <IconaCodiceABarre label={`Codice a barre ${pasto.nome}`} ariaExpanded={!!codiceAperto[indicePasto]} onClick={() => setCodiceAperto(codiceAperto[indicePasto] ? {} : { [indicePasto]: true })} />
                   </CampoRicerca>
-                  <CampoAlimentazione
-                    placeholder="g"
-                    inputMode="decimal"
-                    value={grammi[indicePasto] || ''}
-                    onFocus={selezionaGrammatura}
-                    onClick={selezionaGrammatura}
-                    onChange={(e) => setGrammi({ ...grammi, [indicePasto]: pulisciNumeroNonNegativo(e.target.value) })}
-                    style={{ fontSize: 11, height: 20, alignSelf: 'center', lineHeight: 1, padding: '0 2px', width: 40, flex: '0 0 40px', textAlign: 'center', fontWeight: 700 }}
-                    aria-label={`Grammi ${pasto.nome}`}
-                  />
                 </div>
 
                 <CodiceABarre aperto={!!codiceAperto[indicePasto]} setAperto={(v) => setCodiceAperto({ ...codiceAperto, [indicePasto]: v })} onUsa={(alimento, salva) => usaAlimentoEsterno(indicePasto, alimento, salva)} />
