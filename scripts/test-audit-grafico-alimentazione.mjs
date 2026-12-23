@@ -87,7 +87,9 @@ assert.ok(generatore.includes('nomiCreati.has(') && calcolatrice.includes('nomiC
 assert.ok(ui.includes('>CREATO<') || ui.includes('CREATO\n'), 'A23 badge CREATO');
 assert.ok(database.includes('<BadgeCreato />'), 'A23 badge card Database');
 assert.ok(ui.includes('border: fissato ? `2px solid ${BORDEAUX}` : `1px solid ${BORDO_PASTO}`'), 'grammi fissato bordeaux, libero grigio');
-assert.ok(ui.includes("GRADIENTE_ALIMENTO = 'linear-gradient(90deg,#4d0000 0,#4d0000 3px,#bebebe 3px,#fff 33%,#fff 100%)'"), 'alimenti chiari striscia sottile grigio primo terzo bianco');
+assert.ok(ui.includes("GRADIENTE_ALIMENTO = 'linear-gradient(90deg,#4d0000 0,#4d0000 3px,#bebebe 3px,transparent 33%,transparent 100%)'"), 'alimenti striscia sottile grigio primo terzo trasparente due terzi');
+assert.ok(!ui.includes('#bebebe 3px,#fff 33%'), 'alimenti niente bianco nel fondo riga');
+assert.ok(ui.includes("background: '#fff',\n        color: '#000',\n        border: fissato"), 'solo riquadro grammi bianco pieno');
 assert.ok(ui.includes("color: fissato ? BORDEAUX : '#000'"), 'macro neri, solo fissato bordeaux');
 assert.ok(generatore.includes('fissato={!!a.fissato}'), 'Generatore fissato contorno/macro bordeaux');
 assert.ok(database.includes('...stileFondoAlimento') && calcolatrice.includes('...stileFondoAlimento'), 'Database e Crea alimenti chiari');
@@ -96,6 +98,7 @@ assert.ok(calcolatrice.includes('data-bounce="1" onClick={() => setReportAperto(
 assert.ok(calcolatrice.includes('useEffettoLayout(() => {') && calcolatrice.includes('niente flash Colazione'), 'stato Calcolatrice prima del paint, niente flash');
 assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#555 0%,#c8c8c8 100%)'"), 'barra target grigia sfuma grigio chiaro');
 assert.ok(calcolatrice.includes("linear-gradient(90deg,#555 0%,#555 55%,#8a1f1f 82%,#4d0000 100%)"), 'eccesso contorno sfuma bordeaux destra');
+assert.ok(calcolatrice.includes("'linear-gradient(90deg,#555 0%,#fff 100%)'"), 'entro target contorno barra sfuma bianco destra');
 
 // A20: token ×/MOD/matita.
 assert.ok(ui.includes('fontSize: chiusura ? 20 : 15'), 'A20 × riga 15 chiusura 20');
