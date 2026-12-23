@@ -341,7 +341,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
                       creato={nomiCreati.has(nome.toLowerCase())}
                       valori={a ? `K${a.kcal} C${a.c} P${a.p} G${a.g}` : null}
                       onElimina={() => rimuovi(pasto, nome)}
-                      azione={<TastoX suBordeaux onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} />}
+                      azione={<TastoX onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} />}
                     />
                   );
                 })}
@@ -410,7 +410,8 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
                       key={`${a.nome}-${a.grammi}-${a.fissato ? 'fissato' : 'libero'}`}
                       nome={a.nome}
                       creato={nomiCreati.has(a.nome.toLowerCase())}
-                      sottoNome={a.fissato ? <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: '#e8d6d6' }}>modificato · fissato</span> : null}
+                      sottoNome={a.fissato ? <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: BORDEAUX }}>modificato · fissato</span> : null}
+                      fissato={!!a.fissato}
                       onElimina={() => rimuoviGenerato(pasto, a.nome)}
                       onDestra={a.fissato ? () => annullaFissaggio(pasto, a.nome) : undefined}
                       grammi={(

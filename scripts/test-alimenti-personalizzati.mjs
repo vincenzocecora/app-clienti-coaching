@@ -89,8 +89,8 @@ assert.match(
 // doppioni in creazione manuale e salvataggio web/barcode, handler
 // unico con propagazione revisionata a tutte le programmazioni.
 const database = readFileSync(new URL('../components/DatabaseAlimenti.js', import.meta.url), 'utf8');
-assert.match(database, /creato && onModifica[\s\S]*?<TastoMod suBordeaux/);
-assert.match(database, /creato && onElimina[\s\S]*?<TastoX suBordeaux/);
+assert.match(database, /creato && onModifica[\s\S]*?<TastoMod /);
+assert.match(database, /creato && onElimina[\s\S]*?<TastoX /);
 assert.match(database, /titolo="Modifica alimento"[\s\S]*sottotitolo="Valori per 100g\. La modifica vale in tutte le programmazioni\."/);
 assert.match(database, /titolo="Eliminare l’alimento\?"[\s\S]*testoConferma="Elimina"/);
 assert.doesNotMatch(database, /data-bounce/);

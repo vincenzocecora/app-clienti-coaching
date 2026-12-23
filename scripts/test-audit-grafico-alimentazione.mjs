@@ -86,8 +86,15 @@ assert.ok(ui.includes("textOverflow: 'ellipsis'"), 'A19 ellipsis');
 assert.ok(generatore.includes('nomiCreati.has(') && calcolatrice.includes('nomiCreati.has('), 'A23 lookup creati Generatore e Calcolatrice');
 assert.ok(ui.includes('>CREATO<') || ui.includes('CREATO\n'), 'A23 badge CREATO');
 assert.ok(database.includes('<BadgeCreato />'), 'A23 badge card Database');
-assert.ok(ui.includes('border: fissato ? \'2px solid #fff\' : `1px solid ${VALORI_SU_BORDEAUX}`'), 'A19 grammi fissato bianco 2px, libero chiaro 1px');
-assert.ok(calcolatrice.includes('background: GRADIENTE,'), 'A23 lista Crea bordeaux pieno resta');
+assert.ok(ui.includes('border: fissato ? `2px solid ${BORDEAUX}` : `1px solid ${BORDO_PASTO}`'), 'grammi fissato bordeaux, libero grigio');
+assert.ok(ui.includes("GRADIENTE_ALIMENTO = 'linear-gradient(90deg,#4d0000 0,#4d0000 3px,#bebebe 3px,#fff 33%,#fff 100%)'"), 'alimenti chiari striscia sottile grigio primo terzo bianco');
+assert.ok(ui.includes("color: fissato ? BORDEAUX : '#000'"), 'macro neri, solo fissato bordeaux');
+assert.ok(generatore.includes('fissato={!!a.fissato}'), 'Generatore fissato contorno/macro bordeaux');
+assert.ok(database.includes('background: GRADIENTE_ALIMENTO') && calcolatrice.includes('background: GRADIENTE_ALIMENTO'), 'Database e Crea alimenti chiari');
+assert.ok(calcolatrice.includes('data-bounce="1" onClick={() => setReportAperto(true)}'), 'bounce REPORT');
+assert.ok(calcolatrice.includes('useEffettoLayout(() => {') && calcolatrice.includes('niente flash Colazione'), 'stato Calcolatrice prima del paint, niente flash');
+assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#555 0%,#c8c8c8 100%)'"), 'barra target grigia sfuma grigio chiaro');
+assert.ok(calcolatrice.includes("linear-gradient(90deg,#555 0%,#555 55%,#8a1f1f 82%,#4d0000 100%)"), 'eccesso contorno sfuma bordeaux destra');
 
 // A20: token ×/MOD/matita.
 assert.ok(ui.includes('fontSize: chiusura ? 20 : 15'), 'A20 × riga 15 chiusura 20');

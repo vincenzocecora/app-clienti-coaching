@@ -56,12 +56,12 @@ for (const componente of [generatore, calcolatrice]) {
 assert.ok(generatore.includes('<ValoriKCPG valori={risultato.totali} formatta={formattaInteroPreciso} />'));
 assert.ok(generatore.includes('formattaScartoPreciso(risultato.totali.c - target.c)'));
 
-// 1 — alimenti creati: nome bianco, valori #e8d6d6, × bianca, riga bordeaux radiale.
+// Alimenti creati chiari: nome/macro neri, striscia bordeaux sottile.
 const creati = calcolatrice.slice(calcolatrice.indexOf('ALIMENTI CREATI'));
-assert.ok(creati.includes("background: GRADIENTE,"));
-assert.ok(creati.includes("whiteSpace: 'nowrap', color: '#fff' }}>{a.nome}"));
-assert.ok(creati.includes("color: '#e8d6d6', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}"));
-assert.ok(creati.includes('<TastoX suBordeaux'), '× bianca token unico su lista creati bordeaux');
+assert.ok(creati.includes("background: GRADIENTE_ALIMENTO,"));
+assert.ok(creati.includes("whiteSpace: 'nowrap', color: '#000', fontWeight: 700 }}>{a.nome}"));
+assert.ok(creati.includes("color: '#000', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}"));
+assert.ok(creati.includes('<TastoX '), '× token unico su lista creati chiara');
 
 // 7 — visualizzatore: verticale alto #4d0000 basso #330000, niente radiale.
 assert.equal(visualizzatore.includes('radial-gradient'), false);

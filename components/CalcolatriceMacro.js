@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formattaData, kcalDaMacro } from '../lib/scheda';
 import Tendina from './Tendina';
 import {
@@ -41,6 +41,7 @@ import {
   CampoAlimentazione,
   CampoGrammi,
   FrecciaNavigazione,
+  GRADIENTE_ALIMENTO,
   GRADIENTE_BORDEAUX as GRADIENTE,
   GRIGIO_FONDO,
   GRIGIO_MEDIO,
@@ -58,6 +59,7 @@ import {
   stileContornoPasto,
 } from './alimentazione-ui';
 
+const useEffettoLayout = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
 
@@ -87,13 +89,10 @@ function testoValori(valori) {
   return `K${Math.round(valori.kcal)}  C${Math.round(valori.c)}  P${Math.round(valori.p)}  G${Math.round(valori.g)}`;
 }
 
-// Barra di avanzamento verso il target: etichetta intera a sinistra,
-// fondo e contorno grigio scuro, riempimento bianco in proporzione
-// al target. Colonne fisse così tutte le barre iniziano e finiscono
-// alla stessa altezza/larghezza, simmetriche e uniformi sul telefono.
-// Oltre il target il riempimento si ferma comunque al limite massimo
-// della barra, senza uscire fuori, e sfuma in modo accentuato da
-// bianco a bordeaux; i valori diventano bordeaux.
+// Barra target: avanzamento grigio che sfuma nel grigio chiaro,
+// traccia chiara. Oltre il limite il colore della barra non cambia:
+// il contorno sfuma nel bordeaux verso destra e i valori diventano
+// bordeaux.
 function BarraTarget({ etichetta, valore, target }) {
   const percentuale = target > 0 ? Math.min(100, Math.max(0, (valore / target) * 100)) : 0;
   const eccesso = target > 0 ? valore - target : 0;
@@ -106,9 +105,11 @@ function BarraTarget({ etichetta, valore, target }) {
         aria-valuemin={0}
         aria-valuemax={target > 0 ? Math.round(target) : undefined}
         aria-valuenow={Math.round(valore)}
-        style={{ position: 'relative', height: 9, borderRadius: 999, background: '#555', border: '1.5px solid #555', boxSizing: 'border-box', overflow: 'hidden' }}
+        style={{ height: 9, borderRadius: 999, padding: 1.5, background: eccesso > 0.5 ? 'linear-gradient(90deg,#555 0%,#555 55%,#8a1f1f 82%,#4d0000 100%)' : '#555', boxSizing: 'border-box' }}
       >
-        <div style={{ position: 'absolute', left: 0, top: 0, width: `${percentuale}%`, height: '100%', borderRadius: 999, background: eccesso > 0.5 ? 'linear-gradient(90deg, #fff 0%, #fff 42%, #d8a7a7 66%, #8a1f1f 85%, #4d0000 100%)' : '#fff' }} />
+        <div style={{ position: 'relative', height: '100%', borderRadius: 999, background: '#F2F2F2', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', left: 0, top: 0, width: `${percentuale}%`, height: '100%', borderRadius: 999, background: 'linear-gradient(90deg,#555 0%,#c8c8c8 100%)' }} />
+        </div>
       </div>
       <span style={{ textAlign: 'right', fontSize: 10.5, fontWeight: 400, color: eccesso > 0.5 ? '#4d0000' : '#000', whiteSpace: 'nowrap' }}>
         {Math.round(valore)}<strong style={{ fontWeight: 700 }}>/{target > 0 ? Math.round(target) : '—'}</strong>
@@ -123,13 +124,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   // Tendine pasti aperte/chiuse per giornata: restano come lasciate
   // anche dopo refresh (salvate in locale, vedi stato sotto). Senza
   // stato salvato per quella giornata, il primo pasto parte aperto.
-  const [apertiPerGiorno, setApertiPerGiorno] = useState(() => {
-    try {
-      const chiave = chiaveCondivisa ? `cliente:${chiaveCondivisa}` : window.location.pathname;
-      const salvato = JSON.parse(window.localStorage.getItem(`calcolatrice-stato:${chiave}`) || window.localStorage.getItem(`calcolatrice-stato:${window.location.pathname}`) || 'null');
-      return (salvato && typeof salvato.apertiPerGiorno === 'object' && salvato.apertiPerGiorno) || {};
-    } catch { return {}; }
-  });
+  const [apertiPerGiorno, setApertiPerGiorno] = useState({});
   const aperti = apertiPerGiorno[dataSelezionata] || {};
   const setAperti = (nuovi) => setApertiPerGiorno((prec) => ({ ...prec, [dataSelezionata]: nuovi }));
   const [ricerca, setRicerca] = useState({});
@@ -167,7 +162,8 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   // aprendo il diario dalla programmazione di dicembre.
   const chiaveStato = chiaveCondivisa ? `cliente:${chiaveCondivisa}` : (typeof window !== 'undefined' ? window.location.pathname : 'scheda');
   const [statoCaricato, setStatoCaricato] = useState(false);
-  useEffect(() => {
+  // Stato locale prima del paint: niente flash Colazione/giornata.
+  useEffettoLayout(() => {
     try {
       const chiaveVecchia = `calcolatrice-stato:${window.location.pathname}`;
       const grezzo = window.localStorage.getItem(`calcolatrice-stato:${chiaveStato}`)
@@ -693,7 +689,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <strong style={{ color: BORDEAUX, fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
-          <button type="button" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ flex: '0 0 auto', width: 'auto', background: 'transparent', color: BORDEAUX, border: `1px solid ${BORDEAUX}`, borderRadius: 6, padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
+          <button type="button" data-bounce="1" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ flex: '0 0 auto', width: 'auto', background: 'transparent', color: BORDEAUX, border: `1px solid ${BORDEAUX}`, borderRadius: 6, padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
           <span style={{ marginLeft: 'auto', color: '#000', fontSize: 10.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
             <strong>Na</strong>: {fmtValore(totaleGiornata.sodioMg, 0)}mg - <strong>K</strong>: {fmtValore(totaleGiornata.potassioMg, 0)}mg
           </span>
@@ -986,11 +982,11 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                   <>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                       {[...alimentiPersonalizzati].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => (
-                        <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, background: GRADIENTE, border: `1px solid ${BORDO}`, borderRadius: 6, padding: '6px 9px', fontSize: 13 }}>
-                          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#fff' }}>{a.nome}</span>
+                        <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, background: GRADIENTE_ALIMENTO, border: `1px solid ${BORDO}`, borderRadius: 6, padding: '6px 9px', fontSize: 13 }}>
+                          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#000', fontWeight: 700 }}>{a.nome}</span>
                           <BadgeCreato />
-                          <span style={{ fontSize: 9, color: '#e8d6d6', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
-                          <TastoX suBordeaux aria-label={`Elimina ${a.nome}`} onClick={() => eliminaAlimentoCreato(a.nome)} />
+                          <span style={{ fontSize: 9, color: '#000', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
+                          <TastoX aria-label={`Elimina ${a.nome}`} onClick={() => eliminaAlimentoCreato(a.nome)} />
                         </div>
                       ))}
                     </div>
