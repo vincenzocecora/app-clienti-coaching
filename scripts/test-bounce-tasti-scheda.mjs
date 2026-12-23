@@ -65,8 +65,8 @@ assert.ok(!calcolatrice.includes('TRASFERISCI'), 'trasferimento eliminato, sezio
 assert.ok(generatore.includes('>SALVA IN GIORNATE</BtnAzione>'), 'SALVA IN GIORNATE bounce comune');
 assert.ok(!generatore.includes('SALVA DIARIO'), 'giornata corrente autosalvata, niente Salva diario su oggi');
 assert.equal((generatore.match(/data-bounce="1"/g) || []).length, 4, 'modalità+REPORT+Salva bounce singolo');
-assert.ok(giornateSalvate.includes('<button type="button" data-bounce="1" aria-label={`Salva diario ${etichetta.toLowerCase()}`}'), 'calendari OGGI/DATA giornate salvate bounce comune');
-assert.equal((giornateSalvate.match(/data-bounce="1"/g) || []).length, 1, 'unico template IconaDiario per OGGI/DATA in entrambe le sezioni');
+assert.ok(giornateSalvate.includes('<button type="button" data-bounce="1" aria-label="Salva diario su data"'), 'tasto DATA floppy salva giornate salvate bounce comune');
+assert.equal((giornateSalvate.match(/data-bounce="1"/g) || []).length, 1, 'unico tasto TastoSalvaData nelle giornate salvate');
 assert.ok(registrati.includes('<button type="submit" data-bounce="1" className="btn" disabled={caricamento}>'), 'submit Registrati bounce comune');
 assert.ok(login.includes('<button type="submit" data-bounce="1" className="btn" disabled={caricamento}>') && login.includes('<Link href="/info" data-bounce="1" className="btn tasto-info-login"'), 'Accedi e INFO login bounce comune');
 for (const [nome, sorgente] of [['scheda', scheda], ['calcolatrice', calcolatrice], ['generatore', generatore], ['giornate salvate', giornateSalvate], ['registrati', registrati]]) {

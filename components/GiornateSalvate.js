@@ -31,7 +31,7 @@ import TastoX from './TastoX';
 // Componente unico GIORNATE SALVATE per Generatore unico:
 // stesse caratteristiche in entrambe le sezioni (tendina chiusa a
 // ogni ingresso, recenti in alto, titolo scorrevole oltre 25
-// caratteri, OGGI/DATA, matita rinomina il solo titolo (la riga
+// caratteri, DATA con floppy salva sotto, matita rinomina il solo titolo (la riga
 // macro collegata resta intatta) al posto di ON/OFF e puntino,
 // MOD grigio a sinistra della X a fondo destra, righino
 // tra le giornate, pasti Titlecase con vuoti nascosti, macro sotto
@@ -49,38 +49,25 @@ function isoOggi() {
   return isoDaData(new Date());
 }
 
-// Flusso unico "Salva diario su oggi/data", usato dalle giornate
+// Flusso unico "Salva diario su data", usato dalle giornate
 // salvate e dalla giornata corrente di Generatore unico.
 // Punto 4, calendari a griglia a due tocchi come COACH e macro:
-// su DATA il primo tocco rende il giorno pronto e mostra l'avviso
+// il primo tocco rende il giorno pronto e mostra l'avviso
 // di sovrascrittura nel calendario, il secondo tocco sullo stesso
 // giorno salva; un altro giorno o il cambio mese ricominciano dal
-// primo tocco. Niente pop-up centrale dopo il calendario: resta
-// solo per OGGI, dove non c'è un calendario.
-export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiario }) {
-  const [mese, setMese] = useState(() => (modoIniziale === 'DATA' ? new Date() : null));
-  const conferma = modoIniziale === 'OGGI' ? isoOggi() : null;
+// primo tocco. Niente pop-up centrale dopo il calendario.
+export function PopupSalvaDiario({ giornata, onChiudi, onSalvaDiario }) {
+  const [mese, setMese] = useState(() => new Date());
   const [dataPronta, setDataPronta] = useState(null);
   const [slideMese, setSlideMese] = useState(0);
   const cambiaMese = (delta) => {
     setDataPronta(null);
     setSlideMese(delta);
-    setMese((v) => (v ? new Date(v.getFullYear(), v.getMonth() + delta, 1) : v));
+    setMese((v) => new Date(v.getFullYear(), v.getMonth() + delta, 1));
   };
   const swipeMese = useSwipeMese(cambiaMese);
-  useBloccoScrollPopupCentrale(Boolean(mese));
+  useBloccoScrollPopupCentrale(true);
 
-  if (conferma) {
-    return (
-      <ConfermaCentrale
-        titolo={`Salvare nel diario del ${formattaData(conferma)}?`}
-        sottotitolo="Altri dati segnati nel diario di questa data saranno sovrascritti."
-        onAnnulla={onChiudi}
-        onConferma={() => { const data = conferma; onChiudi(); onSalvaDiario(giornata, data); }}
-      />
-    );
-  }
-  if (!mese) return null;
   const vuote = (new Date(mese.getFullYear(), mese.getMonth(), 1).getDay() + 6) % 7;
   // Giorni reali: 29 febbraio solo anni bisestili.
   const celle = [
@@ -128,10 +115,15 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
   );
 }
 
-function IconaDiario({ etichetta, onClick }) {
+// Tasto unico salva su data nelle giornate salvate: calendario
+// DATA sopra, floppy con scritto salva sotto, stesso tocco apre
+// il calendario.
+function TastoSalvaData({ onClick }) {
   return (
-    <button type="button" data-bounce="1" aria-label={`Salva diario ${etichetta.toLowerCase()}`} onClick={onClick} style={{ background: 'none', border: 'none', padding: 0, marginLeft: 6, cursor: 'pointer', verticalAlign: 'middle', flexShrink: 0 }}>
-      <svg width="34" height="34" viewBox="0 0 34 34"><rect x="2" y="4" width="30" height="27" rx="4" fill="#4d0000" /><rect x="5" y="11" width="24" height="17" fill="#fff" /><text x="17" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#000">{etichetta}</text></svg>
+    <button type="button" data-bounce="1" aria-label="Salva diario su data" onClick={onClick} style={{ background: 'none', border: 'none', padding: 0, marginLeft: 6, cursor: 'pointer', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', width: 34 }}>
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="4" width="30" height="27" rx="4" fill="#4d0000" /><rect x="5" y="11" width="24" height="17" fill="#fff" /><text x="17" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#000">DATA</text></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style={{ marginTop: 2 }}><path d="M5 3h11l5 5v13H5z" fill="none" stroke="#4d0000" strokeWidth="2" strokeLinejoin="round" /><path d="M8 3v6h9V3" fill="none" stroke="#4d0000" strokeWidth="2" strokeLinejoin="round" /><rect x="8" y="14" width="8" height="6" fill="#4d0000" /></svg>
+      <span style={{ color: BORDEAUX, fontSize: 9, fontWeight: 700, lineHeight: 1.1 }}>salva</span>
     </button>
   );
 }
@@ -140,7 +132,7 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
   // Tendina sempre chiusa a ogni ingresso nella sezione: lo stato
   // nasce chiuso a ogni montaggio e non viene persistito.
   const [aperte, setAperte] = useState(false);
-  const [diario, setDiario] = useState(null); // {giornata, modo}
+  const [diario, setDiario] = useState(null); // giornata da salvare su data
   const [daEliminare, setDaEliminare] = useState(null); // indice originale
   const [daRinominare, setDaRinominare] = useState(null); // indice originale
   const [nuovoNome, setNuovoNome] = useState('');
@@ -167,19 +159,17 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
             const nome = giornata.titolo || giornata.riga || 'Giornata';
             return (
               <div key={indiceOriginale} style={{ marginBottom: 8, fontSize: 12.5, ...(posizione > 0 ? { borderTop: `1px solid ${BORDO}`, paddingTop: 8 } : {}) }}>
-                <div style={{ display: 'flex', alignItems: 'center', lineHeight: 1 }}>
-                  <TestoScorrevole attivo={nome.length > 25} style={{ flex: '0 1 auto', color: BORDEAUX, fontWeight: 700 }}>{nome}</TestoScorrevole>
-                  {onSalvaDiario && ['OGGI', 'DATA'].map((etichetta) => (
-                    <IconaDiario key={etichetta} etichetta={etichetta} onClick={() => setDiario({ giornata, modo: etichetta })} />
-                  ))}
+                <div style={{ display: 'flex', alignItems: 'flex-start', lineHeight: 1 }}>
+                  <TestoScorrevole attivo={nome.length > 25} style={{ flex: '0 1 auto', color: BORDEAUX, fontWeight: 700, marginTop: 9 }}>{nome}</TestoScorrevole>
+                  {onSalvaDiario && <TastoSalvaData onClick={() => setDiario(giornata)} />}
                   {onRinomina && (
-                    <TastoMatita onClick={() => { setDaRinominare(indiceOriginale); setNuovoNome(giornata.titolo || giornata.riga || ''); }} aria-label="Rinomina giornata" style={{ marginLeft: 6 }} />
+                    <TastoMatita onClick={() => { setDaRinominare(indiceOriginale); setNuovoNome(giornata.titolo || giornata.riga || ''); }} aria-label="Rinomina giornata" style={{ marginLeft: 6, marginTop: 8 }} />
                   )}
                   {onModifica && (
-                    <TastoMod onClick={() => setDaModificare(giornata)} aria-label="Apri giornata in modifica" style={{ marginLeft: 'auto' }} />
+                    <TastoMod onClick={() => setDaModificare(giornata)} aria-label="Apri giornata in modifica" style={{ marginLeft: 'auto', marginTop: 10 }} />
                   )}
                   {onElimina && (
-                    <TastoX onClick={() => setDaEliminare(indiceOriginale)} aria-label="Elimina giornata" style={{ marginLeft: 8 }} />
+                    <TastoX onClick={() => setDaEliminare(indiceOriginale)} aria-label="Elimina giornata" style={{ marginLeft: 8, marginTop: 9 }} />
                   )}
                 </div>
                 <div style={{ lineHeight: 1.15, marginTop: 4, marginBottom: 4 }}>
@@ -199,8 +189,7 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
 
       {diario && (
         <PopupSalvaDiario
-          giornata={diario.giornata}
-          modoIniziale={diario.modo}
+          giornata={diario}
           onChiudi={() => setDiario(null)}
           onSalvaDiario={onSalvaDiario}
         />

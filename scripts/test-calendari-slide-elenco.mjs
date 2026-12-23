@@ -125,8 +125,8 @@ assert.ok(!bloccoCalendarioCalcolatrice.includes('barra-bordeaux-scroll') && !bl
 // Salva diario su DATA come COACH e macro — primo tocco giorno
 // pronto con avviso di sovrascrittura visibile nel calendario,
 // secondo tocco sullo stesso giorno salva; altro giorno o cambio
-// mese ricominciano. Niente pop-up centrale dopo il calendario:
-// resta solo per OGGI. Eccezioni dichiarate: striscia date
+// mese ricominciano. Niente pop-up centrale dopo il calendario.
+// Eccezioni dichiarate: striscia date
 // Calcolatrice immediata e campo data editor (sotto).
 assert.ok(giornate.includes('const [dataPronta, setDataPronta] = useState(null);'), 'stato primo tocco salva diario su data');
 assert.ok(giornate.includes('if (data !== dataPronta) { setDataPronta(data); return; }'), 'primo tocco salva diario prepara senza salvare');
@@ -134,7 +134,7 @@ assert.ok(giornate.includes('onChiudi();\n          onSalvaDiario(giornata, data
 assert.ok(giornate.includes('pronta: data === dataPronta'), 'giorno pronto salva diario distinto');
 assert.ok(giornate.includes('Altri dati segnati nel diario di questa data saranno sovrascritti. Tocca di nuovo lo stesso giorno per salvare.'), 'avviso sovrascrittura visibile nel calendario salva diario');
 assert.ok(!giornate.includes('setConferma(data)'), 'vecchio pop-up centrale dopo calendario salva diario eliminato');
-assert.ok(giornate.includes("const conferma = modoIniziale === 'OGGI' ? isoOggi() : null;"), 'conferma centrale solo salva diario su oggi');
+assert.ok(!giornate.includes('modoIniziale') && !giornate.includes("'OGGI'"), 'vecchia voce salva su oggi eliminata, resta solo salva su data');
 assert.ok(giornate.includes('const cambiaMese = (delta) => {\n    setDataPronta(null);'), 'cambio mese azzera giorno pronto salva diario');
 // Stesso segno giorno pronto ovunque: bordo bordeaux, fondo
 // grigio, anello interno bianco; in CalendarioCliente vince

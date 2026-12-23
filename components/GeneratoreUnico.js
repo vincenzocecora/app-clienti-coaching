@@ -143,7 +143,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   useBloccoScrollPopupCentrale(calendarioAperto);
   const [creaAperto, setCreaAperto] = useState(false);
   const [reportAperto, setReportAperto] = useState(false);
-  const [modoDiarioCorrente, setModoDiarioCorrente] = useState(null);
+  const [diarioCorrenteAperto, setDiarioCorrenteAperto] = useState(false);
   // Apertura sempre MANUALE: l'automatico parte solo dal tasto.
   const [modalita, setModalita] = useState('manuale');
   const modalitaRef = useRef('manuale');
@@ -915,7 +915,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
       <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
         {onSalvaGiornata && <BtnAzione data-bounce="1" onClick={() => onSalvaGiornata(giornataCorrente())} style={{ flex: 1, minWidth: 0 }}>SALVA IN GIORNATE</BtnAzione>}
-        {onSalvaDiario && <BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1, minWidth: 0 }} onClick={() => setModoDiarioCorrente('DATA')}>SALVA IN DATA</BtnAzione>}
+        {onSalvaDiario && <BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1, minWidth: 0 }} onClick={() => setDiarioCorrenteAperto(true)}>SALVA IN DATA</BtnAzione>}
       </div>
       <GiornateSalvate
         giornate={dati.giornateAlimentari || []}
@@ -926,11 +926,10 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         onSalvaDiario={onSalvaDiario}
         style={{ marginTop: 8 }}
       />
-      {modoDiarioCorrente && (
+      {diarioCorrenteAperto && (
         <PopupSalvaDiario
           giornata={giornataCorrente()}
-          modoIniziale={modoDiarioCorrente}
-          onChiudi={() => setModoDiarioCorrente(null)}
+          onChiudi={() => setDiarioCorrenteAperto(false)}
           onSalvaDiario={onSalvaDiario}
         />
       )}
