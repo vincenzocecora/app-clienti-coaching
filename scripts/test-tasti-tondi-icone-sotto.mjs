@@ -74,5 +74,5 @@ assert.ok(css.includes('body:has(.menu-cliente)>footer svg{fill:#D8D8D8!importan
 assert.ok(!css.includes('.menu-contenuto') && !css.includes('.menu-prossimo'), 'regole MENÙ fisso/no-scroll eliminate');
 assert.ok(!css.includes('max(220px,42dvh)'), 'ampio padding scrollabile PR #540 rimosso');
 assert.ok(css.includes('body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}'), 'parte bianca/grigia sotto la fascia');
-assert.ok(css.includes('.striscia-superiore{position:fixed;top:var(--spostamento-viewport-visivo, 0px);left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000'), 'barra di stato bordeaux mantenuta');
+assert.ok(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000'), 'barra di stato bordeaux mantenuta');
 console.log('test-tasti-tondi-icone-sotto: ok');

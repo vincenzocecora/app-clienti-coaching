@@ -388,7 +388,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
-        <div className="no-stampa" data-barra-sezione="1" data-barra-superiore="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 'var(--spostamento-viewport-visivo, 0px)', zIndex: 5 }}>
+        <div className="no-stampa" data-barra-sezione="1" data-barra-superiore="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
           <TastoIndietro variante="barra" onClick={onChiudi} />
           <PulsanteRefresh variante="barra" />
@@ -406,7 +406,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
       <FiligranaLogo />
-      <div className="no-stampa" data-barra-sezione="1" data-barra-superiore="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 'var(--spostamento-viewport-visivo, 0px)', zIndex: 5 }}>
+      <div className="no-stampa" data-barra-sezione="1" data-barra-superiore="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
         <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
         <TastoIndietro variante="barra" onClick={chiudi} />
         {salvataggio && <span aria-live="polite" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', color: '#fff', fontSize: 11, fontWeight: 700, pointerEvents: 'none', whiteSpace: 'nowrap' }}>{salvataggio}</span>}

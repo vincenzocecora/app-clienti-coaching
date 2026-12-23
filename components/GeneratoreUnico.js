@@ -801,9 +801,10 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       </SezioneAlimentazione>
 
       <BoxTotali
+        fisso
         style={{
           position: 'sticky',
-          top: 'calc(50px + var(--spostamento-viewport-visivo, 0px))',
+          top: 50,
           zIndex: 4,
           marginBottom: 8,
           background: GRADIENTE,
