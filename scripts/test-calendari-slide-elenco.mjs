@@ -106,7 +106,18 @@ assert.ok(alimentazioneUi.includes("fontSize: 11, fontWeight: 800, color: BORDEA
 assert.ok(calcolatrice.includes('useBloccoScrollPopupCentrale(calendarioAperto)'), 'scroll/refresh bloccati pop-up calendario calcolatrice');
 assert.ok(alimentazioneUi.includes('data-popup-centrale="1"') && calcolatrice.includes('ariaLabel="Calendario"'), 'dialog centrale calendario calcolatrice');
 assert.ok(alimentazioneUi.includes('aria-label="Chiudi calendario"') && calcolatrice.includes('testoChiusura="Chiudi"'), 'X e Chiudi calendario calcolatrice');
-assert.ok(calcolatrice.includes('if (e.target === e.currentTarget) setCalendarioAperto(false)'), 'chiusura fuori pop-up calendario calcolatrice');
+assert.ok(calcolatrice.includes('if (e.target === e.currentTarget) chiudiCalendario()'), 'chiusura fuori pop-up calendario calcolatrice');
+// Calendario macro a due tocchi: primo tocco mostra solo i dati
+// nel riepilogo (calendario aperto, giornata non selezionata),
+// secondo tocco sulla stessa data seleziona e chiude; altra data
+// o cambio mese ricominciano dal primo tocco.
+assert.ok(calcolatrice.includes('const [dataProntaCalendario, setDataProntaCalendario] = useState(null);'), 'stato primo tocco calendario macro');
+assert.ok(calcolatrice.includes('if (iso !== dataProntaCalendario) {\n      setDataCalendario(iso);\n      setDataProntaCalendario(iso);\n      return;\n    }'), 'primo tocco mostra dati senza selezionare');
+assert.ok(calcolatrice.includes('setDataSelezionata(iso);\n    chiudiCalendario();'), 'secondo tocco stessa data seleziona e chiude');
+assert.ok(!calcolatrice.includes('apriDataCalendario'), 'vecchia selezione immediata calendario macro eliminata');
+assert.ok(calcolatrice.includes('selezionata: iso === dataSelezionata') && calcolatrice.includes('pronta: iso === dataProntaCalendario'), 'giornata selezionata distinta da anteprima primo tocco');
+assert.ok(alimentazioneUi.includes("boxShadow: cella.pronta ? 'inset 0 0 0 2px #fff' : undefined"), 'cella pronta primo tocco visibile');
+assert.ok(calcolatrice.includes('const cambiaMeseCalendario = (delta) => {\n    setDataProntaCalendario(null);'), 'cambio mese azzera primo tocco');
 assert.ok(!calcolatrice.includes('Cerca data') && !calcolatrice.includes('ricercaData') && calcolatrice.includes('Giornata compilata') && calcolatrice.includes('<ValoriKCPG valori={totaleDataCalendario} />'), 'ricerca data eliminata, pallini e totale invariati pop-up');
 const bloccoCalendarioCalcolatrice = calcolatrice.slice(calcolatrice.indexOf('{calendarioAperto && ('), calcolatrice.indexOf('{reportAperto && ('));
 assert.ok(!bloccoCalendarioCalcolatrice.includes('barra-bordeaux-scroll') && !bloccoCalendarioCalcolatrice.includes('maxWidth: 960'), 'niente pagina intera calendario calcolatrice');
