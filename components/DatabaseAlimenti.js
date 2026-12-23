@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
+import { pulisciNumeroNonNegativo, testoCampoNumero } from '../lib/numeri-non-negativi';
 import { ALIMENTI, cercaAlimenti } from '../lib/alimenti';
 import { arricchisciAlimento, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import {
   BORDO_PASTO,
-  BadgeCreato,
   BtnAzione,
   CampoAlimentazione,
   stileFondoAlimento,
@@ -15,9 +14,13 @@ import {
   OverlayPagina,
   RigaNutriente,
   TastoMod,
-  TastoX,
 } from './alimentazione-ui';
+import TastoX from './TastoX';
+import { BadgeEtichetta } from './Badge';
 import ConfermaCentrale from './ConfermaCentrale';
+import CampoRicerca from './CampoRicerca';
+import StatoVuoto from './StatoVuoto';
+import { ConfermaEliminaCentrale } from './ConfermaEliminazione';
 import {
   chiaveNomeAlimento,
   erroreNomeAlimentoCreato,
@@ -48,7 +51,7 @@ function ValoriDatabase({ alimento, creato, onModifica, onElimina }) {
     <div style={{ border: `2px solid ${BORDO_PASTO}`, borderRadius: 8, background: 'rgba(255,255,255,.55)', marginBottom: 8, overflow: 'hidden', contentVisibility: 'auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, ...stileFondoAlimento, color: '#000', padding: '6px 10px' }}>
         <strong style={{ fontSize: 15, minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nome}</strong>
-        {creato && <BadgeCreato />}
+        {creato && <BadgeEtichetta>CREATO</BadgeEtichetta>}
         <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto', flexShrink: 0 }}>
           <span style={{ color: '#000', fontSize: 11, whiteSpace: 'nowrap' }}>per 100g{a.fonte === 'CREA' ? ' · CREA' : ''}{a.extraStimati ? ' · valori extra stimati' : ''}</span>
           {creato && onModifica && (
@@ -112,10 +115,10 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
     setAlimentoDaModificare(originale);
     setFormModifica({
       nome: originale.nome || '',
-      kcal: originale.kcal ?? '',
-      c: originale.c ?? '',
-      p: originale.p ?? '',
-      g: originale.g ?? '',
+      kcal: testoCampoNumero(originale.kcal),
+      c: testoCampoNumero(originale.c),
+      p: testoCampoNumero(originale.p),
+      g: testoCampoNumero(originale.g),
     });
     setErroreModifica('');
   };
@@ -162,21 +165,19 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
           clienteNome={dati.clienteNome}
           dataScheda={dati.dataScheda}
         >
-            <CampoAlimentazione
-              placeholder="Cerca alimento..."
-              value={ricerca}
-              onChange={(e) => setRicerca(e.target.value)}
-              onFocus={(e) => e.currentTarget.select()}
-              onClick={(e) => e.currentTarget.select()}
-              style={{ width: '100%', marginBottom: 10, fontWeight: 700 }}
-              aria-label="Cerca alimento nel database"
+            <CampoRicerca
+              placeholder="Cerca alimento…"
+              valore={ricerca}
+              onCambia={setRicerca}
+              style={{ marginBottom: 10 }}
+              ariaLabel="Cerca alimento nel database"
             />
             <div style={{ fontSize: 12, color: GRIGIO_SCURO, marginBottom: 8 }}>
               {elenco.length} {elenco.length === 1 ? 'alimento' : 'alimenti'} · valori per 100g
             </div>
             {elenco.length
               ? elenco.map((a) => <ValoriDatabase key={a.nome} alimento={a} creato={nomiCreati.has(chiaveNomeAlimento(a.nome))} onModifica={onAlimentiPersonalizzati ? apriModifica : undefined} onElimina={onAlimentiPersonalizzati ? setAlimentoDaEliminare : undefined} />)
-              : <div style={{ fontSize: 13, color: GRIGIO_SCURO }}>Nessun alimento trovato.</div>}
+              : <StatoVuoto>Nessun alimento trovato.</StatoVuoto>}
         </OverlayPagina>
       )}
       {alimentoDaModificare && (
@@ -213,10 +214,9 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
         </ConfermaCentrale>
       )}
       {alimentoDaEliminare && (
-        <ConfermaCentrale
+        <ConfermaEliminaCentrale
           titolo="Eliminare l’alimento?"
-          sottotitolo={`“${alimentoDaEliminare.nome}” sarà eliminato da tutte le programmazioni.`}
-          testoConferma="Elimina"
+          sottotitolo={`“${alimentoDaEliminare.nome}” sarà eliminato definitivamente da tutte le programmazioni.`}
           onAnnulla={() => setAlimentoDaEliminare(null)}
           onConferma={confermaEliminazione}
         />

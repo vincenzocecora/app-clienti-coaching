@@ -92,7 +92,7 @@ const database = readFileSync(new URL('../components/DatabaseAlimenti.js', impor
 assert.match(database, /creato && onModifica[\s\S]*?<TastoMod /);
 assert.match(database, /creato && onElimina[\s\S]*?<TastoX /);
 assert.match(database, /titolo="Modifica alimento"[\s\S]*sottotitolo="Valori per 100g\. La modifica vale in tutte le programmazioni\."/);
-assert.match(database, /titolo="Eliminare l’alimento\?"[\s\S]*testoConferma="Elimina"/);
+assert.match(database, /<ConfermaEliminaCentrale[\s\S]*titolo="Eliminare l’alimento\?"/);
 assert.doesNotMatch(database, /data-bounce/);
 
 for (const file of ['GeneratoreAlimentare.js', 'CalcolatriceMacro.js']) {

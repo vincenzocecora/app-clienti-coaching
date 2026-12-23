@@ -20,6 +20,8 @@ const report = leggi('components/ReportGenerale.js');
 const cercaWeb = leggi('components/CercaSulWeb.js');
 const barcode = leggi('components/CodiceABarre.js');
 const confermaWeb = leggi('components/ConfermaAlimentoWeb.js');
+const tastoAggiungi = leggi('components/TastoAggiungi.js');
+const campoRicerca = leggi('components/CampoRicerca.js');
 const area = [generatore, calcolatrice, giornate, database, report, cercaWeb, barcode, confermaWeb];
 
 // Variabili globali con fallback (globals.css altro cantiere).
@@ -72,13 +74,14 @@ assert.ok(calcolatrice.includes('borderRadius: 6, padding: \'2px 8px\''), 'A17 R
 assert.ok(database.includes('variante="argento"'), 'A17 DATABASE ALIMENTI btn-azione');
 assert.ok(ui.includes('argento: { background: GRADIENTE_ARGENTO, color: BORDEAUX, border: `1px solid ${BORDO_PASTO}` }'), 'A17 DATABASE ALIMENTI contorno grigio di sistema #b4b4b4');
 assert.ok(!ui.includes("argento: { background: GRADIENTE_ARGENTO, color: BORDEAUX, border: '1px solid #fff' }"), 'A17 vecchio contorno bianco DATABASE ALIMENTI eliminato');
-assert.equal(calcolatrice.split('style={stileBtnAggiungi}').length - 1, 2, 'A17 aggiungi dashed trasparenti');
-assert.ok(!ui.includes('stileBtnAggiungi = {\n  height: 44'), 'A17 aggiungi non h44');
+assert.equal(calcolatrice.split('variante="grigio"').length - 1, 2, 'Punto 11 pasto/crea alimento grigi');
+assert.ok(tastoAggiungi.includes('height: 30,\n  minHeight: 30,'), 'Punto 11 aggiungi h30 non h44');
+assert.ok(!ui.includes('stileBtnAggiungi'), 'vecchio token aggiungi eliminato');
 
 // A18: campo unico h31 font13 padding 2x8 bordo #b4b4b4 radius 6.
 assert.ok(ui.includes("height: 31,\n  fontSize: 13,\n  padding: '2px 8px',"), 'A18 campo unico');
 assert.ok(ui.includes('border: `1px solid ${BORDO_PASTO}`'), 'A18 bordo campo #b4b4b4');
-assert.ok(generatore.includes("padding: '2px 42px 2px 8px'") && calcolatrice.includes('paddingRight: 42'), 'A18 padding destro barcode resta');
+assert.ok(campoRicerca.includes('paddingRight: conCodiceABarre ? 66 : 30') && generatore.includes('conCodiceABarre') && calcolatrice.includes('conCodiceABarre'), 'Punto 12: padding destro × + barcode nel campo unico');
 assert.ok(!calcolatrice.includes('ricercaData') && !ui.includes('ricerca data'), 'A18 ricerca data eliminata anche dai commenti');
 
 // A19/A23: RigaAlimento/Suggerimento unici, barra bordeaux tutti,
@@ -86,8 +89,8 @@ assert.ok(!calcolatrice.includes('ricercaData') && !ui.includes('ricerca data'),
 assert.ok(ui.includes('export function RigaAlimento') && ui.includes('export function SuggerimentoAlimento'), 'A19 componenti unici');
 assert.ok(ui.includes("textOverflow: 'ellipsis'"), 'A19 ellipsis');
 assert.ok(generatore.includes('nomiCreati.has(') && calcolatrice.includes('nomiCreati.has('), 'A23 lookup creati Generatore e Calcolatrice');
-assert.ok(ui.includes('>CREATO<') || ui.includes('CREATO\n'), 'A23 badge CREATO');
-assert.ok(database.includes('<BadgeCreato />'), 'A23 badge card Database');
+assert.ok(ui.includes('<BadgeEtichetta>CREATO</BadgeEtichetta>'), 'A23 badge CREATO etichetta unica');
+assert.ok(database.includes('<BadgeEtichetta>CREATO</BadgeEtichetta>'), 'A23 badge card Database');
 assert.ok(ui.includes('border: fissato ? `2px solid ${BORDEAUX}` : `1px solid ${BORDO_PASTO}`'), 'grammi fissato bordeaux, libero grigio');
 assert.ok(ui.includes("GRADIENTE_ALIMENTO = 'linear-gradient(90deg,#4d0000 0,#4d0000 3px,#bebebe 3px,transparent 33%,transparent 100%)'"), 'alimenti striscia sottile grigio primo terzo trasparente due terzi');
 assert.ok(!ui.includes('#bebebe 3px,#fff 33%'), 'alimenti niente bianco nel fondo riga');
@@ -98,12 +101,14 @@ assert.ok(database.includes('...stileFondoAlimento') && calcolatrice.includes('.
 assert.ok(ui.includes("backgroundOrigin: 'border-box'") && ui.includes("backgroundClip: 'border-box'") && ui.includes("backgroundSize: '100% 100%'") && ui.includes("backgroundRepeat: 'no-repeat'"), 'fondo alimento senza ripetizione: niente frammento striscia a destra');
 assert.ok(calcolatrice.includes('data-bounce="1" onClick={() => setReportAperto(true)}'), 'bounce REPORT');
 assert.ok(calcolatrice.includes('useEffettoLayout(() => {') && calcolatrice.includes('niente flash Colazione'), 'stato Calcolatrice prima del paint, niente flash');
-assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#555 0%,#c8c8c8 100%)'"), 'barra target grigia sfuma grigio chiaro');
+assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#555 0%,#D8D8D8 100%)'"), 'barra target grigia sfuma grigio chiaro');
 assert.ok(calcolatrice.includes("linear-gradient(90deg,#555 0%,#555 55%,#8a1f1f 82%,#4d0000 100%)"), 'eccesso contorno sfuma bordeaux destra');
 assert.ok(calcolatrice.includes("'linear-gradient(90deg,#555 0%,#fff 100%)'"), 'entro target contorno barra sfuma bianco destra');
 
-// A20: token ×/MOD/matita.
-assert.ok(ui.includes('fontSize: chiusura ? 20 : 15'), 'A20 × riga 15 chiusura 20');
+// A20: token ×/MOD/matita. Punto 20: la × vive nel componente
+// unico TastoX (riga 15, chiusura calendario 20 dichiarata).
+const tastoX = readFileSync(new URL('../components/TastoX.js', import.meta.url), 'utf8');
+assert.ok(tastoX.includes('riga: 15') && tastoX.includes('chiusura: 20'), 'A20/Punto 20 × riga 15 chiusura 20');
 assert.ok(ui.includes('export function TastoMod') && ui.includes('export function TastoMatita'), 'A20 MOD/matita unici');
 assert.ok(giornate.includes('<TastoMatita') && giornate.includes('<TastoMod') && giornate.includes('<TastoX'), 'A20 token Giornate');
 
@@ -120,7 +125,7 @@ assert.ok(ui.includes('export function PannelloEsterno') && ui.includes('backgro
 assert.ok(cercaWeb.includes('<PannelloEsterno>') && barcode.includes('<PannelloEsterno>'), 'A22 pannello cerca web e barcode');
 assert.ok(!barcode.includes('marginTop: 5 }}>\n      {aperto'), 'A22 margine barcode unico, niente doppio');
 assert.ok(confermaWeb.includes("background: '#fff'") && confermaWeb.includes('borderRadius: 6'), 'A22 sola-lettura bianca radius 6');
-assert.ok(cercaWeb.includes('disabled={caricamento}') && cercaWeb.includes('opacity: caricamento ? 0.55 : 1'), 'A22 trigger disabilitato .55 in ricerca');
+assert.ok(cercaWeb.includes('disabled={caricamento}') && !cercaWeb.includes('opacity: caricamento'), 'A22/punto 14 trigger disabilitato, opacita .55 dalla regola globale unica');
 
 // A23: RigaNutriente unica densità Report 7x2, 14/12.
 assert.ok(ui.includes("padding: '7px 2px'") && ui.includes('fontSize: sottovoce ? 12 : 14'), 'A23 RigaNutriente densità Report');

@@ -114,9 +114,9 @@ assert.ok(css.includes('.barra-bordeaux-scroll{position:absolute;left:calc(50% -
 assert.equal(css.includes('barra-allenamento-scroll'), false, 'vecchia regola solo Allenamento eliminata dal CSS');
 assert.match(css, /\.timer-allenamento-popup \{ top: calc\(env\(safe-area-inset-top\) \+ 6px\)/);
 assert.match(css, /\.timer-allenamento-popup-basso \{[^}]*100dvh - 46px - env\(safe-area-inset-bottom\)/);
-// Fondo riquadri minuti/secondi grigio chiaro chiaro #ededed;
+// Fondo riquadri minuti/secondi grigio chiaro chiaro #F2F2F2;
 // numeri, play/reset bordeaux e pop-up invariati.
-assert.match(componente, /background: '#ededed', borderRadius: 6/);
+assert.match(componente, /background: '#F2F2F2', borderRadius: 6/);
 assert.ok(!componente.includes("background: '#fff', borderRadius: 6"), 'vecchio fondo bianco riquadri timer eliminato');
 console.log('test-timer-allenamento ok');
 

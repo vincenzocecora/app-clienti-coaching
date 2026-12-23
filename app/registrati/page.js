@@ -6,12 +6,16 @@ import { supabase } from '../../lib/supabase';
 import { leggiEmailRicordata, ricordaEmail } from '../../lib/email-ricordata';
 import { avvisaCoachNuovoCliente } from '../../lib/notifica-nuovo-cliente-client';
 import Contatti from '../../components/Contatti';
+import TastoIndietro from '../../components/TastoIndietro';
+import { SceltaDue } from '../../components/MenuSelezione';
+import { mostraAvviso, mostraErrore } from '../../lib/avvisi';
+import { testoTastoInAzione } from '../../components/Caricamento';
 
 export default function Registrati() {
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errore, setErrore] = useState('');
+  const setErrore = (testo) => mostraAvviso(testo, 'errore');
   const [fatto, setFatto] = useState(false);
   const [caricamento, setCaricamento] = useState(false);
   const [sesso, setSesso] = useState('');
@@ -33,9 +37,9 @@ export default function Registrati() {
     setNome(nomeInserito);
     setEmail(emailPulita);
     setPassword(passwordInserita);
-    if (!sesso) { setErrore('Seleziona il sesso: M o F.'); return; }
+    if (!sesso) { setErrore('Sesso non selezionato. Seleziona M o F.'); return; }
     if (passwordInserita.length < 8) {
-      setErrore('La password deve avere almeno 8 caratteri.');
+      setErrore('Password non valida. Deve avere almeno 8 caratteri.');
       return;
     }
     setCaricamento(true);
@@ -74,7 +78,7 @@ export default function Registrati() {
         setFatto(true);
       } else if (profiloEsistente?.stato === 'approved' || profiloEsistente?.ruolo === 'coach') {
         ricordaEmail(emailPulita);
-        setErrore('Account già registrato: accedi con email e password.');
+        setErrore('Account già registrato. Accedi con email e password.');
       } else {
         setErrore('Accesso non riuscito.');
       }
@@ -89,14 +93,14 @@ export default function Registrati() {
       if (/already registered|already exists|user.*exists|email.*exists/i.test(error.message)) {
         setErrore('Accesso non riuscito.');
       } else {
-        setErrore(`Registrazione non riuscita: ${error.message}`);
+        mostraErrore(error, { esito: 'Registrazione non riuscita' });
       }
       setCaricamento(false);
       return;
     }
     const user = data.user;
     if (!user) {
-      setErrore('Registrazione non completata. Se nelle impostazioni Supabase è attiva la conferma email, disattivala (in v1 non c’è verifica email) e riprova.');
+      setErrore('Registrazione non completata. Riprova; se continua, contatta il coach.');
       setCaricamento(false);
       return;
     }
@@ -115,7 +119,7 @@ export default function Registrati() {
       if (/duplicate|already exists|unique/i.test(perr.message)) {
         setErrore('Accesso non riuscito.');
       } else {
-        setErrore(`Account creato ma profilo non salvato: ${perr.message}. Contatta il coach.`);
+        mostraErrore(perr, { esito: 'Registrazione non completata' });
       }
       setCaricamento(false);
       return;
@@ -144,7 +148,7 @@ export default function Registrati() {
         <div className="login-card">
           <h1>Registrazione ricevuta</h1>
           <p>Il tuo account è in attesa di approvazione da parte del coach. Appena ti approva potrai accedere con email e password.</p>
-          <p style={{ textAlign: 'center', marginTop: 18 }}><Link href="/login" data-indietro="1" className="torna-shell">Torna ad Home</Link></p>
+          <p style={{ textAlign: 'center', marginTop: 18 }}><TastoIndietro variante="shell" href="/login" testo="‹ Torna ad Accedi" /></p>
         </div>
         <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
       </div>
@@ -163,7 +167,6 @@ export default function Registrati() {
       <div className="login-card">
       <h1>Registrati</h1>
       <p>Registrandoti accetti l’informativa privacy (<Link href="/privacy" className="link-shell">leggi qui</Link>). I dati di peso, misure e BIA sono dati sanitari: servono solo per la tua programmazione.</p>
-      {errore && <div className="messaggio messaggio-errore">{errore}</div>}
       <form id="registrazione-form" name="registrazione" method="post" autoComplete="on" onSubmit={registra}>
         <div style={{ marginBottom: 12 }}><label htmlFor="name">Nome e cognome</label>
           <input id="name" name="name" type="text" autoComplete="name" required value={nome} onChange={(e) => setNome(e.target.value)} />
@@ -175,16 +178,12 @@ export default function Registrati() {
           <input id="password" name="password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         <div className="riga-sesso-shell">
-          {['Uomo', 'Donna'].map((sx) => (
-            <label key={sx}>
-              <input type="radio" name="sesso" value={sx} required checked={sesso === sx} onChange={() => setSesso(sx)} /> {sx === 'Donna' ? 'F' : 'M'}
-            </label>
-          ))}
+          <SceltaDue valore={sesso} opzioni={[{ valore: 'Uomo', etichetta: 'M' }, { valore: 'Donna', etichetta: 'F' }]} onScegli={setSesso} ariaLabel="Sesso" />
         </div>
-        <button type="submit" data-bounce="1" className="btn" disabled={caricamento}>{caricamento ? 'Registrazione…' : 'Registrati'}</button>
+        <button type="submit" data-bounce="1" className="btn" disabled={caricamento}>{testoTastoInAzione(caricamento, 'Registrazione…', 'Registrati')}</button>
       </form>
       <p className="testo-sfumato-login testo-sfumato-login-centrato" style={{ margin: '14px 0 0' }}>Hai già un account? <Link href="/login">Accedi</Link>.</p>
-      <p style={{ textAlign: 'center', marginTop: 18 }}><Link href="/login" data-indietro="1" className="torna-shell">Torna ad Home</Link></p>
+      <p style={{ textAlign: 'center', marginTop: 18 }}><TastoIndietro variante="shell" href="/login" testo="‹ Torna ad Accedi" /></p>
       </div>
       <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
     </div>

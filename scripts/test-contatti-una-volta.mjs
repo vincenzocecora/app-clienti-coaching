@@ -28,6 +28,7 @@ assert.ok(footer.includes('if (paginaConContattiPropri || schermataScaduta) retu
 // Schermata scaduta: contatti propri una volta, footer tolto.
 assert.ok(schedaCliente.includes('data-schermata-scaduta="1"'));
 assert.equal((schedaCliente.match(/<Contatti/g) || []).length, 1, 'contatti scaduta una sola volta nella pagina');
+assert.ok(schedaCliente.includes('<Contatti centro senzaWhatsApp />'), 'Punto 23: scaduta senza WhatsApp ripetuto sotto il tasto grande');
 assert.ok(footer.includes("document.querySelector('[data-schermata-scaduta=\"1\"]')"));
 // Contatti propri visibili invariati su login/INFO/HOME.
 assert.ok(leggi('app/login/page.js').includes('<Contatti chiaro centro />'));

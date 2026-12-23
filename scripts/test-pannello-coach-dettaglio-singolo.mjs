@@ -59,7 +59,7 @@ assert.ok(!carica.includes("from('messaggi').select('*')"));
 const dettaglio = coach.slice(coach.indexOf('const caricaDettaglioCliente'), coach.indexOf('const carica = async'));
 assert.equal((dettaglio.match(/\.eq\('cliente_id', clienteId\)/g) || []).length, 3);
 assert.ok(coach.includes('caricaDettaglioCliente(cliente.id);'));
-assert.ok(coach.includes('Caricamento dettagli…'));
+assert.ok(coach.includes('<CaricamentoSezione />'), 'punto 14: caricamento sezione unico');
 assert.ok(coach.includes('{montato && (dettaglio.stato !== \'pronto\''));
 // Dal riepilogo non si scrivono dati parziali.
 assert.ok(coach.includes('leggiSchedaCompleta'));

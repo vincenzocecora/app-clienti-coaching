@@ -6,14 +6,17 @@ import {
   calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
 } from '../lib/scheda';
 import { oraValidaOvuota } from '../lib/date-orari';
+import { SEGNO_CAMPO_DA_COMPILARE, SEGNO_ORA_MANCANTE, formattaNumero, formattaValoreOMancante, primoValorePresente } from '../lib/numeri-non-negativi';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
 import SelezioneSettimana from './SelezioneSettimana';
 import TestoScorrevole from './TestoScorrevole';
+import StatoVuoto from './StatoVuoto';
 import { useState } from 'react';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { Z_POPUP_SUL_POSTO } from '../lib/popup-sul-posto';
 import { programmiPrecedentiPerTastoP } from '../lib/programma-precedente';
+import { TELEFONO_COACH, INSTAGRAM_COACH } from '../lib/contatti';
 
 // Vista in sola lettura della scheda (cliente) + stampa PDF via window.print().
 // Le parti vuote non compaiono (regola Fase 0, punto 6).
@@ -84,21 +87,21 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
     const pliche = PLICHE.filter((k) => d.pliche?.[k]).map((k) => voceUndo(PLICHE_LABEL[k], `${d.pliche[k]} mm`));
     const circ = CIRCONFERENZE.filter((k) => d.circonferenze?.[k]).map((k) => voceUndo(CIRCONFERENZE_LABEL[k], `${d.circonferenze[k]} cm`));
     const bia = BIA_CAMPI.filter((k) => d.bia?.[k]).map((k) => voceUndo(BIA_LABEL[k], d.bia[k]));
-    if (!anagrafica.length && !pliche.length && !circ.length && !bia.length) return <div style={{ fontSize: 13 }}>Nessun dato nella programmazione precedente.</div>;
+    if (!anagrafica.length && !pliche.length && !circ.length && !bia.length) return <StatoVuoto>Nessun dato nella programmazione precedente.</StatoVuoto>;
     return <>{anagrafica}{sezioneUndo('PLICOMETRIA', pliche)}{sezioneUndo('CIRCONFERENZE', circ)}{sezioneUndo('BIA', bia)}</>;
   };
   const contenutoMacroPrecedenti = () => {
     const d = datiPrecedenti || {};
     const schemi = (d.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi);
     const integratori = (d.integrazione || []).filter((r) => r.selezionato);
-    if (!schemi.length && !d.noteMacro?.trim() && !integratori.length) return <div style={{ fontSize: 13 }}>Nessun dato nella programmazione precedente.</div>;
+    if (!schemi.length && !d.noteMacro?.trim() && !integratori.length) return <StatoVuoto>Nessun dato nella programmazione precedente.</StatoVuoto>;
     return (
       <>
         {schemi.map((r, i) => (
           <div key={i} style={{ fontSize: 13, lineHeight: 1.5 }}>
             <strong style={{ color: '#4d0000' }}>{schemi.length === 1 ? '•' : (r.nome || '•').toUpperCase()}</strong>{' '}
-            <strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{' '}
-            <strong>C</strong>{r.carboidrati || '—'} <strong>P</strong>{r.proteine || '—'} <strong>G</strong>{r.grassi || '—'}
+            <strong>K</strong>{formattaValoreOMancante(primoValorePresente(kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || null, r.target, [r.carboidrati, r.proteine, r.grassi].some((v) => v !== null && v !== undefined && String(v).trim() !== '') ? 0 : null))}{' '}
+            <strong>C</strong>{formattaValoreOMancante(r.carboidrati)} <strong>P</strong>{formattaValoreOMancante(r.proteine)} <strong>G</strong>{formattaValoreOMancante(r.grassi)}
           </div>
         ))}
         {d.noteMacro?.trim() && (
@@ -127,7 +130,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
           <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" />
           <div>
             <div className="scheda-titolo">PROGRAMMAZIONE</div>
-            <div className="etichetta">Dott. Vincenzo Cecora — Dottore in Scienze Motorie, Personal Trainer F.I.PE. CONI · Tel. 346 82 72 627 · Instagram @vincech_92</div>
+            <div className="etichetta">Dott. Vincenzo Cecora — Dottore in Scienze Motorie, Personal Trainer F.I.PE. CONI · Tel. {TELEFONO_COACH} · Instagram {INSTAGRAM_COACH}</div>
           </div>
         </div>
         <p><strong>Cliente:</strong> {dati.clienteNome || '—'} · <strong>Data scheda:</strong> {formattaData(dati.dataScheda) || '—'}</p>
@@ -151,9 +154,9 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
           </div>
           {jp && (
             <div className="risultato-jp">
-              <div>Somma 7 pliche: <strong>{jp.somma.toFixed(1)} mm</strong></div>
-              <div>% massa grassa: <strong>{jp.perc.toFixed(1)} %</strong></div>
-              {jp.fm != null && <div>Massa grassa: <strong>{jp.fm.toFixed(1)} kg</strong> · Massa magra: <strong>{jp.ffm.toFixed(1)} kg</strong></div>}
+              <div>Somma 7 pliche: <strong>{formattaNumero(jp.somma, 1, 1)} mm</strong></div>
+              <div>% massa grassa: <strong>{formattaNumero(jp.perc, 1, 1)} %</strong></div>
+              {jp.fm != null && <div>Massa grassa: <strong>{formattaNumero(jp.fm, 1, 1)} kg</strong> · Massa magra: <strong>{formattaNumero(jp.ffm, 1, 1)} kg</strong></div>}
             </div>
           )}
           <h3 className="sottotitolo-dati">CIRCONFERENZE (cm)</h3>
@@ -178,7 +181,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
               <thead><tr><th /><th>Kcal</th><th>Carboidrati</th><th>Proteine</th><th>Grassi</th></tr></thead>
               <tbody>
                 {(dati.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).map((r, i) => (
-                  <tr key={i}><td style={{ paddingLeft: 2, paddingRight: 2 }}><strong style={{ color: '#4d0000', whiteSpace: 'pre-wrap' }}>{r.nome || '—'}</strong></td><td><strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}</strong></td><td>{r.carboidrati || '—'}</td><td>{r.proteine || '—'}</td><td>{r.grassi || '—'}</td></tr>
+                  <tr key={i}><td style={{ paddingLeft: 2, paddingRight: 2 }}><strong style={{ color: '#4d0000', whiteSpace: 'pre-wrap' }}>{r.nome || '—'}</strong></td><td><strong>{formattaValoreOMancante(primoValorePresente(kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || null, r.target, [r.carboidrati, r.proteine, r.grassi].some((v) => v !== null && v !== undefined && String(v).trim() !== '') ? 0 : null))}</strong></td><td>{formattaValoreOMancante(r.carboidrati)}</td><td>{formattaValoreOMancante(r.proteine)}</td><td>{formattaValoreOMancante(r.grassi)}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -259,9 +262,9 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
                   <tbody>
                     {pr.esercizi.map((e, i) => (
                       <tr key={i}><td><TestoScorrevole className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{maiuscolaIniziale(e.nome)}</TestoScorrevole></td><td><span className="tecnica-scorrevole">{e.set || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rep || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rec || '—'}</span></td><td>{onKgChange ? (
-                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value, settimane[pi] || settimanaCorrente)} placeholder={suggerimentoCaricoSettimana(e, 'kg', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || "—"} ariaLabel={`Kg ${e.nome || ''}`} />
+                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value, settimane[pi] || settimanaCorrente)} placeholder={suggerimentoCaricoSettimana(e, 'kg', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Kg ${e.nome || ''}`} />
                       ) : (<span className="tecnica-scorrevole">{(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || '—'}</span>)}</td><td>{onRepChiuseChange ? (
-                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value, settimane[pi] || settimanaCorrente)} placeholder={suggerimentoCaricoSettimana(e, 'repChiuse', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || "—"} ariaLabel={`Rep chiuse ${e.nome || ''}`} />
+                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value, settimane[pi] || settimanaCorrente)} placeholder={suggerimentoCaricoSettimana(e, 'repChiuse', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Rep chiuse ${e.nome || ''}`} />
                       ) : (<span className="tecnica-scorrevole">{(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || '—'}</span>)}</td><td><span className="tecnica-scorrevole">{e.tecnica || '—'}</span></td></tr>
                     ))}
                   </tbody>
@@ -324,7 +327,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
         <section className="sezione">
           <h2>Prossimo check</h2>
           <div className="corpo">
-            <p><strong>Data:</strong> {formattaData(dati.prossimoCheck?.data) || '—'} · <strong>Ora:</strong> {oraValidaOvuota(dati.prossimoCheck?.ora) || '—'}</p>
+            <p><strong>Data:</strong> {formattaData(dati.prossimoCheck?.data) || '—'} · <strong>Ora:</strong> {oraValidaOvuota(dati.prossimoCheck?.ora) || SEGNO_ORA_MANCANTE}</p>
           </div>
         </section>
       )}

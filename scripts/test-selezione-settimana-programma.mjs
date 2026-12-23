@@ -29,7 +29,7 @@ for (const [nome, sorgente] of [['cliente', cliente], ['editor', editor]]) {
   assert.ok(iTitolo > -1 && iTitolo < iBarra, `${nome}: programma prima della barra`);
 }
 // Editor: x rimozione programma conservata sulla stessa riga.
-assert.ok(editor.includes('aria-label={`Rimuovi programma ${pr.nome}`}'), 'editor: x programma conservata');
+assert.ok(editor.includes('aria-label={`Elimina programma ${pr.nome}`}'), 'editor: x programma conservata');
 
 // Barra: titolo esatto, tutti i numeri (anche oltre la 6), scelta
 // con aria-pressed, settimana attiva portata in vista, niente

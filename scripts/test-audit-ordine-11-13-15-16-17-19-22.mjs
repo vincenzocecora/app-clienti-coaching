@@ -105,15 +105,16 @@ assert.ok(css.includes('.caricamento-pagina { position: fixed; inset: 0;'));
 assert.ok(css.includes('linear-gradient(180deg, #4d0000 0%, #330000 100%)'));
 assert.ok(!css.includes('login-attesa'));
 for (const f of ['app/page.js','app/cliente/page.js','app/coach/page.js','app/cliente/scheda/[id]/page.js','app/coach/scheda/[id]/page.js','app/login/page.js']) {
-  assert.ok(leggi(f).includes('className="caricamento-pagina">Caricamento…'), f);
+  assert.ok(leggi(f).includes('<CaricamentoPagina />'), f);
 }
+assert.ok(leggi('components/Caricamento.js').includes('className="caricamento-pagina">Caricamento…'), 'punto 14: pagina dal componente unico');
 
 // --- 11/17/19: percorsi UI/server (assert sul codice, comportamento
 // verificato a mano: niente Supabase in questo test).
 const pannello = leggi('app/coach/page.js');
 assert.ok(pannello.includes(".eq('dati->>cestinata', 'true')"), 'delete definitiva condizionata lato server');
 assert.ok(pannello.includes('Lista fresca dal server (punto 11)'), 'Svuota con lista fresca');
-assert.ok(pannello.includes('la scheda non è nel Cestino, niente da ripristinare'), 'Ripristina ricontrolla stato fresco');
+assert.ok(pannello.includes('Scheda non ripristinata. La scheda non è nel Cestino'), 'Ripristina ricontrolla stato fresco');
 assert.ok(pannello.includes('Rollback: si rimette il sesso precedente'), 'cambio M/F con rollback');
 const fnSesso = pannello.slice(pannello.indexOf('const cambiaSesso'), pannello.indexOf('const segnaDaSviluppare'));
 assert.ok(fnSesso.indexOf('setSessoPopupId(null);') > fnSesso.indexOf('profiloToccato = true;'), 'popup M/F si chiude dopo conferma');

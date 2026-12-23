@@ -108,13 +108,14 @@ assert.match(css, /\.barra-editor::before\{right:100%\}/);
 assert.match(css, /\.barra-editor::after\{left:100%\}/);
 // Niente più regola PC anti-righino sotto la vecchia barra logo.
 assert.equal(css.includes('102px'), false);
-// Blocco "Cerca cliente" + numero in attesa di approvazione
+// Blocco ricerca cliente + numero in attesa di approvazione
 // fisso sotto la barra PANNELLO COACH (barra 50px in cima,
 // quindi 50px + safe-area), senza
 // spazi/righini; fondo gradiente pagina a tutta larghezza così
-// la lista scorre sotto senza trasparire. Etichetta e ricerca
+// la lista scorre sotto senza trasparire. Punto 12: niente
+// etichetta separata, lo dice il campo unico «Cerca cliente…»
 // dentro lo stesso blocco, resto invariato.
-assert.match(pannello, /<div className="ricerca-cliente-fissa">\s*<div style=\{\{ marginBottom: 10 \}\}>\s*<label>Cerca cliente<\/label>/);
+assert.match(pannello, /<div className="ricerca-cliente-fissa">\s*<div style=\{\{ marginBottom: 10 \}\}>\s*<CampoRicerca valore=\{ricerca\} onCambia=\{setRicerca\} placeholder="Cerca cliente…"/);
 assert.match(pannello, /clienti in attesa di approvazione\.<\/p>\s*<\/div>/);
 assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\)\);z-index:54;padding-bottom:10px\}/);
 assert.match(css, /\.ricerca-cliente-fissa::before\{content:"";position:absolute;top:0;bottom:0;left:calc\(50% - 50vw\);right:calc\(50% - 50vw\);background-image: var\(--gradiente-argento\);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none\}/);
@@ -149,7 +150,7 @@ assert.match(cliente, /avvisaCoach\(\{ tipo: 'messaggio', riferimentoId: idFeedb
 assert.match(cliente, /tipo: 'notifica-coach'/);
 const schedaCliente = leggi('app/cliente/scheda/[id]/page.js');
 assert.match(schedaCliente, /feedbackDaNotificareRef/);
-assert.match(schedaCliente, /\{ id, settimana, testo \}/);
+assert.match(schedaCliente, /\{ id, settimana, testo, dataOra: new Date\(\)\.toISOString\(\) \}/);
 assert.match(schedaCliente, /tipo: 'feedback-macro', schedaId: params\.id, feedbackId/);
 
 // Offline: coda notifica-coach deduplicata e rimandata senza

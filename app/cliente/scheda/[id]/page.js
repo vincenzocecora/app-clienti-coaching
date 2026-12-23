@@ -4,16 +4,19 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente, esci } from '../../../../lib/auth';
-import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
+import { salvaCache, leggiCache, accoda, schedaInCodaOffline } from '../../../../lib/offline';
 import { pulisciScheda, formattaData, ordinaSchedePerDataProgrammazione } from '../../../../lib/scheda';
 import { diarioCanonico, revisioneDiario, stessoValore } from '../../../../lib/diario-condiviso';
 import { adottaCopiaServer, propagazioneNecessaria } from '../../../../lib/revisioni-condivise';
 import { dataDaIso, oraValidaOvuota } from '../../../../lib/date-orari';
+import { SEGNO_ORA_MANCANTE } from '../../../../lib/numeri-non-negativi';
 import SchedaView from '../../../../components/SchedaView';
 import TimerAllenamento from '../../../../components/TimerAllenamento';
 import Contatti from '../../../../components/Contatti';
+import { TELEFONO_COACH, LINK_WHATSAPP_COACH } from '../../../../lib/contatti';
 import FiligranaLogo from '../../../../components/FiligranaLogo';
 import PulsanteRefresh from '../../../../components/PulsanteRefresh';
+import TastoIndietro from '../../../../components/TastoIndietro';
 import { caricaTutteLeRighe } from '../../../../lib/paginazione-supabase';
 import { risolutoreAlimenti, unisciDatabaseAlimenti } from '../../../../lib/alimenti';
 import { giornateSalvateCanoniche, revisioneGiornateSalvate } from '../../../../lib/giornate-salvate';
@@ -23,6 +26,9 @@ import {
   revisioneAlimentiPersonalizzati,
 } from '../../../../lib/alimenti-personalizzati';
 import { GRADIENTE_BORDEAUX } from '../../../../lib/gradiente-bordeaux';
+import { mostraAvviso, mostraAvvisoOfflineUnaVolta, riarmaAvvisoOffline } from '../../../../lib/avvisi';
+import { CaricamentoPagina } from '../../../../components/Caricamento';
+import { RITARDO_AUTOSAVE_MS, TESTO_SALVATO_TELEFONO, TESTO_SALVATAGGIO_IN_CORSO, TESTO_SALVATO } from '../../../../lib/salvataggio-automatico';
 
 export default function SchedaCliente() {
   const params = useParams();
@@ -30,7 +36,8 @@ export default function SchedaCliente() {
   const [dati, setDati] = useState(null);
   const [userId, setUserId] = useState(null);
   const [errore, setErrore] = useState('');
-  const [salvataggio, setSalvataggio] = useState('');
+  const [salvataggio, setSalvataggioStato] = useState('');
+  const setSalvataggio = (testo, tipo) => { if (tipo) mostraAvviso(testo, tipo); else setSalvataggioStato(testo); };
   const [modificato, setModificato] = useState(false);
   const [bloccoScaduto, setBloccoScaduto] = useState(false);
   const baseUpdatedAtRef = useRef(null);
@@ -76,6 +83,23 @@ export default function SchedaCliente() {
   // meccanismo della pagina coach).
   const datiRef = useRef(null);
   useEffect(() => { datiRef.current = dati; }, [dati]);
+  const modificatoRef = useRef(false);
+  useEffect(() => { modificatoRef.current = modificato; }, [modificato]);
+  // Punto 17: barra mai ferma/vuota — «Salvato sul telefono»
+  // finché questa scheda è in coda offline, «Salvato» appena la
+  // sincronizzazione la svuota. Vale anche riaprendo la scheda.
+  useEffect(() => {
+    const aggiorna = () => setSalvataggioStato((prev) => (schedaInCodaOffline(params.id, userId)
+      ? TESTO_SALVATO_TELEFONO
+      : (prev === TESTO_SALVATO_TELEFONO ? TESTO_SALVATO : prev)));
+    aggiorna();
+    window.addEventListener('offline-coda', aggiorna);
+    window.addEventListener('offline-sincronizzato', aggiorna);
+    return () => {
+      window.removeEventListener('offline-coda', aggiorna);
+      window.removeEventListener('offline-sincronizzato', aggiorna);
+    };
+  }, [params.id, userId]);
 
   useEffect(() => {
     sessioneCorrente().then(async ({ user, profile }) => {
@@ -232,7 +256,7 @@ export default function SchedaCliente() {
   const salvaInterno = async () => {
     const snapshot = datiRef.current;
     if (!snapshot || !userId) return;
-    setSalvataggio('Salvataggio…');
+    setSalvataggio(TESTO_SALVATAGGIO_IN_CORSO);
     let pulita = pulisciScheda(snapshot);
     const sincronizzaCondivisi = condivisiDaSincronizzareRef.current;
     condivisiDaSincronizzareRef.current = false;
@@ -307,7 +331,8 @@ export default function SchedaCliente() {
       await sincronizzaCondivisiAltreSchede(condivisiDa(pulita));
     }
     if (error) {
-      setSalvataggio('Offline: modifiche salvate sul telefono, sincronizzate al ritorno della rete.');
+      setSalvataggioStato(TESTO_SALVATO_TELEFONO);
+      mostraAvvisoOfflineUnaVolta();
       if (datiRef.current === snapshot) setModificato(false); else setModificato(true);
     }
     else {
@@ -326,7 +351,8 @@ export default function SchedaCliente() {
           }
         }
       }
-      setSalvataggio('Kg e rep chiuse salvati.');
+      riarmaAvvisoOffline();
+      setSalvataggio(TESTO_SALVATO);
       // Non fare setDati(pulita): lo stato locale resta com'è.
       // Se i dati sono cambiati durante il salvataggio, resta
       // modificato così parte un altro autosave con i dati nuovi.
@@ -354,17 +380,18 @@ export default function SchedaCliente() {
     return lavoro;
   };
 
-  // Salvataggio automatico 2 secondi dopo l'ultima modifica.
+  // Salvataggio automatico unico (punto 7): 500 ms dopo l'ultima
+  // modifica, come editor coach e Alimentazione.
   // Dipende da dati e modificato: ogni battitura azzera e riavvia il timer.
   useEffect(() => {
     if (!modificato || !dati) return;
-    const t = setTimeout(salva, 2000);
+    const t = setTimeout(salva, RITARDO_AUTOSAVE_MS);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dati, modificato]);
 
   // Refresh (tasto aggiorna e pull-to-refresh): salva subito le
-  // modifiche in attesa nell'autosave da 2 secondi, o aspetta il
+  // modifiche in attesa nell'autosave da 500 ms, o aspetta il
   // salvataggio già in corso, e fai aspettare il reload, così i
   // dati inseriti non si perdono mai aggiornando la pagina.
   useEffect(() => {
@@ -378,6 +405,15 @@ export default function SchedaCliente() {
 
   // Solo i Kg: aggiorna dati.programmi[pi].esercizi[ei].kg nello stato
   // locale; nient'altro della scheda è modificabile da qui.
+
+  // Cambio schermata (punto 7): salva prima le modifiche in
+  // attesa nell'autosave o aspetta il salvataggio in corso,
+  // poi torna alla HOME.
+  const tornaHome = async () => {
+    if (modificatoRef.current || salvataggioInCorsoRef.current) await salva();
+    router.replace('/cliente');
+  };
+
   const aggiornaKg = (pi, ei, nuovoKg, settimana = 1) => {
     const base = datiRef.current || dati;
     if (!base) return;
@@ -389,7 +425,7 @@ export default function SchedaCliente() {
   };
 
   // Come i Kg: aggiorna dati.programmi[pi].esercizi[ei].repChiuse
-  // nello stato locale, con lo stesso autosave a 2 secondi.
+  // nello stato locale, con lo stesso autosave a 500 ms.
   const aggiornaRepChiuse = (pi, ei, nuoveRep, settimana = 1) => {
     const base = datiRef.current || dati;
     if (!base) return;
@@ -428,7 +464,7 @@ export default function SchedaCliente() {
         return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
       });
     feedbackDaNotificareRef.current = [...feedbackDaNotificareRef.current, id];
-    setDati({ ...base, feedbackMacro: [...(base.feedbackMacro || []), { id, settimana, testo }] });
+    setDati({ ...base, feedbackMacro: [...(base.feedbackMacro || []), { id, settimana, testo, dataOra: new Date().toISOString() }] });
     setModificato(true);
   };
   const eliminaFeedbackMacro = (i) => {
@@ -443,7 +479,7 @@ export default function SchedaCliente() {
     setModificato(true);
   };
   if (errore) return <div className="messaggio messaggio-errore">{errore}</div>;
-  if (!dati) return <p className="caricamento-pagina">Caricamento…</p>;
+  if (!dati) return <CaricamentoPagina />;
 
   // Blocco calcolato solo sull'ultima programmazione: se attivo,
   // vale per tutte le programmazioni del cliente.
@@ -456,8 +492,8 @@ export default function SchedaCliente() {
           Sono passati più di 10 giorni dalla data del tuo check.<br />
           Contatta il coach per fissare il nuovo check e riattivare la tua programmazione.
         </p>
-        <a href="https://wa.me/393468272627" style={{ display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: GRADIENTE_BORDEAUX, color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: 15, minHeight: 44, boxSizing: 'border-box', borderRadius: 6, padding: '12px 22px', marginBottom: 18 }}>WhatsApp 346 82 72 627</a>
-        <Contatti centro />
+        <a href={LINK_WHATSAPP_COACH} style={{ display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: GRADIENTE_BORDEAUX, color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: 15, minHeight: 44, boxSizing: 'border-box', borderRadius: 6, padding: '12px 22px', marginBottom: 18 }}>WhatsApp {TELEFONO_COACH}</a>
+        <Contatti centro senzaWhatsApp />
         <div style={{ marginTop: 26 }}>
           <button type="button" className="btn secondario" onClick={esci}>Esci</button>
         </div>
@@ -471,22 +507,22 @@ export default function SchedaCliente() {
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
-        <div className="no-stampa" data-barra-sezione="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+        <div className="no-stampa" data-barra-sezione="1" data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
-          <button type="button" data-indietro="1" onClick={() => apriSezione(null)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+          <TastoIndietro variante="barra" onClick={() => apriSezione(null)} />
           {sezione === 'allenamento' && <TimerAllenamento />}
-          <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
+          <PulsanteRefresh variante="barra" />
         </div>
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative' }}>
           <NomeData dati={dati} />
           <>
+            {salvataggio && (
+              <div className="no-stampa" style={{ marginBottom: 12 }}>
+                <span className="etichetta">{salvataggio}</span>
+              </div>
+            )}
             {sezione === 'allenamento' && (
               <>
-                {salvataggio && (
-                  <div className="no-stampa" style={{ marginBottom: 12 }}>
-                    <span className="etichetta">{salvataggio}</span>
-                  </div>
-                )}
                 <p className="messaggio messaggio-info no-stampa">
                   • Segna i carichi e le ripetizioni chiuse (Kg; Rep chiuse) nella settimana di riferimento tramite la barra selettrice (Seleziona settimana).<hr style={{ border: 'none', borderTop: '1px solid var(--bordo)', margin: '10px -9px' }} />
                   • Usa la sezione "Note generali" per appuntare tutto ciò che ti interessa; ogni nota verrà salvata con un riferimento alla settimana in corso.<hr style={{ border: 'none', borderTop: '1px solid var(--bordo)', margin: '10px -9px' }} />
@@ -504,7 +540,7 @@ export default function SchedaCliente() {
 
   // Menu della scheda: titolo sopra il nome, triangolo Dati/Macro/Allenamento.
   const fasciaMenu = { width: '100vw', marginLeft: 'calc(50% - 50vw)' };
-  const separatoreMenu = <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', ...fasciaMenu }} />;
+  const separatoreMenu = <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#D8D8D8 0%,#ffffff 50%,#D8D8D8 100%)', ...fasciaMenu }} />;
   const testoBiancoSfumato = { display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', backgroundImage: 'var(--gradiente-testo)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
   const tastiMenu = [
     { sezione: 'dati', testo: 'Dati', icona: <IconaGrafico /> },
@@ -524,9 +560,9 @@ export default function SchedaCliente() {
       <FiligranaLogo />
       <div className="no-stampa" style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', gap: 8, marginTop: 10, marginBottom: 6, alignItems: 'center', justifyContent: 'space-between', position: 'relative' }}>
-          <button className="btn secondario" style={{ background: 'transparent', height: 30, minHeight: 30, padding: '4px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', position: 'relative', zIndex: 1 }} data-indietro="1" onClick={() => router.replace('/cliente')}>← TORNA AD HOME</button>
+          <TastoIndietro variante="menu" onClick={tornaHome} />
           <img src="/logo-black.png" alt="" aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 34, height: 30, objectFit: 'contain', pointerEvents: 'none' }} />
-          <PulsanteRefresh style={{ background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }} />
+          <PulsanteRefresh variante="menu" />
         </div>
         {separatoreMenu}
         <div style={{ background: GRADIENTE_BORDEAUX, ...fasciaMenu, padding: '14px 12px 12px', boxSizing: 'border-box' }}>
@@ -554,7 +590,7 @@ export default function SchedaCliente() {
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato }}>PROSSIMO CHECK</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 12, color: '#6f6f6f', fontWeight: 700 }}><span className="lettera-bordo-bianco-esterno" data-testo="DATA">DATA</span><span className="lettera-bordo-bianco-esterno" data-testo="ORA">ORA</span></div>
-                <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 3, color: '#fff', fontWeight: 700 }}><span>{formattaData(dati.prossimoCheck?.data) || '—'}</span><span>{oraValidaOvuota(dati.prossimoCheck?.ora) || '—'}</span></div>
+                <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 3, color: '#fff', fontWeight: 700 }}><span>{formattaData(dati.prossimoCheck?.data) || '—'}</span><span>{oraValidaOvuota(dati.prossimoCheck?.ora) || SEGNO_ORA_MANCANTE}</span></div>
               </div>
             )}
           </div>

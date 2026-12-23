@@ -1,5 +1,6 @@
 // Audit grafico coach B1-B9 (area coach): preset pop-up sul
-// posto MENU/CONFERMA con contesto="coach", grigi ruolo, scale
+// posto MENU con contesto="coach" (eliminazioni riga Punto 3
+// senza pop-up), grigi ruolo, scale
 // radius/altezze/font dichiarate, stati, icone, calendario.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -20,26 +21,25 @@ for (const [nome, testo] of Object.entries(tutti)) {
     assert.ok(tag.includes('contesto="coach"'), `${nome}: PopupSulPosto senza contesto coach: ${tag.slice(0, 80)}`);
   }
 }
-assert.equal((pannello.match(/<PopupSulPosto/g) || []).length, 2, 'pannello: sesso + Ordina');
-assert.equal((calendario.match(/<PopupSulPosto/g) || []).length, 3, 'calendario: orario + 2 conferme');
-assert.equal((promemoria.match(/<PopupSulPosto/g) || []).length, 1, 'promemoria: conferma');
+assert.equal((pannello.match(/<PopupSulPosto/g) || []).length, 1, 'pannello: solo Ordina, M/F due tasti (Punto 5)');
+assert.ok(pannello.includes('SceltaDue'), 'pannello M/F SceltaDue');
+assert.equal((calendario.match(/<PopupSulPosto/g) || []).length, 1, 'calendario: solo orario, eliminazioni sulla riga');
+assert.equal((promemoria.match(/<PopupSulPosto/g) || []).length, 0, 'promemoria: eliminazione sulla riga, niente pop-up');
 assert.equal((editor.match(/<PopupSulPosto/g) || []).length, 2, 'editor: inverti + pennello');
 assert.ok(!editor.includes('createPortal'), 'pennello sulla regola unica PopupSulPosto, niente portal proprio');
 
-// B2 preset: scocca unica, opzioni 32 padding 8, selezionato
-// gradiente/bianco con aria-pressed, CONFERMA larghezza 240.
-for (const testo of [pannello, calendario, promemoria, editor]) {
-  assert.ok(testo.includes("border: '1px solid #D8D8D8'") && testo.includes('borderRadius: 10') && testo.includes('padding: 8'), 'scocca unica preset');
-  assert.ok(testo.includes("boxShadow: '0 8px 24px rgba(0,0,0,.25)'"), 'ombra unica preset');
+// B2 preset MENU: scocca unica, opzioni 32 padding 8, selezionato
+// gradiente/bianco con aria-pressed. (Preset CONFERMA eliminato
+// dal Punto 3: righe piccole Elimina/Annulla sul posto.)
+for (const testo of [pannello, calendario, editor]) {
+  assert.ok(testo.includes('STILE_MENU_SELEZIONE'), 'scocca menu unica Punto 5');
 }
-assert.ok(pannello.includes('aria-pressed={selezionato}'), 'sesso selezionato aria-pressed');
 assert.ok(pannello.includes('aria-pressed={ordinamento === opzione.valore}'), 'Ordina selezionato aria-pressed');
 assert.ok(calendario.includes('aria-pressed={scelta}'), 'orario selezionato aria-pressed');
-assert.ok(pannello.includes('stileOpzioneMenuCoach'), 'opzioni menu pannello preset');
+assert.ok(pannello.includes('stileOpzioneMenuSelezione'), 'opzioni menu pannello uniche Punto 5');
 for (const testo of [calendario, promemoria]) {
-  assert.ok(testo.includes('width: 240'), 'CONFERMA larghezza unica 240');
-  assert.ok(!testo.includes('width: 220') && !testo.includes('width: 260'), 'vecchie larghezze conferma eliminate');
-  assert.ok(testo.includes('STILE_ANNULLA_CONFERMA_COACH') && testo.includes("background: '#fff', color: '#4d0000'"), 'Annulla bianco');
+  assert.ok(!testo.includes('width: 240'), 'vecchia CONFERMA 240 eliminata');
+  assert.ok(testo.includes('<ConfermaEliminaRiga'), 'eliminazione riga Elimina/Annulla');
 }
 // Pennello: Copia primario gradiente, Incolla bianco, 32.
 assert.ok(editor.includes("background: GRADIENTE_BORDEAUX, color: '#fff', fontWeight: 700 }} onClick"), 'Copia pennello gradiente');
@@ -62,16 +62,17 @@ assert.ok(calendario.includes('height: 4, background: GRADIENTE_BORDEAUX, border
 assert.ok(promemoria.includes('height: 4, background: GRADIENTE_BORDEAUX, borderRadius: 999'), 'divisore promemoria');
 assert.ok(editor.includes('height: 10, background: GRADIENTE_BORDEAUX'), 'separatore programmi h10');
 for (const testo of [pannello, calendario, promemoria]) {
-  assert.ok(testo.includes("color: '#8a1f1f'"), 'errore coach unico');
+  assert.ok(testo.includes('mostraAvviso'), 'errore coach nella pila avvisi unica');
+  assert.ok(!testo.includes("color: '#8a1f1f'"), 'niente errore coach inline');
 }
 assert.ok(!editor.includes("style={{ color: '#4d0000', marginLeft: 'auto'"), 'x programma senza override');
 
 // B5: badge pill 999, cella bordo inset, select senza height
 // duplicata, Invia dettaglio 26, centrale radius 16.
-assert.ok(pannello.includes('borderRadius: 999'), 'badge nuovi pill');
+assert.ok(pannello.includes('<BadgeConteggio numero={nuoviCheck} />') && pannello.includes('<BadgeConteggio numero={nuoviMacro} />'), 'badge nuovi componente unico Punto 24');
 assert.ok(calendario.includes("boxShadow: spostamento?.dataPronta === iso ? 'inset 0 0 0 2px #fff' : iso === giornoSel ? 'inset 0 0 0 1px #4d0000'"), 'cella giorno bordo inset senza salto');
 assert.ok(!promemoria.includes('height: 40'), 'select promemoria senza height duplicata 40');
-assert.ok(promemoria.includes('height: 31, minHeight: 31'), 'select promemoria 31');
+assert.ok(promemoria.includes('MenuSelezione'), 'cliente promemoria menu unico 31 (Punto 5)');
 assert.ok(pannello.includes('height: 26, minHeight: 26'), 'Invia dettaglio 26');
 assert.ok(scheda.includes('borderRadius: 16'), 'centrale radius 16');
 assert.ok(editor.includes('width: 38, height: 30'), 'P 30x38 intatto');
@@ -80,7 +81,7 @@ assert.ok(editor.includes('width: 38, height: 30'), 'P 30x38 intatto');
 assert.ok(calendario.includes('fontSize: 15') && calendario.includes('fontSize: 14'), 'calendario titolo/giorno');
 assert.ok(promemoria.includes('fontSize: 15') && promemoria.includes('fontSize: 14') && promemoria.includes('fontSize: 13'), 'promemoria 15/14/13');
 assert.ok(!pannello.includes("lineHeight: msg.lato === 'coach' ? 'normal'"), 'bolle interlinea unica');
-assert.ok(pannello.includes('fontSize: 11, lineHeight: 1.25'), 'bolle chat 1.25');
+assert.ok(pannello.includes('<BollaChat') && pannello.includes('ChatUnica'), 'bolle chat componente unico 12/1.25 Punto 6');
 
 // B7: aperto bianco/segno bordeaux, disabilitato senza
 // opacity inline .6, riga promemoria fondo+bordo interno.
@@ -93,7 +94,7 @@ assert.ok(promemoria.includes('background: attiva ? GRADIENTE_BORDEAUX'), 'gradi
 // B8: icone barra 22, chevron 16 box 32, pallino solo in
 // spostamento, drag SVG, pennello senza ombra.
 assert.ok(!pannello.includes('width="26" height="26"') && !pannello.includes('dimensioneIcona={26}'), 'icone barra pannello tutte 22');
-assert.ok(pannello.includes('dimensioneIcona={22}'), 'refresh barra 22');
+assert.ok(pannello.includes('<PulsanteRefresh variante="pannello" />'), 'refresh barra variante unica Punto 8, icona 22 nel componente');
 assert.ok(calendario.includes('width="16" height="16"') && calendario.includes('width: 32, height: 32'), 'chevron mese 16 box 32');
 assert.ok(promemoria.includes('width="16" height="16"') && promemoria.includes('width: 32, minWidth: 32'), 'chevron promemoria 16 box largo 32');
 assert.ok(calendario.includes("{spostamento?.appuntamento?.cliente?.id === a.cliente.id && <span aria-hidden=\"true\""), 'pallino cambia-data solo in spostamento');
@@ -101,11 +102,14 @@ assert.ok(!editor.includes('>≡</td>'), 'drag SVG, niente glifo testuale');
 assert.ok(!editor.includes('drop-shadow'), 'pennello senza ombra');
 
 // B9: numerino 10/700, dots pieni, oggi bordo bordeaux,
-// ombra #8a6a6a, storico una sola attenuazione.
+// orari storico grigio attenuato #888 (Punto 18: via #8a6a6a),
+// storico una sola attenuazione.
 assert.ok(calendario.includes('fontSize: 10, fontWeight: 700'), 'numerino calendario 10/700');
-assert.ok(calendario.includes("background: iso === giornoSel ? '#fff' : '#4d0000'"), 'dots pieni bordeaux');
+assert.ok(calendario.includes("background: iso === giornoSel && spostamento?.dataPronta !== iso ? '#fff' : '#4d0000'"), 'dots pieni bordeaux, bianchi su selezionato non pronto');
+assert.ok(calendario.includes("background: iso === giornoSel && spostamento?.dataPronta !== iso ? '#D8D8D8' : '#888'"), 'pallini storico grigi di sistema');
+assert.ok(!calendario.includes('>ombra</span>'), 'niente scritta ombra nella cella');
 assert.ok(calendario.includes("iso === giornoSel || iso === oggiIso ? '1px solid #4d0000'"), 'oggi bordo bordeaux');
-assert.ok(calendario.includes("color: '#8a6a6a'") || calendario.includes("'#8a6a6a'"), 'ombra/orari storico #8a6a6a');
+assert.ok(!calendario.includes('#8a6a6a') && (calendario.match(/color: '#888'/g) || []).length >= 2, 'orari/x storico #888 di sistema (Punto 18)');
 assert.ok(!calendario.includes('opacity: 0.45'), 'storico senza doppia attenuazione');
 
 console.log('test-audit-grafico-coach-b1-b9: ok');

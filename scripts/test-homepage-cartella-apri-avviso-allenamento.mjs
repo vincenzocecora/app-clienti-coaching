@@ -24,7 +24,7 @@ assert.ok(scheda.includes('• Usa la sezione "Note generali"'), 'secondo avviso
 assert.ok(scheda.includes('• Per vedere il resto dei testi, scorri col dito sui riquadri.'), 'terzo avviso invariato');
 assert.ok(scheda.includes('• Una volta segnato un carico o le rep, il file si salva da solo.'), 'quarto avviso invariato');
 assert.ok(!scheda.includes('>Salva kg e rep chiuse</button>'), 'tasto Salva kg e rep chiuse rimosso');
-assert.ok(scheda.includes('const t = setTimeout(salva, 2000);'), 'autosalvataggio dopo 2 secondi invariato');
+assert.ok(scheda.includes('const t = setTimeout(salva, RITARDO_AUTOSAVE_MS);'), 'autosalvataggio unico 500 ms (punto 7)');
 assert.ok(scheda.includes("window.addEventListener('prima-pull-refresh', gestisci);"), 'salvataggio prima del pull-refresh invariato');
 assert.ok(scheda.includes('{salvataggio && ('), 'stato salvataggio mostrato solo quando presente');
 

@@ -24,11 +24,13 @@ const offline = readFileSync(new URL('../lib/offline.js', import.meta.url), 'utf
 const schema = readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
 const migrazione = readFileSync(new URL('../supabase/migrations/20261221_limite_messaggi_chat.sql', import.meta.url), 'utf8');
 
+const chatUnica = readFileSync(new URL('../components/ChatUnica.js', import.meta.url), 'utf8');
 for (const [nome, sorgente] of [['cliente', cliente], ['coach', coach]]) {
-  assert.match(sorgente, /ContatoreMessaggioChat/, `${nome}: contatore`);
+  assert.match(sorgente, /CampoInvioChat/, `${nome}: campo chat unico`);
   assert.match(sorgente, /messaggioChatTroppoLungo/, `${nome}: blocco oltre limite`);
-  assert.match(sorgente, /disabled=.*TroppoLungo|disabled=.*troppoLungo/, `${nome}: invio disabilitato oltre limite`);
 }
+assert.match(chatUnica, /ContatoreMessaggioChat/, 'contatore nel componente unico');
+assert.match(chatUnica, /disabled=\{invioInCorso \|\| troppoLungo\}/, 'invio disabilitato oltre limite');
 assert.match(apiCoach, /messaggioChatValido\(testo\)/, 'API coach valida 1500');
 assert.doesNotMatch(apiCoach, /testo\.length > 4000/, 'vecchio limite API rimosso');
 assert.match(offline, /messaggioChatValido\(voce\.testo\)/, 'coda offline valida');

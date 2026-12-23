@@ -17,7 +17,7 @@ export default function ContatoreMessaggioChat({ testo }) {
         fontSize: 11,
         lineHeight: 1.2,
         marginTop: 3,
-        color: oltre ? '#8a1f1f' : '#777',
+        color: oltre ? '#8a1f1f' : '#888',
         fontWeight: oltre ? 800 : 400,
       }}
     >

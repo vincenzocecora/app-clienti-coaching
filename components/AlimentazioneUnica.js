@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { salvaCache, leggiCache, accoda } from '../lib/offline';
+import { salvaCache, leggiCache, accoda, schedaInCodaOffline } from '../lib/offline';
 import { pulisciScheda, formattaData } from '../lib/scheda';
 import { nuovaMetaDiario, revisioneDiario, snapshotTargetMacro, stessoValore } from '../lib/diario-condiviso';
 import { adottaCopiaServer, propagazioneNecessaria } from '../lib/revisioni-condivise';
 import { dataIsoValida } from '../lib/date-orari';
+import { formattaValoreOMancante } from '../lib/numeri-non-negativi';
 import { risolutoreAlimenti, unisciDatabaseAlimenti } from '../lib/alimenti';
 import {
   giornataPerDiario,
@@ -31,8 +32,12 @@ import CalcolatriceMacro from './CalcolatriceMacro';
 import ConsigliDatabase from './ConsigliDatabase';
 import FiligranaLogo from './FiligranaLogo';
 import PulsanteRefresh from './PulsanteRefresh';
+import TastoIndietro from './TastoIndietro';
 import Tendina from './Tendina';
+import StatoVuoto from './StatoVuoto';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { mostraAvviso, mostraAvvisoOfflineUnaVolta, riarmaAvvisoOffline } from '../lib/avvisi';
+import { RITARDO_AUTOSAVE_MS, TESTO_SALVATO_TELEFONO, TESTO_SALVATAGGIO_IN_CORSO, TESTO_SALVATO } from '../lib/salvataggio-automatico';
 
 const isoOggi = () => {
   const d = new Date();
@@ -105,15 +110,15 @@ export function CardAlimentazioneHome({ schede, onApri }) {
               TARGET MACRO
             </div>
             {senzaProgrammazione
-              ? <div className="avviso-target-alimentazione" style={{ fontSize: 12, fontWeight: 700, marginTop: 4, position: 'relative', zIndex: 1 }}>Nessuna programmazione: Generatore e Calcolatrice saranno disponibili quando il coach ti preparerà la programmazione.</div>
-              : righe.length === 0 && <div className="avviso-target-alimentazione" style={{ fontSize: 12, marginTop: 4, position: 'relative', zIndex: 1 }}>Nessuna riga macro: chiedi al coach di inserirla.</div>}
+              ? <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>Nessuna programmazione: Generatore e Calcolatrice saranno disponibili quando il coach ti preparerà la programmazione.</StatoVuoto>
+              : righe.length === 0 && <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>Nessuna riga macro: chiedi al coach di inserirla.</StatoVuoto>}
             {righe.map((r, i) => (
               <div key={i} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, rowGap: 2, fontSize: 12.5, marginTop: 4, position: 'relative', zIndex: 1 }}>
                 <span className="nome-riga-target-alimentazione lettera-bordo-bianco-esterno" data-testo={r.nome || '•'} style={{ minWidth: 34 }}>{r.nome || '•'}</span>
-                <span><span className="etichetta-macro-target-alimentazione lettera-bordo-bianco-esterno" data-testo="K">K</span><span className="valore-macro-target-alimentazione">{r.target || '—'}</span></span>
-                <span><span className="etichetta-macro-target-alimentazione lettera-bordo-bianco-esterno" data-testo="C">C</span><span className="valore-macro-target-alimentazione">{r.carboidrati || '—'}</span></span>
-                <span><span className="etichetta-macro-target-alimentazione lettera-bordo-bianco-esterno" data-testo="P">P</span><span className="valore-macro-target-alimentazione">{r.proteine || '—'}</span></span>
-                <span><span className="etichetta-macro-target-alimentazione lettera-bordo-bianco-esterno" data-testo="G">G</span><span className="valore-macro-target-alimentazione">{r.grassi || '—'}</span></span>
+                <span><span className="etichetta-macro-target-alimentazione lettera-bordo-bianco-esterno" data-testo="K">K</span><span className="valore-macro-target-alimentazione">{formattaValoreOMancante(r.target)}</span></span>
+                <span><span className="etichetta-macro-target-alimentazione lettera-bordo-bianco-esterno" data-testo="C">C</span><span className="valore-macro-target-alimentazione">{formattaValoreOMancante(r.carboidrati)}</span></span>
+                <span><span className="etichetta-macro-target-alimentazione lettera-bordo-bianco-esterno" data-testo="P">P</span><span className="valore-macro-target-alimentazione">{formattaValoreOMancante(r.proteine)}</span></span>
+                <span><span className="etichetta-macro-target-alimentazione lettera-bordo-bianco-esterno" data-testo="G">G</span><span className="valore-macro-target-alimentazione">{formattaValoreOMancante(r.grassi)}</span></span>
               </div>
             ))}
             {scaduta && (
@@ -146,6 +151,25 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   const salvataggioInCorsoRef = useRef(null);
   const salvataggioDaRipetereRef = useRef(false);
   const timerRef = useRef(null);
+  // Stesso segnale salvataggio di editor e scheda cliente
+  // (punto 7), nella barra Indietro: «Salvataggio…» / «Salvato».
+  const [salvataggio, setSalvataggio] = useState('');
+  // Punto 17: barra mai ferma/vuota — «Salvato sul telefono»
+  // finché una scheda del cliente è in coda offline, «Salvato»
+  // appena la sincronizzazione la svuota. Avviso locale una sola
+  // volta per periodo offline (helper unico in lib/avvisi).
+  useEffect(() => {
+    const aggiorna = () => setSalvataggio((prev) => (schedaInCodaOffline(null, userId)
+      ? TESTO_SALVATO_TELEFONO
+      : (prev === TESTO_SALVATO_TELEFONO ? TESTO_SALVATO : prev)));
+    aggiorna();
+    window.addEventListener('offline-coda', aggiorna);
+    window.addEventListener('offline-sincronizzato', aggiorna);
+    return () => {
+      window.removeEventListener('offline-coda', aggiorna);
+      window.removeEventListener('offline-sincronizzato', aggiorna);
+    };
+  }, [userId]);
 
   const applicaCondivisiLocali = (condivisi) => {
     schedeRef.current = schedeRef.current.map((x) => ({ ...x, dati: { ...(x.dati || {}), ...condivisi } }));
@@ -167,18 +191,20 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   // Offline o in errore: coda offline per scheda, come prima.
   const salvaInterno = async () => {
     if (!userId) return;
+    setSalvataggio(TESTO_SALVATAGGIO_IN_CORSO);
+    let inCodaOffline = false;
     const snapshotDati = datiRef.current;
     const condivisi = condivisiDaDati(snapshotDati);
     applicaCondivisiLocali(condivisi);
     const adottati = {};
     for (const scheda of schedeRef.current) {
-      const accodaScheda = () => accoda({
+      const accodaScheda = () => { inCodaOffline = true; accoda({
         tipo: 'scheda-cliente',
         schedaId: scheda.id,
         clienteId: userId,
         dati: pulisciScheda({ ...(scheda.dati || {}), ...condivisi }),
         baseUpdatedAt: scheda.updated_at || null,
-      });
+      }); };
       if (!navigator.onLine) { accodaScheda(); continue; }
       let riuscita = false;
       for (let tentativo = 0; tentativo < 2 && !riuscita; tentativo += 1) {
@@ -237,7 +263,19 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
       setDati(nuovi);
       applicaCondivisiLocali(condivisiDaDati(nuovi));
     }
-    sporcoRef.current = false;
+    // Modifiche arrivate durante il salvataggio restano da
+    // salvare: sporco si azzera solo se lo snapshot è ancora
+    // l'ultimo (il timer/ripetizione le salva subito dopo).
+    if (datiRef.current === snapshotDati) sporcoRef.current = false;
+    if (inCodaOffline) {
+      // In coda sul telefono e mai perse: stato in barra e avviso
+      // una sola volta per periodo offline.
+      setSalvataggio(TESTO_SALVATO_TELEFONO);
+      mostraAvvisoOfflineUnaVolta();
+    } else {
+      riarmaAvvisoOffline();
+      setSalvataggio(TESTO_SALVATO);
+    }
   };
 
   const salva = () => {
@@ -258,7 +296,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   const programmaSalvataggio = () => {
     sporcoRef.current = true;
     if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => { timerRef.current = null; salva(); }, 1000);
+    timerRef.current = setTimeout(() => { timerRef.current = null; salva(); }, RITARDO_AUTOSAVE_MS);
   };
 
   // Migrazione copie canoniche da propagare all'apertura.
@@ -268,7 +306,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   }, []);
 
   // Refresh (tasto aggiorna e pull-to-refresh): salva subito le
-  // modifiche in attesa nel debounce da 1 secondo, o aspetta il
+  // modifiche in attesa nell'autosave da 500 ms, o aspetta il
   // salvataggio già in corso, prima che la pagina si ricarichi.
   useEffect(() => {
     const gestisci = (e) => {
@@ -310,7 +348,12 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
       giornateAlimentariMeta: nuovaMetaGiornateSalvate(base.giornateAlimentariMeta),
     });
   };
-  const salvaGiornataSalvata = (giornata) => aggiornaGiornateSalvate([...(datiRef.current.giornateAlimentari || []), giornata]);
+  // Salvataggio manuale (Generatore/Calcolatrice, eccezione
+  // dichiarata punto 7): avviso di conferma dopo il tocco.
+  const salvaGiornataSalvata = (giornata) => {
+    aggiornaGiornateSalvate([...(datiRef.current.giornateAlimentari || []), giornata]);
+    mostraAvviso('Giornata salvata in Giornate salvate.', 'ok');
+  };
   const eliminaGiornataSalvata = (indice) => aggiornaGiornateSalvate((datiRef.current.giornateAlimentari || []).filter((_, j) => j !== indice));
   const rinominaGiornataSalvata = (indice, nome) => aggiornaGiornateSalvate(
     (datiRef.current.giornateAlimentari || []).map((g, j) => (j === indice ? giornataRinominata(g, nome) : g)),
@@ -327,11 +370,12 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
     const targetMacro = snapshotTargetMacro(schedeRef.current, data, perDiario.rigaNome);
     diario[data] = targetMacro ? { ...perDiario, targetMacro } : perDiario;
     aggiornaDiarioAlimentare(diario);
+    mostraAvviso('Giornata salvata nel diario.', 'ok');
   };
 
   const chiudi = async () => {
     if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
-    if (sporcoRef.current) await salva();
+    if (sporcoRef.current || salvataggioInCorsoRef.current) await salva();
     onChiudi();
   };
 
@@ -344,14 +388,14 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
-        <div className="no-stampa" data-barra-sezione="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+        <div className="no-stampa" data-barra-sezione="1" data-barra-superiore="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
-          <button type="button" data-indietro="1" onClick={onChiudi} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
-          <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
+          <TastoIndietro variante="barra" onClick={onChiudi} />
+          <PulsanteRefresh variante="barra" />
         </div>
         <div style={{ maxWidth: 420, margin: '0 auto', padding: '36px 18px 24px', position: 'relative', textAlign: 'center' }}>
           <h1 style={{ color: '#4d0000', fontSize: 24, lineHeight: 1.2, margin: '0 0 18px' }}>NESSUNA<br />PROGRAMMAZIONE</h1>
-          <p style={{ fontSize: 16, lineHeight: 1.55, color: '#333', margin: 0 }}>
+          <p style={{ fontSize: 16, lineHeight: 1.55, color: '#1c1c1c', margin: 0 }}>
             Generatore e Calcolatrice saranno disponibili quando il coach ti preparerà la programmazione.
           </p>
         </div>
@@ -362,17 +406,18 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
       <FiligranaLogo />
-      <div className="no-stampa" data-barra-sezione="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+      <div className="no-stampa" data-barra-sezione="1" data-barra-superiore="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
         <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
-        <button type="button" data-indietro="1" onClick={chiudi} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
-        <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
+        <TastoIndietro variante="barra" onClick={chiudi} />
+        {salvataggio && <span aria-live="polite" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', color: '#fff', fontSize: 11, fontWeight: 700, pointerEvents: 'none', whiteSpace: 'nowrap' }}>{salvataggio}</span>}
+        <PulsanteRefresh variante="barra" />
       </div>
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative' }}>
         {sezione !== 'consigli' && (
           <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
             <div style={{ minWidth: 0 }}>
               {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
-              {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
+              {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#555', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
             </div>
             {sezione === 'generatore' && (
               <button type="button" data-bounce="1" onClick={() => window.dispatchEvent(new Event('generatore-reset'))} style={{ background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Reset</button>

@@ -40,10 +40,10 @@ function RotellaTimer({ valore, valori, onChange, etichetta, bloccata = false })
   return (
     <span data-rotella-timer="1" ref={ref} aria-label={etichetta}
       onScroll={(e) => { if (bloccata) return; const idx = Math.max(0, Math.min(valori.length - 1, Math.round(e.currentTarget.scrollTop / 24))); const v = valori[idx]; if (v !== valore) onChange(v); }}
-      style={{ display: 'inline-block', width: 42, height: 34, overflowY: bloccata ? 'hidden' : 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain', touchAction: bloccata ? 'none' : 'pan-y', background: '#ededed', borderRadius: 6, scrollbarWidth: 'none', verticalAlign: 'middle' }}>
+      style={{ display: 'inline-block', width: 42, height: 34, overflowY: bloccata ? 'hidden' : 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain', touchAction: bloccata ? 'none' : 'pan-y', background: '#F2F2F2', borderRadius: 6, scrollbarWidth: 'none', verticalAlign: 'middle' }}>
       <span style={{ display: 'block', height: 5 }} />
       {valori.map((n) => (
-        <span key={n} style={{ display: 'block', height: 24, lineHeight: '24px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: n === valore ? 18 : 9.5, fontWeight: 800, color: n === valore ? '#4d0000' : '#bbb' }}>{String(n).padStart(2, '0')}</span>
+        <span key={n} style={{ display: 'block', height: 24, lineHeight: '24px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: n === valore ? 18 : 9.5, fontWeight: 800, color: n === valore ? '#4d0000' : '#c9c9c9' }}>{String(n).padStart(2, '0')}</span>
       ))}
       <span style={{ display: 'block', height: 5 }} />
     </span>

@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formattaData, kcalDaMacro } from '../lib/scheda';
+import { mostraAvviso } from '../lib/avvisi';
+import { MOVIMENTO_RITORNO_MS } from '../lib/movimenti';
 import Tendina from './Tendina';
 import {
   ALIMENTI,
@@ -13,15 +15,20 @@ import {
   unisciDatabaseAlimenti,
 } from '../lib/alimenti';
 import CercaSulWeb from './CercaSulWeb';
+import MenuSelezione from './MenuSelezione';
+import TastoAggiungi, { stileTastoAggiungiPiu } from './TastoAggiungi';
+import CampoRicerca from './CampoRicerca';
+import StatoVuoto from './StatoVuoto';
 import { erroreNomeAlimentoCreato } from '../lib/alimenti-personalizzati';
-import { numeroNonNegativo, pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
-import { dataIsoValida, giorniNelMese as giorniRealiNelMese } from '../lib/date-orari';
+import { formattaIntero, formattaValoreOMancante, numeroNonNegativo, primoValorePresente, pulisciNumeroNonNegativo, testoCampoNumero, testoValoriAlimento } from '../lib/numeri-non-negativi';
+import { dataIsoValida, formattaMeseAnno, giorniNelMese as giorniRealiNelMese } from '../lib/date-orari';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
 import { eSpuntinoExtra, nomeSpuntinoExtra, righeMacroSnapshot, snapshotTargetMacro, snapshotTargetValido } from '../lib/diario-condiviso';
 import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';
 import ConfermaCentrale from './ConfermaCentrale';
+import { ConfermaEliminaCentrale, ConfermaEliminaRiga } from './ConfermaEliminazione';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import {
   calcolaTotaliAlimenti,
@@ -34,7 +41,6 @@ import {
   BORDO,
   BORDO_PASTO,
   BORDEAUX,
-  BadgeCreato,
   BoxTotali,
   BtnAzione,
   CalendarioCliente,
@@ -52,12 +58,11 @@ import {
   RigaMacro,
   SezioneAlimentazione,
   SuggerimentoAlimento,
-  TastoX,
   ValoriKCPG,
-  stileBtnAggiungi,
-  stileCampo,
   stileContornoPasto,
 } from './alimentazione-ui';
+import { BadgeEtichetta } from './Badge';
+import TastoX from './TastoX';
 
 const useEffettoLayout = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
@@ -86,7 +91,7 @@ function pastiVuoti() {
 }
 
 function testoValori(valori) {
-  return `K${Math.round(valori.kcal)}  C${Math.round(valori.c)}  P${Math.round(valori.p)}  G${Math.round(valori.g)}`;
+  return `K${formattaIntero(valori.kcal)}  C${formattaIntero(valori.c)}  P${formattaIntero(valori.p)}  G${formattaIntero(valori.g)}`;
 }
 
 // Barra target: avanzamento grigio che sfuma nel grigio chiaro,
@@ -108,7 +113,7 @@ function BarraTarget({ etichetta, valore, target }) {
         style={{ height: 9, borderRadius: 999, padding: 1.5, background: eccesso > 0.5 ? 'linear-gradient(90deg,#555 0%,#555 55%,#8a1f1f 82%,#4d0000 100%)' : 'linear-gradient(90deg,#555 0%,#fff 100%)', boxSizing: 'border-box' }}
       >
         <div style={{ position: 'relative', height: '100%', borderRadius: 999, background: '#F2F2F2', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', left: 0, top: 0, width: `${percentuale}%`, height: '100%', borderRadius: 999, background: 'linear-gradient(90deg,#555 0%,#c8c8c8 100%)' }} />
+          <div style={{ position: 'absolute', left: 0, top: 0, width: `${percentuale}%`, height: '100%', borderRadius: 999, background: 'linear-gradient(90deg,#555 0%,#D8D8D8 100%)' }} />
         </div>
       </div>
       <span style={{ textAlign: 'right', fontSize: 10.5, fontWeight: 400, color: eccesso > 0.5 ? '#4d0000' : '#000', whiteSpace: 'nowrap' }}>
@@ -142,8 +147,10 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const [reportAperto, setReportAperto] = useState(false);
   const [modoDiarioCorrente, setModoDiarioCorrente] = useState(null);
   const [confermaTrasferimento, setConfermaTrasferimento] = useState(false);
-  const [messaggioTrasferimento, setMessaggioTrasferimento] = useState(null);
+  const setMessaggioTrasferimento = ({ tipo, testo }) => mostraAvviso(testo, tipo);
   const [confermaEliminaCreati, setConfermaEliminaCreati] = useState(false);
+  const [alimentoCreatoDaEliminare, setAlimentoCreatoDaEliminare] = useState(null);
+  const [confermaEliminaPasto, setConfermaEliminaPasto] = useState(null);
   const [temporanei, setTemporanei] = useState([]);
   const [scostamentoGiorni, setScostamentoGiorni] = useState(0);
   const [animazioneGiorni, setAnimazioneGiorni] = useState(false);
@@ -386,7 +393,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       risolviAlimento,
     );
     if (!generati.length) {
-      setMessaggioTrasferimento({ tipo: 'errore', testo: 'Nessun alimento da trasferire: la giornata è vuota.' });
+      setMessaggioTrasferimento({ tipo: 'errore', testo: 'Giornata non trasferita. Nessun alimento da trasferire: la giornata è vuota.' });
       return;
     }
     const noti = new Set([...ALIMENTI, ...alimentiPersonalizzati].map((a) => a.nome.toLowerCase()));
@@ -427,9 +434,9 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       // stato è davvero salvato sul dispositivo.
       const riletto = JSON.parse(window.localStorage.getItem(chiaveGeneratore) || 'null');
       if (!riletto?.risultato?.generati?.length) throw new Error('stato non salvato');
-      setMessaggioTrasferimento({ tipo: 'successo', testo: 'Giornata trasferita nel Generatore: apri il Generatore alimentare per modificarla.' });
+      setMessaggioTrasferimento({ tipo: 'successo', testo: 'Giornata trasferita nel Generatore. Apri il Generatore alimentare per modificarla.' });
     } catch {
-      setMessaggioTrasferimento({ tipo: 'errore', testo: 'Trasferimento non riuscito: spazio locale non disponibile. Riprova.' });
+      setMessaggioTrasferimento({ tipo: 'errore', testo: 'Trasferimento non riuscito. Riprova.' });
     }
   };
 
@@ -460,7 +467,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       setAnimazioneGiorni(false);
       setScostamentoGiorni(0);
       setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, giorni)));
-    }, 230);
+    }, MOVIMENTO_RITORNO_MS);
   };
   const iniziaScorrimentoGiorni = (e) => {
     scorrimentoGiorni.current = { x: e.clientX, larghezza: e.currentTarget.getBoundingClientRect().width, mosso: false };
@@ -478,7 +485,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     scorrimentoGiorni.current.x = null;
     vaiAGiorno(Math.round(scostamentoGiorni));
   };
-  const meseAnno = dataCorrente.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+  const meseAnno = formattaMeseAnno(dataCorrente);
   // Ordinata una volta sola: le option delle select esistono nel
   // DOM solo a tendina pasto aperta (Tendina leggera).
   const alimentiOrdinati = useMemo(
@@ -574,7 +581,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     (_, i) => aggiungiGiorni(primoDelMese, i - offsetCalendario),
   );
   const totaleDataCalendario = calcolaTotaliAlimenti((diario[dataCalendario]?.pasti || []).flatMap((pasto) => pasto.alimenti || []));
-  const meseCalendarioTesto = meseCalendarioData.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+  const meseCalendarioTesto = formattaMeseAnno(meseCalendarioData);
 
 
   return (
@@ -598,7 +605,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
               const distanza = Math.min(1, Math.abs(posizione));
               const scala = 1.18 - 0.28 * distanza;
               const sinistra = `calc(50% + ${posizione * (100 / 7)}%)`;
-              const transizione = animazioneGiorni ? 'left .23s ease, transform .23s ease, color .23s ease' : 'none';
+              const transizione = animazioneGiorni ? 'left var(--movimento-ritorno) ease, transform var(--movimento-ritorno) ease, color var(--movimento-ritorno) ease' : 'none';
               return (
                 <div key={`bianco-${iso}`} style={{ position: 'absolute', top: '50%', left: sinistra, width: '13%', height: 46, transform: `translate(-50%, -50%) scale(${1.08 - 0.14 * distanza})`, transition: transizione, background: '#fff', border: iso === oggi ? `2px solid ${BORDEAUX}` : `1px solid ${BORDO}`, borderRadius: 7, zIndex: 1 }} />
               );
@@ -610,7 +617,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
               const distanza = Math.min(1, Math.abs(posizione));
               const scala = 1.18 - 0.28 * distanza;
               const sinistra = `calc(50% + ${posizione * (100 / 7)}%)`;
-              const transizione = animazioneGiorni ? 'left .23s ease, transform .23s ease, color .23s ease' : 'none';
+              const transizione = animazioneGiorni ? 'left var(--movimento-ritorno) ease, transform var(--movimento-ritorno) ease, color var(--movimento-ritorno) ease' : 'none';
               return (
                 <button
                   key={iso}
@@ -656,10 +663,10 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                   key={i}
                   nome={righe.length === 1 && (!r.nome || r.nome.trim().toLowerCase() === 'riga') ? '•' : (r.nome || 'Riga')}
                   valori={{
-                    kcal: kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—',
-                    c: r.carboidrati || '—',
-                    p: r.proteine || '—',
-                    g: r.grassi || '—',
+                    kcal: formattaValoreOMancante(primoValorePresente(kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || null, r.target, [r.carboidrati, r.proteine, r.grassi].some((v) => v !== null && v !== undefined && String(v).trim() !== '') ? 0 : null)),
+                    c: formattaValoreOMancante(r.carboidrati),
+                    p: formattaValoreOMancante(r.proteine),
+                    g: formattaValoreOMancante(r.grassi),
                   }}
                   selezionata={i === rigaIdx}
                   onClick={() => selezionaRiga(i)}
@@ -667,7 +674,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
               ))}
             </div>
           ) : (
-            <div style={{ fontSize: 12.5, color: GRIGIO_SCURO }}>Nessuna riga macro nella scheda: chiedi al coach di inserirla.</div>
+            <StatoVuoto>Nessuna riga macro nella scheda: chiedi al coach di inserirla.</StatoVuoto>
           )}
       </SezioneAlimentazione>
 
@@ -713,9 +720,11 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
               onToggle={() => setAperti({ ...aperti, [indicePasto]: !aperto })}
               style={{ marginBottom: aperto ? 4 : 0 }}
               totale={!aperto ? <span style={{ color: '#000', fontSize: 10.5, whiteSpace: 'nowrap' }}><ValoriKCPG valori={totalePasto} /></span> : null}
-              azioneExtra={eSpuntinoExtra(pasto.nome) ? (
-                <TastoX aria-label={`Elimina ${pasto.nome.toLowerCase()}`} onClick={() => eliminaPasto(indicePasto)} />
-              ) : null}
+              azioneExtra={eSpuntinoExtra(pasto.nome) ? (confermaEliminaPasto === indicePasto ? (
+                <ConfermaEliminaRiga onElimina={() => { setConfermaEliminaPasto(null); eliminaPasto(indicePasto); }} onAnnulla={() => setConfermaEliminaPasto(null)} />
+              ) : (
+                <TastoX aria-label={`Elimina ${pasto.nome.toLowerCase()}`} onClick={() => setConfermaEliminaPasto(indicePasto)} />
+              )) : null}
             />
             <Tendina aperto={aperto}>
               <div style={{ padding: '2px 2px 0' }}>
@@ -729,7 +738,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                     grammi={(
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
                         <CampoGrammi
-                          value={alimento.grammi}
+                          value={testoCampoNumero(alimento.grammi)}
                           onFocus={selezionaGrammatura}
                           onClick={selezionaGrammatura}
                           onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, pulisciNumeroNonNegativo(e.target.value))}
@@ -744,29 +753,16 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                 ))}
 
                 <div style={{ display: 'flex', gap: 5, marginTop: (pasto.alimenti || []).length ? 7 : 0 }}>
-                  <select
-                    value=""
-                    onChange={(e) => scegliAlimento(indicePasto, e.target.value)}
-                    style={{ ...stileCampo, padding: '2px 4px', width: 36, flex: '0 0 36px', fontWeight: 800, textAlign: 'center' }}
-                    aria-label={`Aggiungi alimento ${pasto.nome}`}
+                  <MenuSelezione valore="" testoTasto="+" opzioni={alimentiOrdinati.map((a) => ({ valore: a.nome, etichetta: `${a.nome} — ${testoValoriAlimento(a)}` }))} onScegli={(v) => scegliAlimento(indicePasto, v)} ariaLabel={`Aggiungi alimento ${pasto.nome}`} larghezzaMenu={300} stile={stileTastoAggiungiPiu} />
+                  <CampoRicerca
+                    conCodiceABarre
+                    placeholder="Cerca alimento…"
+                    valore={ricerca[indicePasto] || ''}
+                    onCambia={(testo) => setRicerca({ ...ricerca, [indicePasto]: testo })}
+                    ariaLabel={`Cerca alimento ${pasto.nome}`}
                   >
-                    <option value="">+</option>
-                    {alimentiOrdinati.map((a) => (
-                      <option key={a.nome} value={a.nome}>{a.nome} — K{a.kcal} C{a.c} P{a.p} G{a.g}</option>
-                    ))}
-                  </select>
-                  <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-                    <CampoAlimentazione
-                      placeholder="Cerca alimento…"
-                      value={ricerca[indicePasto] || ''}
-                      onFocus={selezionaGrammatura}
-                      onClick={selezionaGrammatura}
-                      onChange={(e) => setRicerca({ ...ricerca, [indicePasto]: e.target.value })}
-                      style={{ width: '100%', minWidth: 0, paddingRight: 42, fontWeight: 700 }}
-                      aria-label={`Cerca alimento ${pasto.nome}`}
-                    />
                     <IconaCodiceABarre label={`Codice a barre ${pasto.nome}`} ariaExpanded={!!codiceAperto[indicePasto]} onClick={() => setCodiceAperto(codiceAperto[indicePasto] ? {} : { [indicePasto]: true })} />
-                  </div>
+                  </CampoRicerca>
                   <CampoAlimentazione
                     placeholder="g"
                     inputMode="decimal"
@@ -787,7 +783,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                         key={a.nome}
                         nome={a.nome}
                         motivo={motivo}
-                        valori={`K${a.kcal} C${a.c} P${a.p} G${a.g}`}
+                        valori={testoValoriAlimento(a)}
                         onClick={() => scegliAlimento(indicePasto, a.nome)}
                       />
                     ))}
@@ -806,17 +802,17 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       })}
 
       <div style={{ display: 'flex', gap: 8 }}>
-        <button type="button" onClick={aggiungiPasto} style={stileBtnAggiungi}>
+        <TastoAggiungi variante="grigio" onClick={aggiungiPasto} style={{ flex: 1, minWidth: 0 }}>
           + Aggiungi pasto
-        </button>
-        <button
-          type="button"
+        </TastoAggiungi>
+        <TastoAggiungi
+          variante="grigio"
           onClick={() => { setErroreCreazione(''); setCreaAperto(true); }}
           aria-expanded={creaAperto}
-          style={stileBtnAggiungi}
+          style={{ flex: 1, minWidth: 0 }}
         >
           + Crea alimento
-        </button>
+        </TastoAggiungi>
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
@@ -824,14 +820,6 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
         {onSalvaDiario && <BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1 }} onClick={() => setModoDiarioCorrente('DATA')}>SALVA DIARIO<br />SU DATA</BtnAzione>}
         <BtnAzione variante="trasparente" data-bounce="1" onClick={() => setConfermaTrasferimento(true)} style={{ flex: 1, minWidth: 0 }}>TRASFERISCI<br />GENERATORE</BtnAzione>
       </div>
-      {messaggioTrasferimento && (
-        <div
-          role={messaggioTrasferimento.tipo === 'errore' ? 'alert' : 'status'}
-          style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, textAlign: 'center', color: messaggioTrasferimento.tipo === 'errore' ? BORDEAUX : GRIGIO_SCURO }}
-        >
-          {messaggioTrasferimento.testo}
-        </div>
-      )}
       <GiornateSalvate
         giornate={dati.giornateAlimentari || []}
         risolviAlimento={risolviAlimento}
@@ -859,14 +847,22 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
         />
       )}
       {confermaEliminaCreati && (
-        <ConfermaCentrale
+        <ConfermaEliminaCentrale
           titolo="Eliminare tutti gli alimenti creati?"
-          sottotitolo="Gli alimenti creati verranno rimossi dalla scheda."
+          sottotitolo="Saranno eliminati definitivamente da tutte le programmazioni."
           onAnnulla={() => setConfermaEliminaCreati(false)}
           onConferma={() => { setConfermaEliminaCreati(false); if (onAlimentiPersonalizzati) onAlimentiPersonalizzati([]); }}
         />
       )}
 
+      {alimentoCreatoDaEliminare && (
+        <ConfermaEliminaCentrale
+          titolo="Eliminare l’alimento?"
+          sottotitolo={`“${alimentoCreatoDaEliminare}” sarà eliminato definitivamente da tutte le programmazioni.`}
+          onAnnulla={() => setAlimentoCreatoDaEliminare(null)}
+          onConferma={() => { const nome = alimentoCreatoDaEliminare; setAlimentoCreatoDaEliminare(null); eliminaAlimentoCreato(nome); }}
+        />
+      )}
       {calendarioAperto && (
         <CalendarioCliente
           ariaLabel="Calendario"
@@ -884,7 +880,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
             onPointerUp: fineSlideCalendario,
             onPointerCancel: annullaSlideCalendario,
           }}
-          stileSlide={{ transform: `translateX(${scostamentoCalendario}px)`, transition: animazioneCalendario ? 'transform .22s ease' : 'none' }}
+          stileSlide={{ transform: `translateX(${scostamentoCalendario}px)`, transition: animazioneCalendario ? 'transform var(--movimento-mese) ease' : 'none' }}
           classeSlide={slideMeseCalendario > 0 ? 'slide-mese-avanti' : slideMeseCalendario < 0 ? 'slide-mese-indietro' : undefined}
           chiaveMese={meseCalendario}
           celle={celleCalendario.map((data) => {
@@ -949,7 +945,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                 <div style={{ fontSize: 12, color: GRIGIO_SCURO, marginTop: 5 }}>Carboidrati, proteine e grassi per 100g</div>
                 <BoxTotali style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '3px 9px', minHeight: 31, boxSizing: 'border-box', marginTop: 10 }}>
                   <span style={{ fontSize: 12.5, color: '#000' }}>Kcal calcolate in automatico</span>
-                  <strong style={{ color: '#000', fontSize: 13 }}>K{kcalNuovoAlimento || '—'}</strong>
+                  <strong style={{ color: '#000', fontSize: 13 }}>K{formattaValoreOMancante(primoValorePresente([nuovoAlimento.c, nuovoAlimento.p, nuovoAlimento.g].some((v) => String(v ?? '').trim() !== '') ? kcalNuovoAlimento : null))}</strong>
                 </BoxTotali>
                 {erroreCreazione && <div style={{ color: BORDEAUX, fontSize: 12, marginTop: 6 }}>{erroreCreazione}</div>}
                 <BtnAzione onClick={salvaAlimentoCreato} style={{ width: '100%', marginTop: 12 }}>Salva alimento</BtnAzione>
@@ -961,16 +957,16 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                       {[...alimentiPersonalizzati].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => (
                         <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, ...stileFondoAlimento, border: `1px solid ${BORDO}`, borderRadius: 6, padding: '6px 9px', fontSize: 13 }}>
                           <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#000', fontWeight: 700 }}>{a.nome}</span>
-                          <BadgeCreato />
-                          <span style={{ fontSize: 9, color: '#000', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
-                          <TastoX aria-label={`Elimina ${a.nome}`} onClick={() => eliminaAlimentoCreato(a.nome)} />
+                          <BadgeEtichetta>CREATO</BadgeEtichetta>
+                          <span style={{ fontSize: 9, color: '#000', whiteSpace: 'nowrap' }}>{testoValoriAlimento(a)}</span>
+                          <TastoX aria-label={`Elimina ${a.nome}`} onClick={() => setAlimentoCreatoDaEliminare(a.nome)} />
                         </div>
                       ))}
                     </div>
                     <BtnAzione variante="secondario" onClick={eliminaTuttiAlimentiCreati} style={{ width: '100%', border: `2px solid ${BORDEAUX}`, marginTop: 8 }}>Elimina tutti gli alimenti creati</BtnAzione>
                   </>
                 ) : (
-                  <div style={{ fontSize: 12.5, color: GRIGIO_SCURO }}>Nessun alimento creato.</div>
+                  <StatoVuoto>Nessun alimento creato.</StatoVuoto>
                 )}
           </SezioneAlimentazione>
         </OverlayPagina>

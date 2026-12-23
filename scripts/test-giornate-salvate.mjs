@@ -252,7 +252,7 @@ assert.equal(creato.c, 10);
 const calcolatrice = readFileSync(new URL('../components/CalcolatriceMacro.js', import.meta.url), 'utf8');
 assert.ok(calcolatrice.includes('nome: nomeSpuntinoExtra(quantiExtra)'));
 assert.ok(calcolatrice.includes('eSpuntinoExtra(pasto.nome)'));
-assert.ok(calcolatrice.includes('onClick={() => eliminaPasto(indicePasto)}'));
+assert.ok(calcolatrice.includes('onElimina={() => { setConfermaEliminaPasto(null); eliminaPasto(indicePasto); }}'));
 assert.ok(calcolatrice.includes('setRicerca(riallinea(ricerca));'));
 assert.ok(calcolatrice.includes('setGrammi(riallinea(grammi));'));
 const giornateSalvate = readFileSync(new URL('../components/GiornateSalvate.js', import.meta.url), 'utf8');

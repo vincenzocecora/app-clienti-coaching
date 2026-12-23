@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react';
 import { arricchisciAlimento } from '../lib/nutrienti';
 import { CAMPI_WEB, completaAlimentoWeb } from '../lib/ricerca-web';
-import { pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
+import { formattaNumeroEsatto, pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
 import { BORDO_PASTO, BORDEAUX, BtnAzione, GRIGIO_MEDIO, GRIGIO_SCURO, stileCampo } from './alimentazione-ui';
 
-const formatta = (valore) => String(valore).replace('.', ',');
+const formatta = (valore) => formattaNumeroEsatto(valore);
 
 // Conferma di un alimento arrivato dal web (ricerca o codice a barre).
 // I valori presenti sono in sola lettura; gli input compaiono soltanto

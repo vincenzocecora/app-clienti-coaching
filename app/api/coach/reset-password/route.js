@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { utenteAutorizzato } from '../../../../lib/api-auth';
+import { uuidValido } from '../../../../lib/uuid';
+import { traduciErrore } from '../../../../lib/errori';
 
 // POST /api/coach/reset-password
 // Reimposta la password di un cliente. Solo il coach può farlo.
@@ -23,8 +25,7 @@ export async function POST(req) {
     return NextResponse.json({ errore: 'Richiesta non valida.' }, { status: 400 });
   }
   const { userId, nuovaPassword } = body || {};
-  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-  if (!UUID.test(String(userId || '')) || !nuovaPassword || String(nuovaPassword).length < 8 || String(nuovaPassword).length > 200) {
+  if (!uuidValido(userId) || !nuovaPassword || String(nuovaPassword).length < 8 || String(nuovaPassword).length > 200) {
     return NextResponse.json({ errore: 'Servono userId e una nuova password di almeno 8 caratteri.' }, { status: 400 });
   }
   if (userId === user.id) {
@@ -40,7 +41,7 @@ export async function POST(req) {
   }
 
   const { error } = await admin.auth.admin.updateUserById(userId, { password: String(nuovaPassword) });
-  if (error) return NextResponse.json({ errore: error.message }, { status: 500 });
+  if (error) return NextResponse.json({ errore: traduciErrore(error, { esito: 'Password non reimpostata', ruolo: 'coach' }) }, { status: 500 });
 
   return NextResponse.json({ ok: true });
 }

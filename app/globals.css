@@ -2,15 +2,25 @@
    Bordeaux scuro vincolante: #4d0000. Logo nero su fondo chiaro.
    Estetica ufficiale audit grafico 2026-12-22: gradienti e grigi
    definiti una sola volta qui, mai letterali duplicati.
-   4 grigi di ruolo: --grigio-testo-secondario #555 (testo
-   secondario), --grigio-attenuato #888 (attenuato/placeholder),
-   --bordo #D8D8D8 (bordo unico), --grigio-fondo-tenue #F2F2F2
-   (fondo tenue). Eccezioni funzionali dichiarate, fuori dai 4
-   ruoli: stop gradienti argento #bebebe/#8f8f8f, bordo
-   pasto/totale/campo #b4b4b4, timer #ededed, TARGET/DATA-ORA
-   #6f6f6f, didascalie #c7c7c7, testi sfumati #7f7f7f, campanella,
-   separatore MENÙ #d9d9d9, giorno calendario #e6e6e6,
-   placeholder Kg/Rep #c9c9c9. */
+   Scala grigi unica (Punto 19 audit anomalie 2026-12-23,
+   approvata da Vincenzo): un grigio per ruolo. 4 ruoli base:
+   --grigio-testo-secondario #555 (testo secondario),
+   --grigio-attenuato #888 (attenuato/placeholder),
+   --bordo #D8D8D8 (bordo unico/chat/didascalie/separatore MENÙ),
+   --grigio-fondo-tenue #F2F2F2 (fondo tenue/giorno calendario/
+   timer). Funzioni dichiarate: #b4b4b4 campo/pasto, #bebebe
+   argento, #7f7f7f testo sfumato, #c9c9c9 suggerimenti Kg/Rep e
+   numeri timer. Eccezioni intatte: campanella #d3d3d3 e
+   TARGET/DATA-ORA #6f6f6f. Nessun altro grigio in tutta l'app;
+   vecchi valori quasi uguali eliminati, nessuna regola doppia.
+   Punto 18 audit anomalie 2026-12-23: nessun colore nuovo fuori
+   palette; vecchi valori non ufficiali sostituiti (autofill
+   #6b0f0f, testi/bordi scuri #330000, fascio INFO #bebebe).
+   Eccezioni funzionali dichiarate: segnali di stato in
+   lib/colori-stato.js, verde/rosso avvisi fissi (Punto 1),
+   pixel originali slide INFO (lib/info-slide-fondo.js). Scansioni in
+   scripts/test-punto18-colori-ufficiali.mjs e
+   scripts/test-punto19-scala-grigi.mjs. */
 :root {
   --bordeaux: #4d0000;
   --gradiente-bordeaux: radial-gradient(ellipse at 50% 30%, #6b0f0f 0%, #4d0000 55%, #330000 100%);
@@ -23,6 +33,22 @@
   --grigio-attenuato: #888;
   --bordo: #D8D8D8;
   --grigio-fondo-tenue: #F2F2F2;
+  /* Scala movimenti unica (Punto 15 audit 2026-12-23, approvata
+     da Vincenzo): quattro durate sole, definite qui una volta.
+     Tocco bounce tasti cliente gia approvati; tendine invariate;
+     cambio mese identico frecce/swipe; ritorni (avviso fisso,
+     swipe alimenti, pull-refresh, rotella indietro, timer
+     pop-up, striscia giorni). Eccezioni funzionali dichiarate:
+     flash fine recupero e rotella refresh che gira. Campanella
+     intatta: usa lo stesso bounce tocco. Pagine e pop-up
+     centrali fermi, tasti centrali senza bounce. I millisecondi
+     JS gemelli stanno in lib/movimenti.js, stessa scala. */
+  --movimento-tocco: .35s;
+  --movimento-tendina: .45s;
+  --movimento-mese: .26s;
+  --movimento-ritorno: .25s;
+  --movimento-flash-timer: .6s;
+  --movimento-rotella-refresh: .7s;
 }
 * { box-sizing: border-box; }
 /* L'iPhone ingrandisce i testi da solo quando si ruota in landscape: questa
@@ -32,7 +58,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; font-size: 12.5px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--testo); }
 a { color: var(--bordeaux); }
 button { font: inherit; cursor: pointer; }
-input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 6px; width: 100%; background: #fff; }
+input, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 6px; width: 100%; background: #fff; }
 /* Riquadri Kg e Rep chiuse (programma): compatti, carattere piccolo.
    Il selettore include .tabella input così batte la regola verticale
    (.tabella input { min-height: 40px }) che altrimenti li terrebbe grossi. */
@@ -74,12 +100,11 @@ textarea.dosaggio-integrazione-editor { flex: 1 1 0; min-width: 0; width: auto; 
    si sta andando, sia con lo swipe col dito sia coi tasti ‹ ›. */
 @keyframes slide-mese-avanti { from { transform: translateX(48px); opacity: .35; } to { transform: translateX(0); opacity: 1; } }
 @keyframes slide-mese-indietro { from { transform: translateX(-48px); opacity: .35; } to { transform: translateX(0); opacity: 1; } }
-.slide-mese-avanti { animation: slide-mese-avanti .26s ease; }
-.slide-mese-indietro { animation: slide-mese-indietro .26s ease; }
+.slide-mese-avanti { animation: slide-mese-avanti var(--movimento-mese) ease; }
+.slide-mese-indietro { animation: slide-mese-indietro var(--movimento-mese) ease; }
 .griglia-compatta-editor { row-gap: 6px; }
 .griglia-compatta-editor input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; }
 .sesso-plicometria-editor { margin-bottom: 8px; font-size: 12.5px; }
-.sesso-plicometria-editor input[type="radio"] { width: 14px; height: 14px; min-height: 0; margin: 0; padding: 0; }
 .risultato-jp.risultato-jp-editor { padding: 6px 8px; margin-top: 8px; font-size: 12.5px; line-height: 1.35; }
 .risultato-jp.risultato-jp-editor strong { font-size: 13px; }
 textarea.note-macro-editor { font-size: 12.5px; line-height: 1.35; padding: 5px 6px; }
@@ -90,30 +115,23 @@ textarea.note-macro-editor { font-size: 12.5px; line-height: 1.35; padding: 5px 
 .griglia-prossimo-check-editor { display: grid; grid-template-columns: minmax(0, 138px) minmax(0, 138px) 24px; gap: 6px; align-items: end; justify-content: start; width: 100%; max-width: 100%; }
 .griglia-prossimo-check-editor > div { min-width: 0; }
 .griglia-prossimo-check-editor label { white-space: nowrap; overflow: hidden; }
-.griglia-prossimo-check-editor input, .griglia-prossimo-check-editor select { font-size: 12.5px; line-height: 1.35; height: 30px; min-height: 30px; padding: 3px 6px; min-width: 0; width: 100%; max-width: 100%; overflow: hidden; }
+.griglia-prossimo-check-editor input { font-size: 12.5px; line-height: 1.35; height: 30px; min-height: 30px; padding: 3px 6px; min-width: 0; width: 100%; max-width: 100%; overflow: hidden; }
 .griglia-prossimo-check-editor input[type="date"] { -webkit-appearance: none; appearance: none; }
-/* Solo editor: x accanto a ogni riga di Attivazione, Defaticamento e
-   programma di allenamento rimpicciolita, senza riquadro. */
-/* Solo editor: tutte le x per cancellare un elemento si adattano allo
-   spessore della riga di riferimento (altezza 1em, niente minimi che
-   allunghino la riga), centrate in verticale. Mai la riga alla x. */
-button.x.x-riga-editor { background: none; border: none; font-size: 11px; font-weight: 800; line-height: 1; width: auto; min-width: 0; height: 1em; min-height: 0; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
-button.x.x-riga-editor.x-prossimo-check-editor { align-self: end; height: 30px; margin-bottom: 0; }
-/* Solo editor: bottoni Aggiungi riga/cardio/esercizio/programma
-   rimpiccioliti, carattere interno ridotto insieme. Colore e stile
-   come il tasto "+ Crea alimento" della Calcolatrice Macro: fondo
-   trasparente, testo bordeaux in grassetto e bordo
-   bordeaux tratteggiato. Il selettore completo batte l'inversione
-   colori dei tasti secondari dell'editor; dimensione invariata. */
-.btn.btn-aggiungi-editor { font-size: 11.5px; line-height: 1.2; min-height: 30px; padding: 4px 8px; }
-.scheda-editor .btn.secondario.btn-aggiungi-editor { background: transparent; color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; font-weight: 700; }
+/* Punto 20: la × eliminazione e' il componente unico
+   components/TastoX.js (compatta 11 / riga 15, bordeaux su chiaro,
+   bianco su bordeaux, storico grigio; svuota ricerca e chiusura
+   calendario ruoli separati dichiarati). Vecchie classi .x e
+   .x-riga-editor eliminate, nessuna regola doppia. */
+/* Punto 11: tasti di aggiunta con scritta, definizione unica in
+   components/TastoAggiungi.js (altezza 30, font 12, tratteggio
+   bordeaux; variante grigia solo pasto/crea alimento). */
 /* Solo editor: tutti i caratteri dentro i riquadri allineati a sinistra
    e centrati in verticale rispetto all'altezza del riquadro. Input e
-   select centrano il testo da soli; nelle textarea align-content
+   centrano il testo da soli; nelle textarea align-content
    centra le righe presenti quando sono meno dell'altezza del riquadro.
    Scheda cliente invariata. */
-.scheda-editor input, .scheda-editor select, .scheda-editor textarea { text-align: left; }
-.scheda-editor input, .scheda-editor select { vertical-align: middle; }
+.scheda-editor input, .scheda-editor textarea { text-align: left; }
+.scheda-editor input { vertical-align: middle; }
 .scheda-editor textarea { align-content: center; }
 /* Solo editor, Integrazione: nome integratore in grassetto, allineato
    in verticale alla sua casella a spunta. */
@@ -125,7 +143,7 @@ input.casella-integratore-editor { flex: 0 0 auto; width: 14px; height: 14px; mi
    riquadri), mai il contrario. Il resto del testo si vede con lo
    swipe col dito dentro il riquadro, senza allungare la riga. */
 textarea.nota-attivazione-editor { font-size: 12.5px; line-height: 1.2; height: calc(1.2em + 12px); min-height: 0; padding: 5px 6px; resize: none; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-.scheda-editor .tabella td:has(> textarea.nota-attivazione-editor), .scheda-editor .tabella td:has(> button.x.x-riga-editor) { vertical-align: middle; }
+.scheda-editor .tabella td:has(> textarea.nota-attivazione-editor), .scheda-editor .tabella td:has(> button[data-tasto-x="compatta"]) { vertical-align: middle; }
 /* Mentre si scrive Kg / Rep chiuse: carattere 16px, così l'iPhone non fa
    zoom quando si tocca il riquadro (sotto i 16px Safari ingrandisce da
    solo). Il riquadro resta piccolo (58x26), cresce solo il testo dentro. */
@@ -133,7 +151,10 @@ textarea.nota-attivazione-editor { font-size: 12.5px; line-height: 1.2; height: 
    carattere diventa 16px mentre si scrive così l'iPhone non fa zoom.
    Serve !important perché queste textarea hanno il font-size inline. */
 .no-zoom:focus { font-size: 16px !important; }
-input:focus, select:focus, textarea:focus { outline: 2px solid var(--bordeaux); outline-offset: 0; }
+/* Punto 12: placeholder unico del campo ricerca (CampoRicerca):
+   grigio di sistema #888, niente grassetto, ovunque uguale. */
+.campo-ricerca::placeholder { color: #888; opacity: 1; font-weight: 400; }
+input:focus, textarea:focus { outline: 2px solid var(--bordeaux); outline-offset: 0; }
 /* Focus da tastiera: 2px bordeaux su chiaro, bianco su bordeaux. */
 :focus-visible { outline: 2px solid var(--bordeaux); outline-offset: 2px; }
 .pagina-login :focus-visible, .home-trasparente :focus-visible, .barra-fissa :focus-visible { outline-color: #fff; }
@@ -158,11 +179,9 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
 .pannello-coach .btn.pericolo, .barra-editor .btn.pericolo, .scheda-editor .btn.pericolo, .btn.btn-invertito-coach.pericolo { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
 /* Come anteprima approvata: Apri resta bianco/bordeaux. */
-/* Solo pannello coach: "+ Nuova" a sinistra con fondo trasparente,
-   testo bordeaux e bordo bordeaux tratteggiato; dimensione e
-   funzione invariate, nessun altro tasto toccato. */
+/* Solo pannello coach: "+ Nuova" a sinistra usa TastoAggiungi
+   (Punto 11); posizione e funzione invariate. */
 .pannello-coach .btn.btn-bianco-coach { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
-.pannello-coach .btn.secondario.btn-nuova-coach { background: transparent; color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; }
 /* Salva: contorno bianco come gli altri tasti bordeaux dell'editor. */
 .barra-editor .btn.btn-salva-invariato { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
 /* Campanella invariata, compresa l'eventuale richiesta SI/NO. */
@@ -170,7 +189,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 .pannello-coach .richiesta-notifiche .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Disabilitato unico .55 in tutta l'app (la campanella non usa
    l'attributo disabled e resta intatta). */
-button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled="true"] { opacity: .55; cursor: default; }
+button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opacity: .55; cursor: default; }
 .card { background: #fff; border: 1px solid var(--bordo); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
 .sezione { border: 2px solid var(--bordeaux); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
 .sezione > h2 { margin: 0; background: var(--gradiente-bordeaux); color: #fff; padding: 8px 11px; font-size: 13.5px; }
@@ -190,15 +209,14 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
   .sezione > h2 { font-size: 12.5px; padding: 7px 8px; }
   .griglia { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .btn { min-height: 44px; padding: 8px 11px; }
-  .x { min-width: 44px; min-height: 44px; }
-  input, select, textarea { font-size: 13px; min-height: 31px; padding: 3px 8px; }
-  .pagina-login input, .pagina-login select, .pagina-login textarea { font-size: 16px; min-height: 44px; padding: 8px; }
-  input[type="checkbox"], input[type="radio"] { min-height: 0; }
+  input, textarea { font-size: 13px; min-height: 31px; padding: 3px 8px; }
+  .pagina-login input, .pagina-login textarea { font-size: 16px; min-height: 44px; padding: 8px; }
+  input[type="checkbox"] { min-height: 0; }
   .tabella-scroll .tabella { min-width: 440px; }
-  .tabella input, .tabella select { min-height: 40px; padding: 4px 6px; }
+  .tabella input { min-height: 40px; padding: 4px 6px; }
   /* Nelle tabelle i riquadri restano col carattere della tabella, non ingrandito:
      vale anche per le note di attivazione e defaticamento */
-  .tabella input, .tabella select, .tabella textarea { font-size: 12.5px; }
+  .tabella input, .tabella textarea { font-size: 12.5px; }
   .tabella textarea { min-height: 0; padding: 5px 6px; }
   .tabella textarea.input-kg-rep { font-size: 11px; }
   .pannello-coach .btn { min-height: 32px; padding: 4px 8px; }
@@ -221,9 +239,19 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
 .messaggio-errore, .errore { background: #fde8e8; border: 1px solid #b91c1c; }
 .messaggio-ok, .ok { background: #e6f4ea; border: 1px solid #2e7d32; }
 .messaggio-su-scuro { background: rgba(255,255,255,.15); border: 1px solid transparent; color: #fff; font-size: 12px; margin-top: 12px; margin-bottom: 0; }
+/* Avvisi fissi in pila sotto la barra superiore: overlay, non
+   spostano il layout; nuovo in alto, vecchi sotto, via dopo 5s
+   ciascuno. Nessuna barra di countdown. Punto 2: niente altezza
+   fissa unica — AvvisiFissi misura la barra vera della schermata
+   (data-barra-superiore) e sta 8px sotto; senza barra, 12px dal
+   bordo superiore (regola qui sotto). Punto 17: la pastiglia
+   ⚠️ Offline sta in questa pila in prima posizione, gli avvisi
+   scorrono sotto, mai sovrapposti. */
+.pila-avvisi { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 12px; right: 12px; max-width: 560px; margin: 0 auto; z-index: 600; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.avviso-fisso { margin: 0; font-size: 13px; font-weight: 600; box-shadow: 0 6px 18px rgba(0,0,0,.25); animation: avviso-entra var(--movimento-ritorno) ease; }
+@keyframes avviso-entra { from { transform: translateY(-8px); } to { transform: translateY(0); } }
 .risultato-jp { background: var(--gradiente-bordeaux); color: #fff; border-radius: 8px; padding: 9px 11px; margin-top: 11px; }
 .risultato-jp strong { font-size: 16px; }
-.x { background: none; border: none; color: #4d0000; font-size: 14px; line-height: 1; padding: 4px 6px; }
 .etichetta { font-size: 10px; color: var(--grigio-testo-secondario); }
 .sottotitolo-dati { color: var(--bordeaux); }
 /* Testi delle tecniche d'intensità: stessa dimensione in verticale e in
@@ -313,8 +341,6 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
 .pagina-login .torna-shell { color: #fff; font-size: 13px; font-weight: 800; text-decoration: underline; }
 .pagina-login a.link-shell { color: #fff; text-decoration: underline; }
 .pagina-login .riga-sesso-shell { display: flex; align-items: center; gap: 22px; margin: 2px 0 14px; }
-.pagina-login .riga-sesso-shell label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; cursor: pointer; margin: 0; }
-.pagina-login input[type="radio"] { width: 18px; height: 18px; min-height: 0; padding: 0; background: transparent !important; border: none !important; accent-color: #fff; }
 .pagina-registrati .login-card p, .pagina-privacy .login-card p { line-height: 1.55; }
 .pagina-privacy .login-card { max-width: 560px; }
 .pagina-privacy .login-card h2 { font-size: 15px; margin: 18px 0 6px; color: #fff; }
@@ -322,7 +348,7 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
 
 
 /* Animazione tendine: il contenuto appare morbido all'apertura. */
-.tendina-griglia { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s ease; }
+.tendina-griglia { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--movimento-tendina) ease; }
 .tendina-griglia.aperta { grid-template-rows: 1fr; }
 .tendina-interno { overflow: hidden; min-height: 0; }
 
@@ -332,7 +358,7 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
 
 
 @keyframes bounce-tasto { 0% { transform: scale(1); } 30% { transform: scale(.86); } 55% { transform: scale(1.05); } 75% { transform: scale(.97); } 100% { transform: scale(1); } }
-.tasto-bounce { animation: bounce-tasto .35s cubic-bezier(.34,1.56,.64,1) both; }
+.tasto-bounce { animation: bounce-tasto var(--movimento-tocco) cubic-bezier(.34,1.56,.64,1) both; }
 
 .input-kg-rep::placeholder { color: #c9c9c9; opacity: 1; }
 
@@ -346,16 +372,16 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
    .popup-centrale* qui sotto, senza eccezioni/override per singolo
    pop-up. */
 .pagina-login,.pagina-login *,.home-trasparente,.home-trasparente *:not([data-popup-centrale="1"],.popup-centrale,[data-popup-centrale="1"] *,.popup-centrale *){color:#fff!important}
-.pagina-login input,.pagina-login .btn.secondario{background:rgba(40,0,0,.58)!important;color:#fff!important;border:1px solid rgba(255,255,255,.65)!important}
+.pagina-login input,.pagina-login .btn.secondario{background:rgba(51,0,0,.58)!important;color:#fff!important;border:1px solid rgba(255,255,255,.65)!important}
 .pagina-login input::placeholder{color:rgba(255,255,255,.75)!important}
-.pagina-login form button.btn{background-image:linear-gradient(90deg,#8f8f8f 0%,#fff 30%,#fff 70%,#8f8f8f 100%)!important;color:#4d0000!important;border:1px solid #fff!important}
+.pagina-login form button.btn{background-image:linear-gradient(90deg,#888 0%,#fff 30%,#fff 70%,#888 100%)!important;color:#4d0000!important;border:1px solid #fff!important}
 .pagina-login .login-card a.tasto-info-login{background:var(--gradiente-bordeaux)!important;color:#fff!important;border:1px solid #fff!important}
 /* Fascio INFO visibile solo dentro i due tasti: stretto in alto,
    si allarga in diagonale fino ai pizzi inferiori di Panoramica
    APP, transizione grigio-bianco morbida. Fuori dal fascio i tasti
    restano meno illuminati; INFO, bordeaux, foto, Torna ad Home e
    contatti non sono toccati. */
-.pagina-login a.tasto-info-fascio{position:relative!important;overflow:hidden!important;isolation:isolate!important;background:linear-gradient(90deg,#8f8f8f 0%,#b8b8b8 50%,#8f8f8f 100%)!important;color:#4d0000!important}
+.pagina-login a.tasto-info-fascio{position:relative!important;overflow:hidden!important;isolation:isolate!important;background:linear-gradient(90deg,#888 0%,#bebebe 50%,#888 100%)!important;color:#4d0000!important}
 .pagina-login a.tasto-info-fascio::before{content:""!important;position:absolute!important;inset:-14px 0!important;z-index:0!important;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.55) 18%,#fff 38%,#fff 62%,rgba(255,255,255,.55) 82%,transparent 100%)!important;filter:blur(7px)!important;pointer-events:none!important}
 .pagina-login a.tasto-info-fascio-chi-sono::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='3.5'/%3E%3C/filter%3E%3C/defs%3E%3Cpolygon points='43,0 57,0 79,100 21,100' fill='white' filter='url(%23b)'/%3E%3C/svg%3E")!important;mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='3.5'/%3E%3C/filter%3E%3C/defs%3E%3Cpolygon points='43,0 57,0 79,100 21,100' fill='white' filter='url(%23b)'/%3E%3C/svg%3E")!important;-webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important}
 .pagina-login a.tasto-info-fascio-panoramica::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='3.5'/%3E%3C/filter%3E%3C/defs%3E%3Cpolygon points='20,0 80,0 100,100 0,100' fill='white' filter='url(%23b)'/%3E%3C/svg%3E")!important;mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='3.5'/%3E%3C/filter%3E%3C/defs%3E%3Cpolygon points='20,0 80,0 100,100 0,100' fill='white' filter='url(%23b)'/%3E%3C/svg%3E")!important;-webkit-mask-size:100% 100%!important;mask-size:100% 100%!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important}
@@ -372,7 +398,7 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
 .home-trasparente button.riquadro-home *,.home-trasparente .riquadro-home:has(textarea)>button,.home-trasparente .riquadro-home:has(textarea)>button *{background:transparent!important;color:#4d0000!important}
 .home-trasparente .riquadro-home:first-child{position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;border-radius:18px;overflow:visible}
 .home-trasparente .riquadro-home:first-child>div:last-child{background-image:var(--gradiente-argento);border-radius:0 0 16px 16px}
-.home-trasparente .riquadro-home:first-child>div:last-child span{color:#230000!important}
+.home-trasparente .riquadro-home:first-child>div:last-child span{color:#330000!important}
 /* Alimentazione unica in HOME: stessi colori di Programmazioni
    (testata su fondo bordeaux con bordo sfumato, titolo bianco,
    logo in rilievo a destra, riquadro bianco/argento a menu
@@ -397,7 +423,7 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
    grigio ai lati e bianco pieno al centro. Torna ad Home e
    contatti non usano questa classe e restano invariati. */
 .pagina-login .testo-sfumato-info{display:block!important;width:fit-content!important;max-width:100%!important;margin-inline:auto!important;background-image: var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
-.home-trasparente .riquadro-home:first-child .didascalia-programmazioni,.home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#c7c7c7!important}
+.home-trasparente .riquadro-home:first-child .didascalia-programmazioni,.home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#D8D8D8!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .contenuto-alimentazione{background-image:var(--gradiente-argento)}
 .home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background-image:var(--gradiente-argento);color:#000!important;border:2px solid #4d0000}
 .home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
@@ -424,12 +450,9 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
 .home-trasparente .riquadro-home.riquadro-alimentazione .avviso-target-alimentazione{color:#fff!important}
 .home-trasparente .riquadro-home:has(textarea) textarea{background:#fff;color:#000!important;border:2px solid #bebebe}
 .home-trasparente .riquadro-home:has(textarea) textarea::placeholder{color:var(--grigio-attenuato)!important}
-/* Bolla coach e thread chat HOME: classi vere (bolla radius 10,
-   thread radius 14, bordo campo #b4b4b4 eccezione funzionale). */
+/* Thread chat HOME: bordo campo #b4b4b4 eccezione funzionale.
+   Bolle/campo chat: componente unico ChatUnica (Punto 6). */
 .home-trasparente .thread-chat{border:2px solid #b4b4b4;border-radius:14px}
-.home-trasparente .bolla-coach{background:#fff;border:2px solid #4d0000;border-radius:10px;color:#000!important}
-.home-trasparente .bolla-coach *{color:#000!important}
-.home-trasparente button[aria-label="Invia feedback o domanda"]{background:var(--gradiente-bordeaux)!important}
 /* Riga alta HOME: gli !important restano perché la stessa regola
    copre il tasto campanella (intoccabile, fondo inline proprio):
    senza, la campanella cambierebbe fondo. */
@@ -497,8 +520,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;
 body:has(.menu-cliente)>footer{position:relative;z-index:1;background:transparent}
 body:has(.menu-cliente)::after{content:"";position:fixed;top:anchor(--fascia-check-contatti top);left:0;right:0;bottom:0;z-index:0;pointer-events:none;background-color:#4d0000;background-image:var(--gradiente-bordeaux)}
 @media print{body:has(.menu-cliente)::after{display:none}}
-body:has(.menu-cliente)>footer,body:has(.menu-cliente)>footer a{color:rgba(255,255,255,.75)!important}
-body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}
+body:has(.menu-cliente)>footer,body:has(.menu-cliente)>footer a{color:#D8D8D8!important}
+body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
 /* Barra PANNELLO COACH: stessa larghezza dei riquadri clienti
    (entrambi pieni dentro .container), bordi allineati. Niente
    barra logo in tutta l'app: la barra COACH è la prima cosa in
@@ -581,13 +604,13 @@ body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}
 #registrazione-form input:-webkit-autofill:active,
 .pagina-login input:autofill,
 #registrazione-form input:autofill {
-  background: #7a1a1a !important;
-  -webkit-box-shadow: inset 0 0 0 1000px #7a1a1a !important;
-  box-shadow: inset 0 0 0 1000px #7a1a1a !important;
+  background: #6b0f0f !important;
+  -webkit-box-shadow: inset 0 0 0 1000px #6b0f0f !important;
+  box-shadow: inset 0 0 0 1000px #6b0f0f !important;
   -webkit-text-fill-color: #fff !important;
   color: #fff !important;
   caret-color: #fff;
-  border-color: #7a1a1a !important;
+  border-color: #6b0f0f !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 
@@ -597,15 +620,9 @@ body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}
    soltanto i suoi tasti propri SI/NO, con gli stessi valori di
    prima e senza !important. */
 .home-trasparente .richiesta-notifiche-si { background: var(--gradiente-bordeaux); color: #fff; border: none; }
-.home-trasparente .richiesta-notifiche-no { background: #e6e6e6; color: #4d0000; border: 1px solid #4d0000; }
+.home-trasparente .richiesta-notifiche-no { background: #F2F2F2; color: #4d0000; border: 1px solid #4d0000; }
 
-/* Anteprima messaggi coach fuori dalla tendina Feedback e domande:
-   fondo chiaro, quindi testo e data-ora neri e leggibili. Serve
-   !important perché la home bordeaux forza il testo bianco ovunque. */
-.home-trasparente .anteprima-messaggio-coach,
-.home-trasparente .anteprima-messaggio-coach * { color: #000 !important; opacity: 1 !important; }
-
-.home-trasparente .riquadro-home:first-child>div:last-child span.nessuna-scheda-nera{color:#000!important;font-size:10px;display:block;margin:4px 0}
+/* Punto 13: stati vuoti unico componente StatoVuoto (font 12, #555, margine 4px; suScuro bianco solo TARGET bordeaux); vecchia regola nessuna-scheda-nera nera 10px eliminata. */
 
 /* Pop-up centrali e calendari cliente, regola ufficiale audit
    grafico 2026-12-22 (sostituisce la scocca bianca "Salvare nel
@@ -656,18 +673,18 @@ body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}
    stile conferma. Da migrare insieme ai loro pop-up. */
 .btn.calendario-giorno { border-radius: 10px; font-size: 15px; font-weight: 800; padding: 11px 8px; }
 .btn.calendario-mese { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 50%; width: 32px; height: 32px; padding: 0; font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer; }
-.popup-centrale-annulla.calendario-annulla { width: 100%; margin-top: 14px; background-image: linear-gradient(90deg, #8f8f8f 0%, #fff 30%, #fff 70%, #8f8f8f 100%); }
-.btn.calendario-giorno { background: #e6e6e6; color: #000; border: 1px solid #4d0000; }
+.popup-centrale-annulla.calendario-annulla { width: 100%; margin-top: 14px; background-image: linear-gradient(90deg, #888 0%, #fff 30%, #fff 70%, #888 100%); }
+.btn.calendario-giorno { background: #F2F2F2; color: #000; border: 1px solid #4d0000; }
 .btn.calendario-giorno.calendario-oggi { background: var(--gradiente-bordeaux); color: #fff; }
 
 /* Pop-up timer fuori programmazione: bordo superiore o inferiore
    dell'app, senza riferimento ad alcuna barra. Swipe giù/su sul
    pop-up lo sposta; altezza fissa 40px, margine 6px dal bordo. */
-.timer-allenamento-popup { top: calc(env(safe-area-inset-top) + 6px); transition: top .28s ease; }
+.timer-allenamento-popup { top: calc(env(safe-area-inset-top) + 6px); transition: top var(--movimento-ritorno) ease; }
 .timer-allenamento-popup-basso { top: calc(100vh - 46px - env(safe-area-inset-bottom)); top: calc(100dvh - 46px - env(safe-area-inset-bottom)); }
 
 /* Timer Allenamento finito: flash bordeaux/bianco finché non si
    ferma/resetta, sia normale in programmazione sia pop-up fuori. */
 @keyframes timer-allenamento-flash { 0%, 100% { background: var(--gradiente-bordeaux); color: #fff; } 50% { background: #fff; color: #4d0000; } }
-.timer-allenamento-finito { animation: timer-allenamento-flash .6s ease-in-out infinite; }
+.timer-allenamento-finito { animation: timer-allenamento-flash var(--movimento-flash-timer) ease-in-out infinite; }
 .timer-allenamento-finito > span { color: inherit !important; }

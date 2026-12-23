@@ -10,8 +10,12 @@ import {
   oraPromemoriaPesoValida,
 } from '../lib/promemoria-peso-testo';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
-import PopupSulPosto from './PopupSulPosto';
+import { ConfermaEliminaRiga } from './ConfermaEliminazione';
+import MenuSelezione from './MenuSelezione';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { mostraAvviso } from '../lib/avvisi';
+import StatoVuoto from './StatoVuoto';
+import TastoX from './TastoX';
 
 const CHIAVE_VISTA_PROMEMORIA_PESO = 'promemoria-peso-vista';
 // Selezione in memoria di modulo: a tendina chiusa il contenuto si
@@ -20,19 +24,10 @@ const CHIAVE_VISTA_PROMEMORIA_PESO = 'promemoria-peso-vista';
 // componente restava montato.
 let selezionePromemoriaInMemoria = null;
 const nomeCliente = (c) => c?.nome || c?.email || 'Cliente';
-// Audit grafico coach (B1-B9): preset CONFERMA pop-up sul
-// posto, scocca unica bianca bordo #D8D8D8 radius 10 padding
-// 8 ombra unica, larghezza unica 240, tasti 32 Annulla
-// bianco/Rimuovi gradiente. Grigi ruolo #555/#888/#D8D8D8/
-// #F2F2F2. Font promemoria 15 titolo, 14 giorno, 13 nome.
-// Altezze: riga giorno 36, pill orario 28, select 31, riga
-// impostato 31. Riga giorno selezionata: fondo #F2F2F2 +
-// bordo interno bordeaux, gradiente solo sulla pill orario
-// attiva (definizione conflitto verificata). Chevron rotella
+// Audit grafico coach (B1-B9): grigi ruolo, font e altezze
+// promemoria; eliminazione riga piccola Elimina/Annulla sul posto
+// (Punto 3). Chevron rotella
 // unico 16 in box largo 32 (altezza vincolata dalla pill 28).
-const STILE_POPUP_CONFERMA_COACH = { width: 240, maxWidth: 'calc(100vw - 24px)', boxSizing: 'border-box', background: '#fff', border: '1px solid #D8D8D8', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.25)', padding: 8, color: '#000' };
-const STILE_ANNULLA_CONFERMA_COACH = { height: 32, minHeight: 32, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 6, background: '#fff', color: '#4d0000', fontSize: 12, fontWeight: 700 };
-const STILE_RIMUOVI_CONFERMA_COACH = { height: 32, minHeight: 32, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 6, background: GRADIENTE_BORDEAUX, color: '#fff', fontSize: 12, fontWeight: 700 };
 
 // Giorno e ora iniziali: oggi Europe/Rome e primo orario utile
 // della giornata (dopo le 20 resta 20:00, elenco di oggi).
@@ -63,11 +58,9 @@ function selezioneIniziale() {
 // combinazione selezionata è evidenziata in bordeaux e sotto
 // compaiono solo la barra di selezione del cliente attivo (nessuna
 // dicitura sopra) con tasto + e l'elenco delle persone impostate
-// per quel giorno e quell'orario. La x di rimozione apre un
-// piccolo pop-up sul posto ancorato alla x, come per rimuovere un
-// appuntamento dal calendario: posizione fissa oltre il riquadro,
-// verso l'alto se sotto non c'è spazio, nessun rigo sotto e
-// layout fermo. Il messaggio automatico parte dal cron separato
+// per quel giorno e quell'orario. La x di eliminazione apre la
+// conferma Elimina/Annulla sulla stessa riga (Punto 3), come per
+// un appuntamento del calendario. Il messaggio automatico parte dal cron separato
 // nel giorno e all'ora selezionati: qui non compare nessun blocco
 // "messaggio inviato al cliente". Selezione salvata in
 // sessionStorage: aggiornamento pagina/pull-refresh non la fanno
@@ -80,10 +73,9 @@ export default function PromemoriaPesoCoach({
   const [oraSel, setOraSel] = useState(() => selezionePromemoriaInMemoria?.ora ?? iniziale.ora);
   const [clienteSel, setClienteSel] = useState(() => selezionePromemoriaInMemoria?.clienteSel || '');
   const [confermaRimuoviId, setConfermaRimuoviId] = useState(null);
-  const [ancoraConferma, setAncoraConferma] = useState(null);
-  const [errore, setErrore] = useState('');
+  const setErrore = (testo) => mostraAvviso(testo, 'errore');
   const [salvataggio, setSalvataggio] = useState(false);
-  useChiusuraClickFuori(() => { setConfermaRimuoviId(null); setAncoraConferma(null); });
+  useChiusuraClickFuori(() => { setConfermaRimuoviId(null); });
   useEffect(() => {
     selezionePromemoriaInMemoria = { giorno: giornoSel, ora: oraSel, clienteSel };
   }, [giornoSel, oraSel, clienteSel]);
@@ -110,17 +102,6 @@ export default function PromemoriaPesoCoach({
     } catch (e) {}
   }, [giornoSel, oraSel]);
 
-  // Pop-up rimozione in posizione fissa: se la pagina scorre o la
-  // finestra cambia dimensione, si chiude invece di restare
-  // staccato dalla x a cui era ancorato.
-  useEffect(() => {
-    if (!confermaRimuoviId) return undefined;
-    const chiudi = () => { setConfermaRimuoviId(null); setAncoraConferma(null); };
-    window.addEventListener('resize', chiudi);
-    return () => {
-      window.removeEventListener('resize', chiudi);
-    };
-  }, [confermaRimuoviId]);
 
   const clientiAttivi = useMemo(
     () => (clienti || [])
@@ -150,7 +131,6 @@ export default function PromemoriaPesoCoach({
     setOraSel(ora);
     setClienteSel('');
     setConfermaRimuoviId(null);
-    setAncoraConferma(null);
     setErrore('');
   };
   const ruota = (giorno, delta) => {
@@ -160,18 +140,18 @@ export default function PromemoriaPesoCoach({
   };
 
   const aggiungi = async (id = clienteSel) => {
-    if (!id) { setErrore('Seleziona un cliente attivo.'); return; }
+    if (!id) { setErrore('Cliente non selezionato. Seleziona un cliente attivo.'); return; }
     setErrore(''); setSalvataggio(true);
     const ok = await onAggiungi(id, giornoSel, oraSel);
     setSalvataggio(false);
-    if (ok) setClienteSel('');
+    if (ok) { setClienteSel(''); mostraAvviso('Promemoria peso salvato.', 'ok'); }
     else setErrore('Promemoria non salvato. Controlla la connessione e riprova.');
   };
   const rimuovi = async (assegnazione) => {
     setErrore(''); setSalvataggio(true);
     const ok = await onRimuovi(assegnazione);
     setSalvataggio(false);
-    if (ok) { setConfermaRimuoviId(null); setAncoraConferma(null); }
+    if (ok) { setConfermaRimuoviId(null); mostraAvviso('Promemoria peso rimosso.', 'ok'); }
     else setErrore('Promemoria non rimosso. Controlla la connessione e riprova.');
   };
 
@@ -257,28 +237,23 @@ export default function PromemoriaPesoCoach({
 
       <div style={{ borderTop: '1px solid #D8D8D8', marginTop: 8, paddingTop: 10 }}>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', width: '100%' }}>
-          <select
-            aria-label="Seleziona cliente attivo"
-            value={clienteSel}
-            disabled={salvataggio}
-            onChange={(e) => { setClienteSel(e.target.value); setErrore(''); if (e.target.value) aggiungi(e.target.value); }}
-            style={{
-              flex: '1 1 auto', minWidth: 0, height: 31, minHeight: 31, boxSizing: 'border-box',
-              background: '#fff', color: '#000', border: '1px solid #4d0000', borderRadius: 6,
-              fontSize: 13, padding: '2px 8px',
-            }}
-          >
-            <option value="">Seleziona cliente attivo</option>
-            {selezionabili.map((cliente) => (
-              <option key={cliente.id} value={cliente.id}>{nomeCliente(cliente)}</option>
-            ))}
-          </select>
+          <MenuSelezione
+            contesto="coach"
+            ariaLabel="Seleziona cliente attivo"
+            valore={clienteSel}
+            etichettaVuota="Seleziona cliente attivo"
+            opzioni={selezionabili.map((cliente) => ({ valore: cliente.id, etichetta: nomeCliente(cliente) }))}
+            disabilitato={salvataggio}
+            onScegli={(v) => { setClienteSel(v); setErrore(''); if (v) aggiungi(v); }}
+            larghezzaMenu={280}
+            stile={{ flex: '1 1 auto', minWidth: 0, width: '100%', border: '1px solid #4d0000', fontSize: 13 }}
+          />
         </div>
 
         <div style={{ fontSize: 15, fontWeight: 800, color: '#000', margin: '12px 0 6px' }}>
           {nomeGiornoPromemoriaPeso(giornoSel)} · {formattaOraPromemoriaPeso(oraSel)} ({impostati.length})
         </div>
-        {impostati.length === 0 && <p className="etichetta" style={{ margin: 0 }}>Nessuno.</p>}
+        {impostati.length === 0 && <StatoVuoto>Nessun cliente impostato.</StatoVuoto>}
         {impostati.map((assegnazione) => {
           const cliente = clientiPerId.get(assegnazione.cliente_id);
           return (
@@ -292,51 +267,20 @@ export default function PromemoriaPesoCoach({
               <span style={{ flex: '1 1 auto', minWidth: 0, fontSize: 13, fontWeight: 700, color: '#000', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {nomeCliente(cliente)}
               </span>
-              <div data-popup-sul-posto style={{ position: 'relative', flex: '0 0 auto', display: 'flex' }}>
-                <button
-                  type="button"
-                  aria-label={`Rimuovi ${nomeCliente(cliente)} dal promemoria peso`}
-                  aria-haspopup="dialog"
-                  aria-expanded={confermaRimuoviId === assegnazione.id}
+              {confermaRimuoviId === assegnazione.id ? (
+                <ConfermaEliminaRiga disabilitato={salvataggio} onElimina={() => rimuovi(assegnazione)} onAnnulla={() => setConfermaRimuoviId(null)} />
+              ) : (
+                <TastoX
+                  aria-label={`Elimina ${nomeCliente(cliente)} dal promemoria peso`}
+                  aria-expanded={false}
                   disabled={salvataggio}
-                  onClick={(e) => {
-                    if (confermaRimuoviId === assegnazione.id) {
-                      setConfermaRimuoviId(null); setAncoraConferma(null);
-                    } else {
-                      setAncoraConferma(e.currentTarget);
-                      setConfermaRimuoviId(assegnazione.id);
-                    }
-                    setErrore('');
-                  }}
-                  style={{ width: 32, minWidth: 32, height: 22, background: confermaRimuoviId === assegnazione.id ? '#fff' : 'transparent', border: 'none', borderRadius: 6, boxShadow: confermaRimuoviId === assegnazione.id ? 'inset 0 0 0 1px #4d0000' : 'none', cursor: salvataggio ? 'default' : 'pointer', color: '#4d0000', fontSize: 20, fontWeight: 800, padding: 0, lineHeight: 1 }}
-                >×</button>
-                {confermaRimuoviId === assegnazione.id && (
-                  <PopupSulPosto contesto="coach"
-                    ancora={ancoraConferma}
-                    allineamento="destra"
-                    role="alertdialog"
-                    aria-label={`Rimuovere ${nomeCliente(cliente)} dal promemoria`}
-                    data-no-pull-refresh
-                    stile={STILE_POPUP_CONFERMA_COACH}
-                  >
-                    {({ sopra }) => (<>
-                    <span aria-hidden="true" style={{ position: 'absolute', ...(sopra ? { bottom: -6, borderBottom: '1px solid #D8D8D8', borderRight: '1px solid #D8D8D8' } : { top: -6, borderTop: '1px solid #D8D8D8', borderLeft: '1px solid #D8D8D8' }), right: 12, width: 10, height: 10, background: '#fff', transform: 'rotate(45deg)' }} />
-                    <div style={{ fontSize: 13, fontWeight: 800, color: '#4d0000' }}>Rimuovere dal promemoria?</div>
-                    <div style={{ fontSize: 12, marginTop: 3, overflowWrap: 'anywhere' }}>
-                      {nomeCliente(cliente)} · {nomeGiornoPromemoriaPeso(giornoSel)} {formattaOraPromemoriaPeso(oraSel)}
-                    </div>
-                    <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', marginTop: 9 }}>
-                      <button type="button" className="btn secondario" disabled={salvataggio} onClick={() => { setConfermaRimuoviId(null); setAncoraConferma(null); }} style={STILE_ANNULLA_CONFERMA_COACH}>Annulla</button>
-                      <button type="button" className="btn pericolo" disabled={salvataggio} onClick={() => rimuovi(assegnazione)} style={STILE_RIMUOVI_CONFERMA_COACH}>{salvataggio ? 'Rimozione…' : 'Rimuovi'}</button>
-                    </div>
-                    </>)}
-                  </PopupSulPosto>
-                )}
-              </div>
+                  onClick={() => { setConfermaRimuoviId(assegnazione.id); setErrore(''); }}
+                  style={{ width: 32, minWidth: 32, height: 22, background: 'transparent', borderRadius: 6, cursor: salvataggio ? 'default' : 'pointer', padding: 0 }}
+                />
+              )}
             </div>
           );
         })}
-        {errore && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginTop: 8 }}>{errore}</div>}
       </div>
       <div aria-hidden="true" style={{ height: 4, background: GRADIENTE_BORDEAUX, borderRadius: 999, marginTop: 12 }} />
     </div>

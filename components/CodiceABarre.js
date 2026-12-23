@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { extraDaOpenFoodFacts } from '../lib/nutrienti';
 import ConfermaAlimentoWeb from './ConfermaAlimentoWeb';
+import { CaricamentoRicerca } from './Caricamento';
 import { GRIGIO_SCURO, PannelloEsterno } from './alimentazione-ui';
 
 const numero = (v) => {
@@ -72,7 +73,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
     if (letturaRef.current) return;
     letturaRef.current = true;
     const pulito = String(valore || '').replace(/\D/g, '');
-    if (pulito.length < 8) { letturaRef.current = false; setErrore('Codice non letto: riprova a inquadrare.'); return; }
+    if (pulito.length < 8) { letturaRef.current = false; setErrore('Codice non letto. Riprova a inquadrare.'); return; }
     fermaScanner();
     setCaricamento(true); setErrore(''); setScelto(null);
     try {
@@ -89,7 +90,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
       const extra = extraDaOpenFoodFacts(n);
       if (!apertoRef.current) return;
       if (!nomeBase || (kcalWeb === null && c === null && p === null && g === null && !Object.keys(extra).length)) {
-        setErrore('Prodotto non trovato o senza valori: riclicca l’icona per riprovare, oppure usa Cerca sul web o Crea alimento.');
+        setErrore('Prodotto non trovato o senza valori. Riclicca l’icona per riprovare, oppure usa Cerca sul web o Crea alimento.');
         return;
       }
       const nome = marca && !nomeBase.toLowerCase().includes(marca.toLowerCase()) ? `${nomeBase} (${marca})` : nomeBase;
@@ -108,7 +109,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
         ...extra,
       });
     } catch (e) {
-      if (apertoRef.current) setErrore('Prodotto non trovato: riclicca l’icona per riprovare, oppure usa Cerca sul web o Crea alimento.');
+      if (apertoRef.current) setErrore('Prodotto non trovato. Riclicca l’icona per riprovare, oppure usa Cerca sul web o Crea alimento.');
     } finally { setCaricamento(false); }
   };
 
@@ -117,7 +118,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
     letturaRef.current = false;
     setErrore('');
     if (!navigator.mediaDevices?.getUserMedia) {
-      setErrore('Fotocamera non disponibile su questo dispositivo.');
+      setErrore('Fotocamera non disponibile su questo dispositivo. Usa Cerca sul web o Crea alimento.');
       return;
     }
     try {
@@ -146,7 +147,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
     } catch (e) {
       scannerRef.current = null;
       setScanner(false);
-      setErrore('Fotocamera non autorizzata: consenti accesso fotocamera, poi riclicca l’icona per riprovare.');
+      setErrore('Fotocamera non autorizzata. Consenti l’accesso alla fotocamera, poi riclicca l’icona per riprovare.');
     }
   };
 
@@ -161,7 +162,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
               <div id={idScanner} style={{ width: '100%', height: 180, borderRadius: 8, background: '#000', overflow: 'hidden' }} />
             </div>
           )}
-          {caricamento && <div style={{ fontSize: 12.5, color: GRIGIO_SCURO, marginTop: 6 }}>Ricerca prodotto…</div>}
+          {caricamento && <CaricamentoRicerca />}
           {errore && <div style={{ fontSize: 12.5, color: GRIGIO_SCURO, marginTop: 6 }}>{errore}</div>}
           {scelto && (
             <div style={{ marginTop: 8 }}>

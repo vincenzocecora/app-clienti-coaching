@@ -15,7 +15,10 @@
 // bordo pasto/totale/campo e gli stop del gradiente argento.
 
 import PulsanteRefresh from './PulsanteRefresh';
+import TastoIndietro from './TastoIndietro';
 import SwipeElimina from './SwipeElimina';
+import TastoX from './TastoX';
+import { BadgeEtichetta } from './Badge';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { formattaData } from '../lib/scheda';
 
@@ -25,7 +28,7 @@ export const GRIGIO_MEDIO = '#888';
 export const GRIGIO_FONDO = '#F2F2F2';
 export const BORDO = 'var(--bordo, #D8D8D8)';
 export const BORDO_PASTO = '#b4b4b4';
-export const VALORI_SU_BORDEAUX = '#e8d6d6';
+export const VALORI_SU_BORDEAUX = '#D8D8D8';
 export const GRADIENTE_ALIMENTO = 'linear-gradient(90deg,#4d0000 0,#4d0000 3px,#bebebe 3px,transparent 33%,transparent 100%)';
 // Fondo alimento unico: origine e clip sul border-box, dimensione
 // piena e niente ripetizione. Senza questa regola il tile del
@@ -196,7 +199,8 @@ export function RigaMacro({ nome, valori, selezionata, onClick }) {
 // Varianti: primario bordeaux, secondario bianco/bordeaux,
 // trasparente, argento con contorno grigio di sistema #b4b4b4
 // (DATABASE ALIMENTI). I +Aggiungi pasto /
-// +Crea alimento restano dashed trasparenti bassi, NON h44.
+// +Crea alimento usano TastoAggiungi variante grigia (Punto 11):
+// altezza 30, NON h44.
 export const stileBtnAzione = {
   height: 44,
   borderRadius: 8,
@@ -225,19 +229,6 @@ export function BtnAzione({ variante = 'primario', style, className, children, .
     </button>
   );
 }
-
-export const stileBtnAggiungi = {
-  flex: 1,
-  minWidth: 0,
-  background: 'transparent',
-  color: GRIGIO_SCURO,
-  border: `2px dashed ${GRIGIO_MEDIO}`,
-  borderRadius: 8,
-  padding: '3px 10px',
-  fontWeight: 700,
-  fontSize: 12,
-  cursor: 'pointer',
-};
 
 // A18 — campo unico Alimentazione: h31, font 13, padding 2x8,
 // bianco, bordo 1px #b4b4b4, radius 6. Eccezioni fuori da qui:
@@ -283,32 +274,9 @@ export function CampoGrammi({ fissato = false, altezza = 16, style, ...props }) 
   );
 }
 
-// A20 — token ×/MOD/matita unici. La × si adatta alla riga senza
-// cambiarne lo spessore (lineHeight 1, niente padding).
-export function TastoX({ variante = 'riga', suBordeaux = false, style, ...props }) {
-  const chiusura = variante === 'chiusura';
-  return (
-    <button
-      type="button"
-      style={{
-        background: 'none',
-        border: 'none',
-        color: chiusura ? BORDEAUX : suBordeaux ? '#fff' : GRIGIO_MEDIO,
-        fontSize: chiusura ? 20 : 15,
-        fontWeight: 700,
-        lineHeight: 1,
-        cursor: 'pointer',
-        padding: 0,
-        flexShrink: 0,
-        ...style,
-      }}
-      {...props}
-    >
-      ×
-    </button>
-  );
-}
-
+// A20 — token MOD/matita unici. La × eliminazione e' il componente
+// unico components/TastoX.js (Punto 20), anche per la chiusura
+// calendario qui sotto.
 export function TastoMod({ suBordeaux = false, style, ...props }) {
   return (
     <button
@@ -351,28 +319,6 @@ export function TastoMatita({ style, ...props }) {
     >
       ✎
     </button>
-  );
-}
-
-// A23 — badge CREATO: solo alimenti creati dal cliente (lookup
-// alimentiPersonalizzati anche in Generatore e Calcolatrice).
-export function BadgeCreato() {
-  return (
-    <span
-      style={{
-        flexShrink: 0,
-        background: BORDEAUX,
-        color: '#fff',
-        borderRadius: 999,
-        padding: '1px 5px',
-        fontSize: 8,
-        fontWeight: 800,
-        letterSpacing: 0.5,
-        lineHeight: 1.4,
-      }}
-    >
-      CREATO
-    </span>
   );
 }
 
@@ -430,7 +376,7 @@ export function RigaAlimento({
         {nome}
         {sottoNome}
       </span>
-      {creato && <BadgeCreato />}
+      {creato && <BadgeEtichetta>CREATO</BadgeEtichetta>}
       {valori && (
         <span style={{ fontSize: 9, color: fissato ? BORDEAUX : '#000', whiteSpace: 'nowrap', flexShrink: 0 }}>
           {valori}
@@ -513,9 +459,11 @@ export function FrecciaNavigazione({ direzione, ariaLabel, onClick }) {
 // Annulla (radius 10, font 15 dalla classe popup-centrale-annulla),
 // frecce Salva DATA sopra nella riga titolo, mai laterali.
 // Swipe e click arrivano dai componenti genitori, qui c'è solo la
-// presentazione: in Calcolatrice la cella pronta (primo tocco,
-// dati mostrati) ha bordo bordeaux e anello interno, distinta
-// dalla giornata già selezionata piena. COACH escluso.
+// presentazione. Punto 4: la cella pronta (primo tocco, in
+// Calcolatrice e in Salva DATA) ha ovunque lo stesso segno —
+// bordo bordeaux 2px, fondo grigio, anello interno bianco — e
+// vince sulla giornata già selezionata piena. COACH escluso da
+// questo componente, stesso segno nella sua griglia.
 export function CalendarioCliente({
   ariaLabel,
   titolo,
@@ -617,8 +565,8 @@ export function CalendarioCliente({
                   aria-pressed={cella.selezionata || cella.pronta || undefined}
                   style={{
                     height: 40,
-                    background: cella.selezionata ? GRADIENTE_BORDEAUX : cella.pronta || cella.compilata ? GRIGIO_FONDO : '#fff',
-                    color: cella.selezionata ? '#fff' : cella.pronta ? BORDEAUX : cella.altroMese ? GRIGIO_MEDIO : '#000',
+                    background: cella.pronta ? GRIGIO_FONDO : cella.selezionata ? GRADIENTE_BORDEAUX : cella.compilata ? GRIGIO_FONDO : '#fff',
+                    color: cella.pronta ? BORDEAUX : cella.selezionata ? '#fff' : cella.altroMese ? GRIGIO_MEDIO : '#000',
                     border: cella.selezionata || cella.pronta || cella.oggi ? `2px solid ${BORDEAUX}` : `1px solid ${BORDO}`,
                     boxShadow: cella.pronta ? 'inset 0 0 0 2px #fff' : undefined,
                     borderRadius: 8,
@@ -641,7 +589,7 @@ export function CalendarioCliente({
                         width: 5,
                         height: 5,
                         borderRadius: '50%',
-                        background: cella.selezionata ? '#fff' : GRADIENTE_BORDEAUX,
+                        background: cella.selezionata && !cella.pronta ? '#fff' : GRADIENTE_BORDEAUX,
                       }}
                     />
                   )}
@@ -684,6 +632,7 @@ export function OverlayPagina({ ariaLabel, onIndietro, clienteNome, dataScheda, 
       }}
     >
       <div
+        data-barra-superiore="1"
         style={{
           background: GRADIENTE_BORDEAUX_VERTICALE,
           backgroundColor: BORDEAUX,
@@ -697,15 +646,8 @@ export function OverlayPagina({ ariaLabel, onIndietro, clienteNome, dataScheda, 
         }}
       >
         <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
-        <button
-          type="button"
-          data-indietro="1"
-          onClick={onIndietro}
-          style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}
-        >
-          ‹ Indietro
-        </button>
-        <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
+        <TastoIndietro variante="barra" onClick={onIndietro} />
+        <PulsanteRefresh variante="barra" />
       </div>
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
         {clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: BORDEAUX }}>{clienteNome}</div>}

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { sessioneCorrente } from '../lib/auth';
 import { supabaseConfigured } from '../lib/supabase';
+import { CaricamentoPagina } from '../components/Caricamento';
 
 export default function Home() {
   const router = useRouter();
@@ -25,5 +26,5 @@ export default function Home() {
       </div>
     );
   }
-  return <p className="caricamento-pagina">Caricamento…</p>;
+  return <CaricamentoPagina />;
 }

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Tendina from './Tendina';
 import ConfermaCentrale from './ConfermaCentrale';
+import { ConfermaEliminaCentrale } from './ConfermaEliminazione';
 import TestoScorrevole from './TestoScorrevole';
 import {
   formattaGrammiEsatti,
@@ -10,7 +11,7 @@ import {
   nomePastoMostrato,
   normalizzaGiornataSalvata,
 } from '../lib/giornate-salvate';
-import { giorniNelMese } from '../lib/date-orari';
+import { formattaData, formattaMeseAnno, giorniNelMese, isoDaData } from '../lib/date-orari';
 import { useSwipeMese } from '../lib/swipe-mese-calendario';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import {
@@ -18,13 +19,14 @@ import {
   BORDEAUX,
   CalendarioCliente,
   CampoAlimentazione,
+  GRIGIO_SCURO,
   TastoMatita,
   TastoMod,
-  TastoX,
   ValoriKCPG,
   stileRiquadroSezione,
   stileTitoloSezione,
 } from './alimentazione-ui';
+import TastoX from './TastoX';
 
 // Componente unico GIORNATE SALVATE per Generatore e Calcolatrice:
 // stesse caratteristiche in entrambe le sezioni (tendina chiusa a
@@ -44,17 +46,24 @@ import {
 
 
 function isoOggi() {
-  return new Date().toLocaleDateString('en-CA');
+  return isoDaData(new Date());
 }
 
-// Flusso unico "Salva diario su oggi/data": calendario (se DATA) e
-// conferma di sovrascrittura. Usato dalle giornate salvate e dalla
-// giornata corrente di Generatore e Calcolatrice.
+// Flusso unico "Salva diario su oggi/data", usato dalle giornate
+// salvate e dalla giornata corrente di Generatore e Calcolatrice.
+// Punto 4, calendari a griglia a due tocchi come COACH e macro:
+// su DATA il primo tocco rende il giorno pronto e mostra l'avviso
+// di sovrascrittura nel calendario, il secondo tocco sullo stesso
+// giorno salva; un altro giorno o il cambio mese ricominciano dal
+// primo tocco. Niente pop-up centrale dopo il calendario: resta
+// solo per OGGI, dove non c'è un calendario.
 export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiario }) {
   const [mese, setMese] = useState(() => (modoIniziale === 'DATA' ? new Date() : null));
-  const [conferma, setConferma] = useState(() => (modoIniziale === 'OGGI' ? isoOggi() : null));
+  const conferma = modoIniziale === 'OGGI' ? isoOggi() : null;
+  const [dataPronta, setDataPronta] = useState(null);
   const [slideMese, setSlideMese] = useState(0);
   const cambiaMese = (delta) => {
+    setDataPronta(null);
     setSlideMese(delta);
     setMese((v) => (v ? new Date(v.getFullYear(), v.getMonth() + delta, 1) : v));
   };
@@ -64,7 +73,7 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
   if (conferma) {
     return (
       <ConfermaCentrale
-        titolo={`Salvare nel diario del ${conferma.split('-').reverse().join('-')}?`}
+        titolo={`Salvare nel diario del ${formattaData(conferma)}?`}
         sottotitolo="Altri dati segnati nel diario di questa data saranno sovrascritti."
         onAnnulla={onChiudi}
         onConferma={() => { const data = conferma; onChiudi(); onSalvaDiario(giornata, data); }}
@@ -77,20 +86,27 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
   const celle = [
     ...Array.from({ length: vuote }, (_, i) => ({ chiave: `vuoto-${i}`, vuota: true })),
     ...Array.from({ length: giorniNelMese(mese.getFullYear(), mese.getMonth() + 1) }, (_, i) => i + 1).map((giorno) => {
-      const data = new Date(mese.getFullYear(), mese.getMonth(), giorno).toLocaleDateString('en-CA');
+      const data = isoDaData(new Date(mese.getFullYear(), mese.getMonth(), giorno));
       return {
         chiave: data,
         giorno,
         selezionata: data === isoOggi(),
+        pronta: data === dataPronta,
         oggi: data === isoOggi(),
-        onClick: () => { if (swipeMese.clickBloccato()) return; setMese(null); setConferma(data); },
+        ariaLabel: `${formattaData(data)}${data === dataPronta ? ', tocca di nuovo per salvare nel diario' : ', tocca per preparare il salvataggio nel diario'}`,
+        onClick: () => {
+          if (swipeMese.clickBloccato()) return;
+          if (data !== dataPronta) { setDataPronta(data); return; }
+          onChiudi();
+          onSalvaDiario(giornata, data);
+        },
       };
     }),
   ];
   return (
     <CalendarioCliente
       ariaLabel="Scegli la data del diario"
-      titolo={mese.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}
+      titolo={formattaMeseAnno(mese)}
       frecceNelTitolo
       onMesePrecedente={() => cambiaMese(-1)}
       onMeseSuccessivo={() => cambiaMese(1)}
@@ -101,6 +117,13 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
       celle={celle}
       testoChiusura="Annulla"
       onChiusura={onChiudi}
+      childrenDopo={(
+        <div role="status" style={{ color: GRIGIO_SCURO, fontSize: 12, lineHeight: 1.35, marginTop: 10, minHeight: 49 }}>
+          {dataPronta
+            ? `Salvare nel diario del ${formattaData(dataPronta)}? Altri dati segnati nel diario di questa data saranno sovrascritti. Tocca di nuovo lo stesso giorno per salvare.`
+            : 'Tocca un giorno per preparare il salvataggio. Altri dati segnati nel diario di quella data saranno sovrascritti.'}
+        </div>
+      )}
     />
   );
 }
@@ -200,9 +223,9 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
         </ConfermaCentrale>
       )}
       {daEliminare !== null && (
-        <ConfermaCentrale
+        <ConfermaEliminaCentrale
           titolo="Eliminare la giornata?"
-          testoConferma="Elimina"
+          sottotitolo="Sarà eliminata definitivamente."
           onAnnulla={() => setDaEliminare(null)}
           onConferma={() => { const indice = daEliminare; setDaEliminare(null); onElimina(indice); }}
         />

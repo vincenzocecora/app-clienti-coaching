@@ -69,8 +69,8 @@ assert.ok(css.includes('.fascia-check-contatti{anchor-name:--fascia-check-contat
 assert.ok(css.includes('body:has(.menu-cliente)>footer{position:relative;z-index:1;background:transparent}'), 'contatti trasparenti sul radiale unico');
 assert.ok(css.includes('body:has(.menu-cliente)::after{content:"";position:fixed;top:anchor(--fascia-check-contatti top);left:0;right:0;bottom:0;z-index:0;pointer-events:none;background-color:#4d0000;background-image:var(--gradiente-bordeaux)}'), 'unico radiale continuo da prossimo check a contatti fino a fondo schermo');
 assert.ok(!css.includes('box-shadow:0 calc(100vmax'), 'vecchio bordeaux pieno con ombra solida eliminato');
-assert.ok(css.includes('body:has(.menu-cliente)>footer,body:has(.menu-cliente)>footer a{color:rgba(255,255,255,.75)!important}'), 'contatti in chiaro sul bordeaux');
-assert.ok(css.includes('body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}'), 'loghi contatti in chiaro sul bordeaux');
+assert.ok(css.includes('body:has(.menu-cliente)>footer,body:has(.menu-cliente)>footer a{color:#D8D8D8!important}'), 'contatti #D8D8D8 sul bordeaux (Punto 23)');
+assert.ok(css.includes('body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}'), 'loghi contatti #D8D8D8 sul bordeaux (Punto 23)');
 assert.ok(!css.includes('.menu-contenuto') && !css.includes('.menu-prossimo'), 'regole MENÙ fisso/no-scroll eliminate');
 assert.ok(!css.includes('max(220px,42dvh)'), 'ampio padding scrollabile PR #540 rimosso');
 assert.ok(css.includes('body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}'), 'parte bianca/grigia sotto la fascia');

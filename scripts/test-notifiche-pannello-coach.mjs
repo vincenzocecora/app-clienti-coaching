@@ -20,16 +20,17 @@ assert.equal(
 );
 assert.ok(!coach.includes("background: 'var(--bordeaux)', color: '#fff'"), 'niente notifiche bordeaux');
 
-// Badge nuovi (cliente e macro feedback) grigio chiaro/nero.
+// Badge nuovi (cliente e macro feedback): pillola bordeaux
+// unica Punto 24, niente vecchie pillole grigie inline.
 assert.equal(
-  (coach.match(/background: '#F2F2F2', color: '#000', borderRadius: 999/g) || []).length,
+  (coach.match(/<BadgeConteggio numero=/g) || []).length,
   2,
-  'badge nuovi pill grigio ruolo/nero audit B3/B5',
+  'badge nuovi conteggio unico Punto 24',
 );
+assert.ok(!coach.includes("background: '#F2F2F2', color: '#000', borderRadius: 999"), 'vecchie pillole grigie eliminate Punto 24');
 
 // Anteprime sotto il nome grigio chiaro/nero, evidenziazione bordeaux.
-assert.ok(coach.includes("background: '#F2F2F2', border: '1px solid #D8D8D8', color: '#000'"));
-assert.ok(coach.includes('<TestoMessaggioChat testo={n.testo} coloreEvidenziazione="#4d0000" />'));
+assert.ok(coach.includes('<BollaChat key={n.id} proprio={false} testo={n.testo} data={n.data} />'), 'anteprime bolla altro unica Punto 6');
 assert.ok(!coach.includes("background: '#6b0f0f'"), 'anteprime non più bordeaux');
 
 // Chat pannello coach: fondo contenitore #F2F2F2, messaggi cliente
@@ -37,9 +38,7 @@ assert.ok(!coach.includes("background: '#6b0f0f'"), 'anteprime non più bordeaux
 // bordeaux con evidenziazioni bianche grassetto e data/annulla #D8D8D8.
 // Nessun colore fuori sistema nella chat.
 assert.ok(coach.includes("background: '#F2F2F2', border: '1px solid #D8D8D8', borderRadius: 10, padding: 8"), 'fondo chat grigio tenue sistema');
-assert.ok(coach.includes("background: msg.lato === 'coach' ? GRADIENTE_BORDEAUX : '#D8D8D8'"), 'messaggi cliente grigio sistema distinto dal fondo');
-assert.ok(coach.includes("coloreEvidenziazione={msg.lato === 'coach' ? '#fff' : '#4d0000'}"), 'evidenziazioni coach bianche sistema');
-assert.ok(coach.includes("color: msg.lato === 'coach' ? '#D8D8D8' : '#555'"), 'data/annulla chat grigi sistema');
+assert.ok(coach.includes("proprio={msg.lato === 'coach'}"), 'chat coach speculare componente unico Punto 6');
 assert.ok(!coach.includes('#ffd9d9') && !coach.includes('rgba(255,255,255,.7)'), 'niente colori fuori sistema in chat coach');
 
 // Pesata non letta grigio chiaro/nero.
@@ -50,10 +49,10 @@ assert.ok(!coach.includes('#fff8e1'), 'pesata non più giallina');
 // riquadro a destra; conferma eliminazione sul posto.
 assert.ok(coach.includes("padding: '2px 4px', borderRadius: 6, fontSize: 12, lineHeight: 1.2"), 'riga pesata sottile carattere piccolo');
 assert.ok(coach.includes('aria-label="Elimina pesata"'), 'X elimina pesata');
-assert.ok(coach.includes("background: 'none', border: 'none', padding: '0 2px', cursor: 'pointer', fontSize: 15"), 'X senza riquadro');
+assert.ok(coach.includes('<TastoX aria-label="Elimina pesata"'), 'X pesata componente unico riga 15 bordeaux senza riquadro (Punto 20)');
 assert.ok(!coach.includes('onClick={() => setConfermaEliminaPesata(k.id)}>Elimina</button>'), 'niente tasto Elimina pesata');
-assert.ok(coach.includes('onClick={() => eliminaPesata(k.id)}'), 'conferma elimina sul posto');
-assert.ok(coach.includes('>Conferma elimina</button>'), 'conferma sul posto invariata');
+assert.ok(coach.includes('<ConfermaEliminaRiga onElimina={() => eliminaPesata(k.id)}'), 'pesata: Elimina/Annulla riga unica');
+assert.ok(!coach.includes('>Conferma elimina</button>'), 'niente Conferma elimina in pesi/macro feedback');
 
 // Apertura: chat/note lette; chiusura: tutto il resto, pesi inclusi.
 // Persistenza dispositivo + server, macro visti su localStorage.
