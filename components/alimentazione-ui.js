@@ -160,8 +160,8 @@ export const stileBoxTotali = {
   color: '#000',
 };
 
-export function BoxTotali({ style, fisso = false, children }) {
-  return <div data-elemento-fisso={fisso ? '1' : undefined} style={{ ...stileBoxTotali, ...style }}>{children}</div>;
+export function BoxTotali({ style, children }) {
+  return <div style={{ ...stileBoxTotali, ...style }}>{children}</div>;
 }
 
 // A14 — riga macro ON/OFF unica Generatore unico: bordo 1px
@@ -624,9 +624,11 @@ export function OverlayPagina({ ariaLabel, onIndietro, clienteNome, dataScheda, 
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}
-      className="schermata-intera"
       style={{
+        position: 'fixed',
+        inset: 0,
         zIndex: 120,
+        overflowY: 'auto',
         background: GRADIENTE_ARGENTO,
         backgroundColor: '#fff',
       }}

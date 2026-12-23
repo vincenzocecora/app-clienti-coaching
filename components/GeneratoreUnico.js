@@ -548,7 +548,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     modalitaRef.current = 'manuale';
     setModalita('manuale');
     salvaGiorno(nuoviPasti, rigaSalvata);
-    document.querySelector('.schermata-intera')?.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const dataCorrente = dataDaIso(dataSelezionata);
@@ -801,7 +801,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       </SezioneAlimentazione>
 
       <BoxTotali
-        fisso
         style={{
           position: 'sticky',
           top: 50,

@@ -40,9 +40,6 @@ export default function TransizionePagina() {
   // ripristina la posizione salvata per quella route e si salva solo
   // sotto la sua chiave, mai sotto quella della pagina precedente.
   useEffect(() => {
-    // Scorre solo l'interno del guscio (main.container), la
-    // pagina fuori e' bloccata: posizione salvata/ripristinata li'.
-    const guscio = () => document.querySelector('main.container');
     const chiave = 'posizione-scroll:' + window.location.pathname + window.location.search;
     let frameRipristino = 0;
     try {
@@ -51,7 +48,7 @@ export default function TransizionePagina() {
       if (y > 0) {
         // Un solo ripristino immediato: niente salti fantasma ritardati
         // mentre la nuova pagina è già visibile e utilizzabile.
-        frameRipristino = requestAnimationFrame(() => { const g = guscio(); if (g) g.scrollTop = y; });
+        frameRipristino = requestAnimationFrame(() => window.scrollTo(0, y));
       }
     } catch (e) {}
     const fermaRipristino = () => {
@@ -63,18 +60,18 @@ export default function TransizionePagina() {
       if (frameSalvataggio) return;
       frameSalvataggio = requestAnimationFrame(() => {
         frameSalvataggio = 0;
-        try { const g = guscio(); sessionStorage.setItem(chiave, String(g ? g.scrollTop : 0)); } catch (e) {}
+        try { sessionStorage.setItem(chiave, String(window.scrollY)); } catch (e) {}
       });
     };
-    const salvaSubito = () => { try { const g = guscio(); sessionStorage.setItem(chiave, String(g ? g.scrollTop : 0)); } catch (e) {} };
-    window.addEventListener('scroll', salvaScroll, { passive: true, capture: true });
+    const salvaSubito = () => { try { sessionStorage.setItem(chiave, String(window.scrollY)); } catch (e) {} };
+    window.addEventListener('scroll', salvaScroll, { passive: true });
     window.addEventListener('touchmove', fermaRipristino, { passive: true });
     window.addEventListener('wheel', fermaRipristino, { passive: true });
     window.addEventListener('beforeunload', salvaSubito);
     return () => {
       fermaRipristino();
       if (frameSalvataggio) cancelAnimationFrame(frameSalvataggio);
-      window.removeEventListener('scroll', salvaScroll, { capture: true });
+      window.removeEventListener('scroll', salvaScroll);
       window.removeEventListener('touchmove', fermaRipristino);
       window.removeEventListener('wheel', fermaRipristino);
       window.removeEventListener('beforeunload', salvaSubito);
