@@ -144,7 +144,7 @@ export default function Registrati() {
         <div className="login-card">
           <h1>Registrazione ricevuta</h1>
           <p>Il tuo account è in attesa di approvazione da parte del coach. Appena ti approva potrai accedere con email e password.</p>
-          <p style={{ textAlign: 'center', marginTop: 18 }}><Link href="/login" className="torna-shell">Torna ad Home</Link></p>
+          <p style={{ textAlign: 'center', marginTop: 18 }}><Link href="/login" data-indietro="1" className="torna-shell">Torna ad Home</Link></p>
         </div>
         <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
       </div>
@@ -184,7 +184,7 @@ export default function Registrati() {
         <button type="submit" data-bounce="1" className="btn" disabled={caricamento}>{caricamento ? 'Registrazione…' : 'Registrati'}</button>
       </form>
       <p className="testo-sfumato-login testo-sfumato-login-centrato" style={{ margin: '14px 0 0' }}>Hai già un account? <Link href="/login">Accedi</Link>.</p>
-      <p style={{ textAlign: 'center', marginTop: 18 }}><Link href="/login" className="torna-shell">Torna ad Home</Link></p>
+      <p style={{ textAlign: 'center', marginTop: 18 }}><Link href="/login" data-indietro="1" className="torna-shell">Torna ad Home</Link></p>
       </div>
       <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
     </div>

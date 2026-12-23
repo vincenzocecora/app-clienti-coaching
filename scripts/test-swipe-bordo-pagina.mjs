@@ -1,40 +1,82 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { bordoSwipePagina, daBloccareSwipeBordo } from '../lib/swipe-bordo-pagina.js';
-const L=390;
-// Bordi e blocco gesto nativo (entrambi i bordi, niente fantasma,
-// nessuna azione al rilascio: navigazione solo con i tasti)
-assert.equal(bordoSwipePagina(24,L),'sinistro');
-assert.equal(bordoSwipePagina(25,L),null);
-assert.equal(bordoSwipePagina(366,L),'destro');
-assert.equal(bordoSwipePagina(365,L),null);
-assert.equal(daBloccareSwipeBordo({inizioX:5,inizioY:400,x:9,y:401,larghezza:L}),true);
-assert.equal(daBloccareSwipeBordo({inizioX:385,inizioY:400,x:381,y:399,larghezza:L}),true);
-assert.equal(daBloccareSwipeBordo({inizioX:5,inizioY:400,x:60,y:400,larghezza:L,scorrimentoInternoPossibile:true}),false);
-assert.equal(daBloccareSwipeBordo({inizioX:100,inizioY:400,x:220,y:400,larghezza:L}),false);
-assert.equal(daBloccareSwipeBordo({inizioX:5,inizioY:400,x:0,y:400,larghezza:L}),false);
-assert.equal(daBloccareSwipeBordo({inizioX:5,inizioY:400,x:9,y:520,larghezza:L}),false);
-assert.equal(daBloccareSwipeBordo({inizioX:5,inizioY:400,x:7,y:401,larghezza:L}),false);
-// Codice: swipe pagina e pila eliminati, nessuna regola residua
-const radice=new URL('../',import.meta.url); const leggi=p=>readFileSync(new URL(p,radice),'utf8');
-const t=leggi('components/TransizionePagina.js');
+import {
+  avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo,
+  diametroRotellaIndietro, progressoRotellaIndietro,
+  puntoNonRitornoRotellaIndietro,
+  RESISTENZA_ROTELLA_INDIETRO, SOGLIA_ROTELLA_INDIETRO,
+} from '../lib/swipe-bordo-pagina.js';
+const L = 390;
+// Bordi e blocco gesto nativo (entrambi i bordi, niente fantasma)
+assert.equal(bordoSwipePagina(24, L), 'sinistro');
+assert.equal(bordoSwipePagina(25, L), null);
+assert.equal(bordoSwipePagina(366, L), 'destro');
+assert.equal(bordoSwipePagina(365, L), null);
+assert.equal(daBloccareSwipeBordo({ inizioX: 5, inizioY: 400, x: 9, y: 401, larghezza: L }), true);
+assert.equal(daBloccareSwipeBordo({ inizioX: 385, inizioY: 400, x: 381, y: 399, larghezza: L }), true);
+assert.equal(daBloccareSwipeBordo({ inizioX: 5, inizioY: 400, x: 60, y: 400, larghezza: L, scorrimentoInternoPossibile: true }), false);
+assert.equal(daBloccareSwipeBordo({ inizioX: 100, inizioY: 400, x: 220, y: 400, larghezza: L }), false);
+assert.equal(daBloccareSwipeBordo({ inizioX: 5, inizioY: 400, x: 0, y: 400, larghezza: L }), false);
+assert.equal(daBloccareSwipeBordo({ inizioX: 5, inizioY: 400, x: 9, y: 520, larghezza: L }), false);
+// Rotella indietro: resistenza maggiore del refresh (segue a
+// 0,38 contro 0,5; punto di non ritorno a 150px contro 70px)
+assert.ok(RESISTENZA_ROTELLA_INDIETRO < 0.5);
+assert.ok(SOGLIA_ROTELLA_INDIETRO > 70 * 2);
+assert.equal(progressoRotellaIndietro(0, 0), 0);
+assert.equal(progressoRotellaIndietro(2, 0), 0);
+assert.equal(progressoRotellaIndietro(75, 80), 0);
+assert.equal(progressoRotellaIndietro(-75, 0), 0);
+assert.equal(progressoRotellaIndietro(75, 10), 0.5);
+assert.equal(progressoRotellaIndietro(149, 0) < 1, true);
+assert.equal(puntoNonRitornoRotellaIndietro(149, 0), false);
+assert.equal(puntoNonRitornoRotellaIndietro(150, 0), true);
+assert.equal(progressoRotellaIndietro(300, 0), 1);
+assert.equal(avanzamentoRotellaIndietro(100), 38);
+assert.equal(avanzamentoRotellaIndietro(300), 57);
+assert.equal(avanzamentoRotellaIndietro(-10), 0);
+// Più viene tirata, più si fa grande: 26px -> 56px
+assert.equal(diametroRotellaIndietro(0), 26);
+assert.equal(diametroRotellaIndietro(0.5), 41);
+assert.equal(diametroRotellaIndietro(1), 56);
+assert.ok(diametroRotellaIndietro(0.25) < diametroRotellaIndietro(0.75));
+// Codice: rotella nel gestore unico, esegue il tasto Indietro
+// esistente marcato data-indietro, nessuna pila/sovrapposizione
+const radice = new URL('../', import.meta.url);
+const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
+const t = leggi('components/TransizionePagina.js');
 assert.ok(t.includes("document.addEventListener('touchmove', muovi, { passive: false, capture: true })"));
-assert.ok(t.includes('scorrimentoInternoPossibile')||t.includes('internoPossibile'));
+assert.ok(t.includes('data-indietro="1"'));
+assert.ok(t.includes('bersaglio.click()'));
+assert.ok(t.includes('puntoNonRitornoRotellaIndietro'));
+assert.ok(t.includes('diametroRotellaIndietro'));
+assert.ok(t.includes("background: '#fff'"));
+assert.ok(t.includes("border: scattata ? '2px solid #4d0000' : '1px solid #ddd'"));
 assert.ok(!t.includes('swipeIndietroConfermato'));
 assert.ok(!t.includes('passoIndietroPila'));
 assert.ok(!t.includes('pila-navigazione'));
-assert.ok(!t.includes('pila-url-cambiato'));
 assert.ok(!t.includes('data-overlay-pagina'));
-assert.ok(!t.includes('inScorrimentoOrizzontale'));
-const lib=leggi('lib/swipe-bordo-pagina.js');
+const lib = leggi('lib/swipe-bordo-pagina.js');
 assert.ok(!lib.includes('registraUrlInPila'));
 assert.ok(!lib.includes('seminaPilaNavigazione'));
-assert.ok(!leggi('app/cliente/page.js').includes('pila-'));
-assert.ok(!leggi('app/cliente/scheda/[id]/page.js').includes('pila-'));
-assert.ok(!leggi('components/alimentazione-ui.js').includes('data-indietro-overlay'));
 assert.ok(leggi('app/globals.css').includes('html,body{overscroll-behavior:none}'));
+// Tasti Indietro esistenti marcati, nessuna nuova navigazione
+for (const [file, attesi] of [
+  ['app/cliente/page.js', 1],
+  ['app/cliente/scheda/[id]/page.js', 2],
+  ['components/AlimentazioneUnica.js', 2],
+  ['components/alimentazione-ui.js', 1],
+  ['app/coach/scheda/[id]/page.js', 2],
+  ['app/info/page.js', 1],
+  ['app/registrati/page.js', 2],
+  ['app/privacy/page.js', 1],
+  ['components/VisualizzatorePdf.js', 1],
+]) {
+  assert.equal(leggi(file).split('data-indietro="1"').length - 1, attesi, file);
+}
 // Altri swipe approvati intatti
 assert.ok(leggi('lib/swipe-mese-calendario.js').includes('SOGLIA_SWIPE_MESE = 55'));
 assert.ok(leggi('components/SwipeElimina.js').includes('touchAction'));
 assert.ok(leggi('components/PullRefresh.js').includes('ricaricaPaginaDopoSalvataggi'));
-console.log('swipe pagina eliminato, navigazione solo tasti ok');
+assert.ok(t.includes('data-no-pull-refresh'));
+assert.ok(t.includes('data-popup-centrale'));
+console.log('rotella indietro resistenza punto non ritorno ok');

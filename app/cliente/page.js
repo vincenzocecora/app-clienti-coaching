@@ -432,7 +432,7 @@ export default function Cliente() {
         <FiligranaLogo />
         <div style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
-          <button type="button" onClick={() => apriVista('menu')} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+          <button type="button" data-indietro="1" onClick={() => apriVista('menu')} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
         </div>
         <div style={{ maxWidth: 400, margin: '0 auto', padding: '12px 12px 24px', position: 'relative', zIndex: 1 }}>

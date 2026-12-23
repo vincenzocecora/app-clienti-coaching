@@ -54,7 +54,7 @@ for (const [nome, pagina, classe] of [['registrati', registrati, 'pagina-registr
 assert.ok(registrati.includes('className="riga-sesso-shell"'), 'M/F riga propria');
 assert.ok(css.includes('.pagina-login input[type="radio"]') && css.includes('accent-color: #fff'), 'M/F accento chiaro');
 assert.ok(registrati.includes('Hai già un account? <Link href="/login">Accedi</Link>'), 'registrati mantiene link Accedi');
-assert.ok(privacy.includes('<a href="/registrati" className="torna-shell">Torna indietro</a>'), 'privacy Torna resta /registrati');
+assert.ok(privacy.includes('<a href="/registrati" data-indietro="1" className="torna-shell">Torna indietro</a>'), 'privacy Torna resta /registrati');
 assert.ok(registrati.includes('Registrazione ricevuta') && registrati.includes('pagina-registrati'), 'stato fatto in shell');
 assert.ok(footer.includes("pathname === '/registrati' || pathname === '/privacy'"), 'footer esclude registrati/privacy');
 assert.ok(css.includes('.pagina-login .login-card h1 { font-size: 19px; font-weight: 800;'), 'titolo shell 19/800');
