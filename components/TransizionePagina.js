@@ -1,8 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { bordoSwipePagina, daBloccareSwipeBordo, passoIndietroPila, registraUrlInPila, swipeIndietroConfermato } from '../lib/swipe-bordo-pagina';
-import { salvaPrimaDiLasciare } from '../lib/refresh-pagina';
+import { bordoSwipePagina, daBloccareSwipeBordo } from '../lib/swipe-bordo-pagina';
 
 // Unico gestore bounce dell'app: stessa classe .tasto-bounce e stessa
 // durata per ogni tasto, senza ritardare azione o cambio pagina.
@@ -25,81 +24,6 @@ export default function TransizionePagina() {
   const router = useRouter();
   const routerRef = useRef(router);
   routerRef.current = router;
-
-  // Pila di navigazione unica, tutte le sezioni: ogni apertura
-  // (route o sezione nell'indirizzo ?vista=/?sezione=) crea un
-  // gradino, ogni ritorno tronca fino al gradino precedente,
-  // fino alla HOME. Vive in sessionStorage: refresh e ricarica
-  // non la perdono, chiusura app sì (si riparte dalla radice).
-  const pilaRef = useRef(null);
-  const indietroInCorsoRef = useRef(false);
-  const leggiPila = () => {
-    if (pilaRef.current) return pilaRef.current;
-    try {
-      const salvata = JSON.parse(sessionStorage.getItem('pila-navigazione') || '[]');
-      pilaRef.current = Array.isArray(salvata) ? salvata : [];
-    } catch (e) { pilaRef.current = []; }
-    return pilaRef.current;
-  };
-  const scriviPila = (pila) => {
-    pilaRef.current = pila;
-    try { sessionStorage.setItem('pila-navigazione', JSON.stringify(pila)); } catch (e) {}
-  };
-  const registraCorrente = () => {
-    const url = window.location.pathname + window.location.search;
-    scriviPila(registraUrlInPila(leggiPila(), url));
-  };
-  const registraRef = useRef(registraCorrente);
-  registraRef.current = registraCorrente;
-
-  // Osserva ogni cambio di indirizzo: route Next (pathname),
-  // sezioni che scrivono l'indirizzo con replaceState e avvisano
-  // con 'pila-url-cambiato', eventuale indietro nativo residuo.
-  useEffect(() => { registraRef.current(); }, [pathname]);
-  useEffect(() => {
-    const registra = () => registraRef.current();
-    window.addEventListener('pila-url-cambiato', registra);
-    window.addEventListener('popstate', registra);
-    return () => {
-      window.removeEventListener('pila-url-cambiato', registra);
-      window.removeEventListener('popstate', registra);
-    };
-  }, []);
-
-  // Un passo indietro nella pila, istantaneo e senza schermate
-  // sovrapposte: prima salva le modifiche in attesa (stessa
-  // regola del refresh), poi mostra il gradino precedente.
-  // Overlay a tutto schermo (Report/Database/Crea): l'indietro
-  // chiude solo l'overlay. Pop-up centrale aperto: niente
-  // navigazione sotto il pop-up.
-  const tornaIndietroPila = async () => {
-    if (indietroInCorsoRef.current) return;
-    const overlay = document.querySelector('[data-overlay-pagina="1"]');
-    if (overlay) {
-      const tasto = overlay.querySelector('[data-indietro-overlay="1"]');
-      if (tasto) tasto.click();
-      return;
-    }
-    if (document.querySelector('[data-popup-centrale="1"], .popup-centrale')) return;
-    const passo = passoIndietroPila(leggiPila());
-    if (!passo) return;
-    indietroInCorsoRef.current = true;
-    try {
-      await salvaPrimaDiLasciare();
-      scriviPila(passo.pila);
-      const percorsoPrecedente = passo.url.split('?')[0];
-      if (percorsoPrecedente !== window.location.pathname) {
-        routerRef.current.replace(passo.url);
-      } else {
-        window.history.replaceState(null, '', passo.url);
-        window.dispatchEvent(new Event('pila-navigazione'));
-      }
-    } finally {
-      indietroInCorsoRef.current = false;
-    }
-  };
-  const indietroRef = useRef(tornaIndietroPila);
-  indietroRef.current = tornaIndietroPila;
 
   // Posizione di scroll legata alla route corrente: a ogni cambio di
   // pagina (anche navigazione interna Next, senza ricaricare) si
@@ -144,14 +68,13 @@ export default function TransizionePagina() {
     };
   }, [pathname]);
 
-  // Swipe indietro sistemato sulla pila: cattura immediata del
-  // primo movimento orizzontale dal bordo, prima che il telefono
+  // Swipe cambio pagina eliminato: cattura immediata del primo
+  // movimento orizzontale dal bordo, prima che il telefono
   // trascini la schermata precedente (niente fantasma/ordine
-  // sbagliato); al rilascio, se il gesto dal bordo sinistro è
-  // confermato, un passo indietro nella pila. Bordo destro:
-  // gesto nativo bloccato, nessuna azione (niente avanti).
-  // Restano liberi tap, verticale, pull-refresh e ogni swipe
-  // interno che può davvero scorrere in quel verso.
+  // sbagliato). Nessuna azione al rilascio: dal bordo non si
+  // cambia pagina in nessun verso, navigazione solo con i
+  // tasti. Restano liberi tap, verticale, pull-refresh e ogni
+  // swipe interno che può davvero scorrere in quel verso.
   useEffect(() => {
     let inizio = null;
     const contenitoreOrizzontale = (el) => {
@@ -165,16 +88,15 @@ export default function TransizionePagina() {
       }
       return null;
     };
-    const internoPossibile = (dx, gesto = inizio) => {
-      const c = gesto && gesto.contenitore;
+    const internoPossibile = (dx) => {
+      const c = inizio && inizio.contenitore;
       return !!c && (dx > 0 ? c.scrollLeft > 0 : c.scrollLeft < c.scrollWidth - c.clientWidth - 1);
     };
     const partenza = (e) => {
       if (e.touches.length !== 1) { inizio = null; return; }
       const t = e.touches[0];
-      const suCampo = !!(e.target.closest && e.target.closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer]'));
       inizio = bordoSwipePagina(t.clientX, window.innerWidth)
-        ? { x: t.clientX, y: t.clientY, tempo: performance.now(), contenitore: contenitoreOrizzontale(e.target), suCampo }
+        ? { x: t.clientX, y: t.clientY, contenitore: contenitoreOrizzontale(e.target) }
         : null;
     };
     const muovi = (e) => {
@@ -186,31 +108,13 @@ export default function TransizionePagina() {
         e.stopPropagation();
       }
     };
-    const fine = (e) => {
-      const partenzaGesto = inizio;
-      inizio = null;
-      if (!partenzaGesto || partenzaGesto.suCampo || !e.changedTouches.length) return;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - partenzaGesto.x;
-      if (internoPossibile(dx, partenzaGesto)) return;
-      if (swipeIndietroConfermato({
-        inizioX: partenzaGesto.x,
-        inizioY: partenzaGesto.y,
-        x: t.clientX,
-        y: t.clientY,
-        larghezza: window.innerWidth,
-        durataMs: performance.now() - partenzaGesto.tempo,
-      })) indietroRef.current();
-    };
     const annulla = () => { inizio = null; };
     document.addEventListener('touchstart', partenza, { passive: true, capture: true });
     document.addEventListener('touchmove', muovi, { passive: false, capture: true });
-    document.addEventListener('touchend', fine, { passive: true, capture: true });
     document.addEventListener('touchcancel', annulla, { passive: true, capture: true });
     return () => {
       document.removeEventListener('touchstart', partenza, true);
       document.removeEventListener('touchmove', muovi, true);
-      document.removeEventListener('touchend', fine, true);
       document.removeEventListener('touchcancel', annulla, true);
     };
   }, []);

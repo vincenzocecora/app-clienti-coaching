@@ -131,9 +131,6 @@ export default function Cliente() {
     if (['peso', 'generatore', 'calcolatrice', 'consigli'].includes(nome)) url.searchParams.set('vista', nome);
     else url.searchParams.delete('vista');
     window.history.replaceState(null, '', url);
-    // Ogni apertura/chiusura di sezione aggiorna la pila di
-    // navigazione unica (swipe indietro gradino per gradino).
-    window.dispatchEvent(new Event('pila-url-cambiato'));
   };
   useEffect(() => {
     const sincronizzaVista = () => {
@@ -141,10 +138,8 @@ export default function Cliente() {
       setVista(['peso', 'generatore', 'calcolatrice', 'consigli'].includes(vistaUrl) ? vistaUrl : 'menu');
     };
     sincronizzaVista();
-    window.addEventListener('pila-navigazione', sincronizzaVista);
     window.addEventListener('popstate', sincronizzaVista);
     return () => {
-      window.removeEventListener('pila-navigazione', sincronizzaVista);
       window.removeEventListener('popstate', sincronizzaVista);
     };
   }, []);

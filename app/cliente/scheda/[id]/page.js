@@ -56,9 +56,6 @@ export default function SchedaCliente() {
     if (nome) url.searchParams.set('sezione', nome);
     else url.searchParams.delete('sezione');
     window.history.replaceState(null, '', url);
-    // Ogni apertura/chiusura di sezione aggiorna la pila di
-    // navigazione unica (swipe indietro gradino per gradino).
-    window.dispatchEvent(new Event('pila-url-cambiato'));
   };
   useEffect(() => {
     const sincronizzaSezione = () => {
@@ -69,10 +66,8 @@ export default function SchedaCliente() {
       setSezione(['dati', 'macro', 'allenamento'].includes(nome) ? nome : null);
     };
     sincronizzaSezione();
-    window.addEventListener('pila-navigazione', sincronizzaSezione);
     window.addEventListener('popstate', sincronizzaSezione);
     return () => {
-      window.removeEventListener('pila-navigazione', sincronizzaSezione);
       window.removeEventListener('popstate', sincronizzaSezione);
     };
   }, []);
