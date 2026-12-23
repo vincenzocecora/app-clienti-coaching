@@ -180,43 +180,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [animazioneGiorni, setAnimazioneGiorni] = useState(false);
   const [nuovoAlimento, setNuovoAlimento] = useState({ nome: '', c: '', p: '', g: '' });
   const [erroreCreazione, setErroreCreazione] = useState('');
-  // TOTALE GIORNATA fisso in basso e sempre visibile: fuori dal
-  // flusso, ancorato al bordo inferiore (sopra la tastiera quando
-  // è aperta). Lo spazio in fondo alla pagina segue la sua altezza
-  // reale, così SALVA e GIORNATE SALVATE restano raggiungibili.
-  const totaleGiornataRef = useRef(null);
-  const [altezzaTotaleGiornata, setAltezzaTotaleGiornata] = useState(112);
-  useEffettoLayout(() => {
-    const totale = totaleGiornataRef.current;
-    if (!totale) return undefined;
-    const aggiorna = () => {
-      const viewport = window.visualViewport;
-      const tastiera = viewport
-        ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
-        : 0;
-      totale.style.bottom = tastiera > 1
-        ? `${Math.round(tastiera) + 8}px`
-        : 'calc(8px + env(safe-area-inset-bottom))';
-      setAltezzaTotaleGiornata((prec) => {
-        const altezza = Math.ceil(totale.getBoundingClientRect().height);
-        return altezza && altezza !== prec ? altezza : prec;
-      });
-    };
-    aggiorna();
-    const osservatore = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(aggiorna) : null;
-    osservatore?.observe(totale);
-    window.visualViewport?.addEventListener('resize', aggiorna);
-    window.visualViewport?.addEventListener('scroll', aggiorna);
-    window.addEventListener('resize', aggiorna);
-    window.addEventListener('orientationchange', aggiorna);
-    return () => {
-      osservatore?.disconnect();
-      window.visualViewport?.removeEventListener('resize', aggiorna);
-      window.visualViewport?.removeEventListener('scroll', aggiorna);
-      window.removeEventListener('resize', aggiorna);
-      window.removeEventListener('orientationchange', aggiorna);
-    };
-  }, []);
 
   // I dati del Generatore unico restano sempre: il diario è unico per
   // cliente e condiviso tra tutte le programmazioni; giornata
@@ -836,21 +799,12 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
       </SezioneAlimentazione>
 
-      <div
-        ref={totaleGiornataRef}
-        style={{
-          position: 'fixed',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          bottom: 'calc(8px + env(safe-area-inset-bottom))',
-          width: 'calc(100% - 24px)',
-          maxWidth: 936,
-          zIndex: 4,
-        }}
-      >
       <BoxTotali
         style={{
-          margin: 0,
+          position: 'sticky',
+          top: 50,
+          zIndex: 4,
+          marginBottom: 8,
           background: GRADIENTE,
           color: '#fff',
         }}
@@ -878,7 +832,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
           </>
         )}
       </BoxTotali>
-      </div>
 
       {pasti.map((pasto, indicePasto) => {
         const aperto = !!aperti[indicePasto];
@@ -998,7 +951,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         onSalvaDiario={onSalvaDiario}
         style={{ marginTop: 8 }}
       />
-      <div aria-hidden="true" style={{ height: altezzaTotaleGiornata + 16 }} />
       {diarioCorrenteAperto && (
         <PopupSalvaDiario
           giornata={giornataCorrente()}
