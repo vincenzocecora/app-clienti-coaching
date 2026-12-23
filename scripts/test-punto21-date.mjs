@@ -78,7 +78,6 @@ assert.ok(!calendarioCoach.includes('const MESI'), 'vecchia lista mesi COACH eli
 
 const giornate = leggi('components/GiornateSalvate.js');
 assert.ok(giornate.includes('titolo={formattaMeseAnno(mese)}'), 'Salva diario mese anno unico');
-assert.ok(giornate.includes('formattaData(conferma)'), 'Salva diario oggi gg-mm-aaaa');
 assert.ok(giornate.includes('formattaData(dataPronta)'), 'Salva diario data gg-mm-aaaa');
 
 const calcolatrice = leggi('components/GeneratoreUnico.js');

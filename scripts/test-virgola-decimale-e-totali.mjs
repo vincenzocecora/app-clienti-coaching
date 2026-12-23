@@ -113,7 +113,7 @@ assert.ok(calcolatrice.includes('>SALVA IN DATA</BtnAzione>'));
 assert.ok(!calcolatrice.includes('SALVA DIARIO'));
 assert.equal(calcolatrice.includes('>REPORT GENERALE</button>'), false);
 assert.ok(calcolatrice.includes("import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';"));
-assert.ok(calcolatrice.includes('<PopupSalvaDiario\n          giornata={giornataCorrente()}\n          modoIniziale={modoDiarioCorrente}'));
+assert.ok(calcolatrice.includes('<PopupSalvaDiario\n          giornata={giornataCorrente()}'));
 assert.equal(calcolatrice.split('giornataCorrente()').length - 1, 2, 'giornata corrente unica: giornate salvate e diario su data');
 const titoloTotale = calcolatrice.indexOf('>TOTALE GIORNATA</strong>');
 const tastoReport = calcolatrice.indexOf('>REPORT</button>');

@@ -14,7 +14,7 @@ assert.ok(css.includes('[data-popup-centrale="1"] > * { max-height: calc(100dvh 
 assert.ok(!leggi('components/CalendarioCoach.js').includes('popupData'), 'calendario coach senza pop-up cambia data');
 for (const [file, uso] of [
   ['components/ConfermaCentrale.js', 'useBloccoScrollPopupCentrale()'],
-  ['components/GiornateSalvate.js', 'useBloccoScrollPopupCentrale(Boolean(mese))'],
+  ['components/GiornateSalvate.js', 'useBloccoScrollPopupCentrale(true)'],
   ['components/CampanellaNotifiche.js', 'useBloccoScrollPopupCentrale(richiestaAperta)'],
   ['app/coach/scheda/[id]/page.js', 'useBloccoScrollPopupCentrale(Boolean(popUpInvia))'],
 ]) {
