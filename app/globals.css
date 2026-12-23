@@ -173,7 +173,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    position: sticky si blocca se un antenato ha overflow nascosto: su telefono
    serve overflow-x: clip (non crea un contenitore di scorrimento), con hidden
    solo come ripiego per i browser vecchi. */
-.barra-fissa { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-viewport-visivo)); z-index: 55; background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+.barra-fissa { position: sticky; top: env(safe-area-inset-top); z-index: 55; background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
 .btn { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.
@@ -462,7 +462,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 /* Riga alta HOME: gli !important restano perché la stessa regola
    copre il tasto campanella (intoccabile, fondo inline proprio):
    senza, la campanella cambierebbe fondo. */
-.home-trasparente>div>div:first-child{position:sticky!important;top:var(--spostamento-viewport-visivo)!important;z-index:120!important;background-color:transparent!important;background-image:none!important;padding:6px 0!important}
+.home-trasparente>div>div:first-child{position:sticky!important;top:0!important;z-index:120!important;background-color:transparent!important;background-image:none!important;padding:6px 0!important}
 .home-trasparente>div>div:first-child button:not([data-popup-centrale="1"] *,.popup-centrale *){background:var(--gradiente-bordeaux)!important}
 .home-trasparente a[href="/info"]{background:var(--gradiente-bordeaux)!important}
 /* Fondo pagina unico: gradiente chiaro fisso su html/body e strato
@@ -591,7 +591,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    lati. padding-bottom pari al vecchio margine inferiore del
    numero in attesa (azzerato qui sotto): a riposo le distanze
    restano identiche, resto invariato. */
-.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top) + var(--spostamento-viewport-visivo));z-index:54;padding-bottom:10px}
+.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));z-index:54;padding-bottom:10px}
 .ricerca-cliente-fissa::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background-image: var(--gradiente-argento);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none}
 .ricerca-cliente-fissa .etichetta{margin-bottom:0}
 
@@ -696,18 +696,19 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
 .timer-allenamento-finito > span { color: inherit !important; }
 
 /* Barre bloccate con tastiera, regola unica (Vincenzo
-   2026-12-23, ovunque ci sia compilazione): le barre superiori
-   sticky inline delle sezioni (Indietro Alimentazione, MENÙ/
-   scheda, peso, overlay Report/Database/Crea) e il TOTALE
-   GIORNATA del Generatore sommano lo spostamento della
-   viewport visiva al proprio top, così con tastierino/tastiera
-   aperti restano agganciate al bordo visibile e non scorrono
-   su. Pannello COACH, editor, ricerca cliente, riga alta HOME,
-   pila avvisi, pop-up centrali e timer usano le stesse
-   variabili nelle loro regole qui sopra; nessuna barra ha una
-   regola propria diversa. */
-[data-barra-superiore="1"]:not(.barra-fissa) { top: var(--spostamento-viewport-visivo) !important; }
-[data-barra-bloccata="1"] { top: calc(50px + var(--spostamento-viewport-visivo)) !important; }
+   2026-12-23, ovunque ci sia compilazione): le barre sticky
+   (Indietro Alimentazione, MENÙ/scheda, peso, overlay Report/
+   Database/Crea, TOTALE GIORNATA Generatore, pannello COACH,
+   editor, ricerca cliente, riga alta HOME) si agganciano da
+   sole al bordo visibile del proprio contenitore di
+   scorrimento: il loro top NON somma lo spostamento della
+   viewport visiva, altrimenti resta un vuoto sopra la barra
+   pari allo spostamento (campo ricerca). Solo gli elementi
+   fixed (schermata, login, pila avvisi, pop-up centrali,
+   timer, striscia superiore) sommano lo spostamento nelle
+   loro regole qui sopra. */
+[data-barra-superiore="1"]:not(.barra-fissa) { top: 0 !important; }
+[data-barra-bloccata="1"] { top: 50px !important; }
 /* Schermata ferma con tastiera (Vincenzo 2026-12-23): la
    tastiera scorre su, la schermata resta ferma. Le schermate a
    tutto schermo con compilazione (Generatore/Consigli, scheda/
