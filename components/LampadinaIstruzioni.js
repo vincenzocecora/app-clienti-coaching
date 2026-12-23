@@ -30,7 +30,7 @@ const ISTRUZIONI = {
     sezioni: [
       ['SETTIMANA E PROGRAMMA', 'Con SELEZIONA SETTIMANA scegli la settimana. Sotto trovi PROGRAMMA A, B, C… con Attivazione e Defaticamento quando presenti.'],
       ['COME LEGGERE LA TABELLA', 'Esercizio · Set · Rep · Rec · Kg · Rep chiuse · Tecnica. Set, Rep, Rec e Tecnica sono le indicazioni del coach; Kg e Rep chiuse li segni tu per la settimana selezionata.'],
-      ['SEGNARE CARICHI E REP', 'Tocca Kg o Rep chiuse e scrivi il valore. Il numero grigio chiaro è il suggerimento della settimana precedente. Tutto si salva istantaneamente da solo: “Salvataggio… → Salvato”.'],
+      ['SEGNARE CARICHI E REP', 'Tocca Kg o Rep chiuse e scrivi il valore. Il numero grigio chiaro è il suggerimento della settimana precedente. Tutto si salva istantaneamente da solo.'],
       ['TIMER RECUPERO', 'Nella barra in alto imposta minuti e secondi con le rotelle, premi play per partire, pausa per fermare e reset per azzerare. A fine recupero suona l’avviso.'],
       ['NOTE E PROGRAMMA PRECEDENTE', 'In Note generali appunti ciò che vuoi, con riferimento alla settimana. La P si trova solo sulla prima settimana del nuovo programma: tienila premuta per vedere i programmi precedenti; rilascia per chiudere. I testi lunghi si scorrono col dito.'],
     ],

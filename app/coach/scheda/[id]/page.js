@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente } from '../../../../lib/auth';
-import { salvaCache, leggiCache, accoda, schedaInCodaOffline } from '../../../../lib/offline';
+import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
 import { nuovaSchedaVuota, pulisciScheda, formattaData, programmiSenzaCarichi, ordinaSchedePerDataProgrammazione } from '../../../../lib/scheda';
 import { dataIsoValida } from '../../../../lib/calendario-coach';
 import { dataDaIso } from '../../../../lib/date-orari';
@@ -23,15 +23,15 @@ import { aggiornaStoricoTargetMacro, dataProgrammazioneIso } from '../../../../l
 import { mostraAvviso, mostraAvvisoOfflineUnaVolta, mostraErrore, riarmaAvvisoOffline } from '../../../../lib/avvisi';
 import { traduciErrore } from '../../../../lib/errori';
 import { CaricamentoPagina, testoTastoInAzione } from '../../../../components/Caricamento';
-import { RITARDO_AUTOSAVE_MS, TESTO_SALVATO_TELEFONO, TESTO_SALVATAGGIO_IN_CORSO, TESTO_SALVATO } from '../../../../lib/salvataggio-automatico';
+import { RITARDO_AUTOSAVE_MS } from '../../../../lib/salvataggio-automatico';
 
 export default function EditorScheda() {
   const params = useParams();
   const router = useRouter();
   const [dati, setDati] = useState(null);
-  const [salvataggio, setSalvataggioStato] = useState('');
-  // Stato salvataggio in barra; errori/offline nella pila avvisi fissa.
-  const setSalvataggio = (testo, tipo) => { if (tipo) mostraAvviso(testo, tipo); else setSalvataggioStato(testo); };
+  // Nessuna scritta Salvataggio/Salvato: autosave silenzioso,
+  // solo errori/offline nella pila avvisi fissa.
+  const setSalvataggio = (testo, tipo) => { if (tipo) mostraAvviso(testo, tipo); };
   const [errore, setErrore] = useState('');
   const [modificato, setModificato] = useState(false);
   const [anteprimaClienteVisibile, setAnteprimaClienteVisibile] = useState(false);
@@ -99,22 +99,6 @@ export default function EditorScheda() {
   useEffect(() => { datiRef.current = dati; }, [dati]);
   const modificatoRef = useRef(false);
   useEffect(() => { modificatoRef.current = modificato; }, [modificato]);
-  // Punto 17: barra mai ferma/vuota — «Salvato sul telefono»
-  // finché questa scheda è in coda offline, «Salvato» appena la
-  // sincronizzazione la svuota. Vale anche riaprendo l'editor.
-  useEffect(() => {
-    const aggiorna = () => setSalvataggioStato((prev) => (schedaInCodaOffline(params.id)
-      ? TESTO_SALVATO_TELEFONO
-      : (prev === TESTO_SALVATO_TELEFONO ? TESTO_SALVATO : prev)));
-    aggiorna();
-    window.addEventListener('offline-coda', aggiorna);
-    window.addEventListener('offline-sincronizzato', aggiorna);
-    return () => {
-      window.removeEventListener('offline-coda', aggiorna);
-      window.removeEventListener('offline-sincronizzato', aggiorna);
-    };
-  }, [params.id]);
-
   useEffect(() => {
     sessioneCorrente().then(async ({ user, profile }) => {
       if (!profile || profile.ruolo !== 'coach') { router.replace('/login'); return; }
@@ -167,7 +151,6 @@ export default function EditorScheda() {
   const eseguiSalvataggio = async () => {
     const snapshot = datiRef.current;
     if (!snapshot) return false;
-    setSalvataggio(TESTO_SALVATAGGIO_IN_CORSO);
     const pulita = pulisciScheda(snapshot);
     // Storico target macro: confronto con le righe già salvate
     // (server se leggibile, altrimenti base locale/offline). Il
@@ -248,7 +231,6 @@ export default function EditorScheda() {
             .delete()
             .eq('cliente_id', clienteIdRef.current);
           if (erroreCalendario) {
-            setSalvataggioStato(TESTO_SALVATO);
             setSalvataggio('Scheda salvata, calendario non sincronizzato. Riprova Salva.', 'errore');
             setModificato(true);
             return false;
@@ -258,13 +240,11 @@ export default function EditorScheda() {
       }
     }
     if (error) {
-      setSalvataggioStato(TESTO_SALVATO_TELEFONO);
       mostraAvvisoOfflineUnaVolta();
       if (datiRef.current === snapshot) setModificato(false); else setModificato(true);
       return false;
     }
     riarmaAvvisoOffline();
-    setSalvataggio(TESTO_SALVATO);
     // Non fare setDati(pulita): la pulizia toglie le righe vuote e
     // una riga appena aggiunta sparirebbe dall'editor. Lo stato
     // locale resta com'è; solo il dato salvato è pulito.
@@ -484,7 +464,6 @@ export default function EditorScheda() {
         <PulsanteRefresh variante="editor" />
         <TastoIndietro variante="editor" onClick={tornaAlPannello} />
         <button className="btn secondario" onClick={() => window.print()}>exp</button>
-        <span className="etichetta">{salvataggio}</span>
       </div>
       <div className="no-stampa">
         <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} programmiPrecedenti={programmiPrecedenti} onEliminaProgrammazione={() => setConfermaEliminaProgrammazione(true)} />

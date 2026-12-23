@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { salvaCache, leggiCache, accoda, schedaInCodaOffline } from '../lib/offline';
+import { salvaCache, leggiCache, accoda } from '../lib/offline';
 import { pulisciScheda, formattaData } from '../lib/scheda';
 import { nuovaMetaDiario, revisioneDiario, snapshotTargetMacro, stessoValore } from '../lib/diario-condiviso';
 import { adottaCopiaServer, propagazioneNecessaria } from '../lib/revisioni-condivise';
@@ -37,7 +37,7 @@ import Tendina from './Tendina';
 import StatoVuoto from './StatoVuoto';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { mostraAvviso, mostraAvvisoOfflineUnaVolta, riarmaAvvisoOffline } from '../lib/avvisi';
-import { RITARDO_AUTOSAVE_MS, TESTO_SALVATO_TELEFONO, TESTO_SALVATAGGIO_IN_CORSO, TESTO_SALVATO } from '../lib/salvataggio-automatico';
+import { RITARDO_AUTOSAVE_MS } from '../lib/salvataggio-automatico';
 
 const isoOggi = () => {
   const d = new Date();
@@ -150,26 +150,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   const salvataggioInCorsoRef = useRef(null);
   const salvataggioDaRipetereRef = useRef(false);
   const timerRef = useRef(null);
-  // Stesso segnale salvataggio di editor e scheda cliente
-  // (punto 7), nella barra Indietro: «Salvataggio…» / «Salvato».
-  const [salvataggio, setSalvataggio] = useState('');
-  // Punto 17: barra mai ferma/vuota — «Salvato sul telefono»
-  // finché una scheda del cliente è in coda offline, «Salvato»
-  // appena la sincronizzazione la svuota. Avviso locale una sola
-  // volta per periodo offline (helper unico in lib/avvisi).
-  useEffect(() => {
-    const aggiorna = () => setSalvataggio((prev) => (schedaInCodaOffline(null, userId)
-      ? TESTO_SALVATO_TELEFONO
-      : (prev === TESTO_SALVATO_TELEFONO ? TESTO_SALVATO : prev)));
-    aggiorna();
-    window.addEventListener('offline-coda', aggiorna);
-    window.addEventListener('offline-sincronizzato', aggiorna);
-    return () => {
-      window.removeEventListener('offline-coda', aggiorna);
-      window.removeEventListener('offline-sincronizzato', aggiorna);
-    };
-  }, [userId]);
-
+  // Nessuna scritta Salvataggio/Salvato: autosave silenzioso.
   const applicaCondivisiLocali = (condivisi) => {
     schedeRef.current = schedeRef.current.map((x) => ({ ...x, dati: { ...(x.dati || {}), ...condivisi } }));
     const cache = leggiCache(`cliente:${userId}`);
@@ -190,7 +171,6 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   // Offline o in errore: coda offline per scheda, come prima.
   const salvaInterno = async () => {
     if (!userId) return;
-    setSalvataggio(TESTO_SALVATAGGIO_IN_CORSO);
     let inCodaOffline = false;
     const snapshotDati = datiRef.current;
     const condivisi = condivisiDaDati(snapshotDati);
@@ -267,13 +247,11 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
     // l'ultimo (il timer/ripetizione le salva subito dopo).
     if (datiRef.current === snapshotDati) sporcoRef.current = false;
     if (inCodaOffline) {
-      // In coda sul telefono e mai perse: stato in barra e avviso
+      // In coda sul telefono e mai perse: avviso
       // una sola volta per periodo offline.
-      setSalvataggio(TESTO_SALVATO_TELEFONO);
       mostraAvvisoOfflineUnaVolta();
     } else {
       riarmaAvvisoOffline();
-      setSalvataggio(TESTO_SALVATO);
     }
   };
 
@@ -409,7 +387,6 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
       <div className="no-stampa" data-barra-sezione="1" data-barra-superiore="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
         <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
         <TastoIndietro variante="barra" onClick={chiudi} />
-        {salvataggio && <span aria-live="polite" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', color: '#fff', fontSize: 11, fontWeight: 700, pointerEvents: 'none', whiteSpace: 'nowrap' }}>{salvataggio}</span>}
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
           <PulsanteRefresh variante="barra" />
           {sezione === 'generatore' && <LampadinaIstruzioni tipo="generatore" />}

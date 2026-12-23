@@ -26,6 +26,6 @@ assert.ok(scheda.includes('• Una volta segnato un carico o le rep, il file si 
 assert.ok(!scheda.includes('>Salva kg e rep chiuse</button>'), 'tasto Salva kg e rep chiuse rimosso');
 assert.ok(scheda.includes('const t = setTimeout(salva, RITARDO_AUTOSAVE_MS);'), 'autosalvataggio unico 500 ms (punto 7)');
 assert.ok(scheda.includes("window.addEventListener('prima-pull-refresh', gestisci);"), 'salvataggio prima del pull-refresh invariato');
-assert.ok(scheda.includes('{salvataggio && ('), 'stato salvataggio mostrato solo quando presente');
+assert.ok(!scheda.includes('{salvataggio}'), 'nessuna scritta Salvataggio/Salvato');
 
 console.log('test-homepage-cartella-apri-avviso-allenamento: ok');

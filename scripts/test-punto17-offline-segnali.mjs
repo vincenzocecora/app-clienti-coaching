@@ -1,9 +1,8 @@
 // Punto 17 audit anomalie: offline, tre segnali con tre compiti.
 // Pastiglia rete nella stessa pila avvisi (dopo 30 s, avvisi sotto,
 // mai sovrapposti), avviso salvataggio locale una sola volta per
-// periodo offline ovunque, barra «Salvataggio…» -> «Salvato sul
-// telefono» finché è in coda -> «Salvato» a sincronizzazione
-// riuscita. Peso/messaggio stessa formula col nome, ogni invio.
+// periodo offline ovunque, nessuna scritta Salvataggio/Salvato.
+// Peso/messaggio stessa formula col nome, ogni invio.
 // Nessun «Di nuovo online», errori veri rossi separati.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,10 +10,8 @@ import {
   TESTO_OFFLINE_MESSAGGIO_TELEFONO,
   TESTO_OFFLINE_PESO_TELEFONO,
   TESTO_OFFLINE_SALVATO_TELEFONO,
-  TESTO_SALVATO_TELEFONO,
 } from '../lib/salvataggio-automatico.js';
 
-assert.equal(TESTO_SALVATO_TELEFONO, 'Salvato sul telefono');
 assert.equal(TESTO_OFFLINE_SALVATO_TELEFONO, 'Offline: modifiche salvate sul telefono. Si sincronizzano al ritorno della rete.');
 assert.equal(TESTO_OFFLINE_PESO_TELEFONO, 'Offline: peso salvato sul telefono. Si sincronizza al ritorno della rete.');
 assert.equal(TESTO_OFFLINE_MESSAGGIO_TELEFONO, 'Offline: messaggio salvato sul telefono. Si sincronizza al ritorno della rete.');
@@ -61,17 +58,14 @@ assert.ok(!offline.includes('60px') && !offline.includes('position:'), 'vecchio 
 assert.ok(pila.includes('pastigliaOffline &&') && pila.indexOf('⚠️ Offline') < pila.indexOf('{avvisi.map'), 'pastiglia prima, avvisi sotto');
 assert.ok(!`${offline}${pila}`.includes('Di nuovo online'), 'nessun avviso Di nuovo online');
 
-// Barra uguale nelle tre schermate a modifiche continue.
+// Nessuna scritta salvataggio nelle tre schermate a modifiche continue.
 for (const [nome, sorgente] of [['editor', editor], ['cliente', cliente], ['alimentazione', alimentazione]]) {
-  assert.ok(sorgente.includes('TESTO_SALVATAGGIO_IN_CORSO'), `${nome}: Salvataggio…`);
-  assert.ok(sorgente.includes('TESTO_SALVATO_TELEFONO'), `${nome}: Salvato sul telefono in coda`);
+  assert.ok(!sorgente.includes('TESTO_SALVATAGGIO_IN_CORSO') && !sorgente.includes('TESTO_SALVATO'), `${nome}: nessuna scritta Salvataggio/Salvato`);
   assert.ok(sorgente.includes('mostraAvvisoOfflineUnaVolta()'), `${nome}: avviso una volta`);
-  assert.ok(sorgente.includes('schedaInCodaOffline('), `${nome}: stato dalla coda vera`);
-  assert.ok(sorgente.includes("'offline-sincronizzato'"), `${nome}: Salvato a sync riuscita`);
   assert.ok(sorgente.includes('riarmaAvvisoOffline()'), `${nome}: successo riarma avviso`);
   assert.ok(!sorgente.includes('TESTO_OFFLINE_SALVATO_TELEFONO'), `${nome}: vecchia formula diretta eliminata`);
 }
-assert.ok(!alimentazione.includes("setSalvataggio('')"), 'alimentazione barra mai vuota in coda');
+assert.ok(!alimentazione.includes('{salvataggio}'), 'alimentazione nessuna etichetta salvataggio');
 assert.ok(coda.includes('export function schedaInCodaOffline'), 'coda interrogabile per scheda/cliente');
 
 // Azioni singole: peso e messaggio stessa formula col nome.
