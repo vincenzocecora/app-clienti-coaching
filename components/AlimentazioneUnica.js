@@ -346,7 +346,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
         <FiligranaLogo />
         <div className="no-stampa" data-barra-sezione="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
-          <button type="button" onClick={onChiudi} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+          <button type="button" data-indietro="1" onClick={onChiudi} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
         </div>
         <div style={{ maxWidth: 420, margin: '0 auto', padding: '36px 18px 24px', position: 'relative', textAlign: 'center' }}>
@@ -364,7 +364,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
       <FiligranaLogo />
       <div className="no-stampa" data-barra-sezione="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
         <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
-        <button type="button" onClick={chiudi} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
+        <button type="button" data-indietro="1" onClick={chiudi} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
         <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
       </div>
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative' }}>

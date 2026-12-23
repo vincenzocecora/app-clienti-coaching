@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { bordoSwipePagina, daBloccareSwipeBordo } from '../lib/swipe-bordo-pagina';
+import { avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo, diametroRotellaIndietro, progressoRotellaIndietro, puntoNonRitornoRotellaIndietro } from '../lib/swipe-bordo-pagina';
 
 // Unico gestore bounce dell'app: stessa classe .tasto-bounce e stessa
 // durata per ogni tasto, senza ritardare azione o cambio pagina.
@@ -24,6 +24,11 @@ export default function TransizionePagina() {
   const router = useRouter();
   const routerRef = useRef(router);
   routerRef.current = router;
+  // Rotella indietro: null quando è nascosta, altrimenti
+  // progresso/avanzamento del tiro e altezza del dito.
+  const [rotella, setRotella] = useState(null);
+  const timerRotella = useRef(null);
+  useEffect(() => { setRotella(null); }, [pathname]);
 
   // Posizione di scroll legata alla route corrente: a ogni cambio di
   // pagina (anche navigazione interna Next, senza ricaricare) si
@@ -68,13 +73,22 @@ export default function TransizionePagina() {
     };
   }, [pathname]);
 
-  // Swipe cambio pagina eliminato: cattura immediata del primo
-  // movimento orizzontale dal bordo, prima che il telefono
-  // trascini la schermata precedente (niente fantasma/ordine
-  // sbagliato). Nessuna azione al rilascio: dal bordo non si
-  // cambia pagina in nessun verso, navigazione solo con i
-  // tasti. Restano liberi tap, verticale, pull-refresh e ogni
-  // swipe interno che può davvero scorrere in quel verso.
+  // Rotella indietro dal bordo sinistro: tirando verso destra
+  // compare la rotella bianca stile refresh, cresce con
+  // resistenza maggiore del refresh e al punto di non ritorno
+  // esegue semplicemente il tasto Indietro già presente nella
+  // schermata (marcato data-indietro="1", il più in alto se un
+  // overlay ne copre un altro). Sotto soglia rientra e la
+  // pagina resta ferma: nessuna sovrapposizione, nessuna pila.
+  // Senza tasto Indietro (HOME, login, pannello coach) e dal
+  // bordo destro resta solo il blocco del gesto nativo del
+  // telefono, catturato al primo movimento orizzontale dal
+  // bordo prima che trascini la schermata precedente. Restano
+  // liberi tap, verticale, pull-refresh e ogni swipe interno
+  // che può davvero scorrere in quel verso; mai rotella da
+  // campi, rotelle peso/timer, zone data-no-pull-refresh
+  // (swipe alimenti compreso), pop-up sul posto o centrali, e
+  // mai navigazione sotto un pop-up centrale.
   useEffect(() => {
     let inizio = null;
     const contenitoreOrizzontale = (el) => {
@@ -92,30 +106,79 @@ export default function TransizionePagina() {
       const c = inizio && inizio.contenitore;
       return !!c && (dx > 0 ? c.scrollLeft > 0 : c.scrollLeft < c.scrollWidth - c.clientWidth - 1);
     };
+    const popupCentraleAperto = () => !!document.querySelector('[data-popup-centrale="1"], .popup-centrale');
+    const tastoIndietro = () => {
+      if (popupCentraleAperto()) return null;
+      const candidati = [...document.querySelectorAll('[data-indietro="1"]')]
+        .filter((el) => !el.disabled && el.getClientRects().length > 0 && window.getComputedStyle(el).visibility !== 'hidden');
+      return candidati[candidati.length - 1] || null;
+    };
+    const nascondiRotella = (ritardo) => {
+      if (timerRotella.current) clearTimeout(timerRotella.current);
+      timerRotella.current = setTimeout(() => setRotella(null), ritardo);
+    };
+    const rientraRotella = () => {
+      setRotella((r) => (r ? { ...r, progresso: 0, avanzamento: 0, rilascio: true } : r));
+      nascondiRotella(280);
+    };
     const partenza = (e) => {
-      if (e.touches.length !== 1) { inizio = null; return; }
+      if (e.touches.length !== 1) { inizio = null; rientraRotella(); return; }
       const t = e.touches[0];
-      inizio = bordoSwipePagina(t.clientX, window.innerWidth)
-        ? { x: t.clientX, y: t.clientY, contenitore: contenitoreOrizzontale(e.target) }
-        : null;
+      const bordo = bordoSwipePagina(t.clientX, window.innerWidth);
+      if (!bordo) { inizio = null; return; }
+      const escluso = e.target.closest && e.target.closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh], [data-popup-sul-posto], [data-popup-centrale="1"], .popup-centrale');
+      inizio = {
+        x: t.clientX, y: t.clientY, bordo,
+        contenitore: contenitoreOrizzontale(e.target),
+        bersaglio: bordo === 'sinistro' && !escluso ? tastoIndietro() : null,
+        deciso: null,
+      };
     };
     const muovi = (e) => {
       if (!inizio || e.touches.length !== 1) return;
       const t = e.touches[0];
       const dx = t.clientX - inizio.x;
+      const dy = t.clientY - inizio.y;
+      if (inizio.deciso !== 'rotella' && internoPossibile(dx)) return;
+      if (inizio.bordo === 'sinistro' && inizio.bersaglio) {
+        if (!inizio.deciso) {
+          if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) { inizio.deciso = 'libero'; return; }
+          if (dx > 8 && dx > Math.abs(dy)) inizio.deciso = 'rotella';
+        }
+        if (inizio.deciso === 'rotella') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (popupCentraleAperto()) { inizio = null; rientraRotella(); return; }
+          const progresso = progressoRotellaIndietro(dx, dy);
+          setRotella({ progresso, avanzamento: avanzamentoRotellaIndietro(dx), y: inizio.y, rilascio: false });
+          if (puntoNonRitornoRotellaIndietro(dx, dy)) {
+            const bersaglio = inizio.bersaglio;
+            inizio = null;
+            nascondiRotella(200);
+            bersaglio.click();
+          }
+          return;
+        }
+      }
       if (daBloccareSwipeBordo({ inizioX: inizio.x, inizioY: inizio.y, x: t.clientX, y: t.clientY, larghezza: window.innerWidth, scorrimentoInternoPossibile: internoPossibile(dx) })) {
         e.preventDefault();
         e.stopPropagation();
       }
     };
-    const annulla = () => { inizio = null; };
+    const fine = () => {
+      if (inizio && inizio.deciso === 'rotella') rientraRotella();
+      inizio = null;
+    };
     document.addEventListener('touchstart', partenza, { passive: true, capture: true });
     document.addEventListener('touchmove', muovi, { passive: false, capture: true });
-    document.addEventListener('touchcancel', annulla, { passive: true, capture: true });
+    document.addEventListener('touchend', fine, { passive: true, capture: true });
+    document.addEventListener('touchcancel', fine, { passive: true, capture: true });
     return () => {
       document.removeEventListener('touchstart', partenza, true);
       document.removeEventListener('touchmove', muovi, true);
-      document.removeEventListener('touchcancel', annulla, true);
+      document.removeEventListener('touchend', fine, true);
+      document.removeEventListener('touchcancel', fine, true);
+      if (timerRotella.current) clearTimeout(timerRotella.current);
     };
   }, []);
 
@@ -165,5 +228,17 @@ export default function TransizionePagina() {
       timer.forEach(clearTimeout);
     };
   }, []);
-  return null;
+  if (!rotella) return null;
+  const diametro = diametroRotellaIndietro(rotella.progresso);
+  const scattata = rotella.progresso >= 1;
+  return (
+    <div aria-hidden="true" style={{ position: 'fixed', left: 0, top: rotella.y, zIndex: 210, pointerEvents: 'none', transform: `translate(${rotella.avanzamento - diametro / 2}px, -50%)`, transition: rotella.rilascio ? 'transform .25s ease' : undefined }}>
+      <div style={{ width: diametro, height: diametro, borderRadius: '50%', background: '#fff', border: scattata ? '2px solid #4d0000' : '1px solid #ddd', boxShadow: '0 2px 8px rgba(0,0,0,.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4d0000', boxSizing: 'border-box', transition: rotella.rilascio ? 'width .25s ease, height .25s ease' : undefined }}>
+        <svg width={diametro * 0.55} height={diametro * 0.55} viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M21 7 L10 18 L21 29" stroke="#4d0000" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M11 18 H29" stroke="#4d0000" strokeWidth="4" strokeLinecap="round" />
+        </svg>
+      </div>
+    </div>
+  );
 }
