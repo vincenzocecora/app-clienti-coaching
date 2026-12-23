@@ -49,6 +49,12 @@
   --movimento-ritorno: .25s;
   --movimento-flash-timer: .6s;
   --movimento-rotella-refresh: .7s;
+  /* Barre bloccate con tastiera (regola unica, Vincenzo
+     2026-12-23): spostamento/altezza della viewport visiva,
+     misurati da components/BarreBloccateTastiera.js. A
+     tastiera chiusa spostamento 0: nessuna differenza. */
+  --spostamento-viewport-visivo: 0px;
+  --altezza-viewport-visivo: 100dvh;
 }
 * { box-sizing: border-box; }
 /* L'iPhone ingrandisce i testi da solo quando si ruota in landscape: questa
@@ -167,7 +173,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    position: sticky si blocca se un antenato ha overflow nascosto: su telefono
    serve overflow-x: clip (non crea un contenitore di scorrimento), con hidden
    solo come ripiego per i browser vecchi. */
-.barra-fissa { position: sticky; top: env(safe-area-inset-top); z-index: 55; background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+.barra-fissa { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-viewport-visivo)); z-index: 55; background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
 .btn { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.
@@ -247,7 +253,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    bordo superiore (regola qui sotto). Punto 17: la pastiglia
    ⚠️ Offline sta in questa pila in prima posizione, gli avvisi
    scorrono sotto, mai sovrapposti. */
-.pila-avvisi { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 12px; right: 12px; max-width: 560px; margin: 0 auto; z-index: 600; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.pila-avvisi { position: fixed; top: calc(12px + env(safe-area-inset-top) + var(--spostamento-viewport-visivo)); left: 12px; right: 12px; max-width: 560px; margin: 0 auto; z-index: 600; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 .avviso-fisso { margin: 0; font-size: 13px; font-weight: 600; box-shadow: 0 6px 18px rgba(0,0,0,.25); animation: avviso-entra var(--movimento-ritorno) ease; }
 @keyframes avviso-entra { from { transform: translateY(-8px); } to { transform: translateY(0); } }
 .risultato-jp { background: var(--gradiente-bordeaux); color: #fff; border-radius: 8px; padding: 9px 11px; margin-top: 11px; }
@@ -329,7 +335,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    viene proprio reso (FooterContatti). Ruoli APP COACHING, misure
    invariate: shell .login-sottotitolo 13px, MENÙ
    .ruolo-app-coaching-menu 11px/800 (inline in scheda cliente). */
-.pagina-login { position: fixed; inset: 0; z-index: 100; overflow-y: auto; background-color: #4d0000; background-image: var(--gradiente-bordeaux-verticale); padding: 28px 18px 24px; }
+.pagina-login { position: fixed; left: 0; right: 0; top: var(--spostamento-viewport-visivo); height: var(--altezza-viewport-visivo); z-index: 100; overflow-y: auto; background-color: #4d0000; background-image: var(--gradiente-bordeaux-verticale); padding: 28px 18px 24px; }
 .pagina-login .login-logo { width: 190px; max-width: 60%; height: auto; display: block; margin: 0 auto 14px; }
 .pagina-login .login-titolo { color: #fff; font-weight: 700; letter-spacing: 2px; font-size: 11px; line-height: 1.3; text-align: center; white-space: nowrap; }
 .pagina-login .login-sottotitolo { color: #fff; font-size: 13px; margin-top: 6px; text-align: center; }
@@ -456,7 +462,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 /* Riga alta HOME: gli !important restano perché la stessa regola
    copre il tasto campanella (intoccabile, fondo inline proprio):
    senza, la campanella cambierebbe fondo. */
-.home-trasparente>div>div:first-child{position:sticky!important;top:0!important;z-index:120!important;background-color:transparent!important;background-image:none!important;padding:6px 0!important}
+.home-trasparente>div>div:first-child{position:sticky!important;top:var(--spostamento-viewport-visivo)!important;z-index:120!important;background-color:transparent!important;background-image:none!important;padding:6px 0!important}
 .home-trasparente>div>div:first-child button:not([data-popup-centrale="1"] *,.popup-centrale *){background:var(--gradiente-bordeaux)!important}
 .home-trasparente a[href="/info"]{background:var(--gradiente-bordeaux)!important}
 /* Fondo pagina unico: gradiente chiaro fisso su html/body e strato
@@ -492,7 +498,7 @@ body,body *{touch-action:pan-y}
 .slide-info-zoom,.slide-info-zoom *{touch-action:none}
 html,body{overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}
-.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}
+.striscia-superiore{position:fixed;top:var(--spostamento-viewport-visivo);left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}
 /* Tutte le pagine dell'app: abbassando la pagina scrollando,
    sopra continua il bordeaux colore barra (#4d0000, uguale a
    barra di stato), niente zona bianca sotto la barra di stato.
@@ -585,7 +591,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    lati. padding-bottom pari al vecchio margine inferiore del
    numero in attesa (azzerato qui sotto): a riposo le distanze
    restano identiche, resto invariato. */
-.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));z-index:54;padding-bottom:10px}
+.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top) + var(--spostamento-viewport-visivo));z-index:54;padding-bottom:10px}
 .ricerca-cliente-fissa::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background-image: var(--gradiente-argento);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none}
 .ricerca-cliente-fissa .etichetta{margin-bottom:0}
 
@@ -638,12 +644,12 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    Nella HOME il bianco globale esclude già tutto il sottoalbero
    centrale. Nessuna regola globale sui dialog, nessun bounce
    sui tasti dentro i pop-up. */
-.popup-centrale { position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 20px; overscroll-behavior: none; }
+.popup-centrale { position: fixed; left: 0; right: 0; top: var(--spostamento-viewport-visivo); height: var(--altezza-viewport-visivo); z-index: 300; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 20px; overscroll-behavior: none; }
 /* Scroll pop-up centrali, vecchi e futuri: pagina dietro bloccata
    (hook unico), scorre solo l'interno del riquadro centrale, mai
    oltre lo schermo e senza trascinare la pagina al limite. */
 [data-popup-centrale="1"] { overscroll-behavior: none; }
-[data-popup-centrale="1"] > * { max-height: calc(100dvh - 36px); overflow-y: auto; overscroll-behavior: contain; }
+[data-popup-centrale="1"] > * { max-height: calc(var(--altezza-viewport-visivo) - 36px); overflow-y: auto; overscroll-behavior: contain; }
 .popup-centrale-riquadro { background-color: #fff; background-image: var(--gradiente-argento); border: none; border-radius: 16px; padding: 20px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,.32); }
 .popup-centrale-titolo { font-size: 18px; font-weight: 800; color: #000; }
 .popup-centrale-sottotitolo { font-size: 12px; color: var(--grigio-attenuato); margin-top: 8px; }
@@ -680,11 +686,34 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
 /* Pop-up timer fuori programmazione: bordo superiore o inferiore
    dell'app, senza riferimento ad alcuna barra. Swipe giù/su sul
    pop-up lo sposta; altezza fissa 40px, margine 6px dal bordo. */
-.timer-allenamento-popup { top: calc(env(safe-area-inset-top) + 6px); transition: top var(--movimento-ritorno) ease; }
-.timer-allenamento-popup-basso { top: calc(100vh - 46px - env(safe-area-inset-bottom)); top: calc(100dvh - 46px - env(safe-area-inset-bottom)); }
+.timer-allenamento-popup { top: calc(env(safe-area-inset-top) + 6px + var(--spostamento-viewport-visivo)); transition: top var(--movimento-ritorno) ease; }
+.timer-allenamento-popup-basso { top: calc(var(--spostamento-viewport-visivo) + var(--altezza-viewport-visivo) - 46px - env(safe-area-inset-bottom)); }
 
 /* Timer Allenamento finito: flash bordeaux/bianco finché non si
    ferma/resetta, sia normale in programmazione sia pop-up fuori. */
 @keyframes timer-allenamento-flash { 0%, 100% { background: var(--gradiente-bordeaux); color: #fff; } 50% { background: #fff; color: #4d0000; } }
 .timer-allenamento-finito { animation: timer-allenamento-flash var(--movimento-flash-timer) ease-in-out infinite; }
 .timer-allenamento-finito > span { color: inherit !important; }
+
+/* Barre bloccate con tastiera, regola unica (Vincenzo
+   2026-12-23, ovunque ci sia compilazione): le barre superiori
+   sticky inline delle sezioni (Indietro Alimentazione, MENÙ/
+   scheda, peso, overlay Report/Database/Crea) e il TOTALE
+   GIORNATA del Generatore sommano lo spostamento della
+   viewport visiva al proprio top, così con tastierino/tastiera
+   aperti restano agganciate al bordo visibile e non scorrono
+   su. Pannello COACH, editor, ricerca cliente, riga alta HOME,
+   pila avvisi, pop-up centrali e timer usano le stesse
+   variabili nelle loro regole qui sopra; nessuna barra ha una
+   regola propria diversa. */
+[data-barra-superiore="1"]:not(.barra-fissa) { top: var(--spostamento-viewport-visivo) !important; }
+[data-barra-bloccata="1"] { top: calc(50px + var(--spostamento-viewport-visivo)) !important; }
+/* Schermata ferma con tastiera (Vincenzo 2026-12-23): la
+   tastiera scorre su, la schermata resta ferma. Le schermate a
+   tutto schermo con compilazione (Generatore/Consigli, scheda/
+   MENÙ, peso, HOME, overlay Report/Database/Crea; login dalla
+   sua regola) si agganciano alla viewport visiva sopra la
+   tastiera: top e altezza seguono le variabili uniche, lo
+   scorrimento interno mostra il campo senza trascinare su
+   barre e schermata. A tastiera chiusa identiche a prima. */
+.schermata-bloccata-tastiera { top: var(--spostamento-viewport-visivo) !important; height: var(--altezza-viewport-visivo) !important; bottom: auto !important; }

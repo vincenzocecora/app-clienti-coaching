@@ -438,7 +438,7 @@ export default function Cliente() {
     const variazione = pesi.length >= 2 ? attuale - pesi[pesi.length - 2].peso : null;
     const fmtVar = (v) => `${v > 0 ? '+' : ''}${formattaNumero(v, 1)}`;
     return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
+      <div className="schermata-bloccata-tastiera" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
         <div data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
@@ -483,7 +483,7 @@ export default function Cliente() {
 
   // Menu principale: pagina bordeaux con logo grande e tre sezioni.
   return (
-    <div className="home-trasparente" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'transparent', backgroundColor: '#4d0000', padding: '18px 14px 24px' }}>
+    <div className="home-trasparente schermata-bloccata-tastiera" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'transparent', backgroundColor: '#4d0000', padding: '18px 14px 24px' }}>
       <div style={{ maxWidth: 400, margin: '0 auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <a href="/info" style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 14px', fontSize: 12, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>INFO</a>

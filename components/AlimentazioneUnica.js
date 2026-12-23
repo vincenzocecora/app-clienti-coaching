@@ -386,7 +386,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   // programmazione).
   if (sezione !== 'consigli' && senzaProgrammazioneCliente(schede)) {
     return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
+      <div className="schermata-bloccata-tastiera" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
         <div className="no-stampa" data-barra-sezione="1" data-barra-superiore="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
@@ -404,7 +404,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
+    <div className="schermata-bloccata-tastiera" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
       <FiligranaLogo />
       <div className="no-stampa" data-barra-sezione="1" data-barra-superiore="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
         <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />

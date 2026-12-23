@@ -1,0 +1,57 @@
+'use client';
+
+import { useEffect } from 'react';
+
+// Regola unica barre bloccate con tastiera (Vincenzo 2026-12-23):
+// ovunque ci sia un campo di compilazione, le barre che restano
+// bloccate (barra superiore sezioni, pannello COACH, editor,
+// ricerca cliente, riga alta HOME, TOTALE GIORNATA Generatore)
+// devono restare sempre visibili e non scorrere su quando si
+// apre tastierino/tastiera.
+//
+// Causa: su iPhone la tastiera non ridimensiona il layout, sposta
+// la viewport visiva (visualViewport.offsetTop > 0): sticky e
+// fixed restano ancorati al layout e finiscono sopra lo schermo
+// visibile. Qui si misura quello spostamento e lo si pubblica
+// nelle variabili CSS uniche --spostamento-viewport-visivo /
+// --altezza-viewport-visivo (globals.css): ogni barra bloccata
+// somma lo spostamento al proprio top e resta agganciata al
+// bordo visibile, senza transform (nessun contenitore nuovo per
+// pop-up/campanella dentro le barre). A tastiera chiusa lo
+// spostamento torna 0 e tutto è identico a prima.
+export default function BarreBloccateTastiera() {
+  useEffect(() => {
+    const radice = document.documentElement;
+    let frame = 0;
+    const aggiorna = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const vv = window.visualViewport;
+        const spostamento = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+        const altezza = vv ? Math.round(vv.height) : window.innerHeight;
+        radice.style.setProperty('--spostamento-viewport-visivo', `${spostamento}px`);
+        radice.style.setProperty('--altezza-viewport-visivo', `${altezza}px`);
+      });
+    };
+    aggiorna();
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', aggiorna);
+    vv?.addEventListener('scroll', aggiorna);
+    window.addEventListener('resize', aggiorna);
+    window.addEventListener('orientationchange', aggiorna);
+    document.addEventListener('focusin', aggiorna);
+    document.addEventListener('focusout', aggiorna);
+    return () => {
+      cancelAnimationFrame(frame);
+      vv?.removeEventListener('resize', aggiorna);
+      vv?.removeEventListener('scroll', aggiorna);
+      window.removeEventListener('resize', aggiorna);
+      window.removeEventListener('orientationchange', aggiorna);
+      document.removeEventListener('focusin', aggiorna);
+      document.removeEventListener('focusout', aggiorna);
+      radice.style.removeProperty('--spostamento-viewport-visivo');
+      radice.style.removeProperty('--altezza-viewport-visivo');
+    };
+  }, []);
+  return null;
+}

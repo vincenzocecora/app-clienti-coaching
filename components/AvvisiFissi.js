@@ -30,8 +30,12 @@ function misuraTopSottoBarra() {
     const r = barra.getBoundingClientRect();
     // Solo barre ancorate in alto e visibili: una barra sotto un
     // overlay aperto o fuori schermo non detta la posizione.
+    // Con tastiera aperta la barra bloccata sta al bordo
+    // visibile: il rect è già rispetto alla viewport visiva,
+    // il top fixed va riportato in coordinate layout.
+    const spostamento = window.visualViewport ? Math.max(0, Math.round(window.visualViewport.offsetTop)) : 0;
     if (r.height > 0 && r.top <= 80 && r.bottom > 0 && r.bottom <= 240) {
-      fondoBarra = fondoBarra === null ? r.bottom : Math.max(fondoBarra, r.bottom);
+      fondoBarra = fondoBarra === null ? r.bottom + spostamento : Math.max(fondoBarra, r.bottom + spostamento);
     }
   });
   return fondoBarra === null ? null : Math.round(fondoBarra) + DISTANZA_SOTTO_BARRA_PX;
@@ -65,12 +69,16 @@ export default function AvvisiFissi() {
     window.addEventListener(EVENTO_PASTIGLIA_OFFLINE, suPastiglia);
     window.addEventListener('resize', aggiornaTop);
     window.addEventListener('orientationchange', aggiornaTop);
+    window.visualViewport?.addEventListener('resize', aggiornaTop);
+    window.visualViewport?.addEventListener('scroll', aggiornaTop);
     const timerAttivi = timer.current;
     return () => {
       window.removeEventListener(EVENTO_AVVISO, suAvviso);
       window.removeEventListener(EVENTO_PASTIGLIA_OFFLINE, suPastiglia);
       window.removeEventListener('resize', aggiornaTop);
       window.removeEventListener('orientationchange', aggiornaTop);
+      window.visualViewport?.removeEventListener('resize', aggiornaTop);
+      window.visualViewport?.removeEventListener('scroll', aggiornaTop);
       timerAttivi.forEach((t) => clearTimeout(t));
       timerAttivi.clear();
     };
