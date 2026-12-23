@@ -18,7 +18,7 @@ import { Z_POPUP_SUL_POSTO } from '../lib/popup-sul-posto';
 import { programmiPrecedentiPerTastoP } from '../lib/programma-precedente';
 import { TELEFONO_COACH, INSTAGRAM_COACH } from '../lib/contatti';
 
-// Vista in sola lettura della scheda (cliente) + stampa PDF via window.print().
+// Vista in sola lettura della scheda (cliente).
 // Le parti vuote non compaiono (regola Fase 0, punto 6).
 // Con le prop opzionali onKgChange(pi, ei, nuovoKg) e onRepChiuseChange(pi, ei, nuoveRep)
 // le colonne Kg e Rep chiuse della sezione 6 diventano input modificabili;

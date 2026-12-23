@@ -24,10 +24,11 @@ const tastoAggiungi = leggi('components/TastoAggiungi.js');
 const campoRicerca = leggi('components/CampoRicerca.js');
 const area = [generatore, calcolatrice, giornate, database, report, cercaWeb, barcode, confermaWeb];
 
-// Variabili globali con fallback (globals.css altro cantiere).
-assert.ok(ui.includes("'var(--gradiente-argento, linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%))'"), 'gradiente argento var con fallback');
-assert.ok(ui.includes("'var(--gradiente-bordeaux-verticale, linear-gradient(180deg,#4d0000 0%,#330000 100%))'"), 'gradiente bordeaux verticale var con fallback');
-assert.ok(ui.includes("'var(--bordo, #D8D8D8)'"), '--bordo con fallback #D8D8D8');
+// Gradienti: riferimento unico in lib/gradiente-bordeaux.js,
+// nessun fallback letterale duplicato.
+assert.ok(ui.includes("GRADIENTE_ARGENTO, GRADIENTE_BORDEAUX, GRADIENTE_BORDEAUX_VERTICALE } from '../lib/gradiente-bordeaux'"), 'gradienti dal riferimento unico');
+assert.ok(!ui.includes('var(--gradiente-argento,'), 'vecchio fallback argento eliminato');
+assert.ok(ui.includes("BORDO = 'var(--bordo)'"), '--bordo senza fallback duplicato');
 
 // A11: riquadro sezione bordeaux 2px, contorno pasto grigio 2px.
 assert.ok(ui.includes('border: `2px solid ${BORDEAUX}`'), 'A11 sezione bordeaux 2px');

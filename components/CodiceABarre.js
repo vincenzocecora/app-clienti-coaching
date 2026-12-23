@@ -2,14 +2,10 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { extraDaOpenFoodFacts } from '../lib/nutrienti';
+import { numeroWeb } from '../lib/numeri-non-negativi';
 import ConfermaAlimentoWeb from './ConfermaAlimentoWeb';
 import { CaricamentoRicerca } from './Caricamento';
 import { GRIGIO_SCURO, PannelloEsterno } from './alimentazione-ui';
-
-const numero = (v) => {
-  const n = parseFloat(String(v ?? '').replace(',', '.'));
-  return Number.isFinite(n) ? Math.round(n * 10) / 10 : null;
-};
 
 export function IconaCodiceABarre({ onClick, label, ariaExpanded }) {
   return (
@@ -20,7 +16,6 @@ export function IconaCodiceABarre({ onClick, label, ariaExpanded }) {
 }
 
 export default function CodiceABarre({ onUsa, aperto, setAperto }) {
-  const [codice, setCodice] = useState('');
   const [caricamento, setCaricamento] = useState(false);
   const [errore, setErrore] = useState('');
   const [scelto, setScelto] = useState(null);
@@ -53,7 +48,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
     apertoRef.current = aperto;
     if (!aperto) {
       fermaScanner();
-      setScelto(null); setErrore(''); setCodice(''); setCaricamento(false);
+      setScelto(null); setErrore(''); setCaricamento(false);
       letturaRef.current = false;
     } else {
       if (!scannerRef.current && !scelto) avviaScanner();
@@ -85,8 +80,8 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
       const nomeGenerico = (prodotto.generic_name_it || prodotto.generic_name || '').trim();
       const marca = (prodotto.brands || '').split(',')[0].trim();
       const n = prodotto.nutriments || {};
-      const kcalWeb = numero(n['energy-kcal_100g']);
-      const c = numero(n.carbohydrates_100g); const p = numero(n.proteins_100g); const g = numero(n.fat_100g);
+      const kcalWeb = numeroWeb(n['energy-kcal_100g']);
+      const c = numeroWeb(n.carbohydrates_100g); const p = numeroWeb(n.proteins_100g); const g = numeroWeb(n.fat_100g);
       const extra = extraDaOpenFoodFacts(n);
       if (!apertoRef.current) return;
       if (!nomeBase || (kcalWeb === null && c === null && p === null && g === null && !Object.keys(extra).length)) {
@@ -140,7 +135,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
       await lettore.start(
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 240, height: 110 } },
-        (testo) => { setCodice(testo); cercaCodice(testo); },
+        (testo) => { cercaCodice(testo); },
         () => {},
       );
       if (!apertoRef.current) await fermaScanner();
@@ -171,7 +166,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
                 onUsa={(alimento, salva) => {
                   const esito = onUsa(alimento, salva);
                   if (typeof esito === 'string' && esito) return esito;
-                  setAperto(false); setScelto(null); setCodice('');
+                  setAperto(false); setScelto(null);
                   return '';
                 }}
               />

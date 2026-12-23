@@ -16,20 +16,20 @@ dell'app (nome progetto/repository: App Clienti Coaching).
   verifica email e niente recupero password via email; se il cliente
   dimentica la password la reimposta il coach dal pannello.
 - **HOME cliente:** Programmazioni, Alimentazione unica (Generatore
-  Macro, Calcolatrice Macro/Diario, Consigli e Database, target macro
+  Macro MANUALE/AUTOMATICO, Consigli e Database, target macro
   della programmazione), Andamento peso e chat/feedback col coach.
 - **MENÙ scheda:** Dati, Macro & Integrazione, Allenamento (programmi
   con settimane, Kg e Rep chiuse, timer di recupero) e Prossimo check.
-  La scheda è in sola lettura per il cliente, con stampa/salvataggio
-  PDF dal browser.
+  La scheda è in sola lettura per il cliente (Kg/Rep chiuse e check
+  a parte).
 - **Pannello coach:** clienti e approvazioni, editor schede
   (crea/modifica/elimina, Cestino recuperabile), calendario COACH degli
   appuntamenti, promemoria peso, chat e check dei clienti, reimposta
   password.
 - **Alimentazione:** un solo database alimenti per cliente (voci
   generiche CREA, confezionati/barcode da Open Food Facts, alimenti
-  creati dal cliente), diario, giornate salvate condivise tra
-  Generatore e Calcolatrice e storico dei target macro.
+  creati dal cliente), diario e giornate salvate nel Generatore
+  unico e storico dei target macro.
 - **Notifiche:** campanella e push con percorsi separati per tipo
   (chat con riprove banner 3s/10s su errore transitorio, peso,
   feedback macro, registrazioni, promemoria check, promemoria peso,

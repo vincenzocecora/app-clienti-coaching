@@ -180,6 +180,30 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [animazioneGiorni, setAnimazioneGiorni] = useState(false);
   const [nuovoAlimento, setNuovoAlimento] = useState({ nome: '', c: '', p: '', g: '' });
   const [erroreCreazione, setErroreCreazione] = useState('');
+  const radiceRef = useRef(null);
+
+  // Regola TOTALE GIORNATA con tastiera: quando la tastiera fa
+  // scorrere la pagina verso l'alto, il totale non passa mai la
+  // barra superiore e non si nasconde sopra di essa. La barra resta
+  // dov'è e la pagina scorre come prima: si compensa soltanto lo
+  // spostamento della viewport visiva (visualViewport.offsetTop)
+  // nel punto in cui il totale si fissa, così resta sempre sotto
+  // la barra. Tastiera chiusa: spostamento zero, totale come prima.
+  useEffettoLayout(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return undefined;
+    const aggiorna = () => {
+      const spostamento = Math.max(0, viewport.offsetTop || 0);
+      radiceRef.current?.style.setProperty('--spostamento-tastiera-totale', `${spostamento}px`);
+    };
+    aggiorna();
+    viewport.addEventListener('resize', aggiorna);
+    viewport.addEventListener('scroll', aggiorna);
+    return () => {
+      viewport.removeEventListener('resize', aggiorna);
+      viewport.removeEventListener('scroll', aggiorna);
+    };
+  }, []);
 
   // I dati del Generatore unico restano sempre: il diario è unico per
   // cliente e condiviso tra tutte le programmazioni; giornata
@@ -197,7 +221,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     try {
       const chiaveVecchia = `calcolatrice-stato:${window.location.pathname}`;
       const grezzo = window.localStorage.getItem(`generatore-unico-stato:${chiaveStato}`)
-        || window.localStorage.getItem(`generatore-unico-stato:${chiaveStato}`)
         || window.localStorage.getItem(chiaveVecchia);
       const salvato = JSON.parse(grezzo || 'null');
       if (chiaveCondivisa && grezzo && !window.localStorage.getItem(`generatore-unico-stato:${chiaveStato}`)) {
@@ -682,7 +705,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
 
   return (
-    <div>
+    <div ref={radiceRef}>
       <SezioneAlimentazione titolo="GENERATORE MACRO">
           <div role="group" aria-label="Modalità Generatore" style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
             {[['manuale', 'MANUALE'], ['automatico', 'AUTOMATICO']].map(([valore, etichetta]) => (
@@ -803,7 +826,9 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       <BoxTotali
         style={{
           position: 'sticky',
-          top: 50,
+          // Sotto la barra superiore (50px) più lo spostamento
+          // della tastiera: mai sopra la barra, mai nascosto.
+          top: 'calc(50px + var(--spostamento-tastiera-totale, 0px))',
           zIndex: 4,
           marginBottom: 8,
           background: GRADIENTE,
@@ -941,7 +966,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
       <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
         {onSalvaGiornata && <BtnAzione data-bounce="1" onClick={() => onSalvaGiornata(giornataCorrente())} style={{ flex: 1, minWidth: 0 }}>SALVA IN GIORNATE</BtnAzione>}
-        {onSalvaDiario && <BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1, minWidth: 0 }} onClick={() => setDiarioCorrenteAperto(true)}>SALVA IN DATA</BtnAzione>}
+        {onSalvaDiario && <BtnAzione variante="secondario" data-bounce="1" style={{ flex: 1, minWidth: 0 }} onClick={() => setDiarioCorrenteAperto(true)}>SALVA IN DATA</BtnAzione>}
       </div>
       <GiornateSalvate
         giornate={dati.giornateAlimentari || []}
@@ -1063,7 +1088,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                 </BoxTotali>
                 {erroreCreazione && <div style={{ color: BORDEAUX, fontSize: 12, marginTop: 6 }}>{erroreCreazione}</div>}
                 <BtnAzione onClick={salvaAlimentoCreato} style={{ width: '100%', marginTop: 12 }}>Salva alimento</BtnAzione>
-                <div style={{ textAlign: 'center', fontSize: 12, color: GRIGIO_SCURO, marginTop: 8 }}>Resta salvato in tutte le programmazioni</div>
                 <div style={{ fontWeight: 700, fontSize: 13, margin: '16px 0 6px' }}>ALIMENTI CREATI</div>
                 {alimentiPersonalizzati.length ? (
                   <>

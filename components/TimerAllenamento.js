@@ -158,7 +158,6 @@ export function TimerAllenamentoPopup() {
     <div
       role="timer"
       aria-label={`Timer allenamento ${formattaTimer(timer.rimasti)}`}
-      data-posizione-popup-timer={basso ? 'basso' : 'alto'}
       data-no-pull-refresh="1"
       className={`no-stampa timer-allenamento-popup${basso ? ' timer-allenamento-popup-basso' : ''}${finito ? ' timer-allenamento-finito' : ''}`}
       onPointerDown={inizioGesto}

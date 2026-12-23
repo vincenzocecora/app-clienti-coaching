@@ -100,11 +100,11 @@ assert.match(lib, /export function impostaPosizionePopupTimer/);
 assert.match(lib, /posizionePopup/);
 assert.doesNotMatch(lib, /fermaTimer/);
 const scheda = fs.readFileSync(new URL('../app/cliente/scheda/[id]/page.js', import.meta.url), 'utf8');
-assert.match(scheda, /data-barra-sezione="1"/);
+assert.doesNotMatch(scheda, /data-barra-sezione/);
 // Tutte le sezioni (Dati, Macro, Allenamento): abbassando la
 // pagina, sopra Indietro/timer bordeaux continuo colore barra,
 // niente bianco; niente più regola solo Allenamento.
-assert.match(scheda, /className="no-stampa" data-barra-sezione="1"/);
+assert.match(scheda, /className="no-stampa" data-barra-superiore="1"/);
 assert.ok(scheda.includes('<span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />'), 'estensione bordeaux nella barra sezioni');
 assert.equal(scheda.includes('barra-allenamento-scroll'), false, 'vecchia regola solo Allenamento eliminata');
 assert.match(scheda, /sezione === 'allenamento' && <TimerAllenamento \/>/);

@@ -183,7 +183,6 @@ export default function CalendarioCoach({
   const [associa, setAssocia] = useState(null); // { id, testo, confermaId } nome manuale -> cliente elenco
   const [aggiunta, setAggiunta] = useState(() => vistaCalendarioInMemoria?.aggiunta || { clienteId: '', nomeManuale: '', testo: '', ora: '09:00' });
   const [elencoAperto, setElencoAperto] = useState(() => Boolean(vistaCalendarioInMemoria?.elencoAperto)); // tasto tre lineette: tutti gli utenti registrati attivi e disattivati
-  const [slideMese, setSlideMese] = useState(0); // direzione effetto slide cambio mese
   const setErrore = (testo) => mostraAvviso(testo, 'errore');
   const [salvataggio, setSalvataggio] = useState(false);
   const [adesso, setAdesso] = useState(() => new Date()); // per il nome grigio degli appuntamenti passati
@@ -299,7 +298,6 @@ export default function CalendarioCoach({
   const oggiIso = isoDaData(oggi);
 
   const cambiaMese = (delta) => {
-    setSlideMese(delta);
     // Animazione senza ricreare la griglia: il touchpad continua
     // a funzionare swipe dopo swipe senza ricliccare.
     meseAnimRef.current?.animate?.([

@@ -25,9 +25,9 @@ import { avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo, daF
 // Link esterni, nuova scheda, download, tasti modificatori e
 // ancore restano nativi, col solo bounce visivo.
 // Solo diciture di tasti senza data-bounce="1": Apri, Dati/Macro &
-// Integrazione/Allenamento e GENERATORE MACRO/CALCOLATRICE
-// MACRO/DIARIO/CONSIGLI E DATABASE entrano già dal data-bounce.
-const TESTI = ['torna ad home','andamento peso','invia peso','genera giornata','chi sono','panoramica app','esci','info','report generale','database alimenti','torna ad oggi'];
+// Integrazione/Allenamento e GENERATORE MACRO/CONSIGLI E
+// DATABASE entrano già dal data-bounce.
+const TESTI = ['torna ad home','andamento peso','invia peso','chi sono','panoramica app','esci','info','report generale','database alimenti','torna ad oggi'];
 
 export default function TransizionePagina() {
   const pathname = usePathname();

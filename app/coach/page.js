@@ -1608,16 +1608,13 @@ export default function Coach() {
         </button>
         <Tendina aperto={attiviAperti}><div style={{ marginTop: 8 }}>{clientiAttivi.map(sezioneCliente)}</div></Tendina>
       </div>
-      {true && (
-        <div className="card">
+      <div className="card">
           <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
             {disattivatiAperti ? '▾' : '▸'} Clienti disattivati ({clientiDisattivati.length})
           </button>
           <Tendina aperto={disattivatiAperti}><div style={{ marginTop: 8 }}>{clientiDisattivati.map(sezioneCliente)}</div></Tendina>
-        </div>
-      )}
-      {true && (
-        <div className="card cestino-coach">
+      </div>
+      <div className="card cestino-coach">
           <button type="button" onClick={() => setCestinoAperto(!cestinoAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
             {cestinoAperto ? '▾' : '▸'} Cestino ({schedeCestinate.length + clientiCestinati.length})
           </button>
@@ -1651,8 +1648,7 @@ export default function Coach() {
               ))}
             </div>
           </Tendina>
-        </div>
-      )}
+      </div>
       <div className="card">
         <button type="button" onClick={() => setResetAperto(!resetAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
           {resetAperto ? '▾' : '▸'} Reimposta password

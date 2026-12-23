@@ -61,7 +61,7 @@ assert.equal(rosso(senza, 0, 0), 76);
 // Viewer: gradiente invariato, geometria reale passata, cache/
 // adiacenti/resize, fallback originale, swipe/pinch invariati.
 const viewer = readFileSync(new URL('../components/VisualizzatorePdf.js', import.meta.url), 'utf8');
-assert.match(viewer, /linear-gradient\(180deg, #4d0000 0%, #330000 100%\)/);
+assert.match(viewer, /backgroundImage: 'var\(--gradiente-bordeaux-verticale\)'/);
 assert.match(viewer, /adattaFondoSlideGradiente\(imageData, geometria\)/);
 assert.match(viewer, /altezzaViewer: window\.innerHeight/);
 assert.match(viewer, /topSlide: rettArea\.top/);

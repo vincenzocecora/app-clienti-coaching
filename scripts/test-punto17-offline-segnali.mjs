@@ -66,7 +66,7 @@ for (const [nome, sorgente] of [['editor', editor], ['cliente', cliente], ['alim
   assert.ok(!sorgente.includes('TESTO_OFFLINE_SALVATO_TELEFONO'), `${nome}: vecchia formula diretta eliminata`);
 }
 assert.ok(!alimentazione.includes('{salvataggio}'), 'alimentazione nessuna etichetta salvataggio');
-assert.ok(coda.includes('export function schedaInCodaOffline'), 'coda interrogabile per scheda/cliente');
+assert.ok(!coda.includes('schedaInCodaOffline'), 'vecchia barra Salvato sul telefono eliminata');
 
 // Azioni singole: peso e messaggio stessa formula col nome.
 assert.ok(home.includes('setMessaggio(TESTO_OFFLINE_PESO_TELEFONO'), 'peso formula unica');
