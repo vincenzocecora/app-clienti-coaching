@@ -9,7 +9,6 @@ import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
 import SelezioneSettimana from './SelezioneSettimana';
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 import PopupSulPosto from './PopupSulPosto';
 import { Z_POPUP_SUL_POSTO } from '../lib/popup-sul-posto';
@@ -21,6 +20,23 @@ import { ORARI_MEZZORA } from '../lib/calendario-coach';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { programmiPrecedentiPerTastoP } from '../lib/programma-precedente';
 
+
+// Audit grafico coach (B1-B9), editor: preset MENU pop-up
+// sul posto (pennello, inverti programma) scocca unica bianca
+// bordo #D8D8D8 radius 10 padding 8 ombra unica, opzioni 32
+// padding 8 radius 6, primario gradiente bordeaux/testo
+// bianco, secondario bianco/bordeaux; eccezione dichiarata
+// pennello radius 12. Grigi ruolo #555/#888/#D8D8D8/#F2F2F2.
+// Radius 6 controlli, 8 card/celle, 10 pop-up/bolle, 999
+// pill/badge, eccezioni checkbox 3 e pennello 12; altezze
+// opzione/tasto 32, aggiungi editor 30, P 30x38; proporzioni
+// editor intatte (eccezione dichiarata barra 42/icone 32).
+// Font 13 titoli, 12 corpo, 11 secondario, 10 dettaglio, 9
+// meta; eccezioni P dinamico, lettera programma, X editor,
+// x-riga-editor. Divisore testa h4 radius 999; separatore
+// tra programmi h10 dichiarato forte. x editor bordeaux da
+// regola unica, nessun override inline.
+const STILE_POPUP_MENU_COACH = { background: '#fff', border: '1px solid #D8D8D8', borderRadius: 10, padding: 8, boxSizing: 'border-box', boxShadow: '0 8px 24px rgba(0,0,0,.25)' };
 
 // Campo data editor: tap = picker nativo di sempre; swipe
 // orizzontale sul campo = un mese avanti/indietro (stessa
@@ -87,9 +103,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
       chiudiPopUpPennello();
       return;
     }
-    const r = ev.currentTarget.getBoundingClientRect();
     if (timerPennelloRef.current) clearTimeout(timerPennelloRef.current);
-    setPopUpPennello({ pi, ei, x: r.left + window.scrollX, y: r.bottom + window.scrollY });
+    setPopUpPennello({ pi, ei, elemento: ev.currentTarget });
   };
   const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
   const set = (patch) => onChange({ ...dati, ...patch });
@@ -185,7 +200,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
   return (
     <div className="scheda-editor" onKeyDown={frecceRiquadri} onFocus={(ev) => { if (navigazioneTastieraRef.current && ['INPUT', 'TEXTAREA'].includes(ev.target.tagName)) { navigazioneTastieraRef.current = false; try { ev.target.select(); } catch { /* campo senza selezione testo */ } } }}>
       {/* Solo la striscia di separazione bordeaux, niente intestazione */}
-      <div style={{ height: 3, background: GRADIENTE_BORDEAUX, borderRadius: 2, margin: '4px 0 14px' }} />
+      <div aria-hidden="true" style={{ height: 4, background: GRADIENTE_BORDEAUX, borderRadius: 999, margin: '4px 0 14px' }} />
 
       <div className="griglia2 griglia-cliente-data-editor" style={{ marginBottom: 16 }}>
         <div>
@@ -360,12 +375,13 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           )}
           {(dati.programmi || []).map((pr, pi) => (
             <div key={pi} style={{ marginBottom: 20 }}>
+              {/* Separatore tra programmi h10: eccezione forte dichiarata, non il divisore h4. */}
               {pi > 0 && <div aria-hidden="true" style={{ height: 10, background: GRADIENTE_BORDEAUX, margin: '4px -11px 16px' }} />}
               <div className="riga-programma-settimana">
-                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={(e) => { setAncoraInverti(e.currentTarget); setPopUpInverti(popUpInverti === pi ? null : pi); }} className="titolo-programma-lettera" style={{ background: popUpInverti === pi ? GRADIENTE_BORDEAUX : 'transparent', color: popUpInverti === pi ? '#fff' : '#4d0000', border: 'none', borderRadius: 8, padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<PopupSulPosto ancora={ancoraInverti} scarto={4} stile={{ background: '#fff', border: '2px solid #4d0000', borderRadius: 10, padding: 4, boxShadow: '0 8px 24px rgba(0,0,0,.25)', display: 'flex', flexDirection: 'column' }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, border: 'none', borderRadius: 7, background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</PopupSulPosto>)}</span></h3>
+                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={(e) => { setAncoraInverti(e.currentTarget); setPopUpInverti(popUpInverti === pi ? null : pi); }} className="titolo-programma-lettera" aria-expanded={popUpInverti === pi} style={{ background: popUpInverti === pi ? '#fff' : 'transparent', color: '#4d0000', border: 'none', borderRadius: 8, boxShadow: popUpInverti === pi ? 'inset 0 0 0 1px #4d0000' : 'none', padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<PopupSulPosto contesto="coach" ancora={ancoraInverti} scarto={4} stile={{ ...STILE_POPUP_MENU_COACH, display: 'flex', flexDirection: 'column', gap: 4 }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, minHeight: 32, padding: '0 8px', border: '1px solid #D8D8D8', borderRadius: 6, background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</PopupSulPosto>)}</span></h3>
                 <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />
                 {dati.programmi.length > 1 && (
-                  <button type="button" className="x x-riga-editor" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi).map((p, k) => ({ ...p, nome: lettere[k] || `P${k + 1}` })) })} style={{ color: '#4d0000', marginLeft: 'auto', marginBottom: 9 }}>×</button>
+                  <button type="button" className="x x-riga-editor" aria-label={`Rimuovi programma ${pr.nome}`} onClick={() => set({ programmi: dati.programmi.filter((_, k) => k !== pi).map((p, k) => ({ ...p, nome: lettere[k] || `P${k + 1}` })) })} style={{ marginLeft: 'auto', marginBottom: 9 }}>×</button>
                 )}
               </div>
               {/* Colonne a sinistra di REP CHIUSE fisse come prima: REP CHIUSE
@@ -377,11 +393,11 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                 <thead><tr><th /><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th style={{ whiteSpace: 'nowrap' }}>REP CHIUSE</th><th>Tecnica</th><th /></tr></thead>
                 <tbody>
                   {(pr.esercizi || []).map((e, ei) => (
-                    <tr key={ei} style={trascinata && trascinata.pi === pi && trascinata.ei === ei ? { background: '#f3e6e6' } : undefined}>
+                    <tr key={ei} style={trascinata && trascinata.pi === pi && trascinata.ei === ei ? { background: '#F2F2F2' } : undefined}>
                       <td style={{ width: 28, textAlign: 'center', touchAction: 'none', cursor: 'grab', color: '#4d0000', fontWeight: 800, userSelect: 'none' }}
                         onPointerDown={(ev) => { ev.preventDefault(); setTrascinata({ pi, ei, y: ev.clientY }); }}
                         onPointerMove={(ev) => { if (!trascinata || trascinata.pi !== pi) return; const dy = ev.clientY - trascinata.y; if (Math.abs(dy) > 36) { const nuovo = trascinata.ei + (dy > 0 ? 1 : -1); spostaRiga(pi, trascinata.ei, nuovo); const len = (dati.programmi[pi].esercizi || []).length; if (nuovo < 0 && pi > 0) setTrascinata({ pi: pi - 1, ei: (dati.programmi[pi - 1].esercizi || []).length, y: ev.clientY }); else if (nuovo >= len && pi < dati.programmi.length - 1) setTrascinata({ pi: pi + 1, ei: 0, y: ev.clientY }); else setTrascinata({ pi, ei: Math.max(0, Math.min(nuovo, len - 1)), y: ev.clientY }); } }}
-                        onPointerUp={() => setTrascinata(null)} onPointerCancel={() => setTrascinata(null)} aria-label="Tieni premuto e sposta riga">≡</td>
+                        onPointerUp={() => setTrascinata(null)} onPointerCancel={() => setTrascinata(null)} aria-label="Tieni premuto e sposta riga"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ display: 'block', margin: '0 auto' }}><circle cx="9" cy="6" r="1.8" /><circle cx="15" cy="6" r="1.8" /><circle cx="9" cy="12" r="1.8" /><circle cx="15" cy="12" r="1.8" /><circle cx="9" cy="18" r="1.8" /><circle cx="15" cy="18" r="1.8" /></svg></td>
                       <td style={{ width: 28, textAlign: 'center', verticalAlign: 'middle' }}>
                         <button
                           type="button"
@@ -390,12 +406,12 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                           style={{
                             width: 26, height: 26, minWidth: 26, minHeight: 26, padding: 0,
                             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                            background: 'transparent',
-                            color: '#4d0000',
-                            border: 'none', boxShadow: 'none', cursor: 'pointer',
+                            background: popUpPennello?.pi === pi && popUpPennello?.ei === ei ? '#fff' : 'transparent',
+                            color: '#4d0000', borderRadius: 6,
+                            border: 'none', boxShadow: popUpPennello?.pi === pi && popUpPennello?.ei === ei ? 'inset 0 0 0 1px #4d0000' : 'none', cursor: 'pointer',
                           }}
                         >
-                          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill={popUpPennello?.pi === pi && popUpPennello?.ei === ei ? '#fff' : '#4d0000'} stroke="#4d0000" strokeWidth="1.4" strokeLinejoin="round" style={{ display: 'block', filter: 'drop-shadow(1px 1px 0 rgba(0,0,0,.35)) drop-shadow(-.5px -.5px 0 rgba(255,255,255,.5))' }}>
+                          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#4d0000" stroke="#4d0000" strokeWidth="1.4" strokeLinejoin="round" style={{ display: 'block' }}>
                             <path d="M17.2 2.6c.9.3 1.5 1.2 1.3 2.2-.3 1.7-1.7 3.2-3.6 3.9l-2.2-2.2c.7-1.9 2.2-3.3 3.9-3.8.2-.1.4-.1.6-.1z" />
                             <path d="M11.8 7.3l3 3-2.1 2.1-3-3z" />
                             <path d="M9.2 12.9l2 2-4.7 6.2c-.4.5-1.2.6-1.7.1-.5-.5-.4-1.3.1-1.7z" />
@@ -430,7 +446,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                   const baseCarattere = righe <= 6 ? 12 : righe <= 8 ? 11 : righe <= 10 ? 10 : righe <= 13 ? 9 : 8;
                   const lunghezzaMax = Math.max(34, ...vista.esercizi.map((e) => String(e.nome || '').length + String(e.tecnica || '').length * 0.8));
                   const carattere = Math.max(6, Math.floor(baseCarattere * (34 / lunghezzaMax) * 10) / 10);
-                  const cella = { padding: '1px 2px', borderBottom: '1px solid #e5e5e5', whiteSpace: 'nowrap', lineHeight: 1.05, verticalAlign: 'middle' };
+                  const cella = { padding: '1px 2px', borderBottom: '1px solid #D8D8D8', whiteSpace: 'nowrap', lineHeight: 1.05, verticalAlign: 'middle' };
                   const aperto = precedenteAperto?.pi === pi && precedenteAperto?.lettera === lettera;
                   const apri = (ev) => { ev.currentTarget.setPointerCapture?.(ev.pointerId); ev.currentTarget.dataset.xInizio = ev.clientX; const r = ev.currentTarget.getBoundingClientRect(); setPrecedenteAperto({ pi, lettera, alto: r.top, basso: window.innerHeight - r.top + 8 }); };
                   const scorri = (ev) => { const inizio = Number(ev.currentTarget.dataset.xInizio); if (!Number.isFinite(inizio)) return; const popup = document.getElementById(`popup-precedente-editor-${pi}-${lettera}`); if (popup) popup.scrollLeft = Math.max(0, inizio - ev.clientX); };
@@ -442,16 +458,16 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                         onPointerDown={apri} onPointerMove={scorri} onPointerUp={chiudi} onPointerCancel={chiudi} onContextMenu={(ev) => ev.preventDefault()}
                       ><span aria-hidden="true">P</span><span aria-hidden="true" style={{ fontSize: 9 }}>{lettera}</span></button>
                       {aperto && (
-                        <div id={`popup-precedente-editor-${pi}-${lettera}`} className="no-stampa" style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: `${precedenteAperto.basso}px`, width: 'min(99vw, 1100px)', maxHeight: `${Math.max(0, precedenteAperto.alto - 16)}px`, overflowX: 'auto', overflowY: 'hidden', zIndex: Z_POPUP_SUL_POSTO, pointerEvents: 'none', background: '#f7f7f7', color: '#000', border: '2px solid #4d0000', borderRadius: 14, boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box' }}>
+                        <div id={`popup-precedente-editor-${pi}-${lettera}`} className="no-stampa" style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: `${precedenteAperto.basso}px`, width: 'min(99vw, 1100px)', maxHeight: `${Math.max(0, precedenteAperto.alto - 16)}px`, overflowX: 'auto', overflowY: 'hidden', zIndex: Z_POPUP_SUL_POSTO, pointerEvents: 'none', background: '#F2F2F2', color: '#000', border: '2px solid #4d0000', borderRadius: 14, boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box' }}>
                           <div style={{ color: '#4d0000', fontWeight: 800, fontSize: 10, letterSpacing: '.04em', padding: '6px 10px 2px', lineHeight: 1.2, whiteSpace: 'nowrap' }}>ULTIMI KG E REP CHIUSE DELLA PROGRAMMAZIONE PRECEDENTE.</div>
                           <table style={{ width: 'max-content', minWidth: '100%', borderCollapse: 'collapse', tableLayout: 'auto', fontSize: carattere, whiteSpace: 'nowrap' }}>
                             <colgroup><col style={{ width: '27%' }} /><col style={{ width: '7%' }} /><col style={{ width: '8%' }} /><col style={{ width: '8%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '18%' }} /></colgroup>
-                            <thead><tr>{['Esercizio', 'Set', 'Rep', 'Rec', 'Kg', 'Rep chiuse', 'Tecnica'].map((h, i) => <th key={h} style={{ ...cella, textAlign: i === 0 ? 'left' : 'center', color: '#666' }}>{h}</th>)}</tr></thead>
+                            <thead><tr>{['Esercizio', 'Set', 'Rep', 'Rec', 'Kg', 'Rep chiuse', 'Tecnica'].map((h, i) => <th key={h} style={{ ...cella, textAlign: i === 0 ? 'left' : 'center', color: '#555' }}>{h}</th>)}</tr></thead>
                             <tbody>{vista.esercizi.map((e, ei) => (
                               <tr key={ei}><td style={{ ...cella, fontWeight: 700 }}>{e.nome || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.set || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.rep || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.rec || '—'}</td><td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.kg.precedente ? '#888' : '#000' }}>{e.kg.valore || '—'}</td><td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.repChiuse.precedente ? '#888' : '#000' }}>{e.repChiuse.valore || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.tecnica || '—'}</td></tr>
                             ))}</tbody>
                           </table>
-                          <div style={{ fontSize: Math.max(9, carattere - 1), color: '#666', padding: '5px 10px 7px', lineHeight: 1.25, overflowWrap: 'anywhere' }}>{(vista.noteGenerali || []).length > 0 && <> Note generali {lettera}: {vista.noteGenerali.map((n) => n.testo).filter(Boolean).join(' · ')}</>}</div>
+                          <div style={{ fontSize: Math.max(9, carattere - 1), color: '#555', padding: '5px 10px 7px', lineHeight: 1.25, overflowWrap: 'anywhere' }}>{(vista.noteGenerali || []).length > 0 && <> Note generali {lettera}: {vista.noteGenerali.map((n) => n.testo).filter(Boolean).join(' · ')}</>}</div>
                         </div>
                       )}
                     </span>
@@ -467,21 +483,18 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         </div>
       </section>
 
-      {popUpPennello && typeof document !== 'undefined' && createPortal(
-        <div
-          className="no-stampa" data-popup-sul-posto
+      {popUpPennello && (
+        <PopupSulPosto
+          contesto="coach"
+          ancora={popUpPennello.elemento}
+          scarto={4}
+          className="no-stampa"
           role="menu"
           aria-label="Copia o incolla riga esercizio"
-          style={{
-            position: 'absolute', zIndex: Z_POPUP_SUL_POSTO,
-            left: Math.max(8, Math.min(popUpPennello.x, (typeof window !== 'undefined' ? window.scrollX + window.innerWidth : 400) - 132)),
-            top: popUpPennello.y + 4,
-            width: 92, background: '#fff', border: 'none', borderRadius: 12,
-            boxShadow: '0 12px 32px rgba(0,0,0,.32)', padding: 6, boxSizing: 'border-box',
-            display: 'flex', flexDirection: 'column', gap: 6,
-          }}
+          data-popup-sul-posto
+          stile={{ ...STILE_POPUP_MENU_COACH, width: 92, borderRadius: 12, display: 'flex', flexDirection: 'column', gap: 4 }}
         >
-          <button type="button" className="btn" style={{ width: '100%', fontSize: 12, padding: '7px 4px' }} onClick={() => {
+          <button type="button" className="btn" style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 6, background: GRADIENTE_BORDEAUX, color: '#fff', fontWeight: 700 }} onClick={() => {
             const esercizio = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei] || {};
             const { nome, kg, repChiuse, settimane, ...resto } = esercizio;
             const copia = JSON.parse(JSON.stringify(resto));
@@ -489,7 +502,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
             try { window.localStorage.setItem('app-clienti-coaching-riga-esercizio-copiata', JSON.stringify(copia)); } catch { /* spazio non disponibile */ }
             chiudiPopUpPennello();
           }}>Copia</button>
-          <button type="button" className="btn btn-invertito-coach" style={{ width: '100%', fontSize: 12, padding: '7px 4px' }} disabled={!rigaCopiata} onClick={() => {
+          <button type="button" className="btn btn-invertito-coach" style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 6, background: '#fff', color: '#4d0000', fontWeight: 700 }} disabled={!rigaCopiata} onClick={() => {
             if (!rigaCopiata) return;
             const nomeAttuale = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei]?.nome || '';
             const incollata = JSON.parse(JSON.stringify(rigaCopiata));
@@ -501,7 +514,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
             });
             chiudiPopUpPennello();
           }}>Incolla</button>
-        </div>, document.body)}
+        </PopupSulPosto>
+      )}
 
       {/* 7. Tecniche selezionate */}
       <section className="sezione">
@@ -564,11 +578,11 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
           <thead><tr><th /><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th><th /></tr></thead>
           <tbody>
             {righe.map((r, i) => (
-              <tr key={i} style={trascinata && trascinata.i === i ? { background: '#f3e6e6' } : undefined}>
+              <tr key={i} style={trascinata && trascinata.i === i ? { background: '#F2F2F2' } : undefined}>
                 <td style={{ width: 28, textAlign: 'center', touchAction: 'none', cursor: 'grab', color: '#4d0000', fontWeight: 800, userSelect: 'none' }}
                   onPointerDown={(ev) => { ev.preventDefault(); setTrascinata({ i, y: ev.clientY }); }}
                   onPointerMove={(ev) => { if (!trascinata) return; const dy = ev.clientY - trascinata.y; if (Math.abs(dy) > 36) { const nuovo = trascinata.i + (dy > 0 ? 1 : -1); if (nuovo >= 0 && nuovo < righe.length) { spostaRigaSezione(sezione, trascinata.i, nuovo); setTrascinata({ i: nuovo, y: ev.clientY }); } } }}
-                  onPointerUp={() => setTrascinata(null)} onPointerCancel={() => setTrascinata(null)} aria-label="Tieni premuto e sposta riga">≡</td>
+                  onPointerUp={() => setTrascinata(null)} onPointerCancel={() => setTrascinata(null)} aria-label="Tieni premuto e sposta riga"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ display: 'block', margin: '0 auto' }}><circle cx="9" cy="6" r="1.8" /><circle cx="15" cy="6" r="1.8" /><circle cx="9" cy="12" r="1.8" /><circle cx="15" cy="12" r="1.8" /><circle cx="9" cy="18" r="1.8" /><circle cx="15" cy="18" r="1.8" /></svg></td>
                 <td>
                   {r.tipo === 'cardio' ? (
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

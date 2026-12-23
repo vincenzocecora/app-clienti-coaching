@@ -58,12 +58,12 @@ assert.equal((css.match(/\.tasto-bounce\s*\{/g) || []).length, 1, 'nessuna veloc
 // submit Registrati passano dal gestore unico.
 assert.ok(alimentazione.includes('<button type="button" data-bounce="1" onClick={() => window.dispatchEvent(new Event(\'generatore-reset\'))}'), 'Reset bounce comune in HOME Alimentazione');
 assert.ok(scheda.includes('data-bounce="1" aria-label="Vai a INFO" onClick={() => router.push(\'/info\')}'), 'titolo INFO bounce comune con router');
-assert.ok(calcolatrice.includes('<button type="button" data-bounce="1" onClick={() => onSalvaGiornata(giornataCorrente())}'), 'SALVA IN GIORNATE Calcolatrice bounce comune');
-assert.ok(calcolatrice.includes('<button type="button" data-bounce="1" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: \'10px 4px\' }} onClick={() => setModoDiarioCorrente(\'DATA\')}>SALVA DIARIO<br />SU DATA</button>'), 'SALVA DIARIO SU DATA Calcolatrice identico Generatore, bounce comune');
-assert.ok(calcolatrice.includes('<button type="button" data-bounce="1" onClick={() => setConfermaTrasferimento(true)}'), 'TRASFERISCI bounce comune');
-assert.ok(generatore.includes('<button type="button" data-bounce="1" className="btn" style={{ flex: 1, fontSize: 12, padding: \'10px 4px\' }} onClick={() => onSalvaGiornata(giornataGenerata())}>SALVA IN<br />GIORNATE</button>'), 'SALVA IN GIORNATE Generatore bounce comune');
-assert.ok(generatore.includes('<button type="button" data-bounce="1" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: \'10px 4px\' }} onClick={() => setModoDiarioCorrente(\'OGGI\')}>SALVA DIARIO<br />SU OGGI</button>'), 'SALVA DIARIO SU OGGI bounce comune');
-assert.ok(generatore.includes('<button type="button" data-bounce="1" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: \'10px 4px\' }} onClick={() => setModoDiarioCorrente(\'DATA\')}>SALVA DIARIO<br />SU DATA</button>'), 'SALVA DIARIO SU DATA bounce comune');
+assert.ok(calcolatrice.includes('<BtnAzione data-bounce="1" onClick={() => onSalvaGiornata(giornataCorrente())}'), 'SALVA IN GIORNATE Calcolatrice bounce comune');
+assert.ok(calcolatrice.includes('<BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1 }} onClick={() => setModoDiarioCorrente(\'DATA\')}>SALVA DIARIO<br />SU DATA</BtnAzione>'), 'SALVA DIARIO SU DATA Calcolatrice identico Generatore, bounce comune');
+assert.ok(calcolatrice.includes('<BtnAzione variante="trasparente" data-bounce="1" onClick={() => setConfermaTrasferimento(true)}'), 'TRASFERISCI bounce comune');
+assert.ok(generatore.includes('<BtnAzione data-bounce="1" className="btn" style={{ flex: 1 }} onClick={() => onSalvaGiornata(giornataGenerata())}>SALVA IN<br />GIORNATE</BtnAzione>'), 'SALVA IN GIORNATE Generatore bounce comune');
+assert.ok(generatore.includes('<BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1 }} onClick={() => setModoDiarioCorrente(\'OGGI\')}>SALVA DIARIO<br />SU OGGI</BtnAzione>'), 'SALVA DIARIO SU OGGI bounce comune');
+assert.ok(generatore.includes('<BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1 }} onClick={() => setModoDiarioCorrente(\'DATA\')}>SALVA DIARIO<br />SU DATA</BtnAzione>'), 'SALVA DIARIO SU DATA bounce comune');
 assert.equal((generatore.match(/data-bounce="1"/g) || []).length, 3, 'tre tasti Generatore con bounce singolo');
 assert.ok(giornateSalvate.includes('<button type="button" data-bounce="1" aria-label={`Salva diario ${etichetta.toLowerCase()}`}'), 'calendari OGGI/DATA giornate salvate bounce comune');
 assert.equal((giornateSalvate.match(/data-bounce="1"/g) || []).length, 1, 'unico template IconaDiario per OGGI/DATA in entrambe le sezioni');

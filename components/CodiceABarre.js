@@ -3,15 +3,16 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { extraDaOpenFoodFacts } from '../lib/nutrienti';
 import ConfermaAlimentoWeb from './ConfermaAlimentoWeb';
+import { GRIGIO_SCURO, PannelloEsterno } from './alimentazione-ui';
 
 const numero = (v) => {
   const n = parseFloat(String(v ?? '').replace(',', '.'));
   return Number.isFinite(n) ? Math.round(n * 10) / 10 : null;
 };
 
-export function IconaCodiceABarre({ onClick, label }) {
+export function IconaCodiceABarre({ onClick, label, ariaExpanded }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label || 'Codice a barre'} title="Codice a barre" style={{ position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)', width: 34, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}>
+    <button type="button" onClick={onClick} aria-label={label || 'Codice a barre'} aria-expanded={ariaExpanded} title="Codice a barre" style={{ position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)', width: 34, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}>
       <svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><g fill="#4d0000"><rect x="0" width="2" height="20"/><rect x="4" width="1" height="20"/><rect x="7" width="3" height="20"/><rect x="12" width="1" height="20"/><rect x="15" width="2" height="20"/><rect x="19" width="4" height="20"/><rect x="24" width="2" height="20"/></g></svg>
     </button>
   );
@@ -151,17 +152,17 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
 
   if (!aperto) return null;
   return (
-    <div ref={pannelloRef} style={{ marginTop: 5 }}>
+    <div ref={pannelloRef}>
       {aperto && (
-        <div style={{ border: '1px solid #b4b4b4', borderRadius: 8, padding: 8, marginTop: 5, background: '#e6e6e6', color: '#000' }}>
+        <PannelloEsterno>
           {scanner && (
             <div style={{ maxWidth: 340, margin: '6px auto 0' }}>
               <style>{`#${idScanner} video { height: 180px !important; object-fit: cover; } #${idScanner} img { display: none !important; }`}</style>
               <div id={idScanner} style={{ width: '100%', height: 180, borderRadius: 8, background: '#000', overflow: 'hidden' }} />
             </div>
           )}
-          {caricamento && <div style={{ fontSize: 12.5, color: '#333', marginTop: 6 }}>Ricerca prodotto…</div>}
-          {errore && <div style={{ fontSize: 12.5, color: '#333', marginTop: 6 }}>{errore}</div>}
+          {caricamento && <div style={{ fontSize: 12.5, color: GRIGIO_SCURO, marginTop: 6 }}>Ricerca prodotto…</div>}
+          {errore && <div style={{ fontSize: 12.5, color: GRIGIO_SCURO, marginTop: 6 }}>{errore}</div>}
           {scelto && (
             <div style={{ marginTop: 8 }}>
               <ConfermaAlimentoWeb
@@ -175,7 +176,7 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
               />
             </div>
           )}
-        </div>
+        </PannelloEsterno>
       )}
     </div>
   );

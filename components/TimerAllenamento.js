@@ -50,7 +50,7 @@ function RotellaTimer({ valore, valori, onChange, etichetta, bloccata = false })
   );
 }
 
-const btn = { background: '#fff', color: '#4d0000', border: 'none', borderRadius: 5, width: 30, height: 28, fontWeight: 800, cursor: 'pointer', padding: 0, flexShrink: 0 };
+const btn = { background: '#fff', color: '#4d0000', border: 'none', borderRadius: 6, width: 30, height: 28, fontWeight: 800, cursor: 'pointer', padding: 0, flexShrink: 0 };
 // In barra Allenamento play/reset sono bordeaux con contorno e
 // simboli bianchi (anteprima approvata); nel pop-up restano bianchi.
 const btnBarra = { ...btn, background: GRADIENTE_BORDEAUX, color: '#fff', border: '1.5px solid #fff', boxSizing: 'border-box' };

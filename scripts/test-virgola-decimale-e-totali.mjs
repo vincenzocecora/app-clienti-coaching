@@ -17,6 +17,7 @@ const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
 const generatore = leggi('components/GeneratoreAlimentare.js');
 const calcolatrice = leggi('components/CalcolatriceMacro.js');
 const visualizzatore = leggi('components/VisualizzatorePdf.js');
+const alimentazioneUi = leggi('components/alimentazione-ui.js');
 
 // 2 — helper unico con virgola.
 assert.equal(numeroConVirgola('150,5'), 150.5);
@@ -52,7 +53,7 @@ for (const componente of [generatore, calcolatrice]) {
   assert.equal(componente.includes('parseFloat(riga.'), false);
 }
 // Precisione Generatore invariata: totali/scarto interi.
-assert.ok(generatore.includes('formattaInteroPreciso(risultato.totali.kcal)'));
+assert.ok(generatore.includes('<ValoriKCPG valori={risultato.totali} formatta={formattaInteroPreciso} />'));
 assert.ok(generatore.includes('formattaScartoPreciso(risultato.totali.c - target.c)'));
 
 // 1 — alimenti creati: nome bianco, valori #e8d6d6, × bianca, riga bordeaux radiale.
@@ -60,50 +61,55 @@ const creati = calcolatrice.slice(calcolatrice.indexOf('ALIMENTI CREATI'));
 assert.ok(creati.includes("background: GRADIENTE,"));
 assert.ok(creati.includes("whiteSpace: 'nowrap', color: '#fff' }}>{a.nome}"));
 assert.ok(creati.includes("color: '#e8d6d6', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}"));
-assert.ok(creati.includes("color: '#fff', fontWeight: 800, cursor: 'pointer', padding: 0 }}>×"));
+assert.ok(creati.includes('<TastoX suBordeaux'), '× bianca token unico su lista creati bordeaux');
 
 // 7 — visualizzatore: verticale alto #4d0000 basso #330000, niente radiale.
 assert.equal(visualizzatore.includes('radial-gradient'), false);
 assert.equal(visualizzatore.split("background: 'linear-gradient(180deg, #4d0000 0%, #330000 100%)'").length - 1, 2);
 
-// 8 — sfumatura grigio/bianco solo interno, contorno grigio esistente.
-const sfumatura = "background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)'";
-assert.ok(generatore.includes(`${sfumatura}, border: '1px solid #b4b4b4', borderRadius: 6, padding: 9`));
+// 8/A13 — box totali unico: interno argento (var con fallback),
+// bordo totale #b4b4b4 2px, radius 8; lettere KCPG bordeaux 800.
+assert.ok(alimentazioneUi.includes("background: GRADIENTE_ARGENTO,\n  border: `2px solid ${BORDO_PASTO}`,\n  borderRadius: 8,"), 'BoxTotali argento radius 8');
+assert.ok(generatore.includes('<BoxTotali style={{ marginTop: 10, fontSize: 13 }}>'));
 const calendario = calcolatrice.slice(calcolatrice.indexOf('totaleDataCalendario'));
-// Il box del totale calendario (ancorato alla data) ha la sfumatura...
-assert.ok(calcolatrice.includes(`${sfumatura}, border: '1px solid #b4b4b4', borderRadius: 7, padding: '3px 9px', minHeight: 31, boxSizing: 'border-box', marginTop: 10 }}>\n                  <strong style={{ color: '#4d0000', fontSize: 13 }}>{formattaData(dataCalendario)}</strong>`));
-assert.ok(calendario.includes('testoValori(totaleDataCalendario)'));
-// ...mentre il box "Kcal calcolate" resta grigio pieno come prima.
-assert.equal(calcolatrice.split("background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 7").length - 1, 1);
-// Totale pasto invariato; TOTALE GIORNATA con contorno grigio.
-assert.ok(calcolatrice.includes("<strong style={{ color: '#4d0000', fontSize: 12.5 }}>Totale pasto</strong>"));
-assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)',\n          border: '1px solid #b4b4b4',"));
+assert.ok(calcolatrice.includes('<ValoriKCPG valori={totaleDataCalendario} />'), 'totale calendario lettere KCPG bordeaux');
+assert.ok(calendario.includes('formattaData(dataCalendario)'));
+// Box "Kcal calcolate" Crea: stesso BoxTotali argento.
+assert.ok(calcolatrice.includes('Kcal calcolate in automatico') && !calcolatrice.includes("background: '#e6e6e6'"));
+// Totale pasto invariato; TOTALE GIORNATA stesso BoxTotali.
+assert.ok(calcolatrice.includes('<strong style={{ color: BORDEAUX, fontSize: 12.5 }}>Totale pasto</strong>'));
+assert.ok(calcolatrice.includes('<BoxTotali\n        style={{\n          position: \'sticky\','));
 assert.equal(calcolatrice.includes("border: '2px solid transparent'"), false);
 
 // 23 — contorno grigio arrotondato intorno a ciascun pasto, riga pasto+ricerca dentro.
 const selezione = generatore.slice(generatore.indexOf('SELEZIONE ALIMENTI'), generatore.indexOf('Alimento non in lista?'));
-const contorno = selezione.indexOf('style={contornoPasto}');
+const contorno = selezione.indexOf('style={stileContornoPasto}');
 assert.ok(contorno >= 0);
-assert.ok(generatore.includes("const contornoPasto = { marginBottom: 10, border: '1px solid #b4b4b4', borderRadius: 10, padding: 6 }"));
+// A11/A12: contorno pasto grigio 2px radius 8 unico in alimentazione-ui.
+assert.ok(alimentazioneUi.includes("border: `2px solid ${BORDO_PASTO}`,\n  borderRadius: 8,\n  padding: 6,"), 'contorno pasto 2px radius 8');
 const generata = generatore.slice(generatore.indexOf('GIORNATA GENERATA'));
-assert.ok(generata.includes('style={contornoPasto}'));
-assert.ok(selezione.indexOf('{pasto}</div>') > contorno);
+assert.ok(generata.includes('style={stileContornoPasto}'));
+assert.ok(selezione.indexOf('<IntestazionePasto titolo={pasto} />') > contorno);
 assert.ok(selezione.indexOf('Cerca alimento…') > contorno);
 assert.equal(selezione.includes("border: '2px solid #4d0000', borderRadius: 10"), false);
 
 // Tabelle pasti Calcolatrice: intestazione colore Generatore, bordi grigi,
 // tasti trasparenti contorno/testo grigi, KCPG grassetto bordeaux.
-assert.ok(calcolatrice.includes("const riquadro = { border: '2px solid #b4b4b4'"));
-assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', color: '#4d0000', display: 'flex'"));
-assert.equal(calcolatrice.split("background: 'transparent',\n            color: '#666',\n            border: '2px dashed #8f8f8f'").length - 1, 2);
-assert.ok(calcolatrice.includes("const lettera = { color: '#4d0000', fontWeight: 800 }"));
-assert.equal(calcolatrice.split('<ValoriTotali valori={totalePasto} />').length - 1, 2);
+// A11: sezione Calcolatrice bordeaux 2px; pasti contorno grigio 2px.
+assert.ok(calcolatrice.includes('<SezioneAlimentazione titolo="CALCOLATRICE MACRO">'));
+assert.ok(alimentazioneUi.includes("border: `2px solid ${BORDEAUX}`,\n  borderRadius: 8,"), 'riquadro sezione bordeaux 2px');
+assert.ok(calcolatrice.includes('<IntestazionePasto'), 'intestazione pasto unica Calcolatrice');
+// A17: +Aggiungi pasto/+Crea alimento dashed trasparenti bassi, non h44.
+assert.equal(calcolatrice.split('style={stileBtnAggiungi}').length - 1, 2);
+assert.ok(alimentazioneUi.includes("border: `2px dashed ${GRIGIO_MEDIO}`"), 'dashed grigio ruolo');
+assert.ok(alimentazioneUi.includes("const lettera = { color: BORDEAUX, fontWeight: 800 }"), 'lettere KCPG bordeaux 800 uniche');
+assert.equal(calcolatrice.split('<ValoriKCPG valori={totalePasto} />').length - 1, 2);
 
 // Calcolatrice: al posto del vecchio REPORT GENERALE in basso c'è
 // SALVA DIARIO SU DATA identico al Generatore (stesso tasto e stesso
 // PopupSalvaDiario unico); REPORT solo, basso e adattato al contenuto,
 // nel TOTALE GIORNATA tra titolo e Na/K, stessa funzione report.
-const tastoSalvaData = '<button type="button" data-bounce="1" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: \'10px 4px\' }} onClick={() => setModoDiarioCorrente(\'DATA\')}>SALVA DIARIO<br />SU DATA</button>';
+const tastoSalvaData = '<BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1 }} onClick={() => setModoDiarioCorrente(\'DATA\')}>SALVA DIARIO<br />SU DATA</BtnAzione>';
 assert.ok(generatore.includes(tastoSalvaData));
 assert.ok(calcolatrice.includes(`{onSalvaDiario && ${tastoSalvaData}}`));
 assert.equal(calcolatrice.includes('>REPORT GENERALE</button>'), false);
@@ -114,8 +120,8 @@ const titoloTotale = calcolatrice.indexOf('>TOTALE GIORNATA</strong>');
 const tastoReport = calcolatrice.indexOf('>REPORT</button>');
 const sodioPotassio = calcolatrice.indexOf('<strong>Na</strong>');
 assert.ok(titoloTotale >= 0 && titoloTotale < tastoReport && tastoReport < sodioPotassio, 'REPORT tra titolo TOTALE GIORNATA e Na/K');
-assert.ok(calcolatrice.includes("onClick={() => setReportAperto(true)} style={{ flex: '0 0 auto', width: 'auto'"));
-assert.ok(calcolatrice.includes("borderRadius: 7, padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1"));
+assert.ok(calcolatrice.includes("onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ flex: '0 0 auto', width: 'auto'"));
+assert.ok(calcolatrice.includes("borderRadius: 6, padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1"), 'A17 REPORT basso radius 6');
 assert.equal(calcolatrice.split('setReportAperto(true)').length - 1, 1, 'un solo tasto report, nessuna vecchia posizione');
 
 console.log('test-virgola-decimale-e-totali ok');

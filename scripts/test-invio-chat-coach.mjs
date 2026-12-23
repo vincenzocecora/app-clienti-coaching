@@ -18,7 +18,7 @@ assert.match(pannello, /correnti\[clienteId\] === bozza/);
 assert.equal(pannello.includes("setMessaggio(`Errore: ${dati.errore"), false);
 // X elimina messaggio sempre a destra della data, anche bolla cliente.
 assert.match(pannello, /aria-label="Elimina messaggio"[^>]*order: 2/);
-assert.match(pannello, /fontSize: 9, opacity: 0\.7, order: 1/);
+assert.match(pannello, /fontSize: 9, color: msg\.lato === 'coach' \? 'rgba\(255,255,255,\.7\)' : '#888', order: 1/); // meta audit B3/B6: grigio ruolo, niente opacity
 assert.equal(pannello.includes("order: msg.lato === 'coach'"), false);
 
 // getSession appesa (lock altra scheda): timeout, errore visibile,

@@ -153,7 +153,7 @@ assert.ok(calendario.includes('const tocco = toccoGiornoSpostamento(spostamento,
 assert.ok(calendario.includes("salva(spostamento.appuntamento, tocco.data, spostamento.appuntamento.ora || '', () => setSpostamento(null))"), 'secondo tocco salva sync/ombra ed esce modalità');
 assert.ok(calendario.includes('>Annulla spostamento</button>'), 'annulla modalità chiaro');
 assert.ok(calendario.includes('setSpostamento((v) => cambiaMeseSpostamento(v));'), 'cambio mese azzera giorno pronto');
-assert.ok(calendario.includes("boxShadow: spostamento?.dataPronta === iso ? 'inset 0 0 0 2px #fff' : undefined"), 'stato primo tocco visibile');
+assert.ok(calendario.includes("boxShadow: spostamento?.dataPronta === iso ? 'inset 0 0 0 2px #fff'"), 'stato primo tocco visibile (bordo inset audit B5/B9)');
 assert.ok(calendario.includes('tocca di nuovo per spostare qui'), 'stato primo tocco dichiarato');
 assert.ok(calendario.includes('} finally {') && calendario.includes('setErrore(esito?.messaggio'), 'salvataggio sbloccato ed errore specifico visibile');
 
@@ -383,13 +383,13 @@ assert.ok(!promemoriaGiaInviato([{ cliente_id: 'c1', data_check: '2026-12-19' }]
 assert.ok(!promemoriaGiaInviato([], 'c1', '2026-12-19'));
 
 // Appuntamento passato: solo il carattere del nome cliente
-// diventa grigio #555 (sfondo #e6e6e6 invariato), futuro nome
+// diventa grigio #555 (sfondo #F2F2F2 ruolo), futuro nome
 // nero; vale per righe registrate e manuali, orario invariato.
 assert.ok(calendario.includes("const passato = new Date(`${a.data}T${oraEffettiva || '23:59'}:00`) < adesso;"), 'passato da data+ora appuntamento');
 assert.ok(calendario.includes("const coloreNome = passato ? '#555' : '#000';"), 'nome passato grigio, futuro nero');
 assert.equal((calendario.match(/color: coloreNome/g) || []).length, 2, 'colore nome su riga manuale e registrata');
 assert.ok(calendario.includes('setInterval(() => setAdesso(new Date()), 30000)'), 'aggiornamento orario per passaggio a grigio');
-assert.ok(calendario.includes("background: '#e6e6e6', border: '1px solid #b4b4b4'"), 'sfondo barra nome invariato');
+assert.ok(calendario.includes("background: menuClienteId === a.cliente.id ? '#fff' : '#F2F2F2'"), 'sfondo barra nome grigio ruolo, aperto bianco audit B3/B7');
 
 
 // Riquadri omogenei, grandezza attuale: celle giorno identiche
@@ -399,13 +399,13 @@ assert.ok(calendario.includes("background: '#e6e6e6', border: '1px solid #b4b4b4
 // voci elenco/suggerimenti stessa altezza con testo su una riga.
 assert.ok(calendario.includes("gridTemplateColumns: 'repeat(7, minmax(0, 1fr))'"), 'colonne giorni uguali');
 assert.equal((calendario.match(/stileCellaVuota/g) || []).length, 2, 'celle vuote omogenee solo calendario base');
-assert.ok(calendario.includes("background: '#f2f2f2', border: '1px solid #e3e3e3'"), 'cella vuota grigio chiarissimo');
+assert.ok(calendario.includes("background: '#F2F2F2', border: '1px solid #D8D8D8'"), 'cella vuota grigi ruolo audit B3');
 assert.ok(calendario.includes('height: 40, minHeight: 40, maxHeight: 40'), 'celle giorno stessa altezza');
 assert.ok(calendario.includes("gridTemplateColumns: '36px minmax(0, 1fr) 58px 36px'"), 'riga aggiunta colonne fisse');
 assert.ok(calendario.includes("gridTemplateColumns: '58px minmax(0, 1fr) 36px 36px'"), 'riga appuntamento orario/nome/azioni fissi');
 assert.ok(calendario.includes('height: 36, minHeight: 36, maxHeight: 36'), 'riquadri appuntamento stessa altezza');
 assert.ok(calendario.includes('width: 58, minWidth: 58, maxWidth: 58'), 'orari stessa larghezza');
-assert.ok(!calendario.includes("flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#e6e6e6'"), 'nome non più dimensionato dal contenuto');
+assert.ok(!calendario.includes("flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', textAlign: 'left', background: '#F2F2F2'"), 'nome non più dimensionato dal contenuto');
 assert.ok(calendario.includes('height: 48, minHeight: 48, maxHeight: 48'), 'voci elenco stessa altezza');
 
 // Sync editor -> calendario (regola Vincenzo): cambiando
@@ -444,7 +444,7 @@ assert.ok(ombre.every((o) => o.storico === true), 'ombre marcate storico');
 assert.ok(calendario.includes('ombrePerGiorno'), 'ombre separate da perGiorno attivi');
 assert.ok(!calendario.includes('perGiorno.set(o.data'), 'ombre mai nei conteggi/pallini');
 assert.ok(calendario.includes('>storico</span>'), 'etichetta storico sulla riga ombra');
-assert.ok(calendario.includes('opacity: 0.45'), 'ombra molto sbiadita');
+assert.ok(!calendario.includes('opacity: 0.45') && calendario.includes("background: '#F2F2F2', border: '1px dashed #D8D8D8', padding: '0 10px', color: '#555'"), 'ombra una sola attenuazione audit B9');
 assert.ok(calendario.includes('>ombra</span>'), 'etichetta ombra nella cella giorno');
 // X elimina solo ombra: conferma sul posto, persistente via coach.
 assert.ok(calendario.includes('aria-label={`Elimina ombra storico ${nomeCliente(o.cliente)}`}'), 'X su ombra');

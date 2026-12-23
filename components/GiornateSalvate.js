@@ -13,7 +13,18 @@ import {
 import { giorniNelMese } from '../lib/date-orari';
 import { useSwipeMese } from '../lib/swipe-mese-calendario';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
-import { GRADIENTE_BORDEAUX as GRADIENTE } from '../lib/gradiente-bordeaux';
+import {
+  BORDO,
+  BORDEAUX,
+  CalendarioCliente,
+  CampoAlimentazione,
+  TastoMatita,
+  TastoMod,
+  TastoX,
+  ValoriKCPG,
+  stileRiquadroSezione,
+  stileTitoloSezione,
+} from './alimentazione-ui';
 
 // Componente unico GIORNATE SALVATE per Generatore e Calcolatrice:
 // stesse caratteristiche in entrambe le sezioni (tendina chiusa a
@@ -27,7 +38,9 @@ import { GRADIENTE_BORDEAUX as GRADIENTE } from '../lib/gradiente-bordeaux';
 //
 // Pop-up centrali: ConfermaCentrale unico (titolo nero grassetto,
 // sottotitolo grigio, Annulla bianco e Conferma/Elimina bordeaux
-// dalle classi popup-centrale*).
+// dalle classi popup-centrale*). Calendario Salva DATA:
+// CalendarioCliente unico (alimentazione-ui), scocca argento,
+// frecce chevron sopra nella riga titolo, Annulla bianco.
 
 
 function isoOggi() {
@@ -59,33 +72,36 @@ export function PopupSalvaDiario({ giornata, modoIniziale, onChiudi, onSalvaDiar
     );
   }
   if (!mese) return null;
+  const vuote = (new Date(mese.getFullYear(), mese.getMonth(), 1).getDay() + 6) % 7;
+  // Giorni reali: 29 febbraio solo anni bisestili.
+  const celle = [
+    ...Array.from({ length: vuote }, (_, i) => ({ chiave: `vuoto-${i}`, vuota: true })),
+    ...Array.from({ length: giorniNelMese(mese.getFullYear(), mese.getMonth() + 1) }, (_, i) => i + 1).map((giorno) => {
+      const data = new Date(mese.getFullYear(), mese.getMonth(), giorno).toLocaleDateString('en-CA');
+      return {
+        chiave: data,
+        giorno,
+        selezionata: data === isoOggi(),
+        oggi: data === isoOggi(),
+        onClick: () => { if (swipeMese.clickBloccato()) return; setMese(null); setConferma(data); },
+      };
+    }),
+  ];
   return (
-    <div role="dialog" aria-modal="true" data-popup-centrale="1" aria-label="Scegli la data del diario" style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box' }}>
-      <div style={{ background: 'radial-gradient(ellipse at center, #fff 0%, #fff 35%, #b8b8b8 78%, #8f8f8f 100%)', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center', boxSizing: 'border-box' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-          <button type="button" className="btn calendario-mese" aria-label="Mese precedente" onClick={() => cambiaMese(-1)}>‹</button>
-          <span className="popup-centrale-titolo" style={{ flex: 1, fontSize: 16 }}>{mese.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</span>
-          <button type="button" className="btn calendario-mese" aria-label="Mese successivo" onClick={() => cambiaMese(1)}>›</button>
-        </div>
-       <div {...swipeMese.gestori} style={{ ...swipeMese.stileSlide, touchAction: 'pan-y', overflow: 'hidden' }}>
-        <div key={`${mese.getFullYear()}-${mese.getMonth()}`} className={slideMese > 0 ? 'slide-mese-avanti' : slideMese < 0 ? 'slide-mese-indietro' : undefined}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, marginTop: 14 }}>
-          {['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'].map((giorno) => <div key={giorno} style={{ fontSize: 11, fontWeight: 800, color: '#4d0000' }}>{giorno}</div>)}
-          {Array.from({ length: (new Date(mese.getFullYear(), mese.getMonth(), 1).getDay() + 6) % 7 }).map((_, i) => <div key={`vuoto-${i}`} />)}
-          {/* Giorni reali: 29 febbraio solo anni bisestili. */}
-          {Array.from({ length: giorniNelMese(mese.getFullYear(), mese.getMonth() + 1) }, (_, i) => i + 1).map((giorno) => {
-            const data = new Date(mese.getFullYear(), mese.getMonth(), giorno).toLocaleDateString('en-CA');
-            const oggi = data === isoOggi();
-            return (
-              <button key={giorno} type="button" className={`btn calendario-giorno${oggi ? ' calendario-oggi' : ''}`} style={{ padding: '8px 0' }} onClick={() => { if (swipeMese.clickBloccato()) return; setMese(null); setConferma(data); }}>{giorno}</button>
-            );
-          })}
-        </div>
-        </div>
-       </div>
-        <button type="button" className="popup-centrale-annulla calendario-annulla" onClick={onChiudi}>Annulla</button>
-      </div>
-    </div>
+    <CalendarioCliente
+      ariaLabel="Scegli la data del diario"
+      titolo={mese.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}
+      frecceNelTitolo
+      onMesePrecedente={() => cambiaMese(-1)}
+      onMeseSuccessivo={() => cambiaMese(1)}
+      gestoriSwipe={swipeMese.gestori}
+      stileSlide={swipeMese.stileSlide}
+      classeSlide={slideMese > 0 ? 'slide-mese-avanti' : slideMese < 0 ? 'slide-mese-indietro' : undefined}
+      chiaveMese={`${mese.getFullYear()}-${mese.getMonth()}`}
+      celle={celle}
+      testoChiusura="Annulla"
+      onChiusura={onChiudi}
+    />
   );
 }
 
@@ -116,12 +132,10 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
 
   if (!elenco.length) return null;
 
-  const titolo = { margin: 0, background: GRADIENTE, color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
-  const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)', ...style };
 
   return (
-    <div style={riquadro}>
-      <button type="button" onClick={() => setAperte(!aperte)} style={{ ...titolo, width: '100%', textAlign: 'left', border: 'none', cursor: 'pointer' }}>
+    <div style={{ ...stileRiquadroSezione, ...style }}>
+      <button type="button" onClick={() => setAperte(!aperte)} aria-expanded={aperte} style={{ ...stileTitoloSezione, width: '100%', textAlign: 'left', border: 'none', cursor: 'pointer' }}>
         {aperte ? '▾' : '▸'} GIORNATE SALVATE ({elenco.length})
       </button>
       <Tendina aperto={aperte}>
@@ -129,27 +143,24 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
           {elenco.map(({ giornata, indiceOriginale }, posizione) => {
             const nome = giornata.titolo || giornata.riga || 'Giornata';
             return (
-              <div key={indiceOriginale} style={{ marginBottom: 8, fontSize: 12.5, ...(posizione > 0 ? { borderTop: '1px solid #b4b4b4', paddingTop: 8 } : {}) }}>
+              <div key={indiceOriginale} style={{ marginBottom: 8, fontSize: 12.5, ...(posizione > 0 ? { borderTop: `1px solid ${BORDO}`, paddingTop: 8 } : {}) }}>
                 <div style={{ display: 'flex', alignItems: 'center', lineHeight: 1 }}>
-                  <TestoScorrevole attivo={nome.length > 25} style={{ flex: '0 1 auto', color: '#4d0000', fontWeight: 700 }}>{nome}</TestoScorrevole>
+                  <TestoScorrevole attivo={nome.length > 25} style={{ flex: '0 1 auto', color: BORDEAUX, fontWeight: 700 }}>{nome}</TestoScorrevole>
                   {onSalvaDiario && ['OGGI', 'DATA'].map((etichetta) => (
                     <IconaDiario key={etichetta} etichetta={etichetta} onClick={() => setDiario({ giornata, modo: etichetta })} />
                   ))}
                   {onRinomina && (
-                    <button type="button" onClick={() => { setDaRinominare(indiceOriginale); setNuovoNome(giornata.titolo || giornata.riga || ''); }} aria-label="Rinomina giornata" style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 16, cursor: 'pointer', marginLeft: 6, padding: 0, flexShrink: 0 }}>✎</button>
+                    <TastoMatita onClick={() => { setDaRinominare(indiceOriginale); setNuovoNome(giornata.titolo || giornata.riga || ''); }} aria-label="Rinomina giornata" style={{ marginLeft: 6 }} />
                   )}
                   {onModifica && (
-                    <button type="button" onClick={() => setDaModificare(giornata)} aria-label="Apri giornata in modifica" style={{ background: 'none', border: 'none', color: '#888', fontSize: 12, fontWeight: 700, cursor: 'pointer', marginLeft: 'auto', padding: 0, flexShrink: 0 }}>MOD</button>
+                    <TastoMod onClick={() => setDaModificare(giornata)} aria-label="Apri giornata in modifica" style={{ marginLeft: 'auto' }} />
                   )}
                   {onElimina && (
-                    <button type="button" onClick={() => setDaEliminare(indiceOriginale)} aria-label="Elimina giornata" style={{ background: 'none', border: 'none', color: '#888', fontSize: 13, cursor: 'pointer', marginLeft: 8, padding: 0, flexShrink: 0 }}>×</button>
+                    <TastoX onClick={() => setDaEliminare(indiceOriginale)} aria-label="Elimina giornata" style={{ marginLeft: 8 }} />
                   )}
                 </div>
                 <div style={{ lineHeight: 1.15, marginTop: 4, marginBottom: 4 }}>
-                  <strong>K</strong>{formattaInteroPreciso(giornata.totali.kcal)}{'  '}
-                  <strong>C</strong>{formattaInteroPreciso(giornata.totali.c)}{'  '}
-                  <strong>P</strong>{formattaInteroPreciso(giornata.totali.p)}{'  '}
-                  <strong>G</strong>{formattaInteroPreciso(giornata.totali.g)}
+                  <ValoriKCPG valori={giornata.totali} formatta={formattaInteroPreciso} />
                 </div>
                 {giornata.pasti.filter((pasto) => pasto.alimenti.length > 0).map((pasto, indicePasto) => (
                   <div key={`${pasto.pasto}-${indicePasto}`}>
@@ -185,7 +196,7 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
           onAnnulla={() => setDaRinominare(null)}
           onConferma={() => { const indice = daRinominare; setDaRinominare(null); onRinomina(indice, nuovoNome.trim()); }}
         >
-          <input value={nuovoNome} onChange={(e) => setNuovoNome(e.target.value)} aria-label="Nuovo nome giornata" style={{ width: '100%', marginTop: 14, padding: '10px 12px', border: '1px solid #b4b4b4', borderRadius: 9, boxSizing: 'border-box' }} />
+          <CampoAlimentazione value={nuovoNome} onChange={(e) => setNuovoNome(e.target.value)} aria-label="Nuovo nome giornata" style={{ width: '100%', marginTop: 14 }} />
         </ConfermaCentrale>
       )}
       {daEliminare !== null && (

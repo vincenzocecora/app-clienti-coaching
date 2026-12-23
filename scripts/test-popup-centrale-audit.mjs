@@ -31,6 +31,7 @@ const editorPagina = leggi('app/coach/scheda/[id]/page.js');
 const transizione = leggi('components/TransizionePagina.js');
 const campanella = leggi('components/CampanellaNotifiche.js');
 const giornate = leggi('components/GiornateSalvate.js');
+const alimentazioneUi = leggi('components/alimentazione-ui.js');
 
 // Nessuna regola globale sui dialog, nessuna dichiarazione morta nota.
 assert.ok(!css.includes('[role="dialog"]'), 'niente CSS globale dialog');
@@ -39,12 +40,12 @@ assert.ok(!css.includes('esplorazione-app'), 'CSS esplorazione rimosso');
 assert.ok(!css.includes('scivolamento'), 'CSS scivolamento rimosso');
 assert.ok(!css.includes('login-piede'), 'login-piede morto rimosso');
 assert.ok(!css.includes('.nota-btn'), 'nota-btn morta rimossa');
-assert.ok(css.includes('.popup-centrale-annulla.calendario-annulla') && giornate.includes('calendario-annulla'), 'calendario-annulla usata solo Salva DATA');
+assert.ok(!giornate.includes('calendario-annulla'), 'A15: Annulla Salva DATA bianco, vecchia classe calendario-annulla eliminata');
 
 // Stile unico pop-up centrale, valori approvati.
-assert.ok(css.includes('.popup-centrale-riquadro { background: #fff; border: none; border-radius: 16px; padding: 20px; max-width: 360px;'), 'riquadro senza bordo esterno');
+assert.ok(css.includes('.popup-centrale-riquadro { background-color: #fff; background-image: var(--gradiente-argento); border: none; border-radius: 16px; padding: 20px; max-width: 360px;'), 'riquadro senza bordo esterno');
 assert.ok(css.includes('.popup-centrale-titolo { font-size: 18px; font-weight: 800; color: #000; }'), 'titolo nero grassetto');
-assert.ok(css.includes('.popup-centrale-sottotitolo { font-size: 12px; color: #888; margin-top: 8px; }'), 'sottotitolo grigio');
+assert.ok(css.includes('.popup-centrale-sottotitolo { font-size: 12px; color: var(--grigio-attenuato); margin-top: 8px; }'), 'sottotitolo grigio');
 assert.equal((css.match(/^\.popup-centrale-titolo \{/gm) || []).length, 1, 'una sola regola titolo');
 assert.equal((css.match(/^\.popup-centrale-sottotitolo \{/gm) || []).length, 1, 'una sola regola sottotitolo');
 assert.ok(!css.includes('popup-centrale-titolo-nero'), 'variante titolo nero rimossa: nero è la regola');
@@ -74,7 +75,7 @@ assert.equal((editorPagina.match(/role="dialog"/g) || []).length, 1, 'editor un 
 assert.ok(editorPagina.includes('className="popup-invia-coach"'), 'Invia classe propria');
 assert.equal((editorPagina.match(/className="popup-centrale-titolo"/g) || []).length, 2, 'Invia titoli nero grassetto');
 assert.equal((editorPagina.match(/className="popup-centrale-sottotitolo"/g) || []).length, 2, 'Invia didascalie grigie');
-assert.ok(giornate.includes('className="popup-centrale-titolo"'), 'calendario diario titolo nero grassetto');
+assert.ok(giornate.includes('<CalendarioCliente') && alimentazioneUi.includes('popup-centrale-titolo'), 'calendario diario titolo nero grassetto via CalendarioCliente unico');
 // Richiesta notifiche campanella: un solo dialog (il riquadro),
 // lo sfondo non è più un dialog annidato; stile proprio invariato.
 assert.equal((campanella.match(/role="dialog"/g) || []).length, 1, 'campanella un solo dialog');

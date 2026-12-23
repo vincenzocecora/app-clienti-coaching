@@ -1,23 +1,19 @@
 'use client';
 
 import DatabaseAlimenti from './DatabaseAlimenti';
-import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 
 // Contenuto unico "Consigli e Database" nella HOME Alimentazione:
 // Database alimenti, note generali e alimenti consigliati, uguali
 // per tutti i clienti (testi del coach).
 export default function ConsigliDatabase({ dati, chiaveCondivisa, onAlimentiPersonalizzati }) {
-  const titolo = { margin: 0, background: GRADIENTE_BORDEAUX, color: '#fff', fontWeight: 700, fontSize: 13.5, padding: '8px 11px' };
   const voce = { fontWeight: 800, fontSize: 12.5, color: '#4d0000', margin: '10px 0 4px' };
   const testo = { fontSize: 12.5, lineHeight: 1.45 };
-  const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 12, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
-  const corpo = { padding: 11 };
   return (
     <div>
       <DatabaseAlimenti dati={dati} chiaveCondivisa={chiaveCondivisa} onAlimentiPersonalizzati={onAlimentiPersonalizzati} />
-      <div style={riquadro}>
-        <h2 style={titolo}>NOTE GENERALI E CONSIGLI</h2>
-        <div style={corpo}>
+      <section className="sezione" style={{ background: 'rgba(255,255,255,.55)' }}>
+        <h2>NOTE GENERALI E CONSIGLI</h2>
+        <div className="corpo">
         <div style={voce}>CONTEGGIO / SELEZIONE / COTTURA / CONDIMENTO DEGLI ALIMENTI</div>
         <div style={testo}>
           Bisogna bere almeno 3 litri d'acqua al giorno (salvo indicazioni specifiche). Bisogna usare un quantitativo dai 3g ai 5g di sale al giorno (salvo indicazioni specifiche). Quando si selezionano alimenti ricchi di sale limitare maggiormente o eliminare il sale aggiuntivo. Eliminare le fritture e prediligere cotture a vapore, al forno, alla griglia, bollitura. Selezionare e prediligere sempre alimenti ad alta digeribilità. I condimenti come olio, burro o altre fonti di grassi, non vanno mai cotti ma vanno sempre aggiunti a crudo a fine cottura. Evitare prodotti con alte fonti di grassi saturi. Prediligere carni e pesci magri a basso contenuto di grassi animali. Prediligere alimenti con basso indice glicemico.<br />
@@ -32,10 +28,10 @@ export default function ConsigliDatabase({ dati, chiaveCondivisa, onAlimentiPers
           <strong>Fat Secret - Macros - Yazio - Lifesum - MyFitnessPal</strong> <em>(iOS, iPadOS, Android)</em>
         </div>
         </div>
-      </div>
-      <div style={riquadro}>
-        <h2 style={titolo}>MIGLIORI ALIMENTI CONSIGLIATI PER IL RAGGIUNGIMENTO DEI MACRO E DELLE KCAL</h2>
-        <div style={corpo}>
+      </section>
+      <section className="sezione" style={{ background: 'rgba(255,255,255,.55)' }}>
+        <h2>MIGLIORI ALIMENTI CONSIGLIATI PER IL RAGGIUNGIMENTO DEI MACRO E DELLE KCAL</h2>
+        <div className="corpo">
         <div style={voce}>FARINACEI / CEREALI / ORTAGGI / LEGUMI</div>
         <div style={testo}>
           Pasta, riso, patate, pane, gallette, farro, quinoa, avena, couscous, cereali, fette biscottate, biscotti, biscotti dell'infanzia, muesli, lenticchie, fagioli, ceci, piselli. <em>Evitare il consumo di zuccheri il più possibile. Selezionare maggiormente fonti di alta digeribilità.</em>
@@ -61,7 +57,7 @@ export default function ConsigliDatabase({ dati, chiaveCondivisa, onAlimentiPers
           Olio d'oliva, olio extravergine d'oliva, olio di semi di lino, mandorle, noci, anacardi, arachidi, pistacchi, nocciole, burro di arachidi/mandole e simili. <em>Inserire come fonte di grassi obbligatoriamente almeno 10g di olio al giorno. Selezionare frutta secca senza aggiunta di sale.</em>
         </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

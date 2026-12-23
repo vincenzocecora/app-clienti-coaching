@@ -23,11 +23,14 @@ for (const cartella of ['app', 'components', 'lib']) {
     assert.ok(!leggi(`${cartella}/${nome}`).includes(RADIALE), `${cartella}/${nome}: niente copia del valore radiale`);
   }
 }
-for (const f of ['components/ReportGenerale.js', 'components/CalcolatriceMacro.js', 'components/GiornateSalvate.js']) {
-  assert.ok(leggi(f).includes("GRADIENTE_BORDEAUX as GRADIENTE"), `${f}: GRADIENTE condivisa, non ridefinita`);
+// Audit grafico A11-A24: gradienti Alimentazione solo da
+// alimentazione-ui (var con fallback), niente definizioni locali.
+const alimentazioneUi = leggi('components/alimentazione-ui.js');
+assert.ok(alimentazioneUi.includes("from '../lib/gradiente-bordeaux'"), 'alimentazione-ui: gradiente bordeaux condiviso');
+for (const f of ['components/ReportGenerale.js', 'components/CalcolatriceMacro.js', 'components/GiornateSalvate.js', 'components/DatabaseAlimenti.js', 'components/GeneratoreAlimentare.js']) {
   assert.ok(!leggi(f).includes('const GRADIENTE ='), `${f}: niente definizione locale GRADIENTE`);
+  assert.ok(!leggi(f).includes('linear-gradient(90deg,#bebebe'), `${f}: niente gradiente argento letterale, solo var unica`);
 }
-assert.ok(!leggi('components/DatabaseAlimenti.js').includes('GRADIENTE'), 'Database: GRADIENTE inutilizzata rimossa');
 
 // Regole CSS morte/contrastanti rimosse, valori finali conservati.
 assert.ok(!css.includes('--sfondo'), 'variabile sfondo superata rimossa');
@@ -39,11 +42,11 @@ assert.equal((css.match(/\.scheda-intestazione img \{/g) || []).length, 1, 'sche
 assert.ok(css.includes('.scheda-intestazione { background: #fff; border-bottom: 3px solid var(--bordeaux); padding: 9px 0;'), 'intestazione valori a schermo invariati');
 assert.equal((css.match(/\.risultato-jp strong \{/g) || []).length, 1, 'risultato-jp strong: una sola regola');
 assert.ok(css.includes('.risultato-jp strong { font-size: 16px; }'), 'risultato-jp strong 16px come a schermo');
-assert.ok(css.includes('.messaggio { background: rgba(190,190,190,.55); border: 1px solid #bebebe;'), 'messaggio grigio come a schermo');
+assert.ok(css.includes('.messaggio, .messaggio-neutro, .messaggio-info { background: rgba(190,190,190,.55); border: 1px solid #bebebe;'), 'messaggio grigio come a schermo');
 assert.ok(!css.includes('#fff3cd') && !css.includes('#d9a400'), 'messaggio vecchio giallo rimosso');
 assert.ok(css.includes('.messaggio,.messaggio *{color:#000!important}'), 'messaggio testo nero come a schermo');
 const schedaCliente = leggi('app/cliente/scheda/[id]/page.js');
-assert.ok(schedaCliente.includes('<p className="messaggio no-stampa">\n'), 'avviso Allenamento senza inline radiale morto');
+assert.ok(schedaCliente.includes('<p className="messaggio messaggio-info no-stampa">\n'), 'avviso Allenamento senza inline radiale morto');
 
 // Orari 07-21/30min: definizione unica calendario-coach, editor la usa.
 assert.equal(ORARI_MEZZORA.length, 29);
@@ -57,10 +60,11 @@ assert.ok(!editor.includes('ORARI_CHECK_30_MINUTI'), 'niente copia orari editor'
 assert.equal(chiavePersonalizzati, chiaveGiornate, 'chiaveNomeAlimento unica');
 assert.equal(chiaveGiornate('  Pane   Integrale '), 'pane integrale');
 
-// Righe grigio-bianco Generatore: stile intestazione pasto unico.
+// A12: IntestazionePasto unica in alimentazione-ui, usata in
+// selezione e giornata generata del Generatore.
 const generatore = leggi('components/GeneratoreAlimentare.js');
-assert.equal((generatore.match(/const intestazionePasto =/g) || []).length, 1, 'intestazione pasto definita una volta');
-assert.equal((generatore.match(/style=\{intestazionePasto\}/g) || []).length, 2, 'intestazione pasto usata in selezione e giornata generata');
+assert.equal((alimentazioneUi.match(/export function IntestazionePasto/g) || []).length, 1, 'intestazione pasto definita una volta');
+assert.equal((generatore.match(/<IntestazionePasto titolo=\{pasto\} \/>/g) || []).length, 2, 'intestazione pasto usata in selezione e giornata generata');
 
 // Icona refresh unica PullRefresh/PulsanteRefresh.
 const icona = leggi('components/IconaRefresh.js');

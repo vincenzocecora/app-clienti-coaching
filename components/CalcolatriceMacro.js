@@ -20,10 +20,8 @@ import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
 import { eSpuntinoExtra, nomeSpuntinoExtra, righeMacroSnapshot, snapshotTargetMacro, snapshotTargetValido } from '../lib/diario-condiviso';
-import SwipeElimina from './SwipeElimina';
 import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';
 import ConfermaCentrale from './ConfermaCentrale';
-import PulsanteRefresh from './PulsanteRefresh';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import {
   calcolaTotaliAlimenti,
@@ -32,7 +30,33 @@ import {
   normalizzaGiornataSalvata,
   normalizzaPastiDiario,
 } from '../lib/giornate-salvate';
-import { GRADIENTE_BORDEAUX as GRADIENTE } from '../lib/gradiente-bordeaux';
+import {
+  BORDO,
+  BORDO_PASTO,
+  BORDEAUX,
+  BadgeCreato,
+  BoxTotali,
+  BtnAzione,
+  CalendarioCliente,
+  CampoAlimentazione,
+  CampoGrammi,
+  FrecciaNavigazione,
+  GRADIENTE_BORDEAUX as GRADIENTE,
+  GRIGIO_FONDO,
+  GRIGIO_MEDIO,
+  GRIGIO_SCURO,
+  IntestazionePasto,
+  OverlayPagina,
+  RigaAlimento,
+  RigaMacro,
+  SezioneAlimentazione,
+  SuggerimentoAlimento,
+  TastoX,
+  ValoriKCPG,
+  stileBtnAggiungi,
+  stileCampo,
+  stileContornoPasto,
+} from './alimentazione-ui';
 
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
 const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
@@ -61,18 +85,6 @@ function pastiVuoti() {
 
 function testoValori(valori) {
   return `K${Math.round(valori.kcal)}  C${Math.round(valori.c)}  P${Math.round(valori.p)}  G${Math.round(valori.g)}`;
-}
-
-// Totali pasto e tendina chiusa: lettere K C P G in grassetto
-// bordeaux, valori numerici non in grassetto.
-function ValoriTotali({ valori }) {
-  const lettera = { color: '#4d0000', fontWeight: 800 };
-  return (
-    <>
-      <strong style={lettera}>K</strong>{Math.round(valori.kcal)}{'  '}
-      <strong style={lettera}>C</strong>{Math.round(valori.c)}{'  '}<strong style={lettera}>P</strong>{Math.round(valori.p)}{'  '}<strong style={lettera}>G</strong>{Math.round(valori.g)}
-    </>
-  );
 }
 
 // Barra di avanzamento verso il target: etichetta intera a sinistra,
@@ -194,6 +206,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
 
   const diario = dati.diarioAlimentare || {};
   const alimentiPersonalizzati = dati.alimentiPersonalizzati || [];
+  const nomiCreati = new Set(alimentiPersonalizzati.map((a) => a.nome.toLowerCase()));
   const tuttiAlimenti = useMemo(
     () => unisciDatabaseAlimenti(dati.alimentiPersonalizzati || [], temporanei),
     [dati.alimentiPersonalizzati, temporanei],
@@ -575,20 +588,14 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const totaleDataCalendario = calcolaTotaliAlimenti((diario[dataCalendario]?.pasti || []).flatMap((pasto) => pasto.alimenti || []));
   const meseCalendarioTesto = meseCalendarioData.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
 
-  const titolo = { margin: 0, background: GRADIENTE, color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
-  const riquadro = { border: '2px solid #b4b4b4', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
-  const corpo = { padding: 8 };
-  const campo = { fontSize: 16, padding: '2px 8px', background: '#fff', color: '#000', boxSizing: 'border-box' };
 
   return (
     <div>
-      <div style={riquadro}>
-        <h2 style={titolo}>CALCOLATRICE MACRO</h2>
-        <div style={corpo}>
+      <SezioneAlimentazione titolo="CALCOLATRICE MACRO">
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-            <button type="button" aria-label="Settimana precedente" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, -7)))} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, fontSize: 18, cursor: 'pointer', padding: '0 2px' }}>‹</button>
-            <button type="button" onClick={apriCalendario} aria-label="Apri calendario completo" style={{ flex: 1, textAlign: 'center', fontWeight: 700, fontSize: 12.5, color: '#4d0000', textTransform: 'capitalize', background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>{meseAnno} ▾</button>
-            <button type="button" aria-label="Settimana successiva" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, 7)))} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, fontSize: 18, cursor: 'pointer', padding: '0 2px' }}>›</button>
+            <FrecciaNavigazione direzione="precedente" ariaLabel="Settimana precedente" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, -7)))} />
+            <button type="button" onClick={apriCalendario} aria-expanded={calendarioAperto} aria-label="Apri calendario completo" style={{ flex: 1, textAlign: 'center', fontWeight: 700, fontSize: 12.5, color: BORDEAUX, textTransform: 'capitalize', background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>{meseAnno} ▾</button>
+            <FrecciaNavigazione direzione="successivo" ariaLabel="Settimana successiva" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, 7)))} />
           </div>
           <div
             onPointerDown={iniziaScorrimentoGiorni}
@@ -605,7 +612,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
               const sinistra = `calc(50% + ${posizione * (100 / 7)}%)`;
               const transizione = animazioneGiorni ? 'left .23s ease, transform .23s ease, color .23s ease' : 'none';
               return (
-                <div key={`bianco-${iso}`} style={{ position: 'absolute', top: '50%', left: sinistra, width: '13%', height: 46, transform: `translate(-50%, -50%) scale(${1.08 - 0.14 * distanza})`, transition: transizione, background: '#fff', border: iso === oggi ? '2px solid #4d0000' : '1px solid #ccc', borderRadius: 7, zIndex: 1 }} />
+                <div key={`bianco-${iso}`} style={{ position: 'absolute', top: '50%', left: sinistra, width: '13%', height: 46, transform: `translate(-50%, -50%) scale(${1.08 - 0.14 * distanza})`, transition: transizione, background: '#fff', border: iso === oggi ? `2px solid ${BORDEAUX}` : `1px solid ${BORDO}`, borderRadius: 7, zIndex: 1 }} />
               );
             })}
             <div style={{ position: 'absolute', top: '50%', left: '50%', width: '14.5%', height: 52, transform: 'translate(-50%, -50%)', background: GRADIENTE, borderRadius: 8, zIndex: 2, pointerEvents: 'none' }} />
@@ -638,10 +645,10 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
               onClick={() => { setDataSelezionata(oggi); setMeseCalendario(oggi); setDataCalendario(oggi); }}
               style={{
                 background: dataSelezionata === oggi ? '#fff' : GRADIENTE,
-                border: dataSelezionata === oggi ? '1px solid #999' : '1px solid transparent',
+                border: dataSelezionata === oggi ? `1px solid ${GRIGIO_MEDIO}` : '1px solid transparent',
                 borderRadius: 6,
-                color: dataSelezionata === oggi ? '#999' : '#fff',
-                WebkitTextFillColor: dataSelezionata === oggi ? '#999' : '#fff',
+                color: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
+                WebkitTextFillColor: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
                 opacity: 1,
                 fontWeight: 700,
                 fontSize: 10.5,
@@ -657,49 +664,36 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
           {righe.length ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
               {righe.map((r, i) => (
-                <button
+                <RigaMacro
                   key={i}
-                  type="button"
-                  onClick={() => selezionaRiga(i)}
-                  style={{
-                    textAlign: 'left',
-                    background: '#fff',
-                    border: i === rigaIdx ? '6px solid #4d0000' : '1px solid #ccc',
-                    borderRadius: 6,
-                    padding: '6px 9px',
-                    fontSize: 13,
-                    cursor: 'pointer',
-                    color: '#000',
+                  nome={righe.length === 1 && (!r.nome || r.nome.trim().toLowerCase() === 'riga') ? '•' : (r.nome || 'Riga')}
+                  valori={{
+                    kcal: kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—',
+                    c: r.carboidrati || '—',
+                    p: r.proteine || '—',
+                    g: r.grassi || '—',
                   }}
-                >
-                  <strong style={{ color: '#4d0000' }}>{righe.length === 1 && (!r.nome || r.nome.trim().toLowerCase() === 'riga') ? '•' : (r.nome || 'Riga')}</strong>{'  '}
-                  <strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}
-                  <strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
-                </button>
+                  selezionata={i === rigaIdx}
+                  onClick={() => selezionaRiga(i)}
+                />
               ))}
             </div>
           ) : (
-            <div style={{ fontSize: 12.5, color: '#666' }}>Nessuna riga macro nella scheda: chiedi al coach di inserirla.</div>
+            <div style={{ fontSize: 12.5, color: GRIGIO_SCURO }}>Nessuna riga macro nella scheda: chiedi al coach di inserirla.</div>
           )}
-        </div>
-      </div>
+      </SezioneAlimentazione>
 
-      <div
+      <BoxTotali
         style={{
           position: 'sticky',
           top: 50,
           zIndex: 4,
-          background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)',
-          border: '1px solid #b4b4b4',
-          borderRadius: 8,
           marginBottom: 8,
-          padding: 9,
-          color: '#000',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <strong style={{ color: '#4d0000', fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
-          <button type="button" onClick={() => setReportAperto(true)} style={{ flex: '0 0 auto', width: 'auto', background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 7, padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
+          <strong style={{ color: BORDEAUX, fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
+          <button type="button" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ flex: '0 0 auto', width: 'auto', background: 'transparent', color: BORDEAUX, border: `1px solid ${BORDEAUX}`, borderRadius: 6, padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
           <span style={{ marginLeft: 'auto', color: '#000', fontSize: 10.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
             <strong>Na</strong>: {fmtValore(totaleGiornata.sodioMg, 0)}mg - <strong>K</strong>: {fmtValore(totaleGiornata.potassioMg, 0)}mg
           </span>
@@ -714,7 +708,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
             </div>
           </>
         )}
-      </div>
+      </BoxTotali>
 
       {pasti.map((pasto, indicePasto) => {
         const aperto = !!aperti[indicePasto];
@@ -724,53 +718,48 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
           ? cercaAlimenti(testoRicerca, tuttiAlimenti, 8)
           : [];
         return (
-          <div key={`${pasto.nome}-${indicePasto}`} style={riquadro}>
-            <div style={{ background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', color: '#4d0000', display: 'flex', alignItems: 'center', paddingRight: 8 }}>
-              <button
-                type="button"
-                onClick={() => setAperti({ ...aperti, [indicePasto]: !aperto })}
-                style={{ flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none', color: '#4d0000', fontWeight: 700, fontSize: 12, padding: '5px 9px', cursor: 'pointer' }}
-              >
-                {aperto ? '▾' : '▸'} {pasto.nome}
-              </button>
-              {!aperto && <span style={{ color: '#000', fontSize: 10.5, whiteSpace: 'nowrap' }}><ValoriTotali valori={totalePasto} /></span>}
-              {eSpuntinoExtra(pasto.nome) && (
-                <button type="button" aria-label={`Elimina ${pasto.nome.toLowerCase()}`} onClick={() => eliminaPasto(indicePasto)} style={{ background: 'none', border: 'none', color: '#4d0000', fontSize: 14, fontWeight: 800, cursor: 'pointer', padding: '0 0 0 7px' }}>×</button>
-              )}
-            </div>
+          <div key={`${pasto.nome}-${indicePasto}`} style={{ ...stileContornoPasto, marginBottom: 8 }}>
+            <IntestazionePasto
+              titolo={pasto.nome}
+              aperto={aperto}
+              onToggle={() => setAperti({ ...aperti, [indicePasto]: !aperto })}
+              style={{ marginBottom: aperto ? 4 : 0 }}
+              totale={!aperto ? <span style={{ color: '#000', fontSize: 10.5, whiteSpace: 'nowrap' }}><ValoriKCPG valori={totalePasto} /></span> : null}
+              azioneExtra={eSpuntinoExtra(pasto.nome) ? (
+                <TastoX aria-label={`Elimina ${pasto.nome.toLowerCase()}`} onClick={() => eliminaPasto(indicePasto)} />
+              ) : null}
+            />
             <Tendina aperto={aperto}>
-              <div style={corpo}>
+              <div style={{ padding: '2px 2px 0' }}>
                 {(pasto.alimenti || []).map((alimento, indiceAlimento) => (
-                  <SwipeElimina
+                  <RigaAlimento
                     key={alimento.id || indiceAlimento}
-                    etichetta={alimento.nome}
+                    nome={alimento.nome}
+                    creato={nomiCreati.has(alimento.nome.toLowerCase())}
+                    valori={testoValori(calcolaTotaliAlimenti([alimento]))}
                     onElimina={() => eliminaAlimento(indicePasto, indiceAlimento)}
-                    stilePrimoPiano={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: 1.15, padding: '1px 4px', background: 'transparent', borderRadius: 6 }}
-                  >
-                    <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {alimento.nome}
-                    </span>
-                    <span style={{ fontSize: 9, color: '#777', whiteSpace: 'nowrap', flex: '0 0 auto' }}>{testoValori(calcolaTotaliAlimenti([alimento]))}</span>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flex: '0 0 auto' }}>
-                      <input
-                        value={alimento.grammi}
-                        onFocus={selezionaGrammatura}
-                        onClick={selezionaGrammatura}
-                        onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, pulisciNumeroNonNegativo(e.target.value))}
-                        inputMode="decimal"
-                        aria-label={`Grammi ${alimento.nome}`}
-                        style={{ fontSize: 11, height: 16, lineHeight: 1, padding: '0 2px', width: 44, flex: '0 0 44px', textAlign: 'center', background: 'transparent', color: '#000', border: '2px solid #4d0000', borderRadius: 3, boxSizing: 'border-box', fontWeight: 700 }}
-                      />
-                      <span style={{ fontSize: 11 }}>g</span>
-                    </span>
-                  </SwipeElimina>
+                    grammi={(
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
+                        <CampoGrammi
+                          value={alimento.grammi}
+                          onFocus={selezionaGrammatura}
+                          onClick={selezionaGrammatura}
+                          onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, pulisciNumeroNonNegativo(e.target.value))}
+                          inputMode="decimal"
+                          aria-label={`Grammi ${alimento.nome}`}
+                          style={{ flex: '0 0 44px' }}
+                        />
+                        <span style={{ fontSize: 11 }}>g</span>
+                      </span>
+                    )}
+                  />
                 ))}
 
                 <div style={{ display: 'flex', gap: 5, marginTop: (pasto.alimenti || []).length ? 7 : 0 }}>
                   <select
                     value=""
                     onChange={(e) => scegliAlimento(indicePasto, e.target.value)}
-                    style={{ ...campo, padding: '2px 4px', width: 36, flex: '0 0 36px', height: 31, fontSize: 14, fontWeight: 800, textAlign: 'center' }}
+                    style={{ ...stileCampo, padding: '2px 4px', width: 36, flex: '0 0 36px', fontWeight: 800, textAlign: 'center' }}
                     aria-label={`Aggiungi alimento ${pasto.nome}`}
                   >
                     <option value="">+</option>
@@ -779,25 +768,25 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                     ))}
                   </select>
                   <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-                    <input
+                    <CampoAlimentazione
                       placeholder="Cerca alimento…"
                       value={ricerca[indicePasto] || ''}
                       onFocus={selezionaGrammatura}
                       onClick={selezionaGrammatura}
                       onChange={(e) => setRicerca({ ...ricerca, [indicePasto]: e.target.value })}
-                      style={{ ...campo, width: '100%', minWidth: 0, boxSizing: 'border-box', paddingRight: 42, fontWeight: 700, height: 31, fontSize: 13 }}
+                      style={{ width: '100%', minWidth: 0, paddingRight: 42, fontWeight: 700 }}
                       aria-label={`Cerca alimento ${pasto.nome}`}
                     />
-                    <IconaCodiceABarre label={`Codice a barre ${pasto.nome}`} onClick={() => setCodiceAperto(codiceAperto[indicePasto] ? {} : { [indicePasto]: true })} />
+                    <IconaCodiceABarre label={`Codice a barre ${pasto.nome}`} ariaExpanded={!!codiceAperto[indicePasto]} onClick={() => setCodiceAperto(codiceAperto[indicePasto] ? {} : { [indicePasto]: true })} />
                   </div>
-                  <input
+                  <CampoAlimentazione
                     placeholder="g"
                     inputMode="decimal"
                     value={grammi[indicePasto] || ''}
                     onFocus={selezionaGrammatura}
                     onClick={selezionaGrammatura}
                     onChange={(e) => setGrammi({ ...grammi, [indicePasto]: pulisciNumeroNonNegativo(e.target.value) })}
-                    style={{ ...campo, fontSize: 11, height: 20, alignSelf: 'center', lineHeight: 1, padding: '0 2px', width: 40, flex: '0 0 40px', textAlign: 'center', fontWeight: 700 }}
+                    style={{ fontSize: 11, height: 20, alignSelf: 'center', lineHeight: 1, padding: '0 2px', width: 40, flex: '0 0 40px', textAlign: 'center', fontWeight: 700 }}
                     aria-label={`Grammi ${pasto.nome}`}
                   />
                 </div>
@@ -806,24 +795,21 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                 {testoRicerca && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
                     {suggerimenti.map(({ alimento: a, motivo }) => (
-                      <button
+                      <SuggerimentoAlimento
                         key={a.nome}
-                        type="button"
+                        nome={a.nome}
+                        motivo={motivo}
+                        valori={`K${a.kcal} C${a.c} P${a.p} G${a.g}`}
                         onClick={() => scegliAlimento(indicePasto, a.nome)}
-                        style={{ textAlign: 'left', background: '#fff', color: '#000', border: '1px solid #ddd', borderRadius: 6, padding: '7px 9px', fontSize: 13, cursor: 'pointer' }}
-                      >
-                        <strong>{a.nome}</strong>
-                        {motivo && <span style={{ display: 'block', fontSize: 10, color: '#4d0000' }}>{motivo}</span>}
-                        <span style={{ fontSize: 9, color: '#777' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
-                      </button>
+                      />
                     ))}
                     <CercaSulWeb ricerca={testoRicerca} onUsa={(alimento, salva) => usaAlimentoEsterno(indicePasto, alimento, salva)} />
                   </div>
                 )}
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, borderTop: '1px solid #ccc', marginTop: 8, paddingTop: 6 }}>
-                  <strong style={{ color: '#4d0000', fontSize: 12.5 }}>Totale pasto</strong>
-                  <span style={{ color: '#000', fontSize: 13, whiteSpace: 'nowrap' }}><ValoriTotali valori={totalePasto} /></span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, borderTop: `1px solid ${BORDO}`, marginTop: 8, paddingTop: 6 }}>
+                  <strong style={{ color: BORDEAUX, fontSize: 12.5 }}>Totale pasto</strong>
+                  <span style={{ color: '#000', fontSize: 13, whiteSpace: 'nowrap' }}><ValoriKCPG valori={totalePasto} /></span>
                 </div>
               </div>
             </Tendina>
@@ -832,53 +818,28 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       })}
 
       <div style={{ display: 'flex', gap: 8 }}>
-        <button
-          type="button"
-          onClick={aggiungiPasto}
-          style={{
-            flex: 1,
-            minWidth: 0,
-            background: 'transparent',
-            color: '#666',
-            border: '2px dashed #8f8f8f',
-            borderRadius: 8,
-            padding: '3px 10px',
-            fontWeight: 700,
-            fontSize: 12,
-            cursor: 'pointer',
-          }}
-        >
+        <button type="button" onClick={aggiungiPasto} style={stileBtnAggiungi}>
           + Aggiungi pasto
         </button>
         <button
           type="button"
           onClick={() => { setErroreCreazione(''); setCreaAperto(true); }}
-          style={{
-            flex: 1,
-            minWidth: 0,
-            background: 'transparent',
-            color: '#666',
-            border: '2px dashed #8f8f8f',
-            borderRadius: 8,
-            padding: '3px 10px',
-            fontWeight: 700,
-            fontSize: 12,
-            cursor: 'pointer',
-          }}
+          aria-expanded={creaAperto}
+          style={stileBtnAggiungi}
         >
           + Crea alimento
         </button>
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-        {onSalvaGiornata && <button type="button" data-bounce="1" onClick={() => onSalvaGiornata(giornataCorrente())} style={{ flex: 1, minWidth: 0, background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>SALVA IN GIORNATE</button>}
-        {onSalvaDiario && <button type="button" data-bounce="1" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => setModoDiarioCorrente('DATA')}>SALVA DIARIO<br />SU DATA</button>}
-        <button type="button" data-bounce="1" onClick={() => setConfermaTrasferimento(true)} style={{ flex: 1, minWidth: 0, background: 'transparent', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>TRASFERISCI<br />GENERATORE</button>
+        {onSalvaGiornata && <BtnAzione data-bounce="1" onClick={() => onSalvaGiornata(giornataCorrente())} style={{ flex: 1, minWidth: 0 }}>SALVA IN GIORNATE</BtnAzione>}
+        {onSalvaDiario && <BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1 }} onClick={() => setModoDiarioCorrente('DATA')}>SALVA DIARIO<br />SU DATA</BtnAzione>}
+        <BtnAzione variante="trasparente" data-bounce="1" onClick={() => setConfermaTrasferimento(true)} style={{ flex: 1, minWidth: 0 }}>TRASFERISCI<br />GENERATORE</BtnAzione>
       </div>
       {messaggioTrasferimento && (
         <div
           role={messaggioTrasferimento.tipo === 'errore' ? 'alert' : 'status'}
-          style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, textAlign: 'center', color: messaggioTrasferimento.tipo === 'errore' ? '#4d0000' : '#333' }}
+          style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, textAlign: 'center', color: messaggioTrasferimento.tipo === 'errore' ? BORDEAUX : GRIGIO_SCURO }}
         >
           {messaggioTrasferimento.testo}
         </div>
@@ -919,170 +880,127 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       )}
 
       {calendarioAperto && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          data-popup-centrale="1"
-          aria-label="Calendario"
-          onClick={(e) => { if (e.target === e.currentTarget) setCalendarioAperto(false); }}
-          style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, boxSizing: 'border-box' }}
-        >
-          <div style={{ background: 'radial-gradient(ellipse at center, #fff 0%, #fff 35%, #b8b8b8 78%, #8f8f8f 100%)', borderRadius: 16, padding: '14px 14px 16px', maxWidth: 520, width: '100%', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box' }}>
-              <div style={{ position: 'relative', textAlign: 'center', marginBottom: 10 }}>
-                <div className="popup-centrale-titolo" style={{ fontSize: 16 }}>CALENDARIO</div>
-                <button type="button" aria-label="Chiudi calendario" onClick={() => setCalendarioAperto(false)} style={{ position: 'absolute', right: 0, top: -2, background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, fontSize: 20, lineHeight: 1, cursor: 'pointer', padding: 2 }}>×</button>
+        <CalendarioCliente
+          ariaLabel="Calendario"
+          titolo="CALENDARIO"
+          meseTesto={meseCalendarioTesto}
+          larghezzaMax={520}
+          onMesePrecedente={() => cambiaMeseCalendario(-1)}
+          onMeseSuccessivo={() => cambiaMeseCalendario(1)}
+          onChiudiX={() => setCalendarioAperto(false)}
+          onSfondoClick={(e) => { if (e.target === e.currentTarget) setCalendarioAperto(false); }}
+          gestoriSwipe={{
+            'data-no-pull-refresh': true,
+            onPointerDown: iniziaSlideCalendario,
+            onPointerMove: muoviSlideCalendario,
+            onPointerUp: fineSlideCalendario,
+            onPointerCancel: annullaSlideCalendario,
+          }}
+          stileSlide={{ transform: `translateX(${scostamentoCalendario}px)`, transition: animazioneCalendario ? 'transform .22s ease' : 'none' }}
+          classeSlide={slideMeseCalendario > 0 ? 'slide-mese-avanti' : slideMeseCalendario < 0 ? 'slide-mese-indietro' : undefined}
+          chiaveMese={meseCalendario}
+          celle={celleCalendario.map((data) => {
+            const iso = isoData(data);
+            return {
+              chiave: iso,
+              giorno: data.getDate(),
+              selezionata: iso === dataCalendario,
+              oggi: iso === oggi,
+              altroMese: data.getMonth() !== meseCalendarioData.getMonth(),
+              compilata: (diario[iso]?.pasti || []).some((pasto) => (pasto.alimenti || []).length > 0),
+              onClick: () => apriDataCalendario(iso),
+            };
+          })}
+          testoChiusura="Chiudi"
+          onChiusura={() => setCalendarioAperto(false)}
+          childrenPrima={(
+            <div style={{ textAlign: 'left' }}>
+              <div style={{ display: 'flex', gap: 5 }}>
+                <CampoAlimentazione
+                  placeholder="Cerca data: GG-MM-AAAA"
+                  value={ricercaData}
+                  onChange={(e) => setRicercaData(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') cercaData(); }}
+                  inputMode="numeric"
+                  style={{ flex: 1, minWidth: 0, fontSize: 16 }}
+                  aria-label="Cerca data"
+                />
+                <BtnAzione onClick={cercaData} style={{ height: 31, padding: '2px 18px', fontWeight: 800 }}>Vai</BtnAzione>
               </div>
-              <div>
-                <div style={{ display: 'flex', gap: 5 }}>
-                  <input
-                    placeholder="Cerca data: GG-MM-AAAA"
-                    value={ricercaData}
-                    onChange={(e) => setRicercaData(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') cercaData(); }}
-                    inputMode="numeric"
-                    style={{ ...campo, flex: 1, minWidth: 0 }}
-                    aria-label="Cerca data"
-                  />
-                  <button type="button" onClick={cercaData} style={{ background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 6, padding: '2px 18px', fontWeight: 800, cursor: 'pointer' }}>Vai</button>
-                </div>
-                {erroreData && <div style={{ color: '#4d0000', fontSize: 12, marginTop: 5 }}>{erroreData}</div>}
-                <div
-                  data-no-pull-refresh
-                  onPointerDown={iniziaSlideCalendario}
-                  onPointerMove={muoviSlideCalendario}
-                  onPointerUp={fineSlideCalendario}
-                  onPointerCancel={annullaSlideCalendario}
-                  style={{ touchAction: 'pan-y', overflow: 'hidden' }}
-                >
-                <div style={{ transform: `translateX(${scostamentoCalendario}px)`, transition: animazioneCalendario ? 'transform .22s ease' : 'none' }}>
-                <div key={meseCalendario} className={slideMeseCalendario > 0 ? 'slide-mese-avanti' : slideMeseCalendario < 0 ? 'slide-mese-indietro' : undefined}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '12px 0 6px' }}>
-                  <button type="button" aria-label="Mese precedente" onClick={() => cambiaMeseCalendario(-1)} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, fontSize: 22, cursor: 'pointer', padding: '0 4px' }}>‹</button>
-                  <div style={{ flex: 1, textAlign: 'center', fontWeight: 800, fontSize: 16, color: '#4d0000', textTransform: 'capitalize' }}>{meseCalendarioTesto}</div>
-                  <button type="button" aria-label="Mese successivo" onClick={() => cambiaMeseCalendario(1)} style={{ background: 'none', border: 'none', color: '#4d0000', fontWeight: 800, fontSize: 22, cursor: 'pointer', padding: '0 4px' }}>›</button>
-                </div>
-                <div style={{ display: 'flex', gap: 5, marginBottom: 5 }}>
-                  {GIORNI.map((giorno) => (
-                    <div key={giorno} style={{ flex: 1, textAlign: 'center', fontSize: 10, fontWeight: 700, color: '#666' }}>{giorno}</div>
-                  ))}
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-                  {celleCalendario.map((data) => {
-                    const iso = isoData(data);
-                    const altroMese = data.getMonth() !== meseCalendarioData.getMonth();
-                    const selezionata = iso === dataCalendario;
-                    const compilata = (diario[iso]?.pasti || []).some((pasto) => (pasto.alimenti || []).length > 0);
-                    return (
-                      <button
-                        key={iso}
-                        type="button"
-                        onClick={() => apriDataCalendario(iso)}
-                        style={{
-                          flex: '1 0 calc((100% - 18px) / 7)',
-                          minWidth: 0,
-                          height: 40,
-                          background: selezionata ? GRADIENTE : compilata ? '#e6e6e6' : '#fff',
-                          color: selezionata ? '#fff' : altroMese ? '#aaa' : '#000',
-                          border: selezionata || iso === oggi ? '2px solid #4d0000' : '1px solid #ccc',
-                          borderRadius: 7,
-                          cursor: 'pointer',
-                          fontSize: 13,
-                          fontWeight: selezionata ? 800 : 400,
-                          position: 'relative',
-                          padding: 0,
-                        }}
-                      >
-                        {data.getDate()}
-                        {compilata && (
-                          <span style={{ position: 'absolute', left: '50%', bottom: 3, transform: 'translateX(-50%)', width: 5, height: 5, borderRadius: '50%', background: selezionata ? '#fff' : GRADIENTE }} />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-                </div>
-                </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#666', fontSize: 12, marginTop: 10 }}>
-                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: GRADIENTE, display: 'inline-block' }} />
-                  Giornata compilata
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', border: '1px solid #b4b4b4', borderRadius: 7, padding: '3px 9px', minHeight: 31, boxSizing: 'border-box', marginTop: 10 }}>
-                  <strong style={{ color: '#4d0000', fontSize: 13 }}>{formattaData(dataCalendario)}</strong>
-                  <strong style={{ color: '#000', fontSize: 13, whiteSpace: 'nowrap' }}>{testoValori(totaleDataCalendario)}</strong>
-                </div>
-                <button type="button" onClick={() => setCalendarioAperto(false)} style={{ width: '100%', background: GRADIENTE, color: '#fff', border: '1px solid #fff', borderRadius: 8, padding: '11px 10px', fontWeight: 700, fontSize: 14, cursor: 'pointer', marginTop: 14 }}>Chiudi</button>
+              {erroreData && <div style={{ color: BORDEAUX, fontSize: 12, marginTop: 5 }}>{erroreData}</div>}
+            </div>
+          )}
+          childrenDopo={(
+            <div style={{ textAlign: 'left' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: GRIGIO_SCURO, fontSize: 12, marginTop: 10 }}>
+                <span style={{ width: 7, height: 7, borderRadius: '50%', background: GRADIENTE, display: 'inline-block' }} />
+                Giornata compilata
               </div>
-          </div>
-        </div>
+              <BoxTotali style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '3px 9px', minHeight: 31, boxSizing: 'border-box', marginTop: 10 }}>
+                <strong style={{ color: BORDEAUX, fontSize: 13 }}>{formattaData(dataCalendario)}</strong>
+                <span style={{ color: '#000', fontSize: 13, whiteSpace: 'nowrap' }}><ValoriKCPG valori={totaleDataCalendario} /></span>
+              </BoxTotali>
+            </div>
+          )}
+        />
       )}
 
       {reportAperto && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 120, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
-          <div style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
-            <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
-            <button type="button" onClick={() => setReportAperto(false)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
-            <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
-          </div>
-          <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
-            {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
-            {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', margin: '1px 0 12px' }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
-            <ReportGenerale dati={dati} dataIso={dataSelezionata} />
-          </div>
-        </div>
+        <OverlayPagina
+          ariaLabel="Report generale"
+          onIndietro={() => setReportAperto(false)}
+          clienteNome={dati.clienteNome}
+          dataScheda={dati.dataScheda}
+        >
+          <ReportGenerale dati={dati} dataIso={dataSelezionata} />
+        </OverlayPagina>
       )}
 
       {creaAperto && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 120, overflowY: 'auto', background: '#fff' }}>
-          <div style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
-            <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
-            <button type="button" onClick={() => setCreaAperto(false)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
-            <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
-          </div>
-          <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
-            {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
-            {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', margin: '1px 0 12px' }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
-            <div style={riquadro}>
-              <h2 style={titolo}>CREA ALIMENTO</h2>
-              <div style={corpo}>
-                <div style={{ fontWeight: 700, fontSize: 13, color: '#4d0000', marginBottom: 5 }}>Nome alimento</div>
-                <input placeholder="Es. Skyr bianco" value={nuovoAlimento.nome} onChange={(e) => { setNuovoAlimento({ ...nuovoAlimento, nome: e.target.value }); setErroreCreazione(''); }} style={{ ...campo, width: '100%', height: 31, minHeight: 31, fontSize: 13, padding: '3px 8px' }} aria-label="Nome alimento" />
-                <div style={{ fontWeight: 700, fontSize: 13, color: '#4d0000', margin: '14px 0 5px' }}>Valori da aggiungere</div>
+        <OverlayPagina
+          ariaLabel="Crea alimento"
+          onIndietro={() => setCreaAperto(false)}
+          clienteNome={dati.clienteNome}
+          dataScheda={dati.dataScheda}
+        >
+          <SezioneAlimentazione titolo="CREA ALIMENTO">
+                <div style={{ fontWeight: 700, fontSize: 13, color: BORDEAUX, marginBottom: 5 }}>Nome alimento</div>
+                <CampoAlimentazione placeholder="Es. Skyr bianco" value={nuovoAlimento.nome} onChange={(e) => { setNuovoAlimento({ ...nuovoAlimento, nome: e.target.value }); setErroreCreazione(''); }} style={{ width: '100%' }} aria-label="Nome alimento" />
+                <div style={{ fontWeight: 700, fontSize: 13, color: BORDEAUX, margin: '14px 0 5px' }}>Valori da aggiungere</div>
                 <div style={{ display: 'flex', gap: 5 }}>
-                  <div style={{ flex: '0 0 72px', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', background: '#e6e6e6', border: '2px solid #b4b4b4', borderRadius: 6, padding: '2px 4px', fontWeight: 800, color: '#000', fontSize: 13, lineHeight: 1, height: 31, boxSizing: 'border-box' }}>100g</div>
+                  <div style={{ flex: '0 0 72px', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', background: GRIGIO_FONDO, border: `2px solid ${BORDO_PASTO}`, borderRadius: 6, padding: '2px 4px', fontWeight: 800, color: '#000', fontSize: 13, lineHeight: 1, height: 31, boxSizing: 'border-box' }}>100g</div>
                   {['c', 'p', 'g'].map((k) => (
-                    <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={nuovoAlimento[k]} onChange={(e) => setNuovoAlimento({ ...nuovoAlimento, [k]: pulisciNumeroNonNegativo(e.target.value) })} style={{ ...campo, flex: 1, minWidth: 0, textAlign: 'center', height: 31, minHeight: 31, fontSize: 13, padding: '3px 8px' }} aria-label={k.toUpperCase()} />
+                    <CampoAlimentazione key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={nuovoAlimento[k]} onChange={(e) => setNuovoAlimento({ ...nuovoAlimento, [k]: pulisciNumeroNonNegativo(e.target.value) })} style={{ flex: 1, minWidth: 0, textAlign: 'center' }} aria-label={k.toUpperCase()} />
                   ))}
                 </div>
-                <div style={{ fontSize: 12, color: '#666', marginTop: 5 }}>Carboidrati, proteine e grassi per 100g</div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 7, padding: '3px 9px', minHeight: 31, boxSizing: 'border-box', marginTop: 10 }}>
+                <div style={{ fontSize: 12, color: GRIGIO_SCURO, marginTop: 5 }}>Carboidrati, proteine e grassi per 100g</div>
+                <BoxTotali style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '3px 9px', minHeight: 31, boxSizing: 'border-box', marginTop: 10 }}>
                   <span style={{ fontSize: 12.5, color: '#000' }}>Kcal calcolate in automatico</span>
                   <strong style={{ color: '#000', fontSize: 13 }}>K{kcalNuovoAlimento || '—'}</strong>
-                </div>
-                {erroreCreazione && <div style={{ color: '#4d0000', fontSize: 12, marginTop: 6 }}>{erroreCreazione}</div>}
-                <button type="button" onClick={salvaAlimentoCreato} style={{ width: '100%', background: GRADIENTE, color: '#fff', border: 'none', borderRadius: 8, padding: '11px 10px', fontWeight: 700, fontSize: 14, cursor: 'pointer', marginTop: 12 }}>Salva alimento</button>
-                <div style={{ textAlign: 'center', fontSize: 12, color: '#666', marginTop: 8 }}>Resta salvato in tutte le programmazioni</div>
+                </BoxTotali>
+                {erroreCreazione && <div style={{ color: BORDEAUX, fontSize: 12, marginTop: 6 }}>{erroreCreazione}</div>}
+                <BtnAzione onClick={salvaAlimentoCreato} style={{ width: '100%', marginTop: 12 }}>Salva alimento</BtnAzione>
+                <div style={{ textAlign: 'center', fontSize: 12, color: GRIGIO_SCURO, marginTop: 8 }}>Resta salvato in tutte le programmazioni</div>
                 <div style={{ fontWeight: 700, fontSize: 13, margin: '16px 0 6px' }}>ALIMENTI CREATI</div>
                 {alimentiPersonalizzati.length ? (
                   <>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                       {[...alimentiPersonalizzati].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => (
-                        <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, background: GRADIENTE, border: '1px solid #ccc', borderRadius: 7, padding: '6px 9px', fontSize: 13 }}>
+                        <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, background: GRADIENTE, border: `1px solid ${BORDO}`, borderRadius: 6, padding: '6px 9px', fontSize: 13 }}>
                           <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#fff' }}>{a.nome}</span>
+                          <BadgeCreato />
                           <span style={{ fontSize: 9, color: '#e8d6d6', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>
-                          <button type="button" aria-label={`Elimina ${a.nome}`} onClick={() => eliminaAlimentoCreato(a.nome)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 800, cursor: 'pointer', padding: 0 }}>×</button>
+                          <TastoX suBordeaux aria-label={`Elimina ${a.nome}`} onClick={() => eliminaAlimentoCreato(a.nome)} />
                         </div>
                       ))}
                     </div>
-                    <button type="button" onClick={eliminaTuttiAlimentiCreati} style={{ width: '100%', background: '#fff', color: '#4d0000', border: '2px solid #4d0000', borderRadius: 8, padding: '9px 10px', fontWeight: 700, fontSize: 13, cursor: 'pointer', marginTop: 8 }}>Elimina tutti gli alimenti creati</button>
+                    <BtnAzione variante="secondario" onClick={eliminaTuttiAlimentiCreati} style={{ width: '100%', border: `2px solid ${BORDEAUX}`, marginTop: 8 }}>Elimina tutti gli alimenti creati</BtnAzione>
                   </>
                 ) : (
-                  <div style={{ fontSize: 12.5, color: '#666' }}>Nessun alimento creato.</div>
+                  <div style={{ fontSize: 12.5, color: GRIGIO_SCURO }}>Nessun alimento creato.</div>
                 )}
-              </div>
-            </div>
-          </div>
-        </div>
+          </SezioneAlimentazione>
+        </OverlayPagina>
       )}
     </div>
   );

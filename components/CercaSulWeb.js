@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { extraDaOpenFoodFacts } from '../lib/nutrienti';
 import { ordinaRisultatiWeb } from '../lib/ricerca-web';
 import ConfermaAlimentoWeb from './ConfermaAlimentoWeb';
+import { BORDO, GRIGIO_FONDO, GRIGIO_SCURO, PannelloEsterno, SuggerimentoAlimento } from './alimentazione-ui';
 
 const numero = (v) => {
   const n = parseFloat(String(v ?? '').replace(',', '.'));
@@ -85,30 +86,28 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
       <button
         type="button"
         onClick={cerca}
-        style={{ width: '100%', textAlign: 'left', background: '#e6e6e6', border: '2px solid #b4b4b4', borderRadius: 8, padding: '8px 10px', cursor: 'pointer', color: '#000' }}
+        disabled={caricamento}
+        aria-expanded={aperto}
+        style={{ width: '100%', textAlign: 'left', background: GRIGIO_FONDO, border: `1px solid ${BORDO}`, borderRadius: 8, padding: '8px 10px', cursor: caricamento ? 'default' : 'pointer', color: '#000', opacity: caricamento ? 0.55 : 1 }}
       >
         <strong style={{ color: '#000', fontSize: 14 }}>Cerca sul web</strong>
-        <span style={{ display: 'block', fontSize: 11, color: '#333' }}>“{query}”</span>
+        <span style={{ display: 'block', fontSize: 11, color: GRIGIO_SCURO }}>“{query}”</span>
       </button>
       {aperto && (
-        <div style={{ border: '1px solid #b4b4b4', borderRadius: 8, padding: 8, marginTop: 5, background: '#e6e6e6', color: '#000' }}>
+        <PannelloEsterno>
           <div style={{ fontWeight: 700, fontSize: 12, color: '#000', marginBottom: 6 }}>RISULTATI DAL WEB · per 100g</div>
-          {caricamento && <div style={{ fontSize: 12.5, color: '#333' }}>Ricerca in corso…</div>}
-          {!caricamento && errore && <div style={{ fontSize: 12.5, color: '#333' }}>{errore}</div>}
+          {caricamento && <div style={{ fontSize: 12.5, color: GRIGIO_SCURO }}>Ricerca in corso…</div>}
+          {!caricamento && errore && <div style={{ fontSize: 12.5, color: GRIGIO_SCURO }}>{errore}</div>}
           {!caricamento && !scelto && risultati.map((a) => (
-            <button
-              key={`${a.nome}-${a.marca}`}
-              type="button"
-              onClick={() => setScelto(a)}
-              style={{ display: 'block', width: '100%', textAlign: 'left', background: '#e6e6e6', border: '1px solid #b4b4b4', borderRadius: 7, padding: '7px 9px', marginBottom: 5, cursor: 'pointer', color: '#000', fontSize: 13 }}
-            >
-              <strong>{a.nome}</strong>
-              {a.marca && <span style={{ display: 'block', fontSize: 10, color: '#333' }}>{a.marca}</span>}
-              <span style={{ fontSize: 9, color: '#333' }}>K{mostra(a.kcal)} C{mostra(a.c)} P{mostra(a.p)} G{mostra(a.g)}</span>
-              {(a.c === null || a.p === null || a.g === null) && (
-                <span style={{ display: 'block', fontSize: 10, color: '#4d0000' }}>Valori mancanti da aggiungere manualmente</span>
-              )}
-            </button>
+            <div key={`${a.nome}-${a.marca}`} style={{ marginBottom: 5 }}>
+              <SuggerimentoAlimento
+                nome={a.nome}
+                motivo={a.marca || undefined}
+                valori={`K${mostra(a.kcal)} C${mostra(a.c)} P${mostra(a.p)} G${mostra(a.g)}`}
+                nota={(a.c === null || a.p === null || a.g === null) ? 'Valori mancanti da aggiungere manualmente' : undefined}
+                onClick={() => setScelto(a)}
+              />
+            </div>
           ))}
           {scelto && (
             <ConfermaAlimentoWeb
@@ -122,7 +121,7 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
               }}
             />
           )}
-        </div>
+        </PannelloEsterno>
       )}
     </div>
   );

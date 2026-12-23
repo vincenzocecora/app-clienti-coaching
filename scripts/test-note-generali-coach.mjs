@@ -45,6 +45,6 @@ assert.ok(
   note.includes("{coachInAlto && n?.autore === 'coach' ? 'Coach' : `sett${n.settimana}`}"),
   'etichetta Coach, cliente sett{n}',
 );
-assert.ok(note.includes("border: '1px solid #e3d5d5'"), 'linea tra note Coach e cliente');
+assert.ok(note.includes("border: '1px solid var(--bordo)'"), 'linea tra note Coach e cliente');
 
 console.log('test-note-generali-coach: ok');

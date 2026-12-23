@@ -39,6 +39,24 @@ import { ORDINAMENTI_CLIENTI, ordinaClienti } from '../../lib/ordinamento-client
 const CHIAVE_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-aperto';
 const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
 const CHIAVE_PROMEMORIA_PESO_APERTO = 'promemoria-peso-aperto';
+// Audit grafico coach (B1-B9), scala ufficiale dichiarata:
+// grigi ruolo #555 testo secondario / #888 testo tenue /
+// #D8D8D8 bordi / #F2F2F2 fondi (eccezioni funzionali: pallino
+// online verde, evidenziazione link su bolla bordeaux); radius
+// 6 controlli, 8 card/celle, 10 pop-up/bolle, 16 centrale,
+// 999 pill/badge (eccezioni: checkbox 3, pennello 12); altezze
+// barra pannello 34, riga 36, opzione/tasto 32, pill 28, select
+// promemoria 31, dettaglio/Invia 26, rinomina/chat 31, aggiungi
+// editor 30, P 30x38 (eccezione editor: barra 42/icone 32);
+// font 13 titoli, 12 corpo, 11 secondario, 10 dettaglio, 9 meta
+// (calendario/promemoria 15/14/13; eccezioni: centrali,
+// campanella, P dinamico, lettera programma, giorni settimana
+// 10, scritta ombra 7). Preset pop-up sul posto MENU/CONFERMA:
+// scocca unica bianca bordo #D8D8D8 radius 10 padding 8 ombra
+// unica, opzioni 32 padding 8 radius 6, selezionato gradiente
+// bordeaux/testo bianco; CONFERMA larghezza unica 240.
+const STILE_POPUP_MENU_COACH = { background: '#fff', border: '1px solid #D8D8D8', borderRadius: 10, padding: 8, boxSizing: 'border-box', boxShadow: '0 8px 24px rgba(0,0,0,.25)' };
+const stileOpzioneMenuCoach = (selezionata) => ({ height: 32, minHeight: 32, padding: '0 8px', border: selezionata ? '1px solid #4d0000' : '1px solid #D8D8D8', borderRadius: 6, background: selezionata ? GRADIENTE_BORDEAUX : '#fff', color: selezionata ? '#fff' : '#4d0000', fontSize: 12, fontWeight: 700, cursor: 'pointer' });
 const CHIAVE_VISTA_PROMEMORIA_PESO = 'promemoria-peso-vista';
 
 export default function Coach() {
@@ -1384,21 +1402,24 @@ export default function Coach() {
       ...macroAnteprimaNuovi.map((f) => ({ id: `mf-${f.chiave}`, tipo: 'macro', testo: `Macro feedback: ${f.testo}`, data: f.scheda.updated_at || f.scheda.created_at || new Date(0).toISOString() })),
     ].filter((n) => n.tipo === 'macro' || !novitaViste[cliente.id] || new Date(n.data) > new Date(novitaViste[cliente.id])).sort((a, b) => new Date(a.data) - new Date(b.data));
     return (
-      <div key={cliente.id} className="card" style={aperta ? { border: '2px solid #4d0000', background: '#f7f7f7' } : undefined}>
+      <div key={cliente.id} className="card" style={aperta ? { border: '2px solid #4d0000', background: '#F2F2F2' } : undefined}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-            <button type="button" onClick={() => segnaDaSviluppare(cliente)} title={cliente.programmazione_da_sviluppare ? 'Programmazione da sviluppare: tocca per togliere il segno' : 'Segna: programmazione da sviluppare'} aria-label="Programmazione da sviluppare" style={{ width: 13, height: 13, minWidth: 13, minHeight: 13, padding: 0, borderRadius: 3, border: cliente.programmazione_da_sviluppare ? '2px solid #4d0000' : '2px solid #bbb', background: cliente.programmazione_da_sviluppare ? GRADIENTE_BORDEAUX : '#fff', color: '#fff', fontSize: 9, fontWeight: 700, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>{cliente.programmazione_da_sviluppare ? '✓' : ''}</button>
-            <button type="button" onClick={() => apriChiudiSezione(cliente)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: cliente.programmazione_da_sviluppare ? '#4d0000' : cliente.stato === 'pending' ? '#999' : '#000' }}>
-              {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <span title="Online adesso" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: '#22c55e', marginRight: 5, verticalAlign: 'middle' }} />} {cliente.nome || cliente.email} ({mieSchede.length}){nuoviCheck > 0 && <span style={{ display: 'inline-block', background: '#e6e6e6', color: '#000', borderRadius: 10, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviCheck} {nuoviCheck === 1 ? 'nuovo' : 'nuovi'}</span>}
+            <button type="button" onClick={() => segnaDaSviluppare(cliente)} title={cliente.programmazione_da_sviluppare ? 'Programmazione da sviluppare: tocca per togliere il segno' : 'Segna: programmazione da sviluppare'} aria-label="Programmazione da sviluppare" style={{ width: 13, height: 13, minWidth: 13, minHeight: 13, padding: 0, borderRadius: 3, border: cliente.programmazione_da_sviluppare ? '2px solid #4d0000' : '2px solid #888', background: cliente.programmazione_da_sviluppare ? GRADIENTE_BORDEAUX : '#fff', color: '#fff', fontSize: 9, fontWeight: 700, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>{cliente.programmazione_da_sviluppare ? '✓' : ''}</button>
+            <button type="button" onClick={() => apriChiudiSezione(cliente)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: cliente.programmazione_da_sviluppare ? '#4d0000' : cliente.stato === 'pending' ? '#888' : '#000' }}>
+              {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <span title="Online adesso" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: '#22c55e', marginRight: 5, verticalAlign: 'middle' }} />} {cliente.nome || cliente.email} ({mieSchede.length}){nuoviCheck > 0 && <span style={{ display: 'inline-block', background: '#F2F2F2', color: '#000', borderRadius: 999, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviCheck} {nuoviCheck === 1 ? 'nuovo' : 'nuovi'}</span>}
             </button>
           </div>
           <div data-popup-sul-posto style={{ position: 'relative' }}>
-            <button type="button" onClick={(e) => { setAncoraSesso(e.currentTarget); setSessoPopupId(sessoPopupId === cliente.id ? null : cliente.id); }} title="Cambia sesso M/F" aria-label="Cambia sesso M/F" style={{ background: 'none', border: 'none', padding: 0, fontSize: 13, fontWeight: 700, color: '#b4b4b4', cursor: 'pointer' }}>{(cliente.sesso || mieSchede[0]?.dati?.sesso) === 'Donna' ? 'F' : 'M'}</button>
+            <button type="button" onClick={(e) => { setAncoraSesso(e.currentTarget); setSessoPopupId(sessoPopupId === cliente.id ? null : cliente.id); }} title="Cambia sesso M/F" aria-label="Cambia sesso M/F" aria-expanded={sessoPopupId === cliente.id} style={{ background: sessoPopupId === cliente.id ? '#fff' : 'none', border: 'none', borderRadius: 6, boxShadow: sessoPopupId === cliente.id ? 'inset 0 0 0 1px #4d0000' : 'none', padding: '0 4px', fontSize: 13, fontWeight: 700, color: sessoPopupId === cliente.id ? '#4d0000' : '#888', cursor: 'pointer' }}>{(cliente.sesso || mieSchede[0]?.dati?.sesso) === 'Donna' ? 'F' : 'M'}</button>
             {sessoPopupId === cliente.id && (
-              <PopupSulPosto ancora={ancoraSesso} allineamento="destra" scarto={4} stile={{ background: '#f7f7f7', border: '1px solid #b4b4b4', borderRadius: 10, padding: 4, boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
-                {['Uomo', 'Donna'].map((sx) => (
-                  <button key={sx} type="button" onClick={() => cambiaSesso(cliente, mieSchede, sx)} style={{ display: 'block', width: 44, height: 32, border: 'none', borderRadius: 7, background: (cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo') === sx ? '#e6e6e6' : '#f7f7f7', color: '#888', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}>{sx === 'Donna' ? 'F' : 'M'}</button>
-                ))}
+              <PopupSulPosto contesto="coach" ancora={ancoraSesso} allineamento="destra" scarto={4} stile={{ ...STILE_POPUP_MENU_COACH, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {['Uomo', 'Donna'].map((sx) => {
+                  const selezionato = (cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo') === sx;
+                  return (
+                  <button key={sx} type="button" aria-pressed={selezionato} onClick={() => cambiaSesso(cliente, mieSchede, sx)} style={{ ...stileOpzioneMenuCoach(selezionato), display: 'block', width: 44, fontSize: 13, fontWeight: 800 }}>{sx === 'Donna' ? 'F' : 'M'}</button>
+                  );
+                })}
               </PopupSulPosto>
             )}
           </div>
@@ -1406,9 +1427,9 @@ export default function Coach() {
         {!aperta && novita.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 8 }}>
             {novita.map((n) => (
-              <div key={n.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#e6e6e6', border: '1px solid #b4b4b4', color: '#000', borderRadius: 10, padding: '6px 9px', fontSize: 12 }}>
+              <div key={n.id} style={{ alignSelf: 'flex-start', maxWidth: '85%', background: '#F2F2F2', border: '1px solid #D8D8D8', color: '#000', borderRadius: 10, padding: '6px 9px', fontSize: 12, lineHeight: 1.25 }}>
                 <div><TestoMessaggioChat testo={n.testo} coloreEvidenziazione="#4d0000" /></div>
-                <div style={{ fontSize: 9, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(n.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+                <div style={{ fontSize: 9, color: '#888', marginTop: 2, textAlign: 'right' }}>{new Date(n.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
               </div>
             ))}
           </div>
@@ -1446,8 +1467,8 @@ export default function Coach() {
             </div>
             {rinominaAperta[cliente.id] && (
               <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginBottom: 6 }}>
-                <input value={nuovoNome[cliente.id] || ''} onChange={(e) => setNuovoNome({ ...nuovoNome, [cliente.id]: e.target.value })} placeholder="Nuovo nome" className="no-zoom" style={{ flex: 1, minWidth: 0, width: '100%', padding: '3px 6px', fontSize: 13, height: 31, minHeight: 31, boxSizing: 'border-box', color: '#000' }} />
-                <button type="button" className="btn" onClick={() => rinominaCliente(cliente)} aria-label="Conferma rinomina" style={{ height: 31, minHeight: 31, padding: '3px 10px', fontSize: 13, flexShrink: 0 }}>✓</button>
+                <input value={nuovoNome[cliente.id] || ''} onChange={(e) => setNuovoNome({ ...nuovoNome, [cliente.id]: e.target.value })} placeholder="Nuovo nome" className="no-zoom" style={{ flex: 1, minWidth: 0, width: '100%', padding: '3px 6px', fontSize: 12, height: 31, minHeight: 31, boxSizing: 'border-box', color: '#000' }} />
+                <button type="button" className="btn" onClick={() => rinominaCliente(cliente)} aria-label="Conferma rinomina" style={{ height: 31, minHeight: 31, padding: '3px 10px', fontSize: 12, flexShrink: 0 }}>✓</button>
               </div>
             )}
             {mieSchede.length === 0 && <p className="etichetta">Nessuna scheda.</p>}
@@ -1456,7 +1477,7 @@ export default function Coach() {
                 <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'nowrap' }}>
                     <Link href={`/coach/scheda/${s.id}`} className="btn secondario btn-bianco-coach" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>Programmazione</Link>
-                    <span style={{ fontWeight: 700 }}>{formattaData(s.dati?.dataScheda)}</span>
+                    <span style={{ fontSize: 12, fontWeight: 700 }}>{formattaData(s.dati?.dataScheda)}</span>
                   </div>
                   <div style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
                     {confermaElimina === s.id ? (
@@ -1473,25 +1494,25 @@ export default function Coach() {
               <span style={{ fontSize: 13, fontWeight: 700 }}>{chatAperte[cliente.id] ? '▾' : '▸'} Chat</span>
             </button>
             <Tendina aperto={!!chatAperte[cliente.id]}>
-              <div style={{ background: '#f2f2f2', border: '1px solid #d9d9d9', borderRadius: 10, padding: 8 }}>
+              <div style={{ background: '#F2F2F2', border: '1px solid #D8D8D8', borderRadius: 10, padding: 8 }}>
                 {mieiThread.length === 0 && <p className="etichetta">Nessun messaggio.</p>}
                 {mieiThread.length > 0 && (
                   <div ref={(el) => { threadRefs.current[cliente.id] = el; }} style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6, maxHeight: 220, overflowY: 'auto' }}>
                     {mieiThread.map((msg) => (
-                      <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? GRADIENTE_BORDEAUX : '#e6e6e6', color: msg.lato === 'coach' ? '#fff' : '#000', borderRadius: 10, padding: '6px 9px', fontSize: 11, lineHeight: msg.lato === 'coach' ? 'normal' : 1.25 }}>
+                      <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? GRADIENTE_BORDEAUX : '#F2F2F2', color: msg.lato === 'coach' ? '#fff' : '#000', borderRadius: 10, padding: '6px 9px', fontSize: 11, lineHeight: 1.25 }}>
                         <div><TestoMessaggioChat testo={msg.testo} coloreEvidenziazione={msg.lato === 'coach' ? '#ffd9d9' : '#4d0000'} /></div>
                         <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end', marginTop: msg.lato === 'coach' ? 2 : 1, lineHeight: 1 }}>
                           {msg.id.startsWith('m-') && (
                             confermaEliminaMsg === msg.id ? (
                               <span data-popup-sul-posto style={{ order: 2 }}>
                                 <button type="button" onClick={() => eliminaMessaggio(msg.id.slice(2))} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, fontWeight: 700, textDecoration: 'underline', color: msg.lato === 'coach' ? '#fff' : '#000' }}>Elimina</button>{' '}
-                                <button type="button" onClick={() => setConfermaEliminaMsg(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, opacity: 0.7, color: msg.lato === 'coach' ? '#fff' : '#000' }}>Annulla</button>
+                                <button type="button" onClick={() => setConfermaEliminaMsg(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, color: msg.lato === 'coach' ? 'rgba(255,255,255,.7)' : '#555' }}>Annulla</button>
                               </span>
                             ) : (
                               <button type="button" onClick={() => setConfermaEliminaMsg(msg.id)} aria-label="Elimina messaggio" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 800, lineHeight: 1, order: 2, color: msg.lato === 'coach' ? '#fff' : '#000' }}>✕</button>
                             )
                           )}
-                          <span style={{ fontSize: 9, opacity: 0.7, order: 1 }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                          <span style={{ fontSize: 9, color: msg.lato === 'coach' ? 'rgba(255,255,255,.7)' : '#888', order: 1 }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
                       </div>
                     ))}
@@ -1499,10 +1520,10 @@ export default function Coach() {
                 )}
                 <form onSubmit={(e) => { e.preventDefault(); inviaChat(cliente.id); }} style={{ display: 'flex', gap: 5, alignItems: 'flex-start', marginBottom: 6 }}>
                   <div style={{ flex: 1 }}>
-                    <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); inviaChat(cliente.id); } }} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ width: '100%', boxSizing: 'border-box', padding: '3px 6px', fontSize: 13, minHeight: 31, color: '#000' }} />
+                    <textarea rows={2} value={chatDraft[cliente.id] || ''} onChange={(e) => setChatDraft({ ...chatDraft, [cliente.id]: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); inviaChat(cliente.id); } }} placeholder="Scrivi un messaggio..." className="no-zoom" style={{ width: '100%', boxSizing: 'border-box', padding: '3px 6px', fontSize: 12, minHeight: 31, color: '#000' }} />
                     <ContatoreMessaggioChat testo={chatDraft[cliente.id] || ''} />
                   </div>
-                  <button type="submit" className="btn" data-bounce="1" disabled={!!chatInInvio[cliente.id] || messaggioChatTroppoLungo(chatDraft[cliente.id] || '')} style={{ opacity: chatInInvio[cliente.id] || messaggioChatTroppoLungo(chatDraft[cliente.id] || '') ? 0.6 : 1 }}>{chatInInvio[cliente.id] ? 'Invio…' : 'Invia'}</button>
+                  <button type="submit" className="btn" data-bounce="1" disabled={!!chatInInvio[cliente.id] || messaggioChatTroppoLungo(chatDraft[cliente.id] || '')} style={{ height: 26, minHeight: 26, padding: '3px 8px', fontSize: 11 }}>{chatInInvio[cliente.id] ? 'Invio…' : 'Invia'}</button>
                 </form>
                 {chatErrore[cliente.id] && <div role="alert" style={{ color: '#8a1f1f', fontSize: 12, fontWeight: 700, marginBottom: 6 }}>{chatErrore[cliente.id]}</div>}
               </div>
@@ -1513,12 +1534,12 @@ export default function Coach() {
             <Tendina aperto={!!pesiAperti[cliente.id]}>
             {mieiPesi.length === 0 && <p className="etichetta">Nessun peso inviato.</p>}
             {mieiPesi.map((k) => (
-              <div key={k.id} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2, background: k.letto ? 'transparent' : '#e6e6e6', color: '#000', padding: '2px 4px', borderRadius: 6, fontSize: 12, lineHeight: 1.2 }}>
+              <div key={k.id} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2, background: k.letto ? 'transparent' : '#F2F2F2', color: '#000', padding: '2px 4px', borderRadius: 6, fontSize: 12, lineHeight: 1.2 }}>
                 <span style={{ flex: 1, minWidth: 0 }}><strong>{new Date(k.created_at).toLocaleString('it-IT')}</strong> — Peso: {k.peso} kg</span>
                 {confermaEliminaPesata === k.id ? (
                   <span data-popup-sul-posto style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <button type="button" onClick={() => eliminaPesata(k.id)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 700, textDecoration: 'underline', color: '#4d0000' }}>Conferma elimina</button>
-                    <button type="button" onClick={() => setConfermaEliminaPesata(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, opacity: 0.7, color: '#000' }}>Annulla</button>
+                    <button type="button" onClick={() => setConfermaEliminaPesata(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, color: '#555' }}>Annulla</button>
                   </span>
                 ) : (
                   <button type="button" aria-label="Elimina pesata" title="Elimina pesata" onClick={() => setConfermaEliminaPesata(k.id)} style={{ background: 'none', border: 'none', padding: '0 2px', cursor: 'pointer', fontSize: 15, fontWeight: 700, lineHeight: 1, color: '#4d0000' }}>×</button>
@@ -1527,7 +1548,7 @@ export default function Coach() {
             ))}
             </Tendina>
             <button type="button" onClick={() => { const aprendo = !macroAperti[cliente.id]; setMacroAperti({ ...macroAperti, [cliente.id]: aprendo }); if (aprendo) { const visti = { ...macroVisti, [cliente.id]: mieiMacro.map((f) => f.chiave) }; setMacroVisti(visti); try { window.localStorage.setItem('macro-feedback-visti', JSON.stringify(visti)); } catch (e) {} const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: mieiMacro.map((f) => f.chiave) }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {} } }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>{macroAperti[cliente.id] ? '▾' : '▸'} Macro feedback{nuoviMacro > 0 && <span style={{ display: 'inline-block', background: '#e6e6e6', color: '#000', borderRadius: 10, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviMacro} {nuoviMacro === 1 ? 'nuovo' : 'nuovi'}</span>}</span>
+              <span style={{ fontSize: 13, fontWeight: 700 }}>{macroAperti[cliente.id] ? '▾' : '▸'} Macro feedback{nuoviMacro > 0 && <span style={{ display: 'inline-block', background: '#F2F2F2', color: '#000', borderRadius: 999, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{nuoviMacro} {nuoviMacro === 1 ? 'nuovo' : 'nuovi'}</span>}</span>
             </button>
             <Tendina aperto={!!macroAperti[cliente.id]}>
               {mieiMacro.length === 0 && <p className="etichetta">Nessun macro feedback.</p>}
@@ -1535,19 +1556,19 @@ export default function Coach() {
                 const macro = macroFeedbackPannello(f.scheda);
                 const parti = partiFeedbackMacro(f.testo);
                 return (
-                  <div key={f.chiave} style={{ display: 'flex', alignItems: 'flex-start', gap: 6, marginBottom: 8, color: '#000', fontSize: 13, lineHeight: 1.25 }}>
+                  <div key={f.chiave} style={{ display: 'flex', alignItems: 'flex-start', gap: 6, marginBottom: 8, color: '#000', fontSize: 12, lineHeight: 1.25 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div>
                         <strong style={{ color: '#4d0000' }}>s{f.settimana ?? '—'}</strong>{' '}
                         {parti.fame !== null && <><strong>F</strong> {parti.fame}/10{' · '}</>}
                         <strong>K</strong>{macro.k}{' '}<strong>C</strong>{macro.c}{' '}<strong>P</strong>{macro.p}{' '}<strong>G</strong>{macro.g}{macro.media ? ' (M)' : ''}
                       </div>
-                      {parti.commento && <div style={{ marginLeft: 28, color: '#777', fontSize: 11, lineHeight: 1.25, whiteSpace: 'pre-wrap' }}>{parti.commento}</div>}
+                      {parti.commento && <div style={{ marginLeft: 28, color: '#555', fontSize: 11, lineHeight: 1.25, whiteSpace: 'pre-wrap' }}>{parti.commento}</div>}
                     </div>
                     {confermaEliminaMacroFeedback === f.chiave ? (
                       <span data-popup-sul-posto style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
                         <button type="button" onClick={() => eliminaMacroFeedback(f.scheda, f.idx)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 700, textDecoration: 'underline', color: '#4d0000', whiteSpace: 'nowrap' }}>Conferma elimina</button>
-                        <button type="button" onClick={() => setConfermaEliminaMacroFeedback(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, opacity: 0.7, color: '#000' }}>Annulla</button>
+                        <button type="button" onClick={() => setConfermaEliminaMacroFeedback(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, color: '#555' }}>Annulla</button>
                       </span>
                     ) : (
                       <button type="button" aria-label="Elimina macro feedback" title="Elimina macro feedback" onClick={() => setConfermaEliminaMacroFeedback(f.chiave)} style={{ background: 'none', border: 'none', padding: '0 2px', cursor: 'pointer', fontSize: 15, fontWeight: 700, lineHeight: 1, color: '#4d0000' }}>×</button>
@@ -1573,19 +1594,19 @@ export default function Coach() {
           <h1 style={{ margin: 0, fontWeight: 800, textTransform: 'uppercase', color: '#fff' }}>COACH</h1>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
-          <PulsanteRefresh className="btn secondario" dimensioneIcona={26} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
+          <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+          <PulsanteRefresh className="btn secondario" dimensioneIcona={22} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
           <button ref={tastoOrdinaRef} data-popup-sul-posto className="btn secondario" onClick={() => setMenuOrdina(!menuOrdina)} title="Ordina clienti" aria-label="Ordina clienti" aria-expanded={menuOrdina} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(menuOrdina ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 3l4 4H9v9H7V7H4zM16 21l-4-4h3V8h2v9h3z"/></svg></button>
           {coachId && <CampanellaNotifiche userId={coachId} endpoint="/api/coach/notifiche" altezza={34} />}
           <button className="btn secondario" onClick={esci} style={{ height: 34, minHeight: 34, padding: '0 10px', display: 'flex', alignItems: 'center' }}>Esci</button>
         </div>
       </div>
       <div style={{ position: 'relative', zIndex: 1 }}>
-      {menuOrdina && <PopupSulPosto ancora={tastoOrdinaRef} allineamento="destra" scarto={4} className="card" stile={{ width: 260, boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}>
-        <strong>Ordina clienti</strong>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
+      {menuOrdina && <PopupSulPosto contesto="coach" ancora={tastoOrdinaRef} allineamento="destra" scarto={4} stile={{ ...STILE_POPUP_MENU_COACH, width: 260 }}>
+        <strong style={{ fontSize: 13, color: '#4d0000' }}>Ordina clienti</strong>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
           {ORDINAMENTI_CLIENTI.map((opzione) => (
-            <button key={opzione.valore} className="btn secondario" onClick={() => { setOrdinamento(opzione.valore); try { window.localStorage.setItem('ordinamento-clienti', opzione.valore); } catch (e) {} setMenuOrdina(false); }}>{opzione.etichetta}</button>
+            <button key={opzione.valore} type="button" aria-pressed={ordinamento === opzione.valore} style={{ ...stileOpzioneMenuCoach(ordinamento === opzione.valore), textAlign: 'left' }} onClick={() => { setOrdinamento(opzione.valore); try { window.localStorage.setItem('ordinamento-clienti', opzione.valore); } catch (e) {} setMenuOrdina(false); }}>{opzione.etichetta}</button>
           ))}
         </div>
       </PopupSulPosto>}
@@ -1593,36 +1614,36 @@ export default function Coach() {
       <Tendina aperto={calendarioAperto}>{calendarioMontato && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} storicoAppuntamenti={storicoAppuntamenti} ombreCancellate={ombreCancellate} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} onEliminaOmbra={eliminaOmbraCalendario} />}</Tendina>
       <Tendina aperto={promemoriaPesoAperto}>{promemoriaPesoMontato && <PromemoriaPesoCoach clienti={clienti} assegnazioni={promemoriaPeso} onAggiungi={aggiungiPromemoriaPeso} onRimuovi={rimuoviPromemoriaPeso} />}</Tendina>
       {chatNonLette.length > 0 && (
-        <div style={{ background: '#e6e6e6', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
+        <div style={{ background: '#F2F2F2', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontSize: 12, fontWeight: 700 }}>
           {chatNonLette.length} {chatNonLette.length === 1 ? 'chat nuova da leggere' : 'chat nuove da leggere'}: {nomiClienti(chatNonLette.map((x) => x.cliente_id))}
         </div>
       )}
       {pesiNonLetti.length > 0 && (
-        <div style={{ background: '#e6e6e6', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
+        <div style={{ background: '#F2F2F2', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontSize: 12, fontWeight: 700 }}>
           {pesiNonLetti.length} {pesiNonLetti.length === 1 ? 'peso nuovo da leggere' : 'pesi nuovi da leggere'}: {nomiClienti(pesiNonLetti.map((x) => x.cliente_id))}
         </div>
       )}
       {totaleFeedbackMacroNuovi > 0 && (
-        <div style={{ background: '#e6e6e6', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontWeight: 700 }}>
+        <div style={{ background: '#F2F2F2', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontSize: 12, fontWeight: 700 }}>
           {totaleFeedbackMacroNuovi} {totaleFeedbackMacroNuovi === 1 ? 'feedback macro nuovo da leggere' : 'feedback macro nuovi da leggere'}: {nomiClienti(feedbackMacroNuovi.map((x) => x.cliente.id))}
         </div>
       )}
       <div className="ricerca-cliente-fissa">
         <div style={{ marginBottom: 10 }}>
           <label>Cerca cliente</label>
-          <input value={ricerca} onChange={(e) => setRicerca(e.target.value)} placeholder="Nome cliente" />
+          <input value={ricerca} onChange={(e) => setRicerca(e.target.value)} placeholder="Nome cliente" style={{ height: 32, minHeight: 32, fontSize: 12, borderRadius: 6 }} />
         </div>
         <p className="etichetta">{clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'pending').length} clienti in attesa di approvazione.</p>
       </div>
       <div className="card">
-        <button type="button" onClick={() => setAttiviAperti(!attiviAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
-          {attiviAperti ? '▾' : '▸'} Clienti attivi ({clientiAttivi.length} <span style={{ display: 'inline-flex', flexDirection: 'column', verticalAlign: 'middle', fontSize: 9, lineHeight: 1.05, textAlign: 'center' }}><span>M{maschiAttivi}</span><span style={{ borderTop: '1px solid #666' }}>F{femmineAttive}</span></span>)
+        <button type="button" onClick={() => setAttiviAperti(!attiviAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
+          {attiviAperti ? '▾' : '▸'} Clienti attivi ({clientiAttivi.length} <span style={{ display: 'inline-flex', flexDirection: 'column', verticalAlign: 'middle', fontSize: 9, lineHeight: 1.05, textAlign: 'center' }}><span>M{maschiAttivi}</span><span style={{ borderTop: '1px solid #555' }}>F{femmineAttive}</span></span>)
         </button>
         <Tendina aperto={attiviAperti}><div style={{ marginTop: 8 }}>{clientiAttivi.map(sezioneCliente)}</div></Tendina>
       </div>
       {true && (
         <div className="card">
-          <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
+          <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
             {disattivatiAperti ? '▾' : '▸'} Clienti disattivati ({clientiDisattivati.length})
           </button>
           <Tendina aperto={disattivatiAperti}><div style={{ marginTop: 8 }}>{clientiDisattivati.map(sezioneCliente)}</div></Tendina>
@@ -1630,7 +1651,7 @@ export default function Coach() {
       )}
       {true && (
         <div className="card cestino-coach">
-          <button type="button" onClick={() => setCestinoAperto(!cestinoAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
+          <button type="button" onClick={() => setCestinoAperto(!cestinoAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
             {cestinoAperto ? '▾' : '▸'} Cestino ({schedeCestinate.length + clientiCestinati.length})
           </button>
           <Tendina aperto={cestinoAperto}>
@@ -1649,10 +1670,10 @@ export default function Coach() {
                   )}
                 </div>
               )}
-              {clientiCestinati.length > 0 && <h4>Clienti nel Cestino</h4>}
+              {clientiCestinati.length > 0 && <h4 style={{ fontSize: 13 }}>Clienti nel Cestino</h4>}
               {clientiCestinati.map((cliente) => (
                 <div key={cliente.id} style={{ marginBottom: 8 }}>
-                  <div style={{ marginBottom: 4 }}>{cliente.nome || cliente.email} — cliente</div>
+                  <div style={{ marginBottom: 4, fontSize: 12 }}>{cliente.nome || cliente.email} — cliente</div>
                   <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap' }}>
                     <button type="button" className="btn secondario" onClick={() => ripristinaCliente(cliente)}>Ripristina</button>
                     {confermaEliminaCliente === cliente.id ? (
@@ -1666,10 +1687,10 @@ export default function Coach() {
                   </div>
                 </div>
               ))}
-              {schedeCestinate.length > 0 && <h4>Schede nel Cestino</h4>}
+              {schedeCestinate.length > 0 && <h4 style={{ fontSize: 13 }}>Schede nel Cestino</h4>}
               {schedeCestinate.map((s) => (
                 <div key={s.id} style={{ marginBottom: 8 }}>
-                  <div style={{ marginBottom: 4 }}>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</div>
+                  <div style={{ marginBottom: 4, fontSize: 12 }}>{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}</div>
                   <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'nowrap' }}>
                     <button type="button" className="btn secondario" onClick={() => ripristinaScheda(s)}>Ripristina</button>
                     {confermaEliminaDefinitiva === s.id ? (
@@ -1686,14 +1707,14 @@ export default function Coach() {
         </div>
       )}
       <div className="card">
-        <button type="button" onClick={() => setResetAperto(!resetAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#666' }}>
+        <button type="button" onClick={() => setResetAperto(!resetAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
           {resetAperto ? '▾' : '▸'} Reimposta password
         </button>
         <Tendina aperto={resetAperto}>
           <div style={{ marginTop: 8 }}>
             <p className="etichetta">Scegli il cliente e inserisci la nuova password (almeno 8 caratteri). Comunicala al cliente in privato.</p>
             <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap' }}>
-              <select value={clienteResetId} onChange={(e) => setClienteResetId(e.target.value)} style={{ maxWidth: 260 }}>
+              <select value={clienteResetId} onChange={(e) => setClienteResetId(e.target.value)} style={{ maxWidth: 260, height: 32, minHeight: 32, fontSize: 12, borderRadius: 6 }}>
                 <option value="">Scegli il cliente</option>
                 {clienti.filter((c) => c.ruolo === 'cliente').map((c) => (
                   <option key={c.id} value={c.id}>{c.nome || c.email}</option>
@@ -1701,7 +1722,7 @@ export default function Coach() {
               </select>
               <input
                 type="password"
-                style={{ maxWidth: 260 }}
+                style={{ maxWidth: 260, height: 32, minHeight: 32, fontSize: 12, borderRadius: 6 }}
                 placeholder="Nuova password cliente"
                 value={nuovaPassword[clienteResetId] || ''}
                 onChange={(e) => setNuovaPassword({ ...nuovaPassword, [clienteResetId]: e.target.value })}

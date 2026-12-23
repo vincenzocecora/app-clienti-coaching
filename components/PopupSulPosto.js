@@ -12,9 +12,15 @@ import { Z_POPUP_SUL_POSTO, calcolaPosizionePopupSulPosto } from '../lib/popup-s
 // chiamante è la grafica di sempre (sfondo, bordi, ombra, misure);
 // posizione e z-index li impone solo questa regola.
 // children può essere una funzione ({ sopra }) per la freccina.
+// contesto="coach" (opt-in): i tasti .btn figli prendono
+// inversione colori e misura 32 del pannello coach (classe
+// .popup-sul-posto-contesto-coach in globals.css). Senza la prop
+// comportamento e grafica di sempre: campanella invariata.
 export default function PopupSulPosto({
-  ancora, allineamento = 'sinistra', scarto = 7, stile, className, children, ...resto
+  ancora, allineamento = 'sinistra', scarto = 7, stile, className, contesto, children, ...resto
 }) {
+  const classeContesto = contesto === 'coach' ? 'popup-sul-posto-contesto-coach' : null;
+  const classi = [className, classeContesto].filter(Boolean).join(' ') || undefined;
   const ref = useRef(null);
   const [posizione, setPosizione] = useState(null);
 
@@ -58,7 +64,7 @@ export default function PopupSulPosto({
     <div
       ref={ref}
       data-popup-sul-posto
-      className={className}
+      className={classi}
       {...resto}
       style={{
         ...stile,

@@ -54,41 +54,40 @@ export function CardAlimentazioneHome({ schede, onApri }) {
   const senzaProgrammazione = senzaProgrammazioneCliente(schede);
   const bloccatiMacro = scaduta || senzaProgrammazione;
   const righe = (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi);
+  // Fondo/bordo/colore dei tasti vivono nella regola unica
+  // .tasto-alimentazione di globals.css (argento, radius 6).
   const tasto = {
     flex: 1,
     minWidth: 0,
-    background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)',
-    border: '2px solid #4d0000',
-    borderRadius: 8,
+    minHeight: 45,
+    borderRadius: 6,
     padding: '8px 2px',
     fontWeight: 800,
     fontSize: 11,
     letterSpacing: '0.2px',
     lineHeight: 1.15,
-    color: '#000',
     cursor: 'pointer',
-    opacity: 1,
   };
   const tastoMacro = {
     ...tasto,
     cursor: bloccatiMacro ? 'not-allowed' : 'pointer',
-    opacity: bloccatiMacro ? 0.5 : 1,
+    opacity: bloccatiMacro ? 0.55 : 1,
   };
   const tastoConsigli = {
     ...tasto,
     cursor: scaduta ? 'not-allowed' : 'pointer',
-    opacity: scaduta ? 0.5 : 1,
+    opacity: scaduta ? 0.55 : 1,
   };
   return (
-    <div className="riquadro-home riquadro-alimentazione" style={{ background: 'transparent', borderRadius: 18, overflow: 'hidden' }}>
+    <div className="riquadro-home riquadro-alimentazione">
       <button type="button" className="testata-alimentazione" aria-expanded={aperto} onClick={() => setAperto(!aperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
-        <span className="titolo-alimentazione testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{aperto ? '▾' : '▸'} Alimentazione</span><span aria-hidden="true" className="logo-alimentazione-rilievo" style={{ float: 'right', fontSize: 34, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><circle cx="32" cy="32" r="27" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 14v12M17 14v8a5 5 0 0 0 10 0v-8M22 26v24" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M42 14c4 5 4 12 0 17v19M42 14v36" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+        <span className="titolo-alimentazione testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{aperto ? '▾' : '▸'} Alimentazione</span><span aria-hidden="true" className="logo-alimentazione-rilievo" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><circle cx="32" cy="32" r="27" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 14v12M17 14v8a5 5 0 0 0 10 0v-8M22 26v24" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M42 14c4 5 4 12 0 17v19M42 14v36" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
         <div className="didascalia-alimentazione" style={{ fontSize: 12, marginTop: 2 }}>
           Generatore e calcolatrice per i macronutrienti attuali, diario alimentare con storico e database
         </div>
       </button>
       <Tendina aperto={aperto}>
-        <div className="contenuto-alimentazione" style={{ margin: '0 10px 10px', borderRadius: 12, padding: 10 }}>
+        <div className="contenuto-alimentazione" style={{ margin: '0 14px 14px', borderRadius: 12, padding: 10 }}>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={bloccatiMacro} onClick={() => onApri('generatore')} style={tastoMacro}><span className="testo-tasto-alimentazione">GENERATORE<br />MACRO</span></button>
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={bloccatiMacro} onClick={() => onApri('calcolatrice')} style={tastoMacro}><span className="testo-tasto-alimentazione">CALCOLATRICE<br />MACRO/DIARIO</span></button>

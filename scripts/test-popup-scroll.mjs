@@ -20,7 +20,12 @@ for (const [file, uso] of [
 ]) {
   const testo = leggi(file);
   assert.ok(testo.includes(uso), `${file} blocco scroll centrale`);
-  assert.ok(testo.includes('data-popup-centrale="1"'), `${file} marcato centrale`);
+  // A15: il calendario Salva DATA è marcato centrale nel
+  // CalendarioCliente unico (alimentazione-ui), non in Giornate.
+  const marcato = file === 'components/GiornateSalvate.js'
+    ? leggi('components/alimentazione-ui.js').includes('data-popup-centrale="1"')
+    : testo.includes('data-popup-centrale="1"');
+  assert.ok(marcato, `${file} marcato centrale`);
 }
 
 // Refresh mai con click attivo su pop-up centrali o a comparsa sul
