@@ -26,7 +26,7 @@ export const GRIGIO_FONDO = '#F2F2F2';
 export const BORDO = 'var(--bordo, #D8D8D8)';
 export const BORDO_PASTO = '#b4b4b4';
 export const VALORI_SU_BORDEAUX = '#e8d6d6';
-export const GRADIENTE_ALIMENTO = 'linear-gradient(90deg,#4d0000 0,#4d0000 3px,#bebebe 3px,#fff 33%,#fff 100%)';
+export const GRADIENTE_ALIMENTO = 'linear-gradient(90deg,#4d0000 0,#4d0000 3px,#bebebe 3px,transparent 33%,transparent 100%)';
 // Fondo alimento unico: origine e clip sul border-box, dimensione
 // piena e niente ripetizione. Senza questa regola il tile del
 // gradiente (origine padding-box di default) si ripeteva sotto il
@@ -377,9 +377,11 @@ export function BadgeCreato() {
 
 // Riga alimento unica chiara per TUTTI gli alimenti inseriti:
 // striscia bordeaux sottile a sinistra, fondo grigio nel primo
-// terzo che sfuma nel bianco, nome decisamente nero, macro neri
-// a destra; solo fissato: macro/etichetta bordeaux e contorno
-// bordeaux. Badge CREATO solo creati. Swipe invariato.
+// terzo che sfuma nel trasparente (due terzi trasparenti, niente
+// bianco), nome decisamente nero, macro neri a destra; solo
+// fissato: macro/etichetta bordeaux e contorno bordeaux. Solo il
+// riquadro grammi resta bianco pieno (CampoGrammi). Badge CREATO
+// solo creati. Swipe invariato.
 export function RigaAlimento({
   nome,
   valori,

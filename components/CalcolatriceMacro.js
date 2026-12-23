@@ -90,9 +90,9 @@ function testoValori(valori) {
 }
 
 // Barra target: avanzamento grigio che sfuma nel grigio chiaro,
-// traccia chiara. Oltre il limite il colore della barra non cambia:
-// il contorno sfuma nel bordeaux verso destra e i valori diventano
-// bordeaux.
+// traccia chiara. Il contorno sfuma nel bianco verso destra; oltre
+// il limite il colore della barra non cambia: il contorno sfuma
+// invece nel bordeaux verso destra e i valori diventano bordeaux.
 function BarraTarget({ etichetta, valore, target }) {
   const percentuale = target > 0 ? Math.min(100, Math.max(0, (valore / target) * 100)) : 0;
   const eccesso = target > 0 ? valore - target : 0;
@@ -105,7 +105,7 @@ function BarraTarget({ etichetta, valore, target }) {
         aria-valuemin={0}
         aria-valuemax={target > 0 ? Math.round(target) : undefined}
         aria-valuenow={Math.round(valore)}
-        style={{ height: 9, borderRadius: 999, padding: 1.5, background: eccesso > 0.5 ? 'linear-gradient(90deg,#555 0%,#555 55%,#8a1f1f 82%,#4d0000 100%)' : '#555', boxSizing: 'border-box' }}
+        style={{ height: 9, borderRadius: 999, padding: 1.5, background: eccesso > 0.5 ? 'linear-gradient(90deg,#555 0%,#555 55%,#8a1f1f 82%,#4d0000 100%)' : 'linear-gradient(90deg,#555 0%,#fff 100%)', boxSizing: 'border-box' }}
       >
         <div style={{ position: 'relative', height: '100%', borderRadius: 999, background: '#F2F2F2', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', left: 0, top: 0, width: `${percentuale}%`, height: '100%', borderRadius: 999, background: 'linear-gradient(90deg,#555 0%,#c8c8c8 100%)' }} />
