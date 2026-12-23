@@ -99,14 +99,17 @@ function testoValori(valori) {
 // verticale grigio medio di sistema (#888). Oltre il limite: pillola
 // bianca con l'eccesso a destra dell'etichetta (mai sotto), barra
 // piena e numero scontornato spesso (2px) di grigio medio (#888).
+// Righe a altezza fissa uguale per tutte le colonne (etichetta 18,
+// valore 22, "su target" 13): numerini leggermente più in alto e
+// le quattro barre di riempimento allineate sulla stessa linea.
 function ColonnaTarget({ etichetta, valore, target, principale = false }) {
   const percentuale = target > 0 ? Math.min(100, Math.max(0, (valore / target) * 100)) : 0;
   const eccesso = target > 0 ? valore - target : 0;
   const oltre = eccesso > 0.5;
   return (
-    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, minWidth: 0 }}>
+    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0, minWidth: 0 }}>
       {!principale && <span aria-hidden="true" style={{ position: 'absolute', left: -4, top: 0, bottom: 0, width: 1, background: '#888888' }} />}
-      <span style={{ minHeight: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, maxWidth: '100%' }}>
+      <span style={{ height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, maxWidth: '100%' }}>
         <strong style={{ fontSize: principale ? 11 : 15, lineHeight: 1.2, color: '#D8D8D8', whiteSpace: 'nowrap', letterSpacing: 0.2 }}>{etichetta}</strong>
         {oltre && (
           <span style={{ background: '#fff', color: BORDEAUX, borderRadius: 999, padding: '1px 5px', fontSize: principale ? 9 : 8.5, fontWeight: 800, lineHeight: 1.2, whiteSpace: 'nowrap' }}>+{Math.round(eccesso)}</span>
@@ -126,14 +129,14 @@ function ColonnaTarget({ etichetta, valore, target, principale = false }) {
       >
         {Math.round(valore)}
       </span>
-      <span style={{ fontSize: principale ? 10.5 : 9.5, lineHeight: 1.2, minHeight: 12, display: 'flex', alignItems: 'center', color: '#D8D8D8', whiteSpace: 'nowrap' }}>su {target > 0 ? Math.round(target) : '—'}</span>
+      <span style={{ fontSize: principale ? 10.5 : 9.5, lineHeight: 1.2, height: 13, display: 'flex', alignItems: 'center', color: '#D8D8D8', whiteSpace: 'nowrap' }}>su {target > 0 ? Math.round(target) : '—'}</span>
       <div
         role="progressbar"
         aria-label={`${etichetta} ${Math.round(valore)} su target ${target > 0 ? Math.round(target) : 'non impostato'}`}
         aria-valuemin={0}
         aria-valuemax={target > 0 ? Math.round(target) : undefined}
         aria-valuenow={Math.round(valore)}
-        style={{ width: '100%', height: 5, borderRadius: 999, padding: 1, background: oltre ? '#fff' : '#D8D8D8', boxSizing: 'border-box', marginTop: 1 }}
+        style={{ width: '100%', height: 5, borderRadius: 999, padding: 1, background: oltre ? '#fff' : '#D8D8D8', boxSizing: 'border-box', marginTop: 2 }}
       >
         <div style={{ position: 'relative', height: '100%', borderRadius: 999, background: GRIGIO_SCURO, overflow: 'hidden' }}>
           <div style={{ position: 'absolute', left: 0, top: 0, width: `${percentuale}%`, height: '100%', borderRadius: 999, background: 'linear-gradient(90deg,#D8D8D8 0%,#fff 100%)' }} />
@@ -816,7 +819,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         </div>
         {righe.length > 0 && (
           <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, marginTop: 5 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, marginTop: 3 }}>
               <ColonnaTarget etichetta="KCAL" valore={totaleGiornata.kcal} target={target.kcal} principale />
               <ColonnaTarget etichetta="C" valore={totaleGiornata.c} target={target.c} />
               <ColonnaTarget etichetta="P" valore={totaleGiornata.p} target={target.p} />
