@@ -12,7 +12,7 @@ const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
 const tendina = leggi('components/Tendina.js');
 const css = leggi('app/globals.css');
 const coach = leggi('app/coach/page.js');
-const calcolatrice = leggi('components/CalcolatriceMacro.js');
+const calcolatrice = leggi('components/GeneratoreUnico.js');
 
 // Chiusa: contenuto fuori dal DOM; aperta: montato; chiusura:
 // smontato solo a animazione finita (scala movimenti Punto 15:

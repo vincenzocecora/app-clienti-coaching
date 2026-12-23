@@ -2,7 +2,7 @@
 
 // Componenti e token unici dell'area Alimentazione (audit grafico
 // 2026-12-22, punti A11-A24 approvati da Vincenzo). Una sola regola
-// per ogni elemento ripetuto in Generatore, Calcolatrice, Giornate
+// per ogni elemento ripetuto in Generatore unico, Giornate
 // Salvate, Database, Report, Crea alimento, cerca web e codice a
 // barre: le vecchie regole locali sono sostituite da queste, senza
 // override o doppioni.
@@ -47,7 +47,7 @@ export const GRADIENTE_BORDEAUX_VERTICALE = 'var(--gradiente-bordeaux-verticale,
 export { GRADIENTE_BORDEAUX };
 
 // A11 — riquadro di sezione: bordo bordeaux 2px ovunque
-// (Generatore, Calcolatrice, Giornate, Report, Crea).
+// (Generatore unico, Giornate, Report, Crea).
 export const stileRiquadroSezione = {
   border: `2px solid ${BORDEAUX}`,
   borderRadius: 8,
@@ -83,7 +83,7 @@ export const stileContornoPasto = {
 };
 
 // A12 — intestazione pasto unica: fondo argento, titolo 14/800
-// bordeaux stampatello. Variante Calcolatrice: freccia tendina +
+// bordeaux stampatello. Variante Generatore unico: freccia tendina +
 // totale KCPG a destra (+ eventuale × spuntino extra).
 export function IntestazionePasto({ titolo, aperto, onToggle, totale, azioneExtra, style }) {
   const contenuto = (
@@ -164,7 +164,7 @@ export function BoxTotali({ style, children }) {
   return <div style={{ ...stileBoxTotali, ...style }}>{children}</div>;
 }
 
-// A14 — riga macro ON/OFF unica Generatore/Calcolatrice: bordo 1px
+// A14 — riga macro ON/OFF unica Generatore unico: bordo 1px
 // sempre, selezionata con box-shadow inset (altezza costante, la
 // selezione non sposta nulla), aria-pressed. Lettere KCPG nere.
 export function RigaMacro({ nome, valori, selezionata, onClick }) {
@@ -389,7 +389,7 @@ export function RigaAlimento({
 }
 
 // A19 — suggerimento alimento unico (ricerca Generatore e
-// Calcolatrice, risultati web): bianco, ellipsis sul nome, valori
+// Generatore unico, risultati web): bianco, ellipsis sul nome, valori
 // grigio unico #888.
 export function SuggerimentoAlimento({ nome, motivo, valori, nota, onClick }) {
   return (
@@ -452,15 +452,15 @@ export function FrecciaNavigazione({ direzione, ariaLabel, onClick }) {
 }
 
 // A15/A16 — CalendarioCliente unico con varianti Salva DATA e
-// Calcolatrice: scocca argento orizzontale (sostituisce il radiale
+// Generatore unico: scocca argento orizzontale (sostituisce il radiale
 // grigio), titolo/frecce/giorni/celle-stati unici. Restano le
 // differenze funzionali: legenda e riepilogo solo
-// Calcolatrice (childrenDopo), Chiudi bianco come
+// Generatore unico (childrenDopo), Chiudi bianco come
 // Annulla (radius 10, font 15 dalla classe popup-centrale-annulla),
 // frecce Salva DATA sopra nella riga titolo, mai laterali.
 // Swipe e click arrivano dai componenti genitori, qui c'è solo la
 // presentazione. Punto 4: la cella pronta (primo tocco, in
-// Calcolatrice e in Salva DATA) ha ovunque lo stesso segno —
+// Generatore unico e in Salva DATA) ha ovunque lo stesso segno —
 // bordo bordeaux 2px, fondo grigio, anello interno bianco — e
 // vince sulla giornata già selezionata piena. COACH escluso da
 // questo componente, stesso segno nella sua griglia.

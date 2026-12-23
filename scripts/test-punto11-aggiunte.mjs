@@ -14,8 +14,8 @@ const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
 const tasto = leggi('components/TastoAggiungi.js');
 const pannello = leggi('app/coach/page.js');
 const editor = leggi('components/SchedaEditor.js');
-const calcolatrice = leggi('components/CalcolatriceMacro.js');
-const generatore = leggi('components/GeneratoreAlimentare.js');
+const calcolatrice = leggi('components/GeneratoreUnico.js');
+const generatore = leggi('components/GeneratoreUnico.js');
 
 // Definizione unica: misure e colori di sistema.
 for (const regola of [

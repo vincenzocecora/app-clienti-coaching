@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  convertiPastiCalcolatrice,
+  convertiPastiDiario,
   convertiPastiGeneratore,
   formattaGrammiEsatti,
   giornataPerDiario,
@@ -193,7 +193,7 @@ assert.deepEqual(
   diarioMultiExtra.pasti.map((p) => p.nome),
   ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO', 'SPUNTINO EXTRA +', 'SPUNTINO EXTRA ++'],
 );
-assert.equal(convertiPastiCalcolatrice(giornataMultiExtra, risolvi)
+assert.equal(convertiPastiDiario(giornataMultiExtra, risolvi)
   .filter((p) => p.nome.startsWith('SPUNTINO EXTRA')).length, 2);
 // Report giornata: tutti gli extra entrano nel totale.
 const reportMultiExtra = calcolaReport(
@@ -228,7 +228,7 @@ assert.equal(polloGenerato.grammiFissati, null);
 assert.ok(perGeneratore.generati.every((a) => a.fissato === false && a.grammiFissati === null));
 
 // MOD Calcolatrice: snapshot salvato vince sul database corrente.
-const perCalcolatrice = convertiPastiCalcolatrice({
+const perCalcolatrice = convertiPastiDiario({
   riga: 'ON',
   pasti: [{ pasto: 'COLAZIONE', alimenti: [{ ...avena, kcal: 111, grammi: 50 }] }],
 }, risolvi);
@@ -249,7 +249,7 @@ assert.equal(creato.c, 10);
 // Componente Calcolatrice: + Aggiungi pasto aggiunge sempre un
 // nuovo SPUNTINO EXTRA (nessun controllo di unicità), ogni extra
 // ha la sua × per indice e l'eliminazione riallinea gli stati.
-const calcolatrice = readFileSync(new URL('../components/CalcolatriceMacro.js', import.meta.url), 'utf8');
+const calcolatrice = readFileSync(new URL('../components/GeneratoreUnico.js', import.meta.url), 'utf8');
 assert.ok(calcolatrice.includes('nome: nomeSpuntinoExtra(quantiExtra)'));
 assert.ok(calcolatrice.includes('eSpuntinoExtra(pasto.nome)'));
 assert.ok(calcolatrice.includes('onElimina={() => { setConfermaEliminaPasto(null); eliminaPasto(indicePasto); }}'));

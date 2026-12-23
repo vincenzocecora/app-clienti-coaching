@@ -59,7 +59,7 @@ assert.ok(editor.includes('<TastoX variante="compatta" onClick={() => setConferm
 // Punto 11: bottoni Aggiungi riga/cardio/esercizio/programma dal
 // componente unico TastoAggiungi, altezza 30 e font 12, tratteggio
 // bordeaux. "+ Aggiungi pasto"/"+ Crea alimento" restano grigi.
-const calcolatrice = readFileSync(new URL('components/CalcolatriceMacro.js', radice), 'utf8');
+const calcolatrice = readFileSync(new URL('components/GeneratoreUnico.js', radice), 'utf8');
 const tastoAggiungi = readFileSync(new URL('components/TastoAggiungi.js', radice), 'utf8');
 assert.equal(conta(calcolatrice, 'variante="grigio"'), 2, 'pasto/crea alimento grigi');
 assert.equal(conta(editor, '<TastoAggiungi'), 5, 'aggiungi riga macro, esercizio, riga, cardio, programma');

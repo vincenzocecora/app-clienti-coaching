@@ -28,7 +28,7 @@ import {
 } from './alimentazione-ui';
 import TastoX from './TastoX';
 
-// Componente unico GIORNATE SALVATE per Generatore e Calcolatrice:
+// Componente unico GIORNATE SALVATE per Generatore unico:
 // stesse caratteristiche in entrambe le sezioni (tendina chiusa a
 // ogni ingresso, recenti in alto, titolo scorrevole oltre 25
 // caratteri, OGGI/DATA, matita rinomina il solo titolo (la riga
@@ -50,7 +50,7 @@ function isoOggi() {
 }
 
 // Flusso unico "Salva diario su oggi/data", usato dalle giornate
-// salvate e dalla giornata corrente di Generatore e Calcolatrice.
+// salvate e dalla giornata corrente di Generatore unico.
 // Punto 4, calendari a griglia a due tocchi come COACH e macro:
 // su DATA il primo tocco rende il giorno pronto e mostra l'avviso
 // di sovrascrittura nel calendario, il secondo tocco sullo stesso

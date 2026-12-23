@@ -56,7 +56,7 @@ assert.ok(!css.includes('@keyframes avviso-entra { from { opacity'), 'avviso sen
 
 // Swipe mese e striscia giorni sulla stessa scala.
 assert.ok(leggi('lib/swipe-mese-calendario.js').includes("'transform var(--movimento-mese) ease'"), 'swipe mese = frecce .26s');
-const calcolatrice = leggi('components/CalcolatriceMacro.js');
+const calcolatrice = leggi('components/GeneratoreUnico.js');
 assert.ok(calcolatrice.includes("'transform var(--movimento-mese) ease'"), 'calendario macro swipe .26s');
 assert.ok(calcolatrice.includes("'left var(--movimento-ritorno) ease, transform var(--movimento-ritorno) ease, color var(--movimento-ritorno) ease'"), 'striscia giorni ritorno .25s');
 assert.ok(calcolatrice.includes('}, MOVIMENTO_RITORNO_MS);'), 'timer striscia giorni gemello');

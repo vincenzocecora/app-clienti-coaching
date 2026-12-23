@@ -19,9 +19,9 @@ assert.equal(senzaProgrammazioneCliente([{ id: 'x', dati: { dataScheda: '2026-12
 // Consigli disabilitato solo da scaduta come prima.
 assert.ok(componente.includes('const bloccatiMacro = scaduta || senzaProgrammazione;'));
 assert.ok(componente.includes("disabled={bloccatiMacro} onClick={() => onApri('generatore')}"));
-assert.ok(componente.includes("disabled={bloccatiMacro} onClick={() => onApri('calcolatrice')}"));
+assert.ok(!componente.includes("onApri('calcolatrice')"), 'niente tasto Calcolatrice');
 assert.ok(componente.includes("disabled={scaduta} onClick={() => onApri('consigli')}"));
-assert.ok(componente.includes('Nessuna programmazione: Generatore e Calcolatrice saranno disponibili'));
+assert.ok(componente.includes('Nessuna programmazione: il Generatore sarà disponibile'));
 // URL diretto: sezione bloccata con avviso e Indietro, Consigli no.
 assert.ok(componente.includes("if (sezione !== 'consigli' && senzaProgrammazioneCliente(schede)) {"));
 assert.ok(componente.includes('NESSUNA<br />PROGRAMMAZIONE'));

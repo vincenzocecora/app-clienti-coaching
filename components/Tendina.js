@@ -7,7 +7,7 @@ const useEffettoLayout = typeof window !== 'undefined' ? useLayoutEffect : useEf
 
 // Tendina leggera: il contenuto di una tendina chiusa non sta nel
 // DOM (niente select alimenti da ~1320 option per pasto chiuso in
-// Calcolatrice, niente righe clienti/chat nascoste nel pannello) e
+// Generatore unico, niente righe clienti/chat nascoste nel pannello) e
 // non è focusabile. Si monta all'apertura e si smonta a chiusura
 // finita, con la stessa animazione grid della scala movimenti
 // unica (--movimento-tendina in globals.css): in
@@ -15,7 +15,7 @@ const useEffettoLayout = typeof window !== 'undefined' ? useLayoutEffect : useEf
 // subito dopo il primo layout, in chiusura resta montato finché
 // l'animazione non è finita. Riaprire durante la chiusura tiene
 // contenuto e stato; lo stato che vive fuori dalla tendina
-// (ricerca/grammi Calcolatrice, bozze chat, note) resta quello di
+// (ricerca/grammi Generatore unico, bozze chat, note) resta quello di
 // sempre perché sta nei componenti genitori.
 export default function Tendina({ aperto, children, style }) {
   const [montato, setMontato] = useState(aperto);

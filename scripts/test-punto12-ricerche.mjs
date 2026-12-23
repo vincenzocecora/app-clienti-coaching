@@ -17,8 +17,8 @@ const css = leggi('app/globals.css');
 const pannello = leggi('app/coach/page.js');
 const calendario = leggi('components/CalendarioCoach.js');
 const database = leggi('components/DatabaseAlimenti.js');
-const generatore = leggi('components/GeneratoreAlimentare.js');
-const calcolatrice = leggi('components/CalcolatriceMacro.js');
+const generatore = leggi('components/GeneratoreUnico.js');
+const calcolatrice = leggi('components/GeneratoreUnico.js');
 
 // Definizione unica: misure e colori di sistema, niente grassetto.
 for (const regola of [
@@ -53,7 +53,7 @@ assert.equal(calendario.split('<CampoRicerca').length - 1, 2, 'calendario: aggiu
 assert.ok(calendario.includes('placeholder="Cerca o scrivi nome…"'), 'calendario: nome manuale resta possibile');
 assert.ok(calendario.includes('placeholder="Cerca cliente da associare…"'), 'calendario: associazione formula unica');
 assert.ok(database.includes('placeholder="Cerca alimento…"'), 'database: Cerca alimento… identico al pasto');
-assert.ok(generatore.includes('<CampoRicerca conCodiceABarre placeholder="Cerca alimento…"'), 'Generatore: campo unico con barcode');
+assert.ok(generatore.includes('placeholder="Cerca alimento…"') && generatore.includes('conCodiceABarre'), 'Generatore unico: campo unico con barcode');
 assert.ok(calcolatrice.includes('placeholder="Cerca alimento…"') && calcolatrice.includes('conCodiceABarre'), 'Calcolatrice: campo unico con barcode');
 assert.ok(generatore.includes('<IconaCodiceABarre') && calcolatrice.includes('<IconaCodiceABarre'), 'barcode invariato');
 assert.ok(generatore.includes('stile={stileTastoAggiungiPiu}') && calcolatrice.includes('stile={stileTastoAggiungiPiu}'), 'tasto + pasto invariato');

@@ -14,8 +14,8 @@ import { jacksonPollock, kcalDaMacro, PLICHE } from '../lib/scheda.js';
 
 const radice = new URL('../', import.meta.url);
 const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
-const generatore = leggi('components/GeneratoreAlimentare.js');
-const calcolatrice = leggi('components/CalcolatriceMacro.js');
+const generatore = leggi('components/GeneratoreUnico.js');
+const calcolatrice = leggi('components/GeneratoreUnico.js');
 const visualizzatore = leggi('components/VisualizzatorePdf.js');
 const alimentazioneUi = leggi('components/alimentazione-ui.js');
 const tastoAggiungi = leggi('components/TastoAggiungi.js');
@@ -54,8 +54,8 @@ for (const componente of [generatore, calcolatrice]) {
   assert.equal(componente.includes('parseFloat(riga.'), false);
 }
 // Precisione Generatore invariata: totali/scarto interi.
-assert.ok(generatore.includes('<ValoriKCPG valori={risultato.totali} formatta={formattaInteroPreciso} />'));
-assert.ok(generatore.includes('formattaScartoPreciso(risultato.totali.c - target.c)'));
+assert.ok(generatore.includes('>TOTALE GIORNATA</strong>'));
+assert.ok(generatore.includes('formattaScartoPreciso(totaleGiornata.c - target.c)'));
 
 // Alimenti creati chiari: nome/macro neri, striscia bordeaux sottile.
 const creati = calcolatrice.slice(calcolatrice.indexOf('ALIMENTI CREATI'));
@@ -71,7 +71,7 @@ assert.equal(visualizzatore.split("background: 'linear-gradient(180deg, #4d0000 
 // 8/A13 — box totali unico: interno argento (var con fallback),
 // bordo totale #b4b4b4 2px, radius 8; lettere KCPG bordeaux 800.
 assert.ok(alimentazioneUi.includes("background: GRADIENTE_ARGENTO,\n  border: `2px solid ${BORDO_PASTO}`,\n  borderRadius: 8,"), 'BoxTotali argento radius 8');
-assert.ok(generatore.includes('<BoxTotali style={{ marginTop: 10, fontSize: 13 }}>'));
+assert.ok(generatore.includes('<BoxTotali'));
 const calendario = calcolatrice.slice(calcolatrice.indexOf('totaleDataCalendario'));
 assert.ok(calcolatrice.includes('<ValoriKCPG valori={totaleDataCalendario} />'), 'totale calendario lettere KCPG bordeaux');
 assert.ok(calendario.includes('formattaData(dataCalendario)'));
@@ -83,21 +83,19 @@ assert.ok(calcolatrice.includes('<BoxTotali\n        style={{\n          positio
 assert.equal(calcolatrice.includes("border: '2px solid transparent'"), false);
 
 // 23 — contorno grigio arrotondato intorno a ciascun pasto, riga pasto+ricerca dentro.
-const selezione = generatore.slice(generatore.indexOf('SELEZIONE ALIMENTI'), generatore.indexOf('Alimento non in lista?'));
-const contorno = selezione.indexOf('style={stileContornoPasto}');
+const selezione = generatore.slice(generatore.indexOf('TOTALE GIORNATA'));
+const contorno = selezione.indexOf('style={{ ...stileContornoPasto, marginBottom: 8 }}');
 assert.ok(contorno >= 0);
 // A11/A12: contorno pasto grigio 2px radius 8 unico in alimentazione-ui.
 assert.ok(alimentazioneUi.includes("border: `2px solid ${BORDO_PASTO}`,\n  borderRadius: 8,\n  padding: 6,"), 'contorno pasto 2px radius 8');
-const generata = generatore.slice(generatore.indexOf('GIORNATA GENERATA'));
-assert.ok(generata.includes('style={stileContornoPasto}'));
-assert.ok(selezione.indexOf('<IntestazionePasto titolo={pasto} />') > contorno);
+assert.ok(selezione.indexOf('<IntestazionePasto') > contorno);
 assert.ok(selezione.indexOf('Cerca alimento…') > contorno);
 assert.equal(selezione.includes("border: '2px solid #4d0000', borderRadius: 10"), false);
 
 // Tabelle pasti Calcolatrice: intestazione colore Generatore, bordi grigi,
 // tasti trasparenti contorno/testo grigi, KCPG grassetto bordeaux.
 // A11: sezione Calcolatrice bordeaux 2px; pasti contorno grigio 2px.
-assert.ok(calcolatrice.includes('<SezioneAlimentazione titolo="CALCOLATRICE MACRO">'));
+assert.ok(calcolatrice.includes('<SezioneAlimentazione titolo="GENERATORE MACRO">'));
 assert.ok(alimentazioneUi.includes("border: `2px solid ${BORDEAUX}`,\n  borderRadius: 8,"), 'riquadro sezione bordeaux 2px');
 assert.ok(calcolatrice.includes('<IntestazionePasto'), 'intestazione pasto unica Calcolatrice');
 // Punto 11: +Aggiungi pasto/+Crea alimento grigi, h30, non h44.
@@ -111,9 +109,8 @@ assert.equal(calcolatrice.split('<ValoriKCPG valori={totalePasto} />').length - 
 // SALVA DIARIO SU DATA identico al Generatore (stesso tasto e stesso
 // PopupSalvaDiario unico); REPORT solo, basso e adattato al contenuto,
 // nel TOTALE GIORNATA tra titolo e Na/K, stessa funzione report.
-const tastoSalvaData = '<BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1 }} onClick={() => setModoDiarioCorrente(\'DATA\')}>SALVA DIARIO<br />SU DATA</BtnAzione>';
-assert.ok(generatore.includes(tastoSalvaData));
-assert.ok(calcolatrice.includes(`{onSalvaDiario && ${tastoSalvaData}}`));
+assert.ok(calcolatrice.includes('>SALVA IN DATA</BtnAzione>'));
+assert.ok(!calcolatrice.includes('SALVA DIARIO'));
 assert.equal(calcolatrice.includes('>REPORT GENERALE</button>'), false);
 assert.ok(calcolatrice.includes("import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';"));
 assert.ok(calcolatrice.includes('<PopupSalvaDiario\n          giornata={giornataCorrente()}\n          modoIniziale={modoDiarioCorrente}'));

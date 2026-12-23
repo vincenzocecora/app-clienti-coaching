@@ -51,23 +51,20 @@ const attesi = {
   'components/DatabaseAlimenti.js': [
     '<StatoVuoto>Nessun alimento trovato.</StatoVuoto>',
   ],
-  'components/CalcolatriceMacro.js': [
+  'components/GeneratoreUnico.js': [
     '<StatoVuoto>Nessuna riga macro nella scheda: chiedi al coach di inserirla.</StatoVuoto>',
     '<StatoVuoto>Nessun alimento creato.</StatoVuoto>',
   ],
-  'components/GeneratoreAlimentare.js': [
-    '<StatoVuoto>Nessuna riga macro nella scheda: chiedi al coach di inserirla.</StatoVuoto>',
-  ],
   'components/AlimentazioneUnica.js': [
     '<StatoVuoto suScuro',
-    'Nessuna programmazione: Generatore e Calcolatrice saranno disponibili quando il coach ti preparerà la programmazione.',
+    'Nessuna programmazione: il Generatore sarà disponibile quando il coach ti preparerà la programmazione.',
     'Nessuna riga macro: chiedi al coach di inserirla.',
   ],
   'components/SchedaView.js': [
     '<StatoVuoto>Nessun dato nella programmazione precedente.</StatoVuoto>',
   ],
   'components/ReportGenerale.js': [
-    'Nessun alimento inserito in questa giornata nella Calcolatrice macro:',
+    'Nessun alimento inserito in questa giornata nel Generatore unico:',
   ],
   'components/SchedaEditor.js': [
     '<StatoVuoto>Nessuna tecnica selezionata negli esercizi.</StatoVuoto>',

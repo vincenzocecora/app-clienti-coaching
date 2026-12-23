@@ -63,8 +63,8 @@ assert.equal(ordinaSchedePerDataProgrammazione([
   { id: 'b', created_at: '2026-01-01T00:00:00Z', dati: { dataScheda: '2026-01-01' } },
 ])[0].id, 'b');
 
-// --- 16: cambio riga ricalcola subito con tutti gli alimenti
-// liberi: cambiaRiga rimuove fissato/grammiFissati prima del calcolo.
+// --- 16: cambio riga in AUTOMATICO rigenera dopo 500 ms; in
+// MANUALE cambia solo target. FIX conservati.
 const perPasto = {
   Colazione: [{ nome: 'Avena', kcal: 380, c: 60, p: 13, g: 7, grammi: 50 }],
   Spuntino: [],
@@ -76,10 +76,10 @@ const off = generaGiornata(perPasto, { kcal: 2000, c: 150, p: 200, g: 70 });
 const grammi = (elenco, nome) => elenco.find((a) => a.nome === nome).grammi;
 assert.notEqual(grammi(on, 'Riso'), grammi(off, 'Riso'), 'cambio riga ricalcola grammature');
 assert.equal(grammi(on, 'Pollo'), 150);
-const generatore = leggi('components/GeneratoreAlimentare.js');
-assert.ok(generatore.includes('onClick={() => cambiaRiga(i)}'));
-assert.ok(generatore.includes('rigaIdxValido'), 'indice fuori range riallineato');
-assert.ok(generatore.includes('fissato: false, grammiFissati: null'), 'cambio riga: tutti liberi');
+const generatore = leggi('components/GeneratoreUnico.js');
+assert.ok(generatore.includes('onClick={() => selezionaRiga(i)}'));
+assert.ok(generatore.includes("useState('manuale')"), 'apertura sempre MANUALE');
+assert.ok(generatore.includes('programmaGenerazione()'), 'cambio riga automatico programma generazione');
 
 // --- 22: P multiple ultimo programma e pop-up ancorato al tasto.
 const prog = (...nomi) => nomi.map((nome) => ({ nome, esercizi: [{ nome: 'Esercizio' }] }));

@@ -59,9 +59,9 @@ export default function PullRefresh() {
       if (e.touches.length !== 1) { annulla(); return; }
       const bersaglio = e.target;
       if (bersaglio.closest && bersaglio.closest('input, textarea, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh], [data-popup-sul-posto], [data-popup-centrale="1"], .popup-centrale')) { annulla(); return; }
-      // Pull-to-refresh anche in Generatore e Calcolatrice: i dati inseriti
+      // Pull-to-refresh anche in Generatore unico: i dati inseriti
       // restano sempre (stato Generatore salvato in locale, diario
-      // Calcolatrice salvato nella scheda), quindi ricaricare non li perde.
+      // Generatore unico salvato nella scheda), quindi ricaricare non li perde.
       const s = statoRef.current;
       s.inizioY = e.touches[0].clientY;
       s.inizioX = e.touches[0].clientX;

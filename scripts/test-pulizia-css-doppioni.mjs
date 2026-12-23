@@ -27,7 +27,7 @@ for (const cartella of ['app', 'components', 'lib']) {
 // alimentazione-ui (var con fallback), niente definizioni locali.
 const alimentazioneUi = leggi('components/alimentazione-ui.js');
 assert.ok(alimentazioneUi.includes("from '../lib/gradiente-bordeaux'"), 'alimentazione-ui: gradiente bordeaux condiviso');
-for (const f of ['components/ReportGenerale.js', 'components/CalcolatriceMacro.js', 'components/GiornateSalvate.js', 'components/DatabaseAlimenti.js', 'components/GeneratoreAlimentare.js']) {
+for (const f of ['components/ReportGenerale.js', 'components/GeneratoreUnico.js', 'components/GiornateSalvate.js', 'components/DatabaseAlimenti.js', 'components/GeneratoreUnico.js']) {
   assert.ok(!leggi(f).includes('const GRADIENTE ='), `${f}: niente definizione locale GRADIENTE`);
   assert.ok(!leggi(f).includes('linear-gradient(90deg,#bebebe'), `${f}: niente gradiente argento letterale, solo var unica`);
 }
@@ -62,9 +62,9 @@ assert.equal(chiaveGiornate('  Pane   Integrale '), 'pane integrale');
 
 // A12: IntestazionePasto unica in alimentazione-ui, usata in
 // selezione e giornata generata del Generatore.
-const generatore = leggi('components/GeneratoreAlimentare.js');
+const generatore = leggi('components/GeneratoreUnico.js');
 assert.equal((alimentazioneUi.match(/export function IntestazionePasto/g) || []).length, 1, 'intestazione pasto definita una volta');
-assert.equal((generatore.match(/<IntestazionePasto titolo=\{pasto\} \/>/g) || []).length, 2, 'intestazione pasto usata in selezione e giornata generata');
+assert.equal((generatore.match(/<IntestazionePasto/g) || []).length, 1, 'intestazione pasto unica, niente doppia sezione');
 
 // Icona refresh unica PullRefresh/PulsanteRefresh.
 const icona = leggi('components/IconaRefresh.js');

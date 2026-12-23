@@ -59,7 +59,7 @@ assert.ok(calendario.includes('palliniPienezza'), 'pallini pienezza calendario i
 for (const [percorso, nome] of [
   ['components/alimentazione-ui.js', 'riga alimento'],
   ['components/DatabaseAlimenti.js', 'Database'],
-  ['components/CalcolatriceMacro.js', 'alimenti creati Calcolatrice'],
+  ['components/GeneratoreUnico.js', 'alimenti creati Calcolatrice'],
 ]) {
   const testo = leggi(percorso);
   assert.ok(testo.includes('<BadgeEtichetta>CREATO</BadgeEtichetta>'), `CREATO etichetta unica: ${nome}`);

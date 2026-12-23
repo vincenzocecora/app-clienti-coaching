@@ -1,0 +1,57 @@
+// Generatore unico AUTOMATICO/MANUALE (2026-12-23): Calcolatrice
+// eliminata come sezione, apertura MANUALE, generazione dopo
+// 500 ms, FIX solo in AUTOMATICO ma conservati, calendario unico,
+// totale giornata REPORT, tasti in basso approvati.
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { generaGiornata } from '../lib/generatore-giornata.js';
+import { normalizzaPastiDiario } from '../lib/giornate-salvate.js';
+
+const radice = new URL('../', import.meta.url);
+const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
+const componente = leggi('components/GeneratoreUnico.js');
+const home = leggi('components/AlimentazioneUnica.js');
+const cliente = leggi('app/cliente/page.js');
+
+assert.equal(existsSync(new URL('components/CalcolatriceMacro.js', radice)), false, 'Calcolatrice eliminata');
+assert.equal(existsSync(new URL('components/GeneratoreAlimentare.js', radice)), false, 'vecchio Generatore separato eliminato');
+assert.ok(!home.includes('CALCOLATRICE<br />MACRO/DIARIO'), 'HOME senza tasto Calcolatrice');
+assert.ok(home.includes('GENERATORE<br />MACRO') && home.includes('CONSIGLI E<br />DATABASE'), 'HOME due tasti');
+assert.ok(cliente.includes("vistaUrl === 'calcolatrice' ? 'generatore'"), 'vecchio link -> Generatore unico');
+
+assert.ok(componente.includes("useState('manuale')"), 'apertura sempre MANUALE');
+assert.ok(componente.includes('RITARDO_AUTOSAVE_MS'), 'generazione/autosave 500 ms');
+assert.ok(!componente.includes('Genera giornata'), 'tasto Genera eliminato');
+assert.ok(!componente.includes('TRASFERISCI'), 'trasferimento eliminato');
+assert.ok(componente.includes('AUTOMATICO') && componente.includes('MANUALE'), 'selettore modalità');
+assert.ok(componente.includes("fissato={modalita === 'automatico' && !!alimento.fissato}"), 'FIX visibili solo AUTOMATICO');
+assert.ok(componente.includes('FIX · fissato a mano'), 'badge FIX');
+assert.ok(componente.includes('>TOTALE GIORNATA</strong>') && componente.includes('>REPORT</button>'), 'totale giornata con REPORT');
+assert.ok(componente.indexOf('placeholder="Cerca alimento…"') < componente.indexOf('>Totale pasto</strong>'), 'totale pasto sotto ricerca');
+const basso = componente.slice(componente.indexOf('+ Aggiungi pasto'));
+assert.ok(basso.indexOf('+ Aggiungi pasto') < basso.indexOf('SALVA IN GIORNATE'), 'aggiungi/crea sopra Salva');
+assert.ok(basso.indexOf('SALVA IN GIORNATE') < basso.indexOf('SALVA IN DATA'), 'Salva affiancati sinistra/destra');
+assert.ok(basso.indexOf('SALVA IN DATA') < basso.indexOf('<GiornateSalvate'), 'Giornate salvate sotto Salva');
+assert.ok(!componente.includes('SALVA DIARIO'), 'giornata corrente autosalvata');
+
+// FIX conservato nella normalizzazione diario (nascosto in
+// MANUALE, ricompare in AUTOMATICO), grammi manuali seguiti.
+const pasti = normalizzaPastiDiario([
+  { nome: 'PRANZO', alimenti: [{ nome: 'Olio EVO', kcal: 884, c: 0, p: 0, g: 100, grammi: 22, fissato: true, grammiFissati: 22 }] },
+]);
+assert.equal(pasti[0].alimenti[0].fissato, true);
+assert.equal(pasti[0].alimenti[0].grammiFissati, 22);
+
+// AUTOMATICO ricalcola anche spuntini extra distinti, FIX esatto.
+const alimento = (nome, kcal, c, p, g, extra = {}) => ({ nome, kcal, c, p, g, grammi: 100, ...extra });
+const generati = generaGiornata({
+  COLAZIONE: [alimento('Avena', 389, 66, 17, 7)],
+  PRANZO: [alimento('Riso', 360, 80, 7, 1), alimento('Pollo', 106, 0, 24, 1), alimento('Olio EVO', 884, 0, 0, 100, { grammi: 22, fissato: true, grammiFissati: 22 })],
+  'SPUNTINO EXTRA +': [alimento('Yogurt greco', 97, 4, 9, 5)],
+  CENA: [alimento('Patate', 77, 17, 2, 0), alimento('Merluzzo', 82, 0, 18, 1)],
+}, { kcal: 2500, c: 300, p: 180, g: 70 });
+assert.ok(generati.some((a) => a.pasto === 'SPUNTINO EXTRA +'), 'extra distinto ricalcolato');
+assert.equal(generati.find((a) => a.nome === 'Olio EVO').grammi, 22, 'FIX esatto');
+assert.ok(generati.filter((a) => !a.fissato).every((a) => Number.isInteger(a.grammi)), 'liberi interi uno a uno');
+
+console.log('test-generatore-unico ok');
