@@ -178,7 +178,7 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
 .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 9px; }
 .griglia2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .tabella { width: 100%; border-collapse: collapse; }
-.tabella-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tabella-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .scheda-titolo { font-size: 17px; font-weight: 800; color: #4d0000; letter-spacing: 1px; }
 @media (max-width: 600px) {
   .griglia2 { grid-template-columns: 1fr; }
@@ -210,7 +210,7 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
 /* Attivazione, defaticamento e programmi: caratteri a sinistra e centrati in verticale nella riga */
 .tabella.centrata-verticale th, .tabella.centrata-verticale td { text-align: left; vertical-align: middle; }
 /* Tecnica di intensità: una riga sola, si scorre col dito per vedere il resto del nome */
-.tecnica-scorrevole { display: block; max-width: 100%; overflow-x: auto; white-space: pre; scrollbar-width: none; -webkit-overflow-scrolling: touch; font-size: 12.5px; -webkit-text-size-adjust: none; text-size-adjust: none; }
+.tecnica-scorrevole { display: block; max-width: 100%; overflow-x: auto; white-space: pre; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; font-size: 12.5px; -webkit-text-size-adjust: none; text-size-adjust: none; }
 .tecnica-scorrevole::-webkit-scrollbar { display: none; }
 .tabella th { font-size: 10px; text-transform: uppercase; color: var(--grigio-testo-secondario); }
 /* Messaggi: una sola geometria (padding 9, radius 6, margine 12),
@@ -450,7 +450,13 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
    l'icona va eliminata e riaggiunta, ricontrollando le notifiche. */
 html{background-color:#fff!important;background-image: var(--gradiente-argento)!important;background-attachment:fixed!important}
 body{background-color:#fff!important;background-image: var(--gradiente-argento)!important;background-attachment:fixed!important;min-height:100dvh}
-html,body{overscroll-behavior:none}
+/* Solo rotella indietro: alla radice il browser gestisce solo
+   lo scorrimento verticale (pan-y); lo swipe orizzontale di
+   pagina/indietro nativo non parte mai. Gli scorrimenti
+   orizzontali interni approvati (settimane, tabelle, slide
+   INFO) restano liberi: sono loro il contenitore del gesto e
+   il loro overscroll è contenuto, senza trascinare la pagina. */
+html,body{overscroll-behavior:none;touch-action:pan-y}
 html,body{overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}
 .striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}

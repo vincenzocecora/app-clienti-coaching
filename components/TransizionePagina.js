@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo, diametroRotellaIndietro, progressoRotellaIndietro, puntoNonRitornoRotellaIndietro } from '../lib/swipe-bordo-pagina';
+import { avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo, decisioneRotellaIndietro, diametroRotellaIndietro, progressoRotellaIndietro, puntoNonRitornoRotellaIndietro } from '../lib/swipe-bordo-pagina';
 
 // Unico gestore bounce dell'app: stessa classe .tasto-bounce e stessa
 // durata per ogni tasto, senza ritardare azione o cambio pagina.
@@ -142,8 +142,13 @@ export default function TransizionePagina() {
       if (inizio.deciso !== 'rotella' && internoPossibile(dx)) return;
       if (inizio.bordo === 'sinistro' && inizio.bersaglio) {
         if (!inizio.deciso) {
-          if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) { inizio.deciso = 'libero'; return; }
-          if (dx > 8 && dx > Math.abs(dy)) inizio.deciso = 'rotella';
+          // Aggancio immediato al primo movimento orizzontale
+          // oltre 2px: il blocco in cattura deve precedere il
+          // gesto nativo del telefono, altrimenti lo swipe
+          // pagina trascina la schermata precedente prima che
+          // la rotella compaia. Solo la rotella torna indietro.
+          inizio.deciso = decisioneRotellaIndietro(dx, dy);
+          if (inizio.deciso === 'libero') return;
         }
         if (inizio.deciso === 'rotella') {
           e.preventDefault();
