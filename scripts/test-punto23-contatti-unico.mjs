@@ -54,8 +54,8 @@ assert.ok(privacy.includes('Tel./WhatsApp {TELEFONO_COACH}.'), 'Privacy dalla fo
 
 // MENÙ footer su bordeaux: stesso #D8D8D8 del blocco chiaro.
 const css = leggi('app/globals.css');
-assert.ok(css.includes('body:has(.menu-cliente)>footer,body:has(.menu-cliente)>footer a{color:#D8D8D8!important}'), 'footer MENÙ #D8D8D8');
-assert.ok(css.includes('body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}'), 'loghi footer MENÙ #D8D8D8');
+assert.ok(css.includes('body:has(.menu-cliente) main>footer,body:has(.menu-cliente) main>footer a{color:#D8D8D8!important}'), 'footer MENÙ #D8D8D8');
+assert.ok(css.includes('body:has(.menu-cliente) main>footer svg{fill:#D8D8D8!important}'), 'loghi footer MENÙ #D8D8D8');
 
 // Scansione: nessun dato contatto riscritto fuori dalla fonte
 // unica in app/components/lib. Eccezioni dichiarate: fallback
