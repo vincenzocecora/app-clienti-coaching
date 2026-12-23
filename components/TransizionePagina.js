@@ -144,19 +144,25 @@ export default function TransizionePagina() {
       }
       const escluso = reale.closest && reale.closest('input, textarea, select, [data-rotella-peso], [data-rotella-timer], [data-no-pull-refresh], [data-popup-sul-posto], [data-popup-centrale="1"], .popup-centrale');
       const campo = reale.closest && reale.closest('input, textarea, select');
+      // Slide INFO a tutto schermo: swipe laterale approvato,
+      // libero anche partendo dall'estremo bordo. Niente blocco
+      // touchstart né rotella qui dentro (cronologia singola:
+      // nessuna schermata precedente da trascinare); Indietro
+      // resta il tasto < del visualizzatore.
+      const slideInfo = !!(reale.closest && reale.closest('[data-slide-info="1"]'));
       // Errore eliminato: touchstart passivo + blocco solo al
       // touchmove = iOS aveva già preso lo swipe pagina (foto
       // MENÙ sopra HOME). Nella zona del gesto nativo il
       // touchstart si ferma subito, listener non passivo,
       // anche fuori dalla striscia (15-20px). Campi liberi.
-      const bloccoNativo = !campo && daFermareTouchStartBordo(t.clientX, window.innerWidth);
+      const bloccoNativo = !campo && !slideInfo && daFermareTouchStartBordo(t.clientX, window.innerWidth);
       if (bloccoNativo) e.preventDefault();
       let verticale = document.scrollingElement || document.documentElement;
       for (let nodo = reale; nodo && nodo !== document.body; nodo = nodo.parentElement) {
         if (nodo.scrollHeight > nodo.clientHeight + 1 && ['auto', 'scroll'].includes(window.getComputedStyle(nodo).overflowY)) { verticale = nodo; break; }
       }
       inizio = {
-        x: t.clientX, y: t.clientY, bordo, suStriscia, bloccoNativo, reale, verticale,
+        x: t.clientX, y: t.clientY, bordo, suStriscia, bloccoNativo, slideInfo, reale, verticale,
         ultimoY: t.clientY, tempo: Date.now(),
         contenitore: contenitoreOrizzontale(reale),
         bersaglio: bordo === 'sinistro' && !escluso ? tastoIndietro() : null,
@@ -166,7 +172,7 @@ export default function TransizionePagina() {
       };
     };
     const muovi = (e) => {
-      if (!inizio || e.touches.length !== 1) return;
+      if (!inizio || e.touches.length !== 1 || inizio.slideInfo) return;
       const t = e.touches[0];
       const dx = t.clientX - inizio.x;
       const dy = t.clientY - inizio.y;

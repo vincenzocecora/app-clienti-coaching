@@ -107,7 +107,7 @@ assert.ok(calcolatrice.includes('useBloccoScrollPopupCentrale(calendarioAperto)'
 assert.ok(alimentazioneUi.includes('data-popup-centrale="1"') && calcolatrice.includes('ariaLabel="Calendario"'), 'dialog centrale calendario calcolatrice');
 assert.ok(alimentazioneUi.includes('aria-label="Chiudi calendario"') && calcolatrice.includes('testoChiusura="Chiudi"'), 'X e Chiudi calendario calcolatrice');
 assert.ok(calcolatrice.includes('if (e.target === e.currentTarget) setCalendarioAperto(false)'), 'chiusura fuori pop-up calendario calcolatrice');
-assert.ok(calcolatrice.includes('placeholder="Cerca data: GG-MM-AAAA"') && calcolatrice.includes('Giornata compilata') && calcolatrice.includes('<ValoriKCPG valori={totaleDataCalendario} />'), 'ricerca pallini totale invariati pop-up');
+assert.ok(!calcolatrice.includes('Cerca data') && !calcolatrice.includes('ricercaData') && calcolatrice.includes('Giornata compilata') && calcolatrice.includes('<ValoriKCPG valori={totaleDataCalendario} />'), 'ricerca data eliminata, pallini e totale invariati pop-up');
 const bloccoCalendarioCalcolatrice = calcolatrice.slice(calcolatrice.indexOf('{calendarioAperto && ('), calcolatrice.indexOf('{reportAperto && ('));
 assert.ok(!bloccoCalendarioCalcolatrice.includes('barra-bordeaux-scroll') && !bloccoCalendarioCalcolatrice.includes('maxWidth: 960'), 'niente pagina intera calendario calcolatrice');
 // Editor: tre campi data (scheda, nascita, prossimo check) swipe.

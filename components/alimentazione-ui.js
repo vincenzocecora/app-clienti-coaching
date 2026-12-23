@@ -241,7 +241,7 @@ export const stileBtnAggiungi = {
 // A18 — campo unico Alimentazione: h31, font 13, padding 2x8,
 // bianco, bordo 1px #b4b4b4, radius 6. Eccezioni fuori da qui:
 // grammi h16/h20 (CampoGrammi), padding destro ricerca con barcode,
-// ricerca data font 16, sola-lettura distinta (ConfermaAlimentoWeb).
+// sola-lettura distinta (ConfermaAlimentoWeb).
 export const stileCampo = {
   height: 31,
   fontSize: 13,
@@ -507,8 +507,8 @@ export function FrecciaNavigazione({ direzione, ariaLabel, onClick }) {
 // A15/A16 — CalendarioCliente unico con varianti Salva DATA e
 // Calcolatrice: scocca argento orizzontale (sostituisce il radiale
 // grigio), titolo/frecce/giorni/celle-stati unici. Restano le
-// differenze funzionali: ricerca data, legenda e riepilogo solo
-// Calcolatrice (childrenPrima/childrenDopo), Chiudi bianco come
+// differenze funzionali: legenda e riepilogo solo
+// Calcolatrice (childrenDopo), Chiudi bianco come
 // Annulla (radius 10, font 15 dalla classe popup-centrale-annulla),
 // frecce Salva DATA sopra nella riga titolo, mai laterali.
 // Swipe e selezione invariati: gestori e click arrivano dai
@@ -528,7 +528,6 @@ export function CalendarioCliente({
   classeSlide,
   chiaveMese,
   celle,
-  childrenPrima,
   childrenDopo,
   testoChiusura,
   onChiusura,
@@ -597,7 +596,6 @@ export function CalendarioCliente({
             )}
           </div>
         )}
-        {childrenPrima}
         <div {...gestoriSwipe} style={{ ...stileSlide, touchAction: 'pan-y', overflow: 'hidden' }}>
           <div key={chiaveMese} className={classeSlide}>
             {!frecceNelTitolo && <div style={{ margin: '12px 0 6px' }}>{rigaMese}</div>}
