@@ -46,6 +46,11 @@ assert.ok(scheda.includes("testo: 'Allenamento'"), 'Allenamento invariato');
 // unica durata/curva e stesso ritardo prima dell'azione/navigazione.
 assert.ok(transizione.includes("el.dataset.bounce === '1'"), 'gestore bounce comune');
 assert.ok(transizione.includes("el.classList.add('tasto-bounce')"), 'classe bounce comune');
+assert.ok(transizione.includes("document.addEventListener('pointerdown', tocco, true)"), 'bounce parte al tocco, prima di azione/cambio pagina');
+assert.ok(transizione.includes('avviaBounce(el, true)'), 'avvio bounce da tocco');
+assert.ok(transizione.includes('avviaBounce(el, false)'), 'click solo fallback bounce');
+assert.ok(transizione.includes('MOVIMENTO_TOCCO_MS * 2'), 'click dopo tocco non riavvia bounce');
+assert.ok(transizione.includes("e.type === 'pointercancel'"), 'scorrimento dal tasto annulla bounce');
 assert.ok(!transizione.includes('}, 320);'), 'nessun ritardo prima del cambio pagina');
 assert.ok(transizione.includes("routerRef.current.replace(href)"), 'navigazione immediata dopo avvio bounce');
 assert.ok(
