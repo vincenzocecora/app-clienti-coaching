@@ -96,9 +96,9 @@ function testoValori(valori) {
 // TOTALE GIORNATA variante 2 bordeaux: quattro colonne KCAL/C/P/G
 // con valore grande e mini-barra sottile. KCAL resta la più grande;
 // C, P e G sono leggermente più piccoli e separati da una barretta
-// verticale grigio chiaro di sistema. Oltre il limite: pillola
+// verticale grigio medio di sistema (#888). Oltre il limite: pillola
 // bianca con l'eccesso a destra dell'etichetta (mai sotto), barra
-// piena e numero scontornato di grigio medio di sistema (#888).
+// piena e numero scontornato spesso (2px) di grigio medio (#888).
 function ColonnaTarget({ etichetta, valore, target, principale = false }) {
   const percentuale = target > 0 ? Math.min(100, Math.max(0, (valore / target) * 100)) : 0;
   const eccesso = target > 0 ? valore - target : 0;
@@ -121,7 +121,7 @@ function ColonnaTarget({ etichetta, valore, target, principale = false }) {
           display: 'flex',
           alignItems: 'center',
           color: '#fff',
-          textShadow: oltre ? '-1px 0 0 #888, 1px 0 0 #888, 0 -1px 0 #888, 0 1px 0 #888, -1px -1px 0 #888, 1px -1px 0 #888, -1px 1px 0 #888, 1px 1px 0 #888' : 'none',
+          textShadow: oltre ? '-2px 0 0 #888, 2px 0 0 #888, 0 -2px 0 #888, 0 2px 0 #888, -2px -2px 0 #888, 2px -2px 0 #888, -2px 2px 0 #888, 2px 2px 0 #888, -1px 0 0 #888, 1px 0 0 #888, 0 -1px 0 #888, 0 1px 0 #888, -1px -1px 0 #888, 1px -1px 0 #888, -1px 1px 0 #888, 1px 1px 0 #888, -2px -1px 0 #888, 2px -1px 0 #888, -2px 1px 0 #888, 2px 1px 0 #888, -1px -2px 0 #888, 1px -2px 0 #888, -1px 2px 0 #888, 1px 2px 0 #888' : 'none',
         }}
       >
         {Math.round(valore)}
