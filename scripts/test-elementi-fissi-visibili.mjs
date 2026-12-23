@@ -1,10 +1,10 @@
 // Elementi fissi sempre visibili (2026-12-23): tastiera e
 // scorrimento pagina invariati; solo gli elementi fissati in
 // alto seguono lo spostamento della viewport visiva, con
-// transform applicato a loro soli. La vecchia variabile CSS
-// sulla radice è eliminata: a ogni evento tastiera invalidava
-// tutta la pagina e in Allenamento righe e barra si
-// sovrapponevano con flash.
+// transform applicato a loro soli, sincrono nell'evento e con
+// livello grafico pre-creato: il rinvio al frame successivo e
+// la creazione del livello all'apertura tastiera facevano
+// lampeggiare la barra (flash Allenamento).
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -13,8 +13,10 @@ const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
 
 const componente = leggi('components/ElementiFissiVisibili.js');
 assert.ok(componente.includes('visualViewport.offsetTop'), 'misura solo lo spostamento viewport visiva');
-assert.ok(componente.includes('translateY(${spostamento}px)'), 'spostamento con transform solo sugli elementi fissi');
-assert.ok(componente.includes('requestAnimationFrame(applica)'), 'aggiornamento sincronizzato col frame, niente flash');
+assert.ok(componente.includes('translate3d(0, ${spostamento}px, 0)'), 'spostamento con transform solo sugli elementi fissi');
+assert.ok(!componente.includes('requestAnimationFrame'), 'applicazione sincrona, nessun rinvio al frame successivo (flash)');
+assert.ok(componente.includes("viewport.addEventListener('scroll', applica)"), 'evento viewport applicato subito');
+assert.ok(componente.includes("elemento.style.willChange = 'transform'"), 'livello grafico pre-creato, niente ridipintura apertura tastiera');
 for (const selettore of ['[data-barra-superiore="1"]', '[data-elemento-fisso="1"]', '.barra-fissa', '.ricerca-cliente-fissa', '.striscia-superiore']) {
   assert.ok(componente.includes(selettore), `elemento fisso coperto: ${selettore}`);
 }
