@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente, esci } from '../../../../lib/auth';
-import { salvaCache, leggiCache, accoda, schedaInCodaOffline } from '../../../../lib/offline';
+import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
 import { pulisciScheda, formattaData, ordinaSchedePerDataProgrammazione } from '../../../../lib/scheda';
 import { diarioCanonico, revisioneDiario, stessoValore } from '../../../../lib/diario-condiviso';
 import { adottaCopiaServer, propagazioneNecessaria } from '../../../../lib/revisioni-condivise';
@@ -29,7 +29,7 @@ import {
 import { GRADIENTE_BORDEAUX } from '../../../../lib/gradiente-bordeaux';
 import { mostraAvviso, mostraAvvisoOfflineUnaVolta, riarmaAvvisoOffline } from '../../../../lib/avvisi';
 import { CaricamentoPagina } from '../../../../components/Caricamento';
-import { RITARDO_AUTOSAVE_MS, TESTO_SALVATO_TELEFONO, TESTO_SALVATAGGIO_IN_CORSO, TESTO_SALVATO } from '../../../../lib/salvataggio-automatico';
+import { RITARDO_AUTOSAVE_MS } from '../../../../lib/salvataggio-automatico';
 
 export default function SchedaCliente() {
   const params = useParams();
@@ -37,8 +37,9 @@ export default function SchedaCliente() {
   const [dati, setDati] = useState(null);
   const [userId, setUserId] = useState(null);
   const [errore, setErrore] = useState('');
-  const [salvataggio, setSalvataggioStato] = useState('');
-  const setSalvataggio = (testo, tipo) => { if (tipo) mostraAvviso(testo, tipo); else setSalvataggioStato(testo); };
+  // Nessuna scritta Salvataggio/Salvato: autosave silenzioso,
+  // solo errori/offline nella pila avvisi fissa.
+  const setSalvataggio = (testo, tipo) => { if (tipo) mostraAvviso(testo, tipo); };
   const [modificato, setModificato] = useState(false);
   const [bloccoScaduto, setBloccoScaduto] = useState(false);
   const baseUpdatedAtRef = useRef(null);
@@ -86,22 +87,6 @@ export default function SchedaCliente() {
   useEffect(() => { datiRef.current = dati; }, [dati]);
   const modificatoRef = useRef(false);
   useEffect(() => { modificatoRef.current = modificato; }, [modificato]);
-  // Punto 17: barra mai ferma/vuota — «Salvato sul telefono»
-  // finché questa scheda è in coda offline, «Salvato» appena la
-  // sincronizzazione la svuota. Vale anche riaprendo la scheda.
-  useEffect(() => {
-    const aggiorna = () => setSalvataggioStato((prev) => (schedaInCodaOffline(params.id, userId)
-      ? TESTO_SALVATO_TELEFONO
-      : (prev === TESTO_SALVATO_TELEFONO ? TESTO_SALVATO : prev)));
-    aggiorna();
-    window.addEventListener('offline-coda', aggiorna);
-    window.addEventListener('offline-sincronizzato', aggiorna);
-    return () => {
-      window.removeEventListener('offline-coda', aggiorna);
-      window.removeEventListener('offline-sincronizzato', aggiorna);
-    };
-  }, [params.id, userId]);
-
   useEffect(() => {
     sessioneCorrente().then(async ({ user, profile }) => {
       if (!user || !profile || profile.ruolo !== 'cliente' || profile.stato !== 'approved') {
@@ -257,7 +242,6 @@ export default function SchedaCliente() {
   const salvaInterno = async () => {
     const snapshot = datiRef.current;
     if (!snapshot || !userId) return;
-    setSalvataggio(TESTO_SALVATAGGIO_IN_CORSO);
     let pulita = pulisciScheda(snapshot);
     const sincronizzaCondivisi = condivisiDaSincronizzareRef.current;
     condivisiDaSincronizzareRef.current = false;
@@ -332,7 +316,6 @@ export default function SchedaCliente() {
       await sincronizzaCondivisiAltreSchede(condivisiDa(pulita));
     }
     if (error) {
-      setSalvataggioStato(TESTO_SALVATO_TELEFONO);
       mostraAvvisoOfflineUnaVolta();
       if (datiRef.current === snapshot) setModificato(false); else setModificato(true);
     }
@@ -353,8 +336,7 @@ export default function SchedaCliente() {
         }
       }
       riarmaAvvisoOffline();
-      setSalvataggio(TESTO_SALVATO);
-      // Non fare setDati(pulita): lo stato locale resta com'è.
+        // Non fare setDati(pulita): lo stato locale resta com'è.
       // Se i dati sono cambiati durante il salvataggio, resta
       // modificato così parte un altro autosave con i dati nuovi.
       if (datiRef.current === snapshot) setModificato(false);
@@ -520,11 +502,6 @@ export default function SchedaCliente() {
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative' }}>
           <NomeData dati={dati} />
           <>
-            {salvataggio && (
-              <div className="no-stampa" style={{ marginBottom: 12 }}>
-                <span className="etichetta">{salvataggio}</span>
-              </div>
-            )}
             {sezione === 'allenamento' && (
               <>
                 <p className="messaggio messaggio-info no-stampa">

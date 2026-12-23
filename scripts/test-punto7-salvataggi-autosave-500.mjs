@@ -1,6 +1,6 @@
 // Punto 7 audit anomalie: salvataggi, una sola regola secondo
 // il tipo. Autosave unico 500 ms (decisione Vincenzo, non 1 s),
-// stesso segnale «Salvataggio…» / «Salvato», azioni singole
+// autosave silenzioso senza scritte Salvataggio/Salvato, azioni singole
 // immediate con avviso, Generatore manuale con conferma,
 // errori avviso fisso senza perdere modifiche, refresh e
 // cambio schermata salvano prima. Vecchie regole eliminate.
@@ -18,16 +18,15 @@ const refresh = leggi('lib/refresh-pagina.js');
 
 // Regola unica: 500 ms e testi unici.
 assert.ok(regola.includes('export const RITARDO_AUTOSAVE_MS = 500;'), 'autosave 500 ms');
-assert.ok(regola.includes("export const TESTO_SALVATAGGIO_IN_CORSO = 'Salvataggio…';"), 'segnale in corso unico');
-assert.ok(regola.includes("export const TESTO_SALVATO = 'Salvato';"), 'segnale salvato unico');
+assert.ok(!regola.includes('TESTO_SALVATAGGIO_IN_CORSO') && !regola.includes('TESTO_SALVATO ='), 'nessuna scritta Salvataggio/Salvato');
 assert.ok(regola.includes('TESTO_OFFLINE_SALVATO_TELEFONO'), 'testo offline unico');
 
 // Modifiche continue: tutti e tre usano la costante, nessun
 // vecchio timer 2000/1000 e nessun vecchio testo di stato.
 for (const [nome, sorgente] of [['editor', editor], ['cliente', cliente], ['alimentazione', alimentazione]]) {
   assert.ok(sorgente.includes('RITARDO_AUTOSAVE_MS'), `${nome}: costante autosave unica`);
-  assert.ok(sorgente.includes('TESTO_SALVATAGGIO_IN_CORSO'), `${nome}: segnale Salvataggio…`);
-  assert.ok(sorgente.includes('TESTO_SALVATO'), `${nome}: segnale Salvato`);
+  assert.ok(!sorgente.includes('TESTO_SALVATAGGIO_IN_CORSO') && !sorgente.includes('TESTO_SALVATO'), `${nome}: nessuna scritta Salvataggio/Salvato`);
+  assert.ok(!sorgente.includes('{salvataggio}'), `${nome}: nessuna etichetta salvataggio`);
   assert.ok(!sorgente.includes('setTimeout(salva, 2000)'), `${nome}: vecchio autosave 2 s eliminato`);
   assert.ok(!sorgente.includes("setSalvataggio('Salvata.')"), `${nome}: vecchio testo Salvata eliminato`);
   assert.ok(!sorgente.includes('Kg e rep chiuse salvati.'), `${nome}: vecchio testo kg/rep eliminato`);
@@ -50,11 +49,10 @@ assert.ok(cliente.includes('onClick={tornaHome}'), 'cliente TORNA AD HOME salva 
 assert.ok(alimentazione.includes('if (sporcoRef.current || salvataggioInCorsoRef.current) await salva();'), 'alimentazione Indietro aspetta salvataggio');
 assert.ok(refresh.includes('salvaPrimaDiLasciare'), 'refresh salva prima unico');
 
-// Alimentazione: segnale in barra, errore/offline avviso fisso
+// Alimentazione: nessuna scritta in barra, errore/offline avviso fisso
 // una volta per passaggio, sporco non azzerato con modifiche
 // arrivate durante il salvataggio.
-assert.ok(alimentazione.includes("const [salvataggio, setSalvataggio] = useState('');"), 'alimentazione stato salvataggio');
-assert.ok(alimentazione.includes('aria-live="polite"'), 'alimentazione segnale in barra');
+assert.ok(!alimentazione.includes('const [salvataggio, setSalvataggio]'), 'alimentazione nessuno stato scritta salvataggio');
 assert.ok(alimentazione.includes('mostraAvvisoOfflineUnaVolta()'), 'alimentazione offline avviso una volta (punto 17)');
 assert.ok(!alimentazione.includes('avvisoOfflineRef'), 'alimentazione vecchio segno locale eliminato (punto 17)');
 assert.ok(alimentazione.includes('if (datiRef.current === snapshotDati) sporcoRef.current = false;'), 'alimentazione modifiche in corso non perse');
