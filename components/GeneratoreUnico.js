@@ -189,9 +189,9 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // esce in alto, il totale la segue mantenendo gli stessi 6px e
   // si blocca a 6px sotto la barra di stato, senza spazio con
   // alimenti o pasti visibili sopra. Lo spostamento della viewport
-  // visiva (visualViewport.offsetTop) è solo la base: a ogni
-  // fotogramma si misura la distanza reale del totale dal bordo
-  // superiore e si corregge finché non è esattamente quella
+  // visiva (visualViewport.offsetTop) è solo la base: subito,
+  // in modo sincrono, si misura la distanza reale del totale dal
+  // bordo superiore e si corregge finché non è esattamente quella
   // obiettivo. Il segnaposto prima del totale dice se ha già
   // raggiunto l'estremità: se è ancora nel flusso più in basso
   // non si tocca niente. Tastiera chiusa: totale come prima.
@@ -201,6 +201,9 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // e scorrimento sono terminati, cioè quando viewport visiva e
   // scroll della pagina restano fermi per alcuni fotogrammi di
   // fila: solo allora si applica lo spostamento e la correzione.
+  // Spostamento e correzione avvengono insieme, in modo sincrono
+  // prima del paint: niente fotogramma intermedio con il totale
+  // in posizione sbagliata, cioè niente flash.
   useEffettoLayout(() => {
     const viewport = window.visualViewport;
     if (!viewport) return undefined;
@@ -208,35 +211,27 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     const TOP_SOTTO_INDIETRO = 50;
     const FOTOGRAMMI_FERMI = 4;
     let spostamento = 0;
-    let fotogramma = 0;
     let attesa = 0;
     const applica = () => {
       radiceRef.current?.style.setProperty('--spostamento-tastiera-totale', `${spostamento}px`);
     };
     const obiettivo = () => Math.max(DISTANZA_BARRA, TOP_SOTTO_INDIETRO - Math.max(0, viewport.offsetTop || 0));
-    const correggi = () => {
-      fotogramma = 0;
+    const aggiorna = () => {
+      spostamento = Math.max(0, (viewport.offsetTop || 0) - (TOP_SOTTO_INDIETRO - DISTANZA_BARRA));
+      applica();
       const totale = radiceRef.current?.querySelector('[data-totale-giornata="1"]');
       const segnaposto = radiceRef.current?.querySelector('[data-segnaposto-totale="1"]');
       if (!totale || !segnaposto) return;
       const meta = obiettivo();
       if (segnaposto.getBoundingClientRect().top > meta + 1) return;
-      const correzione = meta - totale.getBoundingClientRect().top;
-      if (Math.abs(correzione) > 0.5) {
+      for (let tentativo = 0; tentativo < 4; tentativo += 1) {
+        const correzione = meta - totale.getBoundingClientRect().top;
+        if (Math.abs(correzione) <= 0.5) break;
         const nuovo = Math.max(0, spostamento + correzione);
-        if (nuovo === spostamento) return;
+        if (nuovo === spostamento) break;
         spostamento = nuovo;
         applica();
-        fotogramma = window.requestAnimationFrame(correggi);
       }
-    };
-    const programmaCorrezione = () => {
-      if (!fotogramma) fotogramma = window.requestAnimationFrame(correggi);
-    };
-    const aggiorna = () => {
-      spostamento = Math.max(0, (viewport.offsetTop || 0) - (TOP_SOTTO_INDIETRO - DISTANZA_BARRA));
-      applica();
-      programmaCorrezione();
     };
     // Attesa fine slide/scorrimento: si osservano offset e altezza
     // della viewport visiva e lo scroll della pagina a ogni
@@ -267,7 +262,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     viewport.addEventListener('scroll', attendiFineSlide);
     window.addEventListener('scroll', attendiFineSlide, { passive: true });
     return () => {
-      if (fotogramma) window.cancelAnimationFrame(fotogramma);
       if (attesa) window.cancelAnimationFrame(attesa);
       viewport.removeEventListener('resize', attendiFineSlide);
       viewport.removeEventListener('scroll', attendiFineSlide);
