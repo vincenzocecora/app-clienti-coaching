@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import {
   avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo,
   decisioneRotellaIndietro, diametroRotellaIndietro, progressoRotellaIndietro,
-  puntoNonRitornoRotellaIndietro,
+  deveTornareIndietroAlRilascio,
   RESISTENZA_ROTELLA_INDIETRO, SOGLIA_ROTELLA_INDIETRO,
 } from '../lib/swipe-bordo-pagina.js';
 const L = 390;
@@ -29,7 +29,7 @@ assert.equal(decisioneRotellaIndietro(-30, 0), null);
 assert.equal(decisioneRotellaIndietro(0, 30), 'libero');
 assert.equal(decisioneRotellaIndietro(5, 20), 'libero');
 // Rotella indietro: resistenza maggiore del refresh (segue a
-// 0,38 contro 0,5; punto di non ritorno a 150px contro 70px)
+// 0,38 contro 0,5; soglia a 150px contro 70px)
 assert.ok(RESISTENZA_ROTELLA_INDIETRO < 0.5);
 assert.ok(SOGLIA_ROTELLA_INDIETRO > 70 * 2);
 assert.equal(progressoRotellaIndietro(0, 0), 0);
@@ -38,8 +38,15 @@ assert.equal(progressoRotellaIndietro(75, 80), 0);
 assert.equal(progressoRotellaIndietro(-75, 0), 0);
 assert.equal(progressoRotellaIndietro(75, 10), 0.5);
 assert.equal(progressoRotellaIndietro(149, 0) < 1, true);
-assert.equal(puntoNonRitornoRotellaIndietro(149, 0), false);
-assert.equal(puntoNonRitornoRotellaIndietro(150, 0), true);
+// Stessa attivazione del refresh: oltre soglia con il dito
+// ancora appoggiato non parte nulla; parte solo al rilascio e
+// solo se in quel momento il tiro è ancora oltre soglia.
+assert.equal(deveTornareIndietroAlRilascio(149, 0, true), false);
+assert.equal(deveTornareIndietroAlRilascio(150, 0, false), false);
+assert.equal(deveTornareIndietroAlRilascio(300, 0, false), false);
+assert.equal(deveTornareIndietroAlRilascio(150, 0, true), true);
+assert.equal(deveTornareIndietroAlRilascio(300, 0, true), true);
+assert.equal(deveTornareIndietroAlRilascio(120, 0, true), false);
 assert.equal(progressoRotellaIndietro(300, 0), 1);
 assert.equal(avanzamentoRotellaIndietro(100), 38);
 assert.equal(avanzamentoRotellaIndietro(300), 57);
@@ -57,7 +64,18 @@ const t = leggi('components/TransizionePagina.js');
 assert.ok(t.includes("document.addEventListener('touchmove', muovi, { passive: false, capture: true })"));
 assert.ok(t.includes('data-indietro="1"'));
 assert.ok(t.includes('bersaglio.click()'));
-assert.ok(t.includes('puntoNonRitornoRotellaIndietro'));
+assert.ok(t.includes('deveTornareIndietroAlRilascio(dx, dy, true)'));
+assert.ok(!t.includes('puntoNonRitornoRotellaIndietro'));
+assert.ok(t.includes("document.addEventListener('touchend', fine, { passive: true, capture: true })"));
+assert.ok(t.includes("document.addEventListener('touchcancel', annulla, { passive: true, capture: true })"));
+// Il click Indietro sta solo nel rilascio (fine), mai nel tiro
+// (muovi): con il dito appoggiato oltre soglia non si torna
+// indietro finché non lo si lascia, come la rotella refresh.
+const corpoMuovi = t.slice(t.indexOf('const muovi ='), t.indexOf('const fine ='));
+const corpoFine = t.slice(t.indexOf('const fine ='), t.indexOf('const annulla ='));
+assert.ok(!corpoMuovi.includes('bersaglio.click()'));
+assert.ok(corpoFine.includes('bersaglio.click()'));
+assert.ok(corpoFine.includes('e.changedTouches'));
 assert.ok(t.includes('diametroRotellaIndietro'));
 assert.ok(t.includes("background: '#fff'"));
 assert.ok(t.includes("border: scattata ? '2px solid #4d0000' : '1px solid #ddd'"));
@@ -97,4 +115,4 @@ assert.ok(leggi('components/SwipeElimina.js').includes('touchAction'));
 assert.ok(leggi('components/PullRefresh.js').includes('ricaricaPaginaDopoSalvataggi'));
 assert.ok(t.includes('data-no-pull-refresh'));
 assert.ok(t.includes('data-popup-centrale'));
-console.log('rotella indietro resistenza punto non ritorno ok');
+console.log('rotella indietro resistenza rilascio dito ok');

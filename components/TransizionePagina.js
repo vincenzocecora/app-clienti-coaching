@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo, decisioneRotellaIndietro, diametroRotellaIndietro, progressoRotellaIndietro, puntoNonRitornoRotellaIndietro } from '../lib/swipe-bordo-pagina';
+import { avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo, decisioneRotellaIndietro, diametroRotellaIndietro, progressoRotellaIndietro, deveTornareIndietroAlRilascio } from '../lib/swipe-bordo-pagina';
 
 // Unico gestore bounce dell'app: stessa classe .tasto-bounce e stessa
 // durata per ogni tasto, senza ritardare azione o cambio pagina.
@@ -74,11 +74,14 @@ export default function TransizionePagina() {
   }, [pathname]);
 
   // Rotella indietro dal bordo sinistro: tirando verso destra
-  // compare la rotella bianca stile refresh, cresce con
-  // resistenza maggiore del refresh e al punto di non ritorno
-  // esegue semplicemente il tasto Indietro già presente nella
+  // compare la rotella bianca stile refresh e cresce con
+  // resistenza maggiore del refresh. Come la rotella refresh,
+  // finché il dito resta sul telefono non torna indietro, anche
+  // oltre soglia: solo rilasciando il dito oltre soglia esegue
+  // semplicemente il tasto Indietro già presente nella
   // schermata (marcato data-indietro="1", il più in alto se un
-  // overlay ne copre un altro). Sotto soglia rientra e la
+  // overlay ne copre un altro). Rientrando sotto soglia prima
+  // del rilascio il comando si annulla, la rotella rientra e la
   // pagina resta ferma: nessuna sovrapposizione, nessuna pila.
   // Senza tasto Indietro (HOME, login, pannello coach) e dal
   // bordo destro resta solo il blocco del gesto nativo del
@@ -132,6 +135,8 @@ export default function TransizionePagina() {
         contenitore: contenitoreOrizzontale(e.target),
         bersaglio: bordo === 'sinistro' && !escluso ? tastoIndietro() : null,
         deciso: null,
+        dx: 0,
+        dy: 0,
       };
     };
     const muovi = (e) => {
@@ -154,14 +159,12 @@ export default function TransizionePagina() {
           e.preventDefault();
           e.stopPropagation();
           if (popupCentraleAperto()) { inizio = null; rientraRotella(); return; }
+          inizio.dx = dx;
+          inizio.dy = dy;
           const progresso = progressoRotellaIndietro(dx, dy);
           setRotella({ progresso, avanzamento: avanzamentoRotellaIndietro(dx), y: inizio.y, rilascio: false });
-          if (puntoNonRitornoRotellaIndietro(dx, dy)) {
-            const bersaglio = inizio.bersaglio;
-            inizio = null;
-            nascondiRotella(200);
-            bersaglio.click();
-          }
+          // Nessuna attivazione durante il tiro: come il refresh,
+          // il comando parte solo quando il dito viene rilasciato.
           return;
         }
       }
@@ -170,19 +173,36 @@ export default function TransizionePagina() {
         e.stopPropagation();
       }
     };
-    const fine = () => {
+    const fine = (e) => {
+      if (inizio && inizio.deciso === 'rotella') {
+        const t = e.changedTouches && e.changedTouches[0];
+        const dx = t ? t.clientX - inizio.x : inizio.dx;
+        const dy = t ? t.clientY - inizio.y : inizio.dy;
+        const bersaglio = inizio.bersaglio;
+        inizio = null;
+        if (deveTornareIndietroAlRilascio(dx, dy, true) && !popupCentraleAperto()) {
+          nascondiRotella(200);
+          bersaglio.click();
+        } else {
+          rientraRotella();
+        }
+        return;
+      }
+      inizio = null;
+    };
+    const annulla = () => {
       if (inizio && inizio.deciso === 'rotella') rientraRotella();
       inizio = null;
     };
     document.addEventListener('touchstart', partenza, { passive: true, capture: true });
     document.addEventListener('touchmove', muovi, { passive: false, capture: true });
     document.addEventListener('touchend', fine, { passive: true, capture: true });
-    document.addEventListener('touchcancel', fine, { passive: true, capture: true });
+    document.addEventListener('touchcancel', annulla, { passive: true, capture: true });
     return () => {
       document.removeEventListener('touchstart', partenza, true);
       document.removeEventListener('touchmove', muovi, true);
       document.removeEventListener('touchend', fine, true);
-      document.removeEventListener('touchcancel', fine, true);
+      document.removeEventListener('touchcancel', annulla, true);
       if (timerRotella.current) clearTimeout(timerRotella.current);
     };
   }, []);
