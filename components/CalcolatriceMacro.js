@@ -41,7 +41,7 @@ import {
   CampoAlimentazione,
   CampoGrammi,
   FrecciaNavigazione,
-  GRADIENTE_ALIMENTO,
+  stileFondoAlimento,
   GRADIENTE_BORDEAUX as GRADIENTE,
   GRIGIO_FONDO,
   GRIGIO_MEDIO,
@@ -982,7 +982,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                   <>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                       {[...alimentiPersonalizzati].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => (
-                        <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, background: GRADIENTE_ALIMENTO, border: `1px solid ${BORDO}`, borderRadius: 6, padding: '6px 9px', fontSize: 13 }}>
+                        <div key={a.nome} style={{ display: 'flex', alignItems: 'center', gap: 6, ...stileFondoAlimento, border: `1px solid ${BORDO}`, borderRadius: 6, padding: '6px 9px', fontSize: 13 }}>
                           <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#000', fontWeight: 700 }}>{a.nome}</span>
                           <BadgeCreato />
                           <span style={{ fontSize: 9, color: '#000', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span>

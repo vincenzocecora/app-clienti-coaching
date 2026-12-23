@@ -27,6 +27,18 @@ export const BORDO = 'var(--bordo, #D8D8D8)';
 export const BORDO_PASTO = '#b4b4b4';
 export const VALORI_SU_BORDEAUX = '#e8d6d6';
 export const GRADIENTE_ALIMENTO = 'linear-gradient(90deg,#4d0000 0,#4d0000 3px,#bebebe 3px,#fff 33%,#fff 100%)';
+// Fondo alimento unico: origine e clip sul border-box, dimensione
+// piena e niente ripetizione. Senza questa regola il tile del
+// gradiente (origine padding-box di default) si ripeteva sotto il
+// bordo destro, mostrando un frammento della striscia bordeaux
+// sinistra anche a destra della riga.
+export const stileFondoAlimento = {
+  backgroundImage: GRADIENTE_ALIMENTO,
+  backgroundOrigin: 'border-box',
+  backgroundClip: 'border-box',
+  backgroundSize: '100% 100%',
+  backgroundRepeat: 'no-repeat',
+};
 export const GRADIENTE_ARGENTO = 'var(--gradiente-argento, linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%))';
 export const GRADIENTE_BORDEAUX_VERTICALE = 'var(--gradiente-bordeaux-verticale, linear-gradient(180deg,#4d0000 0%,#330000 100%))';
 export { GRADIENTE_BORDEAUX };
@@ -395,7 +407,7 @@ export function RigaAlimento({
         fontSize: chip ? 12 : 13,
         lineHeight: 1.15,
         padding: chip ? '2px 8px' : '2px 6px',
-        background: GRADIENTE_ALIMENTO,
+        ...stileFondoAlimento,
         color: '#000',
         border: `1px solid ${fissato ? BORDEAUX : 'transparent'}`,
         borderRadius: chip ? 12 : 6,

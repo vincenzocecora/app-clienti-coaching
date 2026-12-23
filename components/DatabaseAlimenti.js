@@ -9,7 +9,7 @@ import {
   BadgeCreato,
   BtnAzione,
   CampoAlimentazione,
-  GRADIENTE_ALIMENTO,
+  stileFondoAlimento,
   GRIGIO_MEDIO,
   GRIGIO_SCURO,
   OverlayPagina,
@@ -46,7 +46,7 @@ function ValoriDatabase({ alimento, creato, onModifica, onElimina }) {
   ];
   return (
     <div style={{ border: `2px solid ${BORDO_PASTO}`, borderRadius: 8, background: 'rgba(255,255,255,.55)', marginBottom: 8, overflow: 'hidden', contentVisibility: 'auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: GRADIENTE_ALIMENTO, color: '#000', padding: '6px 10px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, ...stileFondoAlimento, color: '#000', padding: '6px 10px' }}>
         <strong style={{ fontSize: 15, minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nome}</strong>
         {creato && <BadgeCreato />}
         <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto', flexShrink: 0 }}>
