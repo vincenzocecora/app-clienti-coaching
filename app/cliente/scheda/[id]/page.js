@@ -16,6 +16,7 @@ import Contatti from '../../../../components/Contatti';
 import { TELEFONO_COACH, LINK_WHATSAPP_COACH } from '../../../../lib/contatti';
 import FiligranaLogo from '../../../../components/FiligranaLogo';
 import PulsanteRefresh from '../../../../components/PulsanteRefresh';
+import NomeDataProgrammazione from '../../../../components/NomeDataProgrammazione';
 import LampadinaIstruzioni from '../../../../components/LampadinaIstruzioni';
 import TastoIndietro from '../../../../components/TastoIndietro';
 import { caricaTutteLeRighe } from '../../../../lib/paginazione-supabase';
@@ -646,14 +647,11 @@ function NomeClienteMenu({ nome }) {
 
 // Nome e cognome del cliente e data della programmazione, sempre in alto.
 function NomeData({ dati, destra, centro }) {
+  if (!centro) return <NomeDataProgrammazione dati={dati} />;
   return (
-    <div style={{ marginBottom: 12, display: 'flex', justifyContent: centro ? 'center' : 'space-between', alignItems: 'flex-start', gap: 8, textAlign: centro ? 'center' : 'left' }}>
-      <div style={{ minWidth: 0, width: centro ? '100%' : undefined }}>
-        {dati.clienteNome && (centro
-          ? <NomeClienteMenu nome={dati.clienteNome} />
-          : <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>)}
-        {dati.dataScheda && <div style={{ fontSize: centro ? 14 : 12.5, color: 'var(--grigio-testo-secondario)', marginTop: 1, fontWeight: centro ? 700 : 400 }}>{centro ? formattaData(dati.dataScheda) : `Programmazione del ${formattaData(dati.dataScheda)}`}</div>}
-      </div>
+    <div style={{ marginBottom: 12, textAlign: 'center' }}>
+      {dati.clienteNome && <NomeClienteMenu nome={dati.clienteNome} />}
+      {dati.dataScheda && <div style={{ fontSize: 14, color: 'var(--grigio-testo-secondario)', marginTop: 1, fontWeight: 700 }}>{formattaData(dati.dataScheda)}</div>}
       {destra}
     </div>
   );

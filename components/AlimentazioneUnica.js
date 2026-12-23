@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { salvaCache, leggiCache, accoda } from '../lib/offline';
-import { pulisciScheda, formattaData } from '../lib/scheda';
+import { pulisciScheda } from '../lib/scheda';
 import { nuovaMetaDiario, revisioneDiario, snapshotTargetMacro, stessoValore } from '../lib/diario-condiviso';
 import { adottaCopiaServer, propagazioneNecessaria } from '../lib/revisioni-condivise';
 import { dataIsoValida } from '../lib/date-orari';
@@ -28,6 +28,7 @@ import {
   senzaProgrammazioneCliente,
 } from '../lib/alimentazione-unica';
 import GeneratoreUnico from './GeneratoreUnico';
+import NomeDataProgrammazione from './NomeDataProgrammazione';
 import ConsigliDatabase from './ConsigliDatabase';
 import FiligranaLogo from './FiligranaLogo';
 import PulsanteRefresh from './PulsanteRefresh';
@@ -393,12 +394,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
       </div>
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative' }}>
         {sezione !== 'consigli' && (
-          <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-            <div style={{ minWidth: 0 }}>
-              {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
-              {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#555', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
-            </div>
-          </div>
+          <NomeDataProgrammazione dati={dati} />
         )}
         {sezione === 'generatore'
           ? <GeneratoreUnico dati={dati} schedeCliente={schedeRef.current} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} />
