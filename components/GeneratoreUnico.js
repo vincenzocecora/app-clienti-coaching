@@ -182,97 +182,96 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [erroreCreazione, setErroreCreazione] = useState('');
   const radiceRef = useRef(null);
 
-  // Regola TOTALE GIORNATA ancorato: il totale scorre in alto
-  // insieme alla pagina e, raggiunto il punto di blocco, resta
-  // visivamente ancorato mentre la pagina continua a scorrere.
-  // A tastiera chiusa è ancorato a 6px sotto la barra Indietro
-  // (top 50px: barra 44px + distanza 6px). Quando la tastiera
-  // fa scorrere la pagina e la barra Indietro esce in alto, il
-  // totale resta ancorato a 6px sotto la barra di stato, senza
-  // spazio con alimenti o pasti visibili sopra. L'ancoraggio è
-  // continuo, fotogramma per fotogramma durante tutto lo
-  // scorrimento e la salita della tastiera: nessuna attesa di
-  // fine slide, nessuna attivazione ritardata. Lo spostamento
-  // della viewport visiva (visualViewport.offsetTop) è la base;
-  // a ogni fotogramma si misura la distanza reale del totale
-  // dal bordo superiore e si corregge finché non è esattamente
-  // quella obiettivo. Il segnaposto prima del totale dice se ha
-  // già raggiunto il punto di blocco: se è ancora nel flusso
-  // più in basso non si corregge niente. Solo tastiera: senza
-  // tastiera aperta niente ancoraggio speciale, lo scorrimento
-  // manuale della pagina resta esattamente come prima.
+  // Regola TOTALE GIORNATA con tastiera: il totale scorre in alto
+  // insieme alla pagina. A tastiera chiusa si blocca sotto la barra
+  // Indietro, a 6px da essa (top 50px: barra 44px + distanza 6px).
+  // Quando la tastiera fa scorrere la pagina e la barra Indietro
+  // esce in alto, il totale la segue mantenendo gli stessi 6px e
+  // si blocca a 6px sotto la barra di stato, senza spazio con
+  // alimenti o pasti visibili sopra. Lo spostamento della viewport
+  // visiva (visualViewport.offsetTop) è solo la base: a ogni
+  // fotogramma si misura la distanza reale del totale dal bordo
+  // superiore e si corregge finché non è esattamente quella
+  // obiettivo. Il segnaposto prima del totale dice se ha già
+  // raggiunto l'estremità: se è ancora nel flusso più in basso
+  // non si tocca niente. Tastiera chiusa: totale come prima.
+  // Al tocco sui grammi la funzione NON si attiva subito: mentre
+  // la tastiera sale con l'effetto slide e la pagina scorre, il
+  // totale resta dov'è. Si attiva solo nel momento in cui slide
+  // e scorrimento sono terminati, cioè quando viewport visiva e
+  // scroll della pagina restano fermi per alcuni fotogrammi di
+  // fila: solo allora si applica lo spostamento e la correzione.
   useEffettoLayout(() => {
     const viewport = window.visualViewport;
     if (!viewport) return undefined;
     const DISTANZA_BARRA = 6;
     const TOP_SOTTO_INDIETRO = 50;
-    let correzioneExtra = 0;
+    const FOTOGRAMMI_FERMI = 4;
+    let spostamento = 0;
     let fotogramma = 0;
-    let ultimoValore = null;
-    const applica = (valore) => {
-      if (valore === ultimoValore) return;
-      ultimoValore = valore;
-      radiceRef.current?.style.setProperty('--spostamento-tastiera-totale', `${valore}px`);
+    let attesa = 0;
+    const applica = () => {
+      radiceRef.current?.style.setProperty('--spostamento-tastiera-totale', `${spostamento}px`);
     };
     const obiettivo = () => Math.max(DISTANZA_BARRA, TOP_SOTTO_INDIETRO - Math.max(0, viewport.offsetTop || 0));
-    const base = () => Math.max(0, (viewport.offsetTop || 0) - (TOP_SOTTO_INDIETRO - DISTANZA_BARRA));
-    // Un fotogramma di ancoraggio: base dalla viewport più la
-    // correzione accumulata sulla distanza reale misurata.
-    const tastieraAperta = () => viewport.height < window.innerHeight - 80;
-    const ancora = () => {
-      if (!tastieraAperta()) {
-        correzioneExtra = 0;
-        applica(0);
-        return;
-      }
-      applica(Math.max(0, base() + correzioneExtra));
+    const correggi = () => {
+      fotogramma = 0;
       const totale = radiceRef.current?.querySelector('[data-totale-giornata="1"]');
       const segnaposto = radiceRef.current?.querySelector('[data-segnaposto-totale="1"]');
       if (!totale || !segnaposto) return;
       const meta = obiettivo();
-      if (segnaposto.getBoundingClientRect().top > meta + 1) {
-        correzioneExtra = 0;
-        applica(base());
-        return;
-      }
+      if (segnaposto.getBoundingClientRect().top > meta + 1) return;
       const correzione = meta - totale.getBoundingClientRect().top;
       if (Math.abs(correzione) > 0.5) {
-        correzioneExtra += correzione;
-        applica(Math.max(0, base() + correzioneExtra));
+        const nuovo = Math.max(0, spostamento + correzione);
+        if (nuovo === spostamento) return;
+        spostamento = nuovo;
+        applica();
+        fotogramma = window.requestAnimationFrame(correggi);
       }
     };
-    // Ciclo continuo: parte subito al primo movimento e ancora
-    // il totale a ogni fotogramma finché pagina e viewport si
-    // muovono; si ferma da solo quando tutto è fermo da alcuni
-    // fotogrammi, senza mai ritardare l'ancoraggio.
+    const programmaCorrezione = () => {
+      if (!fotogramma) fotogramma = window.requestAnimationFrame(correggi);
+    };
+    const aggiorna = () => {
+      spostamento = Math.max(0, (viewport.offsetTop || 0) - (TOP_SOTTO_INDIETRO - DISTANZA_BARRA));
+      applica();
+      programmaCorrezione();
+    };
+    // Attesa fine slide/scorrimento: si osservano offset e altezza
+    // della viewport visiva e lo scroll della pagina a ogni
+    // fotogramma; finché uno dei tre si muove, niente attivazione.
+    // Quando restano fermi per FOTOGRAMMI_FERMI fotogrammi di
+    // fila, slide tastiera e scorrimento sono terminati e solo
+    // in quel momento la funzione si attiva.
     const misure = () => `${viewport.offsetTop || 0}|${viewport.height || 0}|${window.scrollY || 0}`;
-    const avviaAncora = () => {
-      ancora();
-      if (fotogramma) return;
+    const attendiFineSlide = () => {
+      if (attesa) return;
       let ultime = misure();
       let fermi = 0;
-      const ciclo = () => {
-        ancora();
+      const controlla = () => {
         const ora = misure();
         fermi = ora === ultime ? fermi + 1 : 0;
         ultime = ora;
-        if (fermi >= 10) {
-          fotogramma = 0;
+        if (fermi >= FOTOGRAMMI_FERMI) {
+          attesa = 0;
+          aggiorna();
           return;
         }
-        fotogramma = window.requestAnimationFrame(ciclo);
+        attesa = window.requestAnimationFrame(controlla);
       };
-      fotogramma = window.requestAnimationFrame(ciclo);
+      attesa = window.requestAnimationFrame(controlla);
     };
-    avviaAncora();
-    viewport.addEventListener('resize', avviaAncora);
-    viewport.addEventListener('scroll', avviaAncora);
-    window.addEventListener('scroll', avviaAncora, { passive: true });
+    aggiorna();
+    viewport.addEventListener('resize', attendiFineSlide);
+    viewport.addEventListener('scroll', attendiFineSlide);
+    window.addEventListener('scroll', attendiFineSlide, { passive: true });
     return () => {
       if (fotogramma) window.cancelAnimationFrame(fotogramma);
-      viewport.removeEventListener('resize', avviaAncora);
-      viewport.removeEventListener('scroll', avviaAncora);
-      window.removeEventListener('scroll', avviaAncora);
+      if (attesa) window.cancelAnimationFrame(attesa);
+      viewport.removeEventListener('resize', attendiFineSlide);
+      viewport.removeEventListener('scroll', attendiFineSlide);
+      window.removeEventListener('scroll', attendiFineSlide);
     };
   }, []);
 
