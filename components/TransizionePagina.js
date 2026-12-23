@@ -2,11 +2,12 @@
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
-// Unico gestore bounce dell'app: stessa classe .tasto-bounce, stessa
-// durata e stesso ritardo (320ms) per ogni tasto. Entrano nel bounce
+// Unico gestore bounce dell'app: stessa classe .tasto-bounce e stessa
+// durata per ogni tasto, senza ritardare azione o cambio pagina.
+// Entrano nel bounce
 // i tasti con data-bounce="1" e quelli con le diciture approvate qui
 // sotto; data-bounce="0" esclude un tasto che ha già il suo bounce
-// locale, così l'effetto non si ripete né si somma il ritardo.
+// locale, così l'effetto non si ripete.
 // Il blocco è per singolo tasto (niente lucchetto globale): un secondo
 // tasto toccato durante il bounce del primo non viene ingoiato.
 // I link interni navigano con il router Next (niente ricaricamento
@@ -29,17 +30,20 @@ export default function TransizionePagina() {
   // sotto la sua chiave, mai sotto quella della pagina precedente.
   useEffect(() => {
     const chiave = 'posizione-scroll:' + window.location.pathname + window.location.search;
-    let timerRipristino = [];
+    let frameRipristino = 0;
     try {
       const salvata = sessionStorage.getItem(chiave);
       const y = salvata ? Number(salvata) : 0;
       if (y > 0) {
-        timerRipristino = [100, 400, 900, 1600].map((ms) => setTimeout(() => window.scrollTo(0, y), ms));
+        // Un solo ripristino immediato: niente salti fantasma ritardati
+        // mentre la nuova pagina è già visibile e utilizzabile.
+        frameRipristino = requestAnimationFrame(() => window.scrollTo(0, y));
       }
     } catch (e) {}
-    // Se l'utente scorre da solo, i ripristini ritardati si fermano:
-    // non devono riportarlo indietro mentre sta già navigando.
-    const fermaRipristino = () => { timerRipristino.forEach(clearTimeout); timerRipristino = []; };
+    const fermaRipristino = () => {
+      if (frameRipristino) cancelAnimationFrame(frameRipristino);
+      frameRipristino = 0;
+    };
     let frameSalvataggio = 0;
     const salvaScroll = () => {
       if (frameSalvataggio) return;
@@ -64,7 +68,8 @@ export default function TransizionePagina() {
   }, [pathname]);
 
   useEffect(() => {
-    // Tasti il cui click stiamo rigiocando dopo il bounce: il secondo
+    // Tasti il cui click stiamo rigiocando subito dopo l'avvio del
+    // bounce: il secondo
     // passaggio deve arrivare al gestore vero senza rimbalzare ancora.
     const inRigloco = new WeakSet();
     const timer = new Set();
@@ -91,17 +96,16 @@ export default function TransizionePagina() {
         return;
       }
       e.preventDefault(); e.stopPropagation();
-      const t = setTimeout(() => {
-        timer.delete(t);
-        el.classList.remove('tasto-bounce');
-        if (href && href.startsWith('/')) routerRef.current.push(href);
-        else {
-          inRigloco.add(el);
-          el.click();
-          inRigloco.delete(el);
-        }
-      }, 320);
-      timer.add(t);
+      // Cambio istantaneo: il bounce parte al tocco, ma non trattiene
+      // la pagina precedente sullo schermo né ritarda l'azione.
+      if (href && href.startsWith('/')) routerRef.current.push(href);
+      else {
+        inRigloco.add(el);
+        el.click();
+        inRigloco.delete(el);
+        const t = setTimeout(() => { el.classList.remove('tasto-bounce'); timer.delete(t); }, 350);
+        timer.add(t);
+      }
     };
     document.addEventListener('click', gestisci, true);
     return () => {

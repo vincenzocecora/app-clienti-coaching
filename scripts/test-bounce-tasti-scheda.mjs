@@ -46,7 +46,8 @@ assert.ok(scheda.includes("testo: 'Allenamento'"), 'Allenamento invariato');
 // unica durata/curva e stesso ritardo prima dell'azione/navigazione.
 assert.ok(transizione.includes("el.dataset.bounce === '1'"), 'gestore bounce comune');
 assert.ok(transizione.includes("el.classList.add('tasto-bounce')"), 'classe bounce comune');
-assert.ok(transizione.includes('}, 320);'), 'stesso ritardo bounce');
+assert.ok(!transizione.includes('}, 320);'), 'nessun ritardo prima del cambio pagina');
+assert.ok(transizione.includes("routerRef.current.push(href)"), 'navigazione immediata dopo avvio bounce');
 assert.ok(
   css.includes('.tasto-bounce { animation: bounce-tasto .35s cubic-bezier(.34,1.56,.64,1) both; }'),
   'stessa durata e curva bounce',
