@@ -5,8 +5,8 @@ import { isMessaggioNuovaProgrammazione } from '../lib/messaggio-nuova-programma
 // Rendering chat condiviso cliente/coach. Solo i messaggi automatici
 // esatti evidenziano in grassetto bordeaux (#4d0000): check nome, data
 // e ora; peso PESO e ANDAMENTO PESO maiuscoli; nuova programmazione
-// e APP. Su fondo bordeaux del pannello coach si usa un rosa
-// chiarissimo per restare leggibile. Sono span di testo, mai link.
+// e APP. Su fondo bordeaux del pannello coach si usa il bianco
+// grassetto di sistema per restare leggibile. Sono span, mai link.
 export default function TestoMessaggioChat({ testo, coloreEvidenziazione = '#4d0000' }) {
   const evidenziato = {
     color: coloreEvidenziazione,

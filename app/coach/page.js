@@ -1499,20 +1499,20 @@ export default function Coach() {
                 {mieiThread.length > 0 && (
                   <div ref={(el) => { threadRefs.current[cliente.id] = el; }} style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6, maxHeight: 220, overflowY: 'auto' }}>
                     {mieiThread.map((msg) => (
-                      <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? GRADIENTE_BORDEAUX : '#F2F2F2', color: msg.lato === 'coach' ? '#fff' : '#000', borderRadius: 10, padding: '6px 9px', fontSize: 11, lineHeight: 1.25 }}>
-                        <div><TestoMessaggioChat testo={msg.testo} coloreEvidenziazione={msg.lato === 'coach' ? '#ffd9d9' : '#4d0000'} /></div>
+                      <div key={msg.id} style={{ alignSelf: msg.lato === 'coach' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'coach' ? GRADIENTE_BORDEAUX : '#D8D8D8', color: msg.lato === 'coach' ? '#fff' : '#000', borderRadius: 10, padding: '6px 9px', fontSize: 11, lineHeight: 1.25 }}>
+                        <div><TestoMessaggioChat testo={msg.testo} coloreEvidenziazione={msg.lato === 'coach' ? '#fff' : '#4d0000'} /></div>
                         <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end', marginTop: msg.lato === 'coach' ? 2 : 1, lineHeight: 1 }}>
                           {msg.id.startsWith('m-') && (
                             confermaEliminaMsg === msg.id ? (
                               <span data-popup-sul-posto style={{ order: 2 }}>
                                 <button type="button" onClick={() => eliminaMessaggio(msg.id.slice(2))} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, fontWeight: 700, textDecoration: 'underline', color: msg.lato === 'coach' ? '#fff' : '#000' }}>Elimina</button>{' '}
-                                <button type="button" onClick={() => setConfermaEliminaMsg(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, color: msg.lato === 'coach' ? 'rgba(255,255,255,.7)' : '#555' }}>Annulla</button>
+                                <button type="button" onClick={() => setConfermaEliminaMsg(null)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 9, color: msg.lato === 'coach' ? '#D8D8D8' : '#555' }}>Annulla</button>
                               </span>
                             ) : (
                               <button type="button" onClick={() => setConfermaEliminaMsg(msg.id)} aria-label="Elimina messaggio" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 800, lineHeight: 1, order: 2, color: msg.lato === 'coach' ? '#fff' : '#000' }}>✕</button>
                             )
                           )}
-                          <span style={{ fontSize: 9, color: msg.lato === 'coach' ? 'rgba(255,255,255,.7)' : '#888', order: 1 }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                          <span style={{ fontSize: 9, color: msg.lato === 'coach' ? '#D8D8D8' : '#555', order: 1 }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
                       </div>
                     ))}
