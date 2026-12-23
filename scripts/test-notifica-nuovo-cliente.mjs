@@ -61,7 +61,7 @@ const registrazione = leggi('app/registrati/page.js');
 assert.match(registrazione, /import \{ avvisaCoachNuovoCliente \}/);
 const indiceProfilo = registrazione.indexOf("stato: 'pending'");
 const indiceAvviso = registrazione.indexOf('await avvisaCoachNuovoCliente(data.session?.access_token)');
-const indiceAttesa = registrazione.indexOf("window.location.href = '/login?attesa=1'");
+const indiceAttesa = registrazione.indexOf("window.location.replace('/login?attesa=1')");
 assert.ok(indiceProfilo >= 0 && indiceAvviso > indiceProfilo);
 assert.ok(indiceAttesa > indiceAvviso);
 assert.equal(registrazione.match(/avvisaCoachNuovoCliente\(/g)?.length, 2);

@@ -63,10 +63,10 @@ function ModuloLogin() {
         setVerificaSessione(false);
         return;
       }
-      if (profile.ruolo === 'coach') window.location.href = '/coach';
-      else if (profile.stato === 'approved') window.location.href = '/cliente';
+      if (profile.ruolo === 'coach') window.location.replace('/coach');
+      else if (profile.stato === 'approved') window.location.replace('/cliente');
       else if (profile.stato === 'pending') {
-        if (!inAttesa) window.location.href = '/login?attesa=1';
+        if (!inAttesa) window.location.replace('/login?attesa=1');
         else setVerificaSessione(false);
       } else {
         await chiudiSessioneNonValida();
@@ -110,9 +110,9 @@ function ModuloLogin() {
     if (profile.ruolo === 'coach' || profile.stato === 'approved' || profile.stato === 'pending') {
       ricordaEmail(emailInserita);
     }
-    if (profile.ruolo === 'coach') window.location.href = '/coach';
-    else if (profile.stato === 'approved') window.location.href = '/cliente';
-    else if (profile.stato === 'pending') window.location.href = '/login?attesa=1';
+    if (profile.ruolo === 'coach') window.location.replace('/coach');
+    else if (profile.stato === 'approved') window.location.replace('/cliente');
+    else if (profile.stato === 'pending') window.location.replace('/login?attesa=1');
     else {
       await chiudiSessioneNonValida();
       setErrore('Accesso non riuscito.');

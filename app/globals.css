@@ -450,13 +450,17 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
    l'icona va eliminata e riaggiunta, ricontrollando le notifiche. */
 html{background-color:#fff!important;background-image: var(--gradiente-argento)!important;background-attachment:fixed!important}
 body{background-color:#fff!important;background-image: var(--gradiente-argento)!important;background-attachment:fixed!important;min-height:100dvh}
-/* Solo rotella indietro: alla radice il browser gestisce solo
-   lo scorrimento verticale (pan-y); lo swipe orizzontale di
-   pagina/indietro nativo non parte mai. Gli scorrimenti
-   orizzontali interni approvati (settimane, tabelle, slide
-   INFO) restano liberi: sono loro il contenitore del gesto e
-   il loro overscroll è contenuto, senza trascinare la pagina. */
-html,body{overscroll-behavior:none;touch-action:pan-y}
+/* Solo rotella indietro: ogni elemento dichiara pan-y, così il
+   browser gestisce solo lo scorrimento verticale e lo swipe
+   orizzontale di pagina/indietro nativo non parte mai (su
+   html/body da soli iOS lo ignorava e trascinava la schermata
+   precedente). Eccezioni dichiarate: scorrimenti orizzontali
+   interni approvati (settimane, tabelle, tecnica), con
+   overscroll contenuto; slide INFO e gesti con touchAction
+   inline proprio restano come sono. */
+html,body{overscroll-behavior:none}
+body,body *{touch-action:pan-y}
+.tabella-scroll,.tabella-scroll *,.tecnica-scorrevole,.tecnica-scorrevole *,.selezione-settimana-barra,.selezione-settimana-barra *{touch-action:pan-x pan-y}
 html,body{overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}
 .striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}

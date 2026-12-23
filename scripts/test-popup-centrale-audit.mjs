@@ -107,7 +107,7 @@ assert.equal((css.match(/html,body\{overflow-x:clip\}/g) || []).length, 1, 'over
 // Bounce unico + scroll per route.
 assert.ok(transizione.includes('usePathname'), 'scroll legato alla route corrente');
 assert.ok(transizione.includes('}, [pathname]);'), 'effetto scroll per route');
-assert.ok(transizione.includes('routerRef.current.push(href)'), 'link interni con router Next');
+assert.ok(transizione.includes('routerRef.current.replace(href)'), 'link interni con router Next');
 assert.ok(!transizione.includes('window.location.href = href'), 'niente ricaricamento completo per link interni');
 assert.ok(transizione.includes("el.dataset.bounce === '0'"), 'opt-out bounce locale');
 assert.ok(!transizione.includes('let inCorso'), 'niente lucchetto bounce globale');

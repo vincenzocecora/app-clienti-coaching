@@ -127,7 +127,7 @@ export default function Registrati() {
     ricordaEmail(emailPulita);
     // La navigazione dopo l'invio aiuta iCloud/Google a riconoscere la
     // registrazione riuscita e proporre il salvataggio della password.
-    window.location.href = '/login?attesa=1';
+    window.location.replace('/login?attesa=1');
   };
 
   // Stato "fatto" nella stessa shell login/INFO.

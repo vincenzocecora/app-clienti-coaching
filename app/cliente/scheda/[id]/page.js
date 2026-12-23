@@ -524,13 +524,13 @@ export default function SchedaCliente() {
       <FiligranaLogo />
       <div className="no-stampa" style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', gap: 8, marginTop: 10, marginBottom: 6, alignItems: 'center', justifyContent: 'space-between', position: 'relative' }}>
-          <button className="btn secondario" style={{ background: 'transparent', height: 30, minHeight: 30, padding: '4px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', position: 'relative', zIndex: 1 }} data-indietro="1" onClick={() => router.push('/cliente')}>← TORNA AD HOME</button>
+          <button className="btn secondario" style={{ background: 'transparent', height: 30, minHeight: 30, padding: '4px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', position: 'relative', zIndex: 1 }} data-indietro="1" onClick={() => router.replace('/cliente')}>← TORNA AD HOME</button>
           <img src="/logo-black.png" alt="" aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 34, height: 30, objectFit: 'contain', pointerEvents: 'none' }} />
           <PulsanteRefresh style={{ background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 6, padding: '4px 8px', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }} />
         </div>
         {separatoreMenu}
         <div style={{ background: GRADIENTE_BORDEAUX, ...fasciaMenu, padding: '14px 12px 12px', boxSizing: 'border-box' }}>
-          <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.push('/info')} style={{ width: '100%', textAlign: 'center', lineHeight: 1.08, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}>
+          <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.replace('/info')} style={{ width: '100%', textAlign: 'center', lineHeight: 1.08, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}>
             <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: 0.5, ...testoBiancoSfumato }}>VINCENZO CECORA</div>
             <div className="ruolo-app-coaching-menu" style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, ...testoBiancoSfumato }}>APP COACHING</div>
           </button>

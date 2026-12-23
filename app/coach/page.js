@@ -834,7 +834,7 @@ export default function Coach() {
     }
     const { data, error } = await supabase.from('schede').insert({ cliente_id: cliente.id, dati }).select().single();
     if (error) setMessaggio(`Errore: ${error.message}`);
-    else router.push(`/coach/scheda/${data.id}`);
+    else router.replace(`/coach/scheda/${data.id}`);
   };
 
   // "Elimina" non cancella subito: sposta la scheda nel Cestino,
