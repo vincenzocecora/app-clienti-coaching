@@ -94,33 +94,39 @@ function testoValori(valori) {
 }
 
 // TOTALE GIORNATA variante 2 bordeaux: quattro colonne K/C/P/G
-// con valore grande e mini-barra. Oltre il limite: pillola bianca
-// con l'eccesso, barra piena e numero scontornato di grigio medio
-// di sistema (#888, opzione 2 approvata da Vincenzo).
-function ColonnaTarget({ etichetta, valore, target }) {
+// con valore grande e mini-barra. KCAL resta la più grande;
+// CARBOIDRATI, PROTEINE e GRASSI sono leggermente più piccoli e
+// separati da una barretta verticale grigio chiaro di sistema.
+// Oltre il limite: pillola bianca con l'eccesso, barra piena e
+// numero scontornato di grigio medio di sistema (#888, opzione 2).
+function ColonnaTarget({ etichetta, valore, target, principale = false }) {
   const percentuale = target > 0 ? Math.min(100, Math.max(0, (valore / target) * 100)) : 0;
   const eccesso = target > 0 ? valore - target : 0;
   const oltre = eccesso > 0.5;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, minWidth: 0 }}>
-      <strong style={{ fontSize: 9.5, color: '#D8D8D8', whiteSpace: 'nowrap', letterSpacing: 0.2 }}>{etichetta}</strong>
+    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, minWidth: 0 }}>
+      {!principale && <span aria-hidden="true" style={{ position: 'absolute', left: -4, top: 0, bottom: 0, width: 1, background: '#D8D8D8' }} />}
+      <strong style={{ fontSize: principale ? 9.5 : 8.5, lineHeight: 1.2, minHeight: 12, display: 'flex', alignItems: 'center', color: '#D8D8D8', whiteSpace: 'nowrap', letterSpacing: 0.2 }}>{etichetta}</strong>
       <span style={{ height: 15, display: 'flex', alignItems: 'center' }}>
         {oltre && (
-          <span style={{ background: '#fff', color: BORDEAUX, borderRadius: 999, padding: '1px 6px', fontSize: 9.5, fontWeight: 800, lineHeight: 1.2 }}>+{Math.round(eccesso)}</span>
+          <span style={{ background: '#fff', color: BORDEAUX, borderRadius: 999, padding: '1px 6px', fontSize: principale ? 9.5 : 9, fontWeight: 800, lineHeight: 1.2 }}>+{Math.round(eccesso)}</span>
         )}
       </span>
       <span
         style={{
-          fontSize: 21,
+          fontSize: principale ? 21 : 19,
           fontWeight: 800,
           lineHeight: 1,
+          height: 21,
+          display: 'flex',
+          alignItems: 'center',
           color: '#fff',
           textShadow: oltre ? '-1px 0 0 #888, 1px 0 0 #888, 0 -1px 0 #888, 0 1px 0 #888, -1px -1px 0 #888, 1px -1px 0 #888, -1px 1px 0 #888, 1px 1px 0 #888' : 'none',
         }}
       >
         {Math.round(valore)}
       </span>
-      <span style={{ fontSize: 10, color: '#D8D8D8', whiteSpace: 'nowrap' }}>su {target > 0 ? Math.round(target) : '—'}</span>
+      <span style={{ fontSize: principale ? 10 : 9, lineHeight: 1.2, minHeight: 12, display: 'flex', alignItems: 'center', color: '#D8D8D8', whiteSpace: 'nowrap' }}>su {target > 0 ? Math.round(target) : '—'}</span>
       <div
         role="progressbar"
         aria-label={`${etichetta} ${Math.round(valore)} su target ${target > 0 ? Math.round(target) : 'non impostato'}`}
@@ -811,7 +817,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         {righe.length > 0 && (
           <>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, marginTop: 7 }}>
-              <ColonnaTarget etichetta="KCAL" valore={totaleGiornata.kcal} target={target.kcal} />
+              <ColonnaTarget etichetta="KCAL" valore={totaleGiornata.kcal} target={target.kcal} principale />
               <ColonnaTarget etichetta="CARBOIDRATI" valore={totaleGiornata.c} target={target.c} />
               <ColonnaTarget etichetta="PROTEINE" valore={totaleGiornata.p} target={target.p} />
               <ColonnaTarget etichetta="GRASSI" valore={totaleGiornata.g} target={target.g} />
