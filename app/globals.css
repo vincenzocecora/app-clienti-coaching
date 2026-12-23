@@ -450,7 +450,7 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
    l'icona va eliminata e riaggiunta, ricontrollando le notifiche. */
 html{background-color:#fff!important;background-image: var(--gradiente-argento)!important;background-attachment:fixed!important}
 body{background-color:#fff!important;background-image: var(--gradiente-argento)!important;background-attachment:fixed!important;min-height:100dvh}
-html,body{overscroll-behavior-y:none}
+html,body{overscroll-behavior:none}
 html,body{overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}
 .striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}

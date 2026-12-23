@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { bordoSwipePagina, daBloccareSwipeBordo } from '../lib/swipe-bordo-pagina';
 
 // Unico gestore bounce dell'app: stessa classe .tasto-bounce e stessa
 // durata per ogni tasto, senza ritardare azione o cambio pagina.
@@ -66,6 +67,55 @@ export default function TransizionePagina() {
       window.removeEventListener('beforeunload', salvaSubito);
     };
   }, [pathname]);
+
+  // Swipe cambio pagina dal bordo eliminato da capo: cattura
+  // immediata del primo movimento orizzontale dal bordo, prima
+  // che il telefono trascini la schermata precedente. Restano
+  // liberi tap, verticale, pull-refresh e ogni swipe interno
+  // che può davvero scorrere in quel verso.
+  useEffect(() => {
+    let inizio = null;
+    const contenitoreOrizzontale = (el) => {
+      let nodo = el;
+      while (nodo && nodo !== document.body) {
+        if (nodo.scrollWidth > nodo.clientWidth + 1) {
+          const stile = window.getComputedStyle(nodo);
+          if (stile.overflowX === 'auto' || stile.overflowX === 'scroll') return nodo;
+        }
+        nodo = nodo.parentElement;
+      }
+      return null;
+    };
+    const partenza = (e) => {
+      if (e.touches.length !== 1) { inizio = null; return; }
+      const t = e.touches[0];
+      inizio = bordoSwipePagina(t.clientX, window.innerWidth)
+        ? { x: t.clientX, y: t.clientY, contenitore: contenitoreOrizzontale(e.target) }
+        : null;
+    };
+    const muovi = (e) => {
+      if (!inizio || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - inizio.x;
+      const c = inizio.contenitore;
+      const scorrimentoInternoPossibile = !!c && (dx > 0 ? c.scrollLeft > 0 : c.scrollLeft < c.scrollWidth - c.clientWidth - 1);
+      if (daBloccareSwipeBordo({ inizioX: inizio.x, inizioY: inizio.y, x: t.clientX, y: t.clientY, larghezza: window.innerWidth, scorrimentoInternoPossibile })) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    const fine = () => { inizio = null; };
+    document.addEventListener('touchstart', partenza, { passive: true, capture: true });
+    document.addEventListener('touchmove', muovi, { passive: false, capture: true });
+    document.addEventListener('touchend', fine, { passive: true, capture: true });
+    document.addEventListener('touchcancel', fine, { passive: true, capture: true });
+    return () => {
+      document.removeEventListener('touchstart', partenza, true);
+      document.removeEventListener('touchmove', muovi, true);
+      document.removeEventListener('touchend', fine, true);
+      document.removeEventListener('touchcancel', fine, true);
+    };
+  }, []);
 
   useEffect(() => {
     // Tasti il cui click stiamo rigiocando subito dopo l'avvio del
