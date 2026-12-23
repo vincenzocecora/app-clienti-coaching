@@ -455,12 +455,18 @@ body{background-color:#fff!important;background-image: var(--gradiente-argento)!
    orizzontale di pagina/indietro nativo non parte mai (su
    html/body da soli iOS lo ignorava e trascinava la schermata
    precedente). Eccezioni dichiarate: scorrimenti orizzontali
-   interni approvati (settimane, tabelle, tecnica), con
-   overscroll contenuto; slide INFO e gesti con touchAction
-   inline proprio restano come sono. */
+   interni approvati (settimane, tabelle, tecnica, slide INFO),
+   con overscroll contenuto. Per le slide INFO l'eccezione deve
+   coprire anche i discendenti: il touch-action effettivo è
+   l'intersezione con gli antenati, quindi il solo inline sul
+   contenitore veniva annullato dal pan-y globale sui wrapper
+   intermedi e lo swipe laterale non scorreva più. Lo zoom
+   INFO resta touch-action:none anche sull'immagine, così
+   pinch e trascinamento restano al gestore proprio. */
 html,body{overscroll-behavior:none}
 body,body *{touch-action:pan-y}
-.tabella-scroll,.tabella-scroll *,.tecnica-scorrevole,.tecnica-scorrevole *,.selezione-settimana-barra,.selezione-settimana-barra *{touch-action:pan-x pan-y}
+.tabella-scroll,.tabella-scroll *,.tecnica-scorrevole,.tecnica-scorrevole *,.selezione-settimana-barra,.selezione-settimana-barra *,.slide-info-scorrimento,.slide-info-scorrimento *{touch-action:pan-x pan-y}
+.slide-info-zoom,.slide-info-zoom *{touch-action:none}
 html,body{overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}
 .striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}

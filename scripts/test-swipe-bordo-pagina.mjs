@@ -93,7 +93,7 @@ assert.ok(!t.includes('dx > 8'));
 const css = leggi('app/globals.css');
 assert.ok(css.includes('html,body{overscroll-behavior:none}'));
 assert.ok(css.includes('body,body *{touch-action:pan-y}'));
-assert.ok(css.includes('.selezione-settimana-barra *{touch-action:pan-x pan-y}'));
+assert.ok(css.includes('.selezione-settimana-barra,.selezione-settimana-barra *,'));
 assert.ok(css.includes('.tabella-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }'));
 assert.ok(css.includes('.selezione-settimana-barra') && css.includes('overscroll-behavior-x: contain'));
 assert.ok(leggi('components/VisualizzatorePdf.js').includes("overscrollBehaviorX: 'contain'"));
@@ -140,8 +140,21 @@ assert.equal(daFermareTouchStartBordo(L - 21, L), false);
 assert.ok(t.includes("document.addEventListener('touchstart', partenza, { passive: false, capture: true })"));
 assert.ok(t.includes('if (bloccoNativo) e.preventDefault()'));
 assert.ok(!t.includes("{ passive: true, capture: true });\n    document.addEventListener('touchmove'"));
-// Interni orizzontali approvati non uccisi dal pan-y globale
-assert.ok(leggi('components/VisualizzatorePdf.js').includes("touchAction: 'pan-x pan-y'"));
+// Interni orizzontali approvati non uccisi dal pan-y globale.
+// Slide INFO ripristinate: eccezione CSS su contenitore E
+// discendenti (l'intersezione touch-action col wrapper pan-y
+// annullava l'inline), zoom none anche sull'immagine, e
+// gestore bordo esente dentro il visualizzatore (data-slide-info).
+const visualizzatore = leggi('components/VisualizzatorePdf.js');
+assert.ok(visualizzatore.includes("touchAction: 'pan-x pan-y'"));
+assert.ok(visualizzatore.includes('data-slide-info="1"'));
+assert.ok(visualizzatore.includes('className="slide-info-scorrimento"'));
+assert.ok(visualizzatore.includes('className="slide-info-zoom"'));
+assert.ok(css.includes('.slide-info-scorrimento,.slide-info-scorrimento *{touch-action:pan-x pan-y}'));
+assert.ok(css.includes('.slide-info-zoom,.slide-info-zoom *{touch-action:none}'));
+assert.ok(t.includes("reale.closest('[data-slide-info=\"1\"]')"));
+assert.ok(t.includes('const bloccoNativo = !campo && !slideInfo && daFermareTouchStartBordo'));
+assert.ok(t.includes('inizio.slideInfo) return'));
 assert.ok(leggi('components/CampoMultiriga.js').includes("touchAction: 'pan-x pan-y'"));
 // SW nuova versione: cache vecchie purgate, niente codice stale
 assert.ok(leggi('public/sw.js').includes("const VERSIONE = 'v11';"));

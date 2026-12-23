@@ -62,7 +62,7 @@ assert.ok(ui.includes('export function FrecciaNavigazione') && ui.includes('widt
 assert.ok(calcolatrice.includes('ariaLabel="Settimana precedente"'), 'A24 frecce settimana');
 assert.ok(giornate.includes('frecceNelTitolo'), 'A15 frecce Salva DATA sopra riga titolo');
 assert.ok(calcolatrice.includes('testoChiusura="Chiudi"') && giornate.includes('testoChiusura="Annulla"'), 'A15 Chiudi/Annulla bianchi');
-assert.ok(calcolatrice.includes('placeholder="Cerca data: GG-MM-AAAA"') && calcolatrice.includes('Giornata compilata'), 'A15 differenze funzionali Calcolatrice restano');
+assert.ok(!calcolatrice.includes('Cerca data') && calcolatrice.includes('Giornata compilata'), 'A15 ricerca data eliminata, legenda Calcolatrice resta');
 assert.ok(giornate.includes('useSwipeMese(cambiaMese)') && calcolatrice.includes('iniziaSlideCalendario'), 'A15 swipe invariati');
 
 // A17: btn-azione h44 radius 8 padding 10x4 font 12; REPORT radius 6;
@@ -77,7 +77,7 @@ assert.ok(!ui.includes('stileBtnAggiungi = {\n  height: 44'), 'A17 aggiungi non 
 assert.ok(ui.includes("height: 31,\n  fontSize: 13,\n  padding: '2px 8px',"), 'A18 campo unico');
 assert.ok(ui.includes('border: `1px solid ${BORDO_PASTO}`'), 'A18 bordo campo #b4b4b4');
 assert.ok(generatore.includes("padding: '2px 42px 2px 8px'") && calcolatrice.includes('paddingRight: 42'), 'A18 padding destro barcode resta');
-assert.ok(calcolatrice.includes('fontSize: 16'), 'A18 ricerca data font 16 resta');
+assert.ok(!calcolatrice.includes('ricercaData') && !ui.includes('ricerca data'), 'A18 ricerca data eliminata anche dai commenti');
 
 // A19/A23: RigaAlimento/Suggerimento unici, barra bordeaux tutti,
 // badge CREATO solo creati con lookup anche Generatore/Calcolatrice.

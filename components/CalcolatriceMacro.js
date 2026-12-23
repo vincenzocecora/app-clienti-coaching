@@ -133,8 +133,6 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [meseCalendario, setMeseCalendario] = useState(oggi);
   const [dataCalendario, setDataCalendario] = useState(oggi);
-  const [ricercaData, setRicercaData] = useState('');
-  const [erroreData, setErroreData] = useState('');
   const [scostamentoCalendario, setScostamentoCalendario] = useState(0);
   const [animazioneCalendario, setAnimazioneCalendario] = useState(false);
   const [slideMeseCalendario, setSlideMeseCalendario] = useState(0); // direzione effetto slide cambio mese (tasti e swipe)
@@ -490,30 +488,9 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const apriCalendario = () => {
     setMeseCalendario(dataSelezionata);
     setDataCalendario(dataSelezionata);
-    setRicercaData('');
-    setErroreData('');
     setCalendarioAperto(true);
   };
 
-  const cercaData = () => {
-    const testo = ricercaData.trim();
-    // Solo date esistenti (31-02 e 29-02 non bisestile escluse,
-    // mai slittamento a marzo): fonte unica lib/date-orari.js.
-    let iso = '';
-    let m = testo.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
-    if (m) iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-    else {
-      m = testo.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-      if (m) iso = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
-    }
-    if (!dataIsoValida(iso)) {
-      setErroreData('Data non valida: usa GG-MM-AAAA.');
-      return;
-    }
-    setErroreData('');
-    setDataCalendario(iso);
-    setMeseCalendario(iso);
-  };
 
   const cambiaMeseCalendario = (delta) => {
     setSlideMeseCalendario(delta);
@@ -909,23 +886,6 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
           })}
           testoChiusura="Chiudi"
           onChiusura={() => setCalendarioAperto(false)}
-          childrenPrima={(
-            <div style={{ textAlign: 'left' }}>
-              <div style={{ display: 'flex', gap: 5 }}>
-                <CampoAlimentazione
-                  placeholder="Cerca data: GG-MM-AAAA"
-                  value={ricercaData}
-                  onChange={(e) => setRicercaData(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') cercaData(); }}
-                  inputMode="numeric"
-                  style={{ flex: 1, minWidth: 0, fontSize: 16 }}
-                  aria-label="Cerca data"
-                />
-                <BtnAzione onClick={cercaData} style={{ height: 31, padding: '2px 18px', fontWeight: 800 }}>Vai</BtnAzione>
-              </div>
-              {erroreData && <div style={{ color: BORDEAUX, fontSize: 12, marginTop: 5 }}>{erroreData}</div>}
-            </div>
-          )}
           childrenDopo={(
             <div style={{ textAlign: 'left' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: GRIGIO_SCURO, fontSize: 12, marginTop: 10 }}>
