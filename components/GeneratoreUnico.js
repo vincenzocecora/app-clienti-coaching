@@ -800,7 +800,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       <BoxTotali
         style={{
           position: 'sticky',
-          top: 50,
+          top: 'calc(50px + var(--spostamento-viewport-visivo, 0px))',
           zIndex: 4,
           marginBottom: 8,
           background: GRADIENTE,

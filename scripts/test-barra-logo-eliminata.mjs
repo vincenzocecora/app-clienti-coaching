@@ -45,8 +45,8 @@ assert.match(css, /body\{background-color:#fff!important;background-image: var\(
 assert.match(css, /body::before\{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var\(--gradiente-argento\)\}/);
 assert.equal(css.includes('body::after'), false, 'vecchia striscia pseudo-elemento rimossa');
 assert.match(layout, /<div className="striscia-superiore no-stampa" aria-hidden="true" \/>/);
-assert.match(css, /\.striscia-superiore\{position:fixed;top:0;left:0;right:0;height:max\(12px,env\(safe-area-inset-top\)\);z-index:40;background-color:#4d0000;background-image:none\}/);
-assert.equal(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:linear-gradient'), false, 'vecchia sfumatura barra di stato eliminata');
+assert.match(css, /\.striscia-superiore\{position:fixed;top:var\(--spostamento-viewport-visivo, 0px\);left:0;right:0;height:max\(12px,env\(safe-area-inset-top\)\);z-index:40;background-color:#4d0000;background-image:none\}/);
+assert.equal(css.includes('.striscia-superiore{position:fixed;top:var(--spostamento-viewport-visivo, 0px);left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:linear-gradient'), false, 'vecchia sfumatura barra di stato eliminata');
 // Barre sticky/fisse bordeaux e login/INFO: colore pieno sotto
 // il gradiente, altrimenti restano loro a bloccare in alto.
 assert.match(css, /\.barra-fissa \{[^}]*background-color: #4d0000; background-size: 100vw 100%;/);
@@ -69,10 +69,10 @@ assert.equal(layout.includes("statusBarStyle: 'default'"), false, 'vecchie icone
 assert.match(leggi('public/manifest.webmanifest'), /"theme_color": "#4d0000"/);
 assert.match(leggi('public/manifest.webmanifest'), /"background_color": "#4d0000"/);
 // Barre sticky agganciate alla safe-area con la regola unica.
-assert.match(css, /\.barra-fissa \{ position: sticky; top: env\(safe-area-inset-top\); z-index: 55;/);
+assert.match(css, /\.barra-fissa \{ position: sticky; top: calc\(env\(safe-area-inset-top\) \+ var\(--spostamento-viewport-visivo, 0px\)\); z-index: 55;/);
 assert.match(css, /\.pannello-coach>\.barra-fissa\{width:auto;margin:-12px 0 0;/);
 assert.match(css, /\.barra-editor\{width:auto;margin:-12px 0 0;/);
-assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\)\);/);
+assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\) \+ var\(--spostamento-viewport-visivo, 0px\)\);/);
 
 // Pastiglia Offline nella pila avvisi (punto 17), non più pop-up
 // fisso suo a 60px né agganciata alla barra logo.
