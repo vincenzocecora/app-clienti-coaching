@@ -195,13 +195,21 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // obiettivo. Il segnaposto prima del totale dice se ha già
   // raggiunto l'estremità: se è ancora nel flusso più in basso
   // non si tocca niente. Tastiera chiusa: totale come prima.
+  // Al tocco sui grammi la funzione NON si attiva subito: mentre
+  // la tastiera sale con l'effetto slide e la pagina scorre, il
+  // totale resta dov'è. Si attiva solo nel momento in cui slide
+  // e scorrimento sono terminati, cioè quando viewport visiva e
+  // scroll della pagina restano fermi per alcuni fotogrammi di
+  // fila: solo allora si applica lo spostamento e la correzione.
   useEffettoLayout(() => {
     const viewport = window.visualViewport;
     if (!viewport) return undefined;
     const DISTANZA_BARRA = 6;
     const TOP_SOTTO_INDIETRO = 50;
+    const FOTOGRAMMI_FERMI = 4;
     let spostamento = 0;
     let fotogramma = 0;
+    let attesa = 0;
     const applica = () => {
       radiceRef.current?.style.setProperty('--spostamento-tastiera-totale', `${spostamento}px`);
     };
@@ -230,15 +238,40 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       applica();
       programmaCorrezione();
     };
+    // Attesa fine slide/scorrimento: si osservano offset e altezza
+    // della viewport visiva e lo scroll della pagina a ogni
+    // fotogramma; finché uno dei tre si muove, niente attivazione.
+    // Quando restano fermi per FOTOGRAMMI_FERMI fotogrammi di
+    // fila, slide tastiera e scorrimento sono terminati e solo
+    // in quel momento la funzione si attiva.
+    const misure = () => `${viewport.offsetTop || 0}|${viewport.height || 0}|${window.scrollY || 0}`;
+    const attendiFineSlide = () => {
+      if (attesa) return;
+      let ultime = misure();
+      let fermi = 0;
+      const controlla = () => {
+        const ora = misure();
+        fermi = ora === ultime ? fermi + 1 : 0;
+        ultime = ora;
+        if (fermi >= FOTOGRAMMI_FERMI) {
+          attesa = 0;
+          aggiorna();
+          return;
+        }
+        attesa = window.requestAnimationFrame(controlla);
+      };
+      attesa = window.requestAnimationFrame(controlla);
+    };
     aggiorna();
-    viewport.addEventListener('resize', aggiorna);
-    viewport.addEventListener('scroll', aggiorna);
-    window.addEventListener('scroll', programmaCorrezione, { passive: true });
+    viewport.addEventListener('resize', attendiFineSlide);
+    viewport.addEventListener('scroll', attendiFineSlide);
+    window.addEventListener('scroll', attendiFineSlide, { passive: true });
     return () => {
       if (fotogramma) window.cancelAnimationFrame(fotogramma);
-      viewport.removeEventListener('resize', aggiorna);
-      viewport.removeEventListener('scroll', aggiorna);
-      window.removeEventListener('scroll', programmaCorrezione);
+      if (attesa) window.cancelAnimationFrame(attesa);
+      viewport.removeEventListener('resize', attendiFineSlide);
+      viewport.removeEventListener('scroll', attendiFineSlide);
+      window.removeEventListener('scroll', attendiFineSlide);
     };
   }, []);
 
