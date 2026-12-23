@@ -79,7 +79,7 @@ assert.match(migrazione, /grant select, insert, update, delete on public\.notifi
 assert.equal(/create table[^;]*promemoria/i.test(migrazione), false);
 
 const sw = readFileSync(new URL('public/sw.js', radice), 'utf8');
-assert.match(sw, /VERSIONE = 'v10'/);
+assert.match(sw, /VERSIONE = 'v11'/);
 assert.match(sw, /addEventListener\('push'/);
 assert.match(sw, /showNotification/);
 assert.match(sw, /addEventListener\('pushsubscriptionchange'/);
