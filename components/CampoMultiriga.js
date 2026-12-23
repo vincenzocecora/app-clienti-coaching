@@ -22,7 +22,7 @@ export default function CampoMultiriga({ value, onChange, style, className, plac
       className={className}
       wrap={scorrevole ? 'off' : undefined}
       style={scorrevole
-        ? { resize: 'none', overflowX: 'auto', overflowY: 'hidden', whiteSpace: 'pre', scrollbarWidth: 'none', ...style }
+        ? { resize: 'none', overflowX: 'auto', overflowY: 'hidden', whiteSpace: 'pre', scrollbarWidth: 'none', touchAction: 'pan-x pan-y', ...style }
         : { resize: 'none', overflow: 'hidden', ...style }}
     />
   );
