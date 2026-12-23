@@ -24,10 +24,10 @@ for (const cartella of ['app', 'components', 'lib']) {
   }
 }
 // Audit grafico A11-A24: gradienti Alimentazione solo da
-// alimentazione-ui (var con fallback), niente definizioni locali.
+// alimentazione-ui (riferimenti unici lib/gradiente-bordeaux), niente definizioni locali.
 const alimentazioneUi = leggi('components/alimentazione-ui.js');
 assert.ok(alimentazioneUi.includes("from '../lib/gradiente-bordeaux'"), 'alimentazione-ui: gradiente bordeaux condiviso');
-for (const f of ['components/ReportGenerale.js', 'components/GeneratoreUnico.js', 'components/GiornateSalvate.js', 'components/DatabaseAlimenti.js', 'components/GeneratoreUnico.js']) {
+for (const f of ['components/ReportGenerale.js', 'components/GeneratoreUnico.js', 'components/GiornateSalvate.js', 'components/DatabaseAlimenti.js']) {
   assert.ok(!leggi(f).includes('const GRADIENTE ='), `${f}: niente definizione locale GRADIENTE`);
   assert.ok(!leggi(f).includes('linear-gradient(90deg,#bebebe'), `${f}: niente gradiente argento letterale, solo var unica`);
 }

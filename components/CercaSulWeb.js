@@ -5,13 +5,8 @@ import { extraDaOpenFoodFacts } from '../lib/nutrienti';
 import { ordinaRisultatiWeb } from '../lib/ricerca-web';
 import ConfermaAlimentoWeb from './ConfermaAlimentoWeb';
 import { CaricamentoRicerca } from './Caricamento';
-import { formattaNumeroEsatto } from '../lib/numeri-non-negativi';
+import { formattaNumeroEsatto, numeroWeb } from '../lib/numeri-non-negativi';
 import { BORDO, GRIGIO_FONDO, GRIGIO_SCURO, PannelloEsterno, SuggerimentoAlimento } from './alimentazione-ui';
-
-const numero = (v) => {
-  const n = parseFloat(String(v ?? '').replace(',', '.'));
-  return Number.isFinite(n) ? Math.round(n * 10) / 10 : null;
-};
 
 const mostra = (v) => formattaNumeroEsatto(v);
 
@@ -41,10 +36,10 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
         const nomeGenerico = (prodotto.generic_name_it || prodotto.generic_name || '').trim();
         const marca = (prodotto.brands || '').split(',')[0].trim();
         const nutrimenti = prodotto.nutriments || {};
-        const kcalWeb = numero(nutrimenti['energy-kcal_100g']);
-        const c = numero(nutrimenti.carbohydrates_100g);
-        const p = numero(nutrimenti.proteins_100g);
-        const g = numero(nutrimenti.fat_100g);
+        const kcalWeb = numeroWeb(nutrimenti['energy-kcal_100g']);
+        const c = numeroWeb(nutrimenti.carbohydrates_100g);
+        const p = numeroWeb(nutrimenti.proteins_100g);
+        const g = numeroWeb(nutrimenti.fat_100g);
         const extra = extraDaOpenFoodFacts(nutrimenti);
         if (!nomeBase || (kcalWeb === null && c === null && p === null && g === null && !Object.keys(extra).length)) return null;
         const nome = marca && !nomeBase.toLowerCase().includes(marca.toLowerCase())

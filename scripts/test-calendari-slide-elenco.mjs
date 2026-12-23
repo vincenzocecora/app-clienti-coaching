@@ -50,7 +50,7 @@ for (const dicitura of ['Nel giorno selezionato sopra:', 'Con scheda si sincroni
 
 // Slide mese calendario coach: swipe e tasti laterali stessa via.
 assert.ok(css.includes('@keyframes slide-mese-avanti') && css.includes('@keyframes slide-mese-indietro'), 'animazioni slide mese');
-assert.ok(calendario.includes('setSlideMese(delta)'), 'slide da cambiaMese (swipe e tasti)');
+assert.ok(!calendario.includes('setSlideMese'), 'stato slide morto eliminato, animazione diretta');
 assert.ok(calendario.includes("meseAnimRef.current?.animate"), 'slide coach senza ricreare griglia');
 assert.ok(calendario.includes('onClick={() => cambiaMese(-1)}') && calendario.includes('useSwipeMese(cambiaMese)'), 'tasti e swipe coach stessa via');
 

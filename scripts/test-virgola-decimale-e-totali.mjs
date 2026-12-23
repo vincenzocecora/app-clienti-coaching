@@ -66,9 +66,9 @@ assert.ok(creati.includes('<TastoX '), '× token unico su lista creati chiara');
 
 // 7 — visualizzatore: verticale alto #4d0000 basso #330000, niente radiale.
 assert.equal(visualizzatore.includes('radial-gradient'), false);
-assert.equal(visualizzatore.split("background: 'linear-gradient(180deg, #4d0000 0%, #330000 100%)'").length - 1, 2);
+assert.equal(visualizzatore.split("backgroundImage: 'var(--gradiente-bordeaux-verticale)'").length - 1, 2);
 
-// 8/A13 — box totali unico: interno argento (var con fallback),
+// 8/A13 — box totali unico: interno argento (var unica),
 // bordo totale #b4b4b4 2px, radius 8; lettere KCPG bordeaux 800.
 assert.ok(alimentazioneUi.includes("background: GRADIENTE_ARGENTO,\n  border: `2px solid ${BORDO_PASTO}`,\n  borderRadius: 8,"), 'BoxTotali argento radius 8');
 assert.ok(generatore.includes('<BoxTotali'));

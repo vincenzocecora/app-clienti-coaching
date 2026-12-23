@@ -11,7 +11,7 @@ const formatta = (valore) => formattaNumeroEsatto(valore);
 // Conferma di un alimento arrivato dal web (ricerca o codice a barre).
 // I valori presenti sono in sola lettura; gli input compaiono soltanto
 // per gli elementi mancanti.
-export default function ConfermaAlimentoWeb({ scelto, onUsa, notaSalvataggio = 'Salvato per questo cliente in tutte le programmazioni.' }) {
+export default function ConfermaAlimentoWeb({ scelto, onUsa }) {
   const [aggiunte, setAggiunte] = useState({});
   const [errore, setErrore] = useState('');
 
@@ -80,7 +80,6 @@ export default function ConfermaAlimentoWeb({ scelto, onUsa, notaSalvataggio = '
         <BtnAzione onClick={() => usa(true)} style={{ flex: 1 }}>Salva nella scheda</BtnAzione>
         <BtnAzione variante="secondario" onClick={() => usa(false)} style={{ flex: 1, border: `2px solid ${BORDEAUX}` }}>Usa senza salvare</BtnAzione>
       </div>
-      <div style={{ fontSize: 10.5, color: GRIGIO_SCURO, marginTop: 6 }}>{notaSalvataggio}</div>
     </div>
   );
 }

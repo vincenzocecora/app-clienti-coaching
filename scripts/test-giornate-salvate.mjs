@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   convertiPastiDiario,
-  convertiPastiGeneratore,
   formattaGrammiEsatti,
   giornataPerDiario,
   giornataRinominata,
@@ -50,7 +49,7 @@ assert.equal(giornata.titolo, 'ON');
 assert.equal(giornata.riga, 'ON');
 
 // Rinomina: cambia solo il titolo, la giornata resta collegata
-// alla riga macro per MOD Generatore/Calcolatrice e diario.
+// alla riga macro per MOD Generatore unico e diario.
 const rinominata = normalizzaGiornataSalvata(
   giornataRinominata(giornata, '  Petto e riso  '),
   risolvi,
@@ -58,8 +57,6 @@ const rinominata = normalizzaGiornataSalvata(
 assert.equal(rinominata.titolo, 'Petto e riso');
 assert.equal(rinominata.riga, 'ON');
 assert.equal(giornataPerDiario(rinominata, risolvi).rigaNome, 'ON');
-assert.equal(convertiPastiGeneratore(rinominata, risolvi).giornata.riga, 'ON');
-assert.equal(convertiPastiGeneratore(rinominata, risolvi).giornata.titolo, 'Petto e riso');
 // Rinomina di una giornata vecchia con la sola riga, e titolo
 // svuotato: la riga macro non si perde mai.
 const vecchiaRinominata = giornataRinominata({ riga: 'OFF', pasti: [] }, 'Riposo');
@@ -201,33 +198,7 @@ const reportMultiExtra = calcolaReport(
   (nome) => [avena, pollo].find((a) => a.nome === nome),
 );
 assert.equal(Math.round(reportMultiExtra.kcal), Math.round(367 * 0.9 + 106));
-// Trasferimento Generatore: tutti gli extra confluiscono in
-// Spuntino esistente, duplicati uniti, tutto libero.
-const generatoreMultiExtra = convertiPastiGeneratore(giornataMultiExtra, risolvi);
-assert.deepEqual(generatoreMultiExtra.scelti.Spuntino.sort(), ['Avena', 'Petto di pollo']);
-assert.equal(generatoreMultiExtra.generati.find((a) => a.pasto === 'Spuntino' && a.nome === 'Avena').grammi, 40);
-assert.equal(generatoreMultiExtra.generati.find((a) => a.pasto === 'Spuntino' && a.nome === 'Petto di pollo').grammi, 100);
-assert.ok(generatoreMultiExtra.generati.every((a) => a.fissato === false && a.grammiFissati === null));
-
-// MOD Generatore: extra in Spuntino, tutto libero, grammi riportati,
-// duplicati creati dalla fusione uniti, selezione coerente.
-const perGeneratore = convertiPastiGeneratore({
-  riga: 'ON',
-  pasti: [
-    { pasto: 'SPUNTINO', alimenti: [{ ...avena, grammi: 30 }] },
-    { pasto: 'SPUNTINO EXTRA', alimenti: [{ ...avena, grammi: 20 }] },
-    { pasto: 'CENA', alimenti: [{ ...pollo, grammi: '180,5' }] },
-  ],
-}, risolvi);
-assert.deepEqual(perGeneratore.scelti.Spuntino, ['Avena']);
-assert.equal(perGeneratore.generati.find((a) => a.pasto === 'Spuntino').grammi, 50);
-const polloGenerato = perGeneratore.generati.find((a) => a.pasto === 'Cena');
-assert.equal(polloGenerato.grammi, 180.5);
-assert.equal(polloGenerato.fissato, false);
-assert.equal(polloGenerato.grammiFissati, null);
-assert.ok(perGeneratore.generati.every((a) => a.fissato === false && a.grammiFissati === null));
-
-// MOD Calcolatrice: snapshot salvato vince sul database corrente.
+// MOD Generatore unico: snapshot salvato vince sul database corrente.
 const perCalcolatrice = convertiPastiDiario({
   riga: 'ON',
   pasti: [{ pasto: 'COLAZIONE', alimenti: [{ ...avena, kcal: 111, grammi: 50 }] }],

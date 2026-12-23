@@ -85,7 +85,6 @@ assert.ok(css.includes('linear-gradient(90deg,#888 0%,#bebebe 50%,#888 100%)'), 
 assert.ok(css.includes('.home-trasparente .riquadro-home:first-child>div:last-child span{color:#330000!important}'), 'testo HOME #330000');
 assert.ok(leggi('app/cliente/page.js').includes('stroke="#4d0000" strokeWidth="4"'), 'lancetta peso bordeaux logo');
 assert.ok(leggi('components/AvvisiFissi.js').includes("border: '1px solid #330000'"), 'bordo pastiglia Offline #330000');
-assert.ok(leggi('components/alimentazione-ui.js').includes("VALORI_SU_BORDEAUX = '#D8D8D8'"), 'valori su bordeaux #D8D8D8');
 assert.ok(leggi('components/GeneratoreUnico.js').includes("linear-gradient(90deg,#D8D8D8 0%,#fff 100%)"), 'mini-barra totale #D8D8D8 su bordeaux');
 for (const f of ['components/PullRefresh.js', 'components/TransizionePagina.js']) {
   assert.ok(leggi(f).includes("'1px solid #D8D8D8'"), `${f}: bordo rotella #D8D8D8`);

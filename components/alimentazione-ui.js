@@ -7,9 +7,8 @@
 // barre: le vecchie regole locali sono sostituite da queste, senza
 // override o doppioni.
 //
-// Variabili globali definite in app/globals.css (altro cantiere):
-// qui si usano con fallback, così l'area resta corretta anche prima
-// che le variabili arrivino. Grigi di ruolo unici: #555 testo
+// Variabili globali definite in app/globals.css, riferimenti
+// unici in lib/gradiente-bordeaux.js. Grigi di ruolo unici: #555 testo
 // secondario scuro, #888 testo/valori secondari, #D8D8D8 bordi
 // (--bordo), #F2F2F2 fondi pannello. Eccezioni approvate: #b4b4b4
 // bordo pasto/totale/campo e gli stop del gradiente argento.
@@ -19,16 +18,15 @@ import TastoIndietro from './TastoIndietro';
 import SwipeElimina from './SwipeElimina';
 import TastoX from './TastoX';
 import { BadgeEtichetta } from './Badge';
-import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { GRADIENTE_ARGENTO, GRADIENTE_BORDEAUX, GRADIENTE_BORDEAUX_VERTICALE } from '../lib/gradiente-bordeaux';
 import { formattaData } from '../lib/scheda';
 
 export const BORDEAUX = '#4d0000';
 export const GRIGIO_SCURO = '#555';
 export const GRIGIO_MEDIO = '#888';
 export const GRIGIO_FONDO = '#F2F2F2';
-export const BORDO = 'var(--bordo, #D8D8D8)';
+export const BORDO = 'var(--bordo)';
 export const BORDO_PASTO = '#b4b4b4';
-export const VALORI_SU_BORDEAUX = '#D8D8D8';
 export const GRADIENTE_ALIMENTO = 'linear-gradient(90deg,#4d0000 0,#4d0000 3px,#bebebe 3px,transparent 33%,transparent 100%)';
 // Fondo alimento unico: origine e clip sul border-box, dimensione
 // piena e niente ripetizione. Senza questa regola il tile del
@@ -42,9 +40,7 @@ export const stileFondoAlimento = {
   backgroundSize: '100% 100%',
   backgroundRepeat: 'no-repeat',
 };
-export const GRADIENTE_ARGENTO = 'var(--gradiente-argento, linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%))';
-export const GRADIENTE_BORDEAUX_VERTICALE = 'var(--gradiente-bordeaux-verticale, linear-gradient(180deg,#4d0000 0%,#330000 100%))';
-export { GRADIENTE_BORDEAUX };
+export { GRADIENTE_ARGENTO, GRADIENTE_BORDEAUX, GRADIENTE_BORDEAUX_VERTICALE };
 
 // A11 — riquadro di sezione: bordo bordeaux 2px ovunque
 // (Generatore unico, Giornate, Report, Crea).
@@ -195,7 +191,7 @@ export function RigaMacro({ nome, valori, selezionata, onClick }) {
 }
 
 // A17 — btn-azione unico per i bottoni grandi salva: radius 8,
-// altezza 44, padding 10x4, font 12 (SALVA DIARIO da radius 6 a 8).
+// altezza 44, padding 10x4, font 12 (// SALVA IN DATA da radius 6 a 8).
 // Varianti: primario bordeaux, secondario bianco/bordeaux,
 // trasparente, argento con contorno grigio di sistema #b4b4b4
 // (DATABASE ALIMENTI). I +Aggiungi pasto /

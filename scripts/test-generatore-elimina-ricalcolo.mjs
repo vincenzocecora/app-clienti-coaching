@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { generaGiornata, eliminaAlimentoGenerato } from '../lib/generatore-giornata.js';
+import { generaGiornata } from '../lib/generatore-giornata.js';
 
-// Generatore, giornata già generata: eliminando un alimento dalla
-// lista generata scompare anche dalla selezione in alto e le
-// grammature degli altri vengono subito ricalcolate per
-// riequilibrare la giornata; i fissati rimasti restano esatti.
+// Generatore unico: eliminando un alimento le grammature degli
+// altri vengono subito ricalcolate per riequilibrare la giornata;
+// i fissati rimasti restano esatti.
 const alimento = (nome, kcal, c, p, g, extra = {}) => ({ nome, kcal, c, p, g, ...extra });
 const target = { kcal: 3070, c: 430, p: 180, g: 70 };
 const perPasto = {
@@ -29,47 +28,12 @@ const perPasto = {
   ],
 };
 const trova = (generati, pasto, nome) => generati.find((a) => a.pasto === pasto && a.nome === nome);
-const totaliDi = (generati) => generati.reduce((t, a) => ({
-  kcal: t.kcal + a.kcal * a.grammi / 100,
-  c: t.c + a.c * a.grammi / 100,
-  p: t.p + a.p * a.grammi / 100,
-  g: t.g + a.g * a.grammi / 100,
-}), { kcal: 0, c: 0, p: 0, g: 0 });
-const scarto = (t) => Math.abs(t.kcal - target.kcal) + 4 * (Math.abs(t.c - target.c) + Math.abs(t.p - target.p)) + 9 * Math.abs(t.g - target.g);
-
 const generati = generaGiornata(perPasto, target);
 assert.ok(trova(generati, 'Pranzo', 'Riso (crudo)'), 'il riso deve esserci prima dell\'eliminazione');
 
-// Eliminazione del riso dalla lista generata: via dal risultato e
-// ricalcolo immediato degli altri (non solo totali sugli stessi grammi).
-const dopo = eliminaAlimentoGenerato(generati, 'Pranzo', 'Riso (crudo)', target);
-assert.ok(dopo, 'con altri alimenti rimasti il risultato non deve sparire');
-assert.equal(trova(dopo.generati, 'Pranzo', 'Riso (crudo)'), undefined, 'il riso eliminato non deve restare nella lista generata');
-assert.equal(dopo.generati.length, generati.length - 1);
-
-const soloFiltrati = generati.filter((a) => !(a.pasto === 'Pranzo' && a.nome === 'Riso (crudo)'));
-const grammiCambiati = dopo.generati.filter((a) => {
-  const prima = trova(soloFiltrati, a.pasto, a.nome);
-  return prima && prima.grammi !== a.grammi;
-});
-assert.ok(grammiCambiati.length > 0, 'almeno una grammatura rimasta deve cambiare nel ricalcolo');
-assert.ok(scarto(dopo.totali) < scarto(totaliDi(soloFiltrati)),
-  `il ricalcolo deve riequilibrare verso il target: ${JSON.stringify(dopo.totali)}`);
-assert.deepEqual(
-  Object.fromEntries(Object.entries(dopo.totali).map(([k, v]) => [k, Math.round(v * 1000)])),
-  Object.fromEntries(Object.entries(totaliDi(dopo.generati)).map(([k, v]) => [k, Math.round(v * 1000)])),
-  'i totali devono corrispondere alle grammature ricalcolate',
-);
-
-// I fissati rimasti non si muovono nel ricalcolo.
-assert.equal(trova(dopo.generati, 'Pranzo', 'Petto di pollo').grammi, 173);
-assert.equal(trova(dopo.generati, 'Pranzo', 'Petto di pollo').grammiFissati, 173);
-assert.equal(trova(dopo.generati, 'Cena', 'Olio EVO').grammi, 13.5);
-assert.equal(trova(dopo.generati, 'Cena', 'Olio EVO').grammiFissati, 13.5);
-
-// Eliminando l'ultimo alimento rimasto, il risultato si azzera.
-const ultimo = [{ ...alimento('Riso (crudo)', 365, 80, 7, 0.7), pasto: 'Pranzo', grammi: 100, fissato: false, grammiFissati: null }];
-assert.equal(eliminaAlimentoGenerato(ultimo, 'Pranzo', 'Riso (crudo)', target), null);
+// I fissati restano esatti nella generazione.
+assert.equal(trova(generati, 'Pranzo', 'Petto di pollo').grammi, 173);
+assert.equal(trova(generati, 'Cena', 'Olio EVO').grammi, 13.5);
 
 // Componente unico: eliminazione salva subito e in AUTOMATICO
 // programma la rigenerazione dopo 500 ms.

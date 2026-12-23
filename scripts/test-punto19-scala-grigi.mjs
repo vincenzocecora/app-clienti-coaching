@@ -56,7 +56,7 @@ assert.ok(css.includes('Scala grigi unica (Punto 19'), 'scala definita in global
 assert.ok(css.includes('linear-gradient(90deg,#888 0%,#fff 30%,#fff 70%,#888 100%)'), 'Accedi/Annulla calendario: lati #888');
 assert.ok(css.includes('linear-gradient(90deg,#888 0%,#bebebe 50%,#888 100%)'), 'fascio INFO: lati #888, centro argento');
 assert.ok(css.includes('.didascalia-alimentazione{color:#D8D8D8!important}'), 'didascalie HOME #D8D8D8');
-assert.ok(css.includes('.btn.calendario-giorno { background: #F2F2F2;'), 'giorno calendario #F2F2F2');
+assert.ok(!css.includes('calendario-giorno'), 'vecchie classi calendario Calcolatrice eliminate');
 assert.ok(css.includes('.home-trasparente .richiesta-notifiche-no { background: #F2F2F2;'), 'tasto NO #F2F2F2');
 const schedaCliente = leggi('app/cliente/scheda/[id]/page.js');
 assert.ok(schedaCliente.includes("linear-gradient(90deg,#D8D8D8 0%,#ffffff 50%,#D8D8D8 100%)"), 'separatore MENÙ #D8D8D8');

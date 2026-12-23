@@ -668,15 +668,6 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    campo pagina 44/16, campo app 31/13, Kg/Rep 26/11. Padding:
    HOME 14, sezione 8, shell 20. Scoping per classe, mai .btn
    globale per le altezze cliente (colpirebbe il coach). */
-/* Calendario diario (Generatore unico): tasti mese/giorno
-   con i valori finali di prima, classi autonome fuori dallo
-   stile conferma. Da migrare insieme ai loro pop-up. */
-.btn.calendario-giorno { border-radius: 10px; font-size: 15px; font-weight: 800; padding: 11px 8px; }
-.btn.calendario-mese { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 50%; width: 32px; height: 32px; padding: 0; font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer; }
-.popup-centrale-annulla.calendario-annulla { width: 100%; margin-top: 14px; background-image: linear-gradient(90deg, #888 0%, #fff 30%, #fff 70%, #888 100%); }
-.btn.calendario-giorno { background: #F2F2F2; color: #000; border: 1px solid #4d0000; }
-.btn.calendario-giorno.calendario-oggi { background: var(--gradiente-bordeaux); color: #fff; }
-
 /* Pop-up timer fuori programmazione: bordo superiore o inferiore
    dell'app, senza riferimento ad alcuna barra. Swipe giù/su sul
    pop-up lo sposta; altezza fissa 40px, margine 6px dal bordo. */

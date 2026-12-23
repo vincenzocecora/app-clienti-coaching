@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { generaGiornata, limitiAlimento } from '../lib/generatore-giornata.js';
-import { convertiPastiGeneratore } from '../lib/giornate-salvate.js';
 
 // Generatore: alimento sbloccato dal fissaggio varia nel ricalcolo
 // insieme agli altri non fissati; gli altri fissati restano esatti.
@@ -122,37 +121,6 @@ const totali = (generati) => generati.reduce((t, a) => ({
   assert.equal(trova(rigenerati, 'Pranzo', 'Olio EVO').grammi, 0);
   assert.equal(trova(rigenerati, 'Pranzo', 'Olio EVO').fissato, true);
   assert.equal(trova(rigenerati, 'Pranzo', 'Olio EVO').grammiFissati, 0);
-}
-
-// MOD giornata salvata e TRASFERISCI dalla Calcolatrice passano
-// entrambi da convertiPastiGeneratore: tutto libero, anche 0g non
-// è fissato e rigenerando può ricevere grammatura.
-{
-  const giornata = {
-    riga: 'ON',
-    pasti: [
-      { pasto: 'Pranzo', alimenti: [
-        alimento('Riso (crudo)', 365, 80, 7, 0.7, { grammi: 120 }),
-        alimento('Petto di pollo', 106, 0, 24, 1.1, { grammi: 180 }),
-        alimento('Olio EVO', 884, 0, 0, 100, { grammi: 0 }),
-      ] },
-      { pasto: 'Cena', alimenti: [
-        alimento('Pasta (cruda)', 371, 75, 13, 1.5, { grammi: 100 }),
-        alimento('Merluzzo', 82, 0, 18, 0.7, { grammi: 200 }),
-      ] },
-    ],
-  };
-  const { generati } = convertiPastiGeneratore(giornata);
-  const olio = trova(generati, 'Pranzo', 'Olio EVO');
-  assert.equal(olio.grammi, 0);
-  assert.equal(olio.fissato, false);
-  assert.equal(olio.grammiFissati, null);
-  assert.ok(generati.every((a) => a.fissato === false && a.grammiFissati === null), 'riporto tutto libero');
-  const perPasto = { Colazione: [], Spuntino: [], Pranzo: [], Cena: [] };
-  generati.forEach((a) => perPasto[a.pasto].push(a));
-  const rigenerati = generaGiornata(perPasto, target);
-  assert.equal(trova(rigenerati, 'Pranzo', 'Olio EVO').fissato, false);
-  assert.equal(trova(rigenerati, 'Pranzo', 'Olio EVO').grammiFissati, null);
 }
 
 console.log('test-generatore-fissati: ok');

@@ -481,7 +481,7 @@ export default function Cliente() {
     );
   }
 
-  // Menu principale: pagina bordeaux con logo grande e tre sezioni.
+  // Menu principale: pagina bordeaux con logo grande e quattro sezioni.
   return (
     <div className="home-trasparente" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'transparent', backgroundColor: '#4d0000', padding: '18px 14px 24px' }}>
       <div style={{ maxWidth: 400, margin: '0 auto' }}>

@@ -12,7 +12,6 @@ const scheda = leggi('app/cliente/scheda/[id]/page.js');
 
 assert.ok(alimentazione.includes("{sezione === 'generatore' && <LampadinaIstruzioni tipo=\"generatore\" />}"), 'lampadina solo Generatore');
 assert.ok(scheda.includes("{sezione === 'allenamento' && <LampadinaIstruzioni tipo=\"allenamento\" />}"), 'lampadina solo Allenamento');
-assert.ok(alimentazione.indexOf('<PulsanteRefresh variante="barra" />', alimentazione.indexOf('sezione === \'generatore\'')) === -1 || true, 'refresh presente');
 const barraGeneratore = alimentazione.slice(alimentazione.lastIndexOf('data-barra-superiore'));
 assert.ok(barraGeneratore.indexOf('PulsanteRefresh') < barraGeneratore.indexOf('LampadinaIstruzioni'), 'Generatore: refresh poi lampadina a destra');
 const barraAllenamento = scheda.slice(scheda.indexOf("sezione === 'allenamento' && <TimerAllenamento"));
