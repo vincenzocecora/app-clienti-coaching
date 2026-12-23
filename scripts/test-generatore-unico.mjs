@@ -1,6 +1,6 @@
 // Generatore unico AUTOMATICO/MANUALE (2026-12-23): Calcolatrice
 // eliminata come sezione, apertura MANUALE, generazione dopo
-// 500 ms, FIX solo in AUTOMATICO ma conservati, calendario unico,
+// 500 ms, FIX in MANUALE e AUTOMATICO, restano in entrambe le direzioni, calendario unico,
 // totale giornata REPORT, tasti in basso approvati.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -26,7 +26,10 @@ assert.ok(!componente.includes('TRASFERISCI'), 'trasferimento eliminato');
 assert.ok(componente.includes("[['manuale', 'MANUALE'], ['automatico', 'AUTOMATICO']]"), 'selettore MANUALE sinistra, AUTOMATICO destra');
 assert.ok(componente.indexOf('aria-label="Modalità Generatore"') < componente.indexOf('MACRO DA SEGUIRE'), 'selettore sopra MACRO');
 assert.ok(componente.indexOf('MACRO DA SEGUIRE') < componente.indexOf('aria-label="Apri calendario completo"'), 'MACRO sopra calendario');
-assert.ok(componente.includes("fissato={modalita === 'automatico' && !!alimento.fissato}"), 'FIX visibili solo AUTOMATICO');
+assert.ok(componente.includes('fissato={!!alimento.fissato}'), 'FIX visibili in MANUALE e AUTOMATICO');
+assert.ok(!componente.includes("modalita === 'automatico' && !!alimento.fissato"), 'nessuna regola FIX solo AUTOMATICO');
+assert.ok(componente.includes('sottoNome={alimento.fissato ?'), 'badge FIX in entrambe le modalità');
+assert.ok(componente.includes('onDestra={alimento.fissato ?'), 'sblocco FIX in entrambe le modalità');
 assert.ok(componente.includes('FIX · fissato a mano'), 'badge FIX');
 assert.ok(componente.includes('>TOTALE GIORNATA</strong>') && componente.includes('>REPORT</button>'), 'totale giornata con REPORT');
 assert.ok(componente.indexOf('placeholder="Cerca alimento…"') < componente.indexOf('>Totale pasto</strong>'), 'totale pasto sotto ricerca');
@@ -40,8 +43,8 @@ assert.ok(!componente.includes('const [grammi, setGrammi]'), 'stato grammi ricer
 assert.ok(componente.includes('{ ...alimento, grammi: 100 }'), 'MANUALE: alimento entra a 100 g');
 assert.ok(componente.includes('programmaGenerazione();'), 'AUTOMATICO: ricalcolo dopo inserimento');
 
-// FIX conservato nella normalizzazione diario (nascosto in
-// MANUALE, ricompare in AUTOMATICO), grammi manuali seguiti.
+// FIX conservato nella normalizzazione diario: resta visibile e
+// attivo passando MANUALE -> AUTOMATICO e AUTOMATICO -> MANUALE.
 const pasti = normalizzaPastiDiario([
   { nome: 'PRANZO', alimenti: [{ nome: 'Olio EVO', kcal: 884, c: 0, p: 0, g: 100, grammi: 22, fissato: true, grammiFissati: 22 }] },
 ]);
