@@ -133,6 +133,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [meseCalendario, setMeseCalendario] = useState(oggi);
   const [dataCalendario, setDataCalendario] = useState(oggi);
+  const [dataProntaCalendario, setDataProntaCalendario] = useState(null);
   const [scostamentoCalendario, setScostamentoCalendario] = useState(0);
   const [animazioneCalendario, setAnimazioneCalendario] = useState(false);
   const [slideMeseCalendario, setSlideMeseCalendario] = useState(0); // direzione effetto slide cambio mese (tasti e swipe)
@@ -488,11 +489,18 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const apriCalendario = () => {
     setMeseCalendario(dataSelezionata);
     setDataCalendario(dataSelezionata);
+    setDataProntaCalendario(null);
     setCalendarioAperto(true);
+  };
+
+  const chiudiCalendario = () => {
+    setDataProntaCalendario(null);
+    setCalendarioAperto(false);
   };
 
 
   const cambiaMeseCalendario = (delta) => {
+    setDataProntaCalendario(null);
     setSlideMeseCalendario(delta);
     const base = dataDaIso(meseCalendario);
     setMeseCalendario(isoData(new Date(base.getFullYear(), base.getMonth() + delta, 1)));
@@ -540,13 +548,20 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     setAnimazioneCalendario(true);
     setScostamentoCalendario(0);
   };
-  // Click su una data: apre subito quella giornata, senza tasto
-  // intermedio "Apri giornata".
-  const apriDataCalendario = (iso) => {
+  // Calendario macro a due tocchi, una sola regola: il primo
+  // tocco mostra soltanto i dati della giornata nel riepilogo e
+  // lascia il calendario aperto; il secondo tocco sulla stessa
+  // data seleziona davvero la giornata e chiude. Toccare un'altra
+  // data ricomincia dal primo tocco su quella data.
+  const toccaDataCalendario = (iso) => {
     if (Date.now() < bloccaClickCalendario.current) return;
-    setDataCalendario(iso);
+    if (iso !== dataProntaCalendario) {
+      setDataCalendario(iso);
+      setDataProntaCalendario(iso);
+      return;
+    }
     setDataSelezionata(iso);
-    setCalendarioAperto(false);
+    chiudiCalendario();
   };
 
   const meseCalendarioData = dataDaIso(meseCalendario);
@@ -615,7 +630,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
             <button
               type="button"
               disabled={dataSelezionata === oggi}
-              onClick={() => { setDataSelezionata(oggi); setMeseCalendario(oggi); setDataCalendario(oggi); }}
+              onClick={() => { setDataSelezionata(oggi); setMeseCalendario(oggi); setDataCalendario(oggi); setDataProntaCalendario(null); }}
               style={{
                 background: dataSelezionata === oggi ? '#fff' : GRADIENTE,
                 border: dataSelezionata === oggi ? `1px solid ${GRIGIO_MEDIO}` : '1px solid transparent',
@@ -860,8 +875,8 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
           larghezzaMax={520}
           onMesePrecedente={() => cambiaMeseCalendario(-1)}
           onMeseSuccessivo={() => cambiaMeseCalendario(1)}
-          onChiudiX={() => setCalendarioAperto(false)}
-          onSfondoClick={(e) => { if (e.target === e.currentTarget) setCalendarioAperto(false); }}
+          onChiudiX={chiudiCalendario}
+          onSfondoClick={(e) => { if (e.target === e.currentTarget) chiudiCalendario(); }}
           gestoriSwipe={{
             'data-no-pull-refresh': true,
             onPointerDown: iniziaSlideCalendario,
@@ -877,15 +892,17 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
             return {
               chiave: iso,
               giorno: data.getDate(),
-              selezionata: iso === dataCalendario,
+              selezionata: iso === dataSelezionata,
+              pronta: iso === dataProntaCalendario,
+              ariaLabel: `${formattaData(iso)}${iso === dataProntaCalendario ? ', tocca di nuovo per selezionare la giornata' : ', tocca per vedere i dati della giornata'}`,
               oggi: iso === oggi,
               altroMese: data.getMonth() !== meseCalendarioData.getMonth(),
               compilata: (diario[iso]?.pasti || []).some((pasto) => (pasto.alimenti || []).length > 0),
-              onClick: () => apriDataCalendario(iso),
+              onClick: () => toccaDataCalendario(iso),
             };
           })}
           testoChiusura="Chiudi"
-          onChiusura={() => setCalendarioAperto(false)}
+          onChiusura={chiudiCalendario}
           childrenDopo={(
             <div style={{ textAlign: 'left' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: GRIGIO_SCURO, fontSize: 12, marginTop: 10 }}>

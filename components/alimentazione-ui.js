@@ -511,8 +511,10 @@ export function FrecciaNavigazione({ direzione, ariaLabel, onClick }) {
 // Calcolatrice (childrenDopo), Chiudi bianco come
 // Annulla (radius 10, font 15 dalla classe popup-centrale-annulla),
 // frecce Salva DATA sopra nella riga titolo, mai laterali.
-// Swipe e selezione invariati: gestori e click arrivano dai
-// componenti genitori, qui c'è solo la presentazione. COACH escluso.
+// Swipe e click arrivano dai componenti genitori, qui c'è solo la
+// presentazione: in Calcolatrice la cella pronta (primo tocco,
+// dati mostrati) ha bordo bordeaux e anello interno, distinta
+// dalla giornata già selezionata piena. COACH escluso.
 export function CalendarioCliente({
   ariaLabel,
   titolo,
@@ -611,16 +613,17 @@ export function CalendarioCliente({
                   type="button"
                   onClick={cella.onClick}
                   aria-label={cella.ariaLabel}
-                  aria-pressed={cella.selezionata || undefined}
+                  aria-pressed={cella.selezionata || cella.pronta || undefined}
                   style={{
                     height: 40,
-                    background: cella.selezionata ? GRADIENTE_BORDEAUX : cella.compilata ? GRIGIO_FONDO : '#fff',
-                    color: cella.selezionata ? '#fff' : cella.altroMese ? GRIGIO_MEDIO : '#000',
-                    border: cella.selezionata || cella.oggi ? `2px solid ${BORDEAUX}` : `1px solid ${BORDO}`,
+                    background: cella.selezionata ? GRADIENTE_BORDEAUX : cella.pronta || cella.compilata ? GRIGIO_FONDO : '#fff',
+                    color: cella.selezionata ? '#fff' : cella.pronta ? BORDEAUX : cella.altroMese ? GRIGIO_MEDIO : '#000',
+                    border: cella.selezionata || cella.pronta || cella.oggi ? `2px solid ${BORDEAUX}` : `1px solid ${BORDO}`,
+                    boxShadow: cella.pronta ? 'inset 0 0 0 2px #fff' : undefined,
                     borderRadius: 8,
                     cursor: 'pointer',
                     fontSize: 14,
-                    fontWeight: cella.selezionata ? 800 : 700,
+                    fontWeight: cella.selezionata || cella.pronta ? 800 : 700,
                     position: 'relative',
                     padding: 0,
                     boxSizing: 'border-box',
