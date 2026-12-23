@@ -5,7 +5,10 @@ import { MOVIMENTO_TOCCO_MS } from '../lib/movimenti';
 import { avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo, daFermareTouchStartBordo, decisioneRotellaIndietro, diametroRotellaIndietro, progressoRotellaIndietro, deveTornareIndietroAlRilascio } from '../lib/swipe-bordo-pagina';
 
 // Unico gestore bounce dell'app: stessa classe .tasto-bounce e stessa
-// durata per ogni tasto, senza ritardare azione o cambio pagina.
+// durata per ogni tasto. Il bounce parte al tocco (pointerdown),
+// prima che azione o cambio pagina possano smontare il tasto e
+// tagliarlo; il click resta solo fallback (tastiera) e non lo
+// riavvia. Azione e cambio pagina restano immediati.
 // Entrano nel bounce
 // i tasti con data-bounce="1" e quelli con le diciture approvate qui
 // sotto; data-bounce="0" esclude un tasto che ha già il suo bounce
@@ -261,51 +264,108 @@ export default function TransizionePagina() {
 
   useEffect(() => {
     // Tasti il cui click stiamo rigiocando subito dopo l'avvio del
-    // bounce: il secondo
-    // passaggio deve arrivare al gestore vero senza rimbalzare ancora.
+    // bounce: il secondo passaggio deve arrivare al gestore vero
+    // senza rimbalzare ancora.
     const inRigloco = new WeakSet();
+    const bounceAttivi = new WeakMap();
+    const ultimoAvvio = new WeakMap();
     const timer = new Set();
+    let pressione = null;
+    const elementoTasto = (e) => {
+      // Sulle strisce bordo invisibili il tasto vero è sotto di loro.
+      let bersaglio = e.target;
+      if (bersaglio.dataset && bersaglio.dataset.bordoSwipe) {
+        bersaglio.style.pointerEvents = 'none';
+        bersaglio = document.elementFromPoint(e.clientX, e.clientY) || bersaglio;
+        e.target.style.pointerEvents = '';
+      }
+      const el = bersaglio.closest && bersaglio.closest('button, a[href]');
+      if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return null;
+      return el;
+    };
+    const haBounce = (el) => {
+      if (el.dataset.bounce === '0') return false;
+      const testo = (el.textContent || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const aria = (el.getAttribute('aria-label') || '').toLowerCase();
+      const titolo = (el.getAttribute('title') || '').toLowerCase();
+      return el.dataset.bounce === '1' || TESTI.some((t) => testo === t || testo.startsWith(t)) || aria.includes('invia feedback') || titolo.includes('ricarica');
+    };
+    const fermaBounce = (el) => {
+      const t = bounceAttivi.get(el);
+      if (t) { clearTimeout(t); timer.delete(t); bounceAttivi.delete(el); }
+      el.classList.remove('tasto-bounce');
+    };
+    const avviaBounce = (el, daTocco) => {
+      // Il click dopo il tocco non riavvia: il bounce è già partito
+      // sotto il dito e deve completarsi una volta sola.
+      if (!daTocco && Date.now() - (ultimoAvvio.get(el) || 0) < MOVIMENTO_TOCCO_MS * 2) return;
+      fermaBounce(el);
+      ultimoAvvio.set(el, Date.now());
+      void el.offsetWidth;
+      el.classList.add('tasto-bounce');
+      const t = setTimeout(() => { el.classList.remove('tasto-bounce'); bounceAttivi.delete(el); timer.delete(t); }, MOVIMENTO_TOCCO_MS);
+      bounceAttivi.set(el, t);
+      timer.add(t);
+    };
+    const tocco = (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      const el = elementoTasto(e);
+      if (!el || !haBounce(el)) return;
+      pressione = { id: e.pointerId, x: e.clientX, y: e.clientY, el };
+      avviaBounce(el, true);
+    };
+    const muoviPressione = (e) => {
+      if (!pressione || e.pointerId !== pressione.id) return;
+      // Scorrimento partito dal tasto: non è un tocco, niente bounce.
+      if (Math.hypot(e.clientX - pressione.x, e.clientY - pressione.y) > 12) {
+        fermaBounce(pressione.el);
+        pressione = null;
+      }
+    };
+    const finePressione = (e) => {
+      if (!pressione || e.pointerId !== pressione.id) return;
+      if (e.type === 'pointercancel') fermaBounce(pressione.el);
+      pressione = null;
+    };
     const gestisci = (e) => {
       if (e.defaultPrevented) return;
-      const el = e.target.closest && e.target.closest('button, a[href]');
-      if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
-      if (inRigloco.has(el)) return;
+      const el = elementoTasto(e);
+      if (!el || inRigloco.has(el)) return;
       const linkIniziale = el.closest('a[href]');
       const hrefIniziale = linkIniziale ? linkIniziale.getAttribute('href') : null;
       const interno = hrefIniziale && hrefIniziale.startsWith('/') && !hrefIniziale.startsWith('//')
         && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
         && linkIniziale.target !== '_blank' && !linkIniziale.hasAttribute('download');
       if (el.dataset.bounce === '0' && !interno) return;
-      const testo = (el.textContent || '').trim().toLowerCase().replace(/\s+/g, ' ');
-      const aria = (el.getAttribute('aria-label') || '').toLowerCase();
-      const titolo = (el.getAttribute('title') || '').toLowerCase();
-      const match = el.dataset.bounce === '1' || TESTI.some((t) => testo === t || testo.startsWith(t)) || aria.includes('invia feedback') || titolo.includes('ricarica');
+      const match = haBounce(el);
       if (!match && !interno) return;
-      if (match && el.dataset.bounce !== '0') { el.classList.remove('tasto-bounce'); void el.offsetWidth; el.classList.add('tasto-bounce'); }
+      if (match) avviaBounce(el, false);
       const link = el.closest('a[href]');
       const href = link ? link.getAttribute('href') : null;
       const nativo = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0
         || (link && (link.target === '_blank' || link.hasAttribute('download')))
         || (href && (/^(https?:)?\/\//.test(href) || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')));
-      if (nativo) {
-        const t = setTimeout(() => { el.classList.remove('tasto-bounce'); timer.delete(t); }, MOVIMENTO_TOCCO_MS);
-        timer.add(t);
-        return;
-      }
+      if (nativo) return;
       e.preventDefault(); e.stopPropagation();
-      // Cambio istantaneo: il bounce parte al tocco, ma non trattiene
-      // la pagina precedente sullo schermo né ritarda l'azione.
+      // Cambio istantaneo: il bounce è già partito al tocco, ma non
+      // trattiene la pagina precedente né ritarda l'azione.
       if (href && href.startsWith('/')) routerRef.current.replace(href);
       else {
         inRigloco.add(el);
         el.click();
         inRigloco.delete(el);
-        const t = setTimeout(() => { el.classList.remove('tasto-bounce'); timer.delete(t); }, MOVIMENTO_TOCCO_MS);
-        timer.add(t);
       }
     };
+    document.addEventListener('pointerdown', tocco, true);
+    document.addEventListener('pointermove', muoviPressione, { passive: true, capture: true });
+    document.addEventListener('pointerup', finePressione, true);
+    document.addEventListener('pointercancel', finePressione, true);
     document.addEventListener('click', gestisci, true);
     return () => {
+      document.removeEventListener('pointerdown', tocco, true);
+      document.removeEventListener('pointermove', muoviPressione, true);
+      document.removeEventListener('pointerup', finePressione, true);
+      document.removeEventListener('pointercancel', finePressione, true);
       document.removeEventListener('click', gestisci, true);
       timer.forEach(clearTimeout);
     };
