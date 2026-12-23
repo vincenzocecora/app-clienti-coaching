@@ -339,6 +339,7 @@ export function RigaAlimento({
   grammi,
   onElimina,
   onDestra,
+  etichettaDestra,
   azione,
 }) {
   const chip = variante === 'chip';
@@ -348,6 +349,7 @@ export function RigaAlimento({
       raggio={chip ? 12 : 6}
       onElimina={onElimina}
       onDestra={onDestra}
+      etichettaDestra={etichettaDestra}
       stileContenitore={chip ? undefined : { marginBottom: 3 }}
       stilePrimoPiano={{
         display: 'flex',
