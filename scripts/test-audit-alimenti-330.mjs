@@ -1,0 +1,135 @@
+// Audit valori 330 alimenti (2026-12-23): conteggi effettivi,
+// ambigui, errori corretti, hamburger di pollo.
+import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { ALIMENTI } from '../lib/alimenti.js';
+import { ALIMENTI_CREA_MAPPATI } from '../lib/alimenti-crea-mappati.js';
+import { OVERRIDE_VINCENZO } from '../lib/alimenti-crea.js';
+
+assert.equal(ALIMENTI.length, 330, '330 alimenti');
+const nomi = ALIMENTI.map((a) => a.nome.toLowerCase());
+assert.equal(new Set(nomi).size, 330, 'nomi univoci, nessun doppione');
+assert.equal(Object.keys(ALIMENTI_CREA_MAPPATI).length, 189, '189 chiavi CREA');
+assert.equal(OVERRIDE_VINCENZO.length, 4, '4 override Vincenzo');
+
+const fonti = {};
+for (const a of ALIMENTI) fonti[a.fonte] = (fonti[a.fonte] || 0) + 1;
+// Mozzarella di bufala è mappata CREA ma vince l'override:
+// 188 CREA effettive, non 189.
+assert.deepEqual(fonti, { CREA: 188, 'Database Vincenzo': 138, 'Override Vincenzo': 4 });
+
+// Conteggi effettivi dal mapping, con gli override attuali applicati:
+// mapping originario 189/49/46/44/2, effettivo 188/48/46/44/4.
+const csv = readFileSync(new URL('../data/crea/mapping-alimenti-attuali.csv', import.meta.url), 'utf8')
+  .trim().split(/\r?\n/).slice(1).map((r) => r.split(';'));
+assert.equal(csv.length, 330, '330 righe mapping');
+const override = new Set(OVERRIDE_VINCENZO.map((o) => o.nome));
+const stati = {};
+for (const r of csv) {
+  const stato = override.has(r[0]) ? 'override' : r[9];
+  stati[stato] = (stati[stato] || 0) + 1;
+}
+assert.deepEqual(stati, {
+  mappato: 188, ambiguo: 48, assente_crea: 46,
+  preserva_commerciale: 44, override: 4,
+});
+
+// Nessun valore impossibile in nessuna delle 330 voci.
+for (const a of ALIMENTI) {
+  for (const k of ['kcal', 'c', 'p', 'g']) {
+    assert.ok(Number.isFinite(a[k]) && a[k] >= 0, `${a.nome} ${k} valido`);
+  }
+  assert.ok(a.grassiSaturi <= a.g + 0.01, `${a.nome} saturi <= grassi`);
+  assert.ok(a.zuccheri <= a.c + 0.01, `${a.nome} zuccheri <= carboidrati`);
+}
+
+// Hamburger di pollo: era K165 C0 P27 G6 (proteine da cotto su voce
+// da crudo, fuori da ogni etichetta italiana). Ora etichetta
+// rappresentativa crudo K138 C2,8 P18 G6,1, saturi 2,4, sodio 560.
+const hamburger = ALIMENTI.find((a) => a.nome === 'Hamburger di pollo');
+assert.deepEqual(
+  [hamburger.kcal, hamburger.c, hamburger.p, hamburger.g, hamburger.grassiSaturi, hamburger.sodioMg],
+  [138, 2.8, 18, 6.1, 2.4, 560],
+  'hamburger di pollo corretto',
+);
+assert.equal(hamburger.extraStimati, true, 'extra hamburger segnalati stimati');
+
+// Refuso corretto: Miglo -> Miglio, valori CREA invariati.
+assert.ok(!ALIMENTI.some((a) => a.nome.includes('Miglo')), 'nessun Miglo');
+const miglio = ALIMENTI.find((a) => a.nome === 'Miglio (crudo)');
+assert.deepEqual([miglio.kcal, miglio.c, miglio.p, miglio.g, miglio.fonte], [342, 67.8, 11, 4.2, 'CREA']);
+
+// Stime extra corrette: olio puro senza fibre/potassio da seme,
+// burro di frutta secca senza saturi da burro vaccino.
+const olioLino = ALIMENTI.find((a) => a.nome === 'Olio di semi di lino');
+assert.equal(olioLino.fibre, 0, 'olio di semi di lino fibre 0');
+assert.ok(olioLino.potassioMg <= 10, 'olio di semi di lino potassio basso');
+const burroMandorle = ALIMENTI.find((a) => a.nome === 'Burro di mandorle');
+assert.ok(burroMandorle.grassiSaturi < 10, 'burro di mandorle saturi da frutta secca');
+
+// Override Vincenzo intatti.
+const petto = ALIMENTI.find((a) => a.nome === 'Petto di pollo');
+assert.deepEqual([petto.kcal, petto.c, petto.p, petto.g, petto.grassiSaturi], [106, 0, 24, 1.1, 0.3]);
+
+
+// 48 ambigui corretti con tabella approvata da Vincenzo
+// (2026-12-23), nomi senza «crudo»: valori esatti K/C/P/G.
+const CORRETTI48 = {
+  'Manzo magro': [160, 0, 26, 6],
+  'Vitello': [107, 0, 20.7, 2.7],
+  'Verdure miste': [26, 2.6, 2.2, 0.3],
+  'Legumi cotti': [117, 17, 7.9, 0.7],
+  'Tortilla / piadina': [293, 49.8, 7.1, 6.9],
+  'Crema di riso (polvere)': [387, 86, 7.7, 1.2],
+  'Olive': [113, 1, 1.2, 11],
+  'Pancetta': [530, 0, 15.1, 52.2],
+  'Pizza margherita': [255, 35.5, 12.1, 7.6],
+  'Prosciutto crudo': [235, 0.1, 27.8, 13.7],
+  'Salsiccia': [304, 0.6, 15.4, 26.7],
+  'Salame': [384, 1.1, 25.4, 31],
+  'Torta / crostata': [419, 64.3, 4.5, 15.5],
+  'Succo di frutta': [56, 14.5, 0.3, 0.1],
+  'Salsa yogurt': [149, 7.3, 1.5, 12.4],
+  'Hamburger di manzo': [246, 0, 21, 18],
+  'Cotoletta di pollo': [224, 15, 14, 12],
+  'Nuggets di pollo': [228, 16, 14, 12],
+  'Frutta secca mista': [642, 12, 17, 57],
+  'Biscotti dell\'infanzia': [419, 76.6, 8.9, 8],
+  'Cereali per colazione': [378, 84, 7, 0.9],
+  'Hamburger di pollo': [138, 2.8, 18, 6.1],
+  'Hamburger di tacchino': [143, 2.9, 16, 7.5],
+  'Filetti di pesce azzurro': [170, 0.5, 17, 11.1],
+  'Formaggi molli': [281, 1.9, 16.1, 23.3],
+  'Formaggi freschi': [253, 0.7, 18.7, 19.5],
+  'Ricotta magra': [74, 3.6, 8.3, 2.9],
+  'Cous cous integrale': [347, 64, 13, 2.3],
+  'Salsiccia di pollo': [173, 1.3, 15, 12],
+  'Straccetti di pollo': [106, 0, 24, 1.1],
+  'Coscia di pollo': [196, 0, 17.4, 14],
+  'Ali di pollo': [196, 0, 16.7, 14.3],
+  'Bistecca di manzo': [134, 0, 21.8, 5.2],
+  'Macinato magro': [146, 0, 21.2, 6.8],
+  'Macinato misto': [233, 0.3, 18.7, 17.5],
+  'Arrosto di tacchino': [131, 0, 29.6, 1.4],
+  'Polpette di manzo': [234, 5.5, 17, 16],
+  'Polpette di pollo': [137, 4.4, 16, 5.7],
+  'Fave cotte': [146, 20.6, 11, 1.3],
+  'Peperoni grigliati': [43, 7.6, 1.8, 0.1],
+  'Carciofi': [33, 2.5, 2.7, 0.2],
+  'Zucca delica': [29, 3.5, 1.1, 0.1],
+  'Melone': [33, 7.4, 0.8, 0.2],
+  'Gelato alla crema': [210, 28, 3.4, 9.5],
+  'Sorbetto': [132, 34.2, 0.9, 0],
+  'Yogurt greco 2%': [70, 3, 9.9, 2],
+  'Yogurt greco 5%': [93, 3, 9, 5],
+  'Smoothie alla frutta': [57, 12, 1.1, 0],
+};
+assert.equal(Object.keys(CORRETTI48).length, 48, '48 corretti');
+for (const [nome, valori] of Object.entries(CORRETTI48)) {
+  const a = ALIMENTI.find((x) => x.nome === nome);
+  assert.ok(a, `${nome} presente`);
+  assert.deepEqual([a.kcal, a.c, a.p, a.g], valori, `${nome} valori approvati`);
+}
+assert.ok(!ALIMENTI.some((a) => a.nome === 'Cous cous integrale (crudo)'), 'Cous cous senza (crudo)');
+
+console.log('test-audit-alimenti-330: OK (330 voci, 188 CREA, 48 ambigui corretti)');
