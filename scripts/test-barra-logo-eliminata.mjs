@@ -24,8 +24,8 @@ assert.equal(css.includes('.header'), false, 'niente regole .header');
 assert.equal(css.includes('103px'), false, 'niente agganci alla vecchia barra logo');
 assert.equal(css.includes('.menu-scheda'), false, 'niente regola menu-scheda');
 // Contenuto sotto la safe-area anche in caricamento.
-assert.match(css, /main\.container \{ padding-top: calc\(12px \+ env\(safe-area-inset-top\)\); padding-bottom: calc\(12px \+ var\(--altezza-tastiera\)\); \}/);
-assert.match(css, /main\.container \{ padding-top: calc\(9px \+ env\(safe-area-inset-top\)\); padding-bottom: calc\(9px \+ var\(--altezza-tastiera\)\); \}/);
+assert.match(css, /main\.container \{ padding-top: calc\(12px \+ env\(safe-area-inset-top\)\); \}/);
+assert.match(css, /main\.container \{ padding-top: calc\(9px \+ env\(safe-area-inset-top\)\); \}/);
 // Barra di stato bordeaux solida come prima (#4d0000, nessuna
 // sfumatura), orario/icone bianchi (statusBarStyle
 // black-translucent, theme-color e manifest bordeaux): striscia
@@ -45,7 +45,7 @@ assert.match(css, /body\{background-color:#fff!important;background-image: var\(
 assert.match(css, /body::before\{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var\(--gradiente-argento\)\}/);
 assert.equal(css.includes('body::after'), false, 'vecchia striscia pseudo-elemento rimossa');
 assert.match(layout, /<div className="striscia-superiore no-stampa" aria-hidden="true" \/>/);
-assert.match(css, /\.striscia-superiore\{position:fixed;top:var\(--spostamento-viewport-visivo\);left:0;right:0;height:max\(12px,env\(safe-area-inset-top\)\);z-index:40;background-color:#4d0000;background-image:none\}/);
+assert.match(css, /\.striscia-superiore\{position:fixed;top:0;left:0;right:0;height:max\(12px,env\(safe-area-inset-top\)\);z-index:40;background-color:#4d0000;background-image:none\}/);
 assert.equal(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:linear-gradient'), false, 'vecchia sfumatura barra di stato eliminata');
 // Barre sticky/fisse bordeaux e login/INFO: colore pieno sotto
 // il gradiente, altrimenti restano loro a bloccare in alto.
@@ -58,7 +58,7 @@ assert.match(css, /\.pagina-login \{[^}]*background-color: #4d0000; background-i
 // superiore e contenitore HOME restano a fondo pieno.
 assert.match(css, /\.home-trasparente>div>div:first-child\{[^}]*background-color:transparent!important;background-image:none!important/);
 assert.match(css, /\.home-trasparente>div>div:first-child button:not\(\[data-popup-centrale="1"\] \*,\.popup-centrale \*\)\{background:var\(--gradiente-bordeaux\)!important\}/);
-assert.match(leggi('app/cliente/page.js'), /className="home-trasparente schermata-bloccata-tastiera"[^}]*backgroundColor: '#4d0000'/);
+assert.match(leggi('app/cliente/page.js'), /className="home-trasparente"[^}]*backgroundColor: '#4d0000'/);
 for (const f of ['app/cliente/scheda/[id]/page.js', 'app/cliente/page.js', 'components/AlimentazioneUnica.js', 'components/GeneratoreUnico.js', 'components/DatabaseAlimenti.js']) {
   const codice = leggi(f);
   assert.equal(/position: 'sticky', top: 0/.test(codice) && !codice.includes("backgroundColor: '#4d0000'"), false, `${f}: barra sticky con colore pieno`);
