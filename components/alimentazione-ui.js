@@ -672,7 +672,6 @@ export function OverlayPagina({ ariaLabel, onIndietro, clienteNome, dataScheda, 
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}
-      data-overlay-pagina="1"
       style={{
         position: 'fixed',
         inset: 0,
@@ -698,7 +697,6 @@ export function OverlayPagina({ ariaLabel, onIndietro, clienteNome, dataScheda, 
         <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
         <button
           type="button"
-          data-indietro-overlay="1"
           onClick={onIndietro}
           style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}
         >
