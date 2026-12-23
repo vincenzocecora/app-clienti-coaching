@@ -31,6 +31,7 @@ import GeneratoreUnico from './GeneratoreUnico';
 import ConsigliDatabase from './ConsigliDatabase';
 import FiligranaLogo from './FiligranaLogo';
 import PulsanteRefresh from './PulsanteRefresh';
+import LampadinaIstruzioni from './LampadinaIstruzioni';
 import TastoIndietro from './TastoIndietro';
 import Tendina from './Tendina';
 import StatoVuoto from './StatoVuoto';
@@ -409,7 +410,10 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
         <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
         <TastoIndietro variante="barra" onClick={chiudi} />
         {salvataggio && <span aria-live="polite" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', color: '#fff', fontSize: 11, fontWeight: 700, pointerEvents: 'none', whiteSpace: 'nowrap' }}>{salvataggio}</span>}
-        <PulsanteRefresh variante="barra" />
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+          <PulsanteRefresh variante="barra" />
+          {sezione === 'generatore' && <LampadinaIstruzioni tipo="generatore" />}
+        </span>
       </div>
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative' }}>
         {sezione !== 'consigli' && (
