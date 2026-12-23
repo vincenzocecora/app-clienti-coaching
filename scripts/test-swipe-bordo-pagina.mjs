@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo,
-  diametroRotellaIndietro, progressoRotellaIndietro,
+  decisioneRotellaIndietro, diametroRotellaIndietro, progressoRotellaIndietro,
   puntoNonRitornoRotellaIndietro,
   RESISTENZA_ROTELLA_INDIETRO, SOGLIA_ROTELLA_INDIETRO,
 } from '../lib/swipe-bordo-pagina.js';
@@ -18,6 +18,16 @@ assert.equal(daBloccareSwipeBordo({ inizioX: 5, inizioY: 400, x: 60, y: 400, lar
 assert.equal(daBloccareSwipeBordo({ inizioX: 100, inizioY: 400, x: 220, y: 400, larghezza: L }), false);
 assert.equal(daBloccareSwipeBordo({ inizioX: 5, inizioY: 400, x: 0, y: 400, larghezza: L }), false);
 assert.equal(daBloccareSwipeBordo({ inizioX: 5, inizioY: 400, x: 9, y: 520, larghezza: L }), false);
+// Solo rotella: aggancio immediato al primo movimento
+// orizzontale oltre 2px, prima del gesto nativo del telefono
+// (a 8px lo swipe pagina partiva prima della rotella)
+assert.equal(decisioneRotellaIndietro(2, 0), null);
+assert.equal(decisioneRotellaIndietro(3, 0), 'rotella');
+assert.equal(decisioneRotellaIndietro(3, 2), 'rotella');
+assert.equal(decisioneRotellaIndietro(3, 5), null);
+assert.equal(decisioneRotellaIndietro(-30, 0), null);
+assert.equal(decisioneRotellaIndietro(0, 30), 'libero');
+assert.equal(decisioneRotellaIndietro(5, 20), 'libero');
 // Rotella indietro: resistenza maggiore del refresh (segue a
 // 0,38 contro 0,5; punto di non ritorno a 150px contro 70px)
 assert.ok(RESISTENZA_ROTELLA_INDIETRO < 0.5);
@@ -58,7 +68,15 @@ assert.ok(!t.includes('data-overlay-pagina'));
 const lib = leggi('lib/swipe-bordo-pagina.js');
 assert.ok(!lib.includes('registraUrlInPila'));
 assert.ok(!lib.includes('seminaPilaNavigazione'));
-assert.ok(leggi('app/globals.css').includes('html,body{overscroll-behavior:none}'));
+assert.ok(t.includes('decisioneRotellaIndietro(dx, dy)'));
+assert.ok(!t.includes('dx > 8'));
+// Radice pan-y: il browser non prende mai lo swipe
+// orizzontale di pagina; interni approvati contenuti
+const css = leggi('app/globals.css');
+assert.ok(css.includes('html,body{overscroll-behavior:none;touch-action:pan-y}'));
+assert.ok(css.includes('.tabella-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }'));
+assert.ok(css.includes('.selezione-settimana-barra') && css.includes('overscroll-behavior-x: contain'));
+assert.ok(leggi('components/VisualizzatorePdf.js').includes("overscrollBehaviorX: 'contain'"));
 // Tasti Indietro esistenti marcati, nessuna nuova navigazione
 for (const [file, attesi] of [
   ['app/cliente/page.js', 1],
