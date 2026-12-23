@@ -254,7 +254,7 @@ assert.ok(calcolatrice.includes('nome: nomeSpuntinoExtra(quantiExtra)'));
 assert.ok(calcolatrice.includes('eSpuntinoExtra(pasto.nome)'));
 assert.ok(calcolatrice.includes('onElimina={() => { setConfermaEliminaPasto(null); eliminaPasto(indicePasto); }}'));
 assert.ok(calcolatrice.includes('setRicerca(riallinea(ricerca));'));
-assert.ok(calcolatrice.includes('setGrammi(riallinea(grammi));'));
+assert.ok(!calcolatrice.includes('setGrammi'), 'nessun campo grammi ricerca da riallineare');
 const giornateSalvate = readFileSync(new URL('../components/GiornateSalvate.js', import.meta.url), 'utf8');
 assert.ok(giornateSalvate.includes('key={`${pasto.pasto}-${indicePasto}`}'), 'chiavi React distinte per extra omonimi');
 

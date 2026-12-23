@@ -24,6 +24,8 @@ assert.ok(componente.includes('RITARDO_AUTOSAVE_MS'), 'generazione/autosave 500 
 assert.ok(!componente.includes('Genera giornata'), 'tasto Genera eliminato');
 assert.ok(!componente.includes('TRASFERISCI'), 'trasferimento eliminato');
 assert.ok(componente.includes('AUTOMATICO') && componente.includes('MANUALE'), 'selettore modalità');
+assert.ok(componente.indexOf('aria-label="Modalità Generatore"') < componente.indexOf('MACRO DA SEGUIRE'), 'selettore sopra MACRO');
+assert.ok(componente.indexOf('MACRO DA SEGUIRE') < componente.indexOf('aria-label="Apri calendario completo"'), 'MACRO sopra calendario');
 assert.ok(componente.includes("fissato={modalita === 'automatico' && !!alimento.fissato}"), 'FIX visibili solo AUTOMATICO');
 assert.ok(componente.includes('FIX · fissato a mano'), 'badge FIX');
 assert.ok(componente.includes('>TOTALE GIORNATA</strong>') && componente.includes('>REPORT</button>'), 'totale giornata con REPORT');
@@ -33,6 +35,10 @@ assert.ok(basso.indexOf('+ Aggiungi pasto') < basso.indexOf('SALVA IN GIORNATE')
 assert.ok(basso.indexOf('SALVA IN GIORNATE') < basso.indexOf('SALVA IN DATA'), 'Salva affiancati sinistra/destra');
 assert.ok(basso.indexOf('SALVA IN DATA') < basso.indexOf('<GiornateSalvate'), 'Giornate salvate sotto Salva');
 assert.ok(!componente.includes('SALVA DIARIO'), 'giornata corrente autosalvata');
+assert.ok(!componente.includes('placeholder="g"'), 'campo grammi accanto alla ricerca eliminato');
+assert.ok(!componente.includes('const [grammi, setGrammi]'), 'stato grammi ricerca eliminato');
+assert.ok(componente.includes('{ ...alimento, grammi: 100 }'), 'MANUALE: alimento entra a 100 g');
+assert.ok(componente.includes('programmaGenerazione();'), 'AUTOMATICO: ricalcolo dopo inserimento');
 
 // FIX conservato nella normalizzazione diario (nascosto in
 // MANUALE, ricompare in AUTOMATICO), grammi manuali seguiti.
