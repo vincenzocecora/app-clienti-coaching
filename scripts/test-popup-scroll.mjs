@@ -9,7 +9,7 @@ assert.ok(hook.includes('window.scrollTo(x, y)'), 'posizione ripristinata');
 assert.ok(hook.includes("'[data-popup-centrale=\"1\"]'"), 'scorre solo interno pop-up centrale');
 assert.ok(hook.includes("addEventListener('keydown', fermaTasti"), 'tasti scroll bloccati fuori dal centrale');
 const css = leggi('app/globals.css');
-assert.ok(css.includes('[data-popup-centrale="1"] > * { max-height: calc(var(--altezza-viewport-visivo) - 36px); overflow-y: auto; overscroll-behavior: contain; }'), 'scroll solo interno riquadro centrale');
+assert.ok(css.includes('[data-popup-centrale="1"] > * { max-height: calc(100dvh - 36px); overflow-y: auto; overscroll-behavior: contain; }'), 'scroll solo interno riquadro centrale');
 
 assert.ok(!leggi('components/CalendarioCoach.js').includes('popupData'), 'calendario coach senza pop-up cambia data');
 for (const [file, uso] of [

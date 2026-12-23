@@ -46,7 +46,7 @@ for (const regola of [
   '.slide-mese-indietro { animation: slide-mese-indietro var(--movimento-mese) ease; }',
   'animation: avviso-entra var(--movimento-ritorno) ease;',
   '@keyframes avviso-entra { from { transform: translateY(-8px); } to { transform: translateY(0); } }',
-  '.timer-allenamento-popup { top: calc(env(safe-area-inset-top) + 6px + var(--spostamento-viewport-visivo)); transition: top var(--movimento-ritorno) ease; }',
+  '.timer-allenamento-popup { top: calc(env(safe-area-inset-top) + 6px); transition: top var(--movimento-ritorno) ease; }',
   '.timer-allenamento-finito { animation: timer-allenamento-flash var(--movimento-flash-timer) ease-in-out infinite; }',
 ]) {
   assert.ok(css.includes(regola), `regola scala: ${regola.slice(0, 60)}`);

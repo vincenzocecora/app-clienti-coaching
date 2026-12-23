@@ -5,7 +5,6 @@ import FooterContatti from '../components/FooterContatti';
 import TransizionePagina from '../components/TransizionePagina';
 import Offline from '../components/Offline';
 import AvvisiFissi from '../components/AvvisiFissi';
-import BarreBloccateTastiera from '../components/BarreBloccateTastiera';
 import { TimerAllenamentoPopup } from '../components/TimerAllenamento';
 
 export const metadata = {
@@ -20,7 +19,7 @@ export const metadata = {
   other: { 'format-detection': 'telephone=no, date=no, address=no, email=no' },
 };
 
-export const viewport = { width: 'device-width', initialScale: 1, maximumScale: 1, userScalable: false, themeColor: '#4d0000', viewportFit: 'cover', interactiveWidget: 'resizes-content' };
+export const viewport = { width: 'device-width', initialScale: 1, maximumScale: 1, userScalable: false, themeColor: '#4d0000', viewportFit: 'cover' };
 
 export default function RootLayout({ children }) {
   return (
@@ -30,7 +29,6 @@ export default function RootLayout({ children }) {
         <PullRefresh />
         <TransizionePagina />
         <Offline />
-        <BarreBloccateTastiera />
         <AvvisiFissi />
         <TimerAllenamentoPopup />
         <div className="striscia-superiore no-stampa" aria-hidden="true" />
