@@ -69,7 +69,17 @@ assert.match(viewer, /pagina - 1, pagina \+ 1/);
 assert.match(viewer, /slideAdattate\[srcPagina\(n\)\] \|\| srcPagina\(n\)/);
 assert.match(viewer, /versioneGeometria/);
 assert.match(viewer, /scrollSnapType: 'x mandatory'/);
-assert.match(viewer, /doppioTocco/);
+// Doppio tocco unico: niente click (arrivava anche dopo swipe e
+// trascinamento), solo tocco fermo rilasciato in fretta, secondo
+// tocco vicino e nello stesso contesto; pinch lo annulla.
+assert.doesNotMatch(viewer, /onClick|doppioTocco/);
+assert.match(viewer, /function fineTocco\(e, contesto, azione\)/);
+assert.match(viewer, /t\.spostato \|\| dita\.current\.size > 1 \|\| Date\.now\(\) - t\.ora > 350/);
+assert.match(viewer, /ora - prima\.ora <= 400 && Math\.hypot\(e\.clientX - prima\.x, e\.clientY - prima\.y\) <= 56/);
+assert.match(viewer, /> 12\) t\.spostato = true/);
+assert.match(viewer, /fineTocco\(e, `slide-\$\{i \+ 1\}`/);
+assert.match(viewer, /fineTocco\(e, 'zoom'/);
+assert.match(viewer, /centraInAttesa\.current = true; setScala\(1\.5\)/);
 assert.doesNotMatch(viewer, /rendiFondoSlideTrasparente/);
 
 console.log('test-info-slide-fondo OK');
