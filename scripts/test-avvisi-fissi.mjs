@@ -43,7 +43,6 @@ for (const [file, vietati] of [
   ['app/registrati/page.js', ['{errore && <div className="messaggio messaggio-errore">']],
   ['components/CalendarioCoach.js', ['const [errore, setErrore]']],
   ['components/PromemoriaPesoCoach.js', ['const [errore, setErrore]']],
-  ['components/CalcolatriceMacro.js', ['messaggioTrasferimento &&']],
 ]) {
   const testo = leggi(file);
   assert.ok(testo.includes("from '../../lib/avvisi'") || testo.includes("from '../lib/avvisi'"), `${file} usa lib/avvisi`);

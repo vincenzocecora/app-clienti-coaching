@@ -92,7 +92,7 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
 
   useEffect(() => {
     try {
-      const salvato = JSON.parse(window.sessionStorage.getItem(`calcolatrice-database:${chiaveStato}`) || window.sessionStorage.getItem(`calcolatrice-database:${window.location.pathname}`) || 'null');
+      const salvato = JSON.parse(window.sessionStorage.getItem(`generatore-unico-database:${chiaveStato}`) || window.sessionStorage.getItem(`calcolatrice-database:${chiaveStato}`) || window.sessionStorage.getItem(`calcolatrice-database:${window.location.pathname}`) || 'null');
       if (salvato && typeof salvato === 'object') {
         if (salvato.aperto === true) setAperto(true);
         if (typeof salvato.ricerca === 'string') setRicerca(salvato.ricerca);
@@ -104,7 +104,7 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
     if (!statoCaricato) return;
     try {
       window.sessionStorage.setItem(
-        `calcolatrice-database:${chiaveStato}`,
+        `generatore-unico-database:${chiaveStato}`,
         JSON.stringify({ aperto, ricerca }),
       );
     } catch { /* sessione non disponibile: Database resta in pagina */ }

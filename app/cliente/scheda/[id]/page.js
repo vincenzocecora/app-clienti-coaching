@@ -41,7 +41,7 @@ export default function SchedaCliente() {
   const [modificato, setModificato] = useState(false);
   const [bloccoScaduto, setBloccoScaduto] = useState(false);
   const baseUpdatedAtRef = useRef(null);
-  // Tutte le schede del cliente: il diario Calcolatrice è unico e
+  // Tutte le schede del cliente: il diario del Generatore unico è unico e
   // condiviso, la stessa copia va propagata a ogni programmazione.
   const schedeRef = useRef([]);
   // Tutte le programmazioni del cliente: servono per programma e
@@ -67,9 +67,9 @@ export default function SchedaCliente() {
   useEffect(() => {
     const sincronizzaSezione = () => {
       const nome = new URLSearchParams(window.location.search).get('sezione');
-      // Generatore, Calcolatrice e Consigli e Database sono unici in
+      // Generatore unico e Consigli e Database sono unici in
       // HOME (Alimentazione): i vecchi link dentro la scheda portano lì.
-      if (nome === 'generatore' || nome === 'calcolatrice' || nome === 'consigli') { router.replace(`/cliente?vista=${nome}`); return; }
+      if (nome === 'generatore' || nome === 'calcolatrice' || nome === 'consigli') { router.replace(`/cliente?vista=${nome === 'calcolatrice' ? 'generatore' : nome}`); return; }
       setSezione(['dati', 'macro', 'allenamento'].includes(nome) ? nome : null);
     };
     sincronizzaSezione();

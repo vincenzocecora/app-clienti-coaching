@@ -59,7 +59,7 @@ assert.match(css, /\.pagina-login \{[^}]*background-color: #4d0000; background-i
 assert.match(css, /\.home-trasparente>div>div:first-child\{[^}]*background-color:transparent!important;background-image:none!important/);
 assert.match(css, /\.home-trasparente>div>div:first-child button:not\(\[data-popup-centrale="1"\] \*,\.popup-centrale \*\)\{background:var\(--gradiente-bordeaux\)!important\}/);
 assert.match(leggi('app/cliente/page.js'), /className="home-trasparente"[^}]*backgroundColor: '#4d0000'/);
-for (const f of ['app/cliente/scheda/[id]/page.js', 'app/cliente/page.js', 'components/AlimentazioneUnica.js', 'components/CalcolatriceMacro.js', 'components/DatabaseAlimenti.js']) {
+for (const f of ['app/cliente/scheda/[id]/page.js', 'app/cliente/page.js', 'components/AlimentazioneUnica.js', 'components/GeneratoreUnico.js', 'components/DatabaseAlimenti.js']) {
   const codice = leggi(f);
   assert.equal(/position: 'sticky', top: 0/.test(codice) && !codice.includes("backgroundColor: '#4d0000'"), false, `${f}: barra sticky con colore pieno`);
 }
@@ -109,7 +109,7 @@ const barre = {
   'components/AlimentazioneUnica.js': 2,
   // A21: Report/Crea/Database usano OverlayPagina unico
   // (alimentazione-ui), che porta l'estensione una volta sola.
-  'components/CalcolatriceMacro.js': 0,
+  'components/GeneratoreUnico.js': 0,
   'components/DatabaseAlimenti.js': 0,
   'components/alimentazione-ui.js': 1,
   'app/coach/page.js': 0,

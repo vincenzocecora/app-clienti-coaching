@@ -2,7 +2,7 @@
 
 // Punto 12 — ricerche: UN solo campo in tutta l'app, vecchie
 // definizioni separate eliminate (pannello COACH, calendario COACH
-// aggiunta/associazione, pasto Generatore/Calcolatrice, Database
+// aggiunta/associazione, pasto Generatore unico, Database
 // alimenti). Formula unica «Cerca …» (nel calendario, dove il nome
 // si può anche scrivere a mano, «Cerca o scrivi nome…»): stessa
 // misura ovunque h31, font 13, bordo grigio di sistema #b4b4b4,

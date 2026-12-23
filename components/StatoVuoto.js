@@ -1,6 +1,6 @@
 // Punto 13 (audit 2026-12-23): stati vuoti con UN solo componente
 // in tutta l'app, vecchie misure separate eliminate (font 10 in
-// classe etichetta, 12 chat, 12,5 Calcolatrice, 13 Database/report/
+// classe etichetta, 12 chat, 12,5 Generatore unico, 13 Database/report/
 // programmazione precedente, nero HOME). Stessa misura e colore
 // ovunque: font 12, grigio di sistema #555, stessa riga e stesso
 // margine 4px sopra/sotto. Formula unica per elenco vuoto

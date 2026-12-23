@@ -2,11 +2,11 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formattaData, kcalDaMacro } from '../lib/scheda';
-import { mostraAvviso } from '../lib/avvisi';
+import { RITARDO_AUTOSAVE_MS } from '../lib/salvataggio-automatico';
+import { generaGiornata } from '../lib/generatore-giornata';
 import { MOVIMENTO_RITORNO_MS } from '../lib/movimenti';
 import Tendina from './Tendina';
 import {
-  ALIMENTI,
   aggiornaElencoAlimenti,
   cercaAlimenti,
   creaAlimentoPersonalizzato,
@@ -27,15 +27,14 @@ import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValor
 import ReportGenerale from './ReportGenerale';
 import { eSpuntinoExtra, nomeSpuntinoExtra, righeMacroSnapshot, snapshotTargetMacro, snapshotTargetValido } from '../lib/diario-condiviso';
 import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';
-import ConfermaCentrale from './ConfermaCentrale';
 import { ConfermaEliminaCentrale, ConfermaEliminaRiga } from './ConfermaEliminazione';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import {
   calcolaTotaliAlimenti,
-  convertiPastiCalcolatrice,
-  convertiPastiGeneratore,
+  convertiPastiDiario,
   normalizzaGiornataSalvata,
   normalizzaPastiDiario,
+  formattaScartoPreciso,
 } from '../lib/giornate-salvate';
 import {
   BORDO,
@@ -123,7 +122,7 @@ function BarraTarget({ etichetta, valore, target }) {
   );
 }
 
-export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati, onSalvaGiornata, onEliminaGiornata, onSalvaDiario, onRinominaGiornata }) {
+export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati, onSalvaGiornata, onEliminaGiornata, onSalvaDiario, onRinominaGiornata }) {
   const oggi = isoData(new Date());
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
   // Tendine pasti aperte/chiuse per giornata: restano come lasciate
@@ -146,8 +145,10 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const [creaAperto, setCreaAperto] = useState(false);
   const [reportAperto, setReportAperto] = useState(false);
   const [modoDiarioCorrente, setModoDiarioCorrente] = useState(null);
-  const [confermaTrasferimento, setConfermaTrasferimento] = useState(false);
-  const setMessaggioTrasferimento = ({ tipo, testo }) => mostraAvviso(testo, tipo);
+  // Apertura sempre MANUALE: l'automatico parte solo dal tasto.
+  const [modalita, setModalita] = useState('manuale');
+  const modalitaRef = useRef('manuale');
+  const timerGenerazioneRef = useRef(null);
   const [confermaEliminaCreati, setConfermaEliminaCreati] = useState(false);
   const [alimentoCreatoDaEliminare, setAlimentoCreatoDaEliminare] = useState(null);
   const [confermaEliminaPasto, setConfermaEliminaPasto] = useState(null);
@@ -157,7 +158,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   const [nuovoAlimento, setNuovoAlimento] = useState({ nome: '', c: '', p: '', g: '' });
   const [erroreCreazione, setErroreCreazione] = useState('');
 
-  // I dati della Calcolatrice restano sempre: il diario è unico per
+  // I dati del Generatore unico restano sempre: il diario è unico per
   // cliente e condiviso tra tutte le programmazioni; giornata
   // selezionata e alimenti temporanei (web/barcode usati senza
   // salvare) restano in locale sul dispositivo con chiave del
@@ -172,10 +173,11 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
   useEffettoLayout(() => {
     try {
       const chiaveVecchia = `calcolatrice-stato:${window.location.pathname}`;
-      const grezzo = window.localStorage.getItem(`calcolatrice-stato:${chiaveStato}`)
+      const grezzo = window.localStorage.getItem(`generatore-unico-stato:${chiaveStato}`)
+        || window.localStorage.getItem(`generatore-unico-stato:${chiaveStato}`)
         || window.localStorage.getItem(chiaveVecchia);
       const salvato = JSON.parse(grezzo || 'null');
-      if (chiaveCondivisa && grezzo && !window.localStorage.getItem(`calcolatrice-stato:${chiaveStato}`)) {
+      if (chiaveCondivisa && grezzo && !window.localStorage.getItem(`generatore-unico-stato:${chiaveStato}`)) {
         window.localStorage.removeItem(chiaveVecchia);
       }
       if (salvato && typeof salvato === 'object') {
@@ -192,6 +194,31 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
           setApertiPerGiorno(puliti);
         }
       }
+      // Migrazione dal vecchio Generatore separato: se oggi è
+      // vuoto, la giornata generata non ancora nel diario entra
+      // nella giornata corrente (FIX compresi); mai sovrascrivere
+      // un diario già compilato. Temporanei conservati.
+      try {
+        const vecchio = JSON.parse(window.localStorage.getItem(`generatore-stato:${chiaveStato}`)
+          || window.localStorage.getItem(`generatore-stato:${window.location.pathname}`) || 'null');
+        if (Array.isArray(vecchio?.temporanei) && vecchio.temporanei.length) {
+          setTemporanei((prec) => [...new Map([...prec, ...vecchio.temporanei].filter((a) => a && a.nome).map((a) => [a.nome.toLowerCase(), a])).values()]);
+        }
+        const generatiVecchi = vecchio?.risultato?.generati;
+        const oggiVuoto = !(diario[oggi]?.pasti || []).some((pasto) => (pasto.alimenti || []).length);
+        if (oggiVuoto && Array.isArray(generatiVecchi) && generatiVecchi.length) {
+          const nomiPasto = { Colazione: 'COLAZIONE', Spuntino: 'SPUNTINO', Pranzo: 'PRANZO', Cena: 'CENA' };
+          const pastiMigrati = pastiVuoti().map((pasto) => ({
+            ...pasto,
+            alimenti: generatiVecchi.filter((a) => nomiPasto[a.pasto] === pasto.nome),
+          }));
+          onChange({ ...diario, [oggi]: { rigaNome: '', pasti: pastiMigrati } });
+        }
+        if (vecchio) {
+          window.localStorage.removeItem(`generatore-stato:${chiaveStato}`);
+          window.localStorage.removeItem(`generatore-stato:${window.location.pathname}`);
+        }
+      } catch { /* vecchio stato illeggibile: diario intatto */ }
     } catch { /* stato locale illeggibile: si riparte da oggi */ }
     setStatoCaricato(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -200,7 +227,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     if (!statoCaricato) return;
     try {
       window.localStorage.setItem(
-        `calcolatrice-stato:${chiaveStato}`,
+        `generatore-unico-stato:${chiaveStato}`,
         JSON.stringify({ dataSelezionata, temporanei, apertiPerGiorno }),
       );
     } catch { /* spazio locale pieno o non disponibile: i dati restano in pagina */ }
@@ -248,8 +275,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     (nome) => tuttiAlimenti.find((a) => a.nome.toLowerCase() === String(nome || '').toLowerCase()),
   );
 
-  // Giornata corrente unica per SALVA IN GIORNATE e SALVA DIARIO
-  // SU DATA: stesso schema del Generatore, nessuna costruzione doppia.
+  // Giornata corrente unica per SALVA IN GIORNATE e SALVA IN DATA: stesso schema del Generatore, nessuna costruzione doppia.
   const giornataCorrente = () => normalizzaGiornataSalvata({
     titolo: nomeRigaGiorno,
     riga: nomeRigaGiorno,
@@ -279,8 +305,83 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     });
   };
 
+  const pastiRef = useRef(pasti);
+  pastiRef.current = pasti;
+  const targetRef = useRef(target);
+  targetRef.current = target;
+  const rigaNomeRef = useRef(riga.nome || '');
+  rigaNomeRef.current = riga.nome || '';
+  const salvaGiornoRef = useRef(salvaGiorno);
+  salvaGiornoRef.current = salvaGiorno;
+
+  // AUTOMATICO: generazione dopo 500 ms dall'ultima modifica
+  // (stesso ritardo dell'autosave). MANUALE è manuale al 100%:
+  // nessuna generazione, FIX nascosti ma conservati nella
+  // giornata, grammature dell'ultima generazione mantenute.
+  const programmaGenerazione = () => {
+    if (modalitaRef.current !== 'automatico') return;
+    if (timerGenerazioneRef.current) clearTimeout(timerGenerazioneRef.current);
+    timerGenerazioneRef.current = setTimeout(() => {
+      timerGenerazioneRef.current = null;
+      if (modalitaRef.current !== 'automatico') return;
+      const pastiCorrenti = pastiRef.current;
+      if (!pastiCorrenti.some((pasto) => (pasto.alimenti || []).length)) return;
+      const perPasto = {};
+      pastiCorrenti.forEach((pasto) => {
+        perPasto[pasto.nome] = (pasto.alimenti || []).map((alimento) => ({
+          ...arricchisciAlimento(alimento),
+          grammi: Math.max(0, parseFloat(String(alimento.grammi).replace(',', '.')) || 0),
+          fissato: !!alimento.fissato,
+          grammiFissati: alimento.fissato ? Math.max(0, parseFloat(String(alimento.grammi).replace(',', '.')) || 0) : null,
+        }));
+      });
+      const generati = generaGiornata(perPasto, targetRef.current);
+      const contatori = {};
+      const nuoviPasti = pastiCorrenti.map((pasto) => ({
+        ...pasto,
+        alimenti: (pasto.alimenti || []).map((alimento) => {
+          const indice = contatori[pasto.nome] || 0;
+          contatori[pasto.nome] = indice + 1;
+          const generato = generati.filter((a) => a.pasto === pasto.nome)[indice];
+          return generato
+            ? { ...alimento, grammi: generato.grammi, fissato: generato.fissato, grammiFissati: generato.grammiFissati }
+            : alimento;
+        }),
+      }));
+      salvaGiornoRef.current(nuoviPasti, rigaNomeRef.current);
+    }, RITARDO_AUTOSAVE_MS);
+  };
+  useEffect(() => () => {
+    if (timerGenerazioneRef.current) clearTimeout(timerGenerazioneRef.current);
+  }, []);
+  // Cambio data in AUTOMATICO: stessa modalità su passato, oggi e
+  // futuro, la giornata scelta viene rigenerata dopo 500 ms.
+  useEffect(() => {
+    if (statoCaricato) programmaGenerazione();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataSelezionata]);
+  const cambiaModalita = (nuova) => {
+    modalitaRef.current = nuova;
+    setModalita(nuova);
+    if (nuova === 'automatico') programmaGenerazione();
+    else if (timerGenerazioneRef.current) {
+      clearTimeout(timerGenerazioneRef.current);
+      timerGenerazioneRef.current = null;
+    }
+  };
+  const annullaFissaggio = (indicePasto, indiceAlimento) => {
+    const nuoviPasti = pasti.map((pasto, i) => i === indicePasto
+      ? { ...pasto, alimenti: (pasto.alimenti || []).map((alimento, j) => (j === indiceAlimento ? { ...alimento, fissato: false, grammiFissati: null } : alimento)) }
+      : pasto);
+    salvaGiorno(nuoviPasti);
+    programmaGenerazione();
+  };
+
   const selezionaRiga = (indice) => {
+    // MANUALE: cambia solo il target, mai le grammature.
+    // AUTOMATICO: rigenera sulla nuova riga dopo 500 ms.
     salvaGiorno(pasti, righe[indice]?.nome || '');
+    programmaGenerazione();
   };
 
   const aggiungiPasto = () => {
@@ -290,6 +391,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     const nuoviPasti = [...pasti, { nome: nomeSpuntinoExtra(quantiExtra), alimenti: [] }];
     setAperti({ ...aperti, [nuoviPasti.length - 1]: true });
     salvaGiorno(nuoviPasti);
+    programmaGenerazione();
   };
 
   const eliminaPasto = (indice) => {
@@ -309,6 +411,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
     setGrammi(riallinea(grammi));
     setCodiceAperto(riallinea(codiceAperto));
     salvaGiorno(pasti.filter((_, i) => i !== indice));
+    programmaGenerazione();
   };
 
   // Clic sull'alimento (ricerca, elenco +, web o barcode): entra
@@ -324,6 +427,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       ? { ...pasto, alimenti: [...(pasto.alimenti || []), { ...alimento, grammi: quantita }] }
       : pasto);
     salvaGiorno(nuoviPasti);
+    programmaGenerazione();
     setRicerca({ ...ricerca, [indicePasto]: '' });
     setGrammi({ ...grammi, [indicePasto]: '' });
   };
@@ -339,18 +443,32 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
       ? { ...pasto, alimenti: (pasto.alimenti || []).filter((_, j) => j !== indiceAlimento) }
       : pasto);
     salvaGiorno(nuoviPasti);
+    programmaGenerazione();
   };
 
   const aggiornaGrammi = (indicePasto, indiceAlimento, valore) => {
     const nuoviPasti = pasti.map((pasto, i) => i === indicePasto
       ? {
           ...pasto,
-          alimenti: (pasto.alimenti || []).map((alimento, j) => j === indiceAlimento
-            ? { ...alimento, grammi: valore }
-            : alimento),
+          alimenti: (pasto.alimenti || []).map((alimento, j) => {
+            if (j !== indiceAlimento) return alimento;
+            const numeroGrammi = parseFloat(String(valore).replace(',', '.'));
+            const valido = Number.isFinite(numeroGrammi) && numeroGrammi >= 0;
+            // AUTOMATICO: correggere i grammi fissa l'alimento.
+            // MANUALE: FIX nascosto segue i grammi correnti, così
+            // tornando in AUTOMATICO ricompare senza annullare la
+            // modifica manuale.
+            if (modalitaRef.current === 'automatico' && valido) {
+              return { ...alimento, grammi: valore, fissato: true, grammiFissati: numeroGrammi };
+            }
+            return alimento.fissato && valido
+              ? { ...alimento, grammi: valore, grammiFissati: numeroGrammi }
+              : { ...alimento, grammi: valore };
+          }),
         }
       : pasto);
     salvaGiorno(nuoviPasti, riga.nome || '', { unisciDuplicati: false });
+    programmaGenerazione();
   };
 
   const numero = (v) => Math.max(0, parseFloat(String(v).replace(',', '.')) || 0);
@@ -382,74 +500,18 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
 
   const eliminaTuttiAlimentiCreati = () => setConfermaEliminaCreati(true);
 
-  // TRASFERISCI GENERATORE: selezione alimenti e giornata con le
-  // grammature della Calcolatrice diventano lo stato del Generatore
-  // (chiave per cliente, stessa del Generatore), sovrascrivendo il
-  // precedente. Snapshot e grammature esatti, alimenti fissati.
-  // Esito sempre mostrato: successo o errore, mai in silenzio.
-  const trasferisciAlGeneratore = () => {
-    const { scelti, generati } = convertiPastiGeneratore(
-      { riga: nomeRigaGiorno, target, pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })) },
-      risolviAlimento,
-    );
-    if (!generati.length) {
-      setMessaggioTrasferimento({ tipo: 'errore', testo: 'Giornata non trasferita. Nessun alimento da trasferire: la giornata è vuota.' });
-      return;
-    }
-    const noti = new Set([...ALIMENTI, ...alimentiPersonalizzati].map((a) => a.nome.toLowerCase()));
-    const temporaneiGeneratore = [];
-    generati.forEach((alimento) => {
-      if (noti.has(alimento.nome.toLowerCase())) return;
-      if (temporaneiGeneratore.some((t) => t.nome.toLowerCase() === alimento.nome.toLowerCase())) return;
-      const { grammi: _grammi, id: _id, pasto: _pasto, fissato: _fissato, grammiFissati: _grammiFissati, ...snapshot } = alimento;
-      temporaneiGeneratore.push(snapshot);
-    });
-    const generatiArricchiti = generati.map((a) => arricchisciAlimento(a));
-    const righeGeneratore = (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi);
-    const indiceRiga = righeGeneratore.findIndex((r) => r.nome && r.nome === nomeRigaGiorno);
-    const chiaveGeneratore = chiaveCondivisa
-      ? `generatore-stato:cliente:${chiaveCondivisa}`
-      : `generatore-stato:${window.location.pathname}`;
-    const chiaveVecchia = `generatore-stato:${window.location.pathname}`;
-    let personalizzato = { nome: '', c: '', p: '', g: '' };
-    try {
-      const precedente = JSON.parse(
-        window.localStorage.getItem(chiaveGeneratore)
-        || window.localStorage.getItem(chiaveVecchia)
-        || 'null',
-      );
-      if (precedente?.personalizzato) personalizzato = { ...personalizzato, ...precedente.personalizzato };
-      window.localStorage.setItem(
-        chiaveGeneratore,
-        JSON.stringify({
-          rigaIdx: indiceRiga >= 0 ? indiceRiga : 0,
-          scelti,
-          risultato: { generati: generatiArricchiti, totali: calcolaTotaliAlimenti(generatiArricchiti) },
-          temporanei: temporaneiGeneratore,
-          personalizzato,
-        }),
-      );
-      if (chiaveVecchia !== chiaveGeneratore) window.localStorage.removeItem(chiaveVecchia);
-      // Verifica di rilettura: il successo si annuncia solo se lo
-      // stato è davvero salvato sul dispositivo.
-      const riletto = JSON.parse(window.localStorage.getItem(chiaveGeneratore) || 'null');
-      if (!riletto?.risultato?.generati?.length) throw new Error('stato non salvato');
-      setMessaggioTrasferimento({ tipo: 'successo', testo: 'Giornata trasferita nel Generatore. Apri il Generatore alimentare per modificarla.' });
-    } catch {
-      setMessaggioTrasferimento({ tipo: 'errore', testo: 'Trasferimento non riuscito. Riprova.' });
-    }
-  };
-
-  // MOD su una giornata salvata: la carica in modifica nella
-  // Calcolatrice, sovrascrivendo la giornata selezionata nel
+  // MOD su una giornata salvata: la carica in modifica nel
+  // Generatore unico (MANUALE, grammature salvate intatte), sovrascrivendo la giornata selezionata nel
   // diario. Snapshot esatti della giornata salvata (mai sostituiti
   // dai valori correnti del database), extra conservati col loro
   // nome.
   const apriInModifica = (giornata) => {
-    const nuoviPasti = convertiPastiCalcolatrice(giornata, risolviAlimento)
+    const nuoviPasti = convertiPastiDiario(giornata, risolviAlimento)
       .map((pasto) => ({ nome: pasto.nome, alimenti: pasto.alimenti.map((a) => arricchisciAlimento(a)) }));
     // Riga macro collegata (non il titolo rinominato).
     const rigaSalvata = righe.some((r) => r.nome && r.nome === giornata.riga) ? giornata.riga : (riga.nome || '');
+    modalitaRef.current = 'manuale';
+    setModalita('manuale');
     salvaGiorno(nuoviPasti, rigaSalvata);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -586,7 +648,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
 
   return (
     <div>
-      <SezioneAlimentazione titolo="CALCOLATRICE MACRO">
+      <SezioneAlimentazione titolo="GENERATORE MACRO">
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
             <FrecciaNavigazione direzione="precedente" ariaLabel="Settimana precedente" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, -7)))} />
             <button type="button" onClick={apriCalendario} aria-expanded={calendarioAperto} aria-label="Apri calendario completo" style={{ flex: 1, textAlign: 'center', fontWeight: 700, fontSize: 12.5, color: BORDEAUX, textTransform: 'capitalize', background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>{meseAnno} ▾</button>
@@ -632,6 +694,30 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
             })}
           </div>
 
+          <div role="group" aria-label="Modalità Generatore" style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+            {[['automatico', 'AUTOMATICO'], ['manuale', 'MANUALE']].map(([valore, etichetta]) => (
+              <button
+                key={valore}
+                type="button"
+                data-bounce="1"
+                aria-pressed={modalita === valore}
+                onClick={() => cambiaModalita(valore)}
+                style={{
+                  flex: 1,
+                  minHeight: 34,
+                  borderRadius: 8,
+                  border: `2px solid ${BORDEAUX}`,
+                  background: modalita === valore ? GRADIENTE : '#fff',
+                  color: modalita === valore ? '#fff' : BORDEAUX,
+                  fontWeight: 800,
+                  fontSize: 12,
+                  cursor: 'pointer',
+                }}
+              >
+                {etichetta}
+              </button>
+            ))}
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '13px 0 6px' }}>
             <div style={{ fontWeight: 700, fontSize: 13 }}>MACRO DA SEGUIRE</div>
             <button
@@ -701,6 +787,11 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
               <BarraTarget etichetta="PROTEINE" valore={totaleGiornata.p} target={target.p} />
               <BarraTarget etichetta="GRASSI" valore={totaleGiornata.g} target={target.g} />
             </div>
+            {modalita === 'automatico' && (
+              <div style={{ color: GRIGIO_MEDIO, fontSize: 11, marginTop: 5 }}>
+                Scarto: K{formattaScartoPreciso(totaleGiornata.kcal - target.kcal)}{'  '}C{formattaScartoPreciso(totaleGiornata.c - target.c)}{'  '}P{formattaScartoPreciso(totaleGiornata.p - target.p)}{'  '}G{formattaScartoPreciso(totaleGiornata.g - target.g)}
+              </div>
+            )}
           </>
         )}
       </BoxTotali>
@@ -733,11 +824,15 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
                     key={alimento.id || indiceAlimento}
                     nome={alimento.nome}
                     creato={nomiCreati.has(alimento.nome.toLowerCase())}
+                    fissato={modalita === 'automatico' && !!alimento.fissato}
+                    sottoNome={modalita === 'automatico' && alimento.fissato ? <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: BORDEAUX }}>FIX · fissato a mano</span> : null}
                     valori={testoValori(calcolaTotaliAlimenti([alimento]))}
                     onElimina={() => eliminaAlimento(indicePasto, indiceAlimento)}
+                    onDestra={modalita === 'automatico' && alimento.fissato ? () => annullaFissaggio(indicePasto, indiceAlimento) : undefined}
                     grammi={(
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
                         <CampoGrammi
+                          fissato={modalita === 'automatico' && !!alimento.fissato}
                           value={testoCampoNumero(alimento.grammi)}
                           onFocus={selezionaGrammatura}
                           onClick={selezionaGrammatura}
@@ -817,8 +912,7 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
 
       <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
         {onSalvaGiornata && <BtnAzione data-bounce="1" onClick={() => onSalvaGiornata(giornataCorrente())} style={{ flex: 1, minWidth: 0 }}>SALVA IN GIORNATE</BtnAzione>}
-        {onSalvaDiario && <BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1 }} onClick={() => setModoDiarioCorrente('DATA')}>SALVA DIARIO<br />SU DATA</BtnAzione>}
-        <BtnAzione variante="trasparente" data-bounce="1" onClick={() => setConfermaTrasferimento(true)} style={{ flex: 1, minWidth: 0 }}>TRASFERISCI<br />GENERATORE</BtnAzione>
+        {onSalvaDiario && <BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1, minWidth: 0 }} onClick={() => setModoDiarioCorrente('DATA')}>SALVA IN DATA</BtnAzione>}
       </div>
       <GiornateSalvate
         giornate={dati.giornateAlimentari || []}
@@ -838,14 +932,6 @@ export default function CalcolatriceMacro({ dati, schedeCliente, chiaveCondivisa
         />
       )}
 
-      {confermaTrasferimento && (
-        <ConfermaCentrale
-          titolo="Trasferire nel Generatore?"
-          sottotitolo="Le selezioni presenti nel generatore verranno sovrascritte."
-          onAnnulla={() => setConfermaTrasferimento(false)}
-          onConferma={() => { setConfermaTrasferimento(false); trasferisciAlGeneratore(); }}
-        />
-      )}
       {confermaEliminaCreati && (
         <ConfermaEliminaCentrale
           titolo="Eliminare tutti gli alimenti creati?"

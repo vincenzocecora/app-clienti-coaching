@@ -27,8 +27,7 @@ import {
   programmazioneScadutaCliente,
   senzaProgrammazioneCliente,
 } from '../lib/alimentazione-unica';
-import GeneratoreAlimentare from './GeneratoreAlimentare';
-import CalcolatriceMacro from './CalcolatriceMacro';
+import GeneratoreUnico from './GeneratoreUnico';
 import ConsigliDatabase from './ConsigliDatabase';
 import FiligranaLogo from './FiligranaLogo';
 import PulsanteRefresh from './PulsanteRefresh';
@@ -47,8 +46,8 @@ const isoOggi = () => {
 // Card Alimentazione nella HOME, stessi colori di Programmazioni:
 // testata su fondo bordeaux con bordo bianco, titolo bianco e logo
 // in rilievo a destra; sotto, riquadro bianco/argento a menu
-// tendina con tasti GENERATORE MACRO/CALCOLATRICE MACRO/DIARIO/
-// CONSIGLI E DATABASE e target macro della programmazione
+// tendina con tasti GENERATORE MACRO/CONSIGLI E DATABASE
+// e target macro della programmazione
 // attiva oggi. A tendina chiusa resta solo la
 // testata bordeaux, come Programmazioni.
 export function CardAlimentazioneHome({ schede, onApri }) {
@@ -88,14 +87,13 @@ export function CardAlimentazioneHome({ schede, onApri }) {
       <button type="button" className="testata-alimentazione" aria-expanded={aperto} onClick={() => setAperto(!aperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
         <span className="titolo-alimentazione testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{aperto ? '▾' : '▸'} Alimentazione</span><span aria-hidden="true" className="logo-alimentazione-rilievo" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><circle cx="32" cy="32" r="27" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 14v12M17 14v8a5 5 0 0 0 10 0v-8M22 26v24" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M42 14c4 5 4 12 0 17v19M42 14v36" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
         <div className="didascalia-alimentazione" style={{ fontSize: 12, marginTop: 2 }}>
-          Generatore e calcolatrice per i macronutrienti attuali, diario alimentare con storico e database
+          Generatore per i macronutrienti attuali, diario alimentare con storico e database
         </div>
       </button>
       <Tendina aperto={aperto}>
         <div className="contenuto-alimentazione" style={{ margin: '0 14px 14px', borderRadius: 12, padding: 10 }}>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={bloccatiMacro} onClick={() => onApri('generatore')} style={tastoMacro}><span className="testo-tasto-alimentazione">GENERATORE<br />MACRO</span></button>
-            <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={bloccatiMacro} onClick={() => onApri('calcolatrice')} style={tastoMacro}><span className="testo-tasto-alimentazione">CALCOLATRICE<br />MACRO/DIARIO</span></button>
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('consigli')} style={tastoConsigli}><span className="testo-tasto-alimentazione">CONSIGLI E<br />DATABASE</span></button>
           </div>
           <div className="target-alimentazione" style={{ marginTop: 10, borderRadius: 8, padding: '10px 12px', position: 'relative', overflow: 'hidden', textAlign: 'center' }}>
@@ -110,7 +108,7 @@ export function CardAlimentazioneHome({ schede, onApri }) {
               TARGET MACRO
             </div>
             {senzaProgrammazione
-              ? <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>Nessuna programmazione: Generatore e Calcolatrice saranno disponibili quando il coach ti preparerà la programmazione.</StatoVuoto>
+              ? <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>Nessuna programmazione: il Generatore sarà disponibile quando il coach ti preparerà la programmazione.</StatoVuoto>
               : righe.length === 0 && <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>Nessuna riga macro: chiedi al coach di inserirla.</StatoVuoto>}
             {righe.map((r, i) => (
               <div key={i} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, rowGap: 2, fontSize: 12.5, marginTop: 4, position: 'relative', zIndex: 1 }}>
@@ -133,14 +131,14 @@ export function CardAlimentazioneHome({ schede, onApri }) {
   );
 }
 
-// Sezione Alimentazione unica aperta dalla HOME: Generatore,
-// Calcolatrice oppure Consigli e Database, una sola copia per cliente. Diario, giornate
+// Sezione Alimentazione unica aperta dalla HOME: Generatore
+// unico AUTOMATICO/MANUALE oppure Consigli e Database. Diario, giornate
 // salvate e alimenti creati sono le copie canoniche uniche; ogni
 // modifica alza la revisione e viene propagata a tutte le
 // programmazioni (Cestino incluso) scrivendo solo le parti
 // condivise, senza toccare il resto delle schede. Target macro:
-// programmazione attiva nella data (oggi Generatore, data
-// selezionata Calcolatrice con snapshot per periodo).
+// programmazione attiva nella data selezionata, con snapshot
+// per periodo.
 export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, onSchedeAggiornate }) {
   const oggi = isoOggi();
   const iniziale = useMemo(() => datiAlimentazioneUnica(schede, oggi), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -348,8 +346,9 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
       giornateAlimentariMeta: nuovaMetaGiornateSalvate(base.giornateAlimentariMeta),
     });
   };
-  // Salvataggio manuale (Generatore/Calcolatrice, eccezione
-  // dichiarata punto 7): avviso di conferma dopo il tocco.
+  // Salvataggio in Giornate salvate / in data: avviso di
+  // conferma dopo il tocco. La giornata corrente invece si
+  // salva da sola nel diario (autosave 500 ms).
   const salvaGiornataSalvata = (giornata) => {
     aggiornaGiornateSalvate([...(datiRef.current.giornateAlimentari || []), giornata]);
     mostraAvviso('Giornata salvata in Giornate salvate.', 'ok');
@@ -379,8 +378,8 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
     onChiudi();
   };
 
-  // Senza programmazione Generatore e Calcolatrice non si aprono,
-  // nemmeno da URL diretto ?vista=generatore|calcolatrice o dai
+  // Senza programmazione il Generatore non si apre,
+  // nemmeno da URL diretto ?vista=generatore o dai
   // vecchi link dentro la scheda: solo l'avviso e Indietro.
   // Consigli e Database restano aperti (non dipendono da una
   // programmazione).
@@ -396,7 +395,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
         <div style={{ maxWidth: 420, margin: '0 auto', padding: '36px 18px 24px', position: 'relative', textAlign: 'center' }}>
           <h1 style={{ color: '#4d0000', fontSize: 24, lineHeight: 1.2, margin: '0 0 18px' }}>NESSUNA<br />PROGRAMMAZIONE</h1>
           <p style={{ fontSize: 16, lineHeight: 1.55, color: '#1c1c1c', margin: 0 }}>
-            Generatore e Calcolatrice saranno disponibili quando il coach ti preparerà la programmazione.
+            Il Generatore sarà disponibile quando il coach ti preparerà la programmazione.
           </p>
         </div>
       </div>
@@ -419,16 +418,11 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
               {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
               {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#555', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
             </div>
-            {sezione === 'generatore' && (
-              <button type="button" data-bounce="1" onClick={() => window.dispatchEvent(new Event('generatore-reset'))} style={{ background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Reset</button>
-            )}
           </div>
         )}
         {sezione === 'generatore'
-          ? <GeneratoreAlimentare dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} />
-          : sezione === 'calcolatrice'
-            ? <CalcolatriceMacro dati={dati} schedeCliente={schedeRef.current} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} />
-            : <ConsigliDatabase dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} />}
+          ? <GeneratoreUnico dati={dati} schedeCliente={schedeRef.current} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} />
+          : <ConsigliDatabase dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} />}
       </div>
     </div>
   );

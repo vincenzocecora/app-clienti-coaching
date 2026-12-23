@@ -96,7 +96,7 @@ textarea.dosaggio-integrazione-editor { flex: 1 1 0; min-width: 0; width: auto; 
 .griglia-cliente-data-editor input, .griglia-cliente-data-editor textarea { font-size: 12.5px; line-height: 1.35; height: 30px; min-height: 30px; padding: 3px 6px; min-width: 0; width: 100%; max-width: 100%; overflow: hidden; }
 .griglia-cliente-data-editor input[type="date"] { -webkit-appearance: none; appearance: none; }
 /* Effetto slide al cambio mese (calendario coach e calendario
-   storico Calcolatrice): il mese nuovo entra dal lato verso cui
+   storico Generatore unico): il mese nuovo entra dal lato verso cui
    si sta andando, sia con lo swipe col dito sia coi tasti ‹ ›. */
 @keyframes slide-mese-avanti { from { transform: translateX(48px); opacity: .35; } to { transform: translateX(0); opacity: 1; } }
 @keyframes slide-mese-indietro { from { transform: translateX(-48px); opacity: .35; } to { transform: translateX(0); opacity: 1; } }
@@ -668,7 +668,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    campo pagina 44/16, campo app 31/13, Kg/Rep 26/11. Padding:
    HOME 14, sezione 8, shell 20. Scoping per classe, mai .btn
    globale per le altezze cliente (colpirebbe il coach). */
-/* Calendario diario (Generatore/Calcolatrice): tasti mese/giorno
+/* Calendario diario (Generatore unico): tasti mese/giorno
    con i valori finali di prima, classi autonome fuori dallo
    stile conferma. Da migrare insieme ai loro pop-up. */
 .btn.calendario-giorno { border-radius: 10px; font-size: 15px; font-weight: 800; padding: 11px 8px; }

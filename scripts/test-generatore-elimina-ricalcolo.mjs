@@ -71,13 +71,11 @@ assert.equal(trova(dopo.generati, 'Cena', 'Olio EVO').grammiFissati, 13.5);
 const ultimo = [{ ...alimento('Riso (crudo)', 365, 80, 7, 0.7), pasto: 'Pranzo', grammi: 100, fissato: false, grammiFissati: null }];
 assert.equal(eliminaAlimentoGenerato(ultimo, 'Pranzo', 'Riso (crudo)', target), null);
 
-// Componente: selezione in alto e lista generata usano lo stesso
-// percorso di eliminazione con ricalcolo immediato.
-const componente = readFileSync(new URL('../components/GeneratoreAlimentare.js', import.meta.url), 'utf8');
-assert.match(componente, /eliminaAlimentoGenerato\(risultato\.generati, pasto, nome, target\)/);
-assert.match(componente, /\[pasto\]: scelti\[pasto\]\.filter\(\(n\) => n !== nome\)/);
-assert.match(componente, /const rimuoviGenerato = \(pasto, nome\) => rimuovi\(pasto, nome\);/);
-assert.match(componente, /onElimina=\{\(\) => rimuoviGenerato\(pasto, a\.nome\)\}/);
-assert.match(componente, /onElimina=\{\(\) => rimuovi\(pasto, nome\)\}/);
+// Componente unico: eliminazione salva subito e in AUTOMATICO
+// programma la rigenerazione dopo 500 ms.
+const componente = readFileSync(new URL('../components/GeneratoreUnico.js', import.meta.url), 'utf8');
+assert.match(componente, /const eliminaAlimento = \(indicePasto, indiceAlimento\)/);
+assert.match(componente, /onElimina=\{\(\) => eliminaAlimento\(indicePasto, indiceAlimento\)\}/);
+assert.ok(componente.includes('RITARDO_AUTOSAVE_MS'), 'generazione dopo 500 ms');
 
 console.log('test-generatore-elimina-ricalcolo: ok');

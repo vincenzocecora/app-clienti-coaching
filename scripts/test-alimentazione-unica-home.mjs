@@ -17,7 +17,7 @@ const scheda = leggi('app/cliente/scheda/[id]/page.js');
 const componente = leggi('components/AlimentazioneUnica.js');
 const consigli = leggi('components/ConsigliDatabase.js');
 const databaseAlimenti = leggi('components/DatabaseAlimenti.js');
-const generatore = leggi('components/GeneratoreAlimentare.js');
+const generatore = leggi('components/GeneratoreUnico.js');
 const alimentazioneUi = leggi('components/alimentazione-ui.js');
 const css = leggi('app/globals.css');
 const info = leggi('app/info/page.js');
@@ -82,9 +82,10 @@ assert.ok(
   && home.indexOf('<CardAlimentazioneHome') < home.indexOf("apriVista('peso')"),
   'card tra Programmazioni e Andamento peso',
 );
-assert.ok(home.includes("vista === 'generatore' || vista === 'calcolatrice' || vista === 'consigli'"), 'vista unica Alimentazione');
-assert.ok(home.includes("['peso', 'generatore', 'calcolatrice', 'consigli']"), 'vista Consigli e Database nell\'indirizzo');
-assert.ok(componente.includes('Generatore e calcolatrice per i macronutrienti attuali, diario alimentare con storico e database'), 'didascalia Alimentazione esatta');
+assert.ok(home.includes("vista === 'generatore' || vista === 'consigli'"), 'vista unica Alimentazione');
+assert.ok(home.includes("vistaUrl === 'calcolatrice' ? 'generatore'"), 'vecchio link Calcolatrice -> Generatore unico');
+assert.ok(home.includes("['peso', 'generatore', 'consigli']"), 'vista Consigli e Database nell\'indirizzo');
+assert.ok(componente.includes('Generatore per i macronutrienti attuali, diario alimentare con storico e database'), 'didascalia Alimentazione esatta');
 assert.ok(!componente.includes('Generatore e Calcolatrice unici, fuori dalle programmazioni'), 'vecchia didascalia Alimentazione rimossa');
 assert.ok(!componente.includes('diario alimentare con storico e database alimenti'), 'alimenti finale rimosso dalla didascalia Alimentazione');
 assert.ok(componente.includes('className="titolo-target-alimentazione"') && componente.includes('TARGET MACRO'), 'titolo target macro in card');
@@ -122,7 +123,7 @@ assert.equal((componente.match(/lettera-bordo-bianco-esterno/g) || []).length, 5
 assert.ok(componente.includes('filigrana-loghi-target-alimentazione') && componente.includes('logo-target-motore') && componente.includes('logo-target-calendario') && componente.includes('logo-target-calcolatrice') && componente.includes('logo-target-fogli') && componente.includes('logo-target-monitor'), 'filigrana loghi esatti dietro TARGET');
 assert.ok(componente.includes("textAlign: 'center'") && componente.includes("justifyContent: 'center'"), 'scritte TARGET centrate');
 assert.ok(css.includes('.valore-macro-target-alimentazione{color:#fff!important;font-weight:400!important}'), 'grammature bianche non grassetto');
-assert.ok(componente.includes('<span className="testo-tasto-alimentazione">GENERATORE<br />MACRO</span>') && componente.includes('<span className="testo-tasto-alimentazione">CALCOLATRICE<br />MACRO/DIARIO</span>') && componente.includes('<span className="testo-tasto-alimentazione">CONSIGLI E<br />DATABASE</span>'), 'tre tasti Alimentazione su due righe');
+assert.ok(componente.includes('<span className="testo-tasto-alimentazione">GENERATORE<br />MACRO</span>') && !componente.includes('CALCOLATRICE<br />MACRO/DIARIO') && componente.includes('<span className="testo-tasto-alimentazione">CONSIGLI E<br />DATABASE</span>'), 'due tasti Alimentazione, Calcolatrice eliminata');
 assert.ok(!componente.includes('FiligranaTastoAlimentazione'), 'filigrane loghi tasti Alimentazione eliminate come prima');
 assert.ok(!css.includes('filigrana-tasto-alimentazione'), 'regole filigrana tasti eliminate');
 assert.ok(css.includes('.testo-tasto-alimentazione{color:#000!important}'), 'scritte tasti Alimentazione nere');
@@ -148,16 +149,16 @@ assert.ok(componente.includes('className="logo-alimentazione-rilievo"') && compo
 
 // Componente unico: stessi handler condivisi per entrambe le
 // sezioni, propagazione solo parti condivise a tutte le schede.
-assert.ok(componente.includes('<GeneratoreAlimentare dati={dati}'), 'Generatore unico');
+assert.ok(componente.includes('<GeneratoreUnico dati={dati} schedeCliente={schedeRef.current}'), 'Generatore unico con schede per target data');
 assert.equal((alimentazioneUi.match(/fontWeight: 800,\n    fontSize: 14,\n    textTransform: 'uppercase',/g) || []).length, 1, 'A12 nomi pasti stampatello grassetto: IntestazionePasto unica');
-assert.equal((generatore.match(/<IntestazionePasto titolo=\{pasto\} \/>/g) || []).length, 2, 'intestazione pasto in selezione e giornata generata');
-assert.ok(componente.includes('<CalcolatriceMacro dati={dati} schedeCliente={schedeRef.current}'), 'Calcolatrice unica con schede per target data');
+assert.equal((generatore.match(/<IntestazionePasto/g) || []).length, 1, 'intestazione pasto unica, sezione unica');
+assert.ok(!componente.includes('CalcolatriceMacro') && !componente.includes('GeneratoreAlimentare'), 'vecchi componenti separati eliminati');
 assert.ok(componente.includes('<ConsigliDatabase dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} />'), 'Consigli e Database unico con alimenti condivisi');
 assert.ok(componente.includes("{sezione !== 'consigli' && ("), 'Consigli senza nome/data sotto la barra');
 assert.ok(consigli.includes('<DatabaseAlimenti dati={dati} chiaveCondivisa={chiaveCondivisa} onAlimentiPersonalizzati={onAlimentiPersonalizzati} />'), 'Database alimenti in Consigli e Database');
 assert.ok(databaseAlimenti.includes('variante="argento"') && databaseAlimenti.includes('DATABASE ALIMENTI'), 'A17 tasto DATABASE ALIMENTI btn-azione argento h44 radius 8');
 assert.ok(consigli.includes('NOTE GENERALI E CONSIGLI') && consigli.includes('MIGLIORI ALIMENTI CONSIGLIATI PER IL RAGGIUNGIMENTO DEI MACRO E DELLE KCAL'), 'contenuto Consigli spostato intero');
-assert.equal((componente.match(/onSalvaGiornata=\{salvaGiornataSalvata\}/g) || []).length, 2, 'giornate salvate condivise entrambe');
+assert.equal((componente.match(/onSalvaGiornata=\{salvaGiornataSalvata\}/g) || []).length, 1, 'giornate salvate nel Generatore unico');
 assert.ok(componente.includes("accoda({"), 'coda offline propagazione');
 assert.ok(componente.includes('revisioneDiario(attuale.dati)'), 'controllo revisione diario');
 assert.ok(componente.includes('revisioneGiornateSalvate(attuale.dati)'), 'controllo revisione giornate');
@@ -166,7 +167,7 @@ assert.ok(componente.includes('revisioneAlimentiPersonalizzati(attuale.dati)'), 
 // MENÙ scheda: doppioni Generatore/Calcolatrice/Consigli rimossi,
 // vecchi link portano alla HOME Alimentazione.
 assert.ok(!scheda.includes("sezione: 'generatore'") && !scheda.includes("sezione: 'calcolatrice'") && !scheda.includes("sezione: 'consigli'"), 'tasti doppioni rimossi dal MENÙ');
-assert.ok(!scheda.includes('GeneratoreAlimentare') && !scheda.includes('CalcolatriceMacro') && !scheda.includes('ConsigliElenchi') && !scheda.includes('<DatabaseAlimenti'), 'componenti non più nella scheda');
-assert.ok(scheda.includes("nome === 'consigli'") && scheda.includes("router.replace(`/cliente?vista=${nome}`)"), 'vecchi link alla HOME Alimentazione');
+assert.ok(!scheda.includes('GeneratoreUnico') && !scheda.includes('ConsigliElenchi') && !scheda.includes('<DatabaseAlimenti'), 'componenti non più nella scheda');
+assert.ok(scheda.includes("nome === 'consigli'") && scheda.includes("nome === 'calcolatrice' ? 'generatore' : nome"), 'vecchi link alla HOME Alimentazione');
 
 console.log('test-alimentazione-unica-home: ok');

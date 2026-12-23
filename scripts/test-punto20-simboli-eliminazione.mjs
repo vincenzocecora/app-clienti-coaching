@@ -81,7 +81,7 @@ const alimentazioneUi = leggi('components/alimentazione-ui.js');
 assert.ok(alimentazioneUi.includes("import TastoX from './TastoX';"), 'chiusura calendario dal componente unico');
 assert.ok(!alimentazioneUi.includes('export function TastoX'), 'vecchia definizione TastoX Alimentazione eliminata');
 assert.ok(alimentazioneUi.includes('variante="chiusura"'), 'chiusura calendario × 20 bordeaux dichiarata');
-for (const f of ['components/DatabaseAlimenti.js', 'components/GiornateSalvate.js', 'components/GeneratoreAlimentare.js', 'components/CalcolatriceMacro.js']) {
+for (const f of ['components/DatabaseAlimenti.js', 'components/GiornateSalvate.js', 'components/GeneratoreUnico.js', 'components/GeneratoreUnico.js']) {
   assert.ok(leggi(f).includes("import TastoX from './TastoX';"), `${f}: × dal componente unico, bordeaux su chiaro`);
 }
 

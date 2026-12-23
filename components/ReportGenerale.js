@@ -1,6 +1,6 @@
 'use client';
 
-import { ALIMENTI } from './GeneratoreAlimentare';
+import { ALIMENTI } from '../lib/alimenti';
 import { calcolaReport } from '../lib/nutrienti';
 import { GRIGIO_SCURO, RigaNutriente, SezioneAlimentazione } from './alimentazione-ui';
 import StatoVuoto from './StatoVuoto';
@@ -14,7 +14,7 @@ function formattaIso(iso) {
 
 const fmt = (v, decimali = 0) => formattaNumero(v, decimali, decimali);
 
-// Report della giornata selezionata nel diario della Calcolatrice macro:
+// Report della giornata selezionata nel diario della Generatore unico:
 // ogni data ha il suo report, dai cibi registrati in quella giornata.
 // I valori extra (sodio, potassio, fibre, saturi,
 // zuccheri, proteine nobili) sono calcolati qui: nella
@@ -47,7 +47,7 @@ export default function ReportGenerale({ dati, dataIso }) {
       <div style={{ padding: 2 }}>
         {!r.alimenti && (
           <StatoVuoto>
-            Nessun alimento inserito in questa giornata nella Calcolatrice macro: il report si aggiorna dai cibi della giornata selezionata.
+            Nessun alimento inserito in questa giornata nel Generatore unico: il report si aggiorna dai cibi della giornata selezionata.
           </StatoVuoto>
         )}
         {righe.map(([etichetta, valore, sottovoce]) => (

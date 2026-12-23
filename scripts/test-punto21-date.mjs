@@ -81,7 +81,7 @@ assert.ok(giornate.includes('titolo={formattaMeseAnno(mese)}'), 'Salva diario me
 assert.ok(giornate.includes('formattaData(conferma)'), 'Salva diario oggi gg-mm-aaaa');
 assert.ok(giornate.includes('formattaData(dataPronta)'), 'Salva diario data gg-mm-aaaa');
 
-const calcolatrice = leggi('components/CalcolatriceMacro.js');
+const calcolatrice = leggi('components/GeneratoreUnico.js');
 assert.ok(calcolatrice.includes('const meseAnno = formattaMeseAnno(dataCorrente);'), 'striscia date mese anno unico');
 assert.ok(calcolatrice.includes('const meseCalendarioTesto = formattaMeseAnno(meseCalendarioData);'), 'calendario macro mese anno unico');
 

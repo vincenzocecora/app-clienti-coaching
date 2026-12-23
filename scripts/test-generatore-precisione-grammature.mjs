@@ -7,20 +7,20 @@ import { generaGiornata } from '../lib/generatore-giornata.js';
 
 const radice = new URL('../', import.meta.url);
 const lib = readFileSync(new URL('lib/generatore-giornata.js', radice), 'utf8');
-const componente = readFileSync(new URL('components/GeneratoreAlimentare.js', radice), 'utf8');
+const componente = readFileSync(new URL('components/GeneratoreUnico.js', radice), 'utf8');
 
 assert.equal(lib.includes('Math.round(g / 5) * 5'), false);
 assert.equal(lib.includes('Math.round(x[i] * 100 / 5) * 5'), false);
 assert.ok(lib.includes('Math.round(g)'));
 assert.equal(componente.includes('toFixed(2)'), false);
-assert.ok(componente.includes('defaultValue={formattaGrammiEsatti(a.grammi)}'));
+assert.ok(componente.includes('value={testoCampoNumero(alimento.grammi)}'));
 // Anche totali e scarto precisi interi, con segno per K/C/P/G.
 assert.equal(componente.includes('Math.round(risultato.totali.kcal)'), false);
-assert.ok(componente.includes('<ValoriKCPG valori={risultato.totali} formatta={formattaInteroPreciso} />'));
-assert.ok(componente.includes('formattaScartoPreciso(risultato.totali.kcal - target.kcal)'));
-assert.ok(componente.includes('formattaScartoPreciso(risultato.totali.c - target.c)'));
-assert.ok(componente.includes('formattaScartoPreciso(risultato.totali.p - target.p)'));
-assert.ok(componente.includes('formattaScartoPreciso(risultato.totali.g - target.g)'));
+assert.ok(componente.includes('>TOTALE GIORNATA</strong>'));
+assert.ok(componente.includes('formattaScartoPreciso(totaleGiornata.kcal - target.kcal)'));
+assert.ok(componente.includes('formattaScartoPreciso(totaleGiornata.c - target.c)'));
+assert.ok(componente.includes('formattaScartoPreciso(totaleGiornata.p - target.p)'));
+assert.ok(componente.includes('formattaScartoPreciso(totaleGiornata.g - target.g)'));
 // Salvataggio schema unico: snapshot completo normalizzato.
 assert.ok(componente.includes('normalizzaGiornataSalvata({'));
 

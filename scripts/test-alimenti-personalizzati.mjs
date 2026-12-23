@@ -95,7 +95,7 @@ assert.match(database, /titolo="Modifica alimento"[\s\S]*sottotitolo="Valori per
 assert.match(database, /<ConfermaEliminaCentrale[\s\S]*titolo="Eliminare l’alimento\?"/);
 assert.doesNotMatch(database, /data-bounce/);
 
-for (const file of ['GeneratoreAlimentare.js', 'CalcolatriceMacro.js']) {
+for (const file of ['GeneratoreUnico.js', 'GeneratoreUnico.js']) {
   const codice = readFileSync(new URL(`../components/${file}`, import.meta.url), 'utf8');
   assert.match(codice, /erroreNomeAlimentoCreato\(alimento\.nome/, file);
   assert.match(codice, /erroreNomeAlimentoCreato\((personalizzato|nuovoAlimento)\.nome/, file);

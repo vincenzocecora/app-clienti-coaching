@@ -33,8 +33,8 @@ for (const p of sorgenti) {
 for (const [p, atteso] of [
   ['components/SchedaEditor.js', /MenuSelezione[\s\S]*SceltaDue/],
   ['components/PromemoriaPesoCoach.js', /MenuSelezione/],
-  ['components/GeneratoreAlimentare.js', /MenuSelezione[\s\S]*testoTasto="\+"/],
-  ['components/CalcolatriceMacro.js', /MenuSelezione[\s\S]*testoTasto="\+"/],
+  ['components/GeneratoreUnico.js', /MenuSelezione[\s\S]*testoTasto="\+"/],
+  ['components/GeneratoreUnico.js', /MenuSelezione[\s\S]*testoTasto="\+"/],
   ['app/coach/page.js', /MenuSelezione[\s\S]*SceltaDue/],
   ['app/registrati/page.js', /SceltaDue/],
 ]) assert.match(leggi(p), atteso, p);

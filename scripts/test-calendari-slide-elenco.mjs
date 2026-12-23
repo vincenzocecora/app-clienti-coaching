@@ -10,10 +10,10 @@ import { clickBloccatoDopoSwipeMese, direzioneSwipeMese, spostaDataMesi } from '
 const radice = new URL('../', import.meta.url);
 const css = readFileSync(new URL('app/globals.css', radice), 'utf8');
 const calendario = readFileSync(new URL('components/CalendarioCoach.js', radice), 'utf8');
-const calcolatrice = readFileSync(new URL('components/CalcolatriceMacro.js', radice), 'utf8');
+const calcolatrice = readFileSync(new URL('components/GeneratoreUnico.js', radice), 'utf8');
 const giornate = readFileSync(new URL('components/GiornateSalvate.js', radice), 'utf8');
 const editor = readFileSync(new URL('components/SchedaEditor.js', radice), 'utf8');
-const generatore = readFileSync(new URL('components/GeneratoreAlimentare.js', radice), 'utf8');
+const generatore = readFileSync(new URL('components/GeneratoreUnico.js', radice), 'utf8');
 const report = readFileSync(new URL('components/ReportGenerale.js', radice), 'utf8');
 const alimentazioneUi = readFileSync(new URL('components/alimentazione-ui.js', radice), 'utf8');
 

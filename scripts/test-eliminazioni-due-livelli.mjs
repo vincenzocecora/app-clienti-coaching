@@ -23,7 +23,7 @@ for (const [file, minimo] of [
   ['components/NoteGenerali.js', 1],
   ['components/DatabaseAlimenti.js', 1],
   ['components/GiornateSalvate.js', 1],
-  ['components/CalcolatriceMacro.js', 2], // alimento creato + tutti i creati
+  ['components/GeneratoreUnico.js', 2], // alimento creato + tutti i creati
 ]) {
   const testo = leggi(file);
   assert.ok((testo.match(/<ConfermaEliminaCentrale/g) || []).length >= minimo, `${file}: centrale eliminazione`);
@@ -40,7 +40,7 @@ for (const [file, minimo] of [
   ['components/CalendarioCoach.js', 2], // appuntamento, ombra storico
   ['components/PromemoriaPesoCoach.js', 1],
   ['components/SchedaEditor.js', 4], // kcal, esercizio, prossimo check, attivazione
-  ['components/CalcolatriceMacro.js', 1], // spuntino extra
+  ['components/GeneratoreUnico.js', 1], // spuntino extra
 ]) {
   const testo = leggi(file);
   assert.ok((testo.match(/<ConfermaEliminaRiga/g) || []).length >= minimo, `${file}: conferma riga`);
