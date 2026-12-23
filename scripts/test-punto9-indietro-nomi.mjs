@@ -1,6 +1,7 @@
 // Punto 9 (audit 2026-12-23, approvato da Vincenzo): indietro,
 // il nome dice la destinazione. INFO/Registrati/Registrazione
-// ricevuta «‹ Torna ad Accedi» (porta al login, non alla HOME);
+// ricevuta «‹ Torna ad Accedi»; INFO «‹ Torna ad Home/Accedi»
+// (si apre da HOME e da login, destinazione invariata);
 // Privacy «‹ Torna a Registrati»; MENÙ «← TORNA AD HOME»
 // invariato (HOME vera); sezioni/Alimentazione/peso/overlay
 // «‹ Indietro» invariati; editor e Cestino «← Torna al
@@ -29,7 +30,7 @@ assert.equal((tasto.match(/data-indietro="1"/g) || []).length, 6, 'rotella indie
 
 // Le 12 occorrenze reali passano dal componente unico.
 const attese = [
-  ['app/info/page.js', '<TastoIndietro variante="shell" href="/login" testo="‹ Torna ad Accedi" />'],
+  ['app/info/page.js', '<TastoIndietro variante="shell" href="/login" testo="‹ Torna ad Home/Accedi" />'],
   ['app/privacy/page.js', '<TastoIndietro variante="shell" href="/registrati" testo="‹ Torna a Registrati" />'],
   ['components/VisualizzatorePdf.js', '<TastoIndietro variante="slide" href="/info" />'],
   ['app/cliente/scheda/[id]/page.js', '<TastoIndietro variante="barra" onClick={() => apriSezione(null)} />'],
@@ -54,7 +55,7 @@ for (const dir of ['app/', 'components/']) {
   for (const file of fileJs(dir)) {
     if (file === 'components/TastoIndietro.js' || file === 'components/TransizionePagina.js') continue; // rotella: selettore legittimo
     const testo = leggi(file);
-    assert.ok(!testo.includes('Torna ad Home') && !testo.includes('>Torna indietro<'), `${file}: vecchi nomi eliminati`);
+    assert.ok((file === 'app/info/page.js' ? testo.includes('‹ Torna ad Home/Accedi') && !testo.includes('‹ Torna ad Accedi') : !testo.includes('Torna ad Home')) && !testo.includes('>Torna indietro<'), `${file}: vecchi nomi eliminati`);
     assert.ok(!testo.includes('data-indietro'), `${file}: data-indietro solo nel componente unico`);
   }
 }
