@@ -111,7 +111,7 @@ assert.ok(transizione.includes('routerRef.current.push(href)'), 'link interni co
 assert.ok(!transizione.includes('window.location.href = href'), 'niente ricaricamento completo per link interni');
 assert.ok(transizione.includes("el.dataset.bounce === '0'"), 'opt-out bounce locale');
 assert.ok(!transizione.includes('let inCorso'), 'niente lucchetto bounce globale');
-assert.ok(transizione.includes('}, 320);'), 'ritardo bounce invariato');
+assert.ok(!transizione.includes('}, 320);'), 'nessun ritardo bounce prima dell azione');
 
 // Componenti morti rimossi e senza riferimenti in app/components.
 assert.ok(!existsSync(new URL('components/BarraProgresso.js', radice)), 'BarraProgresso rimossa');
