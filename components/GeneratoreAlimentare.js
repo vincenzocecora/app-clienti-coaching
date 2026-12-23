@@ -16,7 +16,6 @@ import {
 import CercaSulWeb from './CercaSulWeb';
 import { erroreNomeAlimentoCreato } from '../lib/alimenti-personalizzati';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
-import SwipeElimina from './SwipeElimina';
 import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';
 import { PASTI, limitiAlimento, generaGiornata, eliminaAlimentoGenerato } from '../lib/generatore-giornata';
 import {
@@ -28,7 +27,24 @@ import {
   normalizzaGiornataSalvata,
   unisciAlimentiDuplicati,
 } from '../lib/giornate-salvate';
-import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import {
+  BORDEAUX,
+  BtnAzione,
+  CampoAlimentazione,
+  CampoGrammi,
+  GRIGIO_MEDIO,
+  GRIGIO_SCURO,
+  IntestazionePasto,
+  RigaAlimento,
+  RigaMacro,
+  SezioneAlimentazione,
+  BoxTotali,
+  SuggerimentoAlimento,
+  TastoX,
+  ValoriKCPG,
+  stileCampo,
+  stileContornoPasto,
+} from './alimentazione-ui';
 
 // Compatibilità: ReportGenerale importa ancora da qui; il database
 // vive in lib/alimenti.js.
@@ -44,6 +60,7 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
   const [personalizzato, setPersonalizzato] = useState({ nome: '', c: '', p: '', g: '' });
   const [errorePersonalizzato, setErrorePersonalizzato] = useState('');
   const extra = dati.alimentiPersonalizzati || [];
+  const nomiCreati = new Set(extra.map((a) => a.nome.toLowerCase()));
   const [ricerca, setRicerca] = useState({});
   const [codiceAperto, setCodiceAperto] = useState({});
   const [temporanei, setTemporanei] = useState([]);
@@ -285,61 +302,71 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
     setTimeout(() => { if (risultatoRef.current) risultatoRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
   };
 
-  const titolo = { margin: 0, background: GRADIENTE_BORDEAUX, color: '#fff', fontWeight: 700, fontSize: 12, padding: '5px 9px' };
-  const riquadro = { border: '2px solid #4d0000', borderRadius: 8, marginBottom: 8, overflow: 'hidden', background: 'rgba(255,255,255,.55)' };
-  const corpo = { padding: 8 };
-  // Intestazione pasto grigio-bianco unica: selezione alimenti e giornata generata.
-  const contornoPasto = { marginBottom: 10, border: '1px solid #b4b4b4', borderRadius: 10, padding: 6 };
-  const intestazionePasto = { fontWeight: 800, fontSize: 14, textTransform: 'uppercase', color: '#4d0000', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) padding-box, linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%) border-box', border: '1px solid transparent', borderRadius: 6, padding: '4px 8px', marginBottom: 4 };
 
   if (!righe.length) return <p className="etichetta">Nessuna riga macro nella scheda: chiedi al coach di inserirla.</p>;
 
   return (
     <div>
-      <div style={riquadro}>
-        <h2 style={titolo}>GENERATORE ALIMENTARE</h2>
-        <div style={corpo}>
+      <SezioneAlimentazione titolo="GENERATORE ALIMENTARE">
           <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>MACRO DA GENERARE</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             {righe.map((r, i) => (
-              <button key={i} type="button" onClick={() => cambiaRiga(i)} style={{ textAlign: 'left', background: '#fff', border: i === rigaIdxValido ? '6px solid #4d0000' : '1px solid #ccc', borderRadius: 6, padding: '6px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}>
-                <strong style={{ color: '#4d0000' }}>{righe.length === 1 && (!r.nome || r.nome.trim().toLowerCase() === 'riga') ? '•' : (r.nome || 'Riga')}</strong>{'  '}<strong>K</strong>{kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—'}{'  '}<strong>C</strong>{r.carboidrati || '—'}{'  '}<strong>P</strong>{r.proteine || '—'}{'  '}<strong>G</strong>{r.grassi || '—'}
-              </button>
+              <RigaMacro
+                key={i}
+                nome={righe.length === 1 && (!r.nome || r.nome.trim().toLowerCase() === 'riga') ? '•' : (r.nome || 'Riga')}
+                valori={{
+                  kcal: kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || r.target || '—',
+                  c: r.carboidrati || '—',
+                  p: r.proteine || '—',
+                  g: r.grassi || '—',
+                }}
+                selezionata={i === rigaIdxValido}
+                onClick={() => cambiaRiga(i)}
+              />
             ))}
           </div>
-          <div aria-hidden="true" style={{ borderTop: '2px solid #4d0000', margin: '14px -8px 0' }} />
+          <div aria-hidden="true" style={{ borderTop: `2px solid ${BORDEAUX}`, margin: '14px -8px 0' }} />
           <div style={{ fontWeight: 700, fontSize: 13, margin: '14px 0 6px' }}>SELEZIONE ALIMENTI</div>
           {PASTI.map((pasto) => (
-            <div key={pasto} style={contornoPasto}>
-              <div style={intestazionePasto}>{pasto}</div>
+            <div key={pasto} style={stileContornoPasto}>
+              <IntestazionePasto titolo={pasto} />
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, margin: '4px 0' }}>
-                {scelti[pasto].map((nome) => (
-                  <SwipeElimina
-                    key={nome}
-                    etichetta={nome}
-                    raggio={12}
-                    onElimina={() => rimuovi(pasto, nome)}
-                    stilePrimoPiano={{ background: 'transparent', border: '1px solid #b4b4b4', borderRadius: 12, padding: '2px 8px', fontSize: 12, lineHeight: 1.15, color: '#000', fontWeight: 600, boxSizing: 'border-box' }}
-                  >
-                    {nome} {(() => { const a = tutti.find((x) => x.nome === nome); return a ? <span style={{ fontSize: 9, color: '#333', fontWeight: 400 }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span> : null; })()} <button type="button" onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#000', fontWeight: 800, padding: 0 }}>×</button>
-                  </SwipeElimina>
-                ))}
+                {scelti[pasto].map((nome) => {
+                  const a = tutti.find((x) => x.nome === nome);
+                  return (
+                    <RigaAlimento
+                      key={nome}
+                      variante="chip"
+                      nome={nome}
+                      creato={nomiCreati.has(nome.toLowerCase())}
+                      valori={a ? `K${a.kcal} C${a.c} P${a.p} G${a.g}` : null}
+                      onElimina={() => rimuovi(pasto, nome)}
+                      azione={<TastoX suBordeaux onClick={() => rimuovi(pasto, nome)} aria-label={`Rimuovi ${nome}`} />}
+                    />
+                  );
+                })}
               </div>
               <div style={{ display: 'flex', gap: 5 }}>
-                <select value="" onChange={(e) => aggiungi(pasto, e.target.value)} style={{ fontSize: 14, padding: '2px 4px', width: 36, flex: '0 0 36px', height: 31, fontWeight: 800, textAlign: 'center', background: '#fff', color: '#000' }} aria-label={`Aggiungi alimento ${pasto}`}>
+                <select value="" onChange={(e) => aggiungi(pasto, e.target.value)} style={{ ...stileCampo, padding: '2px 4px', width: 36, flex: '0 0 36px', fontWeight: 800, textAlign: 'center' }} aria-label={`Aggiungi alimento ${pasto}`}>
                   <option value="">+</option>
                   {[...tutti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((a) => <option key={a.nome} value={a.nome}>{a.nome} — K{a.kcal} C{a.c} P{a.p} G{a.g}</option>)}
                 </select>
                 <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-                  <input placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onFocus={selezionaGrammatura} onClick={selezionaGrammatura} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ fontSize: 13, padding: '2px 42px 2px 8px', width: '100%', minWidth: 0, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000', fontWeight: 700 }} aria-label={`Cerca alimento ${pasto}`} />
-                  <IconaCodiceABarre label={`Codice a barre ${pasto}`} onClick={() => setCodiceAperto(codiceAperto[pasto] ? {} : { [pasto]: true })} />
+                  <CampoAlimentazione placeholder="Cerca alimento…" value={ricerca[pasto] || ''} onFocus={selezionaGrammatura} onClick={selezionaGrammatura} onChange={(e) => setRicerca({ ...ricerca, [pasto]: e.target.value })} style={{ padding: '2px 42px 2px 8px', width: '100%', minWidth: 0, fontWeight: 700 }} aria-label={`Cerca alimento ${pasto}`} />
+                  <IconaCodiceABarre label={`Codice a barre ${pasto}`} ariaExpanded={!!codiceAperto[pasto]} onClick={() => setCodiceAperto(codiceAperto[pasto] ? {} : { [pasto]: true })} />
                 </div>
               </div>
               <CodiceABarre aperto={!!codiceAperto[pasto]} setAperto={(v) => setCodiceAperto({ ...codiceAperto, [pasto]: v })} onUsa={(alimento, salva) => usaAlimentoEsterno(pasto, alimento, salva)} />
               {(ricerca[pasto] || '').trim() && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
                   {cercaAlimenti(ricerca[pasto], tutti, 8).map(({ alimento: a, motivo }) => (
-                    <button key={a.nome} type="button" onClick={() => { aggiungi(pasto, a.nome); setRicerca({ ...ricerca, [pasto]: '' }); }} style={{ textAlign: 'left', background: '#fff', border: '1px solid #ddd', borderRadius: 6, padding: '7px 9px', fontSize: 13, cursor: 'pointer', color: '#000' }}><strong>{a.nome}</strong>{motivo && <span style={{ display: 'block', fontSize: 10, color: '#333' }}>{motivo}</span>} <span style={{ fontSize: 9, color: '#333' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}</span></button>
+                    <SuggerimentoAlimento
+                      key={a.nome}
+                      nome={a.nome}
+                      motivo={motivo}
+                      valori={`K${a.kcal} C${a.c} P${a.p} G${a.g}`}
+                      onClick={() => { aggiungi(pasto, a.nome); setRicerca({ ...ricerca, [pasto]: '' }); }}
+                    />
                   ))}
                   <CercaSulWeb ricerca={ricerca[pasto]} onUsa={(alimento, salva) => {
                     usaAlimentoEsterno(pasto, alimento, salva);
@@ -349,76 +376,76 @@ export default function GeneratoreAlimentare({ dati, chiaveCondivisa, onSalvaGio
               )}
             </div>
           ))}
-          <div style={{ fontSize: 12, color: '#666', marginTop: 8 }}>Alimento non in lista? Aggiungilo con i valori per 100g:</div>
+          <div style={{ fontSize: 12, color: GRIGIO_SCURO, marginTop: 8 }}>Alimento non in lista? Aggiungilo con i valori per 100g:</div>
           <div style={{ display: 'flex', gap: 5, marginTop: 5 }}>
-            <input placeholder="Nome" value={personalizzato.nome} onChange={(e) => { setPersonalizzato({ ...personalizzato, nome: e.target.value }); setErrorePersonalizzato(''); }} style={{ fontSize: 13, padding: '2px 6px', flex: 1, minWidth: 0, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000' }} />
+            <CampoAlimentazione placeholder="Nome" value={personalizzato.nome} onChange={(e) => { setPersonalizzato({ ...personalizzato, nome: e.target.value }); setErrorePersonalizzato(''); }} style={{ flex: 1, minWidth: 0 }} />
             {['c', 'p', 'g'].map((k) => (
-              <input key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={personalizzato[k]} onChange={(e) => setPersonalizzato({ ...personalizzato, [k]: pulisciNumeroNonNegativo(e.target.value) })} style={{ fontSize: 13, padding: '2px 4px', width: 44, height: 31, boxSizing: 'border-box', background: '#fff', color: '#000' }} />
+              <CampoAlimentazione key={k} placeholder={k.toUpperCase()} inputMode="decimal" value={personalizzato[k]} onChange={(e) => setPersonalizzato({ ...personalizzato, [k]: pulisciNumeroNonNegativo(e.target.value) })} style={{ padding: '2px 4px', width: 44 }} />
             ))}
-            <button type="button" aria-label="Aggiungi alimento" style={{ background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 6, padding: '2px 12px', height: 31, fontSize: 13, fontWeight: 800, cursor: 'pointer' }} onClick={() => {
+            <BtnAzione aria-label="Aggiungi alimento" style={{ height: 31, padding: '2px 12px', fontSize: 13, fontWeight: 800 }} onClick={() => {
               const errore = erroreNomeAlimentoCreato(personalizzato.nome, extra);
               if (errore) { setErrorePersonalizzato(errore); return; }
               if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(extra, creaAlimentoPersonalizzato(personalizzato)));
               setPersonalizzato({ nome: '', c: '', p: '', g: '' });
               setErrorePersonalizzato('');
-            }}>✓</button>
+            }}>✓</BtnAzione>
           </div>
-          {errorePersonalizzato && <div role="alert" style={{ color: '#4d0000', fontSize: 12, fontWeight: 700, marginTop: 5 }}>{errorePersonalizzato}</div>}
-          <button type="button" className="btn" onClick={calcola} style={{ marginTop: 14, width: '100%' }}>Genera giornata</button>
-        </div>
-      </div>
+          {errorePersonalizzato && <div role="alert" style={{ color: BORDEAUX, fontSize: 12, fontWeight: 700, marginTop: 5 }}>{errorePersonalizzato}</div>}
+          <BtnAzione className="btn" onClick={calcola} style={{ marginTop: 14, width: '100%' }}>Genera giornata</BtnAzione>
+      </SezioneAlimentazione>
       {risultato && (
-        <div style={{ fontSize: 11, color: '#666', textAlign: 'center', margin: '0 0 8px' }}>Scorri a sinistra: elimina - Scorri a destra: annulla fix.</div>
+        <div style={{ fontSize: 11, color: GRIGIO_SCURO, textAlign: 'center', margin: '0 0 8px' }}>Scorri a sinistra: elimina - Scorri a destra: annulla fix.</div>
       )}
       {risultato && (
-        <div ref={risultatoRef} style={riquadro}>
-          <h2 style={titolo}>GIORNATA GENERATA — {righe.length === 1 && (!riga.nome || riga.nome.trim().toLowerCase() === 'riga') ? '•' : (riga.nome || 'Riga macro')}</h2>
-          <div style={corpo}>
+        <div ref={risultatoRef}>
+        <SezioneAlimentazione titolo={`GIORNATA GENERATA — ${righe.length === 1 && (!riga.nome || riga.nome.trim().toLowerCase() === 'riga') ? '•' : (riga.nome || 'Riga macro')}`}>
             {PASTI.map((pasto) => {
               const items = risultato.generati.filter((a) => a.pasto === pasto);
               if (!items.length) return null;
               return (
-                <div key={pasto} style={contornoPasto}>
-                  <div style={intestazionePasto}>{pasto}</div>
-                  {items.map((a, i) => (
-                    <SwipeElimina
+                <div key={pasto} style={stileContornoPasto}>
+                  <IntestazionePasto titolo={pasto} />
+                  {items.map((a) => (
+                    <RigaAlimento
                       key={`${a.nome}-${a.grammi}-${a.fissato ? 'fissato' : 'libero'}`}
-                      etichetta={a.nome}
+                      nome={a.nome}
+                      creato={nomiCreati.has(a.nome.toLowerCase())}
+                      sottoNome={a.fissato ? <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: '#e8d6d6' }}>modificato · fissato</span> : null}
                       onElimina={() => rimuoviGenerato(pasto, a.nome)}
                       onDestra={a.fissato ? () => annullaFissaggio(pasto, a.nome) : undefined}
-                      stileContenitore={{ marginBottom: 3 }}
-                      stilePrimoPiano={{ fontSize: 13, lineHeight: 1.15, display: 'flex', alignItems: 'center', gap: 6, padding: '1px 4px', background: a.fissato ? '#e6e6e6' : 'transparent', color: '#000', borderRadius: 6 }}
-                    >
-                      <span style={{ flex: 1, minWidth: 0 }}>{a.nome}{a.fissato && <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: '#666' }}>modificato · fissato</span>}</span>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        defaultValue={formattaGrammiEsatti(a.grammi)}
-                        aria-label={`Grammi ${a.nome}`}
-                        onFocus={selezionaGrammatura}
-                        onClick={selezionaGrammatura}
-                        onBlur={(e) => modificaGrammiGenerati(pasto, a.nome, pulisciNumeroNonNegativo(e.target.value))}
-                        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                        style={{ width: 44, height: 16, lineHeight: 1, fontSize: 11, padding: '0 3px', textAlign: 'right', background: 'transparent', color: '#000', border: a.fissato ? '2px solid #b4b4b4' : '1px solid #aaa', borderRadius: 3, boxSizing: 'border-box', fontWeight: 800 }}
-                      />
-                      <span style={{ fontSize: 11 }}>g</span>
-                    </SwipeElimina>
+                      grammi={(
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
+                          <CampoGrammi
+                            type="text"
+                            inputMode="decimal"
+                            fissato={!!a.fissato}
+                            defaultValue={formattaGrammiEsatti(a.grammi)}
+                            aria-label={`Grammi ${a.nome}`}
+                            onFocus={selezionaGrammatura}
+                            onClick={selezionaGrammatura}
+                            onBlur={(e) => modificaGrammiGenerati(pasto, a.nome, pulisciNumeroNonNegativo(e.target.value))}
+                            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                          />
+                          <span style={{ fontSize: 11 }}>g</span>
+                        </span>
+                      )}
+                    />
                   ))}
                 </div>
               );
             })}
-            <div style={{ background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', border: '1px solid #b4b4b4', borderRadius: 6, padding: 9, marginTop: 10, fontSize: 13, color: '#000' }}>
-              <span style={{ color: '#000' }}><strong>Totali:</strong> <strong>K</strong>{formattaInteroPreciso(risultato.totali.kcal)}{'  '}<strong>C</strong>{formattaInteroPreciso(risultato.totali.c)}{'  '}<strong>P</strong>{formattaInteroPreciso(risultato.totali.p)}{'  '}<strong>G</strong>{formattaInteroPreciso(risultato.totali.g)}</span><br />
-              <span style={{ color: '#4d0000' }}><strong>Target:</strong> <strong>K</strong>{target.kcal}{'  '}<strong>C</strong>{target.c}{'  '}<strong>P</strong>{target.p}{'  '}<strong>G</strong>{target.g}</span><br />
-              <span style={{ color: '#888', fontWeight: 400 }}>Scarto: K{formattaScartoPreciso(risultato.totali.kcal - target.kcal)}{'  '}C{formattaScartoPreciso(risultato.totali.c - target.c)}{'  '}P{formattaScartoPreciso(risultato.totali.p - target.p)}{'  '}G{formattaScartoPreciso(risultato.totali.g - target.g)}</span>
+            <BoxTotali style={{ marginTop: 10, fontSize: 13 }}>
+              <span style={{ color: '#000' }}><strong>Totali:</strong> <ValoriKCPG valori={risultato.totali} formatta={formattaInteroPreciso} /></span><br />
+              <span style={{ color: BORDEAUX }}><strong>Target:</strong> <ValoriKCPG valori={target} formatta={(v) => v} /></span><br />
+              <span style={{ color: GRIGIO_MEDIO, fontWeight: 400 }}>Scarto: K{formattaScartoPreciso(risultato.totali.kcal - target.kcal)}{'  '}C{formattaScartoPreciso(risultato.totali.c - target.c)}{'  '}P{formattaScartoPreciso(risultato.totali.p - target.p)}{'  '}G{formattaScartoPreciso(risultato.totali.g - target.g)}</span>
               {Math.abs(risultato.totali.kcal - target.kcal) > 80 && <div style={{ marginTop: 6 }}>Con questi alimenti i macro non tornano del tutto: prova ad aggiungere una fonte di {risultato.totali.c < target.c ? 'carboidrati' : risultato.totali.p < target.p ? 'proteine' : 'grassi'} o a cambiare qualche alimento, poi rigenera.</div>}
-            </div>
+            </BoxTotali>
             <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
-              {onSalvaGiornata && <button type="button" data-bounce="1" className="btn" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => onSalvaGiornata(giornataGenerata())}>SALVA IN<br />GIORNATE</button>}
-              {onSalvaDiario && <button type="button" data-bounce="1" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => setModoDiarioCorrente('OGGI')}>SALVA DIARIO<br />SU OGGI</button>}
-              {onSalvaDiario && <button type="button" data-bounce="1" className="btn secondario" style={{ flex: 1, fontSize: 12, padding: '10px 4px' }} onClick={() => setModoDiarioCorrente('DATA')}>SALVA DIARIO<br />SU DATA</button>}
+              {onSalvaGiornata && <BtnAzione data-bounce="1" className="btn" style={{ flex: 1 }} onClick={() => onSalvaGiornata(giornataGenerata())}>SALVA IN<br />GIORNATE</BtnAzione>}
+              {onSalvaDiario && <BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1 }} onClick={() => setModoDiarioCorrente('OGGI')}>SALVA DIARIO<br />SU OGGI</BtnAzione>}
+              {onSalvaDiario && <BtnAzione variante="secondario" data-bounce="1" className="btn secondario" style={{ flex: 1 }} onClick={() => setModoDiarioCorrente('DATA')}>SALVA DIARIO<br />SU DATA</BtnAzione>}
             </div>
-          </div>
+        </SezioneAlimentazione>
         </div>
       )}
       <GiornateSalvate

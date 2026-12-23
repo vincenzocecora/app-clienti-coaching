@@ -44,14 +44,14 @@ assert.ok(!pannello.includes('>Apri</Link>'), 'vecchia dicitura Apri rimossa');
 // Solo le date delle schede accanto a Programmazione sono in
 // grassetto: stessa dimensione/colore/posizione, nessun altro
 // testo toccato.
-assert.ok(pannello.includes('<span style={{ fontWeight: 700 }}>{formattaData(s.dati?.dataScheda)}</span>'), 'data scheda accanto a Programmazione in grassetto');
+assert.ok(pannello.includes('<span style={{ fontSize: 12, fontWeight: 700 }}>{formattaData(s.dati?.dataScheda)}</span>'), 'data scheda accanto a Programmazione in grassetto, font corpo audit B6');
 assert.ok(pannello.includes("{s.dati?.clienteNome || 'Scheda'} — {formattaData(s.dati?.dataScheda)}"), 'data nel Cestino invariata');
 // Tasto Duplica eliminato dalle righe scheda (anteprima approvata):
 // Programmazione, data in grassetto ed Elimina restano invariati.
 assert.ok(!pannello.includes('>Duplica</button>'), 'tasto Duplica rimosso');
 assert.ok(!pannello.includes('duplicaScheda'), 'funzione duplicaScheda rimossa');
 assert.ok(pannello.includes('>Elimina</button>'), 'Elimina scheda invariato');
-assert.ok(pannello.includes("style={{ opacity: chatInInvio[cliente.id] || messaggioChatTroppoLungo(chatDraft[cliente.id] || '') ? 0.6 : 1 }}"), 'Invia senza colori inline');
+assert.ok(pannello.includes('height: 26, minHeight: 26'), 'Invia dettaglio 26 audit B5, disabilitato .55 da regola unica');
 assert.ok(!pannello.includes("background: GRADIENTE_BORDEAUX, color: '#fff', opacity: chatInInvio"), 'Invia non più bordeaux');
 assert.equal(pannello.split("{ background: '#fff', color: '#4d0000', border: '1px solid #4d0000' }").length - 1, 3, 'calendario/bilancia/ordina aperti bianchi');
 // Conferma Elimina: dicitura "→ Cestino" sia cliente sia scheda.
@@ -65,13 +65,13 @@ assert.ok(!pannello.includes('>Sposta nel Cestino</button>'), 'vecchia dicitura 
 // secondaria bordeaux.
 assert.ok(editorPagina.includes('className="btn btn-salva-invariato" onClick={salva}>Salva</button>'), 'Salva con classe invariata');
 assert.ok(css.includes('.barra-editor .btn.btn-salva-invariato { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }'), 'Salva contorno bianco come gli altri tasti');
-assert.ok(editorPagina.includes('className="btn btn-invertito-coach" aria-expanded={anteprimaClienteVisibile}'), 'Mostra/Nascondi bianco');
+assert.ok(editorPagina.includes('className="btn btn-invertito-coach" style={{ height: 32, minHeight: 32') && editorPagina.includes('aria-expanded={anteprimaClienteVisibile}'), 'Mostra/Nascondi bianco tasto 32 audit B5');
 assert.match(editorPagina, /className="btn btn-invertito-coach"[^>]*onClick=\{copiaProgrammi\}[^>]*>Copia<\/button>/, 'Copia bianco');
 assert.ok(editorPagina.includes('className="btn btn-invertito-coach"') && editorPagina.includes('onClick={incollaProgrammi}') && editorPagina.includes('>Incolla</button>'), 'Incolla bianco');
 assert.match(editorPagina, /className="btn btn-invertito-coach"[^>]*onClick=\{apriPopUpInvia\}[^>]*>Invia<\/button>/, 'Invia bianco');
 assert.ok(editor.includes('className="scheda-editor"'), 'editor scoped');
 assert.ok(editor.includes('className="btn secondario btn-aggiungi-editor"'), 'Aggiungi editor');
-assert.ok(css.includes('.scheda-editor .btn.secondario.btn-aggiungi-editor { background: rgba(255,255,255,.55); color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; font-weight: 700; }'), 'Aggiungi stile crea alimento, eccezione all inversione');
+assert.ok(css.includes('.scheda-editor .btn.secondario.btn-aggiungi-editor { background: transparent; color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; font-weight: 700; }'), 'Aggiungi stile crea alimento, eccezione all inversione');
 
 // Conferma nota/feedback: pop-up centrale unico approvato (Annulla
 // bianco/nero, Elimina sfumato) sia cliente sia editor, via

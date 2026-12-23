@@ -62,14 +62,14 @@ assert.ok(editor.includes('<button type="button" className="x x-riga-editor" onC
 // bordeaux in grassetto, bordo bordeaux tratteggiato), dimensione
 // editor invariata.
 const calcolatrice = readFileSync(new URL('components/CalcolatriceMacro.js', radice), 'utf8');
-assert.ok(calcolatrice.includes("background: 'transparent',\n            color: '#666',\n            border: '2px dashed #8f8f8f'"), 'crea alimento calcolatrice trasparente contorno/testo grigi');
+assert.ok(calcolatrice.includes('style={stileBtnAggiungi}'), 'A17 crea alimento calcolatrice dashed trasparente unico');
 assert.equal(conta(editor, 'btn-aggiungi-editor'), 5, 'aggiungi riga macro, esercizio, riga, cardio, programma');
 for (const testo of ['+ Aggiungi riga', '+ Aggiungi cardio', '+ Aggiungi esercizio', '+ Aggiungi programma']) {
   assert.ok(editor.includes(`btn-aggiungi-editor`), 'classe aggiungi presente');
   assert.ok(editor.includes(testo), `tasto ${testo} presente`);
 }
 assert.ok(css.includes('.btn.btn-aggiungi-editor { font-size: 11.5px; line-height: 1.2; min-height: 30px; padding: 4px 8px; }'), 'bottoni aggiungi piccoli');
-assert.ok(css.includes('.scheda-editor .btn.secondario.btn-aggiungi-editor { background: rgba(255,255,255,.55); color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; font-weight: 700; }'), 'aggiungi stile crea alimento calcolatrice');
+assert.ok(css.includes('.scheda-editor .btn.secondario.btn-aggiungi-editor { background: transparent; color: #4d0000; border: 2px dashed #4d0000; border-radius: 8px; font-weight: 700; }'), 'aggiungi stile crea alimento calcolatrice');
 assert.ok(editor.includes('className="btn secondario btn-aggiungi-editor" onClick={() => {\n            const prossimo'), 'aggiungi programma come gli altri aggiungi');
 
 // Prossimo check e orario stessa riga come anagrafica, x senza

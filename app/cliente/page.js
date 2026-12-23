@@ -58,11 +58,11 @@ function Rotella({ opzioni, valore, onChange, ariaLabel }) {
           const idx = Math.min(opzioni.length - 1, Math.max(0, Math.round(e.currentTarget.scrollTop / ALTEZZA)));
           if (String(opzioni[idx]) !== String(valore)) onChange(String(opzioni[idx]));
         }}
-        style={{ height: 180, overflowY: 'auto', scrollSnapType: 'y mandatory', scrollbarWidth: 'none', border: '1px solid #d8c9c9', borderRadius: 8, background: 'transparent', textAlign: 'center', WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain', touchAction: 'pan-y' }}
+        style={{ height: 180, overflowY: 'auto', scrollSnapType: 'y mandatory', scrollbarWidth: 'none', border: '1px solid var(--bordo)', borderRadius: 8, background: 'transparent', textAlign: 'center', WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain', touchAction: 'pan-y' }}
       >
         <div style={{ height: 72 }} />
         {opzioni.map((o) => (
-          <div key={o} style={{ height: ALTEZZA, lineHeight: `${ALTEZZA}px`, scrollSnapAlign: 'center', fontSize: String(o) === String(valore) ? 20 : 17, fontWeight: String(o) === String(valore) ? 800 : 400, color: String(o) === String(valore) ? '#4d0000' : '#999' }}>{o}</div>
+          <div key={o} style={{ height: ALTEZZA, lineHeight: `${ALTEZZA}px`, scrollSnapAlign: 'center', fontSize: String(o) === String(valore) ? 20 : 17, fontWeight: String(o) === String(valore) ? 800 : 400, color: String(o) === String(valore) ? '#4d0000' : 'var(--grigio-attenuato)' }}>{o}</div>
         ))}
         <div style={{ height: 72 }} />
       </div>
@@ -90,15 +90,15 @@ function GraficoPeso({ punti }) {
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%' }} role="img" aria-label="Grafico andamento peso">
       {[max, mid, min].map((v) => (
         <g key={v}>
-          <line x1={PL} y1={y(v)} x2={W - PR} y2={y(v)} stroke="#eee" strokeWidth="1" />
-          <text x={4} y={y(v) + 3} fontSize="9" fill="#666">{fmtNum(v)}</text>
+          <line x1={PL} y1={y(v)} x2={W - PR} y2={y(v)} stroke="#D8D8D8" strokeWidth="1" />
+          <text x={4} y={y(v) + 3} fontSize="9" fill="#555">{fmtNum(v)}</text>
         </g>
       ))}
       <polyline points={linea} fill="none" stroke="#4d0000" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
       {punti.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.peso)} r="3.5" fill="#4d0000" />)}
-      <text x={x(0)} y={H - 8} fontSize="9" fill="#666" textAnchor="middle">{fmtData(punti[0].data)}</text>
-      {punti.length >= 5 && <text x={x(Math.floor((punti.length - 1) / 2))} y={H - 8} fontSize="9" fill="#666" textAnchor="middle">{fmtData(punti[Math.floor((punti.length - 1) / 2)].data)}</text>}
-      <text x={x(punti.length - 1)} y={H - 8} fontSize="9" fill="#666" textAnchor="middle">{fmtData(punti[punti.length - 1].data)}</text>
+      <text x={x(0)} y={H - 8} fontSize="9" fill="#555" textAnchor="middle">{fmtData(punti[0].data)}</text>
+      {punti.length >= 5 && <text x={x(Math.floor((punti.length - 1) / 2))} y={H - 8} fontSize="9" fill="#555" textAnchor="middle">{fmtData(punti[Math.floor((punti.length - 1) / 2)].data)}</text>}
+      <text x={x(punti.length - 1)} y={H - 8} fontSize="9" fill="#555" textAnchor="middle">{fmtData(punti[punti.length - 1].data)}</text>
     </svg>
   );
 }
@@ -421,9 +421,9 @@ export default function Cliente() {
     const variazione = pesi.length >= 2 ? attuale - pesi[pesi.length - 2].peso : null;
     const fmtVar = (v) => `${v > 0 ? '+' : ''}${v.toLocaleString('it-IT', { maximumFractionDigits: 1 })}`;
     return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
+      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
-        <div style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+        <div style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
           <button type="button" onClick={() => apriVista('menu')} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
@@ -431,7 +431,7 @@ export default function Cliente() {
         <div style={{ maxWidth: 400, margin: '0 auto', padding: '12px 12px 24px', position: 'relative', zIndex: 1 }}>
           {nomeGrezzo && !nomeGrezzo.includes('@') && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000', marginBottom: 2 }}>{nomeGrezzo}</div>}
           <div style={{ fontSize: 17, fontWeight: 800, color: '#4d0000', margin: '6px 0 10px' }}>Andamento peso</div>
-          {messaggio && <div className="ok">{messaggio}</div>}
+          {messaggio && <div className="messaggio messaggio-ok">{messaggio}</div>}
           <div className="card" style={{ padding: 8, background: 'rgba(255,255,255,.55)' }}>
             <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Aggiornamento peso</h2>
             <div style={{ fontSize: 12, color: '#555', textAlign: 'center', margin: '4px 0 10px' }}>Tieni premuto e scrolla per selezionare il peso</div>
@@ -442,7 +442,7 @@ export default function Cliente() {
               <div style={{ fontSize: 15, fontWeight: 700, color: '#555' }}>kg</div>
             </div>
             <div style={{ textAlign: 'center', fontSize: 15, fontWeight: 800, color: '#4d0000', margin: '12px 0' }}>Peso selezionato: {pesoKg || '70'},{pesoGr} kg</div>
-            <button type="button" onClick={inviaPeso} style={{ display: 'flex', margin: '0 auto', alignItems: 'center', gap: 8, background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 6, padding: '10px 22px', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>Invia peso <Spunta /></button>
+            <button type="button" onClick={inviaPeso} style={{ display: 'flex', margin: '0 auto', alignItems: 'center', gap: 8, background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 6, minHeight: 44, padding: '10px 22px', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>Invia peso <Spunta /></button>
           </div>
           {pesi.length === 0 && <p className="etichetta">Nessun peso registrato ancora. Invia il primo peso qui sopra.</p>}
           {pesi.length >= 2 && (
@@ -470,11 +470,11 @@ export default function Cliente() {
     <div className="home-trasparente" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'transparent', backgroundColor: '#4d0000', padding: '18px 14px 24px' }}>
       <div style={{ maxWidth: 400, margin: '0 auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <a href="/info" style={{ background: 'transparent', border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 14px', fontSize: 12, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>INFO</a>
+          <a href="/info" style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 14px', fontSize: 12, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>INFO</a>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <PulsanteRefresh dimensioneIcona={18} style={{ background: 'none', border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 8px', fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }} />
+          <PulsanteRefresh dimensioneIcona={18} style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 8px', fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }} />
           <CampanellaNotifiche richiediIniziale={richiediNotifiche} userId={userId} />
-          <button type="button" onClick={esci} style={{ background: 'none', border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 10px', fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>Esci</button>
+          <button type="button" onClick={esci} style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 10px', fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>Esci</button>
           </div>
         </div>
         <div style={{ textAlign: 'center', marginTop: 8 }}>
@@ -486,19 +486,19 @@ export default function Cliente() {
         <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ textAlign: 'center', fontSize: 13 }}>
           {formattaData(prossimo?.data) ? `Prossimo check: ${formattaData(prossimo.data)}${oraValida(prossimo.ora) ? ` ore ${prossimo.ora}` : ''}` : (primaScheda ? '' : 'Nessuna scheda ancora')}
         </div>
-        {messaggio && <div style={{ background: 'rgba(255,255,255,.15)', color: '#fff', borderRadius: 6, padding: '8px 10px', fontSize: 12, marginTop: 12 }}>{messaggio}</div>}
+        {messaggio && <div className="messaggio messaggio-su-scuro">{messaggio}</div>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
-          <div className="riquadro-home" style={{ background: 'transparent', borderRadius: 10, overflow: 'hidden' }}>
-            <button type="button" onClick={() => setProgAperto(!progAperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
-              <span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{progAperto ? '▾' : '▸'} Programmazioni</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><path d="M16 6h24l10 10v42H16z" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><path d="M40 6v10h10" fill="#e6e6e6" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><line x1="24" y1="28" x2="42" y2="28" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="38" x2="42" y2="38" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="48" x2="36" y2="48" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/></svg></span>
+          <div className="riquadro-home">
+            <button type="button" aria-expanded={progAperto} onClick={() => setProgAperto(!progAperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
+              <span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{progAperto ? '▾' : '▸'} Programmazioni</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><path d="M16 6h24l10 10v42H16z" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><path d="M40 6v10h10" fill="#e6e6e6" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><line x1="24" y1="28" x2="42" y2="28" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="38" x2="42" y2="38" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="48" x2="36" y2="48" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/></svg></span>
               <div className="didascalia-programmazioni" style={{ fontSize: 12, marginTop: 2 }}>Tutte le schede, in ordine di data</div>
             </button>
             <Tendina aperto={progAperto}>
-              <div style={{ borderTop: '1px solid #eee', padding: '10px 14px 14px' }}>
+              <div style={{ borderTop: '1px solid var(--bordo)', padding: '10px 14px 14px' }}>
                 {schedeOrdinate.length === 0 && <span className="nessuna-scheda-nera">Nessuna scheda ancora: il coach la preparerà per te.</span>}
                 {schedeOrdinate.map((s) => (
                   <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: schedeOrdinate.length > 1 ? 8 : 0 }}>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: '#1a1a1a' }}>Programma {formattaData(s.dati?.dataScheda)}</span>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--testo)' }}>Programma {formattaData(s.dati?.dataScheda)}</span>
                     <Link href={`/cliente/scheda/${s.id}`} data-bounce="1" aria-label="Apri la scheda" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: GRADIENTE_BORDEAUX, color: '#fff', borderRadius: 6, padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}><svg aria-hidden="true" width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h5l2 2.5H20.5A1.5 1.5 0 0 1 22 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 14.5v-10Z" /></svg>Apri</Link>
                   </div>
                 ))}
@@ -506,18 +506,18 @@ export default function Cliente() {
             </Tendina>
           </div>
           <CardAlimentazioneHome schede={schedeTutte} onApri={apriVista} />
-          <button className="riquadro-home" type="button" onClick={() => apriVista('peso')} style={{ background: 'transparent', border: 'none', borderRadius: 10, padding: 14, textAlign: 'left', cursor: 'pointer' }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Andamento peso<span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="10" width="48" height="44" rx="10" fill="#d9d9d9" stroke="#4d0000" strokeWidth="3"/><path d="M18 34a14 14 0 0 1 28 0" fill="#f2f2f2" stroke="#4d0000" strokeWidth="3"/><line x1="32" y1="34" x2="42" y2="22" stroke="#c00000" strokeWidth="4" strokeLinecap="round"/><circle cx="32" cy="34" r="4" fill="#4d0000"/></svg></span></div>
+          <button className="riquadro-home" type="button" onClick={() => apriVista('peso')} style={{ border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer' }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Andamento peso<span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="10" width="48" height="44" rx="10" fill="#d9d9d9" stroke="#4d0000" strokeWidth="3"/><path d="M18 34a14 14 0 0 1 28 0" fill="#f2f2f2" stroke="#4d0000" strokeWidth="3"/><line x1="32" y1="34" x2="42" y2="22" stroke="#c00000" strokeWidth="4" strokeLinecap="round"/><circle cx="32" cy="34" r="4" fill="#4d0000"/></svg></span></div>
             <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Storico dei pesi e grafico dell'andamento</div>
           </button>
-          <div className="riquadro-home" style={{ background: 'transparent', borderRadius: 10, padding: 14 }}>
-            <button type="button" onClick={() => setChatAperta(!chatAperta)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{chatAperta ? '▾' : '▸'} Chat<span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><svg aria-hidden="true" width="42" height="42" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="12" width="48" height="34" rx="12" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 46 L22 58 L36 46" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><circle cx="22" cy="29" r="4" fill="#4d0000"/><circle cx="32" cy="29" r="4" fill="#4d0000"/><circle cx="42" cy="29" r="4" fill="#4d0000"/></svg></span></div><div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Chat, promemoria e avvisi</div>
+          <div className="riquadro-home" style={{ padding: 14 }}>
+            <button type="button" aria-expanded={chatAperta} onClick={() => setChatAperta(!chatAperta)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{chatAperta ? '▾' : '▸'} Chat<span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="12" width="48" height="34" rx="12" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 46 L22 58 L36 46" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><circle cx="22" cy="29" r="4" fill="#4d0000"/><circle cx="32" cy="29" r="4" fill="#4d0000"/><circle cx="42" cy="29" r="4" fill="#4d0000"/></svg></span></div><div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Chat, promemoria e avvisi</div>
             </button>
             {!chatAperta && nuoviCoach.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
                 {nuoviCoach.map((m) => (
-                  <div key={m.id} className="anteprima-messaggio-coach" style={{ alignSelf: 'flex-start', maxWidth: '85%', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', border: '2px solid #4d0000', color: '#000', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
+                  <div key={m.id} className="anteprima-messaggio-coach" style={{ alignSelf: 'flex-start', maxWidth: '85%', backgroundImage: 'var(--gradiente-argento)', border: '2px solid #4d0000', color: '#000', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
                     <div><TestoMessaggioChat testo={m.testo} /></div>
                     <div style={{ fontSize: 10, color: '#000', marginTop: 2, textAlign: 'right' }}>{new Date(m.created_at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
                   </div>
@@ -526,11 +526,11 @@ export default function Cliente() {
             )}
             <Tendina aperto={chatAperta}>
               <div style={{ marginTop: 8 }}>
-                {thread.length === 0 && <div style={{ fontSize: 12, color: '#666' }}>Nessun messaggio ancora. Scrivi qui sotto.</div>}
+                {thread.length === 0 && <div style={{ fontSize: 12, color: 'var(--grigio-testo-secondario)' }}>Nessun messaggio ancora. Scrivi qui sotto.</div>}
                 {thread.length > 0 && (
-                  <div ref={threadRef} style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 260, overflowY: 'auto', border: '2px solid #b4b4b4', borderRadius: 14, padding: 8 }}>
+                  <div ref={threadRef} className="thread-chat" style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 260, overflowY: 'auto', padding: 8 }}>
                     {thread.map((msg) => (
-                      <div key={msg.id} style={{ alignSelf: msg.lato === 'cliente' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: msg.lato === 'cliente' ? GRADIENTE_BORDEAUX : '#fff', border: msg.lato === 'cliente' ? 'none' : '2px solid #4d0000', color: msg.lato === 'cliente' ? '#fff' : '#000', borderRadius: 10, padding: '7px 10px', fontSize: 13 }}>
+                      <div key={msg.id} className={msg.lato === 'cliente' ? 'bolla-cliente' : 'bolla-coach'} style={{ alignSelf: msg.lato === 'cliente' ? 'flex-end' : 'flex-start', maxWidth: '85%', ...(msg.lato === 'cliente' ? { background: GRADIENTE_BORDEAUX, color: '#fff', borderRadius: 10 } : {}), padding: '7px 10px', fontSize: 13 }}>
                         <div><TestoMessaggioChat testo={msg.testo} /></div>
                         <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2, textAlign: 'right' }}>{new Date(msg.data).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
                       </div>
@@ -541,10 +541,10 @@ export default function Cliente() {
             </Tendina>
             <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start', marginTop: 8 }}>
               <div style={{ flex: 1 }}>
-                <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ width: '100%', boxSizing: 'border-box', padding: '3px 6px', fontSize: 13, minHeight: 31, background: 'rgba(40,0,0,.58)', color: '#fff' }} />
+                <textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Scrivi qui feedback o domanda..." className="no-zoom" style={{ width: '100%', boxSizing: 'border-box', padding: '3px 6px', fontSize: 13, minHeight: 31 }} />
                 <ContatoreMessaggioChat testo={feedback} />
               </div>
-              <button type="button" data-bounce="1" onClick={inviaFeedback} disabled={messaggioChatTroppoLungo(feedback)} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: GRADIENTE_BORDEAUX, border: 'none', borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: messaggioChatTroppoLungo(feedback) ? 'not-allowed' : 'pointer', opacity: messaggioChatTroppoLungo(feedback) ? 0.45 : 1 }}><Spunta /></button>
+              <button type="button" data-bounce="1" onClick={inviaFeedback} disabled={messaggioChatTroppoLungo(feedback)} aria-label="Invia feedback o domanda" style={{ width: 30, height: 30, minWidth: 30, minHeight: 30, background: GRADIENTE_BORDEAUX, border: 'none', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: messaggioChatTroppoLungo(feedback) ? 'not-allowed' : 'pointer' }}><Spunta /></button>
             </div>
           </div>
         </div>

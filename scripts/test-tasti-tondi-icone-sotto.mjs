@@ -34,7 +34,7 @@ assert.ok((scheda.match(/\{separatoreMenu\}/g) || []).length === 3, 'separatori 
 // 40% della larghezza) su VINCENZO CECORA, APP COACHING e
 // PROSSIMO CHECK, stessa tonalità per tutte. Etichette DATA/ORA
 // DATA/ORA grigio #6f6f6f, valori bianchi invariati.
-assert.ok(scheda.includes("const testoBiancoSfumato = { display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: 'linear-gradient(90deg,#7f7f7f 0%,#ffffff 30%,#ffffff 70%,#7f7f7f 100%)'"), 'sfumatura ristretta alla larghezza della scritta, lati grigi visibili, bianco centrale 30%-70%');
+assert.ok(scheda.includes("const testoBiancoSfumato = { display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', backgroundImage: 'var(--gradiente-testo)'"), 'sfumatura ristretta alla larghezza della scritta, lati grigi visibili, bianco centrale 30%-70%');
 assert.ok(scheda.includes('color: \'#6f6f6f\', fontWeight: 700 }}><span className="lettera-bordo-bianco-esterno" data-testo="DATA">DATA</span><span className="lettera-bordo-bianco-esterno" data-testo="ORA">ORA</span>'), 'DATA e ORA grigio #6f6f6f bordo bianco solo esterno');
 assert.ok(!scheda.includes('WebkitTextStroke'), 'nessun tratto centrato che entra nel grigio DATA/ORA');
 assert.ok(scheda.includes('src="/logo-black.png"') && scheda.includes("left: '50%'"), 'logo nero piccolo centrato tra Torna ad Home e aggiorna');
@@ -73,6 +73,6 @@ assert.ok(css.includes('body:has(.menu-cliente)>footer,body:has(.menu-cliente)>f
 assert.ok(css.includes('body:has(.menu-cliente)>footer svg{fill:rgba(255,255,255,.75)!important}'), 'loghi contatti in chiaro sul bordeaux');
 assert.ok(!css.includes('.menu-contenuto') && !css.includes('.menu-prossimo'), 'regole MENÙ fisso/no-scroll eliminate');
 assert.ok(!css.includes('max(220px,42dvh)'), 'ampio padding scrollabile PR #540 rimosso');
-assert.ok(css.includes('body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image:linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)}'), 'parte bianca/grigia sotto la fascia');
+assert.ok(css.includes('body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}'), 'parte bianca/grigia sotto la fascia');
 assert.ok(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000'), 'barra di stato bordeaux mantenuta');
 console.log('test-tasti-tondi-icone-sotto: ok');

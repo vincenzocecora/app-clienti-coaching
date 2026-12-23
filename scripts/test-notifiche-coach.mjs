@@ -83,13 +83,13 @@ assert.equal(css.includes('.pannello-coach .barra-fissa{width:100vw'), false);
 // generica .barra-fissa rimossi solo qui): il bordeaux prevale
 // fino al bordo inferiore, sopra "Cerca cliente".
 assert.match(css, /\.barra-fissa \{ position: sticky; top: env\(safe-area-inset-top\); z-index: 55;/);
-assert.match(css, /\.pannello-coach>\.barra-fissa\{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image:linear-gradient\(180deg,#4d0000 0%,#330000 100%\)\}/);
+assert.match(css, /\.pannello-coach>\.barra-fissa\{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
 assert.match(css, /@media \(max-width:600px\)\{\.pannello-coach>\.barra-fissa\{margin-top:-9px\}\}/);
 // Solo i lati della barra: riempimenti bordeaux fino ai bordi dello
 // schermo (::before/::after larghi metà schermo meno metà barra,
 // colore dei bordi del gradiente), barra e resto invariati.
 assert.match(css, /html,body\{overflow-x:clip\}/);
-assert.match(css, /\.pannello-coach>\.barra-fissa::before,\.pannello-coach>\.barra-fissa::after\{content:"";position:absolute;top:0;bottom:0;width:calc\(50vw - 50%\);background-color:#4d0000;background-image:linear-gradient\(180deg,#4d0000 0%,#330000 100%\);pointer-events:none\}/);
+assert.match(css, /\.pannello-coach>\.barra-fissa::before,\.pannello-coach>\.barra-fissa::after\{content:"";position:absolute;top:0;bottom:0;width:calc\(50vw - 50%\);background-color:#4d0000;background-image: var\(--gradiente-bordeaux-verticale\);pointer-events:none\}/);
 assert.match(css, /\.pannello-coach>\.barra-fissa::before\{right:100%\}/);
 assert.match(css, /\.pannello-coach>\.barra-fissa::after\{left:100%\}/);
 
@@ -101,9 +101,9 @@ assert.match(css, /\.pannello-coach>\.barra-fissa::after\{left:100%\}/);
 // sulla barra dell'editor, resto invariato.
 const editor = leggi('app/coach/scheda/[id]/page.js');
 assert.match(editor, /className="no-stampa barra-fissa barra-editor"/);
-assert.match(css, /\.barra-editor\{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image:linear-gradient\(180deg,#4d0000 0%,#330000 100%\)\}/);
+assert.match(css, /\.barra-editor\{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
 assert.match(css, /@media \(max-width:600px\)\{\.barra-editor\{margin-top:-9px\}\}/);
-assert.match(css, /\.barra-editor::before,\.barra-editor::after\{content:\"\";position:absolute;top:0;bottom:0;width:calc\(50vw - 50%\);background-color:#4d0000;background-image:linear-gradient\(180deg,#4d0000 0%,#330000 100%\);pointer-events:none\}/);
+assert.match(css, /\.barra-editor::before,\.barra-editor::after\{content:\"\";position:absolute;top:0;bottom:0;width:calc\(50vw - 50%\);background-color:#4d0000;background-image: var\(--gradiente-bordeaux-verticale\);pointer-events:none\}/);
 assert.match(css, /\.barra-editor::before\{right:100%\}/);
 assert.match(css, /\.barra-editor::after\{left:100%\}/);
 // Niente più regola PC anti-righino sotto la vecchia barra logo.
@@ -117,7 +117,7 @@ assert.equal(css.includes('102px'), false);
 assert.match(pannello, /<div className="ricerca-cliente-fissa">\s*<div style=\{\{ marginBottom: 10 \}\}>\s*<label>Cerca cliente<\/label>/);
 assert.match(pannello, /clienti in attesa di approvazione\.<\/p>\s*<\/div>/);
 assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\)\);z-index:54;padding-bottom:10px\}/);
-assert.match(css, /\.ricerca-cliente-fissa::before\{content:"";position:absolute;top:0;bottom:0;left:calc\(50% - 50vw\);right:calc\(50% - 50vw\);background:linear-gradient\(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%\);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none\}/);
+assert.match(css, /\.ricerca-cliente-fissa::before\{content:"";position:absolute;top:0;bottom:0;left:calc\(50% - 50vw\);right:calc\(50% - 50vw\);background-image: var\(--gradiente-argento\);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none\}/);
 assert.match(css, /\.ricerca-cliente-fissa \.etichetta\{margin-bottom:0\}/);
 
 // Rotta campanella coach: solo coach approvato, niente SI/NO.

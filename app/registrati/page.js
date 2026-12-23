@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
 import { leggiEmailRicordata, ricordaEmail } from '../../lib/email-ricordata';
 import { avvisaCoachNuovoCliente } from '../../lib/notifica-nuovo-cliente-client';
+import Contatti from '../../components/Contatti';
 
 export default function Registrati() {
   const [nome, setNome] = useState('');
@@ -129,21 +130,40 @@ export default function Registrati() {
     window.location.href = '/login?attesa=1';
   };
 
+  // Stato "fatto" nella stessa shell login/INFO.
   if (fatto) {
     return (
-      <div className="card" style={{ maxWidth: 480, margin: '40px auto' }}>
-        <h1>Registrazione ricevuta</h1>
-        <p>Il tuo account è in attesa di approvazione da parte del coach. Appena ti approva potrai accedere con email e password.</p>
-        <p><Link href="/login">Torna all’accesso</Link></p>
+      <div className="pagina-login pagina-registrati">
+      <div style={{ textAlign: 'center' }}>
+        <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" className="login-logo" />
+        <div className="testo-sfumato-login testo-sfumato-login-centrato" style={{ fontWeight: 800, letterSpacing: '2px', fontSize: 15, textAlign: 'center', marginTop: 2 }}>VINCENZO CECORA</div>
+        <div className="login-titolo testo-sfumato-login testo-sfumato-login-centrato">NATURAL BODYBUILDING &amp; FITNESS</div>
+        <div className="login-sottotitolo testo-sfumato-login testo-sfumato-login-centrato">APP COACHING</div>
+        <div className="login-dettagli testo-sfumato-login testo-sfumato-login-centrato">Dott. Vincenzo Cecora</div>
+      </div>
+        <div className="login-card">
+          <h1>Registrazione ricevuta</h1>
+          <p>Il tuo account è in attesa di approvazione da parte del coach. Appena ti approva potrai accedere con email e password.</p>
+          <p style={{ textAlign: 'center', marginTop: 18 }}><Link href="/login" className="torna-shell">Torna ad Home</Link></p>
+        </div>
+        <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
       </div>
     );
   }
 
   return (
-    <div className="card" style={{ maxWidth: 480, margin: '40px auto' }}>
+    <div className="pagina-login pagina-registrati">
+      <div style={{ textAlign: 'center' }}>
+        <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" className="login-logo" />
+        <div className="testo-sfumato-login testo-sfumato-login-centrato" style={{ fontWeight: 800, letterSpacing: '2px', fontSize: 15, textAlign: 'center', marginTop: 2 }}>VINCENZO CECORA</div>
+        <div className="login-titolo testo-sfumato-login testo-sfumato-login-centrato">NATURAL BODYBUILDING &amp; FITNESS</div>
+        <div className="login-sottotitolo testo-sfumato-login testo-sfumato-login-centrato">APP COACHING</div>
+        <div className="login-dettagli testo-sfumato-login testo-sfumato-login-centrato">Dott. Vincenzo Cecora</div>
+      </div>
+      <div className="login-card">
       <h1>Registrati</h1>
-      <p>Registrandoti accetti l’informativa privacy (<Link href="/privacy">leggi qui</Link>). I dati di peso, misure e BIA sono dati sanitari: servono solo per la tua programmazione.</p>
-      {errore && <div className="errore">{errore}</div>}
+      <p>Registrandoti accetti l’informativa privacy (<Link href="/privacy" className="link-shell">leggi qui</Link>). I dati di peso, misure e BIA sono dati sanitari: servono solo per la tua programmazione.</p>
+      {errore && <div className="messaggio messaggio-errore">{errore}</div>}
       <form id="registrazione-form" name="registrazione" method="post" autoComplete="on" onSubmit={registra}>
         <div style={{ marginBottom: 12 }}><label htmlFor="name">Nome e cognome</label>
           <input id="name" name="name" type="text" autoComplete="name" required value={nome} onChange={(e) => setNome(e.target.value)} />
@@ -154,17 +174,19 @@ export default function Registrati() {
         <div style={{ marginBottom: 12 }}><label htmlFor="password">Password (minimo 8 caratteri)</label>
           <input id="password" name="password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <button type="submit" data-bounce="1" className="btn" disabled={caricamento}>{caricamento ? 'Registrazione…' : 'Registrati'}</button>
+        <div className="riga-sesso-shell">
           {['Uomo', 'Donna'].map((sx) => (
-            <label key={sx} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-              <input type="radio" name="sesso" value={sx} required checked={sesso === sx} onChange={() => setSesso(sx)} style={{ width: 18, height: 18, minHeight: 0, accentColor: '#4d0000' }} /> {sx === 'Donna' ? 'F' : 'M'}
+            <label key={sx}>
+              <input type="radio" name="sesso" value={sx} required checked={sesso === sx} onChange={() => setSesso(sx)} /> {sx === 'Donna' ? 'F' : 'M'}
             </label>
           ))}
         </div>
+        <button type="submit" data-bounce="1" className="btn" disabled={caricamento}>{caricamento ? 'Registrazione…' : 'Registrati'}</button>
       </form>
-      <p className="etichetta" style={{ marginTop: 16 }}>Hai già un account? <Link href="/login">Accedi</Link>.</p>
-      <p style={{ textAlign: 'center', marginTop: 18 }}><Link href="/login" style={{ color: '#4d0000', fontSize: 13, fontWeight: 800, textDecoration: 'underline' }}>Torna ad Home</Link></p>
+      <p className="testo-sfumato-login testo-sfumato-login-centrato" style={{ margin: '14px 0 0' }}>Hai già un account? <Link href="/login">Accedi</Link>.</p>
+      <p style={{ textAlign: 'center', marginTop: 18 }}><Link href="/login" className="torna-shell">Torna ad Home</Link></p>
+      </div>
+      <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
     </div>
   );
 }

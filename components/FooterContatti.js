@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Contatti from './Contatti';
 
-// Footer contatti del layout, una sola volta visibile: login, INFO
-// (Chi sono/Panoramica inclusi) e HOME cliente hanno già i contatti
+// Footer contatti del layout, una sola volta visibile: login,
+// registrati, privacy, INFO (Chi sono/Panoramica inclusi) e HOME
+// cliente hanno già i contatti
 // propri nella pagina, quindi lì il footer non sta proprio nel DOM
 // (niente link duplicati nascosti sotto le schermate a tutto
 // schermo). Stessa cosa sulla schermata programmazione scaduta,
@@ -15,6 +16,7 @@ import Contatti from './Contatti';
 export default function FooterContatti() {
   const pathname = usePathname() || '';
   const paginaConContattiPropri = pathname === '/login'
+    || pathname === '/registrati' || pathname === '/privacy'
     || pathname === '/info' || pathname.startsWith('/info/')
     || pathname === '/cliente';
   const [schermataScaduta, setSchermataScaduta] = useState(false);

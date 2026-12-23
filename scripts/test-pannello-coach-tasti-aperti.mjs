@@ -28,6 +28,6 @@ assert.ok(
   'alla chiusura i tasti tornano bordeaux/bianchi',
 );
 assert.ok(pagina.includes('<Tendina aperto={calendarioAperto}>{calendarioMontato && <CalendarioCoach'), 'calendario invariato');
-assert.ok(pagina.includes('{menuOrdina && <PopupSulPosto ancora={tastoOrdinaRef}'), 'tendina ordina con regola unica sopra tutto');
+assert.ok(pagina.includes('{menuOrdina && <PopupSulPosto contesto="coach" ancora={tastoOrdinaRef}'), 'tendina ordina con regola unica sopra tutto, contesto coach audit B1');
 
 console.log('test-pannello-coach-tasti-aperti: ok');

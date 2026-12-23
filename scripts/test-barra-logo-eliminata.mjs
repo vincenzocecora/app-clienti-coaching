@@ -40,9 +40,9 @@ assert.match(css, /main\.container \{ padding-top: calc\(9px \+ env\(safe-area-i
 // striscia ::after era bloccata tre volte: pseudo-elemento,
 // pointer-events:none e altezza pari alla safe-area, che con
 // statusBarStyle default può valere 0.
-assert.match(css, /html\{background-color:#fff!important;background-image:linear-gradient\(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%\)!important;/);
-assert.match(css, /body\{background-color:#fff!important;background-image:linear-gradient\(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%\)!important;/);
-assert.match(css, /body::before\{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image:linear-gradient\(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%\)\}/);
+assert.match(css, /html\{background-color:#fff!important;background-image: var\(--gradiente-argento\)!important;/);
+assert.match(css, /body\{background-color:#fff!important;background-image: var\(--gradiente-argento\)!important;/);
+assert.match(css, /body::before\{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var\(--gradiente-argento\)\}/);
 assert.equal(css.includes('body::after'), false, 'vecchia striscia pseudo-elemento rimossa');
 assert.match(layout, /<div className="striscia-superiore no-stampa" aria-hidden="true" \/>/);
 assert.match(css, /\.striscia-superiore\{position:fixed;top:0;left:0;right:0;height:max\(12px,env\(safe-area-inset-top\)\);z-index:40;background-color:#4d0000;background-image:none\}/);
@@ -51,9 +51,9 @@ assert.equal(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right
 // il gradiente, altrimenti restano loro a bloccare in alto.
 assert.match(css, /\.barra-fissa \{[^}]*background-color: #4d0000; background-size: 100vw 100%;/);
 assert.equal(css.includes('.barra-fissa { position: sticky; top: env(safe-area-inset-top); z-index: 55; background-color: #4d0000; background-image:'), false, 'radiale morto barra-fissa rimosso: coach/editor usano il verticale');
-assert.match(css, /\.pannello-coach>\.barra-fissa\{[^}]*background-image:linear-gradient\(180deg,#4d0000 0%,#330000 100%\)\}/);
-assert.match(css, /\.barra-editor\{[^}]*background-image:linear-gradient\(180deg,#4d0000 0%,#330000 100%\)\}/);
-assert.match(css, /\.pagina-login \{[^}]*background-color: #4d0000; background-image: linear-gradient\(180deg, #4d0000 0%, #330000 100%\)/);
+assert.match(css, /\.pannello-coach>\.barra-fissa\{[^}]*background-image: var\(--gradiente-bordeaux-verticale\)\}/);
+assert.match(css, /\.barra-editor\{[^}]*background-image: var\(--gradiente-bordeaux-verticale\)\}/);
+assert.match(css, /\.pagina-login \{[^}]*background-color: #4d0000; background-image: var\(--gradiente-bordeaux-verticale\)/);
 // Riga alta HOME trasparente (solo tasti colorati): striscia
 // superiore e contenitore HOME restano a fondo pieno.
 assert.match(css, /\.home-trasparente>div>div:first-child\{[^}]*background-color:transparent!important;background-image:none!important/);
@@ -104,9 +104,11 @@ const barre = {
   // 2: sezione Alimentazione + schermata avviso senza programmazione
   // (return alternativi, mai insieme nel DOM).
   'components/AlimentazioneUnica.js': 2,
-  // 2: Report + Crea alimento; calendario ora pop-up centrale.
-  'components/CalcolatriceMacro.js': 2,
-  'components/DatabaseAlimenti.js': 1,
+  // A21: Report/Crea/Database usano OverlayPagina unico
+  // (alimentazione-ui), che porta l'estensione una volta sola.
+  'components/CalcolatriceMacro.js': 0,
+  'components/DatabaseAlimenti.js': 0,
+  'components/alimentazione-ui.js': 1,
   'app/coach/page.js': 0,
   'app/coach/scheda/[id]/page.js': 0,
 };

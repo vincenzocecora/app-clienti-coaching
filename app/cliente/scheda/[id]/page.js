@@ -435,7 +435,7 @@ export default function SchedaCliente() {
     setDati({ ...base, feedbackMacro: (base.feedbackMacro || []).filter((_, j) => j !== i) });
     setModificato(true);
   };
-  if (errore) return <div className="errore">{errore}</div>;
+  if (errore) return <div className="messaggio messaggio-errore">{errore}</div>;
   if (!dati) return <p className="caricamento-pagina">Caricamento…</p>;
 
   // Blocco calcolato solo sull'ultima programmazione: se attivo,
@@ -444,12 +444,12 @@ export default function SchedaCliente() {
     return (
       <div data-schermata-scaduta="1" style={{ textAlign: 'center', padding: '36px 18px 24px', position: 'relative', zIndex: 1 }}>
         <FiligranaLogo />
-        <h1 style={{ color: '#4d0000', fontSize: 28, lineHeight: 1.2, margin: '0 0 18px' }}>PROGRAMMAZIONE<br />SCADUTA</h1>
-        <p style={{ fontSize: 16, lineHeight: 1.55, color: '#333', maxWidth: 420, margin: '0 auto 26px' }}>
+        <h1 style={{ color: '#4d0000', fontSize: 24, lineHeight: 1.2, margin: '0 0 18px' }}>PROGRAMMAZIONE<br />SCADUTA</h1>
+        <p style={{ fontSize: 16, lineHeight: 1.55, color: 'var(--grigio-testo-secondario)', maxWidth: 420, margin: '0 auto 26px' }}>
           Sono passati più di 10 giorni dalla data del tuo check.<br />
           Contatta il coach per fissare il nuovo check e riattivare la tua programmazione.
         </p>
-        <a href="https://wa.me/393468272627" style={{ display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: GRADIENTE_BORDEAUX, color: '#fff', textDecoration: 'none', fontWeight: 700, borderRadius: 8, padding: '12px 22px', marginBottom: 18 }}>WhatsApp 346 82 72 627</a>
+        <a href="https://wa.me/393468272627" style={{ display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: GRADIENTE_BORDEAUX, color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: 15, minHeight: 44, boxSizing: 'border-box', borderRadius: 6, padding: '12px 22px', marginBottom: 18 }}>WhatsApp 346 82 72 627</a>
         <Contatti centro />
         <div style={{ marginTop: 26 }}>
           <button type="button" className="btn secondario" onClick={esci}>Esci</button>
@@ -462,9 +462,9 @@ export default function SchedaCliente() {
   if (sezione) {
     const numeri = { dati: [1], macro: [2, 3], allenamento: [4, 5, 6, 7] };
     return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
+      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
-        <div className="no-stampa" data-barra-sezione="1" style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+        <div className="no-stampa" data-barra-sezione="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
           <button type="button" onClick={() => apriSezione(null)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
           {sezione === 'allenamento' && <TimerAllenamento />}
@@ -480,10 +480,10 @@ export default function SchedaCliente() {
                     <span className="etichetta">{salvataggio}</span>
                   </div>
                 )}
-                <p className="messaggio no-stampa">
-                  • Segna i carichi e le ripetizioni chiuse (Kg; Rep chiuse) nella settimana di riferimento tramite la barra selettrice (Seleziona settimana).<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
-                  • Usa la sezione "Note generali" per appuntare tutto ciò che ti interessa; ogni nota verrà salvata con un riferimento alla settimana in corso.<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
-                  • Per vedere il resto dei testi, scorri col dito sui riquadri.<hr style={{ border: 'none', borderTop: '1px solid #ccc', margin: '10px -9px' }} />
+                <p className="messaggio messaggio-info no-stampa">
+                  • Segna i carichi e le ripetizioni chiuse (Kg; Rep chiuse) nella settimana di riferimento tramite la barra selettrice (Seleziona settimana).<hr style={{ border: 'none', borderTop: '1px solid var(--bordo)', margin: '10px -9px' }} />
+                  • Usa la sezione "Note generali" per appuntare tutto ciò che ti interessa; ogni nota verrà salvata con un riferimento alla settimana in corso.<hr style={{ border: 'none', borderTop: '1px solid var(--bordo)', margin: '10px -9px' }} />
+                  • Per vedere il resto dei testi, scorri col dito sui riquadri.<hr style={{ border: 'none', borderTop: '1px solid var(--bordo)', margin: '10px -9px' }} />
                   • Una volta segnato un carico o le rep, il file si salva da solo.
                 </p>
               </>
@@ -498,7 +498,7 @@ export default function SchedaCliente() {
   // Menu della scheda: titolo sopra il nome, triangolo Dati/Macro/Allenamento.
   const fasciaMenu = { width: '100vw', marginLeft: 'calc(50% - 50vw)' };
   const separatoreMenu = <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#d9d9d9 0%,#ffffff 50%,#d9d9d9 100%)', ...fasciaMenu }} />;
-  const testoBiancoSfumato = { display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: 'linear-gradient(90deg,#7f7f7f 0%,#ffffff 30%,#ffffff 70%,#7f7f7f 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
+  const testoBiancoSfumato = { display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', backgroundImage: 'var(--gradiente-testo)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
   const tastiMenu = [
     { sezione: 'dati', testo: 'Dati', icona: <IconaGrafico /> },
     { sezione: 'macro', testo: <>Macro &amp;<br />Integrazione</>, icona: <IconaPiatto /> },
@@ -525,7 +525,7 @@ export default function SchedaCliente() {
         <div style={{ background: GRADIENTE_BORDEAUX, ...fasciaMenu, padding: '14px 12px 12px', boxSizing: 'border-box' }}>
           <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.push('/info')} style={{ width: '100%', textAlign: 'center', lineHeight: 1.08, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}>
             <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: 0.5, ...testoBiancoSfumato }}>VINCENZO CECORA</div>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, ...testoBiancoSfumato }}>APP COACHING</div>
+            <div className="ruolo-app-coaching-menu" style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, ...testoBiancoSfumato }}>APP COACHING</div>
           </button>
         </div>
         {separatoreMenu}
@@ -628,7 +628,7 @@ function NomeData({ dati, destra, centro }) {
         {dati.clienteNome && (centro
           ? <NomeClienteMenu nome={dati.clienteNome} />
           : <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>)}
-        {dati.dataScheda && <div style={{ fontSize: centro ? 14 : 12.5, color: '#666', marginTop: 1, fontWeight: centro ? 700 : 400 }}>{centro ? formattaData(dati.dataScheda) : `Programmazione del ${formattaData(dati.dataScheda)}`}</div>}
+        {dati.dataScheda && <div style={{ fontSize: centro ? 14 : 12.5, color: 'var(--grigio-testo-secondario)', marginTop: 1, fontWeight: centro ? 700 : 400 }}>{centro ? formattaData(dati.dataScheda) : `Programmazione del ${formattaData(dati.dataScheda)}`}</div>}
       </div>
       {destra}
     </div>

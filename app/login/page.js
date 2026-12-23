@@ -131,8 +131,8 @@ function ModuloLogin() {
       </div>
       <div className="login-card">
         <h1>Accedi</h1>
-        {inAttesa && !errore && <div className="messaggio">Registrazione ricevuta. Il tuo account è in attesa di approvazione da parte del coach: appena ti approva potrai accedere.</div>}
-        {errore && <div className="errore">{errore}</div>}
+        {inAttesa && !errore && <div className="messaggio messaggio-info">Registrazione ricevuta. Il tuo account è in attesa di approvazione da parte del coach: appena ti approva potrai accedere.</div>}
+        {errore && <div className="messaggio messaggio-errore">{errore}</div>}
         <form id="login-form" name="login" method="post" autoComplete="on" onSubmit={accedi}>
           <div style={{ marginBottom: 12 }}><label htmlFor="email">Email</label>
             <input id="email" name="username" type="email" autoComplete="username" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={email} onChange={(e) => setEmail(e.target.value)} />

@@ -18,6 +18,11 @@ console.log('test-pennello-copia-incolla-riga: ok');
 
 assert.ok(editor.includes('if (popUpPennello?.pi === pi && popUpPennello?.ei === ei)'));
 
-assert.ok(editor.includes("background: 'transparent'"));
-assert.ok(editor.includes("border: 'none', boxShadow: 'none'"));
-assert.ok(editor.includes("fill={popUpPennello?.pi === pi"));
+// Audit B7/B8: da aperto fondo bianco con segno bordeaux e
+// icona sempre visibile (mai bianca su trasparente), senza
+// ombra; pop-up sulla regola unica PopupSulPosto contesto coach.
+assert.ok(editor.includes("background: popUpPennello?.pi === pi && popUpPennello?.ei === ei ? '#fff' : 'transparent'"));
+assert.ok(editor.includes('fill="#4d0000"'));
+assert.ok(!editor.includes('drop-shadow'));
+assert.ok(editor.includes('contesto="coach"'));
+assert.ok(!editor.includes('createPortal'));

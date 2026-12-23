@@ -1,4 +1,4 @@
-// Test notifiche pannello coach: sfondo grigio chiaro #e6e6e6 e testo
+// Test notifiche pannello coach: sfondo grigio ruolo #F2F2F2 e testo
 // nero (in alto, anteprime sotto il nome, badge nuovi, pesata), peso
 // senza conferma "Segna letto", sparizione persistente dopo apertura
 // e chiusura della tendina cliente (dispositivo + server + macro).
@@ -14,7 +14,7 @@ assert.ok(!coach.includes('const segnaLetto'), 'niente funzione segnaLetto');
 
 // Notifiche in alto chat/peso/feedback: grigio chiaro, testo nero.
 assert.equal(
-  (coach.match(/background: '#e6e6e6', color: '#000', borderRadius: 8/g) || []).length,
+  (coach.match(/background: '#F2F2F2', color: '#000', borderRadius: 8/g) || []).length,
   3,
   'tre notifiche in alto grigio chiaro/nero',
 );
@@ -22,18 +22,18 @@ assert.ok(!coach.includes("background: 'var(--bordeaux)', color: '#fff'"), 'nien
 
 // Badge nuovi (cliente e macro feedback) grigio chiaro/nero.
 assert.equal(
-  (coach.match(/background: '#e6e6e6', color: '#000', borderRadius: 10/g) || []).length,
+  (coach.match(/background: '#F2F2F2', color: '#000', borderRadius: 999/g) || []).length,
   2,
-  'badge nuovi grigio chiaro/nero',
+  'badge nuovi pill grigio ruolo/nero audit B3/B5',
 );
 
 // Anteprime sotto il nome grigio chiaro/nero, evidenziazione bordeaux.
-assert.ok(coach.includes("background: '#e6e6e6', border: '1px solid #b4b4b4', color: '#000'"));
+assert.ok(coach.includes("background: '#F2F2F2', border: '1px solid #D8D8D8', color: '#000'"));
 assert.ok(coach.includes('<TestoMessaggioChat testo={n.testo} coloreEvidenziazione="#4d0000" />'));
 assert.ok(!coach.includes("background: '#6b0f0f'"), 'anteprime non più bordeaux');
 
 // Pesata non letta grigio chiaro/nero.
-assert.ok(coach.includes("background: k.letto ? 'transparent' : '#e6e6e6', color: '#000'"));
+assert.ok(coach.includes("background: k.letto ? 'transparent' : '#F2F2F2', color: '#000'"));
 assert.ok(!coach.includes('#fff8e1'), 'pesata non più giallina');
 
 // Riga pesata assottigliata, carattere piccolo, X bordeaux senza

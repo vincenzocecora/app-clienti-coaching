@@ -1,6 +1,16 @@
+import Contatti from '../../components/Contatti';
+
 export default function Privacy() {
   return (
-    <div className="card">
+    <div className="pagina-login pagina-privacy">
+      <div style={{ textAlign: 'center' }}>
+        <img src="/logo-black.png" alt="Natural Bodybuilding &amp; Fitness" className="login-logo" />
+        <div className="testo-sfumato-login testo-sfumato-login-centrato" style={{ fontWeight: 800, letterSpacing: '2px', fontSize: 15, textAlign: 'center', marginTop: 2 }}>VINCENZO CECORA</div>
+        <div className="login-titolo testo-sfumato-login testo-sfumato-login-centrato">NATURAL BODYBUILDING &amp; FITNESS</div>
+        <div className="login-sottotitolo testo-sfumato-login testo-sfumato-login-centrato">APP COACHING</div>
+        <div className="login-dettagli testo-sfumato-login testo-sfumato-login-centrato">Dott. Vincenzo Cecora</div>
+      </div>
+      <div className="login-card">
       <h1>Informativa privacy — bozza da far revisionare</h1>
       <p><strong>Questa è una bozza tecnica, non un testo legale.</strong> Prima del lancio i testi devono essere revisionati da un professionista, come previsto dalla specifica Fase 0.</p>
       <p><strong>Titolare del trattamento:</strong> Vincenzo Cecora — Natural Bodybuilding &amp; Fitness. Tel./WhatsApp 346 82 72 627.</p>
@@ -14,7 +24,9 @@ export default function Privacy() {
       <p>Puoi chiedere in qualsiasi momento accesso, rettifica, cancellazione e portabilità dei tuoi dati, e revocare il consenso, scrivendo al coach. La cancellazione dell’account è possibile su richiesta.</p>
       <h2>Conservazione</h2>
       <p>I dati sono conservati solo per la durata del rapporto di coaching e cancellati su richiesta o alla fine del rapporto, salvo obblighi di legge.</p>
-      <p style={{ textAlign: 'center', marginTop: 32, marginBottom: 12 }}><a href="/registrati" style={{ color: '#4d0000', fontWeight: 800, textDecoration: 'underline' }}>Torna indietro</a></p>
+      <p style={{ textAlign: 'center', marginTop: 32, marginBottom: 12 }}><a href="/registrati" className="torna-shell">Torna indietro</a></p>
+      </div>
+      <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
     </div>
   );
 }

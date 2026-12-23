@@ -7,7 +7,7 @@ export default function Info() {
       <div className="testo-sfumato-info" style={{ fontWeight: 800, letterSpacing: '2px', fontSize: 15, marginTop: 2 }}>VINCENZO CECORA</div>
       <div className="login-titolo testo-sfumato-info">NATURAL BODYBUILDING &amp; FITNESS</div>
       <div className="login-sottotitolo testo-sfumato-info">APP COACHING</div>
-      <div className="testo-sfumato-info" style={{ opacity: .75, marginTop: 4 }}>Dott. Vincenzo Cecora</div>
+      <div className="login-dettagli testo-sfumato-info">Dott. Vincenzo Cecora</div>
       <div className="login-card" style={{ marginTop: 18 }}>
         <h1 className="testo-sfumato-info">INFO</h1>
         <a href="/info/chi-sono" className="btn tasto-info-fascio tasto-info-fascio-chi-sono" style={{ display: 'block', textDecoration: 'none', marginBottom: 12, color: '#4d0000' }}><span>Chi sono</span></a>

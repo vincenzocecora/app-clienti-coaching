@@ -30,10 +30,10 @@ assert.ok(coach.includes('<strong>F</strong> {parti.fame}/10'), 'F in grassetto 
 assert.ok(coach.includes("<strong>K</strong>{macro.k}{' '}<strong>C</strong>{macro.c}{' '}<strong>P</strong>{macro.p}{' '}<strong>G</strong>{macro.g}{macro.media ? ' (M)' : ''}"), 'K/C/P/G grassetto, valori neri, (M) a destra');
 assert.ok(coach.includes('media: righe.length > 1'), '(M) solo con più schemi');
 assert.ok(coach.includes('Math.round(presenti.reduce((somma, v) => somma + v, 0) / presenti.length)'), 'media valori schemi');
-assert.ok(coach.includes("color: '#000', fontSize: 13"), 'riga macro nera');
+assert.ok(coach.includes("color: '#000', fontSize: 12"), 'riga macro nera, font corpo audit B6');
 
 // Commento sotto, piccolo e grigio; Fame separata dal commento.
-assert.ok(coach.includes("marginLeft: 28, color: '#777', fontSize: 11"), 'commento sotto piccolo grigio');
+assert.ok(coach.includes("marginLeft: 28, color: '#555', fontSize: 11"), 'commento sotto piccolo grigio ruolo audit B3');
 assert.ok(coach.includes('partiFeedbackMacro(f.testo)'), 'separazione Fame/commento');
 
 // Cancellazione come Pesi inviati: × bordeaux senza riquadro,

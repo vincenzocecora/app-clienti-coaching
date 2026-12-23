@@ -4,8 +4,20 @@ import { useEffect, useState } from 'react';
 import { pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
 import { ALIMENTI, cercaAlimenti } from '../lib/alimenti';
 import { arricchisciAlimento, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
-import { formattaData } from '../lib/scheda';
-import PulsanteRefresh from './PulsanteRefresh';
+import {
+  BORDO_PASTO,
+  BadgeCreato,
+  BtnAzione,
+  CampoAlimentazione,
+  GRADIENTE_BORDEAUX,
+  GRIGIO_MEDIO,
+  GRIGIO_SCURO,
+  OverlayPagina,
+  RigaNutriente,
+  TastoMod,
+  TastoX,
+  VALORI_SU_BORDEAUX,
+} from './alimentazione-ui';
 import ConfermaCentrale from './ConfermaCentrale';
 import {
   chiaveNomeAlimento,
@@ -34,27 +46,23 @@ function ValoriDatabase({ alimento, creato, onModifica, onElimina }) {
       : '—'],
   ];
   return (
-    <div style={{ border: '1px solid #ccc', borderRadius: 8, background: 'rgba(255,255,255,.55)', padding: '8px 10px', marginBottom: 8, contentVisibility: 'auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-        <strong style={{ color: '#4d0000', fontSize: 15, minWidth: 0 }}>{a.nome}</strong>
+    <div style={{ border: `2px solid ${BORDO_PASTO}`, borderRadius: 8, background: 'rgba(255,255,255,.55)', marginBottom: 8, overflow: 'hidden', contentVisibility: 'auto' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: GRADIENTE_BORDEAUX, color: '#fff', padding: '6px 10px' }}>
+        <strong style={{ fontSize: 15, minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nome}</strong>
+        {creato && <BadgeCreato />}
         <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto', flexShrink: 0 }}>
-          <span style={{ color: '#666', fontSize: 11, whiteSpace: 'nowrap' }}>per 100g{a.fonte === 'CREA' ? ' · CREA' : ''}{a.extraStimati ? ' · valori extra stimati' : ''}</span>
+          <span style={{ color: VALORI_SU_BORDEAUX, fontSize: 11, whiteSpace: 'nowrap' }}>per 100g{a.fonte === 'CREA' ? ' · CREA' : ''}{a.extraStimati ? ' · valori extra stimati' : ''}</span>
           {creato && onModifica && (
-            <button type="button" onClick={() => onModifica(a)} aria-label={`Modifica ${a.nome}`} style={{ background: 'none', border: 'none', color: '#888', fontSize: 12, fontWeight: 700, cursor: 'pointer', padding: 0 }}>MOD</button>
+            <TastoMod suBordeaux onClick={() => onModifica(a)} aria-label={`Modifica ${a.nome}`} />
           )}
           {creato && onElimina && (
-            <button type="button" onClick={() => onElimina(a)} aria-label={`Elimina ${a.nome}`} style={{ background: 'none', border: 'none', color: '#888', fontSize: 15, fontWeight: 700, cursor: 'pointer', padding: 0, lineHeight: 1 }}>×</button>
+            <TastoX suBordeaux onClick={() => onElimina(a)} aria-label={`Elimina ${a.nome}`} />
           )}
         </span>
       </div>
-      <div style={{ marginTop: 4 }}>
+      <div style={{ padding: '2px 10px 6px' }}>
         {righe.map(([etichetta, valore, sottovoce]) => (
-          <div key={etichetta} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '3px 2px', borderBottom: '1px solid #e2e2e2', fontSize: sottovoce ? 12 : 13 }}>
-            {sottovoce
-              ? <span style={{ color: '#000', fontWeight: 400, marginLeft: 18 }}>{etichetta}</span>
-              : <strong style={{ color: '#000' }}>{etichetta}</strong>}
-            <span style={{ color: '#4d0000', whiteSpace: 'nowrap', fontWeight: sottovoce ? 400 : undefined }}>{valore}</span>
-          </div>
+          <RigaNutriente key={etichetta} etichetta={etichetta} valore={valore} sottovoce={!!sottovoce} />
         ))}
       </div>
     </div>
@@ -140,40 +148,37 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
 
   return (
     <>
-      <button
-        type="button"
+      <BtnAzione
+        variante="argento"
         onClick={() => setAperto(true)}
-        style={{ width: '100%', background: 'linear-gradient(90deg,#8f8f8f 0%,#fff 30%,#fff 70%,#8f8f8f 100%)', color: '#4d0000', border: '1px solid #fff', borderRadius: 8, padding: '10px 4px', fontWeight: 700, fontSize: 12, cursor: 'pointer', marginBottom: 12 }}
+        aria-expanded={aperto}
+        style={{ width: '100%', marginBottom: 12 }}
       >
         DATABASE ALIMENTI
-      </button>
+      </BtnAzione>
       {aperto && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 120, overflowY: 'auto', background: 'linear-gradient(90deg,#bebebe 0%,#fff 22%,#fff 78%,#bebebe 100%)', backgroundColor: '#fff' }}>
-          <div style={{ background: 'linear-gradient(180deg,#4d0000 0%,#330000 100%)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
-            <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
-            <button type="button" onClick={() => setAperto(false)} style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 }}>‹ Indietro</button>
-            <PulsanteRefresh style={{ background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer', padding: 0 }} />
-          </div>
-          <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
-            {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
-            {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#666', margin: '1px 0 12px' }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
-            <input
+        <OverlayPagina
+          ariaLabel="Database alimenti"
+          onIndietro={() => setAperto(false)}
+          clienteNome={dati.clienteNome}
+          dataScheda={dati.dataScheda}
+        >
+            <CampoAlimentazione
               placeholder="Cerca alimento..."
               value={ricerca}
               onChange={(e) => setRicerca(e.target.value)}
               onFocus={(e) => e.currentTarget.select()}
               onClick={(e) => e.currentTarget.select()}
-              style={{ fontSize: 13, padding: '2px 8px', background: '#fff', color: '#000', boxSizing: 'border-box', width: '100%', marginBottom: 10, fontWeight: 700, height: 31 }}
+              style={{ width: '100%', marginBottom: 10, fontWeight: 700 }}
               aria-label="Cerca alimento nel database"
             />
-            <div style={{ fontSize: 12, color: '#666', marginBottom: 8 }}>
+            <div style={{ fontSize: 12, color: GRIGIO_SCURO, marginBottom: 8 }}>
               {elenco.length} {elenco.length === 1 ? 'alimento' : 'alimenti'} · valori per 100g
             </div>
             {elenco.length
               ? elenco.map((a) => <ValoriDatabase key={a.nome} alimento={a} creato={nomiCreati.has(chiaveNomeAlimento(a.nome))} onModifica={onAlimentiPersonalizzati ? apriModifica : undefined} onElimina={onAlimentiPersonalizzati ? setAlimentoDaEliminare : undefined} />)
-              : <div style={{ fontSize: 13, color: '#666' }}>Nessun alimento trovato.</div>}
-          </div>
-        </div>
+              : <div style={{ fontSize: 13, color: GRIGIO_SCURO }}>Nessun alimento trovato.</div>}
+        </OverlayPagina>
       )}
       {alimentoDaModificare && (
         <ConfermaCentrale
@@ -183,27 +188,27 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
           onConferma={confermaModifica}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 12, textAlign: 'left' }}>
-            <input
+            <CampoAlimentazione
               value={formModifica.nome}
               onChange={(e) => { setFormModifica({ ...formModifica, nome: e.target.value }); setErroreModifica(''); }}
               placeholder="Nome alimento"
               aria-label="Nome alimento"
-              style={{ width: '100%', height: 31, boxSizing: 'border-box', fontSize: 13, padding: '3px 8px', background: '#fff', color: '#000', fontWeight: 700 }}
+              style={{ width: '100%', fontWeight: 700 }}
             />
             <div style={{ display: 'flex', gap: 5 }}>
               {[['kcal', 'K'], ['c', 'C'], ['p', 'P'], ['g', 'G']].map(([chiave, etichetta]) => (
-                <input
+                <CampoAlimentazione
                   key={chiave}
                   value={formModifica[chiave]}
                   onChange={(e) => { setFormModifica({ ...formModifica, [chiave]: pulisciNumeroNonNegativo(e.target.value) }); setErroreModifica(''); }}
                   placeholder={etichetta}
                   inputMode="decimal"
                   aria-label={etichetta}
-                  style={{ flex: 1, minWidth: 0, height: 31, boxSizing: 'border-box', fontSize: 13, padding: '3px 4px', textAlign: 'center', background: '#fff', color: '#000' }}
+                  style={{ flex: 1, minWidth: 0, padding: '2px 4px', textAlign: 'center' }}
                 />
               ))}
             </div>
-            <div style={{ fontSize: 11, color: '#888' }}>Kcal, carboidrati, proteine e grassi per 100g.</div>
+            <div style={{ fontSize: 11, color: GRIGIO_MEDIO }}>Kcal, carboidrati, proteine e grassi per 100g.</div>
             {erroreModifica && <div role="alert" style={{ fontSize: 12, color: '#4d0000', fontWeight: 700 }}>{erroreModifica}</div>}
           </div>
         </ConfermaCentrale>

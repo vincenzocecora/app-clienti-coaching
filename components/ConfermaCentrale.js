@@ -2,12 +2,13 @@
 
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 
-// Unico pop-up centrale di conferma dell'app, stile fisso approvato
-// "Salvare nel diario" (regola Vincenzo 2026-12-21): titolo sempre
-// nero e in grassetto, didascalia/sottotitolo sempre grigio,
-// riquadro bianco senza bordo esterno, Annulla bianco con bordo
-// bordeaux sottile e testo nero, Conferma/Elimina bordeaux sfumato
-// più scuro ai lati con testo bianco e rigo bianco sottile. Stessa
+// Unico pop-up centrale di conferma dell'app, stile ufficiale
+// audit grafico 2026-12-22: scocca argento orizzontale (gradiente
+// pasti/totali, sostituisce il bianco "Salvare nel diario"),
+// titolo sempre nero e in grassetto, didascalia/sottotitolo
+// sempre grigio, Annulla bianco con bordo bordeaux sottile e
+// testo nero, Conferma/Elimina gradiente bordeaux con testo
+// bianco, tasti radius 10 carattere 15. Stessa
 // regola per ogni nuovo pop-up centrale: usare questo componente,
 // oppure nei pop-up complessi le sole classi
 // .popup-centrale-titolo/.popup-centrale-sottotitolo. Lo stile vive

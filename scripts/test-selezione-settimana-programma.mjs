@@ -46,15 +46,15 @@ assert.ok(!barra.includes('Settimana {valore}'), 'niente dicitura Settimana n vi
 // Grafica: stessa riga, titolo centrato in alto alla barra nello
 // stesso grigio delle intestazioni, scorrevole, separatori tra i
 // numeri, nessun bordo esterno, attiva bordeaux.
-assert.ok(css.includes('.tabella th { font-size: 10px; text-transform: uppercase; color: #666; }'), 'grigio intestazioni riferimento');
+assert.ok(css.includes('.tabella th { font-size: 10px; text-transform: uppercase; color: var(--grigio-testo-secondario); }'), 'grigio intestazioni riferimento');
 assert.ok(css.includes('.riga-programma-settimana { display: flex; align-items: flex-end; gap: 10px; min-width: 0; }'), 'programma e barra stessa riga');
-assert.ok(css.includes('.selezione-settimana-titolo { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #666; text-align: center;'), 'SELEZIONA SETTIMANA grigia centrata come intestazioni');
+assert.ok(css.includes('.selezione-settimana-titolo { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--grigio-testo-secondario); text-align: center;'), 'SELEZIONA SETTIMANA grigia centrata come intestazioni');
 assert.ok(css.includes('.riga-programma-settimana .titolo-programma { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center;'), 'lettera centrata rispetto a PROGRAMMA');
-assert.ok(css.includes('.titolo-programma-parola { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #666; line-height: 1.2; }'), 'PROGRAMMA piccolo stesso carattere di SELEZIONA SETTIMANA');
+assert.ok(css.includes('.titolo-programma-parola { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--grigio-testo-secondario); line-height: 1.2; }'), 'PROGRAMMA piccolo stesso carattere di SELEZIONA SETTIMANA');
 assert.ok(css.includes('.titolo-programma-lettera { display: flex; align-items: center; justify-content: center; height: 30px; font-size: 24px; font-weight: 800; line-height: 1; color: var(--bordeaux); }'), 'lettera grande bordeaux allineata ai numeri');
 assert.ok(css.includes('.selezione-settimana-barra { position: relative; display: flex; overflow-x: auto; overflow-y: hidden; border: none; background: transparent;'), 'barra scorrevole senza bordi esterni');
 assert.ok(css.includes('.selezione-settimana-numero + .selezione-settimana-numero { border-left: 1px solid var(--bordo); }'), 'separatori solo tra i numeri');
-assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; border-radius: 7px; }'), 'settimana attiva bordeaux');
+assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; border-radius: 6px; }'), 'settimana attiva bordeaux');
 assert.ok(css.includes('flex: 0 0 15.8%; min-width: 28px;'), 'circa sei numeri visibili, oltre scorrono');
 
 console.log('test-selezione-settimana-programma: ok');
