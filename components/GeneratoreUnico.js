@@ -185,25 +185,23 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // Regola TOTALE GIORNATA con tastiera: il totale scorre in alto
   // insieme alla pagina. A tastiera chiusa si blocca sotto la barra
   // Indietro, a 6px da essa (top 50px: barra 44px + distanza 6px).
-  // Quando la tastiera fa scorrere la pagina e la barra Indietro
-  // esce in alto, il totale la segue mantenendo gli stessi 6px e
-  // si blocca a 6px sotto la barra di stato, senza spazio con
-  // alimenti o pasti visibili sopra. Lo spostamento della viewport
-  // visiva (visualViewport.offsetTop) è solo la base: subito,
-  // in modo sincrono, si misura la distanza reale del totale dal
-  // bordo superiore e si corregge finché non è esattamente quella
-  // obiettivo. Il segnaposto prima del totale dice se ha già
-  // raggiunto l'estremità: se è ancora nel flusso più in basso
-  // non si tocca niente. Tastiera chiusa: totale come prima.
-  // Al tocco sui grammi la funzione NON si attiva subito: mentre
-  // la tastiera sale con l'effetto slide e la pagina scorre, il
-  // totale resta dov'è. Si attiva solo nel momento in cui slide
-  // e scorrimento sono terminati, cioè quando viewport visiva e
-  // scroll della pagina restano fermi per alcuni fotogrammi di
-  // fila: solo allora si applica lo spostamento e la correzione.
-  // Spostamento e correzione avvengono insieme, in modo sincrono
-  // prima del paint: niente fotogramma intermedio con il totale
-  // in posizione sbagliata, cioè niente flash.
+  // Quando si tocca un riquadro grammi e la tastiera appare facendo
+  // scorrere la pagina in alto, il riquadro del totale scorre in
+  // basso rispetto alla pagina con proporzionalità rispetto allo
+  // spostamento della pagina in alto: a ogni fotogramma dello slide
+  // lo spostamento segue quello della viewport visiva
+  // (visualViewport.offsetTop), così il bordo inferiore del totale
+  // arriva gradualmente nel punto in cui c'era il bordo superiore e
+  // il totale si blocca a 6px sotto la barra di stato, senza scatto
+  // finale e senza flash. Niente attesa di fine slide: la vecchia
+  // regola che attivava la funzione solo a slide terminato e'
+  // eliminata. Lo spostamento è la base proporzionale; subito, in
+  // modo sincrono prima del paint, si misura la distanza reale del
+  // totale dal bordo superiore e si corregge finché non è
+  // esattamente quella obiettivo per quello spostamento. Il
+  // segnaposto prima del totale dice se ha già raggiunto
+  // l'estremità: se e' ancora nel flusso più in basso non si tocca
+  // niente. Tastiera chiusa: totale come prima, 6px sotto Indietro.
   useEffettoLayout(() => {
     const viewport = window.visualViewport;
     if (!viewport) return undefined;
@@ -211,12 +209,15 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     const TOP_SOTTO_INDIETRO = 50;
     const FOTOGRAMMI_FERMI = 4;
     let spostamento = 0;
-    let attesa = 0;
+    let scorrimento = 0;
     const applica = () => {
       radiceRef.current?.style.setProperty('--spostamento-tastiera-totale', `${spostamento}px`);
     };
     const obiettivo = () => Math.max(DISTANZA_BARRA, TOP_SOTTO_INDIETRO - Math.max(0, viewport.offsetTop || 0));
     const aggiorna = () => {
+      // Proporzionale allo spostamento della pagina in alto:
+      // ogni pixel in piu' di offsetTop sposta il totale di un
+      // pixel in basso rispetto alla pagina.
       spostamento = Math.max(0, (viewport.offsetTop || 0) - (TOP_SOTTO_INDIETRO - DISTANZA_BARRA));
       applica();
       const totale = radiceRef.current?.querySelector('[data-totale-giornata="1"]');
@@ -233,39 +234,42 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         applica();
       }
     };
-    // Attesa fine slide/scorrimento: si osservano offset e altezza
-    // della viewport visiva e lo scroll della pagina a ogni
-    // fotogramma; finché uno dei tre si muove, niente attivazione.
-    // Quando restano fermi per FOTOGRAMMI_FERMI fotogrammi di
-    // fila, slide tastiera e scorrimento sono terminati e solo
-    // in quel momento la funzione si attiva.
+    // Scorrimento proporzionale fotogramma per fotogramma durante
+    // tutto lo slide della tastiera e lo scorrimento della pagina:
+    // si applica subito a ogni evento e a ogni fotogramma finché
+    // viewport o scroll si muovono; quando restano fermi per
+    // FOTOGRAMMI_FERMI fotogrammi di fila il ciclo si ferma, con il
+    // totale già a destinazione, senza scatto finale.
     const misure = () => `${viewport.offsetTop || 0}|${viewport.height || 0}|${window.scrollY || 0}`;
-    const attendiFineSlide = () => {
-      if (attesa) return;
+    const scorriProporzionale = () => {
+      aggiorna();
+      if (scorrimento) return;
       let ultime = misure();
       let fermi = 0;
-      const controlla = () => {
+      const passo = () => {
+        aggiorna();
         const ora = misure();
         fermi = ora === ultime ? fermi + 1 : 0;
         ultime = ora;
         if (fermi >= FOTOGRAMMI_FERMI) {
-          attesa = 0;
-          aggiorna();
+          scorrimento = 0;
           return;
         }
-        attesa = window.requestAnimationFrame(controlla);
+        scorrimento = window.requestAnimationFrame(passo);
       };
-      attesa = window.requestAnimationFrame(controlla);
+      scorrimento = window.requestAnimationFrame(passo);
     };
     aggiorna();
-    viewport.addEventListener('resize', attendiFineSlide);
-    viewport.addEventListener('scroll', attendiFineSlide);
-    window.addEventListener('scroll', attendiFineSlide, { passive: true });
+    viewport.addEventListener('resize', scorriProporzionale);
+    viewport.addEventListener('scroll', scorriProporzionale);
+    window.addEventListener('scroll', scorriProporzionale, { passive: true });
+    window.addEventListener('focusin', scorriProporzionale);
     return () => {
-      if (attesa) window.cancelAnimationFrame(attesa);
-      viewport.removeEventListener('resize', attendiFineSlide);
-      viewport.removeEventListener('scroll', attendiFineSlide);
-      window.removeEventListener('scroll', attendiFineSlide);
+      if (scorrimento) window.cancelAnimationFrame(scorrimento);
+      viewport.removeEventListener('resize', scorriProporzionale);
+      viewport.removeEventListener('scroll', scorriProporzionale);
+      window.removeEventListener('scroll', scorriProporzionale);
+      window.removeEventListener('focusin', scorriProporzionale);
     };
   }, []);
 
