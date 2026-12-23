@@ -49,8 +49,9 @@ assert.ok(componente.includes('background: GRADIENTE,') && componente.includes("
 assert.ok(componente.includes('-2px 0 0 #888') && componente.includes('2px 2px 0 #888') && componente.includes('+{Math.round(eccesso)}'), 'oltre limite: numero scontornato spesso 2px grigio medio #888 e pillola eccesso');
 assert.ok(componente.includes('etichetta="C"') && componente.includes('etichetta="P"') && componente.includes('etichetta="G"') && !componente.includes('etichetta="CARBOIDRATI"') && !componente.includes('etichetta="PROTEINE"') && !componente.includes('etichetta="GRASSI"'), 'etichette C P G, vecchie scritte eliminate');
 assert.ok(componente.indexOf('{etichetta}</strong>') < componente.indexOf('+{Math.round(eccesso)}') && !componente.includes('height: 15'), 'numerino eccesso a destra etichetta, nessuno spazio riservato sotto');
-assert.ok(componente.includes('height: 5, borderRadius: 999') && componente.includes('marginTop: 3'), 'TOTALE GIORNATA compatto, mini-barra sottile');
+assert.ok(componente.includes('height: 5, borderRadius: 999') && componente.includes('marginTop: 2') && componente.includes('position: \'absolute\', left: 0, top: 0'), 'TOTALE GIORNATA compatto, mini-barra sottile con riempimento dall\'inizio');
 assert.ok(componente.includes('height: 18, display:') && componente.includes('height: 22,') && componente.includes('height: 13, display:') && !componente.includes('minHeight: 14') && !componente.includes('minHeight: 12'), 'righe fisse uguali: barre di riempimento allineate, numerini più in alto');
+assert.ok(componente.includes("top: 'calc(50px + var(--spostamento-tastiera-totale, 0px))'") && componente.includes('viewport.offsetTop') && !componente.includes('top: 50,'), 'TOTALE GIORNATA con tastiera: mai sopra la barra superiore, spostamento viewport compensato, vecchia regola eliminata');
 assert.ok(componente.indexOf('placeholder="Cerca alimento…"') < componente.indexOf('>Totale pasto</strong>'), 'totale pasto sotto ricerca');
 const basso = componente.slice(componente.indexOf('+ Aggiungi pasto'));
 assert.ok(basso.indexOf('+ Aggiungi pasto') < basso.indexOf('SALVA IN GIORNATE'), 'aggiungi/crea sopra Salva');
