@@ -29,7 +29,13 @@ assert.ok(componente.indexOf('MACRO DA SEGUIRE') < componente.indexOf('aria-labe
 assert.ok(componente.includes('fissato={!!alimento.fissato}'), 'FIX visibili in MANUALE e AUTOMATICO');
 assert.ok(!componente.includes("modalita === 'automatico' && !!alimento.fissato"), 'nessuna regola FIX solo AUTOMATICO');
 assert.ok(componente.includes('sottoNome={alimento.fissato ?'), 'badge FIX in entrambe le modalità');
-assert.ok(componente.includes('onDestra={alimento.fissato ?'), 'sblocco FIX in entrambe le modalità');
+assert.ok(componente.includes('onDestra={() => commutaFissaggio(indicePasto, indiceAlimento)}'), 'swipe destra commuta FIX sempre, entrambe le modalità');
+assert.ok(componente.includes("etichettaDestra={alimento.fissato ? 'Annulla fissaggio' : 'Fissa FIX'}"), 'etichetta swipe destra secondo stato');
+assert.ok(componente.includes('fissato: true, grammiFissati: grammiCorrenti'), 'swipe destra fissa ai grammi correnti');
+assert.ok(componente.includes("if (modalitaRef.current === 'automatico')"), 'AUTOMATICO: cambio grammi fissa anche');
+assert.ok(componente.includes('MANUALE: il FIX si imposta solo con swipe a destra'), 'MANUALE: FIX solo swipe destra');
+assert.ok(!componente.includes("Correggere i grammi fissa l'alimento in entrambe"), 'vecchia regola cambio grammi fissa sempre eliminata');
+assert.ok(!componente.includes('annullaFissaggio'), 'vecchia regola sblocco-only eliminata');
 assert.ok(componente.includes('FIX · fissato a mano'), 'badge FIX');
 assert.ok(componente.includes('>TOTALE GIORNATA</strong>') && componente.includes('>REPORT</button>'), 'totale giornata con REPORT');
 assert.ok(componente.indexOf('placeholder="Cerca alimento…"') < componente.indexOf('>Totale pasto</strong>'), 'totale pasto sotto ricerca');

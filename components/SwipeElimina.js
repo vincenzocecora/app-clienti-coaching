@@ -6,16 +6,17 @@ import { MOVIMENTO_RITORNO_MS } from '../lib/movimenti';
 // Eliminazione veloce con swipe verso sinistra sull'alimento:
 // scorrendo compare a destra solo il testo bordeaux "Elimina" (toccabile),
 // scorrendo ancora oltre la soglia l'alimento si elimina da solo.
-// Con onDestra (riga fissata nel Generatore) lo swipe verso destra
-// annulla il fissaggio: compare a sinistra "Annulla fissaggio" e,
-// rilasciando oltre la soglia, la riga torna libera senza eliminarsi.
+// Con onDestra (Generatore unico) lo swipe verso destra commuta
+// il FIX: compare a sinistra l'etichettaDestra ("Fissa FIX" se
+// libero, "Annulla fissaggio" se fissato) e, rilasciando oltre la
+// soglia, la riga cambia stato senza eliminarsi.
 // touchAction 'pan-y': lo scorrimento verticale della pagina (e il
 // pull-to-refresh) resta al browser, solo il gesto orizzontale viene
 // intercettato; data-no-pull-refresh evita conflitti col refresh.
 const LARGHEZZA_ELIMINA = 84;
 const LARGHEZZA_DESTRA = 132;
 
-export default function SwipeElimina({ onElimina, onDestra, etichetta, raggio = 6, stileContenitore, stilePrimoPiano, children }) {
+export default function SwipeElimina({ onElimina, onDestra, etichettaDestra = 'Annulla fissaggio', etichetta, raggio = 6, stileContenitore, stilePrimoPiano, children }) {
   const id = useId();
   const [scostamento, setScostamento] = useState(0);
   const [trascinando, setTrascinando] = useState(false);
@@ -85,8 +86,8 @@ export default function SwipeElimina({ onElimina, onDestra, etichetta, raggio = 
     sopprimiClick.current = Date.now();
     const sogliaEliminazione = Math.min(Math.max(120, g.larghezza * 0.55), g.larghezza * 0.8);
     if (scostamento <= -sogliaEliminazione) { elimina(g.larghezza); return; }
-    // Swipe a destra oltre la soglia: annulla il fissaggio, la riga
-    // rientra e torna libera (grigio e dicitura spariscono col ricalcolo).
+    // Swipe a destra oltre la soglia: commuta il FIX (fissa ai
+    // grammi correnti oppure sblocca), la riga rientra.
     const sogliaDestra = Math.min(Math.max(90, g.larghezza * 0.35), g.larghezza * 0.6);
     if (onDestra && scostamento >= sogliaDestra) {
       setScostamento(0);
@@ -154,7 +155,7 @@ export default function SwipeElimina({ onElimina, onDestra, etichetta, raggio = 
           }}
         >
           <span style={{ width: LARGHEZZA_DESTRA, color: '#4d0000', fontSize: 13, fontWeight: 800, textAlign: 'center' }}>
-            Annulla fissaggio
+            {etichettaDestra}
           </span>
         </div>
       )}

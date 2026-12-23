@@ -368,9 +368,21 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       timerGenerazioneRef.current = null;
     }
   };
-  const annullaFissaggio = (indicePasto, indiceAlimento) => {
+  // Swipe verso destra sull'alimento: commuta il FIX ai grammi
+  // correnti, in MANUALE e in AUTOMATICO. Libero -> FIX esatto;
+  // FIX -> libero. In MANUALE nessun altro alimento si ricalcola;
+  // in AUTOMATICO i liberi si ricalcolano dopo 500 ms.
+  const commutaFissaggio = (indicePasto, indiceAlimento) => {
     const nuoviPasti = pasti.map((pasto, i) => i === indicePasto
-      ? { ...pasto, alimenti: (pasto.alimenti || []).map((alimento, j) => (j === indiceAlimento ? { ...alimento, fissato: false, grammiFissati: null } : alimento)) }
+      ? {
+          ...pasto,
+          alimenti: (pasto.alimenti || []).map((alimento, j) => {
+            if (j !== indiceAlimento) return alimento;
+            if (alimento.fissato) return { ...alimento, fissato: false, grammiFissati: null };
+            const grammiCorrenti = Math.max(0, parseFloat(String(alimento.grammi).replace(',', '.')) || 0);
+            return { ...alimento, fissato: true, grammiFissati: grammiCorrenti };
+          }),
+        }
       : pasto);
     salvaGiorno(nuoviPasti);
     programmaGenerazione();
@@ -450,13 +462,18 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
             if (j !== indiceAlimento) return alimento;
             const numeroGrammi = parseFloat(String(valore).replace(',', '.'));
             const valido = Number.isFinite(numeroGrammi) && numeroGrammi >= 0;
-            // Correggere i grammi fissa l'alimento in entrambe le
-            // modalità. In MANUALE non ricalcola nessun altro
-            // alimento; in AUTOMATICO gli altri si ricalcolano
-            // intorno al FIX. Il FIX resta cambiando modalità in
-            // entrambe le direzioni.
-            return valido
-              ? { ...alimento, grammi: valore, fissato: true, grammiFissati: numeroGrammi }
+            if (!valido) return { ...alimento, grammi: valore };
+            // AUTOMATICO: correggere i grammi fissa anche
+            // l'alimento, gli altri si ricalcolano intorno al FIX.
+            // MANUALE: il FIX si imposta solo con swipe a destra,
+            // il cambio grammi non fissa un alimento libero e non
+            // ricalcola nessun altro alimento. Un FIX già presente
+            // (da swipe) resta e segue i nuovi grammi.
+            if (modalitaRef.current === 'automatico') {
+              return { ...alimento, grammi: valore, fissato: true, grammiFissati: numeroGrammi };
+            }
+            return alimento.fissato
+              ? { ...alimento, grammi: valore, grammiFissati: numeroGrammi }
               : { ...alimento, grammi: valore };
           }),
         }
@@ -823,7 +840,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                     sottoNome={alimento.fissato ? <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: BORDEAUX }}>FIX · fissato a mano</span> : null}
                     valori={testoValori(calcolaTotaliAlimenti([alimento]))}
                     onElimina={() => eliminaAlimento(indicePasto, indiceAlimento)}
-                    onDestra={alimento.fissato ? () => annullaFissaggio(indicePasto, indiceAlimento) : undefined}
+                    onDestra={() => commutaFissaggio(indicePasto, indiceAlimento)}
+                    etichettaDestra={alimento.fissato ? 'Annulla fissaggio' : 'Fissa FIX'}
                     grammi={(
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
                         <CampoGrammi
