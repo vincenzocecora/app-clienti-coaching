@@ -23,7 +23,7 @@ assert.ok(componente.includes("useState('manuale')"), 'apertura sempre MANUALE')
 assert.ok(componente.includes('RITARDO_AUTOSAVE_MS'), 'generazione/autosave 500 ms');
 assert.ok(!componente.includes('Genera giornata'), 'tasto Genera eliminato');
 assert.ok(!componente.includes('TRASFERISCI'), 'trasferimento eliminato');
-assert.ok(componente.includes('AUTOMATICO') && componente.includes('MANUALE'), 'selettore modalità');
+assert.ok(componente.includes("[['manuale', 'MANUALE'], ['automatico', 'AUTOMATICO']]"), 'selettore MANUALE sinistra, AUTOMATICO destra');
 assert.ok(componente.indexOf('aria-label="Modalità Generatore"') < componente.indexOf('MACRO DA SEGUIRE'), 'selettore sopra MACRO');
 assert.ok(componente.indexOf('MACRO DA SEGUIRE') < componente.indexOf('aria-label="Apri calendario completo"'), 'MACRO sopra calendario');
 assert.ok(componente.includes("fissato={modalita === 'automatico' && !!alimento.fissato}"), 'FIX visibili solo AUTOMATICO');
