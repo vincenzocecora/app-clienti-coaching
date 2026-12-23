@@ -58,7 +58,7 @@ assert.ok(generatore.includes('formattaScartoPreciso(risultato.totali.c - target
 
 // Alimenti creati chiari: nome/macro neri, striscia bordeaux sottile.
 const creati = calcolatrice.slice(calcolatrice.indexOf('ALIMENTI CREATI'));
-assert.ok(creati.includes("background: GRADIENTE_ALIMENTO,"));
+assert.ok(creati.includes("...stileFondoAlimento,"));
 assert.ok(creati.includes("whiteSpace: 'nowrap', color: '#000', fontWeight: 700 }}>{a.nome}"));
 assert.ok(creati.includes("color: '#000', whiteSpace: 'nowrap' }}>K{a.kcal} C{a.c} P{a.p} G{a.g}"));
 assert.ok(creati.includes('<TastoX '), '× token unico su lista creati chiara');
