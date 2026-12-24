@@ -800,7 +800,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       </SezioneAlimentazione>
 
       <BoxTotali
-        className="totale-giornata-fisso"
         style={{
           marginBottom: 8,
           background: GRADIENTE,
