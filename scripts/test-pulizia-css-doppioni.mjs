@@ -103,6 +103,12 @@ for (const f of ['lib/auth.js', 'app/login/page.js']) {
   assert.ok(!codice.includes('logout globale'), `${f}: commento logout globale obsoleto rimosso`);
 }
 
+// Audit pulizia 2026-12-24: dichiarazioni mai usate eliminate.
+const giornate = leggi('lib/giornate-salvate.js');
+assert.ok(!giornate.includes('PASTI_GENERATORE'), 'PASTI_GENERATORE inutilizzato rimosso');
+assert.ok(!giornate.includes('pastoGeneratoreDi'), 'pastoGeneratoreDi inutilizzato rimosso');
+assert.ok(!schedaCliente.includes('setSalvataggio'), 'setSalvataggio inutilizzato rimosso');
+
 // README attuale senza prezzi/indirizzo; package con test e senza lint.
 const readme = leggi('README.md');
 assert.ok(readme.startsWith('# Vincenzo Cecora app coaching'), 'README nome app attuale');
