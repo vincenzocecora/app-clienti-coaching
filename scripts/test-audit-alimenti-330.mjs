@@ -4,6 +4,7 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { ALIMENTI } from '../lib/alimenti.js';
 import { ALIMENTI_AGGIUNTI } from '../lib/alimenti-aggiunti.js';
+import { ALIMENTI_2000 } from '../lib/alimenti-2000.js';
 
 // Le 330 voci storiche ricontrollate il 2026-12-23 restano le
 // prime; le aggiunte base/marca del 2026-12-24 sono in coda e
@@ -13,7 +14,8 @@ import { ALIMENTI_CREA_MAPPATI } from '../lib/alimenti-crea-mappati.js';
 import { OVERRIDE_VINCENZO } from '../lib/alimenti-crea.js';
 
 assert.equal(STORICI.length, 330, '330 alimenti storici');
-assert.equal(ALIMENTI.length, 330 + ALIMENTI_AGGIUNTI.length, 'totale con aggiunte');
+assert.equal(ALIMENTI.length, 330 + ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length, 'totale con aggiunte');
+assert.equal(ALIMENTI.length, 2000, '2000 alimenti totali');
 const nomi = ALIMENTI.map((a) => a.nome.toLowerCase());
 assert.equal(new Set(nomi).size, ALIMENTI.length, 'nomi univoci, nessun doppione');
 assert.equal(Object.keys(ALIMENTI_CREA_MAPPATI).length, 189, '189 chiavi CREA');
@@ -145,6 +147,15 @@ assert.ok(!ALIMENTI.some((a) => a.nome === 'Cous cous integrale (crudo)'), 'Cous
 const manzo = ALIMENTI.find((a) => a.nome === 'Manzo magro');
 assert.deepEqual([manzo.kcal, manzo.c, manzo.p, manzo.g, manzo.sodioMg, manzo.potassioMg],
   [117, 0, 21.5, 3.4, 55, 335], 'manzo magro crudo corretto');
+// Valore fissato da Vincenzo il 2026-12-24: proteine isolate
+// C0 P90 G0 per 100g, quindi 360 kcal e extra coerenti a zero.
+const proteineIsolate = ALIMENTI.find((a) => a.nome === 'Proteine isolate');
+assert.deepEqual(
+  [proteineIsolate.kcal, proteineIsolate.c, proteineIsolate.p, proteineIsolate.g,
+    proteineIsolate.fibre, proteineIsolate.grassiSaturi, proteineIsolate.zuccheri],
+  [360, 0, 90, 0, 0, 0, 0],
+  'proteine isolate C0 P90 G0',
+);
 for (const [nome, valori] of Object.entries({
   'Pesce spada': [135, 0, 20, 5.5], 'Platessa': [82, 0, 17, 1.5],
   'Parmigiano': [397, 0, 32.4, 29.7], 'Mortadella': [288, 0, 15.7, 25],
@@ -182,4 +193,4 @@ assert.equal(cercaAlimenti('chia', ALIMENTI)[0].alimento.nome, 'Semi di chia');
 assert.equal(cercaAlimenti('olio', ALIMENTI)[0].alimento.nome, 'Olio EVO');
 assert.ok(cercaAlimenti('proteine', ALIMENTI).some((r) => r.alimento.nome === 'Caseina in polvere'));
 
-console.log(`test-audit-alimenti-330: OK (330 voci storiche + ${ALIMENTI_AGGIUNTI.length} aggiunte = ${ALIMENTI.length})`);
+console.log(`test-audit-alimenti-330: OK (330 voci storiche + ${ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length} aggiunte = ${ALIMENTI.length})`);

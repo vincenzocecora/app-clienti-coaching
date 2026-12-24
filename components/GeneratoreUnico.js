@@ -588,6 +588,10 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     () => [...tuttiAlimenti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')),
     [tuttiAlimenti],
   );
+  const opzioniAggiungiAlimento = useMemo(
+    () => alimentiOrdinati.map((a) => ({ valore: a.nome, etichetta: `${a.nome} — ${testoValoriAlimento(a)}` })),
+    [alimentiOrdinati],
+  );
 
   const apriCalendario = () => {
     setMeseCalendario(dataSelezionata);
@@ -884,7 +888,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                 ))}
 
                 <div style={{ display: 'flex', gap: 5, marginTop: (pasto.alimenti || []).length ? 7 : 0 }}>
-                  <MenuSelezione valore="" testoTasto="+" opzioni={alimentiOrdinati.map((a) => ({ valore: a.nome, etichetta: `${a.nome} — ${testoValoriAlimento(a)}` }))} onScegli={(v) => scegliAlimento(indicePasto, v)} ariaLabel={`Aggiungi alimento ${pasto.nome}`} larghezzaMenu={300} stile={stileTastoAggiungiPiu} />
+                  <MenuSelezione valore="" testoTasto="+" opzioni={opzioniAggiungiAlimento} onScegli={(v) => scegliAlimento(indicePasto, v)} ariaLabel={`Aggiungi alimento ${pasto.nome}`} larghezzaMenu={300} stile={stileTastoAggiungiPiu} />
                   <CampoRicerca
                     conCodiceABarre
                     placeholder="Cerca alimento…"
