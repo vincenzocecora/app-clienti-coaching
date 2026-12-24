@@ -11,7 +11,7 @@
    timer). Funzioni dichiarate: #b4b4b4 campo/pasto, #bebebe
    argento, #7f7f7f testo sfumato, #c9c9c9 suggerimenti Kg/Rep e
    numeri timer. Eccezioni intatte: campanella #d3d3d3 e
-   TARGET/DATA-ORA #6f6f6f. Nessun altro grigio in tutta l'app;
+   DATA/ORA pillole argento come ON/OFF. Nessun altro grigio;
    vecchi valori quasi uguali eliminati, nessuna regola doppia.
    Punto 18 audit anomalie 2026-12-23: nessun colore nuovo fuori
    palette; vecchi valori non ufficiali sostituiti (autofill
@@ -477,12 +477,9 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    pillola dice TARGET e l'intestazione sopra resta vuota. */
 .home-trasparente .riquadro-home.riquadro-alimentazione .griglia-target-alimentazione{position:relative!important;z-index:1!important;display:grid!important;grid-template-columns:minmax(72px,1.3fr) minmax(56px,1.1fr) repeat(3,minmax(40px,1fr))!important;align-items:center!important;text-align:center!important;row-gap:6px!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .intestazione-target-alimentazione{background-image:var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;font-size:13px!important;font-weight:800!important;letter-spacing:.5px!important;line-height:1!important;padding-bottom:2px!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .pillola-target-alimentazione{justify-self:center!important;min-width:44px!important;padding:3px 10px!important;border-radius:6px!important;background-image:var(--gradiente-argento)!important;color:#4d0000!important;-webkit-text-fill-color:#4d0000!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important;white-space:nowrap!important}
-/* Bordo bianco solo esterno alle lettere grigie: la copia dietro ha
-   tratto doppio (.7px) e il glifo grigio davanti copre la metà interna,
-   lasciando fuori solo l'hairline di .35px, centrata sul carattere. */
-.lettera-bordo-bianco-esterno{position:relative!important;display:inline-block!important;isolation:isolate!important}
-.lettera-bordo-bianco-esterno::before{content:attr(data-testo)!important;position:absolute!important;inset:0!important;z-index:-1!important;color:transparent!important;-webkit-text-stroke:.7px rgba(255,255,255,.95)!important;text-align:center!important;pointer-events:none!important}
+/* Pillola argento unica: ON/OFF/TARGET in HOME Alimentazione e
+   DATA/ORA nel MENÙ, stesso stile, colori del sistema. */
+.pillola-argento{display:inline-block!important;justify-self:center!important;min-width:44px!important;padding:3px 10px!important;border-radius:6px!important;background-image:var(--gradiente-argento)!important;color:#4d0000!important;-webkit-text-fill-color:#4d0000!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important;text-align:center!important;white-space:nowrap!important;box-sizing:border-box!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 17px!important;pointer-events:none!important;z-index:0!important}
 /* Loghi esatti anteprima approvata motore piu largo: sagome estratte
    pixel da quell'anteprima, filigrana leggera dietro TARGET.

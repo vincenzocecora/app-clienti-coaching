@@ -108,7 +108,7 @@ assert.ok(!componente.includes('TARGET MACRO') && !componente.includes('titolo-t
 assert.ok(componente.includes("{unicoSenzaNome ? '' : 'TARGET'}") && componente.includes('>KCAL</span>') && componente.includes('>C</span>') && componente.includes('>P</span>') && componente.includes('>G</span>'), 'intestazioni colonne TARGET KCAL C P G');
 assert.ok(componente.includes('const unicoSenzaNome = righe.length === 1 && !righe[0].nome;'), 'schema unico senza nome riconosciuto');
 assert.ok(componente.includes("{unicoSenzaNome ? 'TARGET' : (r.nome || '•')}"), 'opzione A: pillola TARGET senza nome, ON/OFF altrimenti');
-assert.ok(componente.includes('className="pillola-target-alimentazione"'), 'ON/OFF in pillole argento');
+assert.ok(componente.includes('className="pillola-argento"'), 'ON/OFF in pillole argento');
 assert.equal((componente.match(/intestazione-target-alimentazione/g) || []).length, 5, 'cinque intestazioni colonna dedicate');
 assert.ok(!componente.includes('etichetta-macro-target-alimentazione') && !css.includes('etichetta-macro-target-alimentazione') && !componente.includes('nome-riga-target-alimentazione'), 'vecchie lettere K C P G ripetute eliminate');
 assert.equal((componente.match(/valore-macro-target-alimentazione/g) || []).length, 4, 'grammature K C P G dedicate');
@@ -117,7 +117,7 @@ assert.ok(!componente.includes('dataProgrammazione') && !componente.includes('da
 assert.ok(css.includes('.target-alimentazione{background:var(--gradiente-bordeaux)!important'), 'riquadro target macro fondo centro bordeaux lati scuri');
 assert.ok(css.includes('.griglia-target-alimentazione{position:relative!important;z-index:1!important;display:grid!important;grid-template-columns:minmax(72px,1.3fr) minmax(56px,1.1fr) repeat(3,minmax(40px,1fr))!important'), 'griglia TARGET cinque colonne allineate');
 assert.ok(css.includes('.intestazione-target-alimentazione{background-image:var(--gradiente-testo)!important'), 'intestazioni TARGET sfumatura grigio bianco di sistema');
-assert.ok(css.includes('.pillola-target-alimentazione{justify-self:center!important;min-width:44px!important') && css.includes('background-image:var(--gradiente-argento)!important;color:#4d0000!important'), 'pillole ON/OFF argento testo bordeaux');
+assert.ok(css.includes('.pillola-argento{display:inline-block!important;justify-self:center!important;min-width:44px!important') && css.includes('background-image:var(--gradiente-argento)!important;color:#4d0000!important'), 'pillole ON/OFF argento testo bordeaux');
 assert.ok(home.includes('testo-sfumato-home testo-sfumato-home-centrato') && home.includes('VINCENZO CECORA') && home.includes('NATURAL BODYBUILDING') && home.includes('Prossimo check:'), 'scritte HOME sotto logo sfumate');
 assert.ok(home.includes('testo-sfumato-home-sinistra-destra') && home.includes('Programmazioni</span>'), 'titolo Programmazioni sinistra grigio destra bianco');
 assert.ok(componente.includes('titolo-alimentazione testo-sfumato-home-sinistra-destra'), 'titolo Alimentazione sinistra grigio destra bianco');
@@ -136,8 +136,8 @@ assert.ok(login.includes('className="btn tasto-info-login"') && login.includes("
 assert.ok(css.includes('.pagina-login .testo-sfumato-info{') && css.includes('background-image: var(--gradiente-testo)!important;-webkit-background-clip:text!important'), 'scritte INFO grigio lati bianco centro');
 assert.ok(info.includes('<TastoIndietro variante="shell" href="/login" testo="‹ Torna ad Home/Accedi" />') && info.includes('<Contatti chiaro centro />') && !info.includes('testo-sfumato-info" style={{ margin'), 'INFO Torna ad Home/Accedi e contatti invariati');
 assert.ok(!css.includes('didascalia-programmazioni') && !css.includes('didascalia-alimentazione'), 'vecchia regola CSS didascalie eliminata, governa DidascaliaHome');
-assert.ok(css.includes('.lettera-bordo-bianco-esterno::before{content:attr(data-testo)!important;position:absolute!important;inset:0!important;z-index:-1!important;color:transparent!important;-webkit-text-stroke:.7px rgba(255,255,255,.95)!important'), 'bordo bianco solo esterno: copia dietro, grigio davanti copre metà interna');
-assert.equal((componente.match(/lettera-bordo-bianco-esterno/g) || []).length, 0, 'bordo esterno lettere TARGET eliminato');
+assert.ok(!css.includes('lettera-bordo-bianco-esterno') && !componente.includes('lettera-bordo-bianco-esterno'), 'vecchia regola bordo bianco lettere eliminata, pillola argento unica');
+assert.ok(!css.includes('pillola-target-alimentazione') && !componente.includes('pillola-target-alimentazione'), 'vecchia classe pillola TARGET sostituita dalla pillola argento unica');
 assert.ok(componente.includes('filigrana-loghi-target-alimentazione') && componente.includes('logo-target-motore') && componente.includes('logo-target-calendario') && componente.includes('logo-target-calcolatrice') && componente.includes('logo-target-fogli') && componente.includes('logo-target-monitor'), 'filigrana loghi esatti dietro TARGET');
 assert.ok(css.includes('align-items:center!important;text-align:center!important'), 'colonne TARGET centrate');
 assert.ok(css.includes('.valore-macro-target-alimentazione{color:#fff!important;font-size:17px!important;font-weight:800!important') && css.includes('border-left:1px solid #888!important'), 'valori TARGET bianchi grassetto con divisori grigi');
