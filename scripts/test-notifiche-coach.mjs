@@ -110,14 +110,15 @@ assert.match(css, /\.barra-editor::after\{left:100%\}/);
 assert.equal(css.includes('102px'), false);
 // Blocco ricerca cliente + numero in attesa di approvazione
 // fisso sotto la barra PANNELLO COACH (barra 50px in cima,
-// quindi 50px + safe-area), senza
-// spazi/righini; fondo gradiente pagina a tutta larghezza così
+// quindi 50px + safe-area), separato di 8px di sistema senza
+// righino sul bordo superiore della ricerca; fondo gradiente
+// pagina a tutta larghezza così
 // la lista scorre sotto senza trasparire. Punto 12: niente
 // etichetta separata, lo dice il campo unico «Cerca cliente…»
 // dentro lo stesso blocco, resto invariato.
 assert.match(pannello, /<div className="ricerca-cliente-fissa">\s*<div style=\{\{ marginBottom: 10 \}\}>\s*<CampoRicerca valore=\{ricerca\} onCambia=\{setRicerca\} placeholder="Cerca cliente…"/);
-assert.match(pannello, /clienti in attesa di approvazione\.<\/p>\s*<\/div>/);
-assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\)\);z-index:54;padding-bottom:10px\}/);
+assert.match(pannello, /clienti in attesa di approvazione\.<\/p>/);
+assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\)\);z-index:54;padding-top:8px;padding-bottom:10px\}/);
 assert.match(css, /\.ricerca-cliente-fissa::before\{content:"";position:absolute;top:0;bottom:0;left:calc\(50% - 50vw\);right:calc\(50% - 50vw\);background-image: var\(--gradiente-argento\);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none\}/);
 assert.match(css, /\.ricerca-cliente-fissa \.etichetta\{margin-bottom:0\}/);
 

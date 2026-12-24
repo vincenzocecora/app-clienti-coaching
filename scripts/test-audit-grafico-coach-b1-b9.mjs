@@ -21,8 +21,9 @@ for (const [nome, testo] of Object.entries(tutti)) {
     assert.ok(tag.includes('contesto="coach"'), `${nome}: PopupSulPosto senza contesto coach: ${tag.slice(0, 80)}`);
   }
 }
-assert.equal((pannello.match(/<PopupSulPosto/g) || []).length, 1, 'pannello: solo Ordina, M/F due tasti (Punto 5)');
-assert.ok(pannello.includes('SceltaDue'), 'pannello M/F SceltaDue');
+assert.equal((pannello.match(/<PopupSulPosto/g) || []).length, 2, 'pannello: Ordina + pop-up sesso M/F trasparente (2026-12-24)');
+assert.ok(pannello.includes('TastoSessoCoach'), 'pannello M/F pop-up trasparente');
+assert.ok(!pannello.includes('<SceltaDue'), 'pannello: vecchi due tasti M/F eliminati');
 assert.equal((calendario.match(/<PopupSulPosto/g) || []).length, 1, 'calendario: solo orario, eliminazioni sulla riga');
 assert.equal((promemoria.match(/<PopupSulPosto/g) || []).length, 0, 'promemoria: eliminazione sulla riga, niente pop-up');
 assert.equal((editor.match(/<PopupSulPosto/g) || []).length, 2, 'editor: inverti + pennello');

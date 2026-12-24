@@ -34,7 +34,7 @@ for (const [p, atteso] of [
   ['components/SchedaEditor.js', /MenuSelezione[\s\S]*SceltaDue/],
   ['components/PromemoriaPesoCoach.js', /MenuSelezione/],
   ['components/GeneratoreUnico.js', /MenuSelezione[\s\S]*testoTasto="\+"/],
-  ['app/coach/page.js', /MenuSelezione[\s\S]*SceltaDue/],
+  ['app/coach/page.js', /MenuSelezione[\s\S]*TastoSessoCoach/],
   ['app/registrati/page.js', /SceltaDue/],
 ]) assert.match(leggi(p), atteso, p);
 
