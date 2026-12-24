@@ -13,8 +13,9 @@ import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 // menu. Opzioni alte 32, angoli 10 scocca / 6 opzione, selezionata
 // gradiente bordeaux con scritta bianca; solo colori di sistema.
 // Solo 2 opzioni (M/F): SceltaDue, due tasti affiancati uguali
-// (registrazione ed editor; nel pannello coach il tasto sesso
-// e' a pop-up trasparente, TastoSessoCoach in app/coach/page.js).
+// in registrazione, entrambi bordeaux all'apertura e sfumatura
+// grigio-bianco il selezionato; nel pannello coach il tasto sesso e' a pop-up
+// trasparente, TastoSessoCoach in app/coach/page.js.
 // Peso e timer restano a rotella: eccezione dichiarata, valori
 // numerici a scorrimento, non scelte da elenco.
 export const STILE_MENU_SELEZIONE = { background: '#fff', border: '1px solid #D8D8D8', borderRadius: 10, padding: 8, boxSizing: 'border-box', boxShadow: '0 8px 24px rgba(0,0,0,.25)' };
@@ -89,9 +90,12 @@ export default function MenuSelezione({
 }
 
 // Solo 2 opzioni (M/F): due tasti affiancati uguali in
-// registrazione ed editor; selezionato bordeaux, altro bianco
-// con bordo grigio di sistema. Pannello coach escluso: li' il
-// tasto sesso e' il pop-up trasparente approvato 2026-12-24.
+// registrazione. All'apertura entrambi bordeaux con lettera
+// bianca; il selezionato diventa sfumatura grigio-bianco di
+// sistema con lettera bordeaux,
+// l'altro resta bordeaux. Solo colori di sistema. Pannello
+// coach escluso: li' il tasto sesso e' il pop-up trasparente
+// approvato 2026-12-24.
 export function SceltaDue({ valore, opzioni, onScegli, ariaLabel, stile, stileTasto }) {
   return (
     <span role="group" aria-label={ariaLabel} style={{ display: 'inline-flex', gap: 6, ...stile }}>
@@ -101,13 +105,14 @@ export function SceltaDue({ valore, opzioni, onScegli, ariaLabel, stile, stileTa
           <button
             key={o.valore}
             type="button"
+            className="tasto-scelta-due"
             aria-pressed={selezionata}
             onClick={() => onScegli(o.valore)}
             style={{
               height: 32, minHeight: 32, minWidth: 44, padding: '0 10px', borderRadius: 6,
               border: selezionata ? '1px solid #4d0000' : '1px solid #D8D8D8',
-              background: selezionata ? GRADIENTE_BORDEAUX : '#fff',
-              color: selezionata ? '#fff' : '#000', fontSize: 13, fontWeight: 800, cursor: 'pointer',
+              background: selezionata ? 'var(--gradiente-argento)' : GRADIENTE_BORDEAUX,
+              color: selezionata ? '#4d0000' : '#fff', fontSize: 13, fontWeight: 800, cursor: 'pointer',
               ...stileTasto,
             }}
           >{o.etichetta}</button>
