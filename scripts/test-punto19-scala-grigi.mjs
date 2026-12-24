@@ -74,6 +74,6 @@ for (const percorso of sorgenti) {
   }
 }
 assert.ok(!css.includes('etichetta-macro-target-alimentazione'), 'vecchie lettere TARGET #6f6f6f eliminate, intestazioni a colonne');
-assert.ok(schedaCliente.includes("color: '#6f6f6f'"), 'DATA/ORA #6f6f6f intatto');
+assert.ok(schedaCliente.includes('<span className="pillola-argento">DATA</span>') && schedaCliente.includes('<span className="pillola-argento">ORA</span>') && !schedaCliente.includes('#6f6f6f'), 'DATA/ORA pillole argento come ON/OFF, vecchio grigio eliminato');
 
 console.log('test-punto19-scala-grigi: ok');

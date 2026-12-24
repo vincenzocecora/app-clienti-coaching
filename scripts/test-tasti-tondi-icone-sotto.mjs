@@ -33,10 +33,12 @@ assert.ok((scheda.match(/\{separatoreMenu\}/g) || []).length === 3, 'separatori 
 // sfumano nel bianco centrale allargato (bianco pieno 30%-70%,
 // 40% della larghezza) su VINCENZO CECORA, APP COACHING e
 // PROSSIMO CHECK, stessa tonalità per tutte. Etichette DATA/ORA
-// DATA/ORA grigio #6f6f6f, valori bianchi invariati.
+// in pillole argento come ON/OFF HOME Alimentazione, valori bianchi invariati.
 assert.ok(scheda.includes("const testoBiancoSfumato = { display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', backgroundImage: 'var(--gradiente-testo)'"), 'sfumatura ristretta alla larghezza della scritta, lati grigi visibili, bianco centrale 30%-70%');
-assert.ok(scheda.includes('color: \'#6f6f6f\', fontWeight: 700 }}><span className="lettera-bordo-bianco-esterno" data-testo="DATA">DATA</span><span className="lettera-bordo-bianco-esterno" data-testo="ORA">ORA</span>'), 'DATA e ORA grigio #6f6f6f bordo bianco solo esterno');
-assert.ok(!scheda.includes('WebkitTextStroke'), 'nessun tratto centrato che entra nel grigio DATA/ORA');
+assert.ok(scheda.includes('<span className="pillola-argento">DATA</span><span className="pillola-argento">ORA</span>'), 'DATA e ORA pillole argento stile ON/OFF');
+assert.ok(!scheda.includes('lettera-bordo-bianco-esterno') && !css.includes('lettera-bordo-bianco-esterno'), 'vecchia regola DATA/ORA grigia con bordo bianco eliminata');
+assert.ok(css.includes('.pillola-argento{display:inline-block!important;justify-self:center!important;min-width:44px!important') && css.includes('background-image:var(--gradiente-argento)!important;color:#4d0000!important'), 'pillola argento unica testo bordeaux');
+assert.ok(!scheda.includes('WebkitTextStroke'), 'nessun tratto centrato DATA/ORA');
 assert.ok(scheda.includes('src="/logo-black.png"') && scheda.includes("left: '50%'"), 'logo nero piccolo centrato tra Torna ad Home e aggiorna');
 assert.equal((scheda.match(/\.\.\.testoBiancoSfumato \}/g) || []).length, 3, 'stessa sfumatura su titolo, APP COACHING e PROSSIMO CHECK');
 assert.ok(!scheda.includes("testoBiancoSfumato('#"), 'vecchie tonalità separate eliminate');
