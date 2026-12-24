@@ -58,7 +58,9 @@ assert.ok(privacy.includes('<TastoIndietro variante="shell" href="/registrati" t
 assert.ok(registrati.includes('Registrazione ricevuta') && registrati.includes('pagina-registrati'), 'stato fatto in shell');
 assert.ok(footer.includes("pathname === '/registrati' || pathname === '/privacy'"), 'footer esclude registrati/privacy');
 assert.ok(css.includes('.pagina-login .login-card h1 { font-size: 19px; font-weight: 800;'), 'titolo shell 19/800');
-assert.ok(css.includes('.pagina-login .login-card .btn { width: 100%; min-height: 44px; padding: 12px; font-size: 15px; }'), 'tasto shell 44/15');
+assert.ok(css.includes('.pagina-login .login-card form button.btn, .pagina-login .login-card a.tasto-info-login { width: 50%; height: 44px; min-height: 44px; margin-inline: auto; padding: 0; font-size: 13px; line-height: 1.2; display: flex; align-items: center; justify-content: center; }'), 'Accedi Registrati INFO stessa misura metà card 44/13 centrati');
+assert.ok(css.includes('.pagina-login .login-card a.tasto-info-fascio { width: 100%; min-height: 44px; padding: 12px; font-size: 15px; }'), 'Chi sono Panoramica APP invariati tutta larghezza 44/15');
+assert.ok(!css.includes('.pagina-login .login-card .btn { width: 100%;'), 'vecchia misura unica tasti shell eliminata');
 
 // A3 inline morti e selettore fragile eliminati, classi bolla/thread.
 assert.ok(!css.includes('div[style*='), 'selettore fragile bolla eliminato');
