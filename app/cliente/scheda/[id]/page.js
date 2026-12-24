@@ -28,7 +28,7 @@ import {
   revisioneAlimentiPersonalizzati,
 } from '../../../../lib/alimenti-personalizzati';
 import { GRADIENTE_BORDEAUX } from '../../../../lib/gradiente-bordeaux';
-import { mostraAvviso, mostraAvvisoOfflineUnaVolta, riarmaAvvisoOffline } from '../../../../lib/avvisi';
+import { mostraAvvisoOfflineUnaVolta, riarmaAvvisoOffline } from '../../../../lib/avvisi';
 import { CaricamentoPagina } from '../../../../components/Caricamento';
 import { RITARDO_AUTOSAVE_MS } from '../../../../lib/salvataggio-automatico';
 
@@ -40,7 +40,6 @@ export default function SchedaCliente() {
   const [errore, setErrore] = useState('');
   // Nessuna scritta Salvataggio/Salvato: autosave silenzioso,
   // solo errori/offline nella pila avvisi fissa.
-  const setSalvataggio = (testo, tipo) => { if (tipo) mostraAvviso(testo, tipo); };
   const [modificato, setModificato] = useState(false);
   const [bloccoScaduto, setBloccoScaduto] = useState(false);
   const baseUpdatedAtRef = useRef(null);
@@ -491,7 +490,7 @@ export default function SchedaCliente() {
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
-        <div className="no-stampa" data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+        <div className="no-stampa" data-barra-superiore="1" data-barra-tastiera="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
           <TastoIndietro variante="barra" onClick={() => apriSezione(null)} />
           {sezione === 'allenamento' && <TimerAllenamento />}
