@@ -5,7 +5,7 @@
 // visione cliente e pop-up D. Le vecchie presentazioni separate
 // sono state eliminate, non affiancate.
 import {
-  BIA_CAMPI, BIA_LABEL, BIA_UNITA, CIRCONFERENZE, CIRCONFERENZE_LABEL,
+  BIA_CAMPI, BIA_CAMPI_CLIENTE, BIA_LABEL, BIA_UNITA, CIRCONFERENZE, CIRCONFERENZE_LABEL,
   PLICHE, PLICHE_LABEL, calcolaBMI, calcolaEta, formattaData,
   jacksonPollock, massaMagraBIA,
 } from '../lib/scheda';
@@ -94,7 +94,7 @@ export function sezioneBIAHaValori(dati) {
 // (senza range, età alla data della programmazione precedente).
 // Punto 6 A: sezione con almeno un valore = posti fissi con — per
 // i vuoti; sezione tutta vuota = titolo assente.
-export default function DatiSchedaCliente({ dati, conRange = true, dataRiferimentoEta }) {
+export default function DatiSchedaCliente({ dati, conRange = true, dataRiferimentoEta, visualizzazioneCliente = false }) {
   const an = dati.anagrafica || {};
   const eta = calcolaEta(an.dataNascita, dataRiferimentoEta);
   const jp = jacksonPollock(dati.pliche || {}, dati.sesso, eta, an.peso);
@@ -147,7 +147,7 @@ export default function DatiSchedaCliente({ dati, conRange = true, dataRiferimen
         <>
           <h3 className="sottotitolo-dati">BIA</h3>
           <div className="griglia-dati">
-            {BIA_CAMPI.map((k) => (
+            {(visualizzazioneCliente ? BIA_CAMPI_CLIENTE : BIA_CAMPI).map((k) => (
               <CampoDatiCliente
                 key={k}
                 etichetta={BIA_LABEL[k]}
