@@ -52,11 +52,16 @@ const isoOggi = () => {
 // e target macro della programmazione
 // attiva oggi. A tendina chiusa resta solo la
 // testata bordeaux, come Programmazioni.
-export function CardAlimentazioneHome({ schede, onApri }) {
+export function CardAlimentazioneHome({ schede, onApri, gestioneCoach = false }) {
   const [aperto, setAperto] = useState(false);
   const oggi = isoOggi();
   const { dati } = useMemo(() => datiAlimentazioneUnica(schede, oggi), [schede, oggi]);
-  const scaduta = programmazioneScadutaCliente(schede, oggi);
+  // HOME aperta dal coach con la casetta: la scadenza blocca il
+  // cliente, non il coach che deve gestire storico e grammature.
+  // Senza programmazione resta bloccato anche per il coach: diario,
+  // giornate e alimenti vivono nelle schede e non avrebbero dove
+  // essere salvati.
+  const scaduta = !gestioneCoach && programmazioneScadutaCliente(schede, oggi);
   const senzaProgrammazione = senzaProgrammazioneCliente(schede);
   const bloccatiMacro = scaduta || senzaProgrammazione;
   const righe = (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi);
@@ -126,8 +131,8 @@ export function CardAlimentazioneHome({ schede, onApri }) {
               ))}
             </div>
             {senzaProgrammazione
-              ? <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>Nessuna programmazione: il Generatore sarà disponibile quando il coach ti preparerà la programmazione.</StatoVuoto>
-              : righe.length === 0 && <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>Nessuna riga macro: chiedi al coach di inserirla.</StatoVuoto>}
+              ? <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>{gestioneCoach ? 'Nessuna programmazione: crea prima una programmazione dal pannello coach.' : 'Nessuna programmazione: il Generatore sarà disponibile quando il coach ti preparerà la programmazione.'}</StatoVuoto>
+              : righe.length === 0 && <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>{gestioneCoach ? 'Nessuna riga macro nella programmazione.' : 'Nessuna riga macro: chiedi al coach di inserirla.'}</StatoVuoto>}
             {scaduta && (
               <div className="avviso-target-alimentazione" style={{ fontSize: 12, fontWeight: 700, marginTop: 6, position: 'relative', zIndex: 1 }}>
                 Programmazione scaduta: contatta il coach per riattivarla.
@@ -148,7 +153,7 @@ export function CardAlimentazioneHome({ schede, onApri }) {
 // condivise, senza toccare il resto delle schede. Target macro:
 // programmazione attiva nella data selezionata, con snapshot
 // per periodo.
-export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, onSchedeAggiornate }) {
+export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, onSchedeAggiornate, gestioneCoach = false }) {
   const oggi = isoOggi();
   const iniziale = useMemo(() => datiAlimentazioneUnica(schede, oggi), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [dati, setDati] = useState(iniziale.dati);
@@ -382,7 +387,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
         <div style={{ maxWidth: 420, margin: '0 auto', padding: '36px 18px 24px', position: 'relative', textAlign: 'center' }}>
           <h1 style={{ color: '#4d0000', fontSize: 24, lineHeight: 1.2, margin: '0 0 18px' }}>NESSUNA<br />PROGRAMMAZIONE</h1>
           <p style={{ fontSize: 16, lineHeight: 1.55, color: '#1c1c1c', margin: 0 }}>
-            Il Generatore sarà disponibile quando il coach ti preparerà la programmazione.
+            {gestioneCoach ? 'Crea prima una programmazione dal pannello coach.' : 'Il Generatore sarà disponibile quando il coach ti preparerà la programmazione.'}
           </p>
         </div>
       </div>
@@ -405,7 +410,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
           <NomeDataProgrammazione dati={dati} />
         )}
         {sezione === 'generatore'
-          ? <GeneratoreUnico dati={dati} schedeCliente={schedeRef.current} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} />
+          ? <GeneratoreUnico dati={dati} schedeCliente={schedeRef.current} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} gestioneCoach={gestioneCoach} />
           : <ConsigliDatabase dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} />}
       </div>
     </div>

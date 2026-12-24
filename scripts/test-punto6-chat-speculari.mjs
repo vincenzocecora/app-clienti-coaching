@@ -43,7 +43,7 @@ for (const [nome, sorgente] of [['cliente', cliente], ['coach', coach]]) {
   assert.ok(!sorgente.includes('ContatoreMessaggioChat'), `${nome}: contatore solo nel componente unico`);
 }
 assert.ok(cliente.includes('<BollaChat key={m.id} proprio={false} testo={m.testo} data={m.created_at} />'), 'anteprima nuovi coach bolla altro');
-assert.ok(cliente.includes("proprio={msg.lato === 'cliente'}"), 'cliente: propri a destra');
+assert.ok(cliente.includes("proprio={modalitaCoach ? msg.lato === 'coach' : msg.lato === 'cliente'}"), 'cliente/coach in HOME cliente: propri a destra');
 assert.ok(coach.includes("proprio={msg.lato === 'coach'}"), 'coach: propri a destra');
 assert.ok(coach.includes('<BollaChat key={n.id} proprio={false} testo={n.testo} data={n.data} />'), 'anteprima novita bolla altro');
 

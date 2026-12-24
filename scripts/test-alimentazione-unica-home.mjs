@@ -78,7 +78,7 @@ assert.equal(programmazioneScadutaCliente(schede, '2027-01-26'), true, 'oltre 10
 
 // HOME: card Alimentazione tra Programmazioni e Andamento peso,
 // stessi colori Programmazioni, vista unica Generatore/Calcolatrice.
-assert.ok(home.includes('<CardAlimentazioneHome schede={schedeTutte} onApri={apriVista} />'), 'card Alimentazione in HOME');
+assert.ok(home.includes('<CardAlimentazioneHome schede={schedeTutte} onApri={apriVista} gestioneCoach={modalitaCoach} />'), 'card Alimentazione in HOME');
 assert.ok(
   home.indexOf('Programmazioni') < home.indexOf('<CardAlimentazioneHome')
   && home.indexOf('<CardAlimentazioneHome') < home.indexOf("apriVista('peso')"),

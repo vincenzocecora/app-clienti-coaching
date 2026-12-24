@@ -28,6 +28,7 @@ import {
   revisioneAlimentiPersonalizzati,
 } from '../../../../lib/alimenti-personalizzati';
 import { GRADIENTE_BORDEAUX } from '../../../../lib/gradiente-bordeaux';
+import { clienteIdDaRicerca, percorsoHomeClienteCoach } from '../../../../lib/home-cliente-coach';
 import { mostraAvvisoOfflineUnaVolta, riarmaAvvisoOffline } from '../../../../lib/avvisi';
 import { CaricamentoPagina } from '../../../../components/Caricamento';
 import { RITARDO_AUTOSAVE_MS } from '../../../../lib/salvataggio-automatico';
@@ -37,6 +38,7 @@ export default function SchedaCliente() {
   const router = useRouter();
   const [dati, setDati] = useState(null);
   const [userId, setUserId] = useState(null);
+  const [modalitaCoach, setModalitaCoach] = useState(false);
   const [errore, setErrore] = useState('');
   // Nessuna scritta Salvataggio/Salvato: autosave silenzioso,
   // solo errori/offline nella pila avvisi fissa.
@@ -71,7 +73,7 @@ export default function SchedaCliente() {
       const nome = new URLSearchParams(window.location.search).get('sezione');
       // Generatore unico e Consigli e Database sono unici in
       // HOME (Alimentazione): i vecchi link dentro la scheda portano lì.
-      if (nome === 'generatore' || nome === 'calcolatrice' || nome === 'consigli') { router.replace(`/cliente?vista=${nome === 'calcolatrice' ? 'generatore' : nome}`); return; }
+      if (nome === 'generatore' || nome === 'calcolatrice' || nome === 'consigli') { router.replace(percorsoHomeClienteCoach(clienteIdDaRicerca(window.location.search), nome === 'calcolatrice' ? 'generatore' : nome)); return; }
       setSezione(['dati', 'macro', 'allenamento'].includes(nome) ? nome : null);
     };
     sincronizzaSezione();
@@ -89,23 +91,46 @@ export default function SchedaCliente() {
   useEffect(() => { modificatoRef.current = modificato; }, [modificato]);
   useEffect(() => {
     sessioneCorrente().then(async ({ user, profile }) => {
-      if (!user || !profile || profile.ruolo !== 'cliente' || profile.stato !== 'approved') {
+      const clienteRichiesto = clienteIdDaRicerca(window.location.search);
+      const gestioneCoach = profile?.ruolo === 'coach' && profile.stato === 'approved';
+      if (!user || !profile || (!gestioneCoach && (profile.ruolo !== 'cliente' || profile.stato !== 'approved'))) {
         router.replace('/login');
         return;
       }
-      setUserId(user.id);
+      const clienteId = gestioneCoach ? clienteRichiesto : user.id;
+      if (!clienteId) {
+        router.replace('/coach');
+        return;
+      }
+      if (gestioneCoach) {
+        let profiloCliente = null;
+        try {
+          const { data } = await supabase.from('profiles')
+            .select('id, ruolo, stato')
+            .eq('id', clienteId)
+            .maybeSingle();
+          profiloCliente = data || null;
+        } catch { profiloCliente = null; }
+        if ((profiloCliente && (profiloCliente.ruolo !== 'cliente' || profiloCliente.stato !== 'approved'))
+          || (!profiloCliente && !leggiCache(`cliente:${clienteId}`))) {
+          router.replace('/coach');
+          return;
+        }
+      }
+      setModalitaCoach(gestioneCoach);
+      setUserId(clienteId);
       // RLS garantisce che un cliente legga solo le proprie schede: la query
       // è filtrata anche per cliente_id, così un ID indovinato non mostra nulla.
       let data = null;
       let tutte = null;
       try {
-        const r = await supabase.from('schede').select('*').eq('id', params.id).eq('cliente_id', user.id).maybeSingle();
+        const r = await supabase.from('schede').select('*').eq('id', params.id).eq('cliente_id', clienteId).maybeSingle();
         if (!r.error) data = r.data;
-        const rt = await caricaTutteLeRighe(() => supabase.from('schede').select('*').eq('cliente_id', user.id).order('updated_at', { ascending: false }).order('id', { ascending: false }));
+        const rt = await caricaTutteLeRighe(() => supabase.from('schede').select('*').eq('cliente_id', clienteId).order('updated_at', { ascending: false }).order('id', { ascending: false }));
         if (!rt.error) tutte = rt.data;
       } catch { /* offline: snapshot */ }
       if (!(data && tutte)) {
-        tutte = leggiCache(`cliente:${user.id}`)?.schede || [];
+        tutte = leggiCache(`cliente:${clienteId}`)?.schede || [];
         data = tutte.find((x) => String(x.id) === String(params.id)) || data;
       }
       if (data && !(tutte || []).some((x) => String(x.id) === String(data.id))) tutte = [data, ...(tutte || [])];
@@ -126,7 +151,7 @@ export default function SchedaCliente() {
       if (dataCheckUltima) {
         const scadenza = new Date(dataCheckUltima.getFullYear(), dataCheckUltima.getMonth(), dataCheckUltima.getDate() + 10);
         const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
-        setBloccoScaduto(oggi > scadenza);
+        setBloccoScaduto(!gestioneCoach && oggi > scadenza);
       }
       // Diario unico del cliente: migrazione/unione dei diari delle
       // singole programmazioni (o copia con revisione più alta) e
@@ -158,7 +183,7 @@ export default function SchedaCliente() {
         dati: { ...(x.dati || {}), ...condivisi },
       }));
       setSchedeCliente(schedeRef.current);
-      salvaCache(`cliente:${user.id}`, { ...(leggiCache(`cliente:${user.id}`) || {}), schede: schedeRef.current });
+      salvaCache(`cliente:${clienteId}`, { ...(leggiCache(`cliente:${clienteId}`) || {}), schede: schedeRef.current });
       setDati({ ...data.dati, ...condivisi });
       if (canonico.daPropagare || personalizzatiCanonici.daPropagare || giornateCanoniche.daPropagare) {
         condivisiDaSincronizzareRef.current = true;
@@ -183,6 +208,7 @@ export default function SchedaCliente() {
         clienteId: userId,
         dati: pulisciScheda({ ...(scheda.dati || {}), ...condivisi }),
         baseUpdatedAt: scheda.updated_at || null,
+        senzaNotificaFeedback: modalitaCoach,
       });
       if (!navigator.onLine) { accodaScheda(); continue; }
       let riuscita = false;
@@ -259,7 +285,7 @@ export default function SchedaCliente() {
     schedeRef.current = schedeRef.current.map((x) => (String(x.id) === String(params.id) ? { ...x, dati: pulita } : { ...x, dati: { ...(x.dati || {}), ...condivisiDa(pulita) } }));
     let error = null;
     if (!navigator.onLine) {
-      accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+      accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current, senzaNotificaFeedback: modalitaCoach });
       error = 'offline';
     } else {
       // Conflitto sicuro (regola unica revisioni): se sul server una
@@ -305,11 +331,11 @@ export default function SchedaCliente() {
       if (letturaServerFallita) {
         // Niente scrittura diretta alla cieca: la coda offline fonde
         // col server e preserva lo stato Cestino.
-        accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+        accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current, senzaNotificaFeedback: modalitaCoach });
         error = 'offline';
       } else {
         ({ error } = await supabase.from('schede').update({ dati: pulita, updated_at: new Date().toISOString() }).eq('id', params.id).eq('cliente_id', userId));
-        if (error) accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+        if (error) accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current, senzaNotificaFeedback: modalitaCoach });
       }
     }
     if (sincronizzaCondivisi) {
@@ -325,7 +351,7 @@ export default function SchedaCliente() {
       // prossimo autosave). Fallimento transitorio: coda offline.
       const idsSalvati = new Set((pulita.feedbackMacro || []).map((f) => f?.id).filter(Boolean));
       const daNotificare = feedbackDaNotificareRef.current.filter((id) => idsSalvati.has(id));
-      if (daNotificare.length) {
+      if (!modalitaCoach && daNotificare.length) {
         feedbackDaNotificareRef.current = feedbackDaNotificareRef.current
           .filter((id) => !daNotificare.includes(id));
         for (const feedbackId of daNotificare) {
@@ -394,7 +420,7 @@ export default function SchedaCliente() {
   // poi torna alla HOME.
   const tornaHome = async () => {
     if (modificatoRef.current || salvataggioInCorsoRef.current) await salva();
-    router.replace('/cliente');
+    router.replace(modalitaCoach ? percorsoHomeClienteCoach(userId) : '/cliente');
   };
 
   const aggiornaKg = (pi, ei, nuovoKg, settimana = 1) => {

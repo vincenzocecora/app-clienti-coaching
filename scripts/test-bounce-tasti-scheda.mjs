@@ -21,7 +21,7 @@ const alimentazione = leggi('components/AlimentazioneUnica.js');
 
 // Homepage Programmazioni: il tasto cartella + Apri entra nel bounce comune.
 assert.ok(
-  home.includes('<Link href={`/cliente/scheda/${s.id}`} data-bounce="1" aria-label="Apri la scheda"'),
+  home.includes('<Link href={modalitaCoach ? percorsoSchedaClienteCoach(s.id, userId) : `/cliente/scheda/${s.id}`} data-bounce="1" aria-label="Apri la scheda"'),
   'cartella Apri con bounce comune',
 );
 assert.ok(home.includes('</svg>Apri</Link>'), 'dicitura cartella Apri invariata');

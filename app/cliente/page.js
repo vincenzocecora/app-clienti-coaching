@@ -29,6 +29,7 @@ import { TESTO_OFFLINE_MESSAGGIO_TELEFONO, TESTO_OFFLINE_PESO_TELEFONO } from '.
 import { formattaData, ordinaSchedePerDataProgrammazione } from '../../lib/scheda';
 import { oraValida } from '../../lib/date-orari';
 import { GRADIENTE_BORDEAUX } from '../../lib/gradiente-bordeaux';
+import { clienteIdDaRicerca, percorsoSchedaClienteCoach } from '../../lib/home-cliente-coach';
 
 const KG_MIN = 30;
 const KG_MAX = 200;
@@ -92,6 +93,13 @@ export default function Cliente() {
   // Avvisi conferma/errore: pila fissa unica sotto la barra (lib/avvisi).
   const setMessaggio = (testo, tipo = 'ok') => mostraAvviso(testo, tipo);
   const [userId, setUserId] = useState(null);
+  // HOME aperta dal coach con la casetta: userId è il cliente da
+  // gestire, accountId resta il coach loggato. Campanella, numerino
+  // e letti restano quelli giusti: mai spostare l'endpoint del
+  // telefono sul cliente e mai segnare letti i suoi messaggi.
+  const [accountId, setAccountId] = useState(null);
+  const [modalitaCoach, setModalitaCoach] = useState(false);
+  const [nomeProfiloCliente, setNomeProfiloCliente] = useState('');
   // true al primo accesso assoluto da approvato e di nuovo dopo una
   // riapprovazione da disattivato: la campanella mostra il riquadro
   // pop-up SI/NO delle notifiche.
@@ -167,7 +175,7 @@ export default function Cliente() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids }),
-      }, { userId, riprovaServer: true });
+      }, { userId: accountId || userId, riprovaServer: true });
       return risposta.ok;
     } catch (e) {
       return false;
@@ -183,36 +191,65 @@ export default function Cliente() {
 
   useEffect(() => {
     sessioneCorrente().then(async ({ user, profile }) => {
-      if (!user || !profile || profile.ruolo !== 'cliente' || profile.stato !== 'approved') {
+      const clienteRichiesto = clienteIdDaRicerca(window.location.search);
+      const gestioneCoach = profile?.ruolo === 'coach' && profile.stato === 'approved';
+      if (!user || !profile || (!gestioneCoach && (profile.ruolo !== 'cliente' || profile.stato !== 'approved'))) {
         router.replace('/login');
         return;
       }
-      setUserId(user.id);
-      setRichiediNotifiche(profile.richiedi_notifiche === true);
+      // Il parametro cliente vale solo per il coach: un cliente
+      // loggato resta sempre sulla propria HOME.
+      const clienteId = gestioneCoach ? clienteRichiesto : user.id;
+      if (!clienteId) {
+        router.replace('/coach');
+        return;
+      }
+      let profiloCliente = gestioneCoach ? null : profile;
+      if (gestioneCoach) {
+        try {
+          const { data } = await supabase.from('profiles')
+            .select('id, nome, email, ruolo, stato')
+            .eq('id', clienteId)
+            .maybeSingle();
+          profiloCliente = data || null;
+        } catch { profiloCliente = null; }
+        if ((profiloCliente && (profiloCliente.ruolo !== 'cliente' || profiloCliente.stato !== 'approved'))
+          || (!profiloCliente && !leggiCache(`cliente:${clienteId}`))) {
+          router.replace('/coach');
+          return;
+        }
+      }
+      setAccountId(user.id);
+      setModalitaCoach(gestioneCoach);
+      setUserId(clienteId);
+      setNomeProfiloCliente(profiloCliente?.nome || '');
+      setRichiediNotifiche(!gestioneCoach && profile.richiedi_notifiche === true);
       let s; let k; let m;
       try {
         // Pagine complete oltre 1000 righe: senza, i messaggi più
         // recenti (e le loro anteprime non lette) sparivano in silenzio.
         [s, k, m] = await Promise.all([
-          caricaTutteLeRighe(() => supabase.from('schede').select('*').eq('cliente_id', user.id).order('updated_at', { ascending: false }).order('id', { ascending: false })),
-          caricaTutteLeRighe(() => supabase.from('checks').select('*').eq('cliente_id', user.id).order('created_at', { ascending: false }).order('id', { ascending: false })),
-          caricaTutteLeRighe(() => supabase.from('messaggi').select('*').eq('cliente_id', user.id).order('created_at', { ascending: true }).order('id', { ascending: true })),
+          caricaTutteLeRighe(() => supabase.from('schede').select('*').eq('cliente_id', clienteId).order('updated_at', { ascending: false }).order('id', { ascending: false })),
+          caricaTutteLeRighe(() => supabase.from('checks').select('*').eq('cliente_id', clienteId).order('created_at', { ascending: false }).order('id', { ascending: false })),
+          caricaTutteLeRighe(() => supabase.from('messaggi').select('*').eq('cliente_id', clienteId).order('created_at', { ascending: true }).order('id', { ascending: true })),
         ]);
       } catch { s = k = m = { data: null, error: true }; }
       if (!s.error && !k.error && !m.error) {
-        salvaCache(`cliente:${user.id}`, { schede: s.data || [], checks: k.data || [], messaggi: m.data || [] });
+        salvaCache(`cliente:${clienteId}`, { schede: s.data || [], checks: k.data || [], messaggi: m.data || [] });
       } else {
-        const cache = leggiCache(`cliente:${user.id}`) || { schede: [], checks: [], messaggi: [] };
+        const cache = leggiCache(`cliente:${clienteId}`) || { schede: [], checks: [], messaggi: [] };
         s = { data: cache.schede }; k = { data: cache.checks }; m = { data: cache.messaggi };
       }
       const messaggiCaricati = m.data || [];
-      const visti = leggiVistiDispositivo(user.id, messaggiCaricati);
+      // In modalità coach i messaggi coach non letti restano non
+      // letti per il cliente: niente visti locali o server.
+      const visti = gestioneCoach ? [] : leggiVistiDispositivo(clienteId, messaggiCaricati);
       const vistiSet = new Set(visti);
       const messaggiConLetti = messaggiCaricati.map((msg) => (
         msg.autore === 'coach' && vistiSet.has(msg.id) ? { ...msg, letto: true } : msg
       ));
       setNuoviVisti(visti);
-      salvaVistiDispositivo(user.id, visti);
+      if (!gestioneCoach) salvaVistiDispositivo(clienteId, visti);
       // Se sul dispositivo risultavano già letti ma sul server no (vecchio
       // bug o lettura offline), riallinea il server senza bloccare la home.
       const daSincronizzare = messaggiCaricati
@@ -220,11 +257,11 @@ export default function Cliente() {
         .map((msg) => msg.id);
       if (daSincronizzare.length > 0) {
         segnaLettiServer(daSincronizzare).then((ok) => {
-          if (!ok) accoda({ tipo: 'messaggi-letti', clienteId: user.id, ids: daSincronizzare });
+          if (!ok) accoda({ tipo: 'messaggi-letti', clienteId, ids: daSincronizzare });
         });
       }
       if (!s.error && !k.error && !m.error) {
-        salvaCache(`cliente:${user.id}`, { schede: s.data || [], checks: k.data || [], messaggi: messaggiConLetti });
+        salvaCache(`cliente:${clienteId}`, { schede: s.data || [], checks: k.data || [], messaggi: messaggiConLetti });
       }
       setSchedeTutte(s.data || []);
       setChecks(k.data || []);
@@ -237,15 +274,15 @@ export default function Cliente() {
   useEffect(() => {
     // Punto 17: prima del caricamento la lista è vuota e impostare 0
     // azzererebbe un numerino non ancora letto.
-    if (!userId || caricamento) return;
+    if (!userId || caricamento || modalitaCoach) return;
     impostaNumerino(messaggi.filter((m) => m.autore === 'coach' && !m.letto && !nuoviVisti.includes(m.id)).length);
-  }, [userId, caricamento, messaggi, nuoviVisti]);
+  }, [userId, caricamento, messaggi, nuoviVisti, modalitaCoach]);
 
   // Appena la tendina chat è aperta, i messaggi coach visibili sono letti:
   // aggiorna subito anteprima/cache/dispositivo e poi il server. Se la
   // rete manca o la rotta fallisce, la sincronizzazione resta in coda.
   useEffect(() => {
-    if (!chatAperta || !userId) return;
+    if (!chatAperta || !userId || modalitaCoach) return;
     const ids = messaggi
       .filter((m) => m.autore === 'coach' && !m.letto && !nuoviVisti.includes(m.id))
       .map((m) => m.id);
@@ -264,7 +301,7 @@ export default function Cliente() {
     // Le funzioni helper sono ricreate a ogni render; l'effetto deve
     // partire solo quando cambiano apertura, utente, messaggi o visti.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chatAperta, userId, messaggi, nuoviVisti]);
+  }, [chatAperta, userId, messaggi, nuoviVisti, modalitaCoach]);
 
   const ricaricaChecks = async () => {
     const { data } = await caricaTutteLeRighe(() => supabase.from('checks').select('*').eq('cliente_id', userId).order('created_at', { ascending: false }).order('id', { ascending: false }));
@@ -283,26 +320,57 @@ export default function Cliente() {
     const idPeso = idPesoRef.current.id;
     if (!navigator.onLine) {
       const id = idPeso;
-      accoda({ id, tipo: 'check', clienteId: userId, peso });
+      if (modalitaCoach) accoda({ id, tipo: 'check-coach', clienteId: userId, accountId, peso });
+      else accoda({ id, tipo: 'check', clienteId: userId, peso });
       idPesoRef.current = null;
-      const nuovi = [{ id, cliente_id: userId, peso, note: null, created_at: new Date().toISOString() }, ...checks];
+      const nuovi = [{ id, cliente_id: userId, peso, note: null, letto: modalitaCoach, created_at: new Date().toISOString() }, ...checks];
       setChecks(nuovi);
       const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, checks: nuovi });
       setMessaggio(TESTO_OFFLINE_PESO_TELEFONO, 'info');
       setPesoKg(''); setPesoGr('0');
       return;
     }
-    const { error } = await supabase.from('checks').insert({ id: idPeso, cliente_id: userId, peso, note: null });
-    if (error && !/duplicate|already exists/i.test(error.message || '')) mostraErrore(error, { esito: 'Peso non inviato' });
+    let error = null;
+    if (modalitaCoach) {
+      // Peso del cliente inserito dal coach: rotta dedicata, già
+      // letto e senza banner al coach stesso.
+      try {
+        const risposta = await fetchAutenticata('/api/coach/home-cliente/peso', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clienteId: userId, peso, id: idPeso }),
+        }, { userId: accountId, riprovaServer: true });
+        if (!risposta.ok) {
+          const datiErrore = await risposta.json().catch(() => ({}));
+          error = new Error(datiErrore.errore || 'Peso non salvato. Riprova.');
+        }
+      } catch (e) {
+        // Rete caduta durante l'invio: stessa coda offline, id
+        // stabile e nessuna duplicazione alla sincronizzazione.
+        accoda({ id: idPeso, tipo: 'check-coach', clienteId: userId, accountId, peso });
+        const nuovi = [{ id: idPeso, cliente_id: userId, peso, note: null, letto: true, created_at: new Date().toISOString() }, ...checks];
+        setChecks(nuovi);
+        const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, checks: nuovi });
+        idPesoRef.current = null;
+        setMessaggio(TESTO_OFFLINE_PESO_TELEFONO, 'info');
+        setPesoKg(''); setPesoGr('0');
+        return;
+      }
+    } else {
+      ({ error } = await supabase.from('checks').insert({ id: idPeso, cliente_id: userId, peso, note: null }));
+    }
+    if (error && !/duplicate|already exists/i.test(error.message || '')) mostraErrore(error, { esito: modalitaCoach ? 'Peso non salvato' : 'Peso non inviato' });
     else {
-      // Banner al coach: se la consegna fallisce per un errore
-      // transitorio va in coda offline e riprova da sola; il peso
-      // resta comunque salvato e il messaggio qui non cambia.
-      if (!(await avvisaCoach({ tipo: 'peso', riferimentoId: idPeso }, userId))) {
-        accoda({ tipo: 'notifica-coach', clienteId: userId, tipoEvento: 'peso', riferimentoId: idPeso });
+      if (!modalitaCoach) {
+        // Banner al coach: se la consegna fallisce per un errore
+        // transitorio va in coda offline e riprova da sola; il peso
+        // resta comunque salvato e il messaggio qui non cambia.
+        if (!(await avvisaCoach({ tipo: 'peso', riferimentoId: idPeso }, userId))) {
+          accoda({ tipo: 'notifica-coach', clienteId: userId, tipoEvento: 'peso', riferimentoId: idPeso });
+        }
       }
       idPesoRef.current = null;
-      setMessaggio('Peso inviato al coach.');
+      setMessaggio(modalitaCoach ? 'Peso salvato.' : 'Peso inviato al coach.');
       setPesoKg('');
       setPesoGr('0');
       ricaricaChecks();
@@ -316,13 +384,13 @@ export default function Cliente() {
   const ricaricaChat = async () => {
     const { data, error } = await caricaTutteLeRighe(() => supabase.from('messaggi').select('*').eq('cliente_id', userId).order('created_at', { ascending: true }).order('id', { ascending: true }));
     if (error || !data) return;
-    const visti = leggiVistiDispositivo(userId, data);
+    const visti = modalitaCoach ? [] : leggiVistiDispositivo(userId, data);
     const vistiSet = new Set(visti);
     const aggiornati = data.map((msg) => (
       msg.autore === 'coach' && vistiSet.has(msg.id) ? { ...msg, letto: true } : msg
     ));
     setNuoviVisti(visti);
-    salvaVistiDispositivo(userId, visti);
+    if (!modalitaCoach) salvaVistiDispositivo(userId, visti);
     setMessaggi(aggiornati);
     const cache = leggiCache(`cliente:${userId}`);
     if (cache) salvaCache(`cliente:${userId}`, { ...cache, messaggi: aggiornati });
@@ -344,23 +412,50 @@ export default function Cliente() {
     const idFeedback = idFeedbackRef.current.id;
     if (!navigator.onLine) {
       const id = idFeedback;
-      accoda({ id, tipo: 'messaggio', clienteId: userId, autore: 'cliente', testo: testoFeedback });
+      if (modalitaCoach) accoda({ id, tipo: 'messaggio-coach-home', clienteId: userId, accountId, testo: testoFeedback, chiaveIdempotenza: id });
+      else accoda({ id, tipo: 'messaggio', clienteId: userId, autore: 'cliente', testo: testoFeedback });
       idFeedbackRef.current = null;
-      const nuovi = [...messaggi, { id, cliente_id: userId, autore: 'cliente', testo: testoFeedback, created_at: new Date().toISOString() }];
+      const nuovi = [...messaggi, { id, cliente_id: userId, autore: modalitaCoach ? 'coach' : 'cliente', testo: testoFeedback, created_at: new Date().toISOString() }];
       setMessaggi(nuovi);
       const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, messaggi: nuovi });
       setMessaggio(TESTO_OFFLINE_MESSAGGIO_TELEFONO, 'info');
       setFeedback(''); setChatAperta(true);
       return;
     }
-    const { error } = await supabase.from('messaggi').insert({ id: idFeedback, cliente_id: userId, autore: 'cliente', testo: testoFeedback });
+    let error = null;
+    if (modalitaCoach) {
+      // Dalla HOME del cliente il coach scrive come coach, con la
+      // stessa rotta idempotente del pannello e banner al cliente.
+      try {
+        const risposta = await fetchAutenticata('/api/coach/messaggio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clienteId: userId, testo: testoFeedback, chiaveIdempotenza: idFeedback }),
+        }, { userId: accountId, riprovaServer: true, timeoutMs: 15000 });
+        if (!risposta.ok) {
+          const datiErrore = await risposta.json().catch(() => ({}));
+          error = new Error(datiErrore.errore || 'Messaggio non inviato. Riprova.');
+        }
+      } catch (e) {
+        accoda({ id: idFeedback, tipo: 'messaggio-coach-home', clienteId: userId, accountId, testo: testoFeedback, chiaveIdempotenza: idFeedback });
+        const nuovi = [...messaggi, { id: idFeedback, cliente_id: userId, autore: 'coach', testo: testoFeedback, created_at: new Date().toISOString() }];
+        setMessaggi(nuovi);
+        const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, messaggi: nuovi });
+        idFeedbackRef.current = null;
+        setMessaggio(TESTO_OFFLINE_MESSAGGIO_TELEFONO, 'info');
+        setFeedback(''); setChatAperta(true);
+        return;
+      }
+    } else {
+      ({ error } = await supabase.from('messaggi').insert({ id: idFeedback, cliente_id: userId, autore: 'cliente', testo: testoFeedback }));
+    }
     if (error && !/duplicate|already exists/i.test(error.message || '')) mostraErrore(error, { esito: 'Messaggio non inviato' });
     else {
-      if (!(await avvisaCoach({ tipo: 'messaggio', riferimentoId: idFeedback }, userId))) {
+      if (!modalitaCoach && !(await avvisaCoach({ tipo: 'messaggio', riferimentoId: idFeedback }, userId))) {
         accoda({ tipo: 'notifica-coach', clienteId: userId, tipoEvento: 'messaggio', riferimentoId: idFeedback });
       }
       idFeedbackRef.current = null;
-      setMessaggio('Messaggio inviato al coach.');
+      setMessaggio(modalitaCoach ? 'Messaggio inviato al cliente.' : 'Messaggio inviato al coach.');
       setFeedback('');
       setChatAperta(true);
       ricaricaChat();
@@ -375,7 +470,7 @@ export default function Cliente() {
 
   const schedeOrdinate = ordinaSchedePerDataProgrammazione(schede);
   const primaScheda = schedeOrdinate[0];
-  const nomeGrezzo = primaScheda?.dati?.clienteNome || '';
+  const nomeGrezzo = primaScheda?.dati?.clienteNome || nomeProfiloCliente || '';
   const nomeCliente = nomeGrezzo.includes('@') ? '' : nomeGrezzo.split(' ')[0];
   const prossimo = primaScheda?.dati?.prossimoCheck;
   // Chat: vecchi feedback (check con nota + eventuale risposta) e nuovi
@@ -385,7 +480,7 @@ export default function Cliente() {
     ...checks.filter((k) => k.note && k.risposta).map((k) => ({ id: `r-${k.id}`, lato: 'coach', testo: k.risposta, data: k.risposta_at || k.created_at })),
     ...messaggi.map((m) => ({ id: `m-${m.id}`, lato: m.autore, testo: m.testo, data: m.created_at })),
   ].sort((a, b) => new Date(a.data) - new Date(b.data));
-  const nuoviCoach = messaggi.filter((m) => m.autore === 'coach' && !m.letto && !nuoviVisti.includes(m.id));
+  const nuoviCoach = modalitaCoach ? [] : messaggi.filter((m) => m.autore === 'coach' && !m.letto && !nuoviVisti.includes(m.id));
   const pesi = checks.filter((k) => k.peso != null).slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).map((k) => ({ data: k.created_at, peso: Number(k.peso) }));
 
   // Alimentazione unica fuori dalle programmazioni: Generatore
@@ -400,6 +495,7 @@ export default function Cliente() {
         schede={schedeTutte}
         onChiudi={() => apriVista('menu')}
         onSchedeAggiornate={setSchedeTutte}
+        gestioneCoach={modalitaCoach}
       />
     );
   }
@@ -429,7 +525,7 @@ export default function Cliente() {
             <div style={{ textAlign: 'center', fontSize: 15, fontWeight: 800, color: '#4d0000', margin: '12px 0' }}>Peso selezionato: {pesoKg || '70'},{pesoGr} kg</div>
             <button type="button" onClick={inviaPeso} disabled={invioPesoInCorso} style={{ display: 'flex', margin: '0 auto', alignItems: 'center', gap: 8, background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 6, minHeight: 44, padding: '10px 22px', fontWeight: 700, fontSize: 15, cursor: invioPesoInCorso ? 'default' : 'pointer' }}>{testoTastoInAzione(invioPesoInCorso, 'Invio peso…', 'Invia peso')} {!invioPesoInCorso && <Spunta />}</button>
           </div>
-          <ContenutoAndamentoPeso pesi={pesi} messaggioVuoto="Nessun peso registrato ancora. Invia il primo peso qui sopra." />
+          <ContenutoAndamentoPeso pesi={pesi} messaggioVuoto={modalitaCoach ? 'Nessun peso registrato ancora.' : 'Nessun peso registrato ancora. Invia il primo peso qui sopra.'} />
         </div>
       </div>
     );
@@ -443,8 +539,10 @@ export default function Cliente() {
           <a href="/info" style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 14px', fontSize: 12, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>INFO</a>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <PulsanteRefresh variante="home" />
-          <CampanellaNotifiche richiediIniziale={richiediNotifiche} userId={userId} />
-          <button type="button" onClick={esci} style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 10px', fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>Esci</button>
+          {modalitaCoach ? <CampanellaNotifiche userId={accountId} endpoint="/api/coach/notifiche" /> : <CampanellaNotifiche richiediIniziale={richiediNotifiche} userId={userId} />}
+          {modalitaCoach
+            ? <button type="button" onClick={() => router.replace('/coach')} style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 10px', fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>COACH</button>
+            : <button type="button" onClick={esci} style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 10px', fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>Esci</button>}
           </div>
         </div>
         <div style={{ textAlign: 'center', marginTop: 8 }}>
@@ -452,7 +550,7 @@ export default function Cliente() {
           <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ fontWeight: 800, letterSpacing: '2px', fontSize: 15, marginTop: 2 }}>VINCENZO CECORA</div>
           <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ fontWeight: 700, letterSpacing: '2.5px', fontSize: 11, marginTop: 2, whiteSpace: 'nowrap' }}>NATURAL BODYBUILDING &amp; FITNESS</div>
         </div>
-        <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ textAlign: 'center', fontSize: 21, fontWeight: 800, margin: '18px auto 2px' }}>Ciao{nomeCliente ? `, ${nomeCliente}` : '!'}</div>
+        <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ textAlign: 'center', fontSize: 21, fontWeight: 800, margin: '18px auto 2px' }}>{modalitaCoach ? (nomeGrezzo && !nomeGrezzo.includes('@') ? nomeGrezzo : 'HOME cliente') : <>Ciao{nomeCliente ? `, ${nomeCliente}` : '!'}</>}</div>
         <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ textAlign: 'center', fontSize: 13 }}>
           {formattaData(prossimo?.data) ? `Prossimo check: ${formattaData(prossimo.data)}${oraValida(prossimo.ora) ? ` ore ${prossimo.ora}` : ''}` : (primaScheda ? '' : 'Nessuna scheda ancora')}
         </div>
@@ -466,17 +564,17 @@ export default function Cliente() {
             </button>
             <Tendina aperto={progAperto}>
               <div style={{ borderTop: '1px solid var(--bordo)', padding: '10px 14px 14px' }}>
-                {schedeOrdinate.length === 0 && <StatoVuoto>Nessuna scheda ancora: il coach la preparerà per te.</StatoVuoto>}
+                {schedeOrdinate.length === 0 && <StatoVuoto>{modalitaCoach ? 'Nessuna scheda ancora.' : 'Nessuna scheda ancora: il coach la preparerà per te.'}</StatoVuoto>}
                 {schedeOrdinate.map((s) => (
                   <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: schedeOrdinate.length > 1 ? 8 : 0 }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--testo)' }}>Programma {formattaData(s.dati?.dataScheda)}</span>
-                    <Link href={`/cliente/scheda/${s.id}`} data-bounce="1" aria-label="Apri la scheda" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: GRADIENTE_BORDEAUX, color: '#fff', borderRadius: 6, padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}><svg aria-hidden="true" width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h5l2 2.5H20.5A1.5 1.5 0 0 1 22 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 14.5v-10Z" /></svg>Apri</Link>
+                    <Link href={modalitaCoach ? percorsoSchedaClienteCoach(s.id, userId) : `/cliente/scheda/${s.id}`} data-bounce="1" aria-label="Apri la scheda" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: GRADIENTE_BORDEAUX, color: '#fff', borderRadius: 6, padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}><svg aria-hidden="true" width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h5l2 2.5H20.5A1.5 1.5 0 0 1 22 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 14.5v-10Z" /></svg>Apri</Link>
                   </div>
                 ))}
               </div>
             </Tendina>
           </div>
-          <CardAlimentazioneHome schede={schedeTutte} onApri={apriVista} />
+          <CardAlimentazioneHome schede={schedeTutte} onApri={apriVista} gestioneCoach={modalitaCoach} />
           <button className="riquadro-home" type="button" onClick={() => apriVista('peso')} style={{ border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer' }}>
             <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Andamento peso<span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="10" width="48" height="44" rx="10" fill="#D8D8D8" stroke="#4d0000" strokeWidth="3"/><path d="M18 34a14 14 0 0 1 28 0" fill="#f2f2f2" stroke="#4d0000" strokeWidth="3"/><line x1="32" y1="34" x2="42" y2="22" stroke="#4d0000" strokeWidth="4" strokeLinecap="round"/><circle cx="32" cy="34" r="4" fill="#4d0000"/></svg></span></div>
             <DidascaliaHome colore="#555">
@@ -500,7 +598,7 @@ export default function Cliente() {
                 {thread.length > 0 && (
                   <div ref={threadRef} className="thread-chat" style={{ display: 'flex', flexDirection: 'column', gap: 5, maxHeight: 260, overflowY: 'auto', padding: 8 }}>
                     {thread.map((msg) => (
-                      <BollaChat key={msg.id} proprio={msg.lato === 'cliente'} testo={msg.testo} data={msg.data} />
+                      <BollaChat key={msg.id} proprio={modalitaCoach ? msg.lato === 'coach' : msg.lato === 'cliente'} testo={msg.testo} data={msg.data} />
                     ))}
                   </div>
                 )}

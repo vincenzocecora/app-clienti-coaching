@@ -146,7 +146,7 @@ function ColonnaTarget({ etichetta, valore, target, principale = false }) {
   );
 }
 
-export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati, onSalvaGiornata, onEliminaGiornata, onSalvaDiario, onRinominaGiornata }) {
+export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati, onSalvaGiornata, onEliminaGiornata, onSalvaDiario, onRinominaGiornata, gestioneCoach = false }) {
   const oggi = isoData(new Date());
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
   // Tendine pasti aperte/chiuse per giornata: restano come lasciate
@@ -726,7 +726,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
               ))}
             </div>
           ) : (
-            <StatoVuoto>Nessuna riga macro nella scheda: chiedi al coach di inserirla.</StatoVuoto>
+            <StatoVuoto>{gestioneCoach ? 'Nessuna riga macro nella scheda.' : 'Nessuna riga macro nella scheda: chiedi al coach di inserirla.'}</StatoVuoto>
           )}
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '13px 0 6px' }}>
