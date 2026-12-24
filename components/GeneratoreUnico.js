@@ -800,7 +800,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       </SezioneAlimentazione>
 
       <BoxTotali
-        data-elemento-fisso="1"
         style={{
           position: 'sticky',
           top: 50,
