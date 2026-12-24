@@ -803,7 +803,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         data-elemento-fisso="1"
         style={{
           position: 'sticky',
-          top: 50,
+          top: 'calc(50px + var(--spostamento-barre-tastiera, 0px))',
           zIndex: 4,
           marginBottom: 8,
           background: GRADIENTE,

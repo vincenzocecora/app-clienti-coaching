@@ -639,7 +639,7 @@ export function OverlayPagina({ ariaLabel, onIndietro, clienteNome, dataScheda, 
           justifyContent: 'space-between',
           alignItems: 'center',
           position: 'sticky',
-          top: 0,
+          top: 'var(--spostamento-barre-tastiera, 0px)',
           zIndex: 5,
         }}
       >

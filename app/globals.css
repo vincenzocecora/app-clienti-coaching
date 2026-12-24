@@ -167,9 +167,11 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    position: sticky si blocca se un antenato ha overflow nascosto: su telefono
    serve overflow-x: clip (non crea un contenitore di scorrimento), con hidden
    solo come ripiego per i browser vecchi. */
-.barra-fissa { position: sticky; top: env(safe-area-inset-top); z-index: 55; background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
-/* Tastiera aperta: barre ed elementi fissati in alto restano sempre visibili (spostamento viewport visiva, vedi BarreSempreVisibili). */
-[data-barra-superiore="1"], .ricerca-cliente-fissa, [data-elemento-fisso="1"] { transform: translateY(var(--spostamento-barre-tastiera, 0px)); }
+.barra-fissa { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px)); z-index: 55; background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+/* Tastiera aperta: nessuna traslazione che blocca gli elementi fuori
+   posto. Lo spostamento della viewport visiva alza solo la loro soglia
+   sticky (vedi BarreSempreVisibili): seguono la pagina fino alla
+   posizione originale, poi restano visibili in alto. */
 .btn { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.
@@ -587,7 +589,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    lati. padding-bottom pari al vecchio margine inferiore del
    numero in attesa (azzerato qui sotto): a riposo le distanze
    restano identiche, resto invariato. */
-.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));z-index:54;padding-bottom:10px}
+.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px));z-index:54;padding-bottom:10px}
 .ricerca-cliente-fissa::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background-image: var(--gradiente-argento);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none}
 .ricerca-cliente-fissa .etichetta{margin-bottom:0}
 
