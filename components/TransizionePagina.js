@@ -11,6 +11,11 @@ import { avanzamentoRotellaIndietro, bordoSwipePagina, daBloccareSwipeBordo, daF
 // smontato a metà effetto e l'apertura (GENERATORE MACRO compreso)
 // non lampeggia tagliando il bounce. Il click resta solo fallback
 // (tastiera) e non lo riavvia. Tasti senza bounce: immediati.
+// Eccezione unica: se il tocco nasce su un testo scorrevole in
+// overflow dentro il tasto (didascalie HOME), il bounce aspetta il
+// rilascio: trascinando il testo scorre solo il testo, senza bounce
+// né click; premendo il tasto senza trascinare, il bounce parte al
+// rilascio e l'azione segue a bounce finito, come per gli altri.
 // Entrano nel bounce
 // i tasti con data-bounce="1" e quelli con le diciture approvate qui
 // sotto; data-bounce="0" esclude un tasto che ha già il suo bounce
@@ -272,6 +277,7 @@ export default function TransizionePagina() {
     const inAttesaBounce = new WeakSet();
     const bounceAttivi = new WeakMap();
     const ultimoAvvio = new WeakMap();
+    const clicDaSopprimereFino = new WeakMap();
     const timer = new Set();
     let pressione = null;
     const elementoTasto = (e) => {
@@ -314,26 +320,55 @@ export default function TransizionePagina() {
       if (!e.isPrimary || e.button !== 0) return;
       const el = elementoTasto(e);
       if (!el || !haBounce(el)) return;
-      pressione = { id: e.pointerId, x: e.clientX, y: e.clientY, el };
-      avviaBounce(el, true);
+      // Tocco nato sul testo scorrevole del tasto: niente bounce
+      // subito, si decide al rilascio (vedi commento in testa).
+      const testoScorrevole = e.target.closest && e.target.closest('[data-testo-scorrevole="1"]');
+      const attesaTesto = !!testoScorrevole && testoScorrevole.closest('button, a[href]') === el;
+      pressione = { id: e.pointerId, x: e.clientX, y: e.clientY, el, attesaTesto, trascinato: false };
+      if (!attesaTesto) avviaBounce(el, true);
     };
     const muoviPressione = (e) => {
       if (!pressione || e.pointerId !== pressione.id) return;
+      const distanza = Math.hypot(e.clientX - pressione.x, e.clientY - pressione.y);
+      if (pressione.attesaTesto) {
+        // Oltre 4px è trascinamento del testo (stessa soglia di
+        // TestoScorrevole): scorre solo il testo, niente bounce.
+        if (distanza > 4) pressione.trascinato = true;
+        return;
+      }
       // Scorrimento partito dal tasto: non è un tocco, niente bounce.
-      if (Math.hypot(e.clientX - pressione.x, e.clientY - pressione.y) > 12) {
+      if (distanza > 12) {
         fermaBounce(pressione.el);
         pressione = null;
       }
     };
     const finePressione = (e) => {
       if (!pressione || e.pointerId !== pressione.id) return;
-      if (e.type === 'pointercancel') fermaBounce(pressione.el);
+      if (e.type === 'pointercancel') {
+        if (!pressione.attesaTesto) fermaBounce(pressione.el);
+      } else if (pressione.attesaTesto) {
+        if (pressione.trascinato) {
+          // Il click che segue il trascinamento non deve né
+          // rimbalzare né attivare il tasto, anche se il dito è
+          // tornato vicino al punto di partenza.
+          clicDaSopprimereFino.set(pressione.el, Date.now() + 350);
+        } else {
+          // Semplice pressione del tasto: bounce ora, azione a
+          // bounce finito tramite il click che segue.
+          avviaBounce(pressione.el, true);
+        }
+      }
       pressione = null;
     };
     const gestisci = (e) => {
       if (e.defaultPrevented) return;
       const el = elementoTasto(e);
       if (!el || inRigloco.has(el)) return;
+      if (Date.now() < (clicDaSopprimereFino.get(el) || 0)) {
+        clicDaSopprimereFino.delete(el);
+        e.preventDefault(); e.stopPropagation();
+        return;
+      }
       const linkIniziale = el.closest('a[href]');
       const hrefIniziale = linkIniziale ? linkIniziale.getAttribute('href') : null;
       const interno = hrefIniziale && hrefIniziale.startsWith('/') && !hrefIniziale.startsWith('//')
