@@ -73,7 +73,7 @@ for (const percorso of sorgenti) {
     assert.ok(!/#d3d3d3\b/i.test(leggi(percorso)), `${percorso}: #d3d3d3 solo campanella`);
   }
 }
-assert.ok(css.includes('etichetta-macro-target-alimentazione{color:#6f6f6f!important'), 'TARGET #6f6f6f intatto');
+assert.ok(!css.includes('etichetta-macro-target-alimentazione'), 'vecchie lettere TARGET #6f6f6f eliminate, intestazioni a colonne');
 assert.ok(schedaCliente.includes("color: '#6f6f6f'"), 'DATA/ORA #6f6f6f intatto');
 
 console.log('test-punto19-scala-grigi: ok');
