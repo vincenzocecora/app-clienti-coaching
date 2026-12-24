@@ -436,7 +436,7 @@ export default function Cliente() {
   return (
     <div className="home-trasparente" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'transparent', backgroundColor: '#4d0000', padding: '18px 14px 24px' }}>
       <div style={{ maxWidth: 400, margin: '0 auto' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="barra-home" data-barra-superiore="1" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <a href="/info" style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 14px', fontSize: 12, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>INFO</a>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <PulsanteRefresh variante="home" />

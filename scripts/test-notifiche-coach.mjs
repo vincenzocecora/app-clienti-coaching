@@ -71,8 +71,8 @@ assert.match(pannello, /setCoachId\(user\.id\)/);
 
 // Barra PANNELLO COACH stessa larghezza riquadri clienti: niente
 // più 100vw, resta dentro .container come le .card. Niente barra
-// logo in tutta l'app: scorre con la pagina, impostazione
-// iniziale ovunque, già in posizione a scroll zero: margine
+// logo in tutta l'app: ancorata alla barra di stato, già in
+// posizione a scroll zero: margine
 // superiore pari al padding-top di .container (12px, 9px su
 // telefono; la safe-area è già nel padding di main.container),
 // così in cima non si forma la striscia chiara sopra la barra.
@@ -81,8 +81,9 @@ const css = leggi('app/globals.css');
 assert.equal(css.includes('.pannello-coach .barra-pannello{width:100vw'), false);
 // Niente righetto beige sotto la barra (bordo/ombra della regola
 // condivisa rimossi solo qui): il bordeaux prevale fino al bordo
-// inferiore, sopra "Cerca cliente". Nessuna ancora sticky.
-assert.match(css, /\.barra-pannello, \.barra-editor \{ position: relative;/);
+// inferiore, sopra "Cerca cliente". Barra ancorata alla barra
+// di stato dalla regola unica data-barra-superiore.
+assert.match(css, /\[data-barra-superiore="1"\] \{ position: sticky; top: calc\(env\(safe-area-inset-top\)/);
 assert.equal(css.includes('.barra-fissa'), false, 'vecchia barra fissa eliminata');
 assert.match(css, /\.pannello-coach>\.barra-pannello\{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
 assert.match(css, /@media \(max-width:600px\)\{\.pannello-coach>\.barra-pannello\{margin-top:-9px\}\}/);
@@ -95,7 +96,7 @@ assert.match(css, /\.pannello-coach>\.barra-pannello::before\{right:100%\}/);
 assert.match(css, /\.pannello-coach>\.barra-pannello::after\{left:100%\}/);
 
 // Barra editor scheda: niente barra logo in tutta l'app, barra
-// editor scorre con la pagina, impostazione iniziale, senza
+// editor ancorata alla barra di stato, senza
 // striscia chiara sopra (margine negativo
 // pari al padding-top di .container), niente righetto sotto e
 // lati bordeaux allineati fino ai bordi. Classe dedicata solo

@@ -12,12 +12,12 @@ import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 //
 // Punto 2 (una sola regola, vecchia altezza fissa eliminata): la
 // distanza si misura sulla barra vera della schermata, marcata
-// data-barra-superiore="1" (pannello COACH, editor, barre
-// Indietro Alimentazione/sezioni Dati-Macro-Allenamento/peso,
-// overlay Report/Database/Crea), solo finché è in cima: le
-// barre scorrono con la pagina, impostazione iniziale ovunque.
-// Avviso 8px sotto quella barra; barra già scorsa via o schermate
-// senza barra (HOME, MENÙ, login, INFO): 12px dal bordo
+// data-barra-superiore="1" (pannello COACH, editor, HOME,
+// MENÙ, barre Indietro Alimentazione/sezioni
+// Dati-Macro-Allenamento/peso, overlay Report/Database/Crea),
+// ancorate alla barra di stato ovunque.
+// Avviso 8px sotto quella barra; schermate senza barra
+// (login, INFO): 12px dal bordo
 // superiore, dalla regola .pila-avvisi in globals.css.
 // Punto 17: la pastiglia ⚠️ Offline sta in questa stessa pila, in
 // prima posizione finché la rete manca (da 30 secondi): gli avvisi
