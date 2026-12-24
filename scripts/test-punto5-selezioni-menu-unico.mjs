@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const leggi = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const menu = leggi('components/MenuSelezione.js');
+const css = leggi('app/globals.css');
 
 // Menu unico sul posto: sopra tutto, chiude fuori/scegliendo,
 // liste lunghe scorrono dentro, opzioni 32, selezionata bordeaux.
@@ -12,9 +13,16 @@ assert.match(menu, /maxHeight: 260, overflowY: 'auto'/);
 assert.match(menu, /height: 32, minHeight: 32/);
 assert.match(menu, /background: selezionata \? GRADIENTE_BORDEAUX : '#fff', color: selezionata \? '#fff'/);
 assert.match(menu, /borderRadius: 10/);
-// SceltaDue M/F: due tasti affiancati, selezionato bordeaux.
+// SceltaDue M/F Registrati: all'apertura entrambi bordeaux con
+// lettera bianca; sfumatura grigio-bianco il selezionato,
+// con lettera bordeaux.
 assert.match(menu, /export function SceltaDue/);
+assert.match(menu, /className="tasto-scelta-due"/);
 assert.match(menu, /aria-pressed=\{selezionata\}/);
+assert.ok(menu.includes("background: selezionata ? 'var(--gradiente-argento)' : GRADIENTE_BORDEAUX"), 'M/F selezionato sfumatura grigio-bianco, altro bordeaux');
+assert.ok(menu.includes("color: selezionata ? '#4d0000' : '#fff'"), 'M/F lettera selezionata bordeaux, altra bianca');
+assert.ok(css.includes('.pagina-login *:not(.tasto-scelta-due[aria-pressed="true"])'), 'shell non forza bianco sul M/F selezionato');
+assert.ok(!css.includes('.pagina-login,.pagina-login *,'), 'vecchia regola bianco universale shell eliminata');
 
 // Nessuna tendina del telefono né radio M/F in tutta l'app.
 const sorgenti = [];
