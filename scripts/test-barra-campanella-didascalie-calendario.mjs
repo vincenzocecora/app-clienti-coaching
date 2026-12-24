@@ -30,7 +30,7 @@ assert.ok(campanella.includes("border: contornoPieno ? '1px solid #fff' : '1px s
 // Didascalie rifatte da capo: componente unico, bianche, carattere
 // piccolo 12 diretto sull'elemento, niente ingrandimento automatico,
 // vecchia regola CSS eliminata; cache rinnovata v12 sul telefono.
-assert.ok(didascaliaHome.includes('fontSize: 12') && didascaliaHome.includes("color: '#fff'") && didascaliaHome.includes("WebkitTextSizeAdjust: 'none'"), 'didascalie dimensione di prima diretta');
+assert.ok(didascaliaHome.includes('fontSize: 12') && didascaliaHome.includes("colore = '#fff'") && didascaliaHome.includes('color: colore') && didascaliaHome.includes("WebkitTextSizeAdjust: 'none'"), 'didascalie dimensione di prima diretta');
 assert.ok(!css.includes('didascalia-programmazioni') && !css.includes('didascalia-alimentazione'), 'vecchia regola CSS didascalie eliminata');
 assert.ok(sw.includes("const VERSIONE = 'v12';"), 'cache service worker rinnovata v12');
 
