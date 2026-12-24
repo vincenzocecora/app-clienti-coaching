@@ -192,13 +192,13 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    di BarreSempreVisibili (niente transform: la campanella nelle
    barre ha un dialogo fixed che deve restare a tutto schermo). */
 [data-barra-superiore="1"] { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px)); z-index: 60; }
-/* Riga alta HOME e riga MENÙ: fondo pieno a tutta larghezza
-   dietro la barra ancorata, così il contenuto che scorre sotto
-   non traspare tra i tasti. Colori di sistema già in uso nelle
-   due schermate, proporzioni invariate. */
-.barra-home::before, .barra-menu::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); z-index: -1; pointer-events: none; }
-.barra-home::before { background-color: #4d0000; }
-.barra-menu::before { background-image: var(--gradiente-argento); background-size: 100vw 100%; background-position: center; }
+/* Riga alta HOME trasparente: nessun fondo dietro i tasti
+   ancorati, logo e contenuto restano visibili tra INFO,
+   aggiorna, campanella ed Esci. Solo la riga MENÙ mantiene il
+   fondo argento pieno a tutta larghezza dietro la barra
+   ancorata, così il contenuto che scorre sotto non traspare
+   tra i tasti. Proporzioni invariate. */
+.barra-menu::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); z-index: -1; pointer-events: none; background-image: var(--gradiente-argento); background-size: 100vw 100%; background-position: center; }
 .btn { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.

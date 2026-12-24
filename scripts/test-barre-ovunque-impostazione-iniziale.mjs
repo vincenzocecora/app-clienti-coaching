@@ -19,8 +19,9 @@ assert.ok(css.includes('.tendina-barra-coach-contenuto{max-height:calc(100dvh - 
 assert.equal(css.includes('transform: translateY(var(--spostamento-barre-tastiera'), false, 'niente transform sulle barre: dialogo campanella a tutto schermo');
 assert.equal(css.includes('barra-fissa'), false, 'vecchia .barra-fissa eliminata');
 assert.equal(css.includes('data-barra-tastiera'), false, 'vecchio marcatore tastiera eliminato');
-assert.ok(css.includes('.barra-home::before { background-color: #4d0000; }'), 'fondo pieno barra HOME ancorata');
-assert.ok(css.includes('.barra-menu::before { background-image: var(--gradiente-argento);'), 'fondo pieno barra MENÙ ancorata');
+assert.equal(css.includes('barra-home'), false, 'barra HOME trasparente: vecchia regola fondo pieno eliminata');
+assert.ok(css.includes('.barra-menu::before { content: ""; position: absolute;'), 'fondo pieno barra MENÙ ancorata');
+assert.ok(css.includes('background-image: var(--gradiente-argento); background-size: 100vw 100%;'), 'fondo MENÙ argento invariato');
 assert.ok(css.includes('.ricerca-cliente{position:relative;'), 'ricerca cliente scorre sotto la barra COACH');
 
 // Ogni schermata con barra superiore la marca data-barra-superiore.
@@ -37,7 +38,8 @@ for (const [f, quante] of Object.entries(marcate)) {
   assert.equal((codice.match(/data-barra-superiore="1"/g) || []).length, quante, `${f}: barre marcate`);
   assert.equal(codice.includes("position: 'sticky'"), false, `${f}: nessuna ancora inline duplicata`);
 }
-assert.ok(leggi('app/cliente/page.js').includes('className="barra-home" data-barra-superiore="1"'), 'riga alta HOME ancorata');
+assert.ok(leggi('app/cliente/page.js').includes('<div data-barra-superiore="1" style={{ display: \'flex\', alignItems: \'center\', justifyContent: \'space-between\' }}>'), 'riga alta HOME ancorata e trasparente');
+assert.equal(leggi('app/cliente/page.js').includes('barra-home'), false, 'nessuna classe fondo HOME residua');
 assert.ok(leggi('app/cliente/scheda/[id]/page.js').includes('className="barra-menu" data-barra-superiore="1"'), 'riga MENÙ ancorata');
 assert.ok(leggi('app/cliente/scheda/[id]/page.js').includes("sezione === 'allenamento' && <TimerAllenamento />"), 'barra Allenamento con timer invariata');
 assert.ok(leggi('components/alimentazione-ui.js').includes('export function OverlayPagina'), 'overlay Report/Database/Crea presente');
@@ -51,6 +53,11 @@ assert.equal(generatore.includes('data-barra-superiore'), false, 'TOTALE GIORNAT
 const pannello = leggi('app/coach/page.js');
 assert.ok(pannello.includes('<Tendina aperto={calendarioAperto} className="tendina-barra-coach-fissa">'), 'calendario fissato');
 assert.ok(pannello.includes('<Tendina aperto={promemoriaPesoAperto} className="tendina-barra-coach-fissa">'), 'promemoria fissato');
-assert.ok(leggi('components/BarreSempreVisibili.js').includes('--spostamento-barre-tastiera'), 'variabile tastiera unica');
+const barreTastiera = leggi('components/BarreSempreVisibili.js');
+assert.ok(barreTastiera.includes('--spostamento-barre-tastiera'), 'variabile tastiera unica');
+assert.equal(barreTastiera.includes('requestAnimationFrame('), false, 'niente rAF: aggiornamento tastiera immediato, niente flash');
+assert.equal(barreTastiera.includes('cancelAnimationFrame('), false, 'nessun aggiornamento tastiera annullato/rimandato');
+assert.ok(barreTastiera.includes("if (valore === ultimoValore) return;"), 'stesso valore non riscritto');
+assert.ok(barreTastiera.includes("const opzioni = { passive: true };"), 'eventi viewport passivi');
 
 console.log('test-barre-ancorate-stato: OK');
