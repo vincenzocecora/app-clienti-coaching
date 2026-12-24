@@ -86,6 +86,9 @@ assert.ok(home.includes("vista === 'generatore' || vista === 'consigli'"), 'vist
 assert.ok(home.includes("vistaUrl === 'calcolatrice' ? 'generatore'"), 'vecchio link Calcolatrice -> Generatore unico');
 assert.ok(home.includes("['peso', 'generatore', 'consigli']"), 'vista Consigli e Database nell\'indirizzo');
 assert.ok(componente.includes('Generatore per i macronutrienti attuali, diario alimentare con storico e database'), 'didascalia Alimentazione esatta');
+assert.ok(componente.includes("import TestoScorrevole from './TestoScorrevole';"), 'sottotitolo Alimentazione: TestoScorrevole unico importato');
+assert.ok(componente.includes('<TestoScorrevole className="didascalia-alimentazione" style={{ fontSize: 12, marginTop: 2, marginRight: 48 }}>'), 'sottotitolo Alimentazione unico rigo scorrevole, spazio logo a destra');
+assert.ok(!componente.includes('<div className="didascalia-alimentazione"'), 'vecchio sottotitolo Alimentazione a capo eliminato');
 assert.ok(!componente.includes('Generatore e Calcolatrice unici, fuori dalle programmazioni'), 'vecchia didascalia Alimentazione rimossa');
 assert.ok(!componente.includes('diario alimentare con storico e database alimenti'), 'alimenti finale rimosso dalla didascalia Alimentazione');
 assert.ok(componente.includes('className="titolo-target-alimentazione"') && componente.includes('TARGET MACRO'), 'titolo target macro in card');

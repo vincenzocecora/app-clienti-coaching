@@ -30,6 +30,8 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
     ultimoFrame: 0,
     pointerId: null,
     ultimoX: 0,
+    inizioX: 0,
+    clicDaSopprimereFino: 0,
   });
 
   const applica = () => {
@@ -194,6 +196,7 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
       const stato = statoRef.current;
       if (stato.fase !== 'trascinamento' || e.pointerId !== stato.pointerId) return;
       stato.pointerId = null;
+      if (Math.abs(e.clientX - stato.inizioX) > 4) stato.clicDaSopprimereFino = Date.now() + 350;
       vaiRipresa();
     };
     const bloccaScroll = (e) => {
@@ -220,6 +223,8 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
     stato.fase = 'trascinamento';
     stato.pointerId = e.pointerId;
     stato.ultimoX = e.clientX;
+    stato.inizioX = e.clientX;
+    stato.clicDaSopprimereFino = 0;
     try {
       e.currentTarget.setPointerCapture?.(e.pointerId);
     } catch {
@@ -243,7 +248,20 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
     const stato = statoRef.current;
     if (stato.fase !== 'trascinamento' || e.pointerId !== stato.pointerId) return;
     stato.pointerId = null;
+    if (Math.abs(e.clientX - stato.inizioX) > 4) stato.clicDaSopprimereFino = Date.now() + 350;
     vaiRipresa();
+  };
+
+  // Trascinamento vero (oltre 4px): il click che segue il rilascio
+  // non deve attivare il tasto che contiene il testo (es. testata
+  // Alimentazione in HOME). Tocco semplice senza trascinamento:
+  // click invariato.
+  const bloccaClicDopoTrascinamento = (e) => {
+    if (Date.now() < statoRef.current.clicDaSopprimereFino) {
+      statoRef.current.clicDaSopprimereFino = 0;
+      e.preventDefault();
+      e.stopPropagation();
+    }
   };
 
   return (
@@ -254,6 +272,7 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
       onPointerDown={iniziaTrascinamento}
       onPointerMove={trascina}
       onPointerUp={fineTrascinamento}
+      onClickCapture={bloccaClicDopoTrascinamento}
       onContextMenu={(e) => e.preventDefault()}
       data-no-pull-refresh={scorrevole ? '1' : undefined}
       draggable={false}

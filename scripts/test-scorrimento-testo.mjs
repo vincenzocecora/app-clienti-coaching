@@ -98,6 +98,8 @@ assert.ok(testo.includes("window.addEventListener('pointerup', rilascia)"), 'sol
 assert.ok(testo.includes("contenitore.addEventListener('touchmove', bloccaScroll, { passive: false })"), 'touchmove bloccato durante presa');
 assert.ok(testo.includes("WebkitTouchCallout: 'none'"), 'niente callout long-press iOS');
 assert.ok(testo.includes('onContextMenu={(e) => e.preventDefault()}'), 'niente menu pressione lunga');
+assert.ok(testo.includes('onClickCapture={bloccaClicDopoTrascinamento}'), 'click dopo trascinamento soppresso: niente attivazione tasto contenitore');
+assert.ok(testo.includes('Math.abs(e.clientX - stato.inizioX) > 4'), 'soppressione solo trascinamento vero oltre 4px, tocco semplice invariato');
 
 // SchedaView: esercizio Attivazione/Defaticamento scorrevole
 // automatico+manuale come note (gia') ed esercizi Allenamento,
