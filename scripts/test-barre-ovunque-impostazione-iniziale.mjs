@@ -55,8 +55,8 @@ assert.ok(pannello.includes('<Tendina aperto={calendarioAperto} className="tendi
 assert.ok(pannello.includes('<Tendina aperto={promemoriaPesoAperto} className="tendina-barra-coach-fissa">'), 'promemoria fissato');
 const barreTastiera = leggi('components/BarreSempreVisibili.js');
 assert.ok(barreTastiera.includes('--spostamento-barre-tastiera'), 'variabile tastiera unica');
-assert.equal(barreTastiera.includes('requestAnimationFrame('), false, 'niente rAF: aggiornamento tastiera immediato, niente flash');
-assert.equal(barreTastiera.includes('cancelAnimationFrame('), false, 'nessun aggiornamento tastiera annullato/rimandato');
+assert.ok(barreTastiera.includes('requestAnimationFrame(passo)') && barreTastiera.includes('Math.exp(-dt / 70)'), 'spostamento tastiera continuo fotogramma per fotogramma: niente flash');
+assert.ok(barreTastiera.includes('cancelAnimationFrame(fotogramma)'), 'animazione tastiera fermata allo smontaggio');
 assert.ok(barreTastiera.includes("if (valore === ultimoValore) return;"), 'stesso valore non riscritto');
 assert.ok(barreTastiera.includes("const opzioni = { passive: true };"), 'eventi viewport passivi');
 

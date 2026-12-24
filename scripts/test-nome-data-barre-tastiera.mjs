@@ -9,8 +9,8 @@ for(const f of ['app/cliente/scheda/[id]/page.js','components/AlimentazioneUnica
 }
 const barre=leggi('components/BarreSempreVisibili.js');
 assert.ok(barre.includes('visualViewport') && barre.includes('offsetTop') && barre.includes("'resize'") && barre.includes("'scroll'"));
-assert.equal(barre.includes('requestAnimationFrame('),false,'aggiornamento tastiera immediato senza rAF: niente flash');
-assert.ok(barre.includes("document.documentElement.style.setProperty('--spostamento-barre-tastiera', valore);"),'misura tastiera applicata in sincrono con evento');
+assert.ok(barre.includes('requestAnimationFrame(passo)') && barre.includes('Math.exp(-dt / 70)'),'spostamento tastiera inseguito in continuo: niente salto/flash');
+assert.ok(barre.includes("document.documentElement.style.setProperty('--spostamento-barre-tastiera', valore);"),'variabile tastiera unica applicata fotogramma per fotogramma');
 assert.ok(leggi('app/layout.js').includes('<BarreSempreVisibili />'));
 const css=leggi('app/globals.css');
 assert.ok(css.includes('[data-barra-superiore="1"] { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px));'),'tutte le barre ancorate alla barra di stato, tastiera inclusa');
