@@ -12,6 +12,8 @@ const campanella = leggi('components/CampanellaNotifiche.js');
 const pannello = leggi('app/coach/page.js');
 const home = leggi('app/cliente/page.js');
 const tendina = leggi('components/Tendina.js');
+const didascaliaHome = leggi('components/DidascaliaHome.js');
+const sw = leggi('public/sw.js');
 
 // Barra editor: <, Salva, aggiorna, undo tutti 34, icone 22.
 assert.ok(indietro.includes('width: 34, height: 34, minWidth: 34, minHeight: 34') && indietro.includes('<svg width="16" height="24"'), '< editor 34 angolo aperto');
@@ -25,8 +27,12 @@ assert.ok(pannello.includes('<CampanellaNotifiche userId={coachId} endpoint="/ap
 assert.ok(!home.includes('contornoPieno'), 'HOME cliente campanella invariata');
 assert.ok(campanella.includes("border: contornoPieno ? '1px solid #fff' : '1px solid rgba(255,255,255,.5)'"), 'unica regola bordo campanella');
 
-// Didascalie: bianche, 12, niente ingrandimento automatico.
-assert.ok(css.includes('.didascalia-programmazioni *') && css.includes('.didascalia-alimentazione *{color:#fff!important;font-size:12px!important;line-height:1.35!important;-webkit-text-size-adjust:none!important;text-size-adjust:none!important}'), 'didascalie dimensione di prima bloccata anche testo interno');
+// Didascalie rifatte da capo: componente unico, bianche, carattere
+// piccolo 12 diretto sull'elemento, niente ingrandimento automatico,
+// vecchia regola CSS eliminata; cache rinnovata v12 sul telefono.
+assert.ok(didascaliaHome.includes('fontSize: 12') && didascaliaHome.includes("color: '#fff'") && didascaliaHome.includes("WebkitTextSizeAdjust: 'none'"), 'didascalie dimensione di prima diretta');
+assert.ok(!css.includes('didascalia-programmazioni') && !css.includes('didascalia-alimentazione'), 'vecchia regola CSS didascalie eliminata');
+assert.ok(sw.includes("const VERSIONE = 'v12';"), 'cache service worker rinnovata v12');
 
 // Calendario e promemoria fissati sotto barra COACH, scorrimento interno.
 assert.ok(pannello.includes('<Tendina aperto={calendarioAperto} className="tendina-barra-coach-fissa"><div className="tendina-barra-coach-contenuto">'), 'calendario fissato');

@@ -55,7 +55,7 @@ const css = leggi('app/globals.css');
 assert.ok(css.includes('Scala grigi unica (Punto 19'), 'scala definita in globals.css');
 assert.ok(css.includes('linear-gradient(90deg,#888 0%,#fff 30%,#fff 70%,#888 100%)'), 'Accedi/Annulla calendario: lati #888');
 assert.ok(css.includes('linear-gradient(90deg,#888 0%,#bebebe 50%,#888 100%)'), 'fascio INFO: lati #888, centro argento');
-assert.ok(css.includes('.didascalia-alimentazione *{color:#fff!important;font-size:12px!important;line-height:1.35!important;-webkit-text-size-adjust:none!important;text-size-adjust:none!important}'), 'didascalie HOME bianche dimensione 12 bloccata');
+assert.ok(!css.includes('didascalia-alimentazione') && leggi('components/DidascaliaHome.js').includes("color: '#fff'"), 'didascalie HOME bianche nel componente unico, vecchia regola CSS eliminata');
 assert.ok(!css.includes('calendario-giorno'), 'vecchie classi calendario Calcolatrice eliminate');
 assert.ok(css.includes('.home-trasparente .richiesta-notifiche-no { background: #F2F2F2;'), 'tasto NO #F2F2F2');
 const schedaCliente = leggi('app/cliente/scheda/[id]/page.js');

@@ -158,5 +158,5 @@ assert.ok(t.includes('const bloccoNativo = !campo && !slideInfo && daFermareTouc
 assert.ok(t.includes('inizio.slideInfo) return'));
 assert.ok(leggi('components/CampoMultiriga.js').includes("touchAction: 'pan-x pan-y'"));
 // SW nuova versione: cache vecchie purgate, niente codice stale
-assert.ok(leggi('public/sw.js').includes("const VERSIONE = 'v11';"));
-console.log('blocco touchstart bordo e cache v11 ok');
+assert.ok(leggi('public/sw.js').includes("const VERSIONE = 'v12';"));
+console.log('blocco touchstart bordo e cache v12 ok');
