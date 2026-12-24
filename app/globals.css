@@ -576,10 +576,11 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
 .barra-editor::before{right:100%}
 .barra-editor::after{left:100%}
 /* Blocco "Cerca cliente" + numero in attesa di approvazione:
-   fisso attaccato sotto la barra PANNELLO COACH durante lo
-   scroll. Barra alta 50px (padding 8+8, tasti 34) in cima:
-   il blocco si ferma a 50px + safe-area,
-   senza spazi né righini tra barra e ricerca. Il fondo è lo
+   fisso sotto la barra PANNELLO COACH durante lo scroll.
+   Barra alta 50px (padding 8+8, tasti 34) in cima: il blocco
+   si ferma a 50px + safe-area, con 8px di separazione di
+   sistema tra barra COACH e barra di ricerca, senza nessun
+   righino aderente al bordo superiore della ricerca. Il fondo è lo
    stesso gradiente della pagina, esteso a tutta la larghezza
    dello schermo dal ::before (gradiente dimensionato 100vw e
    centrato, così le sfumature restano allineate a quelle del
@@ -587,7 +588,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    lati. padding-bottom pari al vecchio margine inferiore del
    numero in attesa (azzerato qui sotto): a riposo le distanze
    restano identiche, resto invariato. */
-.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));z-index:54;padding-bottom:10px}
+.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));z-index:54;padding-top:8px;padding-bottom:10px}
 .ricerca-cliente-fissa::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background-image: var(--gradiente-argento);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none}
 .ricerca-cliente-fissa .etichetta{margin-bottom:0}
 

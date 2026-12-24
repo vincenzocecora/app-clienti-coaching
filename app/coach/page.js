@@ -12,13 +12,14 @@ import { alimentiPersonalizzatiCanonici } from '../../lib/alimenti-personalizzat
 import { giornateSalvateCanoniche } from '../../lib/giornate-salvate';
 import Tendina from '../../components/Tendina';
 import PopupSulPosto from '../../components/PopupSulPosto';
-import MenuSelezione, { SceltaDue, STILE_MENU_SELEZIONE, stileOpzioneMenuSelezione } from '../../components/MenuSelezione';
+import MenuSelezione, { STILE_MENU_SELEZIONE, stileOpzioneMenuSelezione } from '../../components/MenuSelezione';
 import { BollaChat, CampoInvioChat, StatoVuotoChat } from '../../components/ChatUnica';
 import { ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO, messaggioChatTroppoLungo } from '../../lib/limite-messaggio-chat';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import CalendarioCoach from '../../components/CalendarioCoach';
 import PromemoriaPesoCoach from '../../components/PromemoriaPesoCoach';
 import { ConfermaEliminaCentrale, ConfermaEliminaRiga } from '../../components/ConfermaEliminazione';
+import ConfermaCentrale from '../../components/ConfermaCentrale';
 import FiligranaLogo from '../../components/FiligranaLogo';
 import PulsanteRefresh from '../../components/PulsanteRefresh';
 import TastoAggiungi from '../../components/TastoAggiungi';
@@ -70,6 +71,64 @@ const CHIAVE_PROMEMORIA_PESO_APERTO = 'promemoria-peso-aperto';
 // bordeaux/testo bianco; CONFERMA larghezza unica 240.
 // Punto 5: scocca/opzioni menu uniche in components/MenuSelezione.js.
 const CHIAVE_VISTA_PROMEMORIA_PESO = 'promemoria-peso-vista';
+
+// Colonna destra unica del pannello (anteprime approvate
+// 2026-12-24): tasto sesso, conteggio M/F e pulsante mail
+// "TUTTI" hanno la stessa larghezza e gli stessi bordi
+// sinistro/destro, in colonna tra loro.
+const LARGHEZZA_COLONNA_DESTRA = 44;
+
+// Tasto sesso M/F a pop-up (sostituisce i due tasti affiancati
+// nel solo pannello coach; registrazione ed editor restano
+// SceltaDue): fondo trasparente, bordo grigio chiaro di sistema,
+// lettera corrente e triangolino. Toccandolo la lettera resta
+// dov'e' (bordo inferiore interamente visibile) e sotto compare
+// solo l'altra lettera, fondo grigio scuro di sistema #555 con
+// scritta bianca, stessa larghezza/altezza, riquadri separati.
+// Pop-up sul posto unico: sopra tutto, chiude toccando fuori.
+function TastoSessoCoach({ valore, aperto, onAlterna, onScegli }) {
+  const ancoraRef = useRef(null);
+  const corrente = valore === 'Donna' ? 'F' : 'M';
+  const altra = corrente === 'F' ? { valore: 'Uomo', etichetta: 'M' } : { valore: 'Donna', etichetta: 'F' };
+  return (
+    <span data-popup-sul-posto style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
+      <button
+        ref={ancoraRef}
+        type="button"
+        aria-label="Cambia sesso M/F"
+        aria-haspopup="listbox"
+        aria-expanded={aperto}
+        onClick={onAlterna}
+        style={{
+          width: LARGHEZZA_COLONNA_DESTRA, height: 26, minHeight: 26, padding: '0 6px',
+          borderRadius: 6, border: '1px solid #D8D8D8', background: 'transparent',
+          color: '#000', fontSize: 12, fontWeight: 800, cursor: 'pointer',
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4,
+        }}
+      >
+        <span>{corrente}</span>
+        <span aria-hidden="true" style={{ color: '#888', fontSize: 9 }}>▾</span>
+      </button>
+      {aperto && (
+        <PopupSulPosto contesto="coach" ancora={ancoraRef} allineamento="destra" scarto={2} stile={{ width: LARGHEZZA_COLONNA_DESTRA }}>
+          <button
+            type="button"
+            role="option"
+            aria-selected={false}
+            aria-label={`Cambia sesso in ${altra.etichetta}`}
+            onClick={() => onScegli(altra.valore)}
+            style={{
+              display: 'block', width: LARGHEZZA_COLONNA_DESTRA, height: 26, minHeight: 26,
+              padding: '0 6px', borderRadius: 6, border: '1px solid #555',
+              background: '#555', color: '#fff', fontSize: 12, fontWeight: 800,
+              cursor: 'pointer', textAlign: 'center',
+            }}
+          >{altra.etichetta}</button>
+        </PopupSulPosto>
+      )}
+    </span>
+  );
+}
 
 export default function Coach() {
   const router = useRouter();
@@ -273,6 +332,17 @@ export default function Coach() {
   const [clienteDaEliminare, setClienteDaEliminare] = useState(null);
   const [schedaDaEliminare, setSchedaDaEliminare] = useState(null);
   const [confermaSvuotaCestino, setConfermaSvuotaCestino] = useState(false);
+  const [sessoPopupId, setSessoPopupId] = useState(null);
+  // Messaggio a tutti i clienti attivi: pop-up centrale, bozza,
+  // invio in corso e pallini rossi di chi non l'ha ricevuto
+  // (spariscono da soli dopo 60 secondi, timer unico qui sotto).
+  const [messaggioTuttiAperto, setMessaggioTuttiAperto] = useState(false);
+  const [testoMessaggioTutti, setTestoMessaggioTutti] = useState('');
+  const [invioMessaggioTutti, setInvioMessaggioTutti] = useState(false);
+  const [nonRicevutoMessaggioTutti, setNonRicevutoMessaggioTutti] = useState([]);
+  const timerNonRicevutoRef = useRef(null);
+  const chiaviMessaggioTuttiRef = useRef({ testo: '', chiavi: {} });
+  useEffect(() => () => { if (timerNonRicevutoRef.current) clearTimeout(timerNonRicevutoRef.current); }, []);
   const [svuotamentoCestino, setSvuotamentoCestino] = useState(false);
   // Pop-up a comparsa pannello: M/F, Ordina e conferme riga
   // (messaggio/pesata/macro feedback) scompaiono premendo fuori,
@@ -1102,6 +1172,86 @@ export default function Coach() {
     }
   };
 
+  // Messaggio a tutti i clienti attivi (solo approvati, ricerca
+  // esclusa: la ricerca filtra l'elenco, non i destinatari).
+  // Stesso percorso chat esistente, un invio idempotente per
+  // cliente con chiave stabile per bozza: riprovare lo stesso
+  // testo non duplica chi l'ha gia' ricevuto. Consegnato = il
+  // messaggio risulta salvato nella chat del cliente (il banner
+  // push resta il percorso separato di sempre). A fine invio
+  // avviso fisso con numero invii su totale; chi non l'ha
+  // ricevuto ha il pallino rosso accanto al nome per 60 secondi.
+  const inviaMessaggioTutti = async (destinatari) => {
+    const testo = testoMessaggioTutti.trim();
+    if (invioMessaggioTutti) return;
+    if (!testo) { mostraAvviso('Scrivi il messaggio da inviare a tutti i clienti attivi.', 'errore'); return; }
+    if (messaggioChatTroppoLungo(testoMessaggioTutti)) { mostraAvviso(ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO, 'errore'); return; }
+    if (!destinatari.length) { mostraAvviso('Nessun cliente attivo a cui inviare il messaggio.', 'errore'); return; }
+    setInvioMessaggioTutti(true);
+    if (chiaviMessaggioTuttiRef.current.testo !== testo) {
+      chiaviMessaggioTuttiRef.current = { testo, chiavi: {} };
+    }
+    const chiavePer = (clienteId) => {
+      const chiavi = chiaviMessaggioTuttiRef.current.chiavi;
+      if (!chiavi[clienteId]) {
+        chiavi[clienteId] = window.crypto?.randomUUID
+          ? window.crypto.randomUUID()
+          : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+            const r = Math.floor(Math.random() * 16);
+            return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+          });
+      }
+      return chiavi[clienteId];
+    };
+    const inviaUno = async (cliente) => {
+      try {
+        for (let tentativo = 0; tentativo < 8; tentativo += 1) {
+          const risposta = await fetchAutenticata('/api/coach/messaggio', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ clienteId: cliente.id, testo, chiaveIdempotenza: chiavePer(cliente.id) }),
+          }, { timeoutMs: 15000, riprovaServer: true });
+          const dati = await risposta.json().catch(() => ({}));
+          if (risposta.status === 409 && dati.motivo === 'invio-in-corso' && tentativo < 7) {
+            await new Promise((risolvi) => setTimeout(risolvi, 3000));
+            continue;
+          }
+          return risposta.ok;
+        }
+        return false;
+      } catch (e) {
+        return false;
+      }
+    };
+    const falliti = [];
+    // A piccoli gruppi: 36 invii insieme caricherebbero push e
+    // server; uno alla volta sarebbe troppo lento.
+    for (let i = 0; i < destinatari.length; i += 4) {
+      const gruppo = destinatari.slice(i, i + 4);
+      const esiti = await Promise.all(gruppo.map(inviaUno));
+      gruppo.forEach((cliente, j) => { if (!esiti[j]) falliti.push(cliente.id); });
+    }
+    const totale = destinatari.length;
+    const riusciti = totale - falliti.length;
+    setInvioMessaggioTutti(false);
+    setMessaggioTuttiAperto(false);
+    if (timerNonRicevutoRef.current) clearTimeout(timerNonRicevutoRef.current);
+    setNonRicevutoMessaggioTutti(falliti);
+    if (falliti.length) {
+      // Pallini visibili davvero: elenco attivi aperto e ricerca
+      // azzerata, altrimenti un filtro potrebbe nasconderli.
+      setAttiviAperti(true);
+      setRicerca('');
+      timerNonRicevutoRef.current = setTimeout(() => setNonRicevutoMessaggioTutti([]), 60000);
+      mostraAvviso(`Non consegnato a tutti: ${riusciti}/${totale} invii riusciti. Controlla la connessione e riprova.`, 'errore');
+    } else {
+      chiaviMessaggioTuttiRef.current = { testo: '', chiavi: {} };
+      setTestoMessaggioTutti('');
+      mostraAvviso(`Messaggio consegnato a tutti · ${riusciti}/${totale} invii.`, 'ok');
+    }
+    carica();
+  };
+
   // Solo il coach può eliminare i messaggi della chat (i suoi e quelli del
   // cliente): il cliente non ha il bottone e la policy RLS non gli permette
   // la cancellazione. I vecchi feedback (check con nota) non si eliminano
@@ -1354,6 +1504,9 @@ export default function Coach() {
   const maschiAttivi = clientiAttivi.filter((c) => sessoCliente(c) !== 'Donna').length;
   const femmineAttive = clientiAttivi.filter((c) => sessoCliente(c) === 'Donna').length;
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
+  // Destinatari messaggio a tutti: clienti attivi approvati,
+  // senza il filtro ricerca dell'elenco.
+  const clientiAttiviTutti = clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'approved');
   const clientiCestinati = clientiFiltrati.filter((c) => String(c.stato || '').startsWith('trashed'));
   const schedeCestinate = ordinaSchedePerDataProgrammazione(schede.filter((s) => s.dati?.cestinata));
   const clientiPerId = new Map(clienti.map((c) => [c.id, c]));
@@ -1423,10 +1576,11 @@ export default function Coach() {
                 {clienteOnline(cliente) && <PallinoStato stato="ok" titolo="Online adesso" />}
                 {compleanno && <span role="img" aria-label="Compleanno oggi" title="Compleanno oggi" style={{ lineHeight: 1 }}>🎂</span>}
                 <span>{cliente.nome || cliente.email} ({mieSchede.length})<BadgeConteggio numero={nuoviCheck} /></span>
+                {nonRicevutoMessaggioTutti.includes(cliente.id) && <PallinoStato stato="scaduto" titolo="Messaggio non ricevuto" />}
               </span>
             </button>
           </div>
-          <SceltaDue valore={(cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo')} opzioni={[{ valore: 'Uomo', etichetta: 'M' }, { valore: 'Donna', etichetta: 'F' }]} onScegli={(sx) => cambiaSesso(cliente, mieSchede, sx)} ariaLabel="Cambia sesso M/F" stileTasto={{ minWidth: 32, height: 26, minHeight: 26, padding: '0 6px', fontSize: 12 }} />
+          <TastoSessoCoach valore={(cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo')} aperto={sessoPopupId === cliente.id} onAlterna={() => setSessoPopupId(sessoPopupId === cliente.id ? null : cliente.id)} onScegli={(sx) => cambiaSesso(cliente, mieSchede, sx)} />
         </div>
         {!aperta && novita.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 8 }}>
@@ -1566,7 +1720,7 @@ export default function Coach() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button type="button" className="btn secondario" onClick={() => alternaTendinaBarra('calendario')} title="Calendario appuntamenti" aria-label="Calendario appuntamenti" aria-expanded={calendarioAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(calendarioAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></button>
           <button type="button" className="btn secondario" onClick={() => alternaTendinaBarra('promemoria')} title="Promemoria peso" aria-label="Promemoria peso" aria-expanded={promemoriaPesoAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(promemoriaPesoAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M7.5 10a5 5 0 0 1 9 0" /><path d="M12 10l2.4-2.4" /><circle cx="8" cy="16.5" r="1.15" fill="currentColor" stroke="none" /><circle cx="16" cy="16.5" r="1.15" fill="currentColor" stroke="none" /></svg></button>
-          <h1 style={{ margin: 0, fontWeight: 800, textTransform: 'uppercase', color: '#fff' }}>COACH</h1>
+          <h1 style={{ margin: 0, fontWeight: 800, textTransform: 'uppercase', color: '#000' }}>COACH</h1>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
@@ -1606,12 +1760,24 @@ export default function Coach() {
         <div style={{ marginBottom: 10 }}>
           <CampoRicerca valore={ricerca} onCambia={setRicerca} placeholder="Cerca cliente…" ariaLabel="Cerca cliente" />
         </div>
-        <p className="etichetta">{clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'pending').length} clienti in attesa di approvazione.</p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <p className="etichetta" style={{ margin: 0 }}>{clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'pending').length} clienti in attesa di approvazione.</p>
+          <button type="button" onClick={() => setMessaggioTuttiAperto(true)} title="Messaggio a tutti i clienti attivi" aria-label="Messaggio a tutti i clienti attivi" style={{ width: LARGHEZZA_COLONNA_DESTRA, height: 26, minHeight: 26, marginRight: 20, padding: 0, border: 'none', borderRadius: 6, background: 'var(--gradiente-argento)', color: '#555', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <svg width="30" height="20" viewBox="0 0 30 20" fill="none" stroke="#555" strokeWidth="1.6" aria-hidden="true" style={{ display: 'block' }}>
+              <rect x="1" y="1" width="28" height="18" rx="2" fill="none" />
+              <path d="M1.5 2.5 L15 11 L28.5 2.5" fill="none" />
+              <text x="15" y="17.5" textAnchor="middle" fontSize="5.5" fontWeight="700" fill="#555" stroke="none" letterSpacing="0.5">TUTTI</text>
+            </svg>
+          </button>
+        </div>
       </div>
       <div className="card">
-        <button type="button" onClick={() => setAttiviAperti(!attiviAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
-          {attiviAperti ? '▾' : '▸'} Clienti attivi ({clientiAttivi.length} <span style={{ display: 'inline-flex', flexDirection: 'column', verticalAlign: 'middle', fontSize: 9, lineHeight: 1.05, textAlign: 'center' }}><span>M{maschiAttivi}</span><span style={{ borderTop: '1px solid #555' }}>F{femmineAttive}</span></span>)
-        </button>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <button type="button" onClick={() => setAttiviAperti(!attiviAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
+            {attiviAperti ? '▾' : '▸'} Clienti attivi ({clientiAttivi.length})
+          </button>
+          <span aria-label={`${maschiAttivi} maschi, ${femmineAttive} femmine`} style={{ width: LARGHEZZA_COLONNA_DESTRA, marginRight: 10, display: 'inline-flex', flexDirection: 'column', fontSize: 11, fontWeight: 700, lineHeight: 1.05, textAlign: 'center', color: '#555', flexShrink: 0 }}><span>M{maschiAttivi}</span><span style={{ borderTop: '1px solid #555' }}>F{femmineAttive}</span></span>
+        </div>
         <Tendina aperto={attiviAperti}><div style={{ marginTop: 8 }}>{clientiAttivi.map(sezioneCliente)}</div></Tendina>
       </div>
       <div className="card">
@@ -1676,6 +1842,28 @@ export default function Coach() {
           </div>
         </Tendina>
       </div>
+      {messaggioTuttiAperto && (
+        <ConfermaCentrale
+          titolo="Messaggio a tutti i clienti attivi"
+          sottotitolo={`Arriva in chat a tutti i ${clientiAttiviTutti.length} clienti attivi`}
+          testoConferma="Invia"
+          testoConfermaInAzione="Invio…"
+          disabilitato={invioMessaggioTutti}
+          onAnnulla={() => setMessaggioTuttiAperto(false)}
+          onSfondo={() => { if (!invioMessaggioTutti) setMessaggioTuttiAperto(false); }}
+          onConferma={() => inviaMessaggioTutti(clientiAttiviTutti)}
+        >
+          <textarea
+            className="no-zoom"
+            value={testoMessaggioTutti}
+            onChange={(e) => setTestoMessaggioTutti(e.target.value)}
+            placeholder="Scrivi il messaggio…"
+            aria-label="Messaggio a tutti i clienti attivi"
+            rows={4}
+            style={{ width: '100%', boxSizing: 'border-box', marginTop: 12, padding: 8, border: '1px solid #D8D8D8', borderRadius: 6, background: '#fff', color: '#000', fontSize: 13, lineHeight: 1.35, resize: 'vertical' }}
+          />
+        </ConfermaCentrale>
+      )}
       {clienteDaCestinare && (
         <ConfermaEliminaCentrale
           titolo="Eliminare il cliente?"

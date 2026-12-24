@@ -12,7 +12,9 @@ import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 // scegliendo o toccando fuori. Liste lunghe scorrono dentro il
 // menu. Opzioni alte 32, angoli 10 scocca / 6 opzione, selezionata
 // gradiente bordeaux con scritta bianca; solo colori di sistema.
-// Solo 2 opzioni (M/F): SceltaDue, due tasti affiancati uguali.
+// Solo 2 opzioni (M/F): SceltaDue, due tasti affiancati uguali
+// (registrazione ed editor; nel pannello coach il tasto sesso
+// e' a pop-up trasparente, TastoSessoCoach in app/coach/page.js).
 // Peso e timer restano a rotella: eccezione dichiarata, valori
 // numerici a scorrimento, non scelte da elenco.
 export const STILE_MENU_SELEZIONE = { background: '#fff', border: '1px solid #D8D8D8', borderRadius: 10, padding: 8, boxSizing: 'border-box', boxShadow: '0 8px 24px rgba(0,0,0,.25)' };
@@ -77,9 +79,10 @@ export default function MenuSelezione({
   );
 }
 
-// Solo 2 opzioni (M/F): due tasti affiancati uguali ovunque
-// (registrazione, editor, pannello coach); selezionato bordeaux,
-// altro bianco con bordo grigio di sistema.
+// Solo 2 opzioni (M/F): due tasti affiancati uguali in
+// registrazione ed editor; selezionato bordeaux, altro bianco
+// con bordo grigio di sistema. Pannello coach escluso: li' il
+// tasto sesso e' il pop-up trasparente approvato 2026-12-24.
 export function SceltaDue({ valore, opzioni, onScegli, ariaLabel, stile, stileTasto }) {
   return (
     <span role="group" aria-label={ariaLabel} style={{ display: 'inline-flex', gap: 6, ...stile }}>
