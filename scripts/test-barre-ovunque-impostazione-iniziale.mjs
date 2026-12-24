@@ -3,16 +3,16 @@
 // Dati/Macro/Allenamento, Andamento peso, Alimentazione e
 // overlay Report/Database/Crea. Una sola regola sticky per le
 // barre marcate data-barra-superiore; calendario e promemoria
-// peso fissati subito sotto la barra COACH. TOTALE GIORNATA e
-// ricerca cliente scorrono con la pagina (non sono barre
-// superiori).
+// peso fissati subito sotto la barra COACH. TOTALE GIORNATA si
+// ferma sotto la barra Alimentazione restando visibile; la
+// ricerca cliente scorre con la pagina.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const leggi = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const css = leggi('app/globals.css');
 
-// Regola unica di ancoraggio + calendario/promemoria: due sticky.
-assert.equal((css.match(/position: ?sticky/g) || []).length, 2, 'sticky solo regola barre + calendario/promemoria');
+// Regola unica di ancoraggio + calendario/promemoria + TOTALE: tre sticky.
+assert.equal((css.match(/position: ?sticky/g) || []).length, 3, 'sticky solo regola barre + calendario/promemoria + TOTALE GIORNATA');
 assert.ok(css.includes('[data-barra-superiore="1"] { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px)); z-index: 60; }'), 'barre ancorate alla barra di stato, tastiera inclusa');
 assert.ok(css.includes('.tendina-barra-coach-fissa{position:sticky;top:calc(env(safe-area-inset-top) + 50px + var(--spostamento-barre-tastiera, 0px));z-index:55;'), 'calendario/promemoria sotto la barra COACH ancorata');
 assert.ok(css.includes('.tendina-barra-coach-contenuto{max-height:calc(100dvh - env(safe-area-inset-top) - 50px);overflow-y:auto;'), 'scorrimento interno riquadro fissato');
@@ -44,9 +44,11 @@ assert.ok(leggi('app/cliente/scheda/[id]/page.js').includes('className="barra-me
 assert.ok(leggi('app/cliente/scheda/[id]/page.js').includes("sezione === 'allenamento' && <TimerAllenamento />"), 'barra Allenamento con timer invariata');
 assert.ok(leggi('components/alimentazione-ui.js').includes('export function OverlayPagina'), 'overlay Report/Database/Crea presente');
 
-// TOTALE GIORNATA: tabella, non barra superiore, scorre.
+// TOTALE GIORNATA: sale e si ferma sotto la barra Alimentazione.
 const generatore = leggi('components/GeneratoreUnico.js');
-assert.equal(generatore.includes("position: 'sticky'"), false, 'TOTALE GIORNATA scorre con la pagina');
+assert.ok(generatore.includes('className="totale-giornata-fisso"'), 'TOTALE GIORNATA con classe ancoraggio dedicata');
+assert.ok(css.includes('.totale-giornata-fisso { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px) + 62px); z-index: 55; }'), 'TOTALE GIORNATA visibile sotto la barra, tastiera inclusa');
+assert.equal(generatore.includes("position: 'sticky'"), false, 'nessuna ancora inline duplicata sul TOTALE');
 assert.equal(generatore.includes('data-barra-superiore'), false, 'TOTALE GIORNATA non è una barra superiore');
 
 // Calendario/promemoria fissati, tastiera via variabile unica.

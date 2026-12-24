@@ -79,7 +79,7 @@ assert.ok(calendario.includes('formattaData(dataCalendario)'));
 assert.ok(calcolatrice.includes('Kcal calcolate in automatico') && !calcolatrice.includes("background: '#e6e6e6'"));
 // Totale pasto invariato; TOTALE GIORNATA stesso BoxTotali.
 assert.ok(calcolatrice.includes('<strong style={{ color: BORDEAUX, fontSize: 12.5 }}>Totale pasto</strong>'));
-assert.ok(calcolatrice.includes("<BoxTotali\n        style={{\n          marginBottom: 8,"));
+assert.ok(calcolatrice.includes("<BoxTotali\n        className=\"totale-giornata-fisso\"\n        style={{\n          marginBottom: 8,"));
 assert.equal(calcolatrice.includes('data-elemento-fisso'),false,'TOTALE GIORNATA impostazione iniziale senza ancora, nessun marcatore tastiera');
 assert.equal(calcolatrice.includes("border: '2px solid transparent'"), false);
 
