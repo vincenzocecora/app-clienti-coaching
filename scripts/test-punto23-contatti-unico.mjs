@@ -33,7 +33,10 @@ assert.ok(
 );
 assert.ok(contatti.includes("chiaro ? '#D8D8D8' : '#555555'"), '#D8D8D8 su bordeaux, #555555 su chiaro');
 assert.ok(!contatti.includes('rgba(255,255,255,.75)'), 'vecchio bianco semitrasparente eliminato');
-assert.ok(contatti.includes('fontSize: 12') && contatti.includes('lineHeight: 1.9'), 'misura unica blocco');
+assert.ok(contatti.includes('fontSize: 12') && contatti.includes('lineHeight: 1.35'), 'misura unica blocco');
+assert.ok(contatti.includes("display: 'grid'") && contatti.includes('repeat(${senzaWhatsApp ? 2 : 3}, minmax(0, 1fr))'), 'contatti in una sola riga a colonne ovunque');
+assert.ok(contatti.includes("flexDirection: 'column'") && contatti.includes("alignItems: 'center'"), 'icona sopra e valore sotto in ogni colonna');
+assert.ok(!contatti.includes('lineHeight: 1.9'), 'vecchia disposizione su tre righe eliminata');
 assert.ok(contatti.includes('width: 15, height: 15'), 'icone 15 uniche');
 assert.ok(contatti.includes('senzaWhatsApp = false') && contatti.includes('{!senzaWhatsApp && ('), 'variante senza WhatsApp dichiarata');
 
