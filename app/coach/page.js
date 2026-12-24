@@ -36,7 +36,7 @@ import { formattaNumero } from '../../lib/numeri-non-negativi';
 const traduciErroreCoach = (errore, esito) => traduciErrore(errore, { esito, ruolo: 'coach' });
 import { controllaNotificaCoachCheck20 } from '../../lib/notifica-coach-check-20-client';
 import { dataIsoValida, oraValida } from '../../lib/calendario-coach';
-import { formattaDataOra } from '../../lib/date-orari';
+import { compleannoOggi, formattaDataOra } from '../../lib/date-orari';
 import { salvaAppuntamentoCalendarioCoach } from '../../lib/calendario-coach-percorso';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 import { impostaNumerino } from '../../lib/numerino-client';
@@ -1388,6 +1388,7 @@ export default function Coach() {
     const montato = aperta || dettagliMontati.includes(cliente.id);
     const dettaglio = dettagliCliente[cliente.id] || { stato: 'caricamento', errore: '' };
     const mieSchede = ordinaSchedePerDataProgrammazione(schedeAttivePerCliente.get(cliente.id) || []);
+    const compleanno = mieSchede.some((s) => compleannoOggi(s.dati?.anagrafica?.dataNascita));
     // Chiuso: solo non letti del riepilogo per conteggio/anteprime.
     // Aperto/montato: dettaglio completo caricato per questo cliente.
     const mieiCheck = montato ? checks.filter((k) => k.cliente_id === cliente.id) : (checksNonLettiPerCliente.get(cliente.id) || []);
@@ -1417,7 +1418,12 @@ export default function Coach() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
             <button type="button" onClick={() => segnaDaSviluppare(cliente)} title={cliente.programmazione_da_sviluppare ? 'Programmazione da sviluppare: tocca per togliere il segno' : 'Segna: programmazione da sviluppare'} aria-label="Programmazione da sviluppare" style={{ width: 13, height: 13, minWidth: 13, minHeight: 13, padding: 0, borderRadius: 3, border: cliente.programmazione_da_sviluppare ? '2px solid #4d0000' : '2px solid #888', background: cliente.programmazione_da_sviluppare ? GRADIENTE_BORDEAUX : '#fff', color: '#fff', fontSize: 9, fontWeight: 700, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>{cliente.programmazione_da_sviluppare ? '✓' : ''}</button>
             <button type="button" onClick={() => apriChiudiSezione(cliente)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: cliente.programmazione_da_sviluppare ? '#4d0000' : cliente.stato === 'pending' ? '#888' : '#000' }}>
-              {aperta ? '▾' : '▸'} {clienteOnline(cliente) && <PallinoStato stato="ok" titolo="Online adesso" style={{ marginRight: 5 }} />} {cliente.nome || cliente.email} ({mieSchede.length})<BadgeConteggio numero={nuoviCheck} />
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <span>{aperta ? '▾' : '▸'}</span>
+                {clienteOnline(cliente) && <PallinoStato stato="ok" titolo="Online adesso" />}
+                {compleanno && <span role="img" aria-label="Compleanno oggi" title="Compleanno oggi" style={{ lineHeight: 1 }}>🎂</span>}
+                <span>{cliente.nome || cliente.email} ({mieSchede.length})<BadgeConteggio numero={nuoviCheck} /></span>
+              </span>
             </button>
           </div>
           <SceltaDue valore={(cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo')} opzioni={[{ valore: 'Uomo', etichetta: 'M' }, { valore: 'Donna', etichetta: 'F' }]} onScegli={(sx) => cambiaSesso(cliente, mieSchede, sx)} ariaLabel="Cambia sesso M/F" stileTasto={{ minWidth: 32, height: 26, minHeight: 26, padding: '0 6px', fontSize: 12 }} />
