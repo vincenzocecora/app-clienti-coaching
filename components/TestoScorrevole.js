@@ -275,6 +275,7 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
       onClickCapture={bloccaClicDopoTrascinamento}
       onContextMenu={(e) => e.preventDefault()}
       data-no-pull-refresh={scorrevole ? '1' : undefined}
+      data-testo-scorrevole={scorrevole ? '1' : undefined}
       draggable={false}
       style={{
         display: 'block',
