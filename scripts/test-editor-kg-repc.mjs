@@ -43,10 +43,10 @@ assert.ok(Math.max(48, Math.ceil(14 * 7.2) + 36) >= 130, 'nome tecnica intero le
 assert.ok(Math.max(48, Math.ceil(0 * 7.2) + 36) === 48, 'senza tecnica larghezza di prima');
 
 // Anagrafica e macro sottili solo editor, carattere interno ridotto.
-assert.ok(editor.includes('className="griglia griglia-anagrafica-editor"'), 'anagrafica editor dedicata');
+assert.ok(editor.includes('className="griglia-dati"'), 'griglia Dati unica editor/cliente');
 assert.ok(
-  css.includes('.griglia-anagrafica-editor input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; }'),
-  'righe anagrafica sottili carattere ridotto',
+  css.includes('.scheda-editor .griglia-dati input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; }'),
+  'righe Dati sottili carattere ridotto',
 );
 assert.ok(editor.includes('className="tabella tabella-macro-editor"'), 'macro editor dedicata');
 assert.ok(

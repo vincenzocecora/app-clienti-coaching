@@ -1,12 +1,12 @@
 'use client';
 
 import {
-  BIA_CAMPI, BIA_LABEL, CIRCONFERENZE, CIRCONFERENZE_LABEL,
-  PLICHE, PLICHE_LABEL, TECNICHE_SPIEGAZIONE,
-  calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
+  TECNICHE_SPIEGAZIONE,
+  calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
 } from '../lib/scheda';
+import DatiSchedaCliente, { datiClienteVuoti } from './DatiScheda';
 import { oraValidaOvuota } from '../lib/date-orari';
-import { SEGNO_CAMPO_DA_COMPILARE, SEGNO_ORA_MANCANTE, formattaNumero, formattaValoreOMancante, primoValorePresente } from '../lib/numeri-non-negativi';
+import { SEGNO_CAMPO_DA_COMPILARE, SEGNO_ORA_MANCANTE, formattaValoreOMancante, primoValorePresente } from '../lib/numeri-non-negativi';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
 import SelezioneSettimana from './SelezioneSettimana';
@@ -33,15 +33,8 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
   const [undoAperto, setUndoAperto] = useState(null);
   const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
   const mostra = (n) => !sezioni || sezioni.includes(n);
-  const eta = calcolaEta(dati.anagrafica?.dataNascita);
-  const jp = jacksonPollock(dati.pliche || {}, dati.sesso, eta, dati.anagrafica?.peso);
   const tecniche = tecnicheSelezionate(dati);
   const integrazione = (dati.integrazione || []).filter((r) => r.selezionato);
-
-  const campo = (label, valore, unita, stile) =>
-    valore !== '' && valore != null ? (
-      <div style={stile}><span className="etichetta">{label}: </span><strong style={{ whiteSpace: 'nowrap' }}>{valore}{unita ? ` ${unita}` : ''}</strong></div>
-    ) : null;
 
   const righeAttive = (righe) => (righe || []).filter(
     (r) => (r.tipo === 'cardio' ? r.attrezzo || r.tempo : r.nome || r.set || r.rep || r.rec) || r.nota,
@@ -67,28 +60,10 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
       </div>
     );
   };
-  const voceUndo = (etichetta, valore) => (
-    <div key={etichetta} style={{ fontSize: 13, lineHeight: 1.45 }}><strong>{etichetta}:</strong> {valore}</div>
-  );
-  const sezioneUndo = (titolo, voci) => voci.length === 0 ? null : (
-    <div key={titolo}>
-      <div style={{ borderTop: '1px solid var(--bordo)', margin: '7px 0' }} />
-      <div style={{ color: '#4d0000', fontWeight: 800, fontSize: 11, letterSpacing: '.04em', lineHeight: 1.3, marginBottom: 3 }}>{titolo}</div>
-      {voci}
-    </div>
-  );
   const contenutoDatiPrecedenti = () => {
-    const d = datiPrecedenti || {}; const an = d.anagrafica || {};
-    const anagrafica = [
-      an.dataNascita && voceUndo('Data di nascita', formattaData(an.dataNascita)),
-      an.altezza && voceUndo('Altezza', `${an.altezza} cm`),
-      an.peso && voceUndo('Peso', `${an.peso} kg`),
-    ].filter(Boolean);
-    const pliche = PLICHE.filter((k) => d.pliche?.[k]).map((k) => voceUndo(PLICHE_LABEL[k], `${d.pliche[k]} mm`));
-    const circ = CIRCONFERENZE.filter((k) => d.circonferenze?.[k]).map((k) => voceUndo(CIRCONFERENZE_LABEL[k], `${d.circonferenze[k]} cm`));
-    const bia = BIA_CAMPI.filter((k) => d.bia?.[k]).map((k) => voceUndo(BIA_LABEL[k], d.bia[k]));
-    if (!anagrafica.length && !pliche.length && !circ.length && !bia.length) return <StatoVuoto>Nessun dato nella programmazione precedente.</StatoVuoto>;
-    return <>{anagrafica}{sezioneUndo('PLICOMETRIA', pliche)}{sezioneUndo('CIRCONFERENZE', circ)}{sezioneUndo('BIA', bia)}</>;
+    const d = datiPrecedenti || {};
+    if (datiClienteVuoti(d)) return <StatoVuoto>Nessun dato nella programmazione precedente.</StatoVuoto>;
+    return <DatiSchedaCliente dati={d} conRange={false} dataRiferimentoEta={d.dataScheda} />;
   };
   const contenutoMacroPrecedenti = () => {
     const d = datiPrecedenti || {};
@@ -122,6 +97,11 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
     );
   };
 
+  const macroConGrammi = (valore) => {
+    const testo = formattaValoreOMancante(valore);
+    return testo === '—' ? testo : <span className="valore-con-unita"><span>{testo}</span><span className="unita-fissa">g</span></span>;
+  };
+
   return (
     <div>
       {!senzaIntestazione && (
@@ -141,32 +121,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
       <section className="sezione">
         <h2>Dati</h2>
         <div className="corpo">
-          <h3 className="sottotitolo-dati">ANAGRAFICA</h3>
-          <div className="anagrafica">
-            {campo('Data di nascita', formattaData(dati.anagrafica?.dataNascita), undefined, { whiteSpace: 'nowrap' })}
-            {campo('Età', eta, 'anni', { whiteSpace: 'nowrap' })}
-            {campo('Altezza', dati.anagrafica?.altezza, 'cm', { whiteSpace: 'nowrap' })}
-            {campo('Peso', dati.anagrafica?.peso, 'kg', { whiteSpace: 'nowrap' })}
-          </div>
-          <h3 className="sottotitolo-dati">PLICOMETRIA (mm)</h3>
-          <div className="griglia">
-            {PLICHE.map((k) => campo(PLICHE_LABEL[k], dati.pliche?.[k], 'mm'))}
-          </div>
-          {jp && (
-            <div className="risultato-jp">
-              <div>Somma 7 pliche: <strong>{formattaNumero(jp.somma, 1, 1)} mm</strong></div>
-              <div>% massa grassa: <strong>{formattaNumero(jp.perc, 1, 1)} %</strong></div>
-              {jp.fm != null && <div>Massa grassa: <strong>{formattaNumero(jp.fm, 1, 1)} kg</strong> · Massa magra: <strong>{formattaNumero(jp.ffm, 1, 1)} kg</strong></div>}
-            </div>
-          )}
-          <h3 className="sottotitolo-dati">CIRCONFERENZE (cm)</h3>
-          <div className="griglia">
-            {CIRCONFERENZE.map((k) => campo(CIRCONFERENZE_LABEL[k], dati.circonferenze?.[k], 'cm'))}
-          </div>
-          <h3 className="sottotitolo-dati">BIA (bioimpedenza)</h3>
-          <div className="griglia">
-            {BIA_CAMPI.map((k) => campo(BIA_LABEL[k], dati.bia?.[k]))}
-          </div>
+          <DatiSchedaCliente dati={dati} />
           {tastoUndo('D', 'dati', 'DATI DELLA PROGRAMMAZIONE PRECEDENTE.', contenutoDatiPrecedenti())}
         </div>
       </section>
@@ -181,7 +136,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
               <thead><tr><th /><th>Kcal</th><th>Carboidrati</th><th>Proteine</th><th>Grassi</th></tr></thead>
               <tbody>
                 {(dati.kcal || []).filter((r) => r.nome || r.target || r.proteine || r.carboidrati || r.grassi).map((r, i) => (
-                  <tr key={i}><td style={{ paddingLeft: 2, paddingRight: 2 }}><strong style={{ color: '#4d0000', whiteSpace: 'pre-wrap' }}>{r.nome || '—'}</strong></td><td><strong>{formattaValoreOMancante(primoValorePresente(kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || null, r.target, [r.carboidrati, r.proteine, r.grassi].some((v) => v !== null && v !== undefined && String(v).trim() !== '') ? 0 : null))}</strong></td><td>{formattaValoreOMancante(r.carboidrati)}</td><td>{formattaValoreOMancante(r.proteine)}</td><td>{formattaValoreOMancante(r.grassi)}</td></tr>
+                  <tr key={i}><td style={{ paddingLeft: 2, paddingRight: 2 }}><strong style={{ color: '#4d0000', whiteSpace: 'pre-wrap' }}>{r.nome || '—'}</strong></td><td><strong>{formattaValoreOMancante(primoValorePresente(kcalDaMacro(r.proteine, r.carboidrati, r.grassi) || null, r.target, [r.carboidrati, r.proteine, r.grassi].some((v) => v !== null && v !== undefined && String(v).trim() !== '') ? 0 : null))}</strong></td><td>{macroConGrammi(r.carboidrati)}</td><td>{macroConGrammi(r.proteine)}</td><td>{macroConGrammi(r.grassi)}</td></tr>
                 ))}
               </tbody>
             </table>

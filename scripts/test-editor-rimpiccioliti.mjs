@@ -16,7 +16,7 @@ const css = readFileSync(new URL('app/globals.css', radice), 'utf8');
 const conta = (testo, ago) => testo.split(ago).length - 1;
 
 // Riferimento ANAGRAFICA invariato.
-assert.ok(css.includes('.griglia-anagrafica-editor input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; }'), 'anagrafica riferimento');
+assert.ok(css.includes('.scheda-editor .griglia-dati input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; }'), 'Dati riferimento unico');
 
 // Cliente e Data scheda stessa riga, riquadri come anagrafica.
 assert.ok(editor.includes('className="griglia2 griglia-cliente-data-editor"'), 'cliente/data editor dedicati');
@@ -26,13 +26,11 @@ assert.ok(css.includes('.griglia-cliente-data-editor input, .griglia-cliente-dat
 assert.ok(css.includes('.griglia-cliente-data-editor input[type="date"] { -webkit-appearance: none; appearance: none; }'), 'data scheda contenuta su iOS');
 
 // Intere Plicometria, Circonferenze e BIA compatte.
-assert.equal(conta(editor, 'className="griglia griglia-compatta-editor"'), 3, 'plicometria circonferenze BIA compatte');
-assert.ok(css.includes('.griglia-compatta-editor { row-gap: 6px; }'), 'righe dati compatte');
-assert.ok(css.includes('.griglia-compatta-editor input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; }'), 'riquadri dati come anagrafica');
-assert.ok(editor.includes('className="sesso-plicometria-editor"'), 'sesso plicometria compatto');
-assert.ok(editor.includes('SceltaDue'), 'M/F due tasti affiancati (Punto 5)');
-assert.ok(editor.includes('className="risultato-jp risultato-jp-editor"'), 'risultato JP compatto');
-assert.ok(css.includes('.risultato-jp.risultato-jp-editor strong { font-size: 13px; }'), 'carattere JP ridotto');
+assert.equal(conta(editor, 'className="griglia-dati"'), 4, 'anagrafica plicometria circonferenze BIA stessa griglia');
+assert.ok(css.includes('.griglia-dati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }'), 'griglia Dati unica');
+assert.ok(editor.includes('sesso-pallini-editor') && !editor.includes('SceltaDue'), 'sesso editor a pallini accanto Peso');
+assert.ok(editor.includes('<RiquadroPlicometria jp={jp} bmi={bmi} />'), 'riquadro JP unico editor/cliente');
+assert.ok(css.includes('.risultato-jp strong { font-size: 15px; }'), 'carattere JP unico');
 
 // Carattere riquadro Note macro/kcal ridotto, salvataggio invariato.
 assert.ok(editor.includes('<textarea className="note-macro-editor" value={dati.noteMacro'), 'note macro editor dedicate');
@@ -104,7 +102,7 @@ assert.ok(editor.includes("onClick={() => setConfermaEliminaRiga('prossimo-check
 assert.ok(!editor.includes("border: '2px solid #4d0000', borderRadius: 6, fontWeight: 800, fontSize: 16"), 'niente riquadro x prossimo');
 
 // Cliente invariata: niente classi editor.
-for (const classe of ['griglia-cliente-data-editor', 'griglia-compatta-editor', 'note-macro-editor', 'griglia-prossimo-check-editor', 'TastoAggiungi']) {
+for (const classe of ['griglia-cliente-data-editor', 'note-macro-editor', 'griglia-prossimo-check-editor', 'TastoAggiungi']) {
   assert.ok(!cliente.includes(classe), `cliente senza ${classe}`);
 }
 

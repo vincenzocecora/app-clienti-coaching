@@ -31,7 +31,7 @@ for (const p of sorgenti) {
 
 // Tutte le selezioni passano dal menu unico / SceltaDue.
 for (const [p, atteso] of [
-  ['components/SchedaEditor.js', /MenuSelezione[\s\S]*SceltaDue/],
+  ['components/SchedaEditor.js', /MenuSelezione[\s\S]*sesso-pallini-editor/],
   ['components/PromemoriaPesoCoach.js', /MenuSelezione/],
   ['components/GeneratoreUnico.js', /MenuSelezione[\s\S]*testoTasto="\+"/],
   ['app/coach/page.js', /MenuSelezione[\s\S]*TastoSessoCoach/],
