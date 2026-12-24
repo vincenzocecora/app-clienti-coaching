@@ -17,7 +17,7 @@ const useEffettoLayout = typeof window !== 'undefined' ? useLayoutEffect : useEf
 // contenuto e stato; lo stato che vive fuori dalla tendina
 // (ricerca/grammi Generatore unico, bozze chat, note) resta quello di
 // sempre perché sta nei componenti genitori.
-export default function Tendina({ aperto, children, style }) {
+export default function Tendina({ aperto, children, style, className }) {
   const [montato, setMontato] = useState(aperto);
   const [classeAperta, setClasseAperta] = useState(aperto);
   const ref = useRef(null);
@@ -50,7 +50,7 @@ export default function Tendina({ aperto, children, style }) {
   }, [aperto, montato]);
 
   return (
-    <div ref={ref} className={`tendina-griglia${classeAperta ? ' aperta' : ''}`} style={style} aria-hidden={!aperto}>
+    <div ref={ref} className={`tendina-griglia${classeAperta ? ' aperta' : ''}${className ? ` ${className}` : ''}`} style={style} aria-hidden={!aperto}>
       <div className="tendina-interno">{montato ? children : null}</div>
     </div>
   );
