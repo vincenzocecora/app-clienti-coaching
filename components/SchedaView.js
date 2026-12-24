@@ -27,7 +27,7 @@ import { TELEFONO_COACH, INSTAGRAM_COACH } from '../lib/contatti';
 // numerica non ha il trattino, e serve poter scrivere anche 140-120 o 10-8.
 // Con la prop opzionale sezioni (es. [1] o [2, 3]) mostra solo quelle
 // sezioni, con la stessa grafica; senza, mostra la scheda intera.
-export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, onKgChange, onRepChiuseChange, onNotaChange, onEliminaNota, onFeedbackMacro, onEliminaFeedbackMacro, sezioni, senzaIntestazione }) {
+export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, onKgChange, onRepChiuseChange, onNotaChange, onEliminaNota, onFeedbackMacro, onEliminaFeedbackMacro, sezioni, senzaIntestazione, visualizzazioneCliente = false }) {
   const [settimane, setSettimane] = useState({});
   const [precedenteAperto, setPrecedenteAperto] = useState(null);
   const [undoAperto, setUndoAperto] = useState(null);
@@ -121,7 +121,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
       <section className="sezione">
         <h2>Dati</h2>
         <div className="corpo">
-          <DatiSchedaCliente dati={dati} />
+          <DatiSchedaCliente dati={dati} visualizzazioneCliente={visualizzazioneCliente} />
           {tastoUndo('D', 'dati', 'DATI DELLA PROGRAMMAZIONE PRECEDENTE.', contenutoDatiPrecedenti())}
         </div>
       </section>

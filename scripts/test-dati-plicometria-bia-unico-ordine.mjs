@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  BIA_CAMPI, BIA_LABEL, BIA_UNITA, CIRCONFERENZE_LABEL, PLICHE, PLICHE_LABEL,
+  BIA_CAMPI, BIA_CAMPI_CLIENTE, BIA_LABEL, BIA_UNITA, CIRCONFERENZE_LABEL, PLICHE, PLICHE_LABEL,
   calcolaBMI, calcolaEta, jacksonPollock, massaMagraBIA,
 } from '../lib/scheda.js';
 import { formattaNumeroEsatto } from '../lib/numeri-non-negativi.js';
@@ -28,6 +28,8 @@ assert.deepEqual(BIA_CAMPI, ['fm', 'lbm', 'acqua', 'densitaOssea', 'bmr', 'etaMe
 assert.deepEqual(BIA_CAMPI.map((k) => BIA_LABEL[k]),
   ['Massa grassa', 'Massa magra', 'Acqua totale', 'Massa ossea', 'Metabolismo basale (BMR)', 'Età metabolica', 'Grasso viscerale']);
 assert.deepEqual(BIA_CAMPI.map((k) => BIA_UNITA[k]), ['%', 'kg', '%', 'kg', 'kcal', 'anni', '']);
+// Solo visualizzazione cliente: BMR ultimo a riga intera.
+assert.deepEqual(BIA_CAMPI_CLIENTE, ['fm', 'lbm', 'acqua', 'densitaOssea', 'etaMetabolica', 'grassoViscerale', 'bmr']);
 
 // Calcoli: B.M.I. 82,5 / 1,78^2 = 26,0; Massa magra BIA da fm manuale.
 assert.equal(Math.round(calcolaBMI('82,5', '178') * 10) / 10, 26);
@@ -57,7 +59,13 @@ assert.equal((editor.match(/<span className="unita-fissa" aria-hidden="true">g<\
 assert.ok(editor.includes('<th>Kcal</th>') && editor.includes('Kcal e macronutrienti'));
 
 // Cliente + pop-up D stesso componente; D senza range, età precedente.
-assert.ok(vista.includes('<DatiSchedaCliente dati={dati} />'));
+assert.ok(vista.includes('<DatiSchedaCliente dati={dati} visualizzazioneCliente={visualizzazioneCliente} />'));
+assert.ok(dati.includes('visualizzazioneCliente ? BIA_CAMPI_CLIENTE : BIA_CAMPI'));
+const paginaCliente = leggi('app/cliente/scheda/[id]/page.js');
+const paginaCoach = leggi('app/coach/scheda/[id]/page.js');
+assert.ok(paginaCliente.includes('senzaIntestazione visualizzazioneCliente'));
+assert.ok(!paginaCoach.includes('visualizzazioneCliente'), 'coach/PDF invariati: BMR non ultimo');
+assert.ok(editor.includes('BIA_CAMPI.map'), 'editor invariato: ordine BIA originale');
 assert.ok(vista.includes('conRange={false} dataRiferimentoEta={d.dataScheda}'));
 assert.ok(vista.includes('macroConGrammi'));
 assert.ok(dati.includes('Massa grassa %:') && dati.includes('numero-massa-grassa-percentuale'));
