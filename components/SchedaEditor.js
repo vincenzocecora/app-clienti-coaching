@@ -258,7 +258,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         <div className="corpo">
           <h3 className="sottotitolo-dati">ANAGRAFICA</h3>
           <div className="griglia-dati">
-            <div className="campo-dati-editor campo-dati-data-nascita"><label>Data di nascita</label>
+            <div className="campo-dati-editor"><label>Data di nascita</label>
               <CampoDataSwipe style={{ width: '100%' }} value={dataValidaOvuota(dati.anagrafica?.dataNascita)} onChange={(e) => setSotto('anagrafica', { dataNascita: dataValidaOvuota(e.target.value) })} />
             </div>
             {campoNumeroDati({ etichetta: 'Età', valore: eta === '' ? '' : String(eta), unita: 'anni', automatica: true })}

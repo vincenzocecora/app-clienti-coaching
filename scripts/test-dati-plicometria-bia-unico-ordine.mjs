@@ -4,7 +4,8 @@
 // 1,5,6,7,8,9,10,11 (2,3,4 rifiutati: nessuna scritta metodo,
 // B.M.I. non autonomo). Correzione 2026-12-24: nel riquadro
 // Massa grassa in alto al posto di Massa magra %, B.M.I.-range
-// scorrevole più piccolo dei caratteri B.M.I.
+// scorrevole più piccolo dei caratteri B.M.I. Data di nascita
+// stessa larghezza delle altre barre: una sola colonna.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -83,6 +84,9 @@ assert.ok(!dati.includes('BIA (bioimpedenza)') && !editor.includes('BIA (bioimpe
 
 // CSS: una griglia, un riquadro, basi in linea, vecchie regole via.
 assert.ok(css.includes('.griglia-dati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));'));
+assert.ok(!css.includes('campo-dati-data-nascita') && !editor.includes('campo-dati-data-nascita') && !dati.includes('campo-dati-data-nascita'), 'Data di nascita una colonna come le altre barre, vecchia doppia larghezza eliminata');
+assert.ok(editor.indexOf('<label>Data di nascita</label>') < editor.indexOf("etichetta: 'Età'"), 'Data di nascita accanto Età');
+assert.ok(dati.indexOf('Data di nascita:') < dati.indexOf('etichetta="Età"'), 'cliente/pop-up D: Data di nascita accanto Età');
 assert.ok(css.includes('.riga-riquadro-plicometria { display: flex; align-items: baseline;'));
 assert.ok(css.includes('.bmi-range, .bmi-range * { color: var(--bordo); font-size: 8px;'), 'B.M.I.-range 8px anche nel testo interno, uguale editor/cliente/anteprima');
 assert.ok(!css.includes('.bmi-range { color: var(--bordo); font-size: 9.5px;'), 'vecchia misura B.M.I.-range eliminata');
