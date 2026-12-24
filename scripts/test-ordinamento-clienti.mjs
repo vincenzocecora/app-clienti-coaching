@@ -60,7 +60,43 @@ assert.deepEqual(
   ['a', 'b'],
 );
 
+// Cliente con icona notifica in alto; aperto con notifica resta
+// in alto sopra gli altri notificati; alla chiusura (inAltoId
+// azzerato, notifica letta) torna al suo posto nell'ordine scelto.
+const elenco = [
+  cliente('primo', 'Anna Primo'),
+  cliente('notificato', 'Bruno Notificato'),
+  cliente('aperto', 'Carlo Aperto'),
+  cliente('ultimo', 'Zoe Ultimo'),
+];
+assert.deepEqual(
+  ordinaClienti(elenco, 'nome', new Map(), { notificati: new Set(['notificato']) }).map((c) => c.id),
+  ['notificato', 'primo', 'aperto', 'ultimo'],
+  'notificato passa in alto, gli altri restano nell ordine scelto',
+);
+assert.deepEqual(
+  ordinaClienti(elenco, 'nome', new Map(), { notificati: ['notificato', 'aperto'], inAltoId: 'aperto' }).map((c) => c.id),
+  ['aperto', 'notificato', 'primo', 'ultimo'],
+  'aperto con notifica resta in alto sopra gli altri notificati',
+);
+assert.deepEqual(
+  ordinaClienti(elenco, 'nome', new Map(), { notificati: new Set(), inAltoId: null }).map((c) => c.id),
+  ['primo', 'notificato', 'aperto', 'ultimo'],
+  'chiusa la tendina e letta la notifica torna al suo posto',
+);
+// La notifica passa sopra anche spuntato e attesa; senza
+// priorita le precedenze esistenti restano quelle di prima.
+assert.deepEqual(
+  ordinaClienti(precedenze, 'nome', new Map(), { notificati: new Set(['pending-nuova']) }).map((c) => c.id),
+  ['pending-nuova', 'spuntato-vecchio', 'attivo-nuovo'],
+);
+
 const pagina = readFileSync(new URL('../app/coach/page.js', import.meta.url), 'utf8');
+assert.ok(pagina.includes('const [clienteInAltoId, setClienteInAltoId] = useState(null);'), 'stato cliente in alto');
+assert.ok(pagina.includes('setClienteInAltoId(haNotifica ? cliente.id : null);'), 'in alto solo se aperto con notifica');
+assert.ok(pagina.includes('if (!aprendo) { setClienteInAltoId(null);'), 'chiusura torna al suo posto');
+assert.ok(pagina.includes('inAlto: clienteInAltoId'), 'in alto ripristinato con la tendina dopo refresh');
+assert.ok(pagina.includes('{ notificati: clientiConNotifica, inAltoId: clienteInAltoId }'), 'priorita passata alla regola unica');
 assert.ok(pagina.includes("ORDINAMENTI_CLIENTI.some((o) => o.valore === oSalvato)"), 'scelta salvata include programmazione');
 assert.ok(pagina.includes('ordinaClienti(clientiFiltrati.filter'), 'regola unica usata dal pannello');
 assert.ok(pagina.includes('{ORDINAMENTI_CLIENTI.map((opzione) =>'), 'nuova voce nel menu esistente');

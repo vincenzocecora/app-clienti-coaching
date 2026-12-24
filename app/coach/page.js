@@ -176,7 +176,7 @@ export default function Coach() {
   const [macroAnteprimaVisti, setMacroAnteprimaVisti] = useState({});
   const [novitaViste, setNovitaViste] = useState({});
   useEffect(() => {
-    try { const t=JSON.parse(window.localStorage.getItem('tendine-coach') || '{}'); if(t.attivi!==undefined) setAttiviAperti(t.attivi); if(t.disattivati!==undefined) setDisattivatiAperti(t.disattivati); if(t.cestino!==undefined) setCestinoAperto(t.cestino); if(t.reset!==undefined) setResetAperto(t.reset); if(t.sezioni) { const singola = sezioniAperteSingole(t.sezioni); const aperto = clienteApertoId(singola); setSezioniAperte(singola); if(aperto) setDettagliMontati([aperto]); if(t.chat) setChatAperte(aperto && t.chat[aperto] ? { [aperto]: true } : {}); if(t.pesi) setPesiAperti(aperto && t.pesi[aperto] ? { [aperto]: true } : {}); if(t.macro) setMacroAperti(aperto && t.macro[aperto] ? { [aperto]: true } : {}); } } catch (e) {}
+    try { const t=JSON.parse(window.localStorage.getItem('tendine-coach') || '{}'); if(t.attivi!==undefined) setAttiviAperti(t.attivi); if(t.disattivati!==undefined) setDisattivatiAperti(t.disattivati); if(t.cestino!==undefined) setCestinoAperto(t.cestino); if(t.reset!==undefined) setResetAperto(t.reset); if(t.sezioni) { const singola = sezioniAperteSingole(t.sezioni); const aperto = clienteApertoId(singola); setSezioniAperte(singola); if(aperto && t.inAlto === aperto) setClienteInAltoId(aperto); if(aperto) setDettagliMontati([aperto]); if(t.chat) setChatAperte(aperto && t.chat[aperto] ? { [aperto]: true } : {}); if(t.pesi) setPesiAperti(aperto && t.pesi[aperto] ? { [aperto]: true } : {}); if(t.macro) setMacroAperti(aperto && t.macro[aperto] ? { [aperto]: true } : {}); } } catch (e) {}
     try { const oSalvato=window.localStorage.getItem('ordinamento-clienti'); if(ORDINAMENTI_CLIENTI.some((o) => o.valore === oSalvato)) setOrdinamento(oSalvato); } catch (e) {}
     try { setNovitaViste(JSON.parse(window.localStorage.getItem('novita-clienti-viste') || '{}')); } catch (e) {}
     try { setMacroVisti(JSON.parse(window.localStorage.getItem('macro-feedback-visti') || '{}')); } catch (e) {}
@@ -193,6 +193,9 @@ export default function Coach() {
   // Avvisi conferma/errore: pila fissa unica sotto la barra (lib/avvisi).
   const setMessaggio = (testo, tipo = 'ok') => mostraAvviso(testo, tipo);
   const [sezioniAperte, setSezioniAperte] = useState({});
+  // Cliente aperto con l'icona della notifica: resta in alto
+  // finché la tendina è aperta, torna al suo posto alla chiusura.
+  const [clienteInAltoId, setClienteInAltoId] = useState(null);
   useEffect(() => {
     sezioniAperteRef.current = sezioniAperte;
     const aperto = clienteApertoId(sezioniAperte);
@@ -359,7 +362,7 @@ export default function Coach() {
   const [cestinoAperto, setCestinoAperto] = useState(false);
   const [disattivatiAperti, setDisattivatiAperti] = useState(false);
   const [resetAperto, setResetAperto] = useState(false);
-  useEffect(() => { try { window.localStorage.setItem('tendine-coach', JSON.stringify({ attivi: attiviAperti, disattivati: disattivatiAperti, cestino: cestinoAperto, reset: resetAperto, sezioni: sezioniAperte, chat: chatAperte, pesi: pesiAperti, macro: macroAperti })); } catch (e) {} }, [attiviAperti, disattivatiAperti, cestinoAperto, resetAperto, sezioniAperte, chatAperte, pesiAperti, macroAperti]);
+  useEffect(() => { try { window.localStorage.setItem('tendine-coach', JSON.stringify({ attivi: attiviAperti, disattivati: disattivatiAperti, cestino: cestinoAperto, reset: resetAperto, sezioni: sezioniAperte, inAlto: clienteInAltoId, chat: chatAperte, pesi: pesiAperti, macro: macroAperti })); } catch (e) {} }, [attiviAperti, disattivatiAperti, cestinoAperto, resetAperto, sezioniAperte, clienteInAltoId, chatAperte, pesiAperti, macroAperti]);
   const [clienteResetId, setClienteResetId] = useState('');
   // Pila delle ultime operazioni annullabili (solo in memoria, si azzera
   // ricaricando la pagina): serve da scorciatoia immediata dopo un
@@ -1312,7 +1315,13 @@ export default function Coach() {
         timers.push(setTimeout(ferma, 560));
       }
     }
-    const idsMacro = macroCronologici(schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata)).map((f) => f.chiave);
+    const vociMacro = macroCronologici(schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata));
+    const idsMacro = vociMacro.map((f) => f.chiave);
+    // Icona della notifica prima di segnare letti: chat/pesi/note
+    // non letti o feedback macro nuovo in anteprima.
+    const haNotifica = messaggi.some((msg) => msg.cliente_id === cliente.id && msg.autore === 'cliente' && !msg.letto)
+      || checks.some((chk) => chk.cliente_id === cliente.id && !chk.letto)
+      || macroNonVisti(vociMacro, macroAnteprimaVisti[cliente.id]).length > 0;
     const segnaVisti = () => {
       const viste = { ...novitaViste, [cliente.id]: new Date().toISOString() }; setNovitaViste(viste); try { window.localStorage.setItem('novita-clienti-viste', JSON.stringify(viste)); } catch (e) {}
       const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: idsMacro }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {}
@@ -1320,13 +1329,17 @@ export default function Coach() {
     };
     if (timerSezioneRef.current) clearTimeout(timerSezioneRef.current);
     if (aprendo) {
+      // Aperto con notifica: resta in alto a tendina aperta,
+      // anche spostandosi tra Chat/Pesi/Macro. Senza notifica
+      // nessun salto: la card resta dov'era, ancorata.
+      setClienteInAltoId(haNotifica ? cliente.id : null);
       segnaVisti();
       setDettagliMontati((correnti) => (correnti.includes(cliente.id) ? correnti : [...correnti, cliente.id]));
       caricaDettaglioCliente(cliente.id);
       setChatAperte({}); setPesiAperti({}); setMacroAperti({});
     }
     if (aprendo && Object.keys(sezioniAperte).some((id) => sezioniAperte[id] && id !== cliente.id)) { setSezioniAperte({}); timerSezioneRef.current = setTimeout(() => setSezioniAperte({ [cliente.id]: true }), 280); } else setSezioniAperte(aprendo ? { [cliente.id]: true } : {});
-    if (!aprendo) { setChatAperte({}); setPesiAperti({}); setMacroAperti({}); }
+    if (!aprendo) { setClienteInAltoId(null); setChatAperte({}); setPesiAperti({}); setMacroAperti({}); }
     // In apertura: messaggi cliente e vecchi feedback con nota.
     // In chiusura: tutto ciò che resta non letto, pesi inclusi (anche
     // eventuali novità già caricate mentre la tendina era aperta;
@@ -1365,7 +1378,7 @@ export default function Coach() {
       if (!apertoId) {
         // Apertura in attesa (cambio cliente, 280ms): un click
         // fuori la annulla, la tendina non si apre da sola dopo.
-        if (timerSezioneRef.current) { clearTimeout(timerSezioneRef.current); timerSezioneRef.current = null; }
+        if (timerSezioneRef.current) { clearTimeout(timerSezioneRef.current); timerSezioneRef.current = null; setClienteInAltoId(null); }
         return;
       }
       const cliente = clientiRef.current.find((c) => c.id === apertoId);
@@ -1549,24 +1562,6 @@ export default function Coach() {
     messaggiNonLettiPerCliente.get(msg.cliente_id).push(msg);
   }
 
-  const clientiFiltrati = clienti
-    .filter((c) => c.ruolo === 'cliente')
-    .filter((c) => (c.nome || c.email || '').toLowerCase().includes(ricerca.toLowerCase()));
-  // Clienti attivi prima, in attesa di conferma raggruppati in fondo
-  // all'elenco; dentro ciascun gruppo vale l'ordine scelto (con gli
-  // spuntati "programmazione da sviluppare" in cima al proprio gruppo).
-  const clientiAttivi = ordinaClienti(clientiFiltrati.filter(
-    (c) => c.stato !== 'disabled' && !String(c.stato || '').startsWith('trashed'),
-  ), ordinamento, schedeAttivePerCliente);
-  const sessoCliente = (c) => c.sesso || [...(schedePerCliente.get(c.id) || [])].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0]?.dati?.sesso || 'Uomo';
-  const maschiAttivi = clientiAttivi.filter((c) => sessoCliente(c) !== 'Donna').length;
-  const femmineAttive = clientiAttivi.filter((c) => sessoCliente(c) === 'Donna').length;
-  const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
-  // Destinatari messaggio a tutti: clienti attivi approvati,
-  // senza il filtro ricerca dell'elenco.
-  const clientiAttiviTutti = clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'approved');
-  const clientiCestinati = clientiFiltrati.filter((c) => String(c.stato || '').startsWith('trashed'));
-  const schedeCestinate = ordinaSchedePerDataProgrammazione(schede.filter((s) => s.dati?.cestinata));
   const clientiPerId = new Map(clienti.map((c) => [c.id, c]));
   const clienteNotificabile = (id) => {
     const cliente = clientiPerId.get(id);
@@ -1586,6 +1581,31 @@ export default function Coach() {
     })
     .filter((x) => x.nuovi > 0);
   const totaleFeedbackMacroNuovi = feedbackMacroNuovi.reduce((n, x) => n + x.nuovi, 0);
+
+  const clientiFiltrati = clienti
+    .filter((c) => c.ruolo === 'cliente')
+    .filter((c) => (c.nome || c.email || '').toLowerCase().includes(ricerca.toLowerCase()));
+  // Chi ha l'icona della notifica passa in alto; il cliente
+  // aperto con notifica resta in alto finché chiude la tendina,
+  // poi torna al suo posto. Sotto: clienti attivi prima, in
+  // attesa in fondo, spuntati in cima al gruppo, ordine scelto.
+  const clientiConNotifica = new Set([
+    ...checksNonLettiPerCliente.keys(),
+    ...messaggiNonLettiPerCliente.keys(),
+    ...feedbackMacroNuovi.map((x) => x.cliente.id),
+  ]);
+  const clientiAttivi = ordinaClienti(clientiFiltrati.filter(
+    (c) => c.stato !== 'disabled' && !String(c.stato || '').startsWith('trashed'),
+  ), ordinamento, schedeAttivePerCliente, { notificati: clientiConNotifica, inAltoId: clienteInAltoId });
+  const sessoCliente = (c) => c.sesso || [...(schedePerCliente.get(c.id) || [])].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0]?.dati?.sesso || 'Uomo';
+  const maschiAttivi = clientiAttivi.filter((c) => sessoCliente(c) !== 'Donna').length;
+  const femmineAttive = clientiAttivi.filter((c) => sessoCliente(c) === 'Donna').length;
+  const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
+  // Destinatari messaggio a tutti: clienti attivi approvati,
+  // senza il filtro ricerca dell'elenco.
+  const clientiAttiviTutti = clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'approved');
+  const clientiCestinati = clientiFiltrati.filter((c) => String(c.stato || '').startsWith('trashed'));
+  const schedeCestinate = ordinaSchedePerDataProgrammazione(schede.filter((s) => s.dati?.cestinata));
 
   // Pallino verde: cliente attivo negli ultimi 5 minuti (l'app del
   // cliente segnala la presenza ogni 2 minuti mentre è aperta).
