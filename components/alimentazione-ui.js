@@ -156,8 +156,8 @@ export const stileBoxTotali = {
   color: '#000',
 };
 
-export function BoxTotali({ style, className, children }) {
-  return <div className={className} style={{ ...stileBoxTotali, ...style }}>{children}</div>;
+export function BoxTotali({ style, children }) {
+  return <div style={{ ...stileBoxTotali, ...style }}>{children}</div>;
 }
 
 // A14 — riga macro ON/OFF unica Generatore unico: bordo 1px
