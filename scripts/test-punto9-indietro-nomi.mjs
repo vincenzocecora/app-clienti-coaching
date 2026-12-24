@@ -4,8 +4,9 @@
 // (si apre da HOME e da login, destinazione invariata);
 // Privacy «‹ Torna a Registrati»; MENÙ «← TORNA AD HOME»
 // invariato (HOME vera); sezioni/Alimentazione/peso/overlay
-// «‹ Indietro» invariati; editor e Cestino semplice «<»
-// (2026-12-24) stessa grafica; slide INFO simbolo ‹ con parola
+// «‹ Indietro» invariati; editor e Cestino semplice «<» con
+// angolo aperto (2026-12-24) stessa grafica; slide INFO simbolo
+// ‹ con parola
 // «Indietro». Una sola definizione in TastoIndietro:
 // destinazioni, rotella (data-indietro) e salvataggio prima
 // di uscire invariati, vecchi testi eliminati.
@@ -22,7 +23,8 @@ for (const v of ["variante === 'shell'", "variante === 'slide'", "variante === '
 }
 assert.ok(tasto.includes('className="torna-shell"'), 'shell: unico Torna bianco sottolineato');
 assert.ok(tasto.includes('← TORNA AD HOME'), 'MENÙ: HOME vera invariata');
-assert.ok(tasto.includes('aria-label="Torna al pannello"') && tasto.includes('&lt;</button>'), 'editor/Cestino: semplice <');
+assert.ok(tasto.includes('aria-label="Torna al pannello"') && tasto.includes('viewBox="0 0 20 30"') && tasto.includes('d="M16 2 L4 15 L16 28"'), 'editor/Cestino: < angolo aperto');
+assert.ok(!tasto.includes('&lt;</button>'), 'vecchio < testuale eliminato');
 assert.ok(!tasto.includes('← Torna al pannello'), 'vecchia scritta eliminata');
 assert.ok(tasto.includes('btn secondario btn-invertito-coach'), 'editor e Cestino stessa grafica');
 assert.ok(tasto.includes('‹ Indietro'), 'barra: un livello indietro, testo unico');

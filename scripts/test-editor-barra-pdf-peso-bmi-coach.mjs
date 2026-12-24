@@ -1,5 +1,7 @@
-// Batch 2026-12-24 confermato da Vincenzo: COACH più grande nello
-// spazio tra i tasti; barra editor < + Salva a sinistra, aggiorna
+// Batch 2026-12-24 confermato da Vincenzo: COACH nel pannello
+// come prima (dimensione precedente, grigio sfumato), mai in
+// editor; tasto < editor con angolo aperto; barra editor < +
+// Salva a sinistra, aggiorna
 // e undo a destra; Esporta PDF accanto a Incolla a fondo editor;
 // feedback macro e andamento peso fuori dal PDF, riquadri PDF
 // continui senza spazi di fine pagina; tendina Andamento peso in
@@ -18,11 +20,13 @@ const andamento = leggi('components/AndamentoPeso.js');
 const tasto = leggi('components/TastoIndietro.js');
 const css = leggi('app/globals.css');
 
-// COACH adattato allo spazio disponibile, gradiente invariato.
-assert.ok(coach.includes('className="titolo-coach-pannello"'));
-assert.ok(coach.includes("backgroundImage: 'var(--gradiente-testo)'"));
-assert.ok(css.includes('.pannello-coach .titolo-coach-pannello { flex: 1 1 auto;'));
-assert.ok(css.includes('font-size: clamp(15px, 6.2vw, 30px)'));
+// COACH come prima: dimensione h1 pannello, gradiente invariato,
+// regola di ingrandimento eliminata, nessuna scritta in editor.
+assert.ok(!coach.includes('titolo-coach-pannello'), 'vecchia classe ingrandimento eliminata');
+assert.ok(coach.includes("backgroundImage: 'var(--gradiente-testo)'") && coach.includes('>COACH</h1>'));
+assert.ok(css.includes('.pannello-coach h1 { font-size: 15px;'));
+assert.ok(!css.includes('titolo-coach-pannello') && !css.includes('clamp(15px, 6.2vw, 30px)'), 'regola COACH grande eliminata');
+assert.ok(!editorPagina.includes('>COACH<'), 'nessuna scritta COACH in editor');
 
 // Barra editor: ordine <, Salva, poi a destra aggiorna, undo.
 const barra = editorPagina.slice(editorPagina.indexOf('barra-editor'), editorPagina.indexOf('SchedaEditor dati='));
@@ -31,7 +35,8 @@ assert.ok(barra.indexOf('>Salva</button>') < barra.indexOf('PulsanteRefresh vari
 assert.ok(barra.indexOf('PulsanteRefresh variante="editor"') < barra.indexOf('aria-label="Annulla operazione"'), 'aggiorna prima di undo');
 assert.ok(barra.includes("marginLeft: 'auto'"), 'aggiorna/undo attaccati a destra');
 assert.ok(!editorPagina.includes('>exp</button>'), 'exp eliminato');
-assert.ok(tasto.includes('aria-label="Torna al pannello"') && tasto.includes('&lt;</button>'), 'semplice <');
+assert.ok(tasto.includes('aria-label="Torna al pannello"') && tasto.includes('viewBox="0 0 20 30"') && tasto.includes('d="M16 2 L4 15 L16 28"'), '< con angolo aperto');
+assert.ok(!tasto.includes('&lt;</button>'), 'vecchio < testuale eliminato');
 assert.ok(!tasto.includes('← Torna al pannello'), 'vecchia scritta eliminata');
 
 // Fondo editor: Copia, Incolla, Esporta PDF, Invia.
