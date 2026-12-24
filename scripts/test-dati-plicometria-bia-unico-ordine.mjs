@@ -3,7 +3,7 @@
 // bilancia esterna con Massa magra automatica, audit Punti
 // 1,5,6,7,8,9,10,11 (2,3,4 rifiutati: nessuna scritta metodo,
 // B.M.I. non autonomo). Correzione 2026-12-24: nel riquadro
-// Massa grassa % in alto al posto di Massa magra %, B.M.I.-range
+// Massa grassa in alto al posto di Massa magra %, B.M.I.-range
 // scorrevole più piccolo dei caratteri B.M.I.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -64,16 +64,16 @@ assert.ok(dati.includes('visualizzazioneCliente ? BIA_CAMPI_CLIENTE : BIA_CAMPI'
 const paginaCliente = leggi('app/cliente/scheda/[id]/page.js');
 const paginaCoach = leggi('app/coach/scheda/[id]/page.js');
 assert.ok(paginaCliente.includes('senzaIntestazione visualizzazioneCliente'));
-assert.ok(!paginaCoach.includes('visualizzazioneCliente'), 'coach/PDF invariati: BMR non ultimo');
+assert.ok(paginaCoach.includes('<SchedaView dati={dati} senzaIntestazione visualizzazioneCliente />'), 'anteprima cliente editor come visione cliente vera: BMR ultimo');
 assert.ok(editor.includes('BIA_CAMPI.map'), 'editor invariato: ordine BIA originale');
 assert.ok(vista.includes('conRange={false} dataRiferimentoEta={d.dataScheda}'));
 assert.ok(vista.includes('macroConGrammi'));
-assert.ok(dati.includes('Massa grassa %:') && dati.includes('numero-massa-grassa-percentuale'));
-assert.ok(dati.includes('formattaNumero(jp.perc, 1, 1)') && !dati.includes('100 - jp.perc'), 'Massa grassa % diretta, vecchia Massa magra % eliminata');
+assert.ok(dati.includes('Massa grassa: <strong className="numero-massa-grassa-percentuale">') && !dati.includes('Massa grassa %:'), 'etichetta Massa grassa senza % nel nome, % resta unità del valore');
+assert.ok(dati.includes('formattaNumero(jp.perc, 1, 1)') && !dati.includes('100 - jp.perc'), 'Massa grassa diretta, vecchia Massa magra % eliminata');
 assert.ok(!dati.includes('Massa magra %') && !css.includes('numero-massa-magra-percentuale'), 'vecchia regola Massa magra % eliminata');
 assert.ok(dati.includes('B.M.I.-range:') && dati.includes('≥40,0 obesità III'));
 assert.ok(!dati.includes('RISULTATO PLICOMETRIA'));
-assert.equal((dati.match(/Massa grassa %:/g) || []).length, 1, 'una sola Massa grassa % nel riquadro');
+assert.equal((dati.match(/Massa grassa: <strong className="numero-massa-grassa-percentuale">/g) || []).length, 1, 'una sola Massa grassa grande nel riquadro');
 assert.ok(dati.includes("etichetta=\"Sesso\"") && dati.includes('sessoLettera'));
 assert.ok(dati.includes("interaRiga={k === 'bmr'}"));
 for (const titolo of ['ANAGRAFICA', 'PLICOMETRIA', 'CIRCONFERENZE', 'BIA']) {
@@ -84,7 +84,7 @@ assert.ok(!dati.includes('BIA (bioimpedenza)') && !editor.includes('BIA (bioimpe
 // CSS: una griglia, un riquadro, basi in linea, vecchie regole via.
 assert.ok(css.includes('.griglia-dati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));'));
 assert.ok(css.includes('.riga-riquadro-plicometria { display: flex; align-items: baseline;'));
-assert.ok(css.includes('.bmi-range { color: var(--bordo); font-size: 8px;'), 'B.M.I.-range 8px, più piccolo della riga B.M.I.');
+assert.ok(css.includes('.bmi-range, .bmi-range * { color: var(--bordo); font-size: 8px;'), 'B.M.I.-range 8px anche nel testo interno, uguale editor/cliente/anteprima');
 assert.ok(!css.includes('.bmi-range { color: var(--bordo); font-size: 9.5px;'), 'vecchia misura B.M.I.-range eliminata');
 for (const vecchia of ['griglia-anagrafica-editor', 'griglia-compatta-editor', 'sesso-plicometria-editor', 'risultato-jp-editor', '.anagrafica {']) {
   assert.ok(!css.includes(vecchia), `vecchia regola eliminata: ${vecchia}`);

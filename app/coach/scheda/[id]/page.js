@@ -498,7 +498,7 @@ export default function EditorScheda() {
               {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
               {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#555', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
             </div>
-            <SchedaView dati={dati} senzaIntestazione />
+            <SchedaView dati={dati} senzaIntestazione visualizzazioneCliente />
           </div>
         </div>
       </div>
