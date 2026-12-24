@@ -91,5 +91,10 @@ const database = readFileSync(new URL('../components/DatabaseAlimenti.js', impor
 assert.ok(database.includes('alimentoAperto'), 'una sola voce aperta');
 assert.ok(database.includes('aria-expanded={aperto}'), 'riga compatta apri/chiudi');
 assert.ok(database.includes("{aperto && ("), 'valori completi solo da aperta');
+// Nome lungo nel Database: oltre 18 caratteri scorre da solo con il
+// componente unico TestoScorrevole; vecchia regola puntini eliminata.
+assert.ok(database.includes("import TestoScorrevole from './TestoScorrevole';"), 'TestoScorrevole unico nel Database');
+assert.ok(database.includes('<TestoScorrevole attivo={a.nome.length > 18}'), 'scorrimento solo oltre 18 caratteri');
+assert.ok(!database.includes("textOverflow: 'ellipsis'"), 'niente puntini sul nome alimento');
 
 console.log(`test-alimenti-aggiunti-marche: OK (${basi.length} base + ${marche.length} marche, totale ${ALIMENTI.length})`);

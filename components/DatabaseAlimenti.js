@@ -17,6 +17,7 @@ import {
   TastoMod,
 } from './alimentazione-ui';
 import TastoX from './TastoX';
+import TestoScorrevole from './TestoScorrevole';
 import { BadgeEtichetta } from './Badge';
 import ConfermaCentrale from './ConfermaCentrale';
 import CampoRicerca from './CampoRicerca';
@@ -57,7 +58,10 @@ function ValoriDatabase({ alimento, creato, aperto, onToggle, onModifica, onElim
         style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', ...stileFondoAlimento, color: '#000', padding: '7px 10px', border: 'none', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box' }}
       >
         <span aria-hidden="true" style={{ color: BORDEAUX, fontWeight: 800, flexShrink: 0 }}>{aperto ? '▾' : '▸'}</span>
-        <strong style={{ fontSize: 15, minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nome}</strong>
+        {/* Nome oltre 18 caratteri: scorre da solo nella sua riga
+            (componente unico TestoScorrevole, solo con overflow
+            reale); fino a 18 resta fermo. Niente puntini. */}
+        <TestoScorrevole attivo={a.nome.length > 18} style={{ fontSize: 15, fontWeight: 700, minWidth: 0, flex: 1 }}>{a.nome}</TestoScorrevole>
         {creato && <BadgeEtichetta>CREATO</BadgeEtichetta>}
         <span style={{ marginLeft: 'auto', flexShrink: 0, whiteSpace: 'nowrap', fontSize: 12 }}>
           <strong style={{ color: BORDEAUX }}>{fmtValore(a.kcal, 0)} kcal</strong>
