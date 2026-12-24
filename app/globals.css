@@ -85,8 +85,8 @@ input, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--bordo
 .unita-fissa { color: var(--grigio-testo-secondario); font-size: 11px; font-weight: 400; }
 .scheda-editor .griglia-dati input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; min-width: 0; max-width: 100%; }
 /* Campi data editor: iOS assegna una larghezza minima propria;
-   contenuta nella colonna, così Data di nascita resta lunga
-   quanto le altre barre e non si sovrappone a Età. */
+   contenuta nel riquadro. Data di nascita resta da sola in riga
+   sopra, senza sovrapporsi alle altre voci. */
 .scheda-editor input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
 .campo-con-unita { position: relative; min-width: 0; }
 .campo-con-unita input { padding-right: 34px; }

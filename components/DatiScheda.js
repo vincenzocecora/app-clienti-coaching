@@ -111,7 +111,7 @@ export default function DatiSchedaCliente({ dati, conRange = true, dataRiferimen
         <>
           <h3 className="sottotitolo-dati">ANAGRAFICA</h3>
           <div className="griglia-dati">
-            <div className="campo-dati">
+            <div className="campo-dati campo-dati-intera-riga">
               <span className="etichetta-campo-dati">Data di nascita: </span>
               <strong>{presente(an.dataNascita) ? (formattaData(an.dataNascita) || '—') : '—'}</strong>
             </div>
