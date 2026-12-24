@@ -16,7 +16,9 @@ import Link from 'next/link';
 //   menu   — MENÙ scheda: «← TORNA AD HOME», destinazione
 //            HOME vera, grafica approvata invariata.
 //   editor — editor coach e scheda nel Cestino: semplice «<»
-//            quadrato, destinazione nel nome accessibile.
+//            quadrato con angolo aperto, destinazione nel
+//            nome accessibile. Nessuna scritta COACH qui:
+//            sta solo nel pannello coach.
 //   slide  — slide INFO Chi sono/Panoramica APP: simbolo ‹
 //            approvato con la parola «Indietro» accanto.
 const STILE_BARRA = { background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 };
@@ -39,7 +41,7 @@ export default function TastoIndietro({ variante = 'barra', href, onClick, testo
     return <button type="button" className="btn secondario" style={STILE_MENU} data-indietro="1" onClick={onClick}>← TORNA AD HOME</button>;
   }
   if (variante === 'editor') {
-    return <button type="button" className="btn secondario btn-invertito-coach" data-indietro="1" onClick={onClick} aria-label="Torna al pannello" title="Torna al pannello" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 800, lineHeight: 1 }}>&lt;</button>;
+    return <button type="button" className="btn secondario btn-invertito-coach" data-indietro="1" onClick={onClick} aria-label="Torna al pannello" title="Torna al pannello" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="20" height="30" viewBox="0 0 20 30" fill="none" aria-hidden="true" style={{ display: 'block' }}><path d="M16 2 L4 15 L16 28" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg></button>;
   }
   return <button type="button" data-indietro="1" onClick={onClick} style={STILE_BARRA}>‹ Indietro</button>;
 }
