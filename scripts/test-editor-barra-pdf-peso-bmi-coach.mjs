@@ -67,5 +67,6 @@ assert.ok(dati.includes('<TestoScorrevole className="bmi-range">B.M.I.-range:'))
 assert.ok(dati.includes('25,0–29,9 sovrappeso · 30,0–34,9 obesità I'));
 assert.ok(!css.includes('.bmi-range > div'), 'vecchia regola due righe eliminata');
 assert.ok(css.includes('.bmi-range { color: var(--bordo); font-size: 8px;'), 'B.M.I.-range più piccolo della riga B.M.I.');
+assert.ok(css.includes('-webkit-text-size-adjust: none; text-size-adjust: none; }'), 'B.M.I.-range carattere bloccato uguale editor/cliente, niente ingrandimento automatico');
 assert.ok(dati.includes('Massa grassa %:') && !dati.includes('Massa magra %'), 'Massa grassa % in alto nel riquadro');
 console.log('test-editor-barra-pdf-peso-bmi-coach: OK');

@@ -278,7 +278,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .risultato-jp .numero-massa-grassa-percentuale { font-size: 20px; }
 .riga-riquadro-plicometria { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; }
 .unita-riquadro { font-size: 11px; }
-.bmi-range { color: var(--bordo); font-size: 8px; line-height: 1.35; margin-top: 4px; }
+.bmi-range { color: var(--bordo); font-size: 8px; line-height: 1.35; margin-top: 4px; -webkit-text-size-adjust: none; text-size-adjust: none; }
 .etichetta { font-size: 10px; color: var(--grigio-testo-secondario); }
 .sottotitolo-dati { color: var(--bordeaux); }
 /* Testi delle tecniche d'intensità: stessa dimensione in verticale e in
