@@ -16,7 +16,9 @@ assert.equal(senzaProgrammazioneCliente([{ id: 'x', dati: { cestinata: true } }]
 assert.equal(senzaProgrammazioneCliente([{ id: 'x', dati: { dataScheda: '2026-12-01' } }]), false);
 
 // Card HOME: Generatore/Calcolatrice disabilitati con avviso,
-// Consigli disabilitato solo da scaduta come prima.
+// Consigli disabilitato solo da scaduta come prima. In gestione
+// coach la scadenza non blocca, senza programmazione sì.
+assert.ok(componente.includes('const scaduta = !gestioneCoach && programmazioneScadutaCliente(schede, oggi);'));
 assert.ok(componente.includes('const bloccatiMacro = scaduta || senzaProgrammazione;'));
 assert.ok(componente.includes("disabled={bloccatiMacro} onClick={() => onApri('generatore')}"));
 assert.ok(!componente.includes("onApri('calcolatrice')"), 'niente tasto Calcolatrice');

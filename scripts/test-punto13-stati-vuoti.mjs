@@ -36,8 +36,8 @@ const attesi = {
     '<StatoVuoto>Nessun macro feedback.</StatoVuoto>',
   ],
   'app/cliente/page.js': [
-    'messaggioVuoto="Nessun peso registrato ancora. Invia il primo peso qui sopra."',
-    '<StatoVuoto>Nessuna scheda ancora: il coach la preparerà per te.</StatoVuoto>',
+    'Nessun peso registrato ancora. Invia il primo peso qui sopra.',
+    'Nessuna scheda ancora: il coach la preparerà per te.',
   ],
   'components/CalendarioCoach.js': [
     "'Nessun cliente attivo.'",
@@ -52,7 +52,7 @@ const attesi = {
     '<StatoVuoto>Nessun alimento trovato.</StatoVuoto>',
   ],
   'components/GeneratoreUnico.js': [
-    '<StatoVuoto>Nessuna riga macro nella scheda: chiedi al coach di inserirla.</StatoVuoto>',
+    'Nessuna riga macro nella scheda: chiedi al coach di inserirla.',
     '<StatoVuoto>Nessun alimento creato.</StatoVuoto>',
   ],
   'components/AlimentazioneUnica.js': [

@@ -125,7 +125,7 @@ assert.ok(offline.includes('if (server.cestinata) base.cestinata = true;'), 'cod
 const campanella = leggi('components/CampanellaNotifiche.js');
 assert.ok(!campanella.includes('azzeraNumerino'), 'campanella non azzera mai il numerino');
 const clienteHome = leggi('app/cliente/page.js');
-assert.ok(clienteHome.includes('if (!userId || caricamento) return;'), 'numerino cliente non azzerato prima del caricamento');
+assert.ok(clienteHome.includes('if (!userId || caricamento || modalitaCoach) return;'), 'numerino cliente non azzerato prima del caricamento né dal coach nella sua HOME');
 const editor = leggi('app/coach/scheda/[id]/page.js');
 assert.ok(editor.includes('if (attuale.dati.cestinata) pulita.cestinata = true;'), 'autosave editor non resuscita');
 const clienteScheda = leggi('app/cliente/scheda/[id]/page.js');

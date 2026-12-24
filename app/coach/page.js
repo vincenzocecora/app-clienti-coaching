@@ -49,6 +49,7 @@ import {
 import { GRADIENTE_BORDEAUX } from '../../lib/gradiente-bordeaux';
 import { BadgeConteggio, PallinoStato } from '../../components/Badge';
 import { ORDINAMENTI_CLIENTI, ordinaClienti } from '../../lib/ordinamento-clienti';
+import { percorsoHomeClienteCoach } from '../../lib/home-cliente-coach';
 
 const CHIAVE_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-aperto';
 const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
@@ -1657,6 +1658,20 @@ export default function Coach() {
                 {nonRicevutoMessaggioTutti.includes(cliente.id) && <PallinoStato stato="scaduto" titolo="Messaggio non ricevuto" />}
               </span>
             </button>
+            {aperta && cliente.stato === 'approved' && (
+              <Link
+                href={percorsoHomeClienteCoach(cliente.id)}
+                aria-label={`Apri HOME di ${cliente.nome || cliente.email}`}
+                title="Apri HOME cliente"
+                style={{ background: 'none', border: 'none', padding: 0, color: '#4d0000', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, lineHeight: 1 }}
+              >
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'block' }}>
+                  <path d="M3 10.5 12 3l9 7.5" />
+                  <path d="M5.5 9.5V21h13V9.5" />
+                  <path d="M9.5 21v-6h5v6" />
+                </svg>
+              </Link>
+            )}
           </div>
           <TastoSessoCoach valore={(cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo')} aperto={sessoPopupId === cliente.id} onAlterna={() => setSessoPopupId(sessoPopupId === cliente.id ? null : cliente.id)} onScegli={(sx) => cambiaSesso(cliente, mieSchede, sx)} />
         </div>
