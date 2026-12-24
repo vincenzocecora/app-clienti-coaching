@@ -406,7 +406,7 @@ export default function Cliente() {
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
-        <div data-barra-superiore="1" data-barra-tastiera="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 5 }}>
+        <div data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
           <TastoIndietro variante="barra" onClick={() => apriVista('menu')} />
           <PulsanteRefresh variante="barra" />

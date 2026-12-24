@@ -1,6 +1,6 @@
 // Barra editor stessa grandezza pannello (34, icone 22), campanella
 // contorno pieno solo pannello coach, didascalie HOME dimensione di
-// prima bloccata, calendario/promemoria fissati sotto barra COACH.
+// prima bloccata, calendario/promemoria fissati in alto.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const leggi = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -34,12 +34,13 @@ assert.ok(didascaliaHome.includes('fontSize: 12') && didascaliaHome.includes("co
 assert.ok(!css.includes('didascalia-programmazioni') && !css.includes('didascalia-alimentazione'), 'vecchia regola CSS didascalie eliminata');
 assert.ok(sw.includes("const VERSIONE = 'v12';"), 'cache service worker rinnovata v12');
 
-// Calendario e promemoria fissati sotto barra COACH, scorrimento interno.
+// Calendario e promemoria fissati in alto (barra COACH scorre via
+// con la pagina come tutte le barre), scorrimento interno.
 assert.ok(pannello.includes('<Tendina aperto={calendarioAperto} className="tendina-barra-coach-fissa"><div className="tendina-barra-coach-contenuto">'), 'calendario fissato');
 assert.ok(pannello.includes('<Tendina aperto={promemoriaPesoAperto} className="tendina-barra-coach-fissa"><div className="tendina-barra-coach-contenuto">'), 'promemoria fissato');
-assert.ok(css.includes('.tendina-barra-coach-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));z-index:55;'), 'sticky sotto barra COACH');
-assert.ok(css.includes('.tendina-barra-coach-contenuto{max-height:calc(100dvh - 50px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;'), 'scorrimento interno riquadro fissato');
-assert.ok(css.includes('[data-barra-tastiera="1"], .ricerca-cliente-fissa, .tendina-barra-coach-fissa { transform: translateY(var(--spostamento-barre-tastiera, 0px)); }'), 'segue barra con tastiera');
+assert.ok(css.includes('.tendina-barra-coach-fissa{position:sticky;top:env(safe-area-inset-top);z-index:55;'), 'sticky in alto alla safe-area');
+assert.ok(css.includes('.tendina-barra-coach-contenuto{max-height:calc(100dvh - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;'), 'scorrimento interno riquadro fissato');
+assert.ok(css.includes('.tendina-barra-coach-fissa { transform: translateY(var(--spostamento-barre-tastiera, 0px)); }'), 'riquadro fissato segue la tastiera');
 assert.ok(tendina.includes('className') && tendina.includes('tendina-griglia'), 'Tendina unica con classe aggiuntiva');
 
 console.log('test-barra-campanella-didascalie-calendario: OK');

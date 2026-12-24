@@ -71,36 +71,37 @@ assert.match(pannello, /setCoachId\(user\.id\)/);
 
 // Barra PANNELLO COACH stessa larghezza riquadri clienti: niente
 // più 100vw, resta dentro .container come le .card. Niente barra
-// logo in tutta l'app: sticky in cima attaccata alla safe-area
-// (regola unica .barra-fissa) e già in posizione a scroll zero:
-// margine superiore pari al padding-top di .container (12px, 9px
-// su telefono; la safe-area è già nel padding di main.container),
-// così in cima non si forma la striscia chiara sopra la barra e la
-// barra non si muove salendo. Margine inferiore 0: niente spazio sotto.
+// logo in tutta l'app: scorre con la pagina, impostazione
+// iniziale ovunque, già in posizione a scroll zero: margine
+// superiore pari al padding-top di .container (12px, 9px su
+// telefono; la safe-area è già nel padding di main.container),
+// così in cima non si forma la striscia chiara sopra la barra.
+// Margine inferiore 0: niente spazio sotto.
 const css = leggi('app/globals.css');
-assert.equal(css.includes('.pannello-coach .barra-fissa{width:100vw'), false);
+assert.equal(css.includes('.pannello-coach .barra-pannello{width:100vw'), false);
 // Niente righetto beige sotto la barra (bordo/ombra della regola
-// generica .barra-fissa rimossi solo qui): il bordeaux prevale
-// fino al bordo inferiore, sopra "Cerca cliente".
-assert.match(css, /\.barra-fissa \{ position: sticky; top: env\(safe-area-inset-top\); z-index: 55;/);
-assert.match(css, /\.pannello-coach>\.barra-fissa\{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
-assert.match(css, /@media \(max-width:600px\)\{\.pannello-coach>\.barra-fissa\{margin-top:-9px\}\}/);
+// condivisa rimossi solo qui): il bordeaux prevale fino al bordo
+// inferiore, sopra "Cerca cliente". Nessuna ancora sticky.
+assert.match(css, /\.barra-pannello, \.barra-editor \{ position: relative;/);
+assert.equal(css.includes('.barra-fissa'), false, 'vecchia barra fissa eliminata');
+assert.match(css, /\.pannello-coach>\.barra-pannello\{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
+assert.match(css, /@media \(max-width:600px\)\{\.pannello-coach>\.barra-pannello\{margin-top:-9px\}\}/);
 // Solo i lati della barra: riempimenti bordeaux fino ai bordi dello
 // schermo (::before/::after larghi metà schermo meno metà barra,
 // colore dei bordi del gradiente), barra e resto invariati.
 assert.match(css, /html,body\{overflow-x:clip\}/);
-assert.match(css, /\.pannello-coach>\.barra-fissa::before,\.pannello-coach>\.barra-fissa::after\{content:"";position:absolute;top:0;bottom:0;width:calc\(50vw - 50%\);background-color:#4d0000;background-image: var\(--gradiente-bordeaux-verticale\);pointer-events:none\}/);
-assert.match(css, /\.pannello-coach>\.barra-fissa::before\{right:100%\}/);
-assert.match(css, /\.pannello-coach>\.barra-fissa::after\{left:100%\}/);
+assert.match(css, /\.pannello-coach>\.barra-pannello::before,\.pannello-coach>\.barra-pannello::after\{content:"";position:absolute;top:0;bottom:0;width:calc\(50vw - 50%\);background-color:#4d0000;background-image: var\(--gradiente-bordeaux-verticale\);pointer-events:none\}/);
+assert.match(css, /\.pannello-coach>\.barra-pannello::before\{right:100%\}/);
+assert.match(css, /\.pannello-coach>\.barra-pannello::after\{left:100%\}/);
 
 // Barra editor scheda: niente barra logo in tutta l'app, barra
-// editor in cima attaccata alla safe-area (regola unica
-// .barra-fissa), senza striscia chiara sopra (margine negativo
+// editor scorre con la pagina, impostazione iniziale, senza
+// striscia chiara sopra (margine negativo
 // pari al padding-top di .container), niente righetto sotto e
 // lati bordeaux allineati fino ai bordi. Classe dedicata solo
 // sulla barra dell'editor, resto invariato.
 const editor = leggi('app/coach/scheda/[id]/page.js');
-assert.match(editor, /className="no-stampa barra-fissa barra-editor"/);
+assert.match(editor, /className="no-stampa barra-editor"/);
 assert.match(css, /\.barra-editor\{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
 assert.match(css, /@media \(max-width:600px\)\{\.barra-editor\{margin-top:-9px\}\}/);
 assert.match(css, /\.barra-editor::before,\.barra-editor::after\{content:\"\";position:absolute;top:0;bottom:0;width:calc\(50vw - 50%\);background-color:#4d0000;background-image: var\(--gradiente-bordeaux-verticale\);pointer-events:none\}/);
@@ -108,19 +109,17 @@ assert.match(css, /\.barra-editor::before\{right:100%\}/);
 assert.match(css, /\.barra-editor::after\{left:100%\}/);
 // Niente più regola PC anti-righino sotto la vecchia barra logo.
 assert.equal(css.includes('102px'), false);
-// Blocco ricerca cliente + numero in attesa di approvazione
-// fisso sotto la barra PANNELLO COACH (barra 50px in cima,
-// quindi 50px + safe-area), separato di 8px di sistema senza
-// righino sul bordo superiore della ricerca; fondo gradiente
-// pagina a tutta larghezza così
-// la lista scorre sotto senza trasparire. Punto 12: niente
+// Blocco ricerca cliente + numero in attesa di approvazione:
+// scorre con la pagina come tutte le barre, separato di 8px di
+// sistema senza righino sul bordo superiore della ricerca;
+// fondo gradiente pagina a tutta larghezza. Punto 12: niente
 // etichetta separata, lo dice il campo unico «Cerca cliente…»
 // dentro lo stesso blocco, resto invariato.
-assert.match(pannello, /<div className="ricerca-cliente-fissa">\s*<div style=\{\{ marginBottom: 10 \}\}>\s*<CampoRicerca valore=\{ricerca\} onCambia=\{setRicerca\} placeholder="Cerca cliente…"/);
+assert.match(pannello, /<div className="ricerca-cliente">\s*<div style=\{\{ marginBottom: 10 \}\}>\s*<CampoRicerca valore=\{ricerca\} onCambia=\{setRicerca\} placeholder="Cerca cliente…"/);
 assert.match(pannello, /clienti in attesa di approvazione\.<\/p>/);
-assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\)\);z-index:54;padding-top:8px;padding-bottom:10px\}/);
-assert.match(css, /\.ricerca-cliente-fissa::before\{content:"";position:absolute;top:0;bottom:0;left:calc\(50% - 50vw\);right:calc\(50% - 50vw\);background-image: var\(--gradiente-argento\);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none\}/);
-assert.match(css, /\.ricerca-cliente-fissa \.etichetta\{margin-bottom:0\}/);
+assert.match(css, /\.ricerca-cliente\{position:relative;z-index:1;padding-top:8px;padding-bottom:10px\}/);
+assert.match(css, /\.ricerca-cliente::before\{content:"";position:absolute;top:0;bottom:0;left:calc\(50% - 50vw\);right:calc\(50% - 50vw\);background-image: var\(--gradiente-argento\);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none\}/);
+assert.match(css, /\.ricerca-cliente \.etichetta\{margin-bottom:0\}/);
 
 // Rotta campanella coach: solo coach approvato, niente SI/NO.
 const rottaCoach = leggi('app/api/coach/notifiche/route.js');

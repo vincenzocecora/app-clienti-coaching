@@ -14,7 +14,7 @@ const pannello = leggi('app/coach/page.js');
 const css = leggi('app/globals.css');
 
 // Ricerca: separazione 8px di sistema, nessun righino aggiunto.
-assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\)\);z-index:54;padding-top:8px;padding-bottom:10px\}/);
+assert.match(css, /\.ricerca-cliente\{position:relative;z-index:1;padding-top:8px;padding-bottom:10px\}/);
 
 // Colonna destra unica: stessa larghezza sesso / M-F / mail.
 assert.ok(pannello.includes('const LARGHEZZA_COLONNA_DESTRA = 44;'));
