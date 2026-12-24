@@ -40,17 +40,18 @@ export function CampoDatiCliente({ etichetta, valore, unita, interaRiga = false 
   );
 }
 
-// Riquadro bordeaux unico editor/cliente/pop-up D: Massa magra % in
-// alto (solo quel numero più grande), masse kg al centro, B.M.I.
-// automatico affiancato alla Somma 7 pliche, B.M.I.-range piccolo
-// su unico rigo scorrevole TestoScorrevole (nel pop-up D non si ripete).
+// Riquadro bordeaux unico editor/cliente/pop-up D: Massa grassa %
+// in alto (solo quel numero più grande), masse kg al centro, B.M.I.
+// automatico affiancato alla Somma 7 pliche, B.M.I.-range più
+// piccolo dei caratteri B.M.I. su unico rigo scorrevole
+// TestoScorrevole (nel pop-up D non si ripete).
 // Basi dei caratteri in linea a ogni grandezza (align-items baseline).
 export function RiquadroPlicometria({ jp, bmi, conRange = true }) {
   if (!jp) return null;
   return (
     <div className="risultato-jp">
       <div className="riga-riquadro-plicometria">
-        <span>Massa magra %: <strong className="numero-massa-magra-percentuale">{formattaNumero(100 - jp.perc, 1, 1)}</strong> <span className="unita-riquadro">%</span></span>
+        <span>Massa grassa %: <strong className="numero-massa-grassa-percentuale">{formattaNumero(jp.perc, 1, 1)}</strong> <span className="unita-riquadro">%</span></span>
       </div>
       {jp.fm != null && (
         <div className="riga-riquadro-plicometria">

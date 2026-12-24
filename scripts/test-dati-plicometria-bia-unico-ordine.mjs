@@ -2,7 +2,9 @@
 // unità fisse, B.M.I. automatico + range 2 righe, BIA manuale
 // bilancia esterna con Massa magra automatica, audit Punti
 // 1,5,6,7,8,9,10,11 (2,3,4 rifiutati: nessuna scritta metodo,
-// nessuna seconda Massa grassa %, B.M.I. non autonomo).
+// B.M.I. non autonomo). Correzione 2026-12-24: nel riquadro
+// Massa grassa % in alto al posto di Massa magra %, B.M.I.-range
+// scorrevole più piccolo dei caratteri B.M.I.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -58,10 +60,12 @@ assert.ok(editor.includes('<th>Kcal</th>') && editor.includes('Kcal e macronutri
 assert.ok(vista.includes('<DatiSchedaCliente dati={dati} />'));
 assert.ok(vista.includes('conRange={false} dataRiferimentoEta={d.dataScheda}'));
 assert.ok(vista.includes('macroConGrammi'));
-assert.ok(dati.includes('Massa magra %:') && dati.includes('numero-massa-magra-percentuale'));
+assert.ok(dati.includes('Massa grassa %:') && dati.includes('numero-massa-grassa-percentuale'));
+assert.ok(dati.includes('formattaNumero(jp.perc, 1, 1)') && !dati.includes('100 - jp.perc'), 'Massa grassa % diretta, vecchia Massa magra % eliminata');
+assert.ok(!dati.includes('Massa magra %') && !css.includes('numero-massa-magra-percentuale'), 'vecchia regola Massa magra % eliminata');
 assert.ok(dati.includes('B.M.I.-range:') && dati.includes('≥40,0 obesità III'));
 assert.ok(!dati.includes('RISULTATO PLICOMETRIA'));
-assert.equal((dati.match(/Massa grassa %/g) || []).length, 0, 'nessuna seconda Massa grassa %');
+assert.equal((dati.match(/Massa grassa %:/g) || []).length, 1, 'una sola Massa grassa % nel riquadro');
 assert.ok(dati.includes("etichetta=\"Sesso\"") && dati.includes('sessoLettera'));
 assert.ok(dati.includes("interaRiga={k === 'bmr'}"));
 for (const titolo of ['ANAGRAFICA', 'PLICOMETRIA', 'CIRCONFERENZE', 'BIA']) {
@@ -72,7 +76,8 @@ assert.ok(!dati.includes('BIA (bioimpedenza)') && !editor.includes('BIA (bioimpe
 // CSS: una griglia, un riquadro, basi in linea, vecchie regole via.
 assert.ok(css.includes('.griglia-dati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));'));
 assert.ok(css.includes('.riga-riquadro-plicometria { display: flex; align-items: baseline;'));
-assert.ok(css.includes('.bmi-range { color: var(--bordo); font-size: 9.5px;'));
+assert.ok(css.includes('.bmi-range { color: var(--bordo); font-size: 8px;'), 'B.M.I.-range 8px, più piccolo della riga B.M.I.');
+assert.ok(!css.includes('.bmi-range { color: var(--bordo); font-size: 9.5px;'), 'vecchia misura B.M.I.-range eliminata');
 for (const vecchia of ['griglia-anagrafica-editor', 'griglia-compatta-editor', 'sesso-plicometria-editor', 'risultato-jp-editor', '.anagrafica {']) {
   assert.ok(!css.includes(vecchia), `vecchia regola eliminata: ${vecchia}`);
 }
