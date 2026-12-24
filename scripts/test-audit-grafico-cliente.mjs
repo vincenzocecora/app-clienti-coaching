@@ -101,10 +101,10 @@ for (const [nome, testo] of [['home prog', home], ['note', note], ['schedaView',
 }
 assert.ok(css.includes(':focus-visible { outline: 2px solid var(--bordeaux);'), 'focus-visible bordeaux su chiaro');
 assert.ok(css.includes('.pagina-login :focus-visible, .home-trasparente :focus-visible'), 'focus-visible bianco su bordeaux');
-for (const v of ['messaggio-info', 'messaggio-ok', 'messaggio-errore', 'messaggio-neutro', 'messaggio-su-scuro']) {
+for (const v of ['messaggio-info', 'messaggio-ok', 'messaggio-errore']) {
   assert.ok(css.includes(`.${v}`), `variante messaggio ${v}`);
 }
-assert.ok(!home.includes('messaggio-su-scuro'), 'HOME avvisi nella pila fissa, non in pagina');
+assert.ok(!css.includes('.messaggio-neutro') && !css.includes('.messaggio-su-scuro'), 'classi messaggio morte eliminate');
 assert.ok(login.includes('messaggio messaggio-info') && login.includes("mostraAvviso(testo, 'errore')"), 'login attesa in pagina, errore nella pila fissa');
 
 // A10 icone HOME 40x40 ombra singola.

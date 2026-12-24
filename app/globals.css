@@ -270,13 +270,12 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .tecnica-scorrevole::-webkit-scrollbar { display: none; }
 .tabella th { font-size: 10px; text-transform: uppercase; color: var(--grigio-testo-secondario); }
 /* Messaggi: una sola geometria (padding 9, radius 6, margine 12),
-   varianti di colore info/ok/errore/neutro/su-scuro. .errore/.ok
+   varianti di colore info/ok/errore. .errore/.ok
    restano nomi brevi delle varianti errore/ok. */
 .messaggio, .errore, .ok { padding: 9px; border-radius: 6px; margin-bottom: 12px; }
-.messaggio, .messaggio-neutro, .messaggio-info { background: rgba(190,190,190,.55); border: 1px solid #bebebe; }
+.messaggio, .messaggio-info { background: rgba(190,190,190,.55); border: 1px solid #bebebe; }
 .messaggio-errore, .errore { background: #fde8e8; border: 1px solid #b91c1c; }
 .messaggio-ok, .ok { background: #e6f4ea; border: 1px solid #2e7d32; }
-.messaggio-su-scuro { background: rgba(255,255,255,.15); border: 1px solid transparent; color: #fff; font-size: 12px; margin-top: 12px; margin-bottom: 0; }
 /* Avvisi fissi in pila sotto la barra superiore: overlay, non
    spostano il layout; nuovo in alto, vecchi sotto, via dopo 5s
    ciascuno. Nessuna barra di countdown. Punto 2: niente altezza
@@ -434,7 +433,6 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .pagina-login a.tasto-info-fascio>span{position:relative!important;z-index:1!important;color:#4d0000!important;-webkit-text-fill-color:#4d0000!important}
 .errore,.errore *,.ok,.ok *{color:#000!important}
 .messaggio,.messaggio *{color:#000!important}
-.messaggio-su-scuro,.messaggio-su-scuro *{color:#fff!important}
 /* Sfondo pagina HOME: solo sfumatura verticale dal basso scuro
    verso l'alto, colore finale in alto identico alla barra di
    stato (#4d0000) senza stacco; strato fisso a tutto schermo
