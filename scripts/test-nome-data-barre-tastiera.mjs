@@ -18,9 +18,9 @@ assert.equal(css.includes('data-barra-tastiera'),false,'vecchio marcatore tastie
 const alimentazione=leggi('components/AlimentazioneUnica.js');
 assert.equal(alimentazione.includes('data-barra-tastiera'),false,'barra Alimentazione senza vecchio marcatore');
 assert.equal((alimentazione.match(/data-barra-superiore="1"/g)||[]).length,2,'barra Alimentazione ancorata in entrambe le varianti');
-assert.equal(css.includes('data-elemento-fisso'),false,'TOTALE GIORNATA fuori dal sistema tastiera');
+assert.equal(css.includes('data-elemento-fisso'),false,'vecchio marcatore TOTALE eliminato');
 const generatore=leggi('components/GeneratoreUnico.js');
-assert.equal(generatore.includes('data-elemento-fisso'),false,'TOTALE GIORNATA senza marcatore tastiera');
-assert.ok(generatore.includes('<BoxTotali\n        style={{\n          marginBottom: 8,'),'TOTALE GIORNATA senza ancora sticky');
-assert.equal(generatore.includes("position: 'sticky'"),false,'TOTALE GIORNATA scorre con la pagina');
+assert.equal(generatore.includes('data-elemento-fisso'),false,'TOTALE GIORNATA senza vecchio marcatore');
+assert.ok(generatore.includes('<BoxTotali\n        className="totale-giornata-fisso"'),'TOTALE GIORNATA ancorato sotto la barra');
+assert.ok(css.includes('.totale-giornata-fisso { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px) + 62px); z-index: 55; }'),'TOTALE segue la barra anche con tastiera: niente flash');
 console.log('nome-data barre tastiera ok');

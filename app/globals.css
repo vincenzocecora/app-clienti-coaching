@@ -192,6 +192,12 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    di BarreSempreVisibili (niente transform: la campanella nelle
    barre ha un dialogo fixed che deve restare a tutto schermo). */
 [data-barra-superiore="1"] { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px)); z-index: 60; }
+/* TOTALE GIORNATA Generatore: sale con la pagina e si ferma
+   subito sotto la barra Alimentazione ancorata (54px: padding
+   10 + tasto 34, più 8 di distacco), restando sempre visibile
+   mentre i pasti scorrono sotto. Segue la barra anche con la
+   tastiera aperta tramite la stessa variabile unica. */
+.totale-giornata-fisso { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px) + 62px); z-index: 55; }
 /* Riga alta HOME trasparente: nessun fondo dietro i tasti
    ancorati, logo e contenuto restano visibili tra INFO,
    aggiorna, campanella ed Esci. Solo la riga MENÙ mantiene il
