@@ -85,12 +85,16 @@ assert.ok(
 assert.ok(home.includes("vista === 'generatore' || vista === 'consigli'"), 'vista unica Alimentazione');
 assert.ok(home.includes("vistaUrl === 'calcolatrice' ? 'generatore'"), 'vecchio link Calcolatrice -> Generatore unico');
 assert.ok(home.includes("['peso', 'generatore', 'consigli']"), 'vista Consigli e Database nell\'indirizzo');
-assert.ok(componente.includes('Generatore per i macronutrienti attuali, diario alimentare con storico e database'), 'didascalia Alimentazione esatta');
+assert.ok(componente.includes('Generatore manuale-automatico per lo sviluppo dei macronutrienti attuali, diario alimentare con storico, consigli alimentari e database alimenti.'), 'didascalia Alimentazione esatta');
+assert.ok(home.includes('Tutte le programmazioni, in ordine cronologico. Comprende: raccolta dati, assegnazione kcal-macronutrienti ed allenamento.'), 'didascalia Programmazioni esatta');
+assert.ok(home.includes("import TestoScorrevole from '../../components/TestoScorrevole';"), 'didascalia Programmazioni: TestoScorrevole unico importato');
+assert.ok(home.includes('<TestoScorrevole className="didascalia-programmazioni" style={{ fontSize: 12, marginTop: 2, marginRight: 48 }}>'), 'didascalia Programmazioni unico rigo scorrevole, spazio icona a destra');
+assert.ok(!home.includes('<div className="didascalia-programmazioni"') && !home.includes('Tutte le schede, in ordine di data'), 'vecchia didascalia Programmazioni fissa eliminata');
 assert.ok(componente.includes("import TestoScorrevole from './TestoScorrevole';"), 'sottotitolo Alimentazione: TestoScorrevole unico importato');
 assert.ok(componente.includes('<TestoScorrevole className="didascalia-alimentazione" style={{ fontSize: 12, marginTop: 2, marginRight: 48 }}>'), 'sottotitolo Alimentazione unico rigo scorrevole, spazio logo a destra');
 assert.ok(!componente.includes('<div className="didascalia-alimentazione"'), 'vecchio sottotitolo Alimentazione a capo eliminato');
 assert.ok(!componente.includes('Generatore e Calcolatrice unici, fuori dalle programmazioni'), 'vecchia didascalia Alimentazione rimossa');
-assert.ok(!componente.includes('diario alimentare con storico e database alimenti'), 'alimenti finale rimosso dalla didascalia Alimentazione');
+assert.ok(!componente.includes('Generatore per i macronutrienti attuali') && !componente.includes('consigli alimentare e'), 'vecchia didascalia Alimentazione rimossa');
 assert.ok(componente.includes('className="griglia-target-alimentazione"'), 'TARGET a colonne in card');
 assert.ok(!componente.includes('TARGET MACRO') && !componente.includes('titolo-target-alimentazione') && !css.includes('titolo-target-alimentazione'), 'vecchio titolo TARGET MACRO eliminato');
 assert.ok(componente.includes("{unicoSenzaNome ? '' : 'TARGET'}") && componente.includes('>KCAL</span>') && componente.includes('>C</span>') && componente.includes('>P</span>') && componente.includes('>G</span>'), 'intestazioni colonne TARGET KCAL C P G');
@@ -123,7 +127,7 @@ assert.ok(css.includes('.pagina-login form button.btn{background-image:linear-gr
 assert.ok(login.includes('className="btn tasto-info-login"') && login.includes("width: '50%'") && css.includes('.pagina-login .login-card a.tasto-info-login{background:var(--gradiente-bordeaux)!important;color:#fff!important;border:1px solid #fff!important}'), 'INFO login bordeaux radiale HOME metà larghezza contorno bianco');
 assert.ok(css.includes('.pagina-login .testo-sfumato-info{') && css.includes('background-image: var(--gradiente-testo)!important;-webkit-background-clip:text!important'), 'scritte INFO grigio lati bianco centro');
 assert.ok(info.includes('<TastoIndietro variante="shell" href="/login" testo="‹ Torna ad Home/Accedi" />') && info.includes('<Contatti chiaro centro />') && !info.includes('testo-sfumato-info" style={{ margin'), 'INFO Torna ad Home/Accedi e contatti invariati');
-assert.ok(home.includes('didascalia-programmazioni') && css.includes('.didascalia-programmazioni,.home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#D8D8D8!important}'), 'didascalie Programmazioni e Alimentazione grigio chiaro');
+assert.ok(home.includes('didascalia-programmazioni') && css.includes('.didascalia-programmazioni,.home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#fff!important}'), 'didascalie Programmazioni e Alimentazione bianche');
 assert.ok(css.includes('.lettera-bordo-bianco-esterno::before{content:attr(data-testo)!important;position:absolute!important;inset:0!important;z-index:-1!important;color:transparent!important;-webkit-text-stroke:.7px rgba(255,255,255,.95)!important'), 'bordo bianco solo esterno: copia dietro, grigio davanti copre metà interna');
 assert.equal((componente.match(/lettera-bordo-bianco-esterno/g) || []).length, 0, 'bordo esterno lettere TARGET eliminato');
 assert.ok(componente.includes('filigrana-loghi-target-alimentazione') && componente.includes('logo-target-motore') && componente.includes('logo-target-calendario') && componente.includes('logo-target-calcolatrice') && componente.includes('logo-target-fogli') && componente.includes('logo-target-monitor'), 'filigrana loghi esatti dietro TARGET');

@@ -450,7 +450,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    grigio ai lati e bianco pieno al centro. Torna ad Home e
    contatti non usano questa classe e restano invariati. */
 .pagina-login .testo-sfumato-info{display:block!important;width:fit-content!important;max-width:100%!important;margin-inline:auto!important;background-image: var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
-.home-trasparente .riquadro-home:first-child .didascalia-programmazioni,.home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#D8D8D8!important}
+.home-trasparente .riquadro-home:first-child .didascalia-programmazioni,.home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#fff!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .contenuto-alimentazione{background-image:var(--gradiente-argento)}
 .home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background-image:var(--gradiente-argento);color:#000!important;border:2px solid #4d0000}
 .home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
