@@ -3,17 +3,24 @@
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { ALIMENTI } from '../lib/alimenti.js';
+import { ALIMENTI_AGGIUNTI } from '../lib/alimenti-aggiunti.js';
+
+// Le 330 voci storiche ricontrollate il 2026-12-23 restano le
+// prime; le aggiunte base/marca del 2026-12-24 sono in coda e
+// hanno il loro test (test-alimenti-aggiunti-marche.mjs).
+const STORICI = ALIMENTI.slice(0, 330);
 import { ALIMENTI_CREA_MAPPATI } from '../lib/alimenti-crea-mappati.js';
 import { OVERRIDE_VINCENZO } from '../lib/alimenti-crea.js';
 
-assert.equal(ALIMENTI.length, 330, '330 alimenti');
+assert.equal(STORICI.length, 330, '330 alimenti storici');
+assert.equal(ALIMENTI.length, 330 + ALIMENTI_AGGIUNTI.length, 'totale con aggiunte');
 const nomi = ALIMENTI.map((a) => a.nome.toLowerCase());
-assert.equal(new Set(nomi).size, 330, 'nomi univoci, nessun doppione');
+assert.equal(new Set(nomi).size, ALIMENTI.length, 'nomi univoci, nessun doppione');
 assert.equal(Object.keys(ALIMENTI_CREA_MAPPATI).length, 189, '189 chiavi CREA');
 assert.equal(OVERRIDE_VINCENZO.length, 4, '4 override Vincenzo');
 
 const fonti = {};
-for (const a of ALIMENTI) fonti[a.fonte] = (fonti[a.fonte] || 0) + 1;
+for (const a of STORICI) fonti[a.fonte] = (fonti[a.fonte] || 0) + 1;
 // Mozzarella di bufala è mappata CREA ma vince l'override:
 // 188 CREA effettive, non 189.
 assert.deepEqual(fonti, { CREA: 188, 'Database Vincenzo': 138, 'Override Vincenzo': 4 });
@@ -34,7 +41,7 @@ assert.deepEqual(stati, {
   preserva_commerciale: 44, override: 4,
 });
 
-// Nessun valore impossibile in nessuna delle 330 voci.
+// Nessun valore impossibile in nessuna voce.
 for (const a of ALIMENTI) {
   for (const k of ['kcal', 'c', 'p', 'g']) {
     assert.ok(Number.isFinite(a[k]) && a[k] >= 0, `${a.nome} ${k} valido`);
@@ -167,9 +174,12 @@ assert.equal(limitiAlimento(extra('Cioccolato al latte')).categoria, 'cioccolato
 assert.equal(limitiAlimento(extra('Fiocchi di mais')).categoria, 'carboBase');
 // Ricerca senza falsi positivi da sottostringa.
 import { cercaAlimenti } from '../lib/alimenti.js';
-assert.equal(cercaAlimenti('cola', ALIMENTI)[0].alimento.nome, 'Coca-Cola');
+// Dal 2026-12-24 esiste la base Cola zero: cercando "cola"
+// viene prima la base, poi la marca Coca-Cola.
+assert.equal(cercaAlimenti('cola', ALIMENTI)[0].alimento.nome, 'Cola zero');
+assert.equal(cercaAlimenti('coca-cola', ALIMENTI)[0].alimento.nome, 'Coca-Cola');
 assert.equal(cercaAlimenti('chia', ALIMENTI)[0].alimento.nome, 'Semi di chia');
 assert.equal(cercaAlimenti('olio', ALIMENTI)[0].alimento.nome, 'Olio EVO');
 assert.ok(cercaAlimenti('proteine', ALIMENTI).some((r) => r.alimento.nome === 'Caseina in polvere'));
 
-console.log('test-audit-alimenti-330: OK (330 voci, ricontrollo completo)');
+console.log(`test-audit-alimenti-330: OK (330 voci storiche + ${ALIMENTI_AGGIUNTI.length} aggiunte = ${ALIMENTI.length})`);
