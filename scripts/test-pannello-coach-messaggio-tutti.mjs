@@ -59,6 +59,6 @@ assert.ok(pannello.includes("mostraAvviso(`Messaggio consegnato a tutti"));
 assert.ok(pannello.includes('<PallinoStato stato="scaduto" titolo="Messaggio non ricevuto" />'));
 assert.ok(pannello.includes('setTimeout(() => setNonRicevutoMessaggioTutti([]), 60000)'));
 
-assert.ok(pannello.includes("color: '#000' }}>COACH</h1>"), 'testo COACH nero');
+assert.ok(pannello.includes("backgroundImage: 'var(--gradiente-testo)'") && pannello.includes('>COACH</h1>'), 'testo COACH grigio sfumato centro sistema');
 
 console.log('test-pannello-coach-messaggio-tutti ok');
