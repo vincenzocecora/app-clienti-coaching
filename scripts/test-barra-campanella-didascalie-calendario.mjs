@@ -26,7 +26,7 @@ assert.ok(!home.includes('contornoPieno'), 'HOME cliente campanella invariata');
 assert.ok(campanella.includes("border: contornoPieno ? '1px solid #fff' : '1px solid rgba(255,255,255,.5)'"), 'unica regola bordo campanella');
 
 // Didascalie: bianche, 12, niente ingrandimento automatico.
-assert.ok(css.includes('.didascalia-programmazioni *') && css.includes('.didascalia-alimentazione *{color:#fff!important;font-size:12px;-webkit-text-size-adjust:none;text-size-adjust:none}'), 'didascalie dimensione di prima bloccata anche testo interno');
+assert.ok(css.includes('.didascalia-programmazioni *') && css.includes('.didascalia-alimentazione *{color:#fff!important;font-size:12px!important;line-height:1.35!important;-webkit-text-size-adjust:none!important;text-size-adjust:none!important}'), 'didascalie dimensione di prima bloccata anche testo interno');
 
 // Calendario e promemoria fissati sotto barra COACH, scorrimento interno.
 assert.ok(pannello.includes('<Tendina aperto={calendarioAperto} className="tendina-barra-coach-fissa"><div className="tendina-barra-coach-contenuto">'), 'calendario fissato');
