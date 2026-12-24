@@ -34,13 +34,13 @@ assert.ok(didascaliaHome.includes('fontSize: 12') && didascaliaHome.includes("co
 assert.ok(!css.includes('didascalia-programmazioni') && !css.includes('didascalia-alimentazione'), 'vecchia regola CSS didascalie eliminata');
 assert.ok(sw.includes("const VERSIONE = 'v12';"), 'cache service worker rinnovata v12');
 
-// Calendario e promemoria fissati in alto (barra COACH scorre via
-// con la pagina come tutte le barre), scorrimento interno.
+// Calendario e promemoria fissati subito sotto la barra COACH
+// ancorata alla barra di stato, scorrimento interno.
 assert.ok(pannello.includes('<Tendina aperto={calendarioAperto} className="tendina-barra-coach-fissa"><div className="tendina-barra-coach-contenuto">'), 'calendario fissato');
 assert.ok(pannello.includes('<Tendina aperto={promemoriaPesoAperto} className="tendina-barra-coach-fissa"><div className="tendina-barra-coach-contenuto">'), 'promemoria fissato');
-assert.ok(css.includes('.tendina-barra-coach-fissa{position:sticky;top:env(safe-area-inset-top);z-index:55;'), 'sticky in alto alla safe-area');
-assert.ok(css.includes('.tendina-barra-coach-contenuto{max-height:calc(100dvh - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;'), 'scorrimento interno riquadro fissato');
-assert.ok(css.includes('.tendina-barra-coach-fissa { transform: translateY(var(--spostamento-barre-tastiera, 0px)); }'), 'riquadro fissato segue la tastiera');
+assert.ok(css.includes('.tendina-barra-coach-fissa{position:sticky;top:calc(env(safe-area-inset-top) + 50px + var(--spostamento-barre-tastiera, 0px));z-index:55;'), 'sticky sotto la barra COACH ancorata');
+assert.ok(css.includes('.tendina-barra-coach-contenuto{max-height:calc(100dvh - env(safe-area-inset-top) - 50px);overflow-y:auto;overscroll-behavior:contain;'), 'scorrimento interno riquadro fissato');
+assert.equal(css.includes('transform: translateY(var(--spostamento-barre-tastiera'), false, 'tastiera nel top, niente transform sulle barre');
 assert.ok(tendina.includes('className') && tendina.includes('tendina-griglia'), 'Tendina unica con classe aggiuntiva');
 
 console.log('test-barra-campanella-didascalie-calendario: OK');
