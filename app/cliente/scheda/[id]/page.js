@@ -59,6 +59,51 @@ export default function SchedaCliente() {
   const feedbackDaNotificareRef = useRef([]);
   // Sezione aperta: null = menu della scheda, altrimenti 'dati' | 'macro' | 'allenamento'.
   const [sezione, setSezione] = useState(null);
+  const fasciaCheckRef = useRef(null);
+  // Fondo bordeaux continuo da PROSSIMO CHECK ai contatti: la
+  // posizione iniziale dello strato fisso è misurata sulla fascia
+  // reale e aggiornata a scorrimento/ridimensionamento. Una sola
+  // misura per telefono e PC, senza CSS Anchor Positioning (non
+  // supportato da tutti i browser PC: lì la fascia restava bianca
+  // e DATA/ORA illeggibili). Grafica e proporzioni invariate.
+  useLayoutEffect(() => {
+    const fascia = fasciaCheckRef.current;
+    if (!fascia) {
+      document.documentElement.style.removeProperty('--inizio-fascia-check-contatti');
+      return undefined;
+    }
+    let fotogramma = 0;
+    let ultimoValore = '';
+    const aggiorna = () => {
+      fotogramma = 0;
+      const valore = `${Math.round(fascia.getBoundingClientRect().top * 100) / 100}px`;
+      if (valore === ultimoValore) return;
+      ultimoValore = valore;
+      document.documentElement.style.setProperty('--inizio-fascia-check-contatti', valore);
+    };
+    const programma = () => {
+      if (!fotogramma) fotogramma = requestAnimationFrame(aggiorna);
+    };
+    aggiorna();
+    const opzioni = { passive: true };
+    window.addEventListener('scroll', programma, opzioni);
+    window.addEventListener('resize', programma, opzioni);
+    window.visualViewport?.addEventListener('resize', programma, opzioni);
+    window.visualViewport?.addEventListener('scroll', programma, opzioni);
+    const osservatore = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(programma) : null;
+    osservatore?.observe(fascia);
+    const menu = fascia.closest('.menu-cliente');
+    if (menu) osservatore?.observe(menu);
+    return () => {
+      if (fotogramma) cancelAnimationFrame(fotogramma);
+      window.removeEventListener('scroll', programma, opzioni);
+      window.removeEventListener('resize', programma, opzioni);
+      window.visualViewport?.removeEventListener('resize', programma, opzioni);
+      window.visualViewport?.removeEventListener('scroll', programma, opzioni);
+      osservatore?.disconnect();
+      document.documentElement.style.removeProperty('--inizio-fascia-check-contatti');
+    };
+  }, [sezione, dati]);
   // La sezione aperta sta anche nell'indirizzo (?sezione=...), così
   // ricaricando la pagina si resta nella sezione aperta.
   const apriSezione = (nome) => {
@@ -546,8 +591,7 @@ export default function SchedaCliente() {
   }
 
   // Menu della scheda: titolo sopra il nome, triangolo Dati/Macro/Allenamento.
-  const fasciaMenu = { width: '100vw', marginLeft: 'calc(50% - 50vw)' };
-  const separatoreMenu = <div aria-hidden="true" style={{ height: 10, background: 'linear-gradient(90deg,#D8D8D8 0%,#ffffff 50%,#D8D8D8 100%)', ...fasciaMenu }} />;
+  const separatoreMenu = <div aria-hidden="true" className="fascia-menu" style={{ height: 10, background: 'linear-gradient(90deg,#D8D8D8 0%,#ffffff 50%,#D8D8D8 100%)' }} />;
   const testoBiancoSfumato = { display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', backgroundImage: 'var(--gradiente-testo)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
   const tastiMenu = [
     { sezione: 'dati', testo: 'Dati', icona: <IconaGrafico /> },
@@ -572,7 +616,7 @@ export default function SchedaCliente() {
           <PulsanteRefresh variante="menu" />
         </div>
         {separatoreMenu}
-        <div style={{ background: GRADIENTE_BORDEAUX, ...fasciaMenu, padding: '14px 12px 12px', boxSizing: 'border-box' }}>
+        <div className="fascia-menu" style={{ background: GRADIENTE_BORDEAUX, padding: '14px 12px 12px', boxSizing: 'border-box' }}>
           <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.replace('/info')} style={{ width: '100%', textAlign: 'center', lineHeight: 1.08, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}>
             <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: 0.5, ...testoBiancoSfumato }}>VINCENZO CECORA</div>
             <div className="ruolo-app-coaching-menu" style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, ...testoBiancoSfumato }}>APP COACHING</div>
@@ -592,7 +636,7 @@ export default function SchedaCliente() {
         </div>
         <div style={{ marginTop: 16 }}>
           {separatoreMenu}
-          <div className="fascia-check-contatti" style={{ ...fasciaMenu, minHeight: 112, padding: '16px 12px 34px', boxSizing: 'border-box' }}>
+          <div ref={fasciaCheckRef} className="fascia-check-contatti fascia-menu" style={{ minHeight: 112, padding: '16px 12px 34px', boxSizing: 'border-box' }}>
             {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato }}>PROSSIMO CHECK</div>
