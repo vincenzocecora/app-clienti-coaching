@@ -9,30 +9,59 @@ import { useEffect } from 'react';
 // questa variabile, così restano visibili anche con la
 // tastiera aperta. Tastiera chiusa: spostamento zero.
 //
-// Aggiornamento immediato a ogni evento, senza
-// requestAnimationFrame: durante l'animazione della tastiera
-// gli eventi arrivano in sequenza e rimandare la misura al
-// frame successivo (annullando quella precedente) lasciava la
-// barra indietro rispetto alla viewport, con salto/flash in
-// tutte le sezioni. Stesso valore: nessuna riscrittura.
+// Solo correzione flash: iOS consegna offsetTop a scatti
+// durante l'animazione della tastiera; applicarlo di colpo al
+// top sticky faceva saltare la barra lasciando un vuoto
+// bordeaux sopra. Qui il valore mostrato insegue quello vero
+// in modo continuo, fotogramma per fotogramma (costante di
+// tempo 70 ms, assestamento circa 250 ms come la scala
+// movimenti), così la barra segue l'animazione della tastiera
+// senza salti in nessuna sezione. Ancoraggio, grafica e
+// posizione finale invariati.
 export default function BarreSempreVisibili() {
   useEffect(() => {
     const viewport = window.visualViewport;
     if (!viewport) return undefined;
+    let obiettivo = Math.max(0, viewport.offsetTop || 0);
+    let mostrato = obiettivo;
     let ultimoValore = null;
-    const aggiorna = () => {
-      const valore = `${Math.max(0, viewport.offsetTop || 0)}px`;
+    let fotogramma = 0;
+    let ultimoIstante = 0;
+    const applica = () => {
+      const valore = `${Math.round(mostrato * 100) / 100}px`;
       if (valore === ultimoValore) return;
       ultimoValore = valore;
       document.documentElement.style.setProperty('--spostamento-barre-tastiera', valore);
     };
+    const passo = (istante) => {
+      fotogramma = 0;
+      const dt = Math.min(50, Math.max(0, istante - ultimoIstante));
+      ultimoIstante = istante;
+      const distanza = obiettivo - mostrato;
+      if (Math.abs(distanza) < 0.5) {
+        mostrato = obiettivo;
+        applica();
+        return;
+      }
+      mostrato += distanza * (1 - Math.exp(-dt / 70));
+      applica();
+      fotogramma = requestAnimationFrame(passo);
+    };
+    const aggiorna = () => {
+      obiettivo = Math.max(0, viewport.offsetTop || 0);
+      if (!fotogramma) {
+        ultimoIstante = performance.now();
+        fotogramma = requestAnimationFrame(passo);
+      }
+    };
     const opzioni = { passive: true };
-    aggiorna();
+    applica();
     viewport.addEventListener('resize', aggiorna, opzioni);
     viewport.addEventListener('scroll', aggiorna, opzioni);
     window.addEventListener('focusin', aggiorna, opzioni);
     window.addEventListener('focusout', aggiorna, opzioni);
     return () => {
+      if (fotogramma) cancelAnimationFrame(fotogramma);
       viewport.removeEventListener('resize', aggiorna, opzioni);
       viewport.removeEventListener('scroll', aggiorna, opzioni);
       window.removeEventListener('focusin', aggiorna, opzioni);
