@@ -21,6 +21,7 @@ assert.equal((alimentazione.match(/data-barra-superiore="1"/g)||[]).length,2,'ba
 assert.equal(css.includes('data-elemento-fisso'),false,'TOTALE GIORNATA fuori dal sistema tastiera');
 const generatore=leggi('components/GeneratoreUnico.js');
 assert.equal(generatore.includes('data-elemento-fisso'),false,'TOTALE GIORNATA senza marcatore tastiera');
-assert.ok(generatore.includes('<BoxTotali\n        style={{\n          marginBottom: 8,'),'TOTALE GIORNATA senza ancora sticky');
-assert.equal(generatore.includes("position: 'sticky'"),false,'TOTALE GIORNATA scorre con la pagina');
+assert.ok(generatore.includes('<BoxTotali\n        className="totale-giornata-fisso"'),'TOTALE GIORNATA ancorato sotto la barra');
+assert.ok(css.includes('.totale-giornata-fisso { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px) + 62px); z-index: 55; }'),'TOTALE segue la barra anche con tastiera');
+assert.equal(generatore.includes("position: 'sticky'"),false,'ancora TOTALE solo nella regola CSS unica');
 console.log('nome-data barre tastiera ok');
