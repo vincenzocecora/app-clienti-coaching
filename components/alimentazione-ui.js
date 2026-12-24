@@ -631,6 +631,7 @@ export function OverlayPagina({ ariaLabel, onIndietro, clienteNome, dataScheda, 
     >
       <div
         data-barra-superiore="1"
+        data-barra-tastiera="1"
         style={{
           background: GRADIENTE_BORDEAUX_VERTICALE,
           backgroundColor: BORDEAUX,

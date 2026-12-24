@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 // Apertura tastiera: barre superiori e ricerca cliente restano
 // sempre visibili. iOS sposta la viewport visiva (offsetTop)
 // senza spostare gli sticky: la stessa misura viene applicata
-// come traslazione alle sole barre marcate e alla ricerca cliente,
+// come traslazione alle sole barre marcate data-barra-tastiera e alla ricerca cliente,
 // pagina e scorrimento restano come sono. Tastiera chiusa:
 // spostamento zero, nessun effetto.
 export default function BarreSempreVisibili() {

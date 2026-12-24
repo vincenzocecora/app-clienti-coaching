@@ -39,7 +39,7 @@ assert.ok(pannello.includes('<Tendina aperto={calendarioAperto} className="tendi
 assert.ok(pannello.includes('<Tendina aperto={promemoriaPesoAperto} className="tendina-barra-coach-fissa"><div className="tendina-barra-coach-contenuto">'), 'promemoria fissato');
 assert.ok(css.includes('.tendina-barra-coach-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));z-index:55;'), 'sticky sotto barra COACH');
 assert.ok(css.includes('.tendina-barra-coach-contenuto{max-height:calc(100dvh - 50px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;'), 'scorrimento interno riquadro fissato');
-assert.ok(css.includes('[data-barra-superiore="1"], .ricerca-cliente-fissa, .tendina-barra-coach-fissa { transform: translateY(var(--spostamento-barre-tastiera, 0px)); }'), 'segue barra con tastiera');
+assert.ok(css.includes('[data-barra-tastiera="1"], .ricerca-cliente-fissa, .tendina-barra-coach-fissa { transform: translateY(var(--spostamento-barre-tastiera, 0px)); }'), 'segue barra con tastiera');
 assert.ok(tendina.includes('className') && tendina.includes('tendina-griglia'), 'Tendina unica con classe aggiuntiva');
 
 console.log('test-barra-campanella-didascalie-calendario: OK');

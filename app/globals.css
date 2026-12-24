@@ -185,8 +185,8 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    serve overflow-x: clip (non crea un contenitore di scorrimento), con hidden
    solo come ripiego per i browser vecchi. */
 .barra-fissa { position: sticky; top: env(safe-area-inset-top); z-index: 55; background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
-/* Tastiera aperta: barre superiori e ricerca cliente restano sempre visibili (spostamento viewport visiva, vedi BarreSempreVisibili). TOTALE GIORNATA escluso: posizionamento originale. */
-[data-barra-superiore="1"], .ricerca-cliente-fissa, .tendina-barra-coach-fissa { transform: translateY(var(--spostamento-barre-tastiera, 0px)); }
+/* Tastiera aperta: sole barre marcate data-barra-tastiera e ricerca cliente restano sempre visibili (spostamento viewport visiva, vedi BarreSempreVisibili). Barra Alimentazione e TOTALE GIORNATA esclusi: impostazione iniziale, scorrono con la pagina. */
+[data-barra-tastiera="1"], .ricerca-cliente-fissa, .tendina-barra-coach-fissa { transform: translateY(var(--spostamento-barre-tastiera, 0px)); }
 .btn { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.

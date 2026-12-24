@@ -801,9 +801,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
       <BoxTotali
         style={{
-          position: 'sticky',
-          top: 50,
-          zIndex: 4,
           marginBottom: 8,
           background: GRADIENTE,
           color: '#fff',
