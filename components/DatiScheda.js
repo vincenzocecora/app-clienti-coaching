@@ -10,6 +10,7 @@ import {
   jacksonPollock, massaMagraBIA,
 } from '../lib/scheda';
 import { formattaNumero, formattaNumeroEsatto } from '../lib/numeri-non-negativi';
+import TestoScorrevole from './TestoScorrevole';
 
 export const presente = (v) => v !== null && v !== undefined && String(v).trim() !== '';
 export const sessoLettera = (sesso) => (sesso === 'Donna' || sesso === 'F' ? 'F' : sesso === 'Uomo' || sesso === 'M' ? 'M' : '—');
@@ -42,7 +43,7 @@ export function CampoDatiCliente({ etichetta, valore, unita, interaRiga = false 
 // Riquadro bordeaux unico editor/cliente/pop-up D: Massa magra % in
 // alto (solo quel numero più grande), masse kg al centro, B.M.I.
 // automatico affiancato alla Somma 7 pliche, B.M.I.-range piccolo
-// in massimo due righe fisse (nel pop-up D il range non si ripete).
+// su unico rigo scorrevole TestoScorrevole (nel pop-up D non si ripete).
 // Basi dei caratteri in linea a ogni grandezza (align-items baseline).
 export function RiquadroPlicometria({ jp, bmi, conRange = true }) {
   if (!jp) return null;
@@ -68,10 +69,7 @@ export function RiquadroPlicometria({ jp, bmi, conRange = true }) {
         <span>Somma 7 pliche: <strong>{formattaNumero(jp.somma, 1, 1)}</strong> <span className="unita-riquadro">mm</span></span>
       </div>
       {conRange && bmi != null && (
-        <div className="bmi-range">
-          <div>B.M.I.-range: &lt;18,5 sottopeso · 18,5–24,9 normopeso · 25,0–29,9 sovrappeso</div>
-          <div>30,0–34,9 obesità I · 35,0–39,9 obesità II · ≥40,0 obesità III</div>
-        </div>
+        <TestoScorrevole className="bmi-range">B.M.I.-range: &lt;18,5 sottopeso · 18,5–24,9 normopeso · 25,0–29,9 sovrappeso · 30,0–34,9 obesità I · 35,0–39,9 obesità II · ≥40,0 obesità III</TestoScorrevole>
       )}
     </div>
   );

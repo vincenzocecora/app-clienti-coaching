@@ -165,7 +165,9 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
       )}
 
       {mostra(2) && (
-        <NoteGenerali titolo="Feedback su macro e kcal" conFame note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={onFeedbackMacro} onElimina={onEliminaFeedbackMacro} />
+        <div className="no-stampa">
+          <NoteGenerali titolo="Feedback su macro e kcal" conFame note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={onFeedbackMacro} onElimina={onEliminaFeedbackMacro} />
+        </div>
       )}
       {mostra(2) && tastoUndo('M', 'macro', 'MACRO & INTEGRAZIONE DELLA PROGRAMMAZIONE PRECEDENTE.', contenutoMacroPrecedenti())}
 

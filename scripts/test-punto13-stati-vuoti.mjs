@@ -36,7 +36,7 @@ const attesi = {
     '<StatoVuoto>Nessun macro feedback.</StatoVuoto>',
   ],
   'app/cliente/page.js': [
-    '<StatoVuoto>Nessun peso registrato ancora. Invia il primo peso qui sopra.</StatoVuoto>',
+    'messaggioVuoto="Nessun peso registrato ancora. Invia il primo peso qui sopra."',
     '<StatoVuoto>Nessuna scheda ancora: il coach la preparerà per te.</StatoVuoto>',
   ],
   'components/CalendarioCoach.js': [
@@ -68,6 +68,9 @@ const attesi = {
   ],
   'components/SchedaEditor.js': [
     '<StatoVuoto>Nessuna tecnica selezionata negli esercizi.</StatoVuoto>',
+  ],
+  'components/AndamentoPeso.js': [
+    '<StatoVuoto>{messaggioVuoto || \'Nessun peso registrato ancora.\'}</StatoVuoto>',
   ],
   'components/ChatUnica.js': [
     '<StatoVuoto>Nessun messaggio.</StatoVuoto>',

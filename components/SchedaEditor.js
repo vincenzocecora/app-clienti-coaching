@@ -8,6 +8,7 @@ import {
 import { RiquadroPlicometria, valoreDatiPulito } from './DatiScheda';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
+import { TendinaAndamentoPeso } from './AndamentoPeso';
 import { ConfermaEliminaCentrale, ConfermaEliminaRiga } from './ConfermaEliminazione';
 import SelezioneSettimana from './SelezioneSettimana';
 import { useEffect, useRef, useState } from 'react';
@@ -83,7 +84,7 @@ function CampoDataSwipe({ value, onChange, style }) {
 // Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
 // `programmiCopiati` è il programma copiato da un'altra scheda (solo sezione 6),
 // mostrato come appunto: i tasti Copia/Incolla stanno a fondo pagina.
-export default function SchedaEditor({ dati, onChange, programmiCopiati, programmiPrecedenti, onEliminaProgrammazione }) {
+export default function SchedaEditor({ dati, onChange, programmiCopiati, programmiPrecedenti, onEliminaProgrammazione, pesiCliente }) {
   const lettere = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const [settimane, setSettimane] = useState({});
   const [precedenteAperto, setPrecedenteAperto] = useState(null);
@@ -352,7 +353,10 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         <h2>Note</h2>
         <div className="corpo">
           <textarea className="note-macro-editor" value={dati.noteMacro || ''} onChange={(e) => set({ noteMacro: e.target.value })} placeholder="Scrivi qui le note sui macro…" rows={3} style={{ width: '100%' }} />
-          <NoteGenerali compatta titolo="Feedback su macro e kcal" conFame recentiInAlto note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={(testo, settimana) => set({ feedbackMacro: [...(dati.feedbackMacro || []), { settimana, testo, dataOra: new Date().toISOString() }] })} onElimina={(i) => set({ feedbackMacro: (dati.feedbackMacro || []).filter((_, j) => j !== i) })} />
+          <div className="no-stampa">
+            <NoteGenerali compatta titolo="Feedback su macro e kcal" conFame recentiInAlto note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={(testo, settimana) => set({ feedbackMacro: [...(dati.feedbackMacro || []), { settimana, testo, dataOra: new Date().toISOString() }] })} onElimina={(i) => set({ feedbackMacro: (dati.feedbackMacro || []).filter((_, j) => j !== i) })} />
+          </div>
+          <TendinaAndamentoPeso pesi={pesiCliente} />
         </div>
       </section>
 

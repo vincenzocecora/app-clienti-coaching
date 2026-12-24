@@ -24,6 +24,7 @@ import { mostraAvviso, mostraAvvisoOfflineUnaVolta, mostraErrore, riarmaAvvisoOf
 import { traduciErrore } from '../../../../lib/errori';
 import { CaricamentoPagina, testoTastoInAzione } from '../../../../components/Caricamento';
 import { RITARDO_AUTOSAVE_MS } from '../../../../lib/salvataggio-automatico';
+import { caricaTutteLeRighe } from '../../../../lib/paginazione-supabase';
 
 export default function EditorScheda() {
   const params = useParams();
@@ -57,6 +58,7 @@ export default function EditorScheda() {
   const CHIAVE_COPIA = 'app-clienti-coaching-programma-copiato';
   const [programmiCopiati, setProgrammiCopiati] = useState(null);
   const [programmiPrecedenti, setProgrammiPrecedenti] = useState(null);
+  const [pesiCliente, setPesiCliente] = useState([]);
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(CHIAVE_COPIA);
@@ -121,6 +123,21 @@ export default function EditorScheda() {
       checkBaseRef.current = JSON.stringify({ data: data.dati?.prossimoCheck?.data || '', ora: data.dati?.prossimoCheck?.ora || '' });
       macroBaseRef.current = { kcal: data.dati?.kcal, storicoTargetMacro: data.dati?.storicoTargetMacro };
       setDati(data.dati || nuovaSchedaVuota());
+      // Storico andamento peso del cliente per la tendina editor
+      // sotto il feedback macro (sola lettura, fuori dal PDF):
+      // stessa fonte checks della pagina cliente e dei Pesi
+      // inviati nel pannello; offline vale la cache dettaglio.
+      try {
+        let checksPeso = [];
+        if (data.cliente_id) {
+          const r = await caricaTutteLeRighe(() => supabase.from('checks').select('peso, created_at').eq('cliente_id', data.cliente_id).not('peso', 'is', null).order('created_at', { ascending: true }).order('id', { ascending: true }));
+          if (!r.error && Array.isArray(r.data)) checksPeso = r.data;
+        }
+        if (!checksPeso.length && data.cliente_id) {
+          checksPeso = (leggiCache(`coach-dettaglio:${user.id}:${data.cliente_id}`)?.checks || []).filter((k) => k.peso != null);
+        }
+        setPesiCliente(checksPeso.map((k) => ({ data: k.created_at, peso: Number(k.peso) })).filter((k) => Number.isFinite(k.peso)));
+      } catch { /* storico peso non disponibile: tendina vuota */ }
       // Programmazione precedente dello stesso cliente (per il tasto
       // Programma A/B/C ↩ in editor): ultima scheda non cestinata
       // prima di questa, per data programmazione e creazione.
@@ -458,15 +475,16 @@ export default function EditorScheda() {
 
   return (
     <div>
-      <div className="no-stampa barra-fissa barra-editor" data-barra-superiore="1" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button className="btn btn-salva-invariato" onClick={salva}>Salva</button>
-        <button className="btn secondario" onClick={annullaUltima} disabled={storia.length === 0} title="Annulla operazione" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
-        <PulsanteRefresh variante="editor" />
+      <div className="no-stampa barra-fissa barra-editor" data-barra-superiore="1" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'nowrap', alignItems: 'center' }}>
         <TastoIndietro variante="editor" onClick={tornaAlPannello} />
-        <button className="btn secondario" onClick={() => window.print()}>exp</button>
+        <button className="btn btn-salva-invariato" onClick={salva}>Salva</button>
+        <div style={{ display: 'flex', gap: 8, marginLeft: 'auto', alignItems: 'center' }}>
+          <PulsanteRefresh variante="editor" />
+          <button className="btn secondario" onClick={annullaUltima} disabled={storia.length === 0} title="Annulla operazione" aria-label="Annulla operazione" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+        </div>
       </div>
       <div className="no-stampa">
-        <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} programmiPrecedenti={programmiPrecedenti} onEliminaProgrammazione={() => setConfermaEliminaProgrammazione(true)} />
+        <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} programmiPrecedenti={programmiPrecedenti} pesiCliente={pesiCliente} onEliminaProgrammazione={() => setConfermaEliminaProgrammazione(true)} />
       </div>
       <div style={{ marginTop: 16, position: 'relative' }}>
         <FiligranaLogo />
@@ -487,6 +505,7 @@ export default function EditorScheda() {
       <div className="no-stampa" style={{ display: 'flex', gap: 8, marginTop: 24, flexWrap: 'wrap', alignItems: 'center' }}>
         <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0, height: 32, minHeight: 32, padding: '0 8px', fontSize: 12 }} onClick={copiaProgrammi} aria-label="Copia programma" title="Copia programma">Copia</button>
         <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0, height: 32, minHeight: 32, padding: '0 8px', fontSize: 12 }} onClick={incollaProgrammi} disabled={!programmiCopiati} aria-label="Incolla programma" title={programmiCopiati ? `Incolla i programmi ${(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')}` : 'Prima copia un programma da un\'altra scheda'}>Incolla</button>
+        <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0, height: 32, minHeight: 32, padding: '0 8px', fontSize: 12, whiteSpace: 'nowrap' }} onClick={() => window.print()} aria-label="Esporta PDF" title="Esporta PDF">Esporta PDF</button>
         <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0, height: 32, minHeight: 32, padding: '0 8px', fontSize: 12 }} onClick={apriPopUpInvia} disabled={popUpInvia?.fase === 'invio'} aria-label="Invia notifica nuova programmazione al cliente" title="Invia notifica nuova programmazione al cliente">Invia</button>
         {programmiCopiati && <span className="etichetta" style={{ flexBasis: '100%' }}>Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi)</span>}
       </div>

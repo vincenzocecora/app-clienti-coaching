@@ -83,8 +83,8 @@ assert.equal(contenutoNotificaCoach({ tipo: 'peso', nomeCliente: 'Mario', peso: 
 const coach = leggi('app/coach/page.js');
 assert.ok(coach.includes('Peso: {formattaNumero(k.peso, 1)} kg'));
 assert.ok(coach.includes('Peso aggiornato: ${formattaNumero(k.peso, 1)} kg'));
-const cliente = leggi('app/cliente/page.js');
-assert.ok(cliente.includes('{formattaNumero(p.peso, 1)} kg'));
+const andamentoPeso = leggi('components/AndamentoPeso.js');
+assert.ok(andamentoPeso.includes('{formattaNumero(p.peso, 1)} kg'));
 const calcolatrice = leggi('components/GeneratoreUnico.js');
 assert.ok(calcolatrice.includes('value={testoCampoNumero(alimento.grammi)}'));
 assert.ok(calcolatrice.includes('testoValoriAlimento(a)'));
@@ -110,7 +110,7 @@ for (const dir of ['app', 'components', 'lib']) {
   for (const percorso of fileJs(dir)) {
     const testo = leggi(percorso);
     assert.ok(!testo.includes("toLocaleString('it-IT'"), `${percorso}: niente toLocaleString locale`);
-    if (percorso !== 'app/cliente/page.js') {
+    if (percorso !== 'components/AndamentoPeso.js') {
       assert.ok(!/\.toFixed\(1\)/.test(testo), `${percorso}: niente toFixed(1) a schermo`);
     }
     assert.ok(!/K\$\{a\.kcal\}/.test(testo), `${percorso}: niente valori alimento grezzi`);

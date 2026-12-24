@@ -15,8 +15,8 @@ import Link from 'next/link';
 //            livello indietro, testo unico.
 //   menu   — MENÙ scheda: «← TORNA AD HOME», destinazione
 //            HOME vera, grafica approvata invariata.
-//   editor — editor coach e scheda nel Cestino: «← Torna al
-//            pannello», stessa grafica in entrambe.
+//   editor — editor coach e scheda nel Cestino: semplice «<»
+//            quadrato, destinazione nel nome accessibile.
 //   slide  — slide INFO Chi sono/Panoramica APP: simbolo ‹
 //            approvato con la parola «Indietro» accanto.
 const STILE_BARRA = { background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 };
@@ -39,7 +39,7 @@ export default function TastoIndietro({ variante = 'barra', href, onClick, testo
     return <button type="button" className="btn secondario" style={STILE_MENU} data-indietro="1" onClick={onClick}>← TORNA AD HOME</button>;
   }
   if (variante === 'editor') {
-    return <button type="button" className="btn secondario btn-invertito-coach" data-indietro="1" onClick={onClick}>← Torna al pannello</button>;
+    return <button type="button" className="btn secondario btn-invertito-coach" data-indietro="1" onClick={onClick} aria-label="Torna al pannello" title="Torna al pannello" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 800, lineHeight: 1 }}>&lt;</button>;
   }
   return <button type="button" data-indietro="1" onClick={onClick} style={STILE_BARRA}>‹ Indietro</button>;
 }
