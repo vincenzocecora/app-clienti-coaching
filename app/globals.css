@@ -73,9 +73,9 @@ input, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--bordo
    verticale 2 colonne uguali; larghezze maggiori stessa griglia
    compatta delle altre sezioni (4-5 intermedie, 6 orizzontale).
    Vecchie griglie separate eliminate. */
-.griglia-dati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.griglia-dati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
 @media (min-width: 601px) {
-  .griglia-dati { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 9px; }
+  .griglia-dati { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 5px 9px; }
 }
 .campo-dati, .campo-dati-editor { min-width: 0; }
 .campo-dati-intera-riga { grid-column: 1 / -1; }
@@ -291,7 +291,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    dimensioni e caratteri, basi in linea a ogni grandezza, solo il
    numero Massa grassa più grande. B.M.I.-range scorrevole più
    piccolo dei caratteri della riga B.M.I. (13px etichetta). */
-.risultato-jp { background: var(--gradiente-bordeaux); color: #fff; border-radius: 8px; padding: 9px 11px; margin-top: 11px; font-size: 13px; line-height: 1.45; }
+.risultato-jp { background: var(--gradiente-bordeaux); color: #fff; border-radius: 8px; padding: 9px 11px; margin-top: 6px; font-size: 13px; line-height: 1.45; }
 .risultato-jp strong { font-size: 15px; }
 .risultato-jp .numero-massa-grassa-percentuale { font-size: 20px; }
 .riga-riquadro-plicometria { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; }
@@ -299,7 +299,9 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .bmi-range, .bmi-range * { color: var(--bordo); font-size: 8px; line-height: 1.35; -webkit-text-size-adjust: none; text-size-adjust: none; }
 .bmi-range { margin-top: 4px; }
 .etichetta { font-size: 10px; color: var(--grigio-testo-secondario); }
-.sottotitolo-dati { color: var(--bordeaux); }
+/* Titoli segmento Dati vicini alle voci: margine unico ridotto
+   (prima margine predefinito h3), editor/cliente/pop-up D. */
+.sottotitolo-dati { color: var(--bordeaux); margin: 8px 0 3px; }
 /* Testi delle tecniche d'intensità: stessa dimensione in verticale e in
    orizzontale. Su iPhone Safari ingrandisce da solo il testo quando si
    ruota in landscape: text-size-adjust: 100% lo impedisce. */
