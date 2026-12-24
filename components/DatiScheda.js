@@ -116,9 +116,9 @@ export default function DatiSchedaCliente({ dati, conRange = true, dataRiferimen
               <strong>{presente(an.dataNascita) ? (formattaData(an.dataNascita) || '—') : '—'}</strong>
             </div>
             <CampoDatiCliente etichetta="Età" valore={eta === '' ? '—' : String(eta)} unita="anni" />
+            <CampoDatiCliente etichetta="Sesso" valore={sessoLettera(dati.sesso)} />
             <CampoDatiCliente etichetta="Altezza" valore={valoreDatiPulito(an.altezza)} unita="cm" />
             <CampoDatiCliente etichetta="Peso" valore={valoreDatiPulito(an.peso)} unita="kg" />
-            <CampoDatiCliente etichetta="Sesso" valore={sessoLettera(dati.sesso)} />
           </div>
         </>
       )}

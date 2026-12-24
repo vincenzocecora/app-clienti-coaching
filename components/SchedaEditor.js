@@ -262,8 +262,6 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
               <CampoDataSwipe value={dataValidaOvuota(dati.anagrafica?.dataNascita)} onChange={(e) => setSotto('anagrafica', { dataNascita: dataValidaOvuota(e.target.value) })} />
             </div>
             {campoNumeroDati({ etichetta: 'Età', valore: eta === '' ? '' : String(eta), unita: 'anni', automatica: true })}
-            {campoNumeroDati({ etichetta: 'Altezza', valore: dati.anagrafica?.altezza || '', unita: 'cm', onChange: (v) => setSotto('anagrafica', { altezza: v }) })}
-            {campoNumeroDati({ etichetta: 'Peso', valore: dati.anagrafica?.peso || '', unita: 'kg', onChange: (v) => setSotto('anagrafica', { peso: v }) })}
             <div className="campo-dati-editor">
               <label id="etichetta-sesso-editor">Sesso</label>
               <div className="sesso-pallini-editor" role="radiogroup" aria-labelledby="etichetta-sesso-editor">
@@ -280,6 +278,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                 ))}
               </div>
             </div>
+            {campoNumeroDati({ etichetta: 'Altezza', valore: dati.anagrafica?.altezza || '', unita: 'cm', onChange: (v) => setSotto('anagrafica', { altezza: v }) })}
+            {campoNumeroDati({ etichetta: 'Peso', valore: dati.anagrafica?.peso || '', unita: 'kg', onChange: (v) => setSotto('anagrafica', { peso: v }) })}
           </div>
 
           <h3 className="sottotitolo-dati">PLICOMETRIA</h3>
