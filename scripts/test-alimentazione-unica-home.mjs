@@ -97,9 +97,9 @@ assert.ok(componente.includes('<DidascaliaHome>'), 'sottotitolo Alimentazione un
 assert.ok(!componente.includes('didascalia-alimentazione'), 'vecchio sottotitolo Alimentazione eliminato');
 assert.ok(didascaliaHome.includes('fontSize: 12') && didascaliaHome.includes("colore = '#fff'") && didascaliaHome.includes('color: colore') && didascaliaHome.includes('marginRight: 48') && didascaliaHome.includes("WebkitTextSizeAdjust: 'none'"), 'didascalie carattere piccolo 12 diretto, bianco di base, spazio icona');
 assert.ok(home.includes('Invio del peso corporeo, raccolta dello storico in ordine cronologico e grafico di andamento temporale.'), 'didascalia Andamento peso esatta');
-assert.ok(home.includes('Chat, promemoria e avvisi. I nuovi messaggi saranno mostrati anche a chat chiusa. Visualizza il messaggio in chat, aprendo e richiudendo la tendina, per archiviarli.'), 'didascalia Chat esatta');
+assert.ok(home.includes('Chat, promemoria e avvisi. I nuovi messaggi saranno mostrati anche a chat chiusa. Visualizzali aprendo e richiudendo la tendina per archiviarli.'), 'didascalia Chat esatta');
 assert.equal((home.match(/<DidascaliaHome colore="#555">/g) || []).length, 2, 'Andamento peso e Chat stesso formato, colore #555 card argento');
-assert.ok(!home.includes("Storico dei pesi e grafico dell'andamento") && !home.includes('>Chat, promemoria e avvisi</div>'), 'vecchie didascalie peso e chat eliminate');
+assert.ok(!home.includes("Storico dei pesi e grafico dell'andamento") && !home.includes('>Chat, promemoria e avvisi</div>') && !home.includes('Visualizza il messaggio in chat'), 'vecchie didascalie peso e chat eliminate');
 assert.ok(testoScorrevole.includes("fontSize: 'inherit'") && testoScorrevole.includes("WebkitTextSizeAdjust: 'none'"), 'testo interno eredita 12 senza ingrandimento iOS');
 assert.ok(!componente.includes('Generatore e Calcolatrice unici, fuori dalle programmazioni'), 'vecchia didascalia Alimentazione rimossa');
 assert.ok(!componente.includes('Generatore per i macronutrienti attuali') && !componente.includes('consigli alimentare e'), 'vecchia didascalia Alimentazione rimossa');
