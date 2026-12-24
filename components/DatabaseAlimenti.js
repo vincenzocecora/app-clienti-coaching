@@ -5,6 +5,7 @@ import { pulisciNumeroNonNegativo, testoCampoNumero } from '../lib/numeri-non-ne
 import { ALIMENTI, cercaAlimenti } from '../lib/alimenti';
 import { arricchisciAlimento, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import {
+  BORDEAUX,
   BORDO_PASTO,
   BtnAzione,
   CampoAlimentazione,
@@ -28,7 +29,7 @@ import {
 } from '../lib/alimenti-personalizzati';
 
 
-function ValoriDatabase({ alimento, creato, onModifica, onElimina }) {
+function ValoriDatabase({ alimento, creato, aperto, onToggle, onModifica, onElimina }) {
   const a = arricchisciAlimento(alimento);
   const kcalMacro = (parseFloat(a.c) || 0) * 4 + (parseFloat(a.p) || 0) * 4 + (parseFloat(a.g) || 0) * 9;
   const righe = [
@@ -48,25 +49,39 @@ function ValoriDatabase({ alimento, creato, onModifica, onElimina }) {
       : '—'],
   ];
   return (
-    <div style={{ border: `2px solid ${BORDO_PASTO}`, borderRadius: 8, background: 'rgba(255,255,255,.55)', marginBottom: 8, overflow: 'hidden', contentVisibility: 'auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, ...stileFondoAlimento, color: '#000', padding: '6px 10px' }}>
+    <div style={{ border: `2px solid ${BORDO_PASTO}`, borderRadius: 8, background: 'rgba(255,255,255,.55)', marginBottom: 6, overflow: 'hidden', contentVisibility: 'auto' }}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={aperto}
+        style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', ...stileFondoAlimento, color: '#000', padding: '7px 10px', border: 'none', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box' }}
+      >
+        <span aria-hidden="true" style={{ color: BORDEAUX, fontWeight: 800, flexShrink: 0 }}>{aperto ? '▾' : '▸'}</span>
         <strong style={{ fontSize: 15, minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nome}</strong>
         {creato && <BadgeEtichetta>CREATO</BadgeEtichetta>}
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto', flexShrink: 0 }}>
-          <span style={{ color: '#000', fontSize: 11, whiteSpace: 'nowrap' }}>per 100g{a.fonte === 'CREA' ? ' · CREA' : ''}{a.extraStimati ? ' · valori extra stimati' : ''}</span>
-          {creato && onModifica && (
-            <TastoMod onClick={() => onModifica(a)} aria-label={`Modifica ${a.nome}`} />
-          )}
-          {creato && onElimina && (
-            <TastoX onClick={() => onElimina(a)} aria-label={`Elimina ${a.nome}`} />
-          )}
+        <span style={{ marginLeft: 'auto', flexShrink: 0, whiteSpace: 'nowrap', fontSize: 12 }}>
+          <strong style={{ color: BORDEAUX }}>{fmtValore(a.kcal, 0)} kcal</strong>
+          {' · '}C {fmtValore(a.c)} · P {fmtValore(a.p)} · G {fmtValore(a.g)}
         </span>
-      </div>
-      <div style={{ padding: '2px 10px 6px' }}>
-        {righe.map(([etichetta, valore, sottovoce]) => (
-          <RigaNutriente key={etichetta} etichetta={etichetta} valore={valore} sottovoce={!!sottovoce} />
-        ))}
-      </div>
+      </button>
+      {aperto && (
+        <div style={{ padding: '2px 10px 6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 24 }}>
+            <span style={{ color: GRIGIO_SCURO, fontSize: 11, whiteSpace: 'nowrap' }}>per 100g{a.fonte ? ` · ${a.fonte}` : ''}{a.extraStimati ? ' · valori extra stimati' : ''}</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto', flexShrink: 0 }}>
+              {creato && onModifica && (
+                <TastoMod onClick={() => onModifica(a)} aria-label={`Modifica ${a.nome}`} />
+              )}
+              {creato && onElimina && (
+                <TastoX onClick={() => onElimina(a)} aria-label={`Elimina ${a.nome}`} />
+              )}
+            </span>
+          </div>
+          {righe.map(([etichetta, valore, sottovoce]) => (
+            <RigaNutriente key={etichetta} etichetta={etichetta} valore={valore} sottovoce={!!sottovoce} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -77,6 +92,7 @@ function ValoriDatabase({ alimento, creato, onModifica, onElimina }) {
 export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPersonalizzati }) {
   const [aperto, setAperto] = useState(false);
   const [ricerca, setRicerca] = useState('');
+  const [alimentoAperto, setAlimentoAperto] = useState('');
   const [statoCaricato, setStatoCaricato] = useState(false);
   const [alimentoDaModificare, setAlimentoDaModificare] = useState(null);
   const [alimentoDaEliminare, setAlimentoDaEliminare] = useState(null);
@@ -176,7 +192,7 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
               {elenco.length} {elenco.length === 1 ? 'alimento' : 'alimenti'} · valori per 100g
             </div>
             {elenco.length
-              ? elenco.map((a) => <ValoriDatabase key={a.nome} alimento={a} creato={nomiCreati.has(chiaveNomeAlimento(a.nome))} onModifica={onAlimentiPersonalizzati ? apriModifica : undefined} onElimina={onAlimentiPersonalizzati ? setAlimentoDaEliminare : undefined} />)
+              ? elenco.map((a) => <ValoriDatabase key={a.nome} alimento={a} creato={nomiCreati.has(chiaveNomeAlimento(a.nome))} aperto={alimentoAperto === a.nome} onToggle={() => setAlimentoAperto((nome) => (nome === a.nome ? '' : a.nome))} onModifica={onAlimentiPersonalizzati ? apriModifica : undefined} onElimina={onAlimentiPersonalizzati ? setAlimentoDaEliminare : undefined} />)
               : <StatoVuoto>Nessun alimento trovato.</StatoVuoto>}
         </OverlayPagina>
       )}
