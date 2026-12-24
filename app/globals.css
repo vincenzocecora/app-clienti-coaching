@@ -450,10 +450,6 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    grigio ai lati e bianco pieno al centro. Torna ad Home e
    contatti non usano questa classe e restano invariati. */
 .pagina-login .testo-sfumato-info{display:block!important;width:fit-content!important;max-width:100%!important;margin-inline:auto!important;background-image: var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
-/* Didascalie HOME scorrevoli: unica regola, dimensione di prima
-   (12px) bloccata anche contro l'ingrandimento automatico iOS
-   dei testi lunghi su unico rigo, testo interno incluso. */
-.home-trasparente .didascalia-programmazioni,.home-trasparente .didascalia-programmazioni *,.home-trasparente .didascalia-alimentazione,.home-trasparente .didascalia-alimentazione *{color:#fff!important;font-size:12px!important;line-height:1.35!important;-webkit-text-size-adjust:none!important;text-size-adjust:none!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .contenuto-alimentazione{background-image:var(--gradiente-argento)}
 .home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background-image:var(--gradiente-argento);color:#000!important;border:2px solid #4d0000}
 .home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}

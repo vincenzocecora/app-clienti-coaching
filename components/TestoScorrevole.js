@@ -289,7 +289,7 @@ export default function TestoScorrevole({ children, attivo = true, style, classN
         ...style,
       }}
     >
-      <span ref={testoRef} style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
+      <span ref={testoRef} style={{ display: 'inline-block', whiteSpace: 'nowrap', fontSize: 'inherit', lineHeight: 'inherit', WebkitTextSizeAdjust: 'none', textSizeAdjust: 'none' }}>
         {children}
       </span>
     </span>

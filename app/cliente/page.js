@@ -14,7 +14,7 @@ import Tendina from '../../components/Tendina';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import { BollaChat, CampoInvioChat, StatoVuotoChat } from '../../components/ChatUnica';
 import AlimentazioneUnica, { CardAlimentazioneHome } from '../../components/AlimentazioneUnica';
-import TestoScorrevole from '../../components/TestoScorrevole';
+import DidascaliaHome from '../../components/DidascaliaHome';
 import StatoVuoto from '../../components/StatoVuoto';
 import { ContenutoAndamentoPeso } from '../../components/AndamentoPeso';
 import { CaricamentoPagina, testoTastoInAzione } from '../../components/Caricamento';
@@ -457,9 +457,9 @@ export default function Cliente() {
           <div className="riquadro-home">
             <button type="button" aria-expanded={progAperto} onClick={() => setProgAperto(!progAperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
               <span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{progAperto ? '▾' : '▸'} Programmazioni</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><path d="M16 6h24l10 10v42H16z" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><path d="M40 6v10h10" fill="#F2F2F2" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><line x1="24" y1="28" x2="42" y2="28" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="38" x2="42" y2="38" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="48" x2="36" y2="48" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/></svg></span>
-              <TestoScorrevole className="didascalia-programmazioni" style={{ marginTop: 2, marginRight: 48 }}>
+              <DidascaliaHome>
                 Tutte le programmazioni, in ordine cronologico. Comprende: raccolta dati, assegnazione kcal-macronutrienti ed allenamento.
-              </TestoScorrevole>
+              </DidascaliaHome>
             </button>
             <Tendina aperto={progAperto}>
               <div style={{ borderTop: '1px solid var(--bordo)', padding: '10px 14px 14px' }}>
