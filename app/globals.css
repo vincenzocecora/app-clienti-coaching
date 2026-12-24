@@ -73,9 +73,9 @@ input, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--bordo
    verticale 2 colonne uguali; larghezze maggiori stessa griglia
    compatta delle altre sezioni (4-5 intermedie, 6 orizzontale).
    Vecchie griglie separate eliminate. */
-.griglia-dati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.griglia-dati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
 @media (min-width: 601px) {
-  .griglia-dati { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 9px; }
+  .griglia-dati { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 5px 9px; }
 }
 .campo-dati, .campo-dati-editor { min-width: 0; }
 .campo-dati-intera-riga { grid-column: 1 / -1; }
@@ -205,7 +205,12 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    fondo argento pieno a tutta larghezza dietro la barra
    ancorata, così il contenuto che scorre sotto non traspare
    tra i tasti. Proporzioni invariate. */
-.barra-menu::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); z-index: -1; pointer-events: none; background-image: var(--gradiente-argento); background-size: 100vw 100%; background-position: center; }
+/* Fasce MENÙ a tutta larghezza visibile: classe unica con
+   larghezza dinamica della viewport (dvw), così su PC la barra
+   di scorrimento non sposta né taglia separatori e fasce
+   bordeaux; sul telefono la misura resta quella attuale. */
+.fascia-menu { width: 100dvw; margin-left: calc(50% - 50dvw); }
+.barra-menu::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 50dvw); right: calc(50% - 50dvw); z-index: -1; pointer-events: none; background-image: var(--gradiente-argento); background-size: 100% 100%; background-position: center; }
 .btn { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.
@@ -291,7 +296,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    dimensioni e caratteri, basi in linea a ogni grandezza, solo il
    numero Massa grassa più grande. B.M.I.-range scorrevole più
    piccolo dei caratteri della riga B.M.I. (13px etichetta). */
-.risultato-jp { background: var(--gradiente-bordeaux); color: #fff; border-radius: 8px; padding: 9px 11px; margin-top: 11px; font-size: 13px; line-height: 1.45; }
+.risultato-jp { background: var(--gradiente-bordeaux); color: #fff; border-radius: 8px; padding: 9px 11px; margin-top: 6px; font-size: 13px; line-height: 1.45; }
 .risultato-jp strong { font-size: 15px; }
 .risultato-jp .numero-massa-grassa-percentuale { font-size: 20px; }
 .riga-riquadro-plicometria { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; }
@@ -299,7 +304,9 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .bmi-range, .bmi-range * { color: var(--bordo); font-size: 8px; line-height: 1.35; -webkit-text-size-adjust: none; text-size-adjust: none; }
 .bmi-range { margin-top: 4px; }
 .etichetta { font-size: 10px; color: var(--grigio-testo-secondario); }
-.sottotitolo-dati { color: var(--bordeaux); }
+/* Titoli segmento Dati vicini alle voci: margine unico ridotto
+   (prima margine predefinito h3), editor/cliente/pop-up D. */
+.sottotitolo-dati { color: var(--bordeaux); margin: 8px 0 3px; }
 /* Testi delle tecniche d'intensità: stessa dimensione in verticale e in
    orizzontale. Su iPhone Safari ingrandisce da solo il testo quando si
    ruota in landscape: text-size-adjust: 100% lo impedisce. */
@@ -547,6 +554,11 @@ body,body *{touch-action:pan-y}
 html,body{overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}
 .striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}
+/* Su PC e schermi larghi non c'è la barra di stato del telefono:
+   la striscia resta solo nell'area sicura reale, così scorrendo
+   non copre né taglia la barra superiore ancorata. Telefono in
+   verticale invariato. */
+@media (min-width:601px){.striscia-superiore{height:env(safe-area-inset-top)}}
 /* Tutte le pagine dell'app: abbassando la pagina scrollando,
    sopra continua il bordeaux colore barra (#4d0000, uguale a
    barra di stato), niente zona bianca sotto la barra di stato.
@@ -569,10 +581,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;
    l'intera zona dalla fascia a fondo schermo senza occupare
    spazio, quindi proporzioni, posizioni e scorrimento restano
    identici (niente flex, griglia o altezze). Contatti in chiaro,
-   stessa posizione. */
-.fascia-check-contatti{anchor-name:--fascia-check-contatti;background:transparent}
+   stessa posizione. L'inizio dello strato è misurato sulla
+   fascia reale dalla pagina MENÙ (variabile unica qui sotto):
+   niente CSS Anchor Positioning, che su alcuni browser PC non
+   dipingeva il fondo e lasciava PROSSIMO CHECK su bianco. */
+.fascia-check-contatti{background:transparent}
 body:has(.menu-cliente)>footer{position:relative;z-index:1;background:transparent}
-body:has(.menu-cliente)::after{content:"";position:fixed;top:anchor(--fascia-check-contatti top);left:0;right:0;bottom:0;z-index:0;pointer-events:none;background-color:#4d0000;background-image:var(--gradiente-bordeaux)}
+body:has(.menu-cliente)::after{content:"";position:fixed;top:var(--inizio-fascia-check-contatti,100dvh);left:0;right:0;bottom:0;z-index:0;pointer-events:none;background-color:#4d0000;background-image:var(--gradiente-bordeaux)}
 @media print{body:has(.menu-cliente)::after{display:none}}
 body:has(.menu-cliente)>footer,body:has(.menu-cliente)>footer a{color:#D8D8D8!important}
 body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
