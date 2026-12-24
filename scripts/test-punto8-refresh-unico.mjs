@@ -24,7 +24,7 @@ for (const variante of ['pannello', 'editor', 'home', 'barra', 'menu']) {
   assert.ok(pulsante.includes(`${variante}: {`), `variante ${variante} definita nel componente`);
 }
 assert.ok(pulsante.includes('width: 34, height: 34'), 'riquadro pannello 34 come i vicini');
-assert.ok(pulsante.includes('width: 42, height: 42'), 'riquadro editor 42 come i vicini');
+assert.ok(!pulsante.includes('width: 42') && (pulsante.match(/width: 34, height: 34/g) || []).length === 2, 'riquadro editor 34 come pannello e vicini, vecchia eccezione 42 eliminata');
 assert.ok(pulsante.includes('height: 26'), 'riquadro HOME alto 26 come INFO/Esci');
 assert.ok(pulsante.includes("menu: {\n    style: { background: 'none'"), 'MENÙ icona libera, niente pillola bordeaux');
 assert.ok(pulsante.includes("color: '#4d0000'"), 'MENÙ icona bordeaux sul chiaro');

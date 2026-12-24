@@ -1726,7 +1726,7 @@ export default function Coach() {
           <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
           <PulsanteRefresh variante="pannello" />
           <button ref={tastoOrdinaRef} data-popup-sul-posto className="btn secondario" onClick={() => setMenuOrdina(!menuOrdina)} title="Ordina clienti" aria-label="Ordina clienti" aria-expanded={menuOrdina} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(menuOrdina ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 3l4 4H9v9H7V7H4zM16 21l-4-4h3V8h2v9h3z"/></svg></button>
-          {coachId && <CampanellaNotifiche userId={coachId} endpoint="/api/coach/notifiche" altezza={34} />}
+          {coachId && <CampanellaNotifiche userId={coachId} endpoint="/api/coach/notifiche" altezza={34} contornoPieno />}
           <button className="btn secondario" onClick={esci} style={{ height: 34, minHeight: 34, padding: '0 10px', display: 'flex', alignItems: 'center' }}>Esci</button>
         </div>
       </div>
@@ -1739,8 +1739,8 @@ export default function Coach() {
           ))}
         </div>
       </PopupSulPosto>}
-      <Tendina aperto={calendarioAperto}>{calendarioMontato && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} storicoAppuntamenti={storicoAppuntamenti} ombreCancellate={ombreCancellate} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} onEliminaOmbra={eliminaOmbraCalendario} />}</Tendina>
-      <Tendina aperto={promemoriaPesoAperto}>{promemoriaPesoMontato && <PromemoriaPesoCoach clienti={clienti} assegnazioni={promemoriaPeso} onAggiungi={aggiungiPromemoriaPeso} onRimuovi={rimuoviPromemoriaPeso} />}</Tendina>
+      <Tendina aperto={calendarioAperto} className="tendina-barra-coach-fissa"><div className="tendina-barra-coach-contenuto">{calendarioMontato && <CalendarioCoach clienti={clienti} schede={schede} appuntamentiSenzaScheda={appuntamentiSenzaScheda} storicoAppuntamenti={storicoAppuntamenti} ombreCancellate={ombreCancellate} promemoriaInviati={promemoriaInviati} onSalvaCheck={salvaCheckCalendario} onAssociaCheck={associaCheckCalendario} onEliminaOmbra={eliminaOmbraCalendario} />}</div></Tendina>
+      <Tendina aperto={promemoriaPesoAperto} className="tendina-barra-coach-fissa"><div className="tendina-barra-coach-contenuto">{promemoriaPesoMontato && <PromemoriaPesoCoach clienti={clienti} assegnazioni={promemoriaPeso} onAggiungi={aggiungiPromemoriaPeso} onRimuovi={rimuoviPromemoriaPeso} />}</div></Tendina>
       {chatNonLette.length > 0 && (
         <div style={{ background: '#F2F2F2', color: '#000', borderRadius: 8, padding: '9px 11px', marginBottom: 12, fontSize: 12, fontWeight: 700 }}>
           {chatNonLette.length} {chatNonLette.length === 1 ? 'chat nuova da leggere' : 'chat nuove da leggere'}: {nomiClienti(chatNonLette.map((x) => x.cliente_id))}

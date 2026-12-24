@@ -186,7 +186,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    solo come ripiego per i browser vecchi. */
 .barra-fissa { position: sticky; top: env(safe-area-inset-top); z-index: 55; background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
 /* Tastiera aperta: barre superiori e ricerca cliente restano sempre visibili (spostamento viewport visiva, vedi BarreSempreVisibili). TOTALE GIORNATA escluso: posizionamento originale. */
-[data-barra-superiore="1"], .ricerca-cliente-fissa { transform: translateY(var(--spostamento-barre-tastiera, 0px)); }
+[data-barra-superiore="1"], .ricerca-cliente-fissa, .tendina-barra-coach-fissa { transform: translateY(var(--spostamento-barre-tastiera, 0px)); }
 .btn { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.
@@ -202,7 +202,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    (Punto 11); posizione e funzione invariate. */
 .pannello-coach .btn.btn-bianco-coach { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Salva: contorno bianco come gli altri tasti bordeaux dell'editor. */
-.barra-editor .btn.btn-salva-invariato { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
+.barra-editor .btn.btn-salva-invariato { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; height: 34px; min-height: 34px; padding: 0 12px; display: inline-flex; align-items: center; }
 /* Campanella invariata, compresa l'eventuale richiesta SI/NO. */
 .pannello-coach .richiesta-notifiche .btn { background: var(--gradiente-bordeaux); color: #fff; border: none; }
 .pannello-coach .richiesta-notifiche .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
@@ -450,7 +450,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    grigio ai lati e bianco pieno al centro. Torna ad Home e
    contatti non usano questa classe e restano invariati. */
 .pagina-login .testo-sfumato-info{display:block!important;width:fit-content!important;max-width:100%!important;margin-inline:auto!important;background-image: var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
-.home-trasparente .riquadro-home:first-child .didascalia-programmazioni,.home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione{color:#fff!important}
+.home-trasparente .riquadro-home:first-child .didascalia-programmazioni,.home-trasparente .riquadro-home:first-child .didascalia-programmazioni *,.home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .didascalia-alimentazione *{color:#fff!important;font-size:12px;-webkit-text-size-adjust:none;text-size-adjust:none}
 .home-trasparente .riquadro-home.riquadro-alimentazione .contenuto-alimentazione{background-image:var(--gradiente-argento)}
 .home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background-image:var(--gradiente-argento);color:#000!important;border:2px solid #4d0000}
 .home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
@@ -621,6 +621,13 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
 .ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));z-index:54;padding-top:8px;padding-bottom:10px}
 .ricerca-cliente-fissa::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background-image: var(--gradiente-argento);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none}
 .ricerca-cliente-fissa .etichetta{margin-bottom:0}
+/* Calendario e promemoria peso dal pannello coach: fissati sotto
+   la barra COACH (alta 50px) mentre la lista clienti scorre sotto;
+   fondo argento di sistema a tutta larghezza così niente traspare
+   ai lati della card. Se il contenuto supera lo schermo scorre
+   dentro il riquadro fissato, la pagina sotto resta libera. */
+.tendina-barra-coach-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));z-index:55;background-image:var(--gradiente-argento);background-size:100vw 100%;background-position:center}
+.tendina-barra-coach-contenuto{max-height:calc(100dvh - 50px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 
 /* Autofill portafoglio password (login e registrazione): niente fondo
    giallino del browser; una volta compilate, le righe account/email e

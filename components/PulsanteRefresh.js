@@ -9,7 +9,7 @@ import IconaRefresh from './IconaRefresh';
 // stili o dimensioni proprie per il tasto aggiorna.
 // - Icona sempre 22 (eliminate la 32 dell'editor e la 18 HOME).
 // - Contenitore secondo la barra: riquadro allineato ai tasti
-//   vicini in pannello COACH (34), editor (42) e HOME (alto 26);
+//   vicini in pannello COACH ed editor (34) e HOME (alto 26);
 //   icona libera nelle barre «‹ Indietro» (bianca sul bordeaux) e
 //   nel MENÙ (bordeaux sul chiaro, eliminata la pillola bordeaux).
 // - Schermate pubbliche (Login, INFO, Registrati, Privacy):
@@ -26,7 +26,7 @@ const VARIANTI = {
   },
   editor: {
     className: 'btn secondario',
-    style: { width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' },
+    style: { width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' },
   },
   home: {
     style: { border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' },

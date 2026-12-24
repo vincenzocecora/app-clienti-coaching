@@ -66,7 +66,7 @@ assert.equal(campanella.includes('promemoria'), false);
 // tasti, coachId dal profilo verificato.
 const pannello = leggi('app/coach/page.js');
 assert.match(pannello, /import CampanellaNotifiche/);
-assert.match(pannello, /<CampanellaNotifiche userId=\{coachId\} endpoint="\/api\/coach\/notifiche" altezza=\{34\} \/>/);
+assert.match(pannello, /<CampanellaNotifiche userId=\{coachId\} endpoint="\/api\/coach\/notifiche" altezza=\{34\} contornoPieno \/>/);
 assert.match(pannello, /setCoachId\(user\.id\)/);
 
 // Barra PANNELLO COACH stessa larghezza riquadri clienti: niente

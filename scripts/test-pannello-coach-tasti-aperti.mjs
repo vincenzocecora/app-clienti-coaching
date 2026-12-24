@@ -27,7 +27,7 @@ assert.ok(
   css.includes('.pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }'),
   'alla chiusura i tasti tornano bordeaux/bianchi',
 );
-assert.ok(pagina.includes('<Tendina aperto={calendarioAperto}>{calendarioMontato && <CalendarioCoach'), 'calendario invariato');
+assert.ok(pagina.includes('<Tendina aperto={calendarioAperto} className="tendina-barra-coach-fissa">'), 'calendario fissato sotto barra COACH');
 assert.ok(pagina.includes('{menuOrdina && <PopupSulPosto contesto="coach" ancora={tastoOrdinaRef}'), 'tendina ordina con regola unica sopra tutto, contesto coach audit B1');
 
 console.log('test-pannello-coach-tasti-aperti: ok');

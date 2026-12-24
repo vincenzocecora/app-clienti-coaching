@@ -41,7 +41,7 @@ export default function TastoIndietro({ variante = 'barra', href, onClick, testo
     return <button type="button" className="btn secondario" style={STILE_MENU} data-indietro="1" onClick={onClick}>← TORNA AD HOME</button>;
   }
   if (variante === 'editor') {
-    return <button type="button" className="btn secondario btn-invertito-coach" data-indietro="1" onClick={onClick} aria-label="Torna al pannello" title="Torna al pannello" style={{ width: 42, height: 42, minWidth: 42, minHeight: 42, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="20" height="30" viewBox="0 0 20 30" fill="none" aria-hidden="true" style={{ display: 'block' }}><path d="M16 2 L4 15 L16 28" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg></button>;
+    return <button type="button" className="btn secondario btn-invertito-coach" data-indietro="1" onClick={onClick} aria-label="Torna al pannello" title="Torna al pannello" style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="16" height="24" viewBox="0 0 20 30" fill="none" aria-hidden="true" style={{ display: 'block' }}><path d="M16 2 L4 15 L16 28" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg></button>;
   }
   return <button type="button" data-indietro="1" onClick={onClick} style={STILE_BARRA}>‹ Indietro</button>;
 }

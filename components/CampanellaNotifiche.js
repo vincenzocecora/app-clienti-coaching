@@ -166,6 +166,10 @@ export default function CampanellaNotifiche({
   // la rotta che salva scelta/subscription per il proprio account.
   endpoint = '/api/cliente/notifiche',
   altezza = 26,
+  // Solo pannello coach: contorno bianco pieno come gli altri
+  // tasti della barra. HOME cliente invariata (contorno .5).
+  // Solo grafica del bordo: percorso notifiche intatto.
+  contornoPieno = false,
 }) {
   // Primo paint dalla scelta salvata sul telefono: attiva subito,
   // nessun flash disattivate in attesa del server.
@@ -466,7 +470,7 @@ export default function CampanellaNotifiche({
         title={attive ? 'Notifiche attivate' : 'Notifiche disattivate'}
         aria-label={attive ? 'Notifiche attivate, tocca per disattivarle' : 'Notifiche disattivate, tocca per attivarle'}
         aria-pressed={attive}
-        style={{ background: 'none', border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: altezza, minHeight: altezza, padding: '0 8px', fontSize: 11, cursor: inCorso ? 'wait' : 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', opacity: attive ? (inCorso ? 0.6 : 1) : 0.35 }}
+        style={{ background: 'none', border: contornoPieno ? '1px solid #fff' : '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: altezza, minHeight: altezza, padding: '0 8px', fontSize: 11, cursor: inCorso ? 'wait' : 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', opacity: attive ? (inCorso ? 0.6 : 1) : 0.35 }}
       >
         <IconaCampanella sbarrata={!attive} />
       </button>

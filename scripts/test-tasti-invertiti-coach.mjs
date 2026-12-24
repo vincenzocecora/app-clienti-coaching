@@ -66,7 +66,7 @@ assert.ok(!pannello.includes('→ Cestino') && !pannello.includes('Conferma elim
 // Aggiungi usano TastoAggiungi bordeaux tratteggiato, non
 // l'inversione secondaria bordeaux.
 assert.ok(editorPagina.includes('className="btn btn-salva-invariato" onClick={salva}>Salva</button>'), 'Salva con classe invariata');
-assert.ok(css.includes('.barra-editor .btn.btn-salva-invariato { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }'), 'Salva contorno bianco come gli altri tasti');
+assert.ok(css.includes('.barra-editor .btn.btn-salva-invariato { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; height: 34px; min-height: 34px;'), 'Salva contorno bianco e alto 34 come gli altri tasti barra');
 assert.ok(editorPagina.includes('className="btn btn-invertito-coach" style={{ height: 32, minHeight: 32') && editorPagina.includes('aria-expanded={anteprimaClienteVisibile}'), 'Mostra/Nascondi bianco tasto 32 audit B5');
 assert.match(editorPagina, /className="btn btn-invertito-coach"[^>]*onClick=\{copiaProgrammi\}[^>]*>Copia<\/button>/, 'Copia bianco');
 assert.ok(editorPagina.includes('className="btn btn-invertito-coach"') && editorPagina.includes('onClick={incollaProgrammi}') && editorPagina.includes('>Incolla</button>'), 'Incolla bianco');
@@ -87,7 +87,7 @@ assert.ok(note.includes("coachInAlto ? 'transparent'"), 'barra note generali bia
 
 // Campanella invariata: tasto senza classe btn, stessi stili inline;
 // eventuale SI/NO ripristinato ai colori originali nel pannello.
-assert.ok(campanella.includes("style={{ background: 'none', border: '1px solid rgba(255,255,255,.5)', color: '#fff'"), 'campanella stili originali');
+assert.ok(campanella.includes("border: contornoPieno ? '1px solid #fff' : '1px solid rgba(255,255,255,.5)'"), 'campanella contorno pieno solo con prop pannello, cliente invariata');
 assert.ok(css.includes('.pannello-coach .richiesta-notifiche .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }'), 'richiesta notifiche invariata');
 
 // Anteprima cliente/scheda cliente fuori dallo scope invertito.
