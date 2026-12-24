@@ -21,8 +21,9 @@ assert.match(menu, /className="tasto-scelta-due"/);
 assert.match(menu, /aria-pressed=\{selezionata\}/);
 assert.ok(menu.includes("background: selezionata ? 'var(--gradiente-argento)' : GRADIENTE_BORDEAUX"), 'M/F selezionato sfumatura grigio-bianco, altro bordeaux');
 assert.ok(menu.includes("color: selezionata ? '#4d0000' : '#fff'"), 'M/F lettera selezionata bordeaux, altra bianca');
-assert.ok(css.includes('.pagina-login *:not(.tasto-scelta-due[aria-pressed="true"])'), 'shell non forza bianco sul M/F selezionato');
+assert.ok(css.includes('.pagina-login :where(*:not(.tasto-scelta-due[aria-pressed="true"]))'), 'shell non forza bianco sul M/F selezionato e specificita bassa');
 assert.ok(!css.includes('.pagina-login,.pagina-login *,'), 'vecchia regola bianco universale shell eliminata');
+assert.ok(!css.includes('.pagina-login *:not(.tasto-scelta-due'), 'bianco universale shell senza :where eliminato: vinceva su Accedi/Registrati argento');
 
 // Nessuna tendina del telefono né radio M/F in tutta l'app.
 const sorgenti = [];

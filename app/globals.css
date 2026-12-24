@@ -411,14 +411,18 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    Gli !important restano solo dove devono vincere sugli stili inline
    delle pagine login/home; l'ordine conta (testo bianco universale
    prima delle eccezioni scure). Nella shell il bianco esclude il
-   tasto M/F selezionato, sfumatura grigio-bianco con lettera bordeaux; all'apertura
+   tasto M/F selezionato, sfumatura grigio-bianco con lettera bordeaux.
+   Il :where abbassa la specificita del bianco universale nella shell,
+   cosi le eccezioni scure qui sotto (Accedi/Registrati e tasti INFO
+   argento con testo bordeaux) vincono davvero invece di restare
+   bianche su argento; all'apertura
    M e F sono entrambi bordeaux con lettera bianca. Nella HOME il
    bianco esclude sempre l'intero sottoalbero dei pop-up centrali,
    vecchi e futuri (data-popup-centrale="1" o .popup-centrale):
    titolo nero, sottotitolo grigio e tasti restano quelli della
    regola unica .popup-centrale* qui sotto, senza
    eccezioni/override per singolo pop-up. */
-.pagina-login,.pagina-login *:not(.tasto-scelta-due[aria-pressed="true"]),.home-trasparente,.home-trasparente *:not([data-popup-centrale="1"],.popup-centrale,[data-popup-centrale="1"] *,.popup-centrale *,.bolla-chat-altro,.bolla-chat-altro *){color:#fff!important}
+.pagina-login,.pagina-login :where(*:not(.tasto-scelta-due[aria-pressed="true"])),.home-trasparente,.home-trasparente *:not([data-popup-centrale="1"],.popup-centrale,[data-popup-centrale="1"] *,.popup-centrale *,.bolla-chat-altro,.bolla-chat-altro *){color:#fff!important}
 .pagina-login input,.pagina-login .btn.secondario{background:rgba(51,0,0,.58)!important;color:#fff!important;border:1px solid rgba(255,255,255,.65)!important}
 .pagina-login input::placeholder{color:rgba(255,255,255,.75)!important}
 .pagina-login form button.btn{background-image:linear-gradient(90deg,#888 0%,#fff 30%,#fff 70%,#888 100%)!important;color:#4d0000!important;border:1px solid #fff!important}
