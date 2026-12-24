@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { salvaCache, leggiCache, accoda } from '../lib/offline';
 import { pulisciScheda } from '../lib/scheda';
@@ -60,6 +60,9 @@ export function CardAlimentazioneHome({ schede, onApri }) {
   const senzaProgrammazione = senzaProgrammazioneCliente(schede);
   const bloccatiMacro = scaduta || senzaProgrammazione;
   const righe = (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi);
+  // Schema unico senza nome (opzione A): niente intestazione TARGET
+  // duplicata, la pillola della riga dice TARGET.
+  const unicoSenzaNome = righe.length === 1 && !righe[0].nome;
   // Fondo/bordo/colore dei tasti vivono nella regola unica
   // .tasto-alimentazione di globals.css (argento, radius 6).
   const tasto = {
@@ -106,21 +109,25 @@ export function CardAlimentazioneHome({ schede, onApri }) {
               <img src="/logo-target-fogli.png" alt="" draggable={false} className="logo-target-fogli" />
               <img src="/logo-target-monitor.png" alt="" draggable={false} className="logo-target-monitor" />
             </div>
-            <div className="titolo-target-alimentazione" style={{ fontSize: 15, lineHeight: 1, letterSpacing: '0.5px', position: 'relative', zIndex: 1, transform: 'scaleY(0.82)', transformOrigin: 'center' }}>
-              TARGET MACRO
+            <div className="griglia-target-alimentazione">
+              <span className="intestazione-target-alimentazione">{unicoSenzaNome ? '' : 'TARGET'}</span>
+              <span className="intestazione-target-alimentazione">KCAL</span>
+              <span className="intestazione-target-alimentazione">C</span>
+              <span className="intestazione-target-alimentazione">P</span>
+              <span className="intestazione-target-alimentazione">G</span>
+              {righe.map((r, i) => (
+                <Fragment key={i}>
+                  <span className="pillola-target-alimentazione">{unicoSenzaNome ? 'TARGET' : (r.nome || '•')}</span>
+                  <span className="valore-macro-target-alimentazione">{formattaValoreOMancante(r.target)}</span>
+                  <span className="valore-macro-target-alimentazione">{formattaValoreOMancante(r.carboidrati)}</span>
+                  <span className="valore-macro-target-alimentazione">{formattaValoreOMancante(r.proteine)}</span>
+                  <span className="valore-macro-target-alimentazione">{formattaValoreOMancante(r.grassi)}</span>
+                </Fragment>
+              ))}
             </div>
             {senzaProgrammazione
               ? <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>Nessuna programmazione: il Generatore sarà disponibile quando il coach ti preparerà la programmazione.</StatoVuoto>
               : righe.length === 0 && <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>Nessuna riga macro: chiedi al coach di inserirla.</StatoVuoto>}
-            {righe.map((r, i) => (
-              <div key={i} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, rowGap: 2, fontSize: 12.5, marginTop: 4, position: 'relative', zIndex: 1 }}>
-                <span className="nome-riga-target-alimentazione lettera-bordo-bianco-esterno" data-testo={r.nome || '•'} style={{ minWidth: 34 }}>{r.nome || '•'}</span>
-                <span><span className="etichetta-macro-target-alimentazione lettera-bordo-bianco-esterno" data-testo="K">K</span><span className="valore-macro-target-alimentazione">{formattaValoreOMancante(r.target)}</span></span>
-                <span><span className="etichetta-macro-target-alimentazione lettera-bordo-bianco-esterno" data-testo="C">C</span><span className="valore-macro-target-alimentazione">{formattaValoreOMancante(r.carboidrati)}</span></span>
-                <span><span className="etichetta-macro-target-alimentazione lettera-bordo-bianco-esterno" data-testo="P">P</span><span className="valore-macro-target-alimentazione">{formattaValoreOMancante(r.proteine)}</span></span>
-                <span><span className="etichetta-macro-target-alimentazione lettera-bordo-bianco-esterno" data-testo="G">G</span><span className="valore-macro-target-alimentazione">{formattaValoreOMancante(r.grassi)}</span></span>
-              </div>
-            ))}
             {scaduta && (
               <div className="avviso-target-alimentazione" style={{ fontSize: 12, fontWeight: 700, marginTop: 6, position: 'relative', zIndex: 1 }}>
                 Programmazione scaduta: contatta il coach per riattivarla.

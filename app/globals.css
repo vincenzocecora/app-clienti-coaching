@@ -455,8 +455,13 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background-image:var(--gradiente-argento);color:#000!important;border:2px solid #4d0000}
 .home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:var(--gradiente-bordeaux)!important;border:1px solid #4d0000!important;color:#fff!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .titolo-target-alimentazione{width:fit-content!important;margin-inline:auto!important;background-image: var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;font-weight:800!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .nome-riga-target-alimentazione,.home-trasparente .riquadro-home.riquadro-alimentazione .etichetta-macro-target-alimentazione{color:#6f6f6f!important;font-weight:800!important}
+/* TARGET a colonne: intestazioni TARGET/KCAL/C/P/G, ON/OFF in
+   pillole argento, valori bianchi grassetto incolonnati con
+   divisori grigi di sistema. Schema unico senza nome: la
+   pillola dice TARGET e l'intestazione sopra resta vuota. */
+.home-trasparente .riquadro-home.riquadro-alimentazione .griglia-target-alimentazione{position:relative!important;z-index:1!important;display:grid!important;grid-template-columns:minmax(72px,1.3fr) minmax(56px,1.1fr) repeat(3,minmax(40px,1fr))!important;align-items:center!important;text-align:center!important;row-gap:6px!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .intestazione-target-alimentazione{background-image:var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;font-size:13px!important;font-weight:800!important;letter-spacing:.5px!important;line-height:1!important;padding-bottom:2px!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .pillola-target-alimentazione{justify-self:center!important;min-width:44px!important;padding:3px 10px!important;border-radius:6px!important;background-image:var(--gradiente-argento)!important;color:#4d0000!important;-webkit-text-fill-color:#4d0000!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important;white-space:nowrap!important}
 /* Bordo bianco solo esterno alle lettere grigie: la copia dietro ha
    tratto doppio (.7px) e il glifo grigio davanti copre la metà interna,
    lasciando fuori solo l'hairline di .35px, centrata sul carattere. */
@@ -467,13 +472,13 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    pixel da quell'anteprima, filigrana leggera dietro TARGET.
    Misure proporzionate al riquadro: motore 65x38, calendario 47x53,
    calcolatrice 47x53, fogli 45x53, monitor stretto 53x53. */
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione img{object-fit:fill!important;opacity:.20!important;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.28))!important;user-select:none!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione img{object-fit:fill!important;opacity:.12!important;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.28))!important;user-select:none!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-motore{width:65px!important;height:38px!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-calendario{width:47px!important;height:53px!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-calcolatrice{width:47px!important;height:53px!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-fogli{width:45px!important;height:53px!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-monitor{width:53px!important;height:53px!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .valore-macro-target-alimentazione{color:#fff!important;font-weight:400!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .valore-macro-target-alimentazione{color:#fff!important;font-size:17px!important;font-weight:800!important;line-height:1.2!important;border-left:1px solid #888!important;padding:2px 0!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .avviso-target-alimentazione{color:#fff!important}
 .home-trasparente .riquadro-home:has(textarea) textarea{background:#fff;color:#000!important;border:2px solid #bebebe}
 .home-trasparente .riquadro-home:has(textarea) textarea::placeholder{color:var(--grigio-attenuato)!important}
