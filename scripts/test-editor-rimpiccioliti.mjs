@@ -16,14 +16,14 @@ const css = readFileSync(new URL('app/globals.css', radice), 'utf8');
 const conta = (testo, ago) => testo.split(ago).length - 1;
 
 // Riferimento ANAGRAFICA invariato.
-assert.ok(css.includes('.scheda-editor .griglia-dati input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; }'), 'Dati riferimento unico');
+assert.ok(css.includes('.scheda-editor .griglia-dati input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; min-width: 0; max-width: 100%; }'), 'Dati riferimento unico');
 
 // Cliente e Data scheda stessa riga, riquadri come anagrafica.
 assert.ok(editor.includes('className="griglia2 griglia-cliente-data-editor"'), 'cliente/data editor dedicati');
 assert.ok(editor.indexOf('<label>Cliente</label>') < editor.indexOf('<label>Data scheda</label>'), 'cliente prima di data scheda');
 assert.ok(css.includes('.griglia2.griglia-cliente-data-editor { grid-template-columns: minmax(0, 1fr) minmax(0, 138px); gap: 8px; width: 100%; max-width: 100%; }'), 'cliente/data stessa riga, data dentro schermo');
 assert.ok(css.includes('.griglia-cliente-data-editor input, .griglia-cliente-data-editor textarea { font-size: 12.5px; line-height: 1.35; height: 30px; min-height: 30px; padding: 3px 6px; min-width: 0; width: 100%; max-width: 100%; overflow: hidden; }'), 'cliente/data come anagrafica dentro schermo');
-assert.ok(css.includes('.griglia-cliente-data-editor input[type="date"] { -webkit-appearance: none; appearance: none; }'), 'data scheda contenuta su iOS');
+assert.ok(css.includes('.scheda-editor input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }'), 'campi data editor contenuti su iOS, regola unica');
 
 // Intere Plicometria, Circonferenze e BIA compatte.
 assert.equal(conta(editor, 'className="griglia-dati"'), 4, 'anagrafica plicometria circonferenze BIA stessa griglia');
@@ -77,7 +77,7 @@ assert.ok(editor.includes('className="griglia-prossimo-check-editor"'), 'prossim
 // nessuna sovrapposizione.
 assert.ok(css.includes('.griglia-prossimo-check-editor { display: grid; grid-template-columns: minmax(0, 138px) minmax(0, 138px) 24px; gap: 6px; align-items: end; justify-content: start; width: 100%; max-width: 100%; }'), 'data/orario stessa larghezza, x stessa riga senza sovrapposizione');
 assert.ok(css.includes('.griglia-prossimo-check-editor input { font-size: 12.5px; line-height: 1.35; height: 30px; min-height: 30px; padding: 3px 6px; min-width: 0; width: 100%; max-width: 100%; overflow: hidden; }'), 'prossimo/orario stessa altezza come anagrafica');
-assert.ok(css.includes('.griglia-prossimo-check-editor input[type="date"] { -webkit-appearance: none; appearance: none; }'), 'data prossimo contenuta su iOS');
+assert.ok(!css.includes('.griglia-prossimo-check-editor input[type="date"]'), 'vecchia regola data prossimo eliminata, vale regola unica editor');
 // Orario dalle 07:00 alle 21:00 a intervalli di 30 minuti; un
 // orario esistente fuori fascia resta selezionabile, non viene perso.
 assert.ok(editor.includes("import { ORARI_MEZZORA } from '../lib/calendario-coach';"), 'orari unico calendario COACH: 29 orari 07:00-21:00 ogni 30 minuti');
