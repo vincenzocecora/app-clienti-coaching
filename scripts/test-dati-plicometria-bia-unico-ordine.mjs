@@ -1,0 +1,79 @@
+// Unico ordine Dati 2026-12-24: editor/cliente/pop-up D uguali,
+// unità fisse, B.M.I. automatico + range 2 righe, BIA manuale
+// bilancia esterna con Massa magra automatica, audit Punti
+// 1,5,6,7,8,9,10,11 (2,3,4 rifiutati: nessuna scritta metodo,
+// nessuna seconda Massa grassa %, B.M.I. non autonomo).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  BIA_CAMPI, BIA_LABEL, BIA_UNITA, CIRCONFERENZE_LABEL, PLICHE, PLICHE_LABEL,
+  calcolaBMI, calcolaEta, jacksonPollock, massaMagraBIA,
+} from '../lib/scheda.js';
+import { formattaNumeroEsatto } from '../lib/numeri-non-negativi.js';
+
+const leggi = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const editor = leggi('components/SchedaEditor.js');
+const vista = leggi('components/SchedaView.js');
+const dati = leggi('components/DatiScheda.js');
+const css = leggi('app/globals.css');
+
+assert.deepEqual(PLICHE, ['tricipite', 'sottoscapolare', 'petto', 'ascella', 'sovrailiaca', 'addome', 'coscia']);
+assert.deepEqual(PLICHE.map((k) => PLICHE_LABEL[k]),
+  ['Tricipitale', 'Sottoscapolare', 'Pettorale', 'Ascellare', 'Sovrailiaca', 'Addominale', 'Mediana coscia']);
+assert.equal(CIRCONFERENZE_LABEL.braccioRilassato, 'Braccio rilassato');
+assert.equal(CIRCONFERENZE_LABEL.braccioContratto, 'Braccio contratto');
+assert.deepEqual(BIA_CAMPI, ['fm', 'lbm', 'acqua', 'densitaOssea', 'bmr', 'etaMetabolica', 'grassoViscerale']);
+assert.deepEqual(BIA_CAMPI.map((k) => BIA_LABEL[k]),
+  ['Massa grassa', 'Massa magra', 'Acqua totale', 'Massa ossea', 'Metabolismo basale (BMR)', 'Età metabolica', 'Grasso viscerale']);
+assert.deepEqual(BIA_CAMPI.map((k) => BIA_UNITA[k]), ['%', 'kg', '%', 'kg', 'kcal', 'anni', '']);
+
+// Calcoli: B.M.I. 82,5 / 1,78^2 = 26,0; Massa magra BIA da fm manuale.
+assert.equal(Math.round(calcolaBMI('82,5', '178') * 10) / 10, 26);
+assert.equal(calcolaBMI('82,5', ''), null);
+assert.equal(Math.round(massaMagraBIA('82,5', '11,3') * 10) / 10, 73.2);
+assert.equal(massaMagraBIA('', '11,3'), null);
+assert.equal(massaMagraBIA('82,5', ''), null);
+// Età pop-up D alla data precedente.
+assert.equal(calcolaEta('1990-12-25', '2026-12-24'), 35);
+assert.equal(calcolaEta('1990-12-25', '2026-12-25'), 36);
+// Punto 9 B esatto pulito.
+assert.equal(formattaNumeroEsatto('82.55'), '82,55');
+assert.equal(formattaNumeroEsatto('178.0'), '178');
+assert.equal(formattaNumeroEsatto('10,50'), '10,5');
+assert.equal(formattaNumeroEsatto('34,00'), '34');
+// Jackson-Pollock invariato con nuovo ordine chiavi.
+const jp = jacksonPollock(Object.fromEntries(PLICHE.map((k) => [k, '10,5'])), 'Uomo', 30, '80,5');
+assert.equal(jp.somma, 73.5);
+
+// Editor: pallini accanto Peso, niente SceltaDue, unità nei campi,
+// BIA automatica, macro g, Kcal solo numero.
+assert.ok(editor.includes('sesso-pallini-editor') && !editor.includes('SceltaDue'));
+assert.ok(editor.indexOf("etichetta: 'Peso'") < editor.indexOf('sesso-pallini-editor'));
+assert.ok(editor.includes('massaMagraBIA') && editor.includes("automatica: true"));
+assert.ok(editor.includes('pulisciAllUscita'));
+assert.equal((editor.match(/<span className="unita-fissa" aria-hidden="true">g<\/span>/g) || []).length, 3);
+assert.ok(editor.includes('<th>Kcal</th>') && editor.includes('Kcal e macronutrienti'));
+
+// Cliente + pop-up D stesso componente; D senza range, età precedente.
+assert.ok(vista.includes('<DatiSchedaCliente dati={dati} />'));
+assert.ok(vista.includes('conRange={false} dataRiferimentoEta={d.dataScheda}'));
+assert.ok(vista.includes('macroConGrammi'));
+assert.ok(dati.includes('Massa magra %:') && dati.includes('numero-massa-magra-percentuale'));
+assert.ok(dati.includes('B.M.I.-range:') && dati.includes('≥40,0 obesità III'));
+assert.ok(!dati.includes('RISULTATO PLICOMETRIA'));
+assert.equal((dati.match(/Massa grassa %/g) || []).length, 0, 'nessuna seconda Massa grassa %');
+assert.ok(dati.includes("etichetta=\"Sesso\"") && dati.includes('sessoLettera'));
+assert.ok(dati.includes("interaRiga={k === 'bmr'}"));
+for (const titolo of ['ANAGRAFICA', 'PLICOMETRIA', 'CIRCONFERENZE', 'BIA']) {
+  assert.ok(dati.includes(`>${titolo}</h3>`), titolo);
+}
+assert.ok(!dati.includes('BIA (bioimpedenza)') && !editor.includes('BIA (bioimpedenza)'));
+
+// CSS: una griglia, un riquadro, basi in linea, vecchie regole via.
+assert.ok(css.includes('.griglia-dati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));'));
+assert.ok(css.includes('.riga-riquadro-plicometria { display: flex; align-items: baseline;'));
+assert.ok(css.includes('.bmi-range { color: var(--bordo); font-size: 9.5px;'));
+for (const vecchia of ['griglia-anagrafica-editor', 'griglia-compatta-editor', 'sesso-plicometria-editor', 'risultato-jp-editor', '.anagrafica {']) {
+  assert.ok(!css.includes(vecchia), `vecchia regola eliminata: ${vecchia}`);
+}
+console.log('test-dati-plicometria-bia-unico-ordine: OK');

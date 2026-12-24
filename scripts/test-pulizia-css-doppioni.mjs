@@ -41,7 +41,7 @@ assert.equal((css.match(/\.scheda-intestazione \{/g) || []).length, 1, 'scheda-i
 assert.equal((css.match(/\.scheda-intestazione img \{/g) || []).length, 1, 'scheda-intestazione img: una sola regola');
 assert.ok(css.includes('.scheda-intestazione { background: #fff; border-bottom: 3px solid var(--bordeaux); padding: 9px 0;'), 'intestazione valori a schermo invariati');
 assert.equal((css.match(/\.risultato-jp strong \{/g) || []).length, 1, 'risultato-jp strong: una sola regola');
-assert.ok(css.includes('.risultato-jp strong { font-size: 16px; }'), 'risultato-jp strong 16px come a schermo');
+assert.ok(css.includes('.risultato-jp strong { font-size: 15px; }'), 'risultato-jp strong unico editor/cliente');
 assert.ok(css.includes('.messaggio, .messaggio-neutro, .messaggio-info { background: rgba(190,190,190,.55); border: 1px solid #bebebe;'), 'messaggio grigio come a schermo');
 assert.ok(!css.includes('#fff3cd') && !css.includes('#d9a400'), 'messaggio vecchio giallo rimosso');
 assert.ok(css.includes('.messaggio,.messaggio *{color:#000!important}'), 'messaggio testo nero come a schermo');

@@ -1,10 +1,11 @@
 'use client';
 
 import {
-  ATTREZZI_CARDIO, BIA_CAMPI, BIA_LABEL, CIRCONFERENZE, CIRCONFERENZE_LABEL,
+  ATTREZZI_CARDIO, BIA_CAMPI, BIA_LABEL, BIA_UNITA, CIRCONFERENZE, CIRCONFERENZE_LABEL,
   INTEGRATORI, PEN_RES, PLICHE, PLICHE_LABEL, TECNICHE, TECNICHE_SPIEGAZIONE,
-  TEMPI_CARDIO, VELOCITA, calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate,
+  TEMPI_CARDIO, VELOCITA, calcolaBMI, calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, massaMagraBIA, tecnicheSelezionate,
 } from '../lib/scheda';
+import { RiquadroPlicometria, valoreDatiPulito } from './DatiScheda';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
 import { ConfermaEliminaCentrale, ConfermaEliminaRiga } from './ConfermaEliminazione';
@@ -12,7 +13,7 @@ import SelezioneSettimana from './SelezioneSettimana';
 import { useEffect, useRef, useState } from 'react';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 import PopupSulPosto from './PopupSulPosto';
-import MenuSelezione, { SceltaDue, STILE_MENU_SELEZIONE } from './MenuSelezione';
+import MenuSelezione, { STILE_MENU_SELEZIONE } from './MenuSelezione';
 import TastoAggiungi from './TastoAggiungi';
 import TastoX from './TastoX';
 import StatoVuoto from './StatoVuoto';
@@ -24,7 +25,7 @@ import { direzioneSwipeMese, spostaDataMesi } from '../lib/swipe-mese-calendario
 import { ORARI_MEZZORA } from '../lib/calendario-coach';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { programmiPrecedentiPerTastoP } from '../lib/programma-precedente';
-import { SEGNO_CAMPO_DA_COMPILARE, formattaNumero } from '../lib/numeri-non-negativi';
+import { SEGNO_CAMPO_DA_COMPILARE, formattaNumero, numeroConVirgola } from '../lib/numeri-non-negativi';
 
 
 // Audit grafico coach (B1-B9), editor: preset MENU pop-up
@@ -123,6 +124,30 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
   const eta = calcolaEta(dati.anagrafica?.dataNascita);
   const jp = jacksonPollock(dati.pliche || {}, dati.sesso, eta, dati.anagrafica?.peso);
   const tecniche = tecnicheSelezionate(dati);
+  const bmi = calcolaBMI(dati.anagrafica?.peso, dati.anagrafica?.altezza);
+  const massaMagraAutomatica = massaMagraBIA(dati.anagrafica?.peso, dati.bia?.fm);
+  // Punto 9 B: pulizia solo uscendo dal campo, mai mentre si digita.
+  const pulisciAllUscita = (valore, applica) => {
+    if (valore == null || String(valore).trim() === '') return;
+    if (Number.isFinite(numeroConVirgola(valore))) applica(valoreDatiPulito(valore));
+  };
+  const campoNumeroDati = ({ etichetta, valore, unita, onChange, interaRiga = false, automatica = false }) => (
+    <div className={interaRiga ? 'campo-dati-editor campo-dati-intera-riga' : 'campo-dati-editor'}>
+      <label>{etichetta}{automatica ? <span className="nota-automatica"> automatica</span> : null}</label>
+      <div className="campo-con-unita">
+        <input
+          inputMode="decimal"
+          value={valore}
+          readOnly={automatica}
+          onChange={automatica ? undefined : (e) => onChange(e.target.value)}
+          onBlur={automatica ? undefined : () => pulisciAllUscita(valore, onChange)}
+          placeholder={automatica ? '—' : '•'}
+          aria-label={etichetta}
+        />
+        {unita ? <span className="unita-fissa" aria-hidden="true">{unita}</span> : null}
+      </div>
+    </div>
+  );
 
   const aggiornaRiga = (sezione, i, patch) => {
     const righe = [...dati[sezione]];
@@ -231,59 +256,61 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         <h2>Dati</h2>
         <div className="corpo">
           <h3 className="sottotitolo-dati">ANAGRAFICA</h3>
-          <div className="griglia griglia-anagrafica-editor">
-            <div style={{ gridColumn: 'span 2' }}><label>Data di nascita</label>
+          <div className="griglia-dati">
+            <div className="campo-dati-editor campo-dati-data-nascita"><label>Data di nascita</label>
               <CampoDataSwipe style={{ width: '100%' }} value={dataValidaOvuota(dati.anagrafica?.dataNascita)} onChange={(e) => setSotto('anagrafica', { dataNascita: dataValidaOvuota(e.target.value) })} />
             </div>
-            <div><label>Età (anni, calcolata)</label>
-              <input value={eta === '' ? '' : eta} readOnly placeholder="—" />
-            </div>
-            <div><label>Altezza (cm)</label>
-              <input inputMode="decimal" value={dati.anagrafica?.altezza || ''} onChange={(e) => setSotto('anagrafica', { altezza: e.target.value })} placeholder="•" />
-            </div>
-            <div><label>Peso (kg)</label>
-              <input inputMode="decimal" value={dati.anagrafica?.peso || ''} onChange={(e) => setSotto('anagrafica', { peso: e.target.value })} placeholder="•" />
+            {campoNumeroDati({ etichetta: 'Età', valore: eta === '' ? '' : String(eta), unita: 'anni', automatica: true })}
+            {campoNumeroDati({ etichetta: 'Altezza', valore: dati.anagrafica?.altezza || '', unita: 'cm', onChange: (v) => setSotto('anagrafica', { altezza: v }) })}
+            {campoNumeroDati({ etichetta: 'Peso', valore: dati.anagrafica?.peso || '', unita: 'kg', onChange: (v) => setSotto('anagrafica', { peso: v }) })}
+            <div className="campo-dati-editor">
+              <label id="etichetta-sesso-editor">Sesso</label>
+              <div className="sesso-pallini-editor" role="radiogroup" aria-labelledby="etichetta-sesso-editor">
+                {[{ valore: 'Uomo', lettera: 'M' }, { valore: 'Donna', lettera: 'F' }].map(({ valore, lettera }) => (
+                  <button
+                    key={valore}
+                    type="button"
+                    role="radio"
+                    aria-checked={dati.sesso === valore}
+                    aria-label={valore}
+                    className={dati.sesso === valore ? 'sesso-pallino selezionato' : 'sesso-pallino'}
+                    onClick={() => set({ sesso: valore })}
+                  ><span className="pallino-sesso" aria-hidden="true" /><span>{lettera}</span></button>
+                ))}
+              </div>
             </div>
           </div>
 
-          <h3 className="sottotitolo-dati">PLICOMETRIA (mm)</h3>
-          <div className="sesso-plicometria-editor">
-            <label>Sesso</label>
-            <SceltaDue valore={dati.sesso || ''} opzioni={[{ valore: 'Uomo', etichetta: 'M' }, { valore: 'Donna', etichetta: 'F' }]} onScegli={(s) => set({ sesso: s })} ariaLabel="Sesso" />
-          </div>
-          <div className="griglia griglia-compatta-editor">
+          <h3 className="sottotitolo-dati">PLICOMETRIA</h3>
+          <div className="griglia-dati">
             {PLICHE.map((k) => (
-              <div key={k}><label>{PLICHE_LABEL[k]} (mm)</label>
-                <input inputMode="decimal" value={dati.pliche?.[k] || ''} onChange={(e) => setSotto('pliche', { [k]: e.target.value })} placeholder="•" />
+              <div key={k} style={{ display: 'contents' }}>
+                {campoNumeroDati({ etichetta: PLICHE_LABEL[k], valore: dati.pliche?.[k] || '', unita: 'mm', onChange: (v) => setSotto('pliche', { [k]: v }) })}
               </div>
             ))}
           </div>
           {jp ? (
-            <div className="risultato-jp risultato-jp-editor">
-              <div>Somma 7 pliche: <strong>{formattaNumero(jp.somma, 1, 1)} mm</strong></div>
-              <div>% massa grassa: <strong>{formattaNumero(jp.perc, 1, 1)} %</strong></div>
-              {jp.fm != null && (
-                <div>Massa grassa: <strong>{formattaNumero(jp.fm, 1, 1)} kg</strong> · Massa magra: <strong>{formattaNumero(jp.ffm, 1, 1)} kg</strong></div>
-              )}
-            </div>
+            <RiquadroPlicometria jp={jp} bmi={bmi} />
           ) : (
             <p className="etichetta">Il calcolo compare quando sono compilate le 7 pliche e l’età (dalla data di nascita).</p>
           )}
 
-          <h3 className="sottotitolo-dati">CIRCONFERENZE (cm)</h3>
-          <div className="griglia griglia-compatta-editor">
+          <h3 className="sottotitolo-dati">CIRCONFERENZE</h3>
+          <div className="griglia-dati">
             {CIRCONFERENZE.map((k) => (
-              <div key={k}><label>{CIRCONFERENZE_LABEL[k]}</label>
-                <input inputMode="decimal" value={dati.circonferenze?.[k] || ''} onChange={(e) => setSotto('circonferenze', { [k]: e.target.value })} placeholder="•" />
+              <div key={k} style={{ display: 'contents' }}>
+                {campoNumeroDati({ etichetta: CIRCONFERENZE_LABEL[k], valore: dati.circonferenze?.[k] || '', unita: 'cm', onChange: (v) => setSotto('circonferenze', { [k]: v }) })}
               </div>
             ))}
           </div>
 
-          <h3 className="sottotitolo-dati">BIA (bioimpedenza)</h3>
-          <div className="griglia griglia-compatta-editor">
+          <h3 className="sottotitolo-dati">BIA</h3>
+          <div className="griglia-dati">
             {BIA_CAMPI.map((k) => (
-              <div key={k}><label>{BIA_LABEL[k]}</label>
-                <input inputMode="decimal" value={dati.bia?.[k] || ''} onChange={(e) => setSotto('bia', { [k]: e.target.value })} placeholder="•" />
+              <div key={k} style={{ display: 'contents' }}>
+                {k === 'lbm'
+                  ? campoNumeroDati({ etichetta: BIA_LABEL[k], valore: massaMagraAutomatica == null ? '' : formattaNumero(massaMagraAutomatica, 1, 1), unita: BIA_UNITA[k], automatica: true })
+                  : campoNumeroDati({ etichetta: BIA_LABEL[k], valore: dati.bia?.[k] || '', unita: BIA_UNITA[k], interaRiga: k === 'bmr', onChange: (v) => setSotto('bia', { [k]: v }) })}
               </div>
             ))}
           </div>
@@ -303,9 +330,9 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                   <tr key={i}>
                     <td style={{ paddingLeft: 2, paddingRight: 2 }}><CampoMultiriga style={{ fontWeight: 700, color: '#4d0000', paddingLeft: 2, paddingRight: 2 }} value={r.nome || ''} onChange={(e) => aggiornaRiga('kcal', i, { nome: e.target.value })} placeholder="•" /></td>
                     <td><input style={{ fontWeight: 700 }} inputMode="decimal" value={calc || ''} readOnly placeholder="—" aria-label="Kcal calcolate dai macro" /></td>
-                    <td><input inputMode="decimal" value={r.carboidrati || ''} onChange={(e) => aggiornaRiga('kcal', i, { carboidrati: e.target.value })} placeholder="•" /></td>
-                    <td><input inputMode="decimal" value={r.proteine || ''} onChange={(e) => aggiornaRiga('kcal', i, { proteine: e.target.value })} placeholder="•" /></td>
-                    <td><input inputMode="decimal" value={r.grassi || ''} onChange={(e) => aggiornaRiga('kcal', i, { grassi: e.target.value })} placeholder="•" /></td>
+                    <td><div className="campo-con-unita"><input inputMode="decimal" value={r.carboidrati || ''} onChange={(e) => aggiornaRiga('kcal', i, { carboidrati: e.target.value })} onBlur={() => pulisciAllUscita(r.carboidrati, (v) => aggiornaRiga('kcal', i, { carboidrati: v }))} placeholder="•" aria-label="carboidrati" /><span className="unita-fissa" aria-hidden="true">g</span></div></td>
+                    <td><div className="campo-con-unita"><input inputMode="decimal" value={r.proteine || ''} onChange={(e) => aggiornaRiga('kcal', i, { proteine: e.target.value })} onBlur={() => pulisciAllUscita(r.proteine, (v) => aggiornaRiga('kcal', i, { proteine: v }))} placeholder="•" aria-label="proteine" /><span className="unita-fissa" aria-hidden="true">g</span></div></td>
+                    <td><div className="campo-con-unita"><input inputMode="decimal" value={r.grassi || ''} onChange={(e) => aggiornaRiga('kcal', i, { grassi: e.target.value })} onBlur={() => pulisciAllUscita(r.grassi, (v) => aggiornaRiga('kcal', i, { grassi: v }))} placeholder="•" aria-label="grassi" /><span className="unita-fissa" aria-hidden="true">g</span></div></td>
                     <td style={{ whiteSpace: 'nowrap' }}>{dati.kcal.length > 1 && (confermaEliminaRiga === `kcal-${i}` ? (
                       <ConfermaEliminaRiga onElimina={() => { setConfermaEliminaRiga(null); rimuoviRiga('kcal', i); }} onAnnulla={() => setConfermaEliminaRiga(null)} />
                     ) : (
