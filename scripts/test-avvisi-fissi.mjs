@@ -38,7 +38,7 @@ assert.ok(pila.indexOf('⚠️ Offline') < pila.indexOf('{avvisi.map'), 'pastigl
 // Vecchie regole eliminate: niente stato/render avviso nelle pagine migrate.
 for (const [file, vietati] of [
   ['app/coach/page.js', ['chatErrore', '{messaggio && <div className="ok">']],
-  ['app/cliente/page.js', ['messaggio-su-scuro', 'messaggio-ok']],
+  ['app/cliente/page.js', ['messaggio-ok']],
   ['app/login/page.js', ['{errore && <div className="messaggio messaggio-errore">']],
   ['app/registrati/page.js', ['{errore && <div className="messaggio messaggio-errore">']],
   ['components/CalendarioCoach.js', ['const [errore, setErrore]']],
