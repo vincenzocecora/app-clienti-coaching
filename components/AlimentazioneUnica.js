@@ -91,7 +91,7 @@ export function CardAlimentazioneHome({ schede, onApri }) {
     <div className="riquadro-home riquadro-alimentazione">
       <button type="button" className="testata-alimentazione" aria-expanded={aperto} onClick={() => setAperto(!aperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
         <span className="titolo-alimentazione testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{aperto ? '▾' : '▸'} Alimentazione</span><span aria-hidden="true" className="logo-alimentazione-rilievo" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><circle cx="32" cy="32" r="27" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 14v12M17 14v8a5 5 0 0 0 10 0v-8M22 26v24" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M42 14c4 5 4 12 0 17v19M42 14v36" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
-        <TestoScorrevole className="didascalia-alimentazione" style={{ fontSize: 12, marginTop: 2, marginRight: 48 }}>
+        <TestoScorrevole className="didascalia-alimentazione" style={{ marginTop: 2, marginRight: 48 }}>
           Generatore manuale-automatico per lo sviluppo dei macronutrienti attuali, diario alimentare con storico, consigli alimentari e database alimenti.
         </TestoScorrevole>
       </button>
