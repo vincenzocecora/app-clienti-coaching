@@ -36,6 +36,7 @@ export default function MenuSelezione({
   contesto, disabilitato = false,
 }) {
   const [aperto, setAperto] = useState(false);
+  const [visibili, setVisibili] = useState(80);
   const ancoraRef = useRef(null);
   useChiusuraClickFuori(() => setAperto(false));
   const scelta = opzioni.find((o) => o.valore === valore);
@@ -50,7 +51,7 @@ export default function MenuSelezione({
         aria-haspopup="listbox"
         aria-expanded={aperto}
         disabled={disabilitato}
-        onClick={() => setAperto(!aperto)}
+        onClick={() => { setVisibili(80); setAperto(!aperto); }}
         style={{
           height: 31, minHeight: 31, boxSizing: 'border-box', background: '#fff', color: '#000',
           border: '1px solid #b4b4b4', borderRadius: 6, fontSize: 13, padding: '2px 8px',
@@ -65,11 +66,19 @@ export default function MenuSelezione({
       </button>
       {aperto && (
         <PopupSulPosto contesto={contesto} ancora={ancoraRef} allineamento={allineamento} scarto={4} stile={{ ...STILE_MENU_SELEZIONE, width: larghezzaMenu, maxWidth: 'calc(100vw - 16px)' }}>
-          <div role="listbox" aria-label={ariaLabel} style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 260, overflowY: 'auto' }}>
+          <div
+            role="listbox"
+            aria-label={ariaLabel}
+            style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 260, overflowY: 'auto' }}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              if (el.scrollTop + el.clientHeight > el.scrollHeight - 240) setVisibili((n) => Math.min(opzioni.length, n + 120));
+            }}
+          >
             {opzioneVuota && (
               <button type="button" role="option" aria-selected={valore === ''} aria-pressed={valore === ''} style={stileOpzioneMenuSelezione(valore === '')} onClick={() => { setAperto(false); onScegli(''); }}>{etichettaVuota}</button>
             )}
-            {opzioni.map((o) => (
+            {opzioni.slice(0, visibili).map((o) => (
               <button key={o.valore} type="button" role="option" aria-selected={valore === o.valore} aria-pressed={valore === o.valore} style={stileOpzioneMenuSelezione(valore === o.valore)} onClick={() => { setAperto(false); onScegli(o.valore); }}>{o.etichetta}</button>
             ))}
           </div>

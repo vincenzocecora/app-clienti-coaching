@@ -6,19 +6,25 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { ALIMENTI, cercaAlimenti } from '../lib/alimenti.js';
 import { ALIMENTI_AGGIUNTI } from '../lib/alimenti-aggiunti.js';
+import { ALIMENTI_2000 } from '../lib/alimenti-2000.js';
 import { limitiAlimento } from '../lib/generatore-giornata.js';
 
-assert.equal(ALIMENTI.length, 330 + ALIMENTI_AGGIUNTI.length, 'totale database');
-assert.equal(ALIMENTI.length, 1000, '1000 alimenti totali');
+assert.equal(ALIMENTI.length, 330 + ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length, 'totale database');
+assert.equal(ALIMENTI.length, 2000, '2000 alimenti totali');
 const nomi = ALIMENTI.map((a) => a.nome.toLowerCase());
 assert.equal(new Set(nomi).size, ALIMENTI.length, 'nomi univoci, nessun doppione');
 
-const basi = ALIMENTI_AGGIUNTI.filter((a) => a.tipo === 'base');
-const marche = ALIMENTI_AGGIUNTI.filter((a) => a.tipo === 'marca');
-assert.ok(basi.length >= 30, `alimenti base aggiunti: ${basi.length}`);
-assert.ok(marche.length >= 600, `marche aggiunte: ${marche.length}`);
-
-for (const a of ALIMENTI_AGGIUNTI) {
+const aggiunte = [...ALIMENTI_AGGIUNTI, ...ALIMENTI_2000];
+const basi = aggiunte.filter((a) => a.tipo === 'base');
+const marche = aggiunte.filter((a) => a.tipo === 'marca');
+assert.ok(basi.length >= 60, `alimenti base aggiunti: ${basi.length}`);
+assert.ok(marche.length >= 1500, `marche aggiunte: ${marche.length}`);
+// Nessun alimentoBase orfano: ogni marca punta a una base esistente.
+const nomiBasi = new Set(ALIMENTI.filter((a) => a.tipo === 'base').map((a) => a.nome));
+for (const a of ALIMENTI.filter((x) => x.tipo === 'marca')) {
+  assert.ok(nomiBasi.has(a.alimentoBase), `${a.nome} base esistente: ${a.alimentoBase}`);
+}
+for (const a of aggiunte) {
   assert.ok(a.fonte && a.fonteUrl?.startsWith('https://'), `${a.nome} fonte esatta`);
   for (const k of ['kcal', 'c', 'p', 'g']) {
     assert.ok(Number.isFinite(a[k]) && a[k] >= 0, `${a.nome} ${k} valido`);
@@ -87,6 +93,11 @@ assert.equal(cerca('pizza')[0], 'Pizza margherita');
 assert.ok(primaDi(cerca('maionese'), 'Maionese light', 'Calvé Maionese Classica'));
 assert.ok(cerca('heinz').includes('Heinz Ketchup'), 'heinz precisa');
 
+assert.ok(primaDi(cerca('cola'), 'Bevanda alla cola', 'Coca-Cola'));
+assert.equal(cerca('passata di pomodoro')[0], 'Passata di pomodoro');
+assert.equal(cerca('barretta al cioccolato')[0], 'Barretta al cioccolato');
+assert.ok(primaDi(cerca('barretta al cioccolato'), 'Barretta al cioccolato', 'Kinder Bueno (barretta al cioccolato)'));
+
 // Database alimenti: lista compatta, una sola voce aperta alla
 // volta, valori completi solo nella voce aperta.
 const database = readFileSync(new URL('../components/DatabaseAlimenti.js', import.meta.url), 'utf8');
@@ -96,7 +107,9 @@ assert.ok(database.includes("{aperto && ("), 'valori completi solo da aperta');
 // Nome lungo nel Database: oltre 18 caratteri scorre da solo con il
 // componente unico TestoScorrevole; vecchia regola puntini eliminata.
 assert.ok(database.includes("import TestoScorrevole from './TestoScorrevole';"), 'TestoScorrevole unico nel Database');
-assert.ok(database.includes('<TestoScorrevole attivo={a.nome.length > 18}'), 'scorrimento solo oltre 18 caratteri');
+assert.ok(database.includes('a.nome.length > 18'), 'scorrimento solo oltre 18 caratteri');
+assert.ok(database.includes('setVisibili'), 'Database a blocchi con 2000 voci');
+assert.ok(database.includes('memo(function ValoriDatabase'), 'righe Database memoizzate');
 assert.ok(!database.includes("textOverflow: 'ellipsis'"), 'niente puntini sul nome alimento');
 
 console.log(`test-alimenti-aggiunti-marche: OK (${basi.length} base + ${marche.length} marche, totale ${ALIMENTI.length})`);

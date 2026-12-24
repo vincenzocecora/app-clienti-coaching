@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pulisciNumeroNonNegativo, testoCampoNumero } from '../lib/numeri-non-negativi';
 import { ALIMENTI, cercaAlimenti } from '../lib/alimenti';
 import { arricchisciAlimento, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
@@ -30,10 +30,12 @@ import {
 } from '../lib/alimenti-personalizzati';
 
 
-function ValoriDatabase({ alimento, creato, aperto, onToggle, onModifica, onElimina }) {
-  const a = arricchisciAlimento(alimento);
-  const kcalMacro = (parseFloat(a.c) || 0) * 4 + (parseFloat(a.p) || 0) * 4 + (parseFloat(a.g) || 0) * 9;
-  const righe = [
+// Riga memoizzata: con 2000 alimenti, aprire una voce ri-renderizza
+// solo quella. I valori extra si calcolano solo per la riga aperta.
+const ValoriDatabase = memo(function ValoriDatabase({ alimento, creato, aperto, onToggle, onModifica, onElimina }) {
+  const a = aperto ? arricchisciAlimento(alimento) : alimento;
+  const kcalMacro = aperto ? (parseFloat(a.c) || 0) * 4 + (parseFloat(a.p) || 0) * 4 + (parseFloat(a.g) || 0) * 9 : 0;
+  const righe = !aperto ? [] : [
     ['Calorie', `${fmtValore(a.kcal, 0)} kcal`],
     ['Carboidrati', `${fmtValore(a.c)} g`],
     ['di cui zuccheri', `${fmtValore(a.zuccheri)} g`, true],
@@ -53,7 +55,7 @@ function ValoriDatabase({ alimento, creato, aperto, onToggle, onModifica, onElim
     <div style={{ border: `2px solid ${BORDO_PASTO}`, borderRadius: 8, background: 'rgba(255,255,255,.55)', marginBottom: 6, overflow: 'hidden', contentVisibility: 'auto' }}>
       <button
         type="button"
-        onClick={onToggle}
+        onClick={() => onToggle(a.nome)}
         aria-expanded={aperto}
         style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', ...stileFondoAlimento, color: '#000', padding: '7px 10px', border: 'none', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box' }}
       >
@@ -61,7 +63,9 @@ function ValoriDatabase({ alimento, creato, aperto, onToggle, onModifica, onElim
         {/* Nome oltre 18 caratteri: scorre da solo nella sua riga
             (componente unico TestoScorrevole, solo con overflow
             reale); fino a 18 resta fermo. Niente puntini. */}
-        <TestoScorrevole attivo={a.nome.length > 18} style={{ fontSize: 15, fontWeight: 700, minWidth: 0, flex: 1 }}>{a.nome}</TestoScorrevole>
+        {a.nome.length > 18
+          ? <TestoScorrevole attivo style={{ fontSize: 15, fontWeight: 700, minWidth: 0, flex: 1 }}>{a.nome}</TestoScorrevole>
+          : <span style={{ fontSize: 15, fontWeight: 700, minWidth: 0, flex: 1 }}>{a.nome}</span>}
         {creato && <BadgeEtichetta>CREATO</BadgeEtichetta>}
         <span style={{ marginLeft: 'auto', flexShrink: 0, whiteSpace: 'nowrap', fontSize: 12 }}>
           <strong style={{ color: BORDEAUX }}>{fmtValore(a.kcal, 0)} kcal</strong>
@@ -88,7 +92,7 @@ function ValoriDatabase({ alimento, creato, aperto, onToggle, onModifica, onElim
       )}
     </div>
   );
-}
+});
 
 // Unico Database alimenti dell'app: tasto in alto a Consigli e
 // Database in HOME Alimentazione, pagina a tutto schermo.
@@ -102,13 +106,18 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
   const [alimentoDaEliminare, setAlimentoDaEliminare] = useState(null);
   const [formModifica, setFormModifica] = useState({ nome: '', kcal: '', c: '', p: '', g: '' });
   const [erroreModifica, setErroreModifica] = useState('');
+  const [visibili, setVisibili] = useState(120);
+  const sentinellaRef = useRef(null);
   const personalizzati = dati.alimentiPersonalizzati || [];
-  const nomiCreati = new Set(personalizzati.map((a) => chiaveNomeAlimento(a.nome)));
+  const nomiCreati = useMemo(
+    () => new Set(personalizzati.map((a) => chiaveNomeAlimento(a.nome))),
+    [personalizzati],
+  );
   const chiaveStato = chiaveCondivisa ? `cliente:${chiaveCondivisa}` : (typeof window !== 'undefined' ? window.location.pathname : 'scheda');
-  const tuttiAlimenti = [...new Map([
+  const tuttiAlimenti = useMemo(() => [...new Map([
     ...ALIMENTI,
-    ...(dati.alimentiPersonalizzati || []).map(arricchisciAlimento),
-  ].map((a) => [a.nome.toLowerCase(), a])).values()];
+    ...personalizzati.map(arricchisciAlimento),
+  ].map((a) => [a.nome.toLowerCase(), a])).values()], [personalizzati]);
 
   useEffect(() => {
     try {
@@ -130,7 +139,7 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
     } catch { /* sessione non disponibile: Database resta in pagina */ }
   }, [statoCaricato, chiaveStato, aperto, ricerca]);
 
-  const apriModifica = (alimento) => {
+  const apriModifica = useCallback((alimento) => {
     const originale = personalizzati.find((a) => chiaveNomeAlimento(a.nome) === chiaveNomeAlimento(alimento.nome)) || alimento;
     setAlimentoDaModificare(originale);
     setFormModifica({
@@ -141,7 +150,7 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
       g: testoCampoNumero(originale.g),
     });
     setErroreModifica('');
-  };
+  }, [personalizzati]);
   const confermaModifica = () => {
     if (!alimentoDaModificare || !onAlimentiPersonalizzati) return;
     const erroreNome = erroreNomeAlimentoCreato(formModifica.nome, personalizzati, {
@@ -164,9 +173,25 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
     setAlimentoDaEliminare(null);
   };
 
-  const elenco = ricerca.trim()
+  const elenco = useMemo(() => (ricerca.trim()
     ? cercaAlimenti(ricerca, tuttiAlimenti, tuttiAlimenti.length).map(({ alimento }) => alimento)
-    : [...tuttiAlimenti].sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
+    : [...tuttiAlimenti].sort((a, b) => a.nome.localeCompare(b.nome, 'it'))), [ricerca, tuttiAlimenti]);
+  const alternaAperto = useCallback((nome) => {
+    setAlimentoAperto((corrente) => (corrente === nome ? '' : nome));
+  }, []);
+  // Rendering a blocchi invisibile: prime 120 righe, poi altre 160
+  // avvicinandosi al fondo. Grafica, conteggio e ordine invariati;
+  // con 2000 voci non si montano 2000 righe in una volta.
+  useEffect(() => { setVisibili(120); }, [ricerca, aperto]);
+  useEffect(() => {
+    const nodo = sentinellaRef.current;
+    if (!aperto || !nodo || visibili >= elenco.length) return undefined;
+    const osservatore = new IntersectionObserver((voci) => {
+      if (voci.some((v) => v.isIntersecting)) setVisibili((n) => n + 160);
+    }, { rootMargin: '900px' });
+    osservatore.observe(nodo);
+    return () => osservatore.disconnect();
+  }, [aperto, elenco.length, visibili]);
 
   return (
     <>
@@ -196,7 +221,12 @@ export default function DatabaseAlimenti({ dati, chiaveCondivisa, onAlimentiPers
               {elenco.length} {elenco.length === 1 ? 'alimento' : 'alimenti'} · valori per 100g
             </div>
             {elenco.length
-              ? elenco.map((a) => <ValoriDatabase key={a.nome} alimento={a} creato={nomiCreati.has(chiaveNomeAlimento(a.nome))} aperto={alimentoAperto === a.nome} onToggle={() => setAlimentoAperto((nome) => (nome === a.nome ? '' : a.nome))} onModifica={onAlimentiPersonalizzati ? apriModifica : undefined} onElimina={onAlimentiPersonalizzati ? setAlimentoDaEliminare : undefined} />)
+              ? (
+                <>
+                  {elenco.slice(0, visibili).map((a) => <ValoriDatabase key={a.nome} alimento={a} creato={nomiCreati.has(chiaveNomeAlimento(a.nome))} aperto={alimentoAperto === a.nome} onToggle={alternaAperto} onModifica={onAlimentiPersonalizzati ? apriModifica : undefined} onElimina={onAlimentiPersonalizzati ? setAlimentoDaEliminare : undefined} />)}
+                  {visibili < elenco.length && <div ref={sentinellaRef} aria-hidden="true" style={{ height: 1 }} />}
+                </>
+              )
               : <StatoVuoto>Nessun alimento trovato.</StatoVuoto>}
         </OverlayPagina>
       )}
