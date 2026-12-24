@@ -78,7 +78,6 @@ input, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--bordo
   .griglia-dati { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 9px; }
 }
 .campo-dati, .campo-dati-editor { min-width: 0; }
-.campo-dati-data-nascita { grid-column: span 2; }
 .campo-dati-intera-riga { grid-column: 1 / -1; }
 .etichetta-campo-dati { font-size: 11px; font-weight: 600; }
 .campo-dati { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 4px; }
