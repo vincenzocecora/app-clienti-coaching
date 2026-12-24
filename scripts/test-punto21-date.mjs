@@ -66,10 +66,10 @@ const coach = leggi('app/coach/page.js');
 assert.ok(coach.includes('<strong>{formattaDataOra(k.created_at)}</strong>'), 'pesi inviati come la chat, senza secondi');
 assert.ok(coach.includes("formattaDataOra(f.dataOra) ? ` · ${formattaDataOra(f.dataOra)}` : ''"), 'macro feedback pannello s{n} · data · ora, vecchi solo settimana');
 
-const cliente = leggi('app/cliente/page.js');
-assert.ok(cliente.includes('{formattaDataUnica(p.data)}'), 'andamento peso gg-mm-aaaa');
-assert.ok(cliente.includes('formattaDataUnica(punti[0].data)'), 'asse grafico data completa');
-assert.ok(!cliente.includes('const fmtData'), 'vecchia data corta grafico eliminata');
+const andamentoPeso = leggi('components/AndamentoPeso.js');
+assert.ok(andamentoPeso.includes('{formattaData(p.data)}'), 'andamento peso gg-mm-aaaa');
+assert.ok(andamentoPeso.includes('formattaData(punti[0].data)'), 'asse grafico data completa');
+assert.ok(!andamentoPeso.includes('const fmtData'), 'vecchia data corta grafico eliminata');
 
 const calendarioCoach = leggi('components/CalendarioCoach.js');
 assert.ok(calendarioCoach.includes('const titoloGiorno = formattaGiornoEsteso;'), 'giorno COACH esteso con anno');

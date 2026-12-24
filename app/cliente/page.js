@@ -15,6 +15,7 @@ import CampanellaNotifiche from '../../components/CampanellaNotifiche';
 import { BollaChat, CampoInvioChat, StatoVuotoChat } from '../../components/ChatUnica';
 import AlimentazioneUnica, { CardAlimentazioneHome } from '../../components/AlimentazioneUnica';
 import StatoVuoto from '../../components/StatoVuoto';
+import { ContenutoAndamentoPeso } from '../../components/AndamentoPeso';
 import { CaricamentoPagina, testoTastoInAzione } from '../../components/Caricamento';
 import { ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO, messaggioChatTroppoLungo } from '../../lib/limite-messaggio-chat';
 import { fetchAutenticata } from '../../lib/sessione-api';
@@ -25,9 +26,8 @@ import { mostraAvviso, mostraErrore } from '../../lib/avvisi';
 import { TESTO_OFFLINE_MESSAGGIO_TELEFONO, TESTO_OFFLINE_PESO_TELEFONO } from '../../lib/salvataggio-automatico';
 
 import { formattaData, ordinaSchedePerDataProgrammazione } from '../../lib/scheda';
-import { formattaData as formattaDataUnica, oraValida } from '../../lib/date-orari';
+import { oraValida } from '../../lib/date-orari';
 import { GRADIENTE_BORDEAUX } from '../../lib/gradiente-bordeaux';
-import { formattaNumero } from '../../lib/numeri-non-negativi';
 
 const KG_MIN = 30;
 const KG_MAX = 200;
@@ -72,38 +72,6 @@ function Rotella({ opzioni, valore, onChange, ariaLabel }) {
         <div style={{ height: 72 }} />
       </div>
     </div>
-  );
-}
-
-// Grafico dell'andamento del peso (SVG): punti ordinati per data crescente.
-function GraficoPeso({ punti }) {
-  const W = 320, H = 160, PL = 36, PR = 10, PT = 12, PB = 24;
-  const valori = punti.map((p) => p.peso);
-  let min = Math.min(...valori);
-  let max = Math.max(...valori);
-  if (min === max) { min -= 1; max += 1; }
-  const pad = (max - min) * 0.15;
-  min -= pad;
-  max += pad;
-  const x = (i) => PL + (i * (W - PL - PR)) / Math.max(punti.length - 1, 1);
-  const y = (v) => PT + (1 - (v - min) / (max - min)) * (H - PT - PB);
-  const linea = punti.map((p, i) => `${x(i).toFixed(1)},${y(p.peso).toFixed(1)}`).join(' ');
-  const fmtNum = (v) => formattaNumero(v, 1);
-  const mid = (min + max) / 2;
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%' }} role="img" aria-label="Grafico andamento peso">
-      {[max, mid, min].map((v) => (
-        <g key={v}>
-          <line x1={PL} y1={y(v)} x2={W - PR} y2={y(v)} stroke="#D8D8D8" strokeWidth="1" />
-          <text x={4} y={y(v) + 3} fontSize="9" fill="#555">{fmtNum(v)}</text>
-        </g>
-      ))}
-      <polyline points={linea} fill="none" stroke="#4d0000" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-      {punti.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.peso)} r="3.5" fill="#4d0000" />)}
-      <text x={x(0)} y={H - 8} fontSize="9" fill="#555" textAnchor="start">{formattaDataUnica(punti[0].data)}</text>
-      {punti.length >= 5 && <text x={x(Math.floor((punti.length - 1) / 2))} y={H - 8} fontSize="9" fill="#555" textAnchor="middle">{formattaDataUnica(punti[Math.floor((punti.length - 1) / 2)].data)}</text>}
-      <text x={x(punti.length - 1)} y={H - 8} fontSize="9" fill="#555" textAnchor="end">{formattaDataUnica(punti[punti.length - 1].data)}</text>
-    </svg>
   );
 }
 
@@ -434,9 +402,6 @@ export default function Cliente() {
 
   // Pagina Andamento peso (pagina nuova a tutto schermo).
   if (vista === 'peso') {
-    const attuale = pesi.length ? pesi[pesi.length - 1].peso : null;
-    const variazione = pesi.length >= 2 ? attuale - pesi[pesi.length - 2].peso : null;
-    const fmtVar = (v) => `${v > 0 ? '+' : ''}${formattaNumero(v, 1)}`;
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
@@ -460,22 +425,7 @@ export default function Cliente() {
             <div style={{ textAlign: 'center', fontSize: 15, fontWeight: 800, color: '#4d0000', margin: '12px 0' }}>Peso selezionato: {pesoKg || '70'},{pesoGr} kg</div>
             <button type="button" onClick={inviaPeso} disabled={invioPesoInCorso} style={{ display: 'flex', margin: '0 auto', alignItems: 'center', gap: 8, background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 6, minHeight: 44, padding: '10px 22px', fontWeight: 700, fontSize: 15, cursor: invioPesoInCorso ? 'default' : 'pointer' }}>{testoTastoInAzione(invioPesoInCorso, 'Invio peso…', 'Invia peso')} {!invioPesoInCorso && <Spunta />}</button>
           </div>
-          {pesi.length === 0 && <StatoVuoto>Nessun peso registrato ancora. Invia il primo peso qui sopra.</StatoVuoto>}
-          {pesi.length >= 2 && (
-            <>
-              <GraficoPeso punti={pesi} />
-              <div style={{ fontSize: 13 }}>Peso attuale: <strong>{formattaNumero(attuale, 1)} kg</strong> · Variazione ultimo peso: <strong>{fmtVar(variazione)} kg</strong></div>
-            </>
-          )}
-          {pesi.length === 1 && <div style={{ fontSize: 13 }}>Peso attuale: <strong>{formattaNumero(attuale, 1)} kg</strong></div>}
-          {pesi.length > 0 && (
-            <div className="card" style={{ padding: 8, marginTop: 10, background: 'rgba(255,255,255,.55)' }}>
-              <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Storico</h2>
-              {pesi.slice().reverse().map((p, i) => (
-                <div key={i} style={{ fontSize: 12, marginBottom: 3 }}>{formattaDataUnica(p.data)} — <strong>{formattaNumero(p.peso, 1)} kg</strong></div>
-              ))}
-            </div>
-          )}
+          <ContenutoAndamentoPeso pesi={pesi} messaggioVuoto="Nessun peso registrato ancora. Invia il primo peso qui sopra." />
         </div>
       </div>
     );
