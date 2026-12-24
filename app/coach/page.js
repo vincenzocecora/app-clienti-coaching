@@ -1286,6 +1286,32 @@ export default function Coach() {
   // salvati su dispositivo e server: non ricompaiono a refresh/rientro.
   const apriChiudiSezione = async (cliente) => {
     const aprendo = !sezioniAperte[cliente.id];
+    // Apertura con novità da leggere: l'anteprima sparisce e la
+    // tendina si apre, la card resta ancorata dov'era nella lista
+    // (mai ritorno in cima). Ripristino solo durante l'apertura;
+    // un tocco di scorrimento dell'utente lo annulla subito.
+    if (aprendo && typeof window !== 'undefined') {
+      const trovaCard = () => [...document.querySelectorAll('[data-tendina-cliente-nome]')].find((el) => el.dataset.tendinaClienteNome === cliente.id)?.closest('.card');
+      const card = trovaCard();
+      if (card) {
+        const topIniziale = card.getBoundingClientRect().top;
+        let attivo = true;
+        const timers = [];
+        const ferma = () => { attivo = false; timers.forEach(clearTimeout); window.removeEventListener('touchmove', ferma); window.removeEventListener('wheel', ferma); };
+        const riallinea = () => {
+          if (!attivo) return;
+          const corrente = trovaCard();
+          if (!corrente) return;
+          const delta = corrente.getBoundingClientRect().top - topIniziale;
+          if (Math.abs(delta) > 1) window.scrollBy(0, delta);
+        };
+        window.addEventListener('touchmove', ferma, { passive: true });
+        window.addEventListener('wheel', ferma, { passive: true });
+        requestAnimationFrame(riallinea);
+        [120, 300, 500].forEach((ms) => timers.push(setTimeout(riallinea, ms)));
+        timers.push(setTimeout(ferma, 560));
+      }
+    }
     const idsMacro = macroCronologici(schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata)).map((f) => f.chiave);
     const segnaVisti = () => {
       const viste = { ...novitaViste, [cliente.id]: new Date().toISOString() }; setNovitaViste(viste); try { window.localStorage.setItem('novita-clienti-viste', JSON.stringify(viste)); } catch (e) {}
@@ -1314,10 +1340,12 @@ export default function Coach() {
     if (idsCheck.length > 0) setChecks((attuali) => attuali.map((chk) => (idsCheck.includes(chk.id) ? { ...chk, letto: true } : chk)));
     if (idsMsg.length > 0) await supabase.from('messaggi').update({ letto: true }).in('id', idsMsg).eq('letto', false);
     if (idsCheck.length > 0) {
-      if (aprendo) await supabase.from('checks').update({ letto: true }).in('id', idsCheck).eq('letto', false);
-      else await supabase.from('checks').update({ letto: true }).in('id', idsCheck).eq('letto', false);
+      await supabase.from('checks').update({ letto: true }).in('id', idsCheck).eq('letto', false);
     }
-    carica();
+    // Niente ricaricamento qui: letti, anteprime, conteggi e numerino
+    // sono già aggiornati in locale; il ricaricamento completo del
+    // riepilogo faceva perdere la posizione nella lista (ritorno
+    // in cima aprendo la tendina con un messaggio nuovo).
   };
   apriChiudiSezioneRef.current = apriChiudiSezione;
 

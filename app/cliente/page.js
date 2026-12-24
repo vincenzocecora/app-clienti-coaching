@@ -126,6 +126,7 @@ export default function Cliente() {
   const invioPesoRef = useRef(false);
   const [invioPesoInCorso, setInvioPesoInCorso] = useState(false);
   const invioFeedbackRef = useRef(false);
+  const [invioFeedbackInCorso, setInvioFeedbackInCorso] = useState(false);
   // Id stabili per peso/messaggio in invio: se la risposta si perde
   // dopo l'inserimento, la riprova con lo stesso id non duplica.
   const idPesoRef = useRef(null);
@@ -334,6 +335,7 @@ export default function Cliente() {
       return;
     }
     invioFeedbackRef.current = true;
+    setInvioFeedbackInCorso(true);
     try {
     const testoFeedback = feedback.trim();
     if (!idFeedbackRef.current || idFeedbackRef.current.testo !== testoFeedback) {
@@ -365,6 +367,7 @@ export default function Cliente() {
     }
       } finally {
       invioFeedbackRef.current = false;
+      setInvioFeedbackInCorso(false);
     }
   };
 
@@ -503,7 +506,7 @@ export default function Cliente() {
                 )}
               </div>
             </Tendina>
-            <CampoInvioChat valore={feedback} onChange={setFeedback} onInvia={inviaFeedback} style={{ marginTop: 8 }} />
+            <CampoInvioChat valore={feedback} onChange={setFeedback} onInvia={inviaFeedback} invioInCorso={invioFeedbackInCorso} style={{ marginTop: 8 }} />
           </div>
         </div>
         <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
