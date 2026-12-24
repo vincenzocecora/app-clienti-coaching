@@ -158,6 +158,9 @@ export default function Coach() {
   const sequenzaDettaglioRef = useRef(0);
   const timerDettaglioRef = useRef(null);
   const timerSezioneRef = useRef(null);
+  const clientiRef = useRef([]);
+  clientiRef.current = clienti;
+  const apriChiudiSezioneRef = useRef(null);
   const [chatDraft, setChatDraft] = useState({});
   const [chatInInvio, setChatInInvio] = useState({});
   // Chiave idempotenza per bozza chat: generata al primo invio e
@@ -1316,6 +1319,33 @@ export default function Coach() {
     }
     carica();
   };
+  apriChiudiSezioneRef.current = apriChiudiSezione;
+
+  // Tendina cliente aperta: cliccando in qualsiasi punto fuori
+  // dalla sua card si chiude, con la stessa logica del ritocco sul
+  // nome (segna letti pesi/chat/macro e azzera le sotto-tendine).
+  // Solo click, non pressione: scorrere la lista col dito non la
+  // chiude. Esclusi il nome di un altro cliente (la regola
+  // tendina singola chiude questa e apre la sua) e i pop-up
+  // centrali modali aperti dall'interno (conferme, campanella,
+  // messaggio a tutti): quelli si chiudono dai loro tasti senza
+  // far sparire la tendina sotto.
+  useEffect(() => {
+    const gestisci = (e) => {
+      if (e.target.closest?.('[data-tendina-cliente-aperta], [data-tendina-cliente-nome], [data-popup-centrale="1"]')) return;
+      const apertoId = clienteApertoId(sezioniAperteRef.current);
+      if (!apertoId) {
+        // Apertura in attesa (cambio cliente, 280ms): un click
+        // fuori la annulla, la tendina non si apre da sola dopo.
+        if (timerSezioneRef.current) { clearTimeout(timerSezioneRef.current); timerSezioneRef.current = null; }
+        return;
+      }
+      const cliente = clientiRef.current.find((c) => c.id === apertoId);
+      if (cliente) apriChiudiSezioneRef.current?.(cliente);
+    };
+    document.addEventListener('click', gestisci);
+    return () => document.removeEventListener('click', gestisci);
+  }, []);
 
   // Calendario appuntamenti: con programmazione aggiunta/modifica/
   // eliminazione scrivono prossimoCheck sulla scheda più recente
@@ -1566,11 +1596,11 @@ export default function Coach() {
       ...macroAnteprimaNuovi.map((f) => ({ id: `mf-${f.chiave}`, tipo: 'macro', testo: `Macro feedback: ${f.testo}`, data: f.scheda.updated_at || f.scheda.created_at || new Date(0).toISOString() })),
     ].filter((n) => n.tipo === 'macro' || !novitaViste[cliente.id] || new Date(n.data) > new Date(novitaViste[cliente.id])).sort((a, b) => new Date(a.data) - new Date(b.data));
     return (
-      <div key={cliente.id} className="card" style={aperta ? { border: '2px solid #4d0000', background: '#F2F2F2' } : undefined}>
+      <div key={cliente.id} className="card" data-tendina-cliente-aperta={aperta ? cliente.id : undefined} style={aperta ? { border: '2px solid #4d0000', background: '#F2F2F2' } : undefined}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
             <button type="button" onClick={() => segnaDaSviluppare(cliente)} title={cliente.programmazione_da_sviluppare ? 'Programmazione da sviluppare: tocca per togliere il segno' : 'Segna: programmazione da sviluppare'} aria-label="Programmazione da sviluppare" style={{ width: 13, height: 13, minWidth: 13, minHeight: 13, padding: 0, borderRadius: 3, border: cliente.programmazione_da_sviluppare ? '2px solid #4d0000' : '2px solid #888', background: cliente.programmazione_da_sviluppare ? GRADIENTE_BORDEAUX : '#fff', color: '#fff', fontSize: 9, fontWeight: 700, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>{cliente.programmazione_da_sviluppare ? '✓' : ''}</button>
-            <button type="button" onClick={() => apriChiudiSezione(cliente)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: cliente.programmazione_da_sviluppare ? '#4d0000' : cliente.stato === 'pending' ? '#888' : '#000' }}>
+            <button type="button" data-tendina-cliente-nome={cliente.id} onClick={() => apriChiudiSezione(cliente)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: cliente.programmazione_da_sviluppare ? '#4d0000' : cliente.stato === 'pending' ? '#888' : '#000' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                 <span>{aperta ? '▾' : '▸'}</span>
                 {clienteOnline(cliente) && <PallinoStato stato="ok" titolo="Online adesso" />}
