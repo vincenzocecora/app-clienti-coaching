@@ -22,7 +22,7 @@ assert.equal(css.includes('barra-fissa'), false, 'vecchia .barra-fissa eliminata
 assert.equal(css.includes('data-barra-tastiera'), false, 'vecchio marcatore tastiera eliminato');
 assert.equal(css.includes('barra-home'), false, 'barra HOME trasparente: vecchia regola fondo pieno eliminata');
 assert.ok(css.includes('.barra-menu::before { content: ""; position: absolute;'), 'fondo pieno barra MENÙ ancorata');
-assert.ok(css.includes('background-image: var(--gradiente-argento); background-size: 100vw 100%;'), 'fondo MENÙ argento invariato');
+assert.ok(css.includes('left: calc(50% - 50dvw); right: calc(50% - 50dvw); z-index: -1; pointer-events: none; background-image: var(--gradiente-argento); background-size: 100% 100%;'), 'fondo MENÙ argento a tutta larghezza visibile, PC incluso');
 assert.ok(css.includes('.ricerca-cliente{position:relative;'), 'ricerca cliente scorre sotto la barra COACH');
 
 // Ogni schermata con barra superiore la marca data-barra-superiore.

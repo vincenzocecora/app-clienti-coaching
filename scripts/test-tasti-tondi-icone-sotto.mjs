@@ -47,8 +47,9 @@ assert.ok(scheda.includes('const DIMENSIONE_NOME_MENU = 27'), 'nome cliente più
 assert.ok(scheda.includes("whiteSpace: 'nowrap'"), 'nome cliente mai a capo');
 assert.ok(scheda.includes('measureText(nome.toUpperCase())'), 'nome lungo ridimensionato su misura reale');
 assert.ok(scheda.includes('<NomeClienteMenu nome={dati.clienteNome} />'), 'nome MENÙ con ridimensionamento');
-assert.ok(scheda.includes("const fasciaMenu = { width: '100vw', marginLeft: 'calc(50% - 50vw)' }"), 'fasce MENÙ a tutta larghezza schermo');
-assert.equal((scheda.match(/\.\.\.fasciaMenu/g) || []).length, 3, 'separatori e fasce bordeaux tutta larghezza');
+assert.ok(css.includes('.fascia-menu { width: 100dvw; margin-left: calc(50% - 50dvw); }'), 'fasce MENÙ a tutta larghezza visibile, PC senza spostamento da barra di scorrimento');
+assert.equal((scheda.match(/fascia-menu/g) || []).length, 3, 'separatori e fasce bordeaux tutta larghezza, classe unica');
+assert.ok(!scheda.includes('100vw') && !css.includes('left: calc(50% - 50vw); right: calc(50% - 50vw); z-index: -1; pointer-events: none; background-image: var(--gradiente-argento); background-size: 100vw'), 'vecchia larghezza 100vw MENÙ eliminata');
 assert.ok(!scheda.includes("margin: '0 -12px'"), 'vecchio margine che restringeva le fasce eliminato');
 // Torna ad Home e aggiorna abbassati di 10px; margine inferiore
 // ridotto di altrettanto, così separatore e resto restano fermi.
@@ -66,15 +67,18 @@ assert.ok(scheda.includes('<div style={{ marginTop: 16 }}>'), 'zona prossimo che
 assert.ok(scheda.includes("minHeight: 112, padding: '16px 12px 34px'"), 'fascia prossimo check finita');
 assert.ok(scheda.includes('<div className="menu-cliente">'), 'classe MENÙ per il solo sfondo contatti');
 assert.ok(!scheda.includes('menu-contenuto') && !scheda.includes('menu-prossimo'), 'classi fisse/griglia MENÙ eliminate');
-assert.ok(scheda.includes('<div className="fascia-check-contatti"'), 'fascia prossimo check ancorata al radiale unico');
-assert.ok(css.includes('.fascia-check-contatti{anchor-name:--fascia-check-contatti;background:transparent}'), 'fascia trasparente sul radiale unico');
+assert.ok(scheda.includes('<div ref={fasciaCheckRef} className="fascia-check-contatti fascia-menu"'), 'fascia prossimo check misurata per il radiale unico');
+assert.ok(css.includes('.fascia-check-contatti{background:transparent}'), 'fascia trasparente sul radiale unico');
 assert.ok(css.includes('body:has(.menu-cliente)>footer{position:relative;z-index:1;background:transparent}'), 'contatti trasparenti sul radiale unico');
-assert.ok(css.includes('body:has(.menu-cliente)::after{content:"";position:fixed;top:anchor(--fascia-check-contatti top);left:0;right:0;bottom:0;z-index:0;pointer-events:none;background-color:#4d0000;background-image:var(--gradiente-bordeaux)}'), 'unico radiale continuo da prossimo check a contatti fino a fondo schermo');
+assert.ok(css.includes('body:has(.menu-cliente)::after{content:"";position:fixed;top:var(--inizio-fascia-check-contatti,100dvh);left:0;right:0;bottom:0;z-index:0;pointer-events:none;background-color:#4d0000;background-image:var(--gradiente-bordeaux)}'), 'unico radiale continuo da prossimo check a contatti fino a fondo schermo, anche PC');
+assert.ok(!css.includes('anchor(') && !css.includes('anchor-name'), 'CSS Anchor Positioning eliminato: fondo check compatibile PC');
+assert.ok(scheda.includes("setProperty('--inizio-fascia-check-contatti', valore)"), 'inizio fondo check misurato sulla fascia reale');
 assert.ok(!css.includes('box-shadow:0 calc(100vmax'), 'vecchio bordeaux pieno con ombra solida eliminato');
 assert.ok(css.includes('body:has(.menu-cliente)>footer,body:has(.menu-cliente)>footer a{color:#D8D8D8!important}'), 'contatti #D8D8D8 sul bordeaux (Punto 23)');
 assert.ok(css.includes('body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}'), 'loghi contatti #D8D8D8 sul bordeaux (Punto 23)');
 assert.ok(!css.includes('.menu-contenuto') && !css.includes('.menu-prossimo'), 'regole MENÙ fisso/no-scroll eliminate');
 assert.ok(!css.includes('max(220px,42dvh)'), 'ampio padding scrollabile PR #540 rimosso');
 assert.ok(css.includes('body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}'), 'parte bianca/grigia sotto la fascia');
-assert.ok(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000'), 'barra di stato bordeaux mantenuta');
+assert.ok(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000'), 'barra di stato bordeaux mantenuta sul telefono');
+assert.ok(css.includes('@media (min-width:601px){.striscia-superiore{height:env(safe-area-inset-top)}}'), 'su PC la striscia non taglia la barra superiore ancorata');
 console.log('test-tasti-tondi-icone-sotto: ok');
