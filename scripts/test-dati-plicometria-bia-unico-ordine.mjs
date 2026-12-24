@@ -5,8 +5,9 @@
 // B.M.I. non autonomo). Correzione 2026-12-24: nel riquadro
 // Massa grassa in alto al posto di Massa magra %, B.M.I.-range
 // scorrevole più piccolo dei caratteri B.M.I. Data di nascita
-// stessa larghezza delle altre barre: una sola colonna, campo
-// data iOS contenuto nella colonna senza sovrapporsi a Età.
+// da sola in riga sopra in editor e visualizzazione cliente,
+// campo data iOS contenuto nel riquadro senza sovrapporsi;
+// sotto Età · Altezza e Peso · Sesso come prima.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -85,9 +86,15 @@ assert.ok(!dati.includes('BIA (bioimpedenza)') && !editor.includes('BIA (bioimpe
 
 // CSS: una griglia, un riquadro, basi in linea, vecchie regole via.
 assert.ok(css.includes('.griglia-dati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));'));
-assert.ok(!css.includes('campo-dati-data-nascita') && !editor.includes('campo-dati-data-nascita') && !dati.includes('campo-dati-data-nascita'), 'Data di nascita una colonna come le altre barre, vecchia doppia larghezza eliminata');
-assert.ok(editor.indexOf('<label>Data di nascita</label>') < editor.indexOf("etichetta: 'Età'"), 'Data di nascita accanto Età');
-assert.ok(dati.indexOf('Data di nascita:') < dati.indexOf('etichetta="Età"'), 'cliente/pop-up D: Data di nascita accanto Età');
+assert.ok(!css.includes('campo-dati-data-nascita') && !editor.includes('campo-dati-data-nascita') && !dati.includes('campo-dati-data-nascita'), 'vecchia classe Data di nascita eliminata');
+assert.ok(editor.includes('<div className="campo-dati-editor campo-dati-intera-riga"><label>Data di nascita</label>'), 'editor: Data di nascita da sola in riga sopra');
+assert.ok(dati.includes('<div className="campo-dati campo-dati-intera-riga">'), 'cliente/pop-up D: Data di nascita da sola in riga sopra');
+assert.ok(css.includes('.campo-dati-intera-riga { grid-column: 1 / -1; }'), 'unica regola riga intera esistente riusata');
+for (const sorgente of [editor, dati]) {
+  const anagrafica = sorgente.slice(sorgente.indexOf('ANAGRAFICA'));
+  const ordine = ['Data di nascita', 'Età', 'Altezza', 'Peso', 'Sesso'].map((nome) => anagrafica.indexOf(nome));
+  assert.ok(ordine.every((pos, i) => pos >= 0 && (i === 0 || pos > ordine[i - 1])), 'ordine Anagrafica: Data di nascita, Età, Altezza, Peso, Sesso');
+}
 assert.ok(css.includes('.scheda-editor .griglia-dati input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; min-width: 0; max-width: 100%; }'), 'barre Dati contenute nella colonna');
 assert.ok(css.includes('.scheda-editor input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }'), 'unica regola campi data editor: larghezza minima iOS contenuta');
 assert.ok(!css.includes('.griglia-cliente-data-editor input[type="date"]') && !css.includes('.griglia-prossimo-check-editor input[type="date"]'), 'vecchie regole data separate eliminate');
