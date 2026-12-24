@@ -144,7 +144,7 @@ function ModuloLogin() {
           </div>
           <button type="submit" data-bounce="1" className="btn" disabled={caricamento}>{testoTastoInAzione(caricamento, 'Accesso…', 'Accedi')}</button>
         </form>
-        <Link href="/info" data-bounce="1" className="btn tasto-info-login" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '50%', margin: '12px auto 0', padding: '3px 0', fontSize: 13, lineHeight: 1.2, textDecoration: 'none', textAlign: 'center' }}>INFO</Link>
+        <Link href="/info" data-bounce="1" className="btn tasto-info-login" style={{ marginTop: 12, textDecoration: 'none' }}>INFO</Link>
         <p className="testo-sfumato-login testo-sfumato-login-centrato" style={{ margin: '14px 0 0' }}>Se non hai un account, <Link href="/registrati">registrati qui</Link>.</p>
         <p className="etichetta testo-sfumato-login testo-sfumato-login-centrato" style={{ marginTop: 12 }}>Password dimenticata? In questa versione non c’è recupero via email: chiedi al coach di reimpostarla.</p>
       </div>
