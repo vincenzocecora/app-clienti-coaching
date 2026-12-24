@@ -28,7 +28,7 @@ assert.ok(css.includes('.scheda-editor input[type="date"] { -webkit-appearance: 
 // Intere Plicometria, Circonferenze e BIA compatte.
 assert.equal(conta(editor, 'className="griglia-dati"'), 4, 'anagrafica plicometria circonferenze BIA stessa griglia');
 assert.ok(css.includes('.griglia-dati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }'), 'griglia Dati unica');
-assert.ok(editor.includes('sesso-pallini-editor') && !editor.includes('SceltaDue'), 'sesso editor a pallini accanto Peso');
+assert.ok(editor.includes('sesso-pallini-editor') && !editor.includes('SceltaDue'), 'sesso editor a pallini accanto Età');
 assert.ok(editor.includes('<RiquadroPlicometria jp={jp} bmi={bmi} />'), 'riquadro JP unico editor/cliente');
 assert.ok(css.includes('.risultato-jp strong { font-size: 15px; }'), 'carattere JP unico');
 

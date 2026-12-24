@@ -7,7 +7,7 @@
 // scorrevole più piccolo dei caratteri B.M.I. Data di nascita
 // da sola in riga sopra in editor e visualizzazione cliente,
 // campo data iOS contenuto nel riquadro senza sovrapporsi;
-// sotto Età · Altezza e Peso · Sesso come prima.
+// sotto Età · Sesso e Altezza · Peso.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -52,10 +52,11 @@ assert.equal(formattaNumeroEsatto('34,00'), '34');
 const jp = jacksonPollock(Object.fromEntries(PLICHE.map((k) => [k, '10,5'])), 'Uomo', 30, '80,5');
 assert.equal(jp.somma, 73.5);
 
-// Editor: pallini accanto Peso, niente SceltaDue, unità nei campi,
+// Editor: pallini accanto Età, niente SceltaDue, unità nei campi,
 // BIA automatica, macro g, Kcal solo numero.
 assert.ok(editor.includes('sesso-pallini-editor') && !editor.includes('SceltaDue'));
-assert.ok(editor.indexOf("etichetta: 'Peso'") < editor.indexOf('sesso-pallini-editor'));
+assert.ok(editor.indexOf("etichetta: 'Età'") < editor.indexOf('sesso-pallini-editor')
+  && editor.indexOf('sesso-pallini-editor') < editor.indexOf("etichetta: 'Altezza'"), 'editor: Sesso accanto Età, prima di Altezza · Peso');
 assert.ok(editor.includes('massaMagraBIA') && editor.includes("automatica: true"));
 assert.ok(editor.includes('pulisciAllUscita'));
 assert.equal((editor.match(/<span className="unita-fissa" aria-hidden="true">g<\/span>/g) || []).length, 3);
@@ -92,8 +93,8 @@ assert.ok(dati.includes('<div className="campo-dati campo-dati-intera-riga">'), 
 assert.ok(css.includes('.campo-dati-intera-riga { grid-column: 1 / -1; }'), 'unica regola riga intera esistente riusata');
 for (const sorgente of [editor, dati]) {
   const anagrafica = sorgente.slice(sorgente.indexOf('ANAGRAFICA'));
-  const ordine = ['Data di nascita', 'Età', 'Altezza', 'Peso', 'Sesso'].map((nome) => anagrafica.indexOf(nome));
-  assert.ok(ordine.every((pos, i) => pos >= 0 && (i === 0 || pos > ordine[i - 1])), 'ordine Anagrafica: Data di nascita, Età, Altezza, Peso, Sesso');
+  const ordine = ['Data di nascita', 'Età', 'Sesso', 'Altezza', 'Peso'].map((nome) => anagrafica.indexOf(nome));
+  assert.ok(ordine.every((pos, i) => pos >= 0 && (i === 0 || pos > ordine[i - 1])), 'ordine Anagrafica: Data di nascita, Età, Sesso, Altezza, Peso');
 }
 assert.ok(css.includes('.scheda-editor .griglia-dati input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; min-width: 0; max-width: 100%; }'), 'barre Dati contenute nella colonna');
 assert.ok(css.includes('.scheda-editor input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }'), 'unica regola campi data editor: larghezza minima iOS contenuta');
