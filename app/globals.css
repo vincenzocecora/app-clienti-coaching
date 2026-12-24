@@ -174,19 +174,21 @@ textarea.nota-attivazione-editor { font-size: 12.5px; line-height: 1.2; height: 
 input:focus, textarea:focus { outline: 2px solid var(--bordeaux); outline-offset: 0; }
 /* Focus da tastiera: 2px bordeaux su chiaro, bianco su bordeaux. */
 :focus-visible { outline: 2px solid var(--bordeaux); outline-offset: 2px; }
-.pagina-login :focus-visible, .home-trasparente :focus-visible, .barra-fissa :focus-visible { outline-color: #fff; }
+.pagina-login :focus-visible, .home-trasparente :focus-visible, .barra-pannello :focus-visible, .barra-editor :focus-visible { outline-color: #fff; }
 label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .container { max-width: 960px; margin: 0 auto; padding: 12px; }
 /* Niente barra logo in tutta l'app: il contenuto parte sotto la
    safe-area del telefono (schermate di caricamento incluse). */
 main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
-/* Barra con Salva / Annulla operazione: resta fissa in alto mentre si scorre.
-   position: sticky si blocca se un antenato ha overflow nascosto: su telefono
-   serve overflow-x: clip (non crea un contenitore di scorrimento), con hidden
-   solo come ripiego per i browser vecchi. */
-.barra-fissa { position: sticky; top: env(safe-area-inset-top); z-index: 55; background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
-/* Tastiera aperta: sole barre marcate data-barra-tastiera e ricerca cliente restano sempre visibili (spostamento viewport visiva, vedi BarreSempreVisibili). Barra Alimentazione e TOTALE GIORNATA esclusi: impostazione iniziale, scorrono con la pagina. */
-[data-barra-tastiera="1"], .ricerca-cliente-fissa, .tendina-barra-coach-fissa { transform: translateY(var(--spostamento-barre-tastiera, 0px)); }
+/* Barre pannello coach ed editor: impostazione iniziale come in
+   tutta l'app, scorrono con la pagina, nessuna ancora in alto.
+   position:relative solo per i riempimenti bordeaux laterali. */
+.barra-pannello, .barra-editor { position: relative; background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+/* Tastiera aperta: solo calendario e promemoria peso, fissati su
+   richiesta esplicita, seguono la viewport visiva (vedi
+   BarreSempreVisibili). Tutte le barre dell'app scorrono con la
+   pagina, impostazione iniziale ovunque. */
+.tendina-barra-coach-fissa { transform: translateY(var(--spostamento-barre-tastiera, 0px)); }
 .btn { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.
@@ -487,7 +489,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 /* Riga alta HOME: gli !important restano perché la stessa regola
    copre il tasto campanella (intoccabile, fondo inline proprio):
    senza, la campanella cambierebbe fondo. */
-.home-trasparente>div>div:first-child{position:sticky!important;top:0!important;z-index:120!important;background-color:transparent!important;background-image:none!important;padding:6px 0!important}
+.home-trasparente>div>div:first-child{background-color:transparent!important;background-image:none!important;padding:6px 0!important}
 .home-trasparente>div>div:first-child button:not([data-popup-centrale="1"] *,.popup-centrale *){background:var(--gradiente-bordeaux)!important}
 .home-trasparente a[href="/info"]{background:var(--gradiente-bordeaux)!important}
 /* Fondo pagina unico: gradiente chiaro fisso su html/body e strato
@@ -498,8 +500,8 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    layout, tutta larghezza, così le icone bianche restano
    leggibili anche sulle pagine chiare, in tutta l'app.
    Altezza max(12px, safe-area), mai zero; sta sotto le schermate
-   a tutto schermo e le barre sticky bordeaux (z-index 40 contro
-   55/100), che hanno il proprio colore pieno. iOS memorizza lo
+   a tutto schermo e le barre bordeaux in cima alle sezioni, che hanno il
+   proprio colore pieno. iOS memorizza lo
    stile icone all'aggiunta alla Home: dopo questa modifica
    l'icona va eliminata e riaggiunta, ricontrollando le notifiche. */
 html{background-color:#fff!important;background-image: var(--gradiente-argento)!important;background-attachment:fixed!important}
@@ -530,7 +532,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;
    Pagine normali (MENÙ, privacy, registrati, pannello coach,
    editor, caricamenti ed errori inclusi): estensione unica nel
    layout, alta uno schermo sopra l'inizio del documento. Sezioni
-   a tutto schermo con barra sticky Indietro: stessa estensione
+   a tutto schermo con barra Indietro: stessa estensione
    dentro la barra, larga tutto lo schermo. A riposo e scorrendo
    sono fuori schermo, si vedono solo abbassando la pagina.
    Solo colore, nessuna proporzione. HOME, login, INFO e
@@ -556,19 +558,18 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
 /* Barra PANNELLO COACH: stessa larghezza dei riquadri clienti
    (entrambi pieni dentro .container), bordi allineati. Niente
    barra logo in tutta l'app: la barra COACH è la prima cosa in
-   alto e resta immobile attaccata alla safe-area durante lo
-   scroll (sticky/top dalla regola unica .barra-fissa). Il
+   alto e scorre con la pagina, impostazione iniziale. Il
    margine superiore annulla il padding-top di .container
    (12px, 9px su telefono; la safe-area è già nel padding di
-   main.container): anche a scroll zero è già in cima, senza
-   striscia chiara sopra e senza muoversi quando si sale.
+   main.container): a scroll zero è già in cima, senza
+   striscia chiara sopra.
    border-bottom/box-shadow none: niente righetto beige sotto la
    barra, il bordeaux prevale fino al bordo inferiore. */
 /* Solo barra pannello coach: sfumatura solo verticale come le
    barre Indietro, alto #4d0000 uguale alla barra di stato sopra,
    sotto scuro #330000, nessuna variazione ai lati. */
-.pannello-coach>.barra-fissa{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var(--gradiente-bordeaux-verticale)}
-@media (max-width:600px){.pannello-coach>.barra-fissa{margin-top:-9px}}
+.pannello-coach>.barra-pannello{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var(--gradiente-bordeaux-verticale)}
+@media (max-width:600px){.pannello-coach>.barra-pannello{margin-top:-9px}}
 /* Solo i lati della barra PANNELLO COACH: gli spazi chiari ai due
    fianchi (padding di .container su telefono, margini su PC) sono
    riempiti in bordeaux fino ai bordi dello schermo. La barra resta
@@ -577,23 +578,22 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    stessa sfumatura verticale della barra (alto #4d0000, sotto
    #330000, niente lati), così non si vede cucitura. bottom:0 allinea i
    riempimenti al bordo inferiore della barra: taglio dritto,
-   nessun righetto chiaro sopra "Cerca cliente". overflow-x:clip (non crea un
-   contenitore di scorrimento, lo sticky resta intatto) ferma i
+   nessun righetto chiaro sopra "Cerca cliente". overflow-x:clip
+   ferma i
    riempimenti al bordo schermo anche su PC con scrollbar classica,
    senza far comparire lo scroll orizzontale (regola html,body
    overflow-x:clip nella sezione fondo pagina qui sopra). */
-.pannello-coach>.barra-fissa::before,.pannello-coach>.barra-fissa::after{content:"";position:absolute;top:0;bottom:0;width:calc(50vw - 50%);background-color:#4d0000;background-image: var(--gradiente-bordeaux-verticale);pointer-events:none}
-.pannello-coach>.barra-fissa::before{right:100%}
-.pannello-coach>.barra-fissa::after{left:100%}
+.pannello-coach>.barra-pannello::before,.pannello-coach>.barra-pannello::after{content:"";position:absolute;top:0;bottom:0;width:calc(50vw - 50%);background-color:#4d0000;background-image: var(--gradiente-bordeaux-verticale);pointer-events:none}
+.pannello-coach>.barra-pannello::before{right:100%}
+.pannello-coach>.barra-pannello::after{left:100%}
 /* Barra editor scheda: niente barra logo in tutta l'app, la
-   barra editor è la prima cosa in alto e resta fissa immobile
-   attaccata alla safe-area durante lo scroll (sticky/top dalla
-   regola unica .barra-fissa), già attaccata a scroll zero
+   barra editor è la prima cosa in alto e scorre con la pagina,
+   impostazione iniziale, già attaccata a scroll zero
    grazie al margine superiore negativo pari al padding-top di
    .container (12px, 9px su telefono; la safe-area è già nel
-   padding di main.container): niente striscia chiara sopra e
-   la barra non si muove salendo. border-bottom/box-shadow
-   none: niente righetto sotto, il bordeaux prevale fino al
+   padding di main.container): niente striscia chiara sopra.
+   border-bottom/box-shadow none: niente righetto sotto, il
+   bordeaux prevale fino al
    bordo inferiore. Lati riempiti in bordeaux fino ai bordi
    dello schermo, allineati con taglio dritto (bottom:0).
    Sfumatura solo verticale come barra pannello coach: alto
@@ -605,28 +605,29 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
 .barra-editor::before{right:100%}
 .barra-editor::after{left:100%}
 /* Blocco "Cerca cliente" + numero in attesa di approvazione:
-   fisso sotto la barra PANNELLO COACH durante lo scroll.
-   Barra alta 50px (padding 8+8, tasti 34) in cima: il blocco
-   si ferma a 50px + safe-area, con 8px di separazione di
-   sistema tra barra COACH e barra di ricerca, senza nessun
-   righino aderente al bordo superiore della ricerca. Il fondo è lo
-   stesso gradiente della pagina, esteso a tutta la larghezza
-   dello schermo dal ::before (gradiente dimensionato 100vw e
-   centrato, così le sfumature restano allineate a quelle del
-   body): la lista clienti scorre sotto senza trasparire ai
-   lati. padding-bottom pari al vecchio margine inferiore del
-   numero in attesa (azzerato qui sotto): a riposo le distanze
-   restano identiche, resto invariato. */
-.ricerca-cliente-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));z-index:54;padding-top:8px;padding-bottom:10px}
-.ricerca-cliente-fissa::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background-image: var(--gradiente-argento);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none}
-.ricerca-cliente-fissa .etichetta{margin-bottom:0}
-/* Calendario e promemoria peso dal pannello coach: fissati sotto
-   la barra COACH (alta 50px) mentre la lista clienti scorre sotto;
-   fondo argento di sistema a tutta larghezza così niente traspare
-   ai lati della card. Se il contenuto supera lo schermo scorre
-   dentro il riquadro fissato, la pagina sotto resta libera. */
-.tendina-barra-coach-fissa{position:sticky;top:calc(50px + env(safe-area-inset-top));z-index:55;background-image:var(--gradiente-argento);background-size:100vw 100%;background-position:center}
-.tendina-barra-coach-contenuto{max-height:calc(100dvh - 50px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+   scorre con la pagina come tutte le barre, impostazione
+   iniziale, con 8px di separazione di sistema tra barra COACH
+   e barra di ricerca, senza nessun righino aderente al bordo
+   superiore della ricerca. Il fondo è lo stesso gradiente della
+   pagina, esteso a tutta la larghezza dello schermo dal
+   ::before (gradiente dimensionato 100vw e centrato, così le
+   sfumature restano allineate a quelle del body).
+   padding-bottom pari al vecchio margine inferiore del numero
+   in attesa (azzerato qui sotto): le distanze restano identiche,
+   resto invariato. */
+.ricerca-cliente{position:relative;z-index:1;padding-top:8px;padding-bottom:10px}
+.ricerca-cliente::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background-image: var(--gradiente-argento);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none}
+.ricerca-cliente .etichetta{margin-bottom:0}
+/* Calendario e promemoria peso dal pannello coach: fissati in
+   alto su richiesta esplicita mentre la lista clienti scorre
+   sotto; la barra COACH sopra di loro scorre via con la pagina
+   come tutte le barre, quindi il fissaggio è alla safe-area.
+   Fondo argento di sistema a tutta larghezza così niente
+   traspare ai lati della card. Se il contenuto supera lo
+   schermo scorre dentro il riquadro fissato, la pagina sotto
+   resta libera. */
+.tendina-barra-coach-fissa{position:sticky;top:env(safe-area-inset-top);z-index:55;background-image:var(--gradiente-argento);background-size:100vw 100%;background-position:center}
+.tendina-barra-coach-contenuto{max-height:calc(100dvh - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 
 /* Autofill portafoglio password (login e registrazione): niente fondo
    giallino del browser; una volta compilate, le righe account/email e

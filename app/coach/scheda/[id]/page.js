@@ -475,7 +475,7 @@ export default function EditorScheda() {
 
   return (
     <div>
-      <div className="no-stampa barra-fissa barra-editor" data-barra-superiore="1" data-barra-tastiera="1" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'nowrap', alignItems: 'center' }}>
+      <div className="no-stampa barra-editor" data-barra-superiore="1" style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'nowrap', alignItems: 'center' }}>
         <TastoIndietro variante="editor" onClick={tornaAlPannello} />
         <button className="btn btn-salva-invariato" onClick={salva}>Salva</button>
         <div style={{ display: 'flex', gap: 8, marginLeft: 'auto', alignItems: 'center' }}>

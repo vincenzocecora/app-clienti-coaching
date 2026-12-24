@@ -12,11 +12,13 @@ import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 //
 // Punto 2 (una sola regola, vecchia altezza fissa eliminata): la
 // distanza si misura sulla barra vera della schermata, marcata
-// data-barra-superiore="1" (pannello COACH, editor anche quando va
-// a capo, barre Indietro Alimentazione/sezioni/peso, overlay
-// Report/Database/Crea). Avviso sempre 8px sotto quella barra.
-// Schermate senza barra fissa (HOME, MENÙ, login, INFO): 12px dal
-// bordo superiore, dalla regola .pila-avvisi in globals.css.
+// data-barra-superiore="1" (pannello COACH, editor, barre
+// Indietro Alimentazione/sezioni Dati-Macro-Allenamento/peso,
+// overlay Report/Database/Crea), solo finché è in cima: le
+// barre scorrono con la pagina, impostazione iniziale ovunque.
+// Avviso 8px sotto quella barra; barra già scorsa via o schermate
+// senza barra (HOME, MENÙ, login, INFO): 12px dal bordo
+// superiore, dalla regola .pila-avvisi in globals.css.
 // Punto 17: la pastiglia ⚠️ Offline sta in questa stessa pila, in
 // prima posizione finché la rete manca (da 30 secondi): gli avvisi
 // scorrono sotto di lei, mai sovrapposti. Stessa pastiglia
@@ -28,8 +30,9 @@ function misuraTopSottoBarra() {
   let fondoBarra = null;
   document.querySelectorAll('[data-barra-superiore="1"]').forEach((barra) => {
     const r = barra.getBoundingClientRect();
-    // Solo barre ancorate in alto e visibili: una barra sotto un
-    // overlay aperto o fuori schermo non detta la posizione.
+    // Solo barre ancora in alto e visibili: una barra scorsa via,
+    // sotto un overlay aperto o fuori schermo non detta la
+    // posizione.
     if (r.height > 0 && r.top <= 80 && r.bottom > 0 && r.bottom <= 240) {
       fondoBarra = fondoBarra === null ? r.bottom : Math.max(fondoBarra, r.bottom);
     }

@@ -47,11 +47,12 @@ assert.equal(css.includes('body::after'), false, 'vecchia striscia pseudo-elemen
 assert.match(layout, /<div className="striscia-superiore no-stampa" aria-hidden="true" \/>/);
 assert.match(css, /\.striscia-superiore\{position:fixed;top:0;left:0;right:0;height:max\(12px,env\(safe-area-inset-top\)\);z-index:40;background-color:#4d0000;background-image:none\}/);
 assert.equal(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:linear-gradient'), false, 'vecchia sfumatura barra di stato eliminata');
-// Barre sticky/fisse bordeaux e login/INFO: colore pieno sotto
-// il gradiente, altrimenti restano loro a bloccare in alto.
-assert.match(css, /\.barra-fissa \{[^}]*background-color: #4d0000; background-size: 100vw 100%;/);
-assert.equal(css.includes('.barra-fissa { position: sticky; top: env(safe-area-inset-top); z-index: 55; background-color: #4d0000; background-image:'), false, 'radiale morto barra-fissa rimosso: coach/editor usano il verticale');
-assert.match(css, /\.pannello-coach>\.barra-fissa\{[^}]*background-image: var\(--gradiente-bordeaux-verticale\)\}/);
+// Barre bordeaux e login/INFO: colore pieno sotto il gradiente.
+// Barre impostazione iniziale ovunque: scorrono con la pagina,
+// nessuna ancora sticky, vecchia .barra-fissa eliminata.
+assert.match(css, /\.barra-pannello, \.barra-editor \{[^}]*background-color: #4d0000; background-size: 100vw 100%;/);
+assert.equal(css.includes('.barra-fissa'), false, 'vecchia barra fissa eliminata');
+assert.match(css, /\.pannello-coach>\.barra-pannello\{[^}]*background-image: var\(--gradiente-bordeaux-verticale\)\}/);
 assert.match(css, /\.barra-editor\{[^}]*background-image: var\(--gradiente-bordeaux-verticale\)\}/);
 assert.match(css, /\.pagina-login \{[^}]*background-color: #4d0000; background-image: var\(--gradiente-bordeaux-verticale\)/);
 // Riga alta HOME trasparente (solo tasti colorati): striscia
@@ -61,18 +62,20 @@ assert.match(css, /\.home-trasparente>div>div:first-child button:not\(\[data-pop
 assert.match(leggi('app/cliente/page.js'), /className="home-trasparente"[^}]*backgroundColor: '#4d0000'/);
 for (const f of ['app/cliente/scheda/[id]/page.js', 'app/cliente/page.js', 'components/AlimentazioneUnica.js', 'components/GeneratoreUnico.js', 'components/DatabaseAlimenti.js']) {
   const codice = leggi(f);
-  assert.equal(/position: 'sticky', top: 0/.test(codice) && !codice.includes("backgroundColor: '#4d0000'"), false, `${f}: barra sticky con colore pieno`);
+  assert.equal(codice.includes("position: 'sticky'"), false, `${f}: barra non ancorata, scorre con la pagina`);
 }
 assert.match(layout, /themeColor: '#4d0000'/);
 assert.match(layout, /statusBarStyle: 'black-translucent'/);
 assert.equal(layout.includes("statusBarStyle: 'default'"), false, 'vecchie icone nere eliminate');
 assert.match(leggi('public/manifest.webmanifest'), /"theme_color": "#4d0000"/);
 assert.match(leggi('public/manifest.webmanifest'), /"background_color": "#4d0000"/);
-// Barre sticky agganciate alla safe-area con la regola unica.
-assert.match(css, /\.barra-fissa \{ position: sticky; top: env\(safe-area-inset-top\); z-index: 55;/);
-assert.match(css, /\.pannello-coach>\.barra-fissa\{width:auto;margin:-12px 0 0;/);
+// Barre impostazione iniziale ovunque: nessuna ancora sticky,
+// solo calendario/promemoria fissati su richiesta esplicita.
+assert.match(css, /\.barra-pannello, \.barra-editor \{ position: relative;/);
+assert.match(css, /\.pannello-coach>\.barra-pannello\{width:auto;margin:-12px 0 0;/);
 assert.match(css, /\.barra-editor\{width:auto;margin:-12px 0 0;/);
-assert.match(css, /\.ricerca-cliente-fissa\{position:sticky;top:calc\(50px \+ env\(safe-area-inset-top\)\);/);
+assert.match(css, /\.ricerca-cliente\{position:relative;/);
+assert.match(css, /\.tendina-barra-coach-fissa\{position:sticky;top:env\(safe-area-inset-top\);/);
 
 // Pastiglia Offline nella pila avvisi (punto 17), non più pop-up
 // fisso suo a 60px né agganciata alla barra logo.

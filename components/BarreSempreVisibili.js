@@ -1,12 +1,14 @@
 'use client';
 import { useEffect } from 'react';
 
-// Apertura tastiera: barre superiori e ricerca cliente restano
-// sempre visibili. iOS sposta la viewport visiva (offsetTop)
-// senza spostare gli sticky: la stessa misura viene applicata
-// come traslazione alle sole barre marcate data-barra-tastiera e alla ricerca cliente,
-// pagina e scorrimento restano come sono. Tastiera chiusa:
-// spostamento zero, nessun effetto.
+// Apertura tastiera: solo calendario e promemoria peso, fissati
+// in alto su richiesta esplicita, restano sempre visibili. iOS
+// sposta la viewport visiva (offsetTop) senza spostare lo
+// sticky: la stessa misura viene applicata come traslazione al
+// solo riquadro fissato (.tendina-barra-coach-fissa in
+// globals.css). Tutte le barre dell'app scorrono con la pagina,
+// impostazione iniziale ovunque. Tastiera chiusa: spostamento
+// zero, nessun effetto.
 export default function BarreSempreVisibili() {
   useEffect(() => {
     const viewport = window.visualViewport;
