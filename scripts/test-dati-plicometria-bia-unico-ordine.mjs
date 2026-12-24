@@ -5,7 +5,8 @@
 // B.M.I. non autonomo). Correzione 2026-12-24: nel riquadro
 // Massa grassa in alto al posto di Massa magra %, B.M.I.-range
 // scorrevole più piccolo dei caratteri B.M.I. Data di nascita
-// stessa larghezza delle altre barre: una sola colonna.
+// stessa larghezza delle altre barre: una sola colonna, campo
+// data iOS contenuto nella colonna senza sovrapporsi a Età.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -87,6 +88,10 @@ assert.ok(css.includes('.griglia-dati { display: grid; grid-template-columns: re
 assert.ok(!css.includes('campo-dati-data-nascita') && !editor.includes('campo-dati-data-nascita') && !dati.includes('campo-dati-data-nascita'), 'Data di nascita una colonna come le altre barre, vecchia doppia larghezza eliminata');
 assert.ok(editor.indexOf('<label>Data di nascita</label>') < editor.indexOf("etichetta: 'Età'"), 'Data di nascita accanto Età');
 assert.ok(dati.indexOf('Data di nascita:') < dati.indexOf('etichetta="Età"'), 'cliente/pop-up D: Data di nascita accanto Età');
+assert.ok(css.includes('.scheda-editor .griglia-dati input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; min-width: 0; max-width: 100%; }'), 'barre Dati contenute nella colonna');
+assert.ok(css.includes('.scheda-editor input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }'), 'unica regola campi data editor: larghezza minima iOS contenuta');
+assert.ok(!css.includes('.griglia-cliente-data-editor input[type="date"]') && !css.includes('.griglia-prossimo-check-editor input[type="date"]'), 'vecchie regole data separate eliminate');
+assert.ok(!editor.includes("style={{ width: '100%' }} value={dataValidaOvuota(dati.anagrafica?.dataNascita)}"), 'Data di nascita senza larghezza inline duplicata');
 assert.ok(css.includes('.riga-riquadro-plicometria { display: flex; align-items: baseline;'));
 assert.ok(css.includes('.bmi-range, .bmi-range * { color: var(--bordo); font-size: 8px;'), 'B.M.I.-range 8px anche nel testo interno, uguale editor/cliente/anteprima');
 assert.ok(!css.includes('.bmi-range { color: var(--bordo); font-size: 9.5px;'), 'vecchia misura B.M.I.-range eliminata');

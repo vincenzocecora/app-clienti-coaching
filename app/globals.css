@@ -83,7 +83,11 @@ input, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--bordo
 .campo-dati { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 4px; }
 .valore-con-unita { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; }
 .unita-fissa { color: var(--grigio-testo-secondario); font-size: 11px; font-weight: 400; }
-.scheda-editor .griglia-dati input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; }
+.scheda-editor .griglia-dati input { font-size: 12.5px; min-height: 30px; padding: 3px 6px; min-width: 0; max-width: 100%; }
+/* Campi data editor: iOS assegna una larghezza minima propria;
+   contenuta nella colonna, così Data di nascita resta lunga
+   quanto le altre barre e non si sovrappone a Età. */
+.scheda-editor input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
 .campo-con-unita { position: relative; min-width: 0; }
 .campo-con-unita input { padding-right: 34px; }
 .campo-con-unita .unita-fissa { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); pointer-events: none; }
@@ -115,7 +119,6 @@ textarea.dosaggio-integrazione-editor { flex: 1 1 0; min-width: 0; width: auto; 
 .griglia2.griglia-cliente-data-editor { grid-template-columns: minmax(0, 1fr) minmax(0, 138px); gap: 8px; width: 100%; max-width: 100%; }
 .griglia-cliente-data-editor > div { min-width: 0; }
 .griglia-cliente-data-editor input, .griglia-cliente-data-editor textarea { font-size: 12.5px; line-height: 1.35; height: 30px; min-height: 30px; padding: 3px 6px; min-width: 0; width: 100%; max-width: 100%; overflow: hidden; }
-.griglia-cliente-data-editor input[type="date"] { -webkit-appearance: none; appearance: none; }
 /* Effetto slide al cambio mese (calendario coach e calendario
    storico Generatore unico): il mese nuovo entra dal lato verso cui
    si sta andando, sia con lo swipe col dito sia coi tasti ‹ ›. */
@@ -132,7 +135,6 @@ textarea.note-macro-editor { font-size: 12.5px; line-height: 1.35; padding: 5px 
 .griglia-prossimo-check-editor > div { min-width: 0; }
 .griglia-prossimo-check-editor label { white-space: nowrap; overflow: hidden; }
 .griglia-prossimo-check-editor input { font-size: 12.5px; line-height: 1.35; height: 30px; min-height: 30px; padding: 3px 6px; min-width: 0; width: 100%; max-width: 100%; overflow: hidden; }
-.griglia-prossimo-check-editor input[type="date"] { -webkit-appearance: none; appearance: none; }
 /* Punto 20: la × eliminazione e' il componente unico
    components/TastoX.js (compatta 11 / riga 15, bordeaux su chiaro,
    bianco su bordeaux, storico grigio; svuota ricerca e chiusura
