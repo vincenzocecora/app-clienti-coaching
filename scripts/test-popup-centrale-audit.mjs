@@ -91,7 +91,7 @@ assert.ok(campanella.includes('data-popup-centrale="1"'), 'richiesta notifiche m
 // eccezioni colore richiesta-notifiche: titolo/sottotitolo sono
 // solo le classi uniche sopra; SI/NO invariati senza !important.
 assert.ok(!css.includes('.home-trasparente,.home-trasparente *{color:#fff!important}'), 'vecchia trappola bianco HOME rimossa');
-assert.ok(css.includes('.home-trasparente *:not([data-popup-centrale="1"],.popup-centrale,[data-popup-centrale="1"] *,.popup-centrale *){color:#fff!important}'), 'bianco HOME esclude sottoalbero centrale');
+assert.ok(css.includes('.home-trasparente *:not([data-popup-centrale="1"],.popup-centrale,[data-popup-centrale="1"] *,.popup-centrale *,.bolla-chat-altro,.bolla-chat-altro *){color:#fff!important}'), 'bianco HOME esclude centrale e bolla coach grigia testo nero');
 assert.ok(css.includes('.home-trasparente>div>div:first-child button:not([data-popup-centrale="1"] *,.popup-centrale *){background:var(--gradiente-bordeaux)!important}'), 'fondo tasti HOME esclude pop-up centrali');
 assert.ok(!css.includes('.home-trasparente .richiesta-notifiche *'), 'niente eccezione colore richiesta notifiche');
 assert.ok(!css.includes('.richiesta-notifiche-testo { color: #555'), 'sottotitolo richiesta solo grigio unico #888');
