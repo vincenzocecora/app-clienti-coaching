@@ -1,5 +1,5 @@
 // Batch 2026-12-24 confermato da Vincenzo: COACH nel pannello
-// come prima (dimensione precedente, grigio sfumato), mai in
+// grande e centrata in verticale (21px, grigio sfumato), mai in
 // editor; tasto < editor con angolo aperto; barra editor < +
 // Salva a sinistra, aggiorna
 // e undo a destra; Esporta PDF accanto a Incolla a fondo editor;
@@ -20,12 +20,14 @@ const andamento = leggi('components/AndamentoPeso.js');
 const tasto = leggi('components/TastoIndietro.js');
 const css = leggi('app/globals.css');
 
-// COACH come prima: dimensione h1 pannello, gradiente invariato,
-// regola di ingrandimento eliminata, nessuna scritta in editor.
+// COACH grande e centrata: unica regola h1 pannello 21px,
+// gradiente invariato, vecchia dimensione 15px eliminata,
+// nessuna scritta in editor.
 assert.ok(!coach.includes('titolo-coach-pannello'), 'vecchia classe ingrandimento eliminata');
 assert.ok(coach.includes("backgroundImage: 'var(--gradiente-testo)'") && coach.includes('>COACH</h1>'));
-assert.ok(css.includes('.pannello-coach h1 { font-size: 15px;'));
-assert.ok(!css.includes('titolo-coach-pannello') && !css.includes('clamp(15px, 6.2vw, 30px)'), 'regola COACH grande eliminata');
+assert.ok(css.includes('.pannello-coach h1 { font-size: 21px; line-height: 1;'), 'COACH 21px unica regola');
+assert.ok(!css.includes('.pannello-coach h1 { font-size: 15px;'), 'vecchia dimensione COACH eliminata');
+assert.ok(!css.includes('titolo-coach-pannello') && !css.includes('clamp(15px, 6.2vw, 30px)'), 'vecchie regole COACH eliminate');
 assert.ok(!editorPagina.includes('>COACH<'), 'nessuna scritta COACH in editor');
 
 // Barra editor: ordine <, Salva, poi a destra aggiorna, undo.
