@@ -3,8 +3,10 @@
 // bilancia esterna con Massa magra automatica, audit Punti
 // 1,5,6,7,8,9,10,11 (2,3,4 rifiutati: nessuna scritta metodo,
 // B.M.I. non autonomo). Correzione 2026-12-24: nel riquadro
-// Massa grassa in alto al posto di Massa magra %, B.M.I.-range
-// scorrevole più piccolo dei caratteri B.M.I. Data di nascita
+// Massa grassa in alto al posto di Massa magra %,
+// MASSAGRASSA-RANGE M/F subito sotto la percentuale e BMI-RANGE
+// in basso, entrambi scorrevoli più piccoli dei caratteri B.M.I.
+// Data di nascita
 // da sola in riga sopra in editor e visualizzazione cliente,
 // campo data iOS contenuto nel riquadro senza sovrapporsi;
 // sotto Età · Sesso e Altezza · Peso.
@@ -75,7 +77,21 @@ assert.ok(vista.includes('macroConGrammi'));
 assert.ok(dati.includes('Massa grassa: <strong className="numero-massa-grassa-percentuale">') && !dati.includes('Massa grassa %:'), 'etichetta Massa grassa senza % nel nome, % resta unità del valore');
 assert.ok(dati.includes('formattaNumero(jp.perc, 1, 1)') && !dati.includes('100 - jp.perc'), 'Massa grassa diretta, vecchia Massa magra % eliminata');
 assert.ok(!dati.includes('Massa magra %') && !css.includes('numero-massa-magra-percentuale'), 'vecchia regola Massa magra % eliminata');
-assert.ok(dati.includes('B.M.I.-range:') && dati.includes('≥40,0 obesità III'));
+assert.ok(dati.includes('BMI-RANGE:') && dati.includes('≥40,0 obesità III'));
+assert.ok(!dati.includes('B.M.I.-range') && !css.includes('B.M.I.-range') && !editor.includes('B.M.I.-range'), 'vecchia etichetta B.M.I.-range eliminata');
+const rangeM = 'MASSAGRASSA-RANGE (M): <8% Atleta · 8–14% Fitness · 14–18% Normale · 18–24% Alta · >24% Elevata';
+const rangeF = 'MASSAGRASSA-RANGE (F): <14% Atleta · 14–18% Fitness · 18–24% Normale · 24–33% Alta · >33% Elevata';
+assert.ok(dati.includes(rangeM), 'testo esatto MASSAGRASSA-RANGE M, % attaccato a ogni range');
+assert.ok(dati.includes(rangeF), 'testo esatto MASSAGRASSA-RANGE F, % attaccato a ogni range');
+assert.ok(dati.includes("sesso === 'Donna' || sesso === 'F'"), 'separazione M/F dal sesso scheda, legacy non-F come Uomo');
+assert.ok(editor.includes('<RiquadroPlicometria jp={jp} bmi={bmi} sesso={dati.sesso} />'), 'editor passa il sesso mostrato in Anagrafica: cambio pallini aggiorna la riga');
+assert.ok(dati.includes('<RiquadroPlicometria jp={jp} bmi={bmi} sesso={dati.sesso} conRange={conRange} />'), 'cliente/anteprima/pop-up D stesso sesso scheda');
+const riquadro = dati.slice(dati.indexOf('export function RiquadroPlicometria'), dati.indexOf('function valoreBIA'));
+const ordineRiquadro = ['numero-massa-grassa-percentuale', 'testoMassaGrassaRange(sesso)', 'Massa grassa: <strong>{formattaNumero(jp.fm', 'Somma 7 pliche', 'BMI-RANGE:'].map((ago) => riquadro.indexOf(ago));
+assert.ok(ordineRiquadro.every((pos, i) => pos >= 0 && (i === 0 || pos > ordineRiquadro[i - 1])), 'ordine riquadro: % Massa grassa, MASSAGRASSA-RANGE, masse kg, B.M.I./Somma, BMI-RANGE');
+assert.equal((riquadro.match(/<TestoScorrevole className="bmi-range">/g) || []).length, 2, 'due sole righe range, stesso TestoScorrevole/.bmi-range');
+assert.ok(riquadro.includes('{conRange && (\n        <TestoScorrevole className="bmi-range">{testoMassaGrassaRange(sesso)}</TestoScorrevole>'), 'MASSAGRASSA-RANGE escluso dal pop-up D con conRange=false');
+assert.ok(riquadro.includes('{conRange && bmi != null && ('), 'BMI-RANGE escluso dal pop-up D con conRange=false');
 assert.ok(!dati.includes('RISULTATO PLICOMETRIA'));
 assert.equal((dati.match(/Massa grassa: <strong className="numero-massa-grassa-percentuale">/g) || []).length, 1, 'una sola Massa grassa grande nel riquadro');
 assert.ok(dati.includes("etichetta=\"Sesso\"") && dati.includes('sessoLettera'));
@@ -101,8 +117,8 @@ assert.ok(css.includes('.scheda-editor input[type="date"] { -webkit-appearance: 
 assert.ok(!css.includes('.griglia-cliente-data-editor input[type="date"]') && !css.includes('.griglia-prossimo-check-editor input[type="date"]'), 'vecchie regole data separate eliminate');
 assert.ok(!editor.includes("style={{ width: '100%' }} value={dataValidaOvuota(dati.anagrafica?.dataNascita)}"), 'Data di nascita senza larghezza inline duplicata');
 assert.ok(css.includes('.riga-riquadro-plicometria { display: flex; align-items: baseline;'));
-assert.ok(css.includes('.bmi-range, .bmi-range * { color: var(--bordo); font-size: 8px;'), 'B.M.I.-range 8px anche nel testo interno, uguale editor/cliente/anteprima');
-assert.ok(!css.includes('.bmi-range { color: var(--bordo); font-size: 9.5px;'), 'vecchia misura B.M.I.-range eliminata');
+assert.ok(css.includes('.bmi-range, .bmi-range * { color: var(--bordo); font-size: 8px;'), 'righe range 8px anche nel testo interno, uguali editor/cliente/anteprima');
+assert.ok(!css.includes('.bmi-range { color: var(--bordo); font-size: 9.5px;'), 'vecchia misura righe range eliminata');
 for (const vecchia of ['griglia-anagrafica-editor', 'griglia-compatta-editor', 'sesso-plicometria-editor', 'risultato-jp-editor', '.anagrafica {']) {
   assert.ok(!css.includes(vecchia), `vecchia regola eliminata: ${vecchia}`);
 }

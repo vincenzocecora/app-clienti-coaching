@@ -291,7 +291,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
             ))}
           </div>
           {jp ? (
-            <RiquadroPlicometria jp={jp} bmi={bmi} />
+            <RiquadroPlicometria jp={jp} bmi={bmi} sesso={dati.sesso} />
           ) : (
             <p className="etichetta">Il calcolo compare quando sono compilate le 7 pliche e l’età (dalla data di nascita).</p>
           )}
