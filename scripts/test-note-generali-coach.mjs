@@ -42,8 +42,8 @@ assert.ok(note.includes('onClick={() => setNotaDaEliminare(i)}'), 'eliminazione 
 // Etichetta "Coach" al posto di sett{n} solo per le note del coach;
 // linea di separazione tra note Coach e note del cliente.
 assert.ok(
-  note.includes("{coachInAlto && n?.autore === 'coach' ? 'Coach' : `sett${n.settimana}${conFame && formattaDataOra(n?.dataOra) ? ` · ${formattaDataOra(n.dataOra)}` : ''}`}"),
-  'etichetta Coach, cliente sett{n} (feedback nuovi con data punto 21)',
+  note.includes("{coachInAlto && n?.autore === 'coach' ? 'Coach' : `${etichettaSettimana(n.settimana)}${conFame && formattaDataOra(n?.dataOra) ? ` · ${formattaDataOra(n.dataOra)}` : ''}`}"),
+  'etichetta Coach, cliente sett{n} 1-6 senza check (feedback nuovi con data punto 21)',
 );
 assert.ok(note.includes("border: '1px solid var(--bordo)'"), 'linea tra note Coach e cliente');
 

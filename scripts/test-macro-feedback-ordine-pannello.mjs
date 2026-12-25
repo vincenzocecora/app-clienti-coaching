@@ -25,7 +25,7 @@ assert.ok(!coach.includes('{mieiMacro.map((f, i) => ('), 'vecchio elenco pannell
 
 // Formato compatto: s{n} attaccato a F in grassetto, macro neri con
 // K/C/P/G in grassetto e (M) solo con più schemi.
-assert.ok(coach.includes("s{f.settimana ?? '—'}</strong>"), 'etichetta s{n} nel pannello');
+assert.ok(coach.includes("s{settimanaVistaDaAssoluta(f.settimana, !f.scheda?.dati?.prossimoCheck?.data) ?? '—'}</strong>"), 'etichetta s{n} nel pannello, 1-6 senza check');
 assert.ok(coach.includes('<strong>F</strong> {parti.fame}/10'), 'F in grassetto al posto di Fame');
 assert.ok(coach.includes("<strong>K</strong>{macro.k}{' '}<strong>C</strong>{macro.c}{' '}<strong>P</strong>{macro.p}{' '}<strong>G</strong>{macro.g}{macro.media ? ' (M)' : ''}"), 'K/C/P/G grassetto, valori neri, (M) a destra');
 assert.ok(coach.includes('media: righe.length > 1'), '(M) solo con più schemi');

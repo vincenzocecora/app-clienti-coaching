@@ -36,6 +36,9 @@ export default function EditorScheda() {
   const [errore, setErrore] = useState('');
   const [modificato, setModificato] = useState(false);
   const [anteprimaClienteVisibile, setAnteprimaClienteVisibile] = useState(false);
+  // Settimana selezionata per lettera programma, unica per
+  // editor, ANTEPRIMA CLIENTE ed Esporta PDF (stampa anteprima).
+  const [settimaneSelezionate, setSettimaneSelezionate] = useState({});
   // Pop-up del tasto Invia: conferma prima, esito dopo. La chiave di
   // idempotenza resta uguale nelle riprove dello stesso invio, così un
   // timeout non duplica messaggio e notifica.
@@ -486,7 +489,7 @@ export default function EditorScheda() {
         </div>
       </div>
       <div className="no-stampa">
-        <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} programmiPrecedenti={programmiPrecedenti} pesiCliente={pesiCliente} onEliminaProgrammazione={() => setConfermaEliminaProgrammazione(true)} />
+        <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} programmiPrecedenti={programmiPrecedenti} pesiCliente={pesiCliente} settimaneSelezionate={settimaneSelezionate} onSettimaneSelezionateChange={setSettimaneSelezionate} onEliminaProgrammazione={() => setConfermaEliminaProgrammazione(true)} />
       </div>
       <div style={{ marginTop: 16, position: 'relative' }}>
         <FiligranaLogo />
@@ -500,7 +503,7 @@ export default function EditorScheda() {
               {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
               {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#555', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
             </div>
-            <SchedaView dati={dati} senzaIntestazione visualizzazioneCliente />
+            <SchedaView dati={dati} senzaIntestazione visualizzazioneCliente settimaneSelezionate={settimaneSelezionate} onSettimaneSelezionateChange={setSettimaneSelezionate} />
           </div>
         </div>
       </div>

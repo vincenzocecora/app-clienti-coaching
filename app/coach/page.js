@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
 import { salvaCache, leggiCache } from '../../lib/offline';
-import { nuovaSchedaVuota, sessoNuovaScheda, formattaData, ordinaSchedePerDataProgrammazione, programmiSenzaCarichi } from '../../lib/scheda';
+import { nuovaSchedaVuota, sessoNuovaScheda, formattaData, ordinaSchedePerDataProgrammazione, programmiSenzaCarichi, settimanaVistaDaAssoluta } from '../../lib/scheda';
 import { diarioCanonico } from '../../lib/diario-condiviso';
 import { alimentiPersonalizzatiCanonici } from '../../lib/alimenti-personalizzati';
 import { giornateSalvateCanoniche } from '../../lib/giornate-salvate';
@@ -1785,7 +1785,7 @@ export default function Coach() {
                   <div key={f.chiave} style={{ display: 'flex', alignItems: 'flex-start', gap: 6, marginBottom: 8, color: '#000', fontSize: 12, lineHeight: 1.25 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div>
-                        <strong style={{ color: '#4d0000' }}>s{f.settimana ?? '—'}</strong>{formattaDataOra(f.dataOra) ? ` · ${formattaDataOra(f.dataOra)}` : ''}{' '}
+                        <strong style={{ color: '#4d0000' }}>s{settimanaVistaDaAssoluta(f.settimana, !f.scheda?.dati?.prossimoCheck?.data) ?? '—'}</strong>{formattaDataOra(f.dataOra) ? ` · ${formattaDataOra(f.dataOra)}` : ''}{' '}
                         {parti.fame !== null && <><strong>F</strong> {parti.fame}/10{' · '}</>}
                         <strong>K</strong>{macro.k}{' '}<strong>C</strong>{macro.c}{' '}<strong>P</strong>{macro.p}{' '}<strong>G</strong>{macro.g}{macro.media ? ' (M)' : ''}
                       </div>

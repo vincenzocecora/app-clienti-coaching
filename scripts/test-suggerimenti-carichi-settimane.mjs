@@ -55,14 +55,18 @@ assert.equal(suggerimentoCaricoSettimana({}, 'kg', 3), '');
 assert.equal(suggerimentoCaricoSettimana({ settimane: {} }, 'repChiuse', 6), '');
 assert.equal(suggerimentoCaricoSettimana(null, 'kg', 3), '');
 
-// Settimana 1: mai suggerimenti grigi, con o senza prossimo check.
-// Il cliente vede la penultima col tasto P solo in settimana 1.
+// Prima Settimana 1 assoluta: nessun suggerimento grigio, il
+// cliente vede la programmazione precedente col tasto P. Nella
+// Settimana 1 di un nuovo ciclo senza check (assoluta 7) il
+// suggerimento è l'ultimo valore del ciclo precedente, dalla
+// sua settimana 6 indietro se la 6 è vuota.
 const ciclo = { settimane: { 4: { kg: '90', repChiuse: '8' } } };
-assert.equal(suggerimentoCaricoSettimana(ciclo, 'kg', 1, true), '');
-assert.equal(suggerimentoCaricoSettimana(ciclo, 'repChiuse', 1, true), '');
-assert.equal(suggerimentoCaricoSettimana({ settimane: { 6: { kg: '95' }, 4: { kg: '90' } } }, 'kg', 1, true), '');
-assert.equal(suggerimentoCaricoSettimana(ciclo, 'kg', 1, false), '');
-assert.equal(suggerimentoCaricoSettimana({}, 'kg', 1, true), '');
+assert.equal(suggerimentoCaricoSettimana(ciclo, 'kg', 1), '');
+assert.equal(suggerimentoCaricoSettimana(ciclo, 'repChiuse', 1), '');
+assert.equal(suggerimentoCaricoSettimana({ settimane: { 6: { kg: '95', repChiuse: '7' }, 4: { kg: '90' } } }, 'kg', 7), '95', 'nuova settimana 1: kg settimana 6 precedente');
+assert.equal(suggerimentoCaricoSettimana({ settimane: { 6: { kg: '95', repChiuse: '7' } } }, 'repChiuse', 7), '7', 'nuova settimana 1: rep settimana 6 precedente');
+assert.equal(suggerimentoCaricoSettimana(ciclo, 'kg', 7), '90', 'settimana 6 vuota: ultimo valore del ciclo');
+assert.equal(suggerimentoCaricoSettimana({}, 'kg', 7), '');
 
 // Stesso helper in scheda cliente ed editor, per Kg e Rep chiuse,
 // con il placeholder vuoto unico • (Punto 22, cliente ed editor) e senza
@@ -71,7 +75,7 @@ for (const [nome, sorgente] of [['cliente', cliente], ['editor', editor]]) {
   assert.ok(sorgente.includes('suggerimentoCaricoSettimana,'), `${nome}: helper importato`);
   for (const campo of ['kg', 'repChiuse']) {
     assert.ok(
-      sorgente.includes(`placeholder={suggerimentoCaricoSettimana(e, '${campo}', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || SEGNO_CAMPO_DA_COMPILARE}`),
+      sorgente.includes(`placeholder={suggerimentoCaricoSettimana(e, '${campo}', settimanaAssoluta) || SEGNO_CAMPO_DA_COMPILARE}`),
       `${nome}: suggerimento ${campo} settimane successive`,
     );
   }
