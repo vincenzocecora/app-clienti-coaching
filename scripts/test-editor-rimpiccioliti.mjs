@@ -31,7 +31,7 @@ assert.ok(css.includes('.griglia-dati { display: grid; grid-template-columns: re
 assert.ok(css.includes('.sottotitolo-dati { color: var(--bordeaux); margin: 8px 0 3px; }'), 'titoli segmento Dati vicini alle voci, margine unico ridotto');
 assert.ok(css.includes('margin-top: 6px; font-size: 13px; line-height: 1.45; }'), 'riquadro plicometria vicino alle pliche');
 assert.ok(editor.includes('sesso-pallini-editor') && !editor.includes('SceltaDue'), 'sesso editor a pallini accanto Età');
-assert.ok(editor.includes('<RiquadroPlicometria jp={jp} bmi={bmi} />'), 'riquadro JP unico editor/cliente');
+assert.ok(editor.includes('<RiquadroPlicometria jp={jp} bmi={bmi} sesso={dati.sesso} />'), 'riquadro JP unico editor/cliente, sesso scheda per MASSAGRASSA-RANGE');
 assert.ok(css.includes('.risultato-jp strong { font-size: 15px; }'), 'carattere JP unico');
 
 // Carattere riquadro Note macro/kcal ridotto, salvataggio invariato.

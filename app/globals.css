@@ -294,8 +294,8 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 @keyframes avviso-entra { from { transform: translateY(-8px); } to { transform: translateY(0); } }
 /* Riquadro plicometria identico editor/cliente/pop-up D: stesse
    dimensioni e caratteri, basi in linea a ogni grandezza, solo il
-   numero Massa grassa più grande. B.M.I.-range scorrevole più
-   piccolo dei caratteri della riga B.M.I. (13px etichetta). */
+   numero Massa grassa più grande. MASSAGRASSA-RANGE e BMI-RANGE
+   scorrevoli più piccoli dei caratteri della riga B.M.I. (13px). */
 .risultato-jp { background: var(--gradiente-bordeaux); color: #fff; border-radius: 8px; padding: 9px 11px; margin-top: 6px; font-size: 13px; line-height: 1.45; }
 .risultato-jp strong { font-size: 15px; }
 .risultato-jp .numero-massa-grassa-percentuale { font-size: 20px; }
