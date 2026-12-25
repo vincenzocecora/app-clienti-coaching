@@ -214,8 +214,9 @@ assert.equal(database.find((a) => a.nome === 'Avena').kcal, 1);
 const elenco = aggiornaElencoAlimenti([{ nome: 'Skyr', kcal: 63 }], { nome: 'skyr', kcal: 70 });
 assert.deepEqual(elenco, [{ nome: 'skyr', kcal: 70 }]);
 const creato = creaAlimentoPersonalizzato({ nome: 'Test', c: '10', p: '20', g: '5' });
-assert.equal(creato.kcal, 165);
-assert.equal(creato.c, 10);
+assert.deepEqual(creato.errori, []);
+assert.equal(creato.alimento.kcal, 165);
+assert.equal(creato.alimento.c, 10);
 
 // Componente Calcolatrice: + Aggiungi pasto aggiunge sempre un
 // nuovo SPUNTINO EXTRA (nessun controllo di unicità), ogni extra

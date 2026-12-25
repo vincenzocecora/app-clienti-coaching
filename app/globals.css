@@ -194,11 +194,13 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    barre ha un dialogo fixed che deve restare a tutto schermo). */
 [data-barra-superiore="1"] { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px)); z-index: 60; }
 /* TOTALE GIORNATA Generatore: salendo con lo scorrimento si
-   ferma ancorato sotto la barra superiore Alimentazione
-   (54px) con il distacco attuale di 8px e resta sempre
-   visibile; i pasti scorrono sotto. Con la tastiera aperta
-   segue la barra tramite la stessa variabile unica. */
-.totale-giornata-fisso { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px) + 62px); z-index: 55; }
+   ferma ancorato sotto la barra superiore Alimentazione e
+   resta sempre visibile; i pasti scorrono sotto. Misura reale
+   barra 46px (padding 10+10, contenuto max lampadina 26):
+   ancoraggio a 54px = distacco 8px (scelta Vincenzo audit21).
+   Con la tastiera aperta segue la barra tramite la stessa
+   variabile unica. */
+.totale-giornata-fisso { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px) + 54px); z-index: 55; }
 /* Riga alta HOME trasparente: nessun fondo dietro i tasti
    ancorati, logo e contenuto restano visibili tra INFO,
    aggiorna, campanella ed Esci. Solo la riga MENÙ mantiene il

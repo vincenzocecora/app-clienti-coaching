@@ -10,6 +10,7 @@ import {
   aggiornaElencoAlimenti,
   cercaAlimenti,
   creaAlimentoPersonalizzato,
+  NOMI_ALIMENTI_BASE,
   risolutoreAlimenti,
   selezionaGrammatura,
   unisciDatabaseAlimenti,
@@ -20,6 +21,7 @@ import TastoAggiungi, { stileTastoAggiungiPiu } from './TastoAggiungi';
 import CampoRicerca from './CampoRicerca';
 import StatoVuoto from './StatoVuoto';
 import { erroreNomeAlimentoCreato } from '../lib/alimenti-personalizzati';
+import { targetMacroCompleto, validaAlimento } from '../lib/regole-alimenti';
 import { formattaIntero, formattaValoreOMancante, numeroNonNegativo, primoValorePresente, pulisciNumeroNonNegativo, testoCampoNumero, testoValoriAlimento } from '../lib/numeri-non-negativi';
 import { GIORNI_SETTIMANA_BREVI as GIORNI, dataIsoValida, formattaMeseAnno, giorniNelMese as giorniRealiNelMese } from '../lib/date-orari';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
@@ -169,6 +171,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [diarioCorrenteAperto, setDiarioCorrenteAperto] = useState(false);
   // Apertura sempre MANUALE: l'automatico parte solo dal tasto.
   const [modalita, setModalita] = useState('manuale');
+  const [avvisoTarget, setAvvisoTarget] = useState('');
   const modalitaRef = useRef('manuale');
   const timerGenerazioneRef = useRef(null);
   // Unico reset MANUALE: selezione, riferimento sincrono e
@@ -301,12 +304,24 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     g: numeroNonNegativo(riga.grassi),
   };
   target.kcal = kcalDaMacro(target.p, target.c, target.g) || numeroNonNegativo(riga.target);
+  // AUTOMATICO richiede target completo C/P/G/kcal: con sole kcal
+  // o un macro mancante resta MANUALE e le grammature non si muovono.
+  const targetCompleto = targetMacroCompleto(target);
+  const targetDaRiga = (r) => {
+    const t = {
+      c: numeroNonNegativo(r?.carboidrati),
+      p: numeroNonNegativo(r?.proteine),
+      g: numeroNonNegativo(r?.grassi),
+    };
+    t.kcal = kcalDaMacro(t.p, t.c, t.g) || numeroNonNegativo(r?.target);
+    return t;
+  };
 
   // Stesso calcolo del Report generale: KCPG dallo snapshot del diario,
   // sodio/potassio dagli extra salvati o dal database aggiornato.
   const totaleGiornata = calcolaReport(
     pasti.flatMap((pasto) => pasto.alimenti || []),
-    (nome) => tuttiAlimenti.find((a) => a.nome.toLowerCase() === String(nome || '').toLowerCase()),
+    risolviAlimento,
   );
 
   // Giornata corrente unica per SALVA IN GIORNATE e SALVA IN DATA: stesso schema del Generatore, nessuna costruzione doppia.
@@ -354,10 +369,16 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // direzioni MANUALE <-> AUTOMATICO.
   const programmaGenerazione = () => {
     if (modalitaRef.current !== 'automatico') return;
+    if (!targetMacroCompleto(targetRef.current)) {
+      impostaManuale();
+      setAvvisoTarget('Target incompleto: AUTOMATICO bloccato, grammature MANUALE invariate. Servono carboidrati, proteine e grassi maggiori di zero.');
+      return;
+    }
     if (timerGenerazioneRef.current) clearTimeout(timerGenerazioneRef.current);
     timerGenerazioneRef.current = setTimeout(() => {
       timerGenerazioneRef.current = null;
       if (modalitaRef.current !== 'automatico') return;
+      if (!targetMacroCompleto(targetRef.current)) { impostaManuale(); return; }
       const pastiCorrenti = pastiRef.current;
       if (!pastiCorrenti.some((pasto) => (pasto.alimenti || []).length)) return;
       const perPasto = {};
@@ -391,12 +412,27 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const cambiaModalita = (nuova) => {
     if (nuova === 'manuale') {
       impostaManuale();
+      setAvvisoTarget('');
       return;
     }
+    if (!targetCompleto) {
+      impostaManuale();
+      setAvvisoTarget('Target incompleto: AUTOMATICO bloccato, grammature MANUALE invariate. Servono carboidrati, proteine e grassi maggiori di zero.');
+      return;
+    }
+    setAvvisoTarget('');
     modalitaRef.current = nuova;
     setModalita(nuova);
     programmaGenerazione();
   };
+  // Target diventato incompleto (cambio data/riga/snapshot) mentre
+  // AUTOMATICO: torna MANUALE senza ricalcolare le grammature.
+  useEffect(() => {
+    if (modalita === 'automatico' && !targetCompleto) {
+      impostaManuale();
+      setAvvisoTarget('Target incompleto: AUTOMATICO bloccato, grammature MANUALE invariate. Servono carboidrati, proteine e grassi maggiori di zero.');
+    }
+  }, [modalita, targetCompleto]);
   // Regola unica cambio giorno: ogni data visualizzata diversa
   // parte MANUALE. Il reset avviene prima di cambiare data e
   // annulla anche una generazione automatica ancora in attesa,
@@ -429,7 +465,12 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
   const selezionaRiga = (indice) => {
     // MANUALE: cambia solo il target, mai le grammature.
-    // AUTOMATICO: rigenera sulla nuova riga dopo 500 ms.
+    // AUTOMATICO con riga completa: rigenera; riga incompleta:
+    // torna MANUALE, grammature invariate.
+    if (modalitaRef.current === 'automatico' && !targetMacroCompleto(targetDaRiga(righe[indice]))) {
+      impostaManuale();
+      setAvvisoTarget('Target incompleto: AUTOMATICO bloccato, grammature MANUALE invariate. Servono carboidrati, proteine e grassi maggiori di zero.');
+    }
     salvaGiorno(pasti, righe[indice]?.nome || '');
     programmaGenerazione();
   };
@@ -527,19 +568,29 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // Unico percorso per alimento da web o codice a barre: salvato
   // nei personalizzati oppure temporaneo, poi aggiunto al pasto.
   const usaAlimentoEsterno = (indicePasto, alimento, salva) => {
+    // Validazione unica anche per uso temporaneo: precisione,
+    // plausibilità, tipo/base/fonte/URL.
+    const { alimento: valido, errori } = validaAlimento(alimento, {
+      origine: alimento.origineEsterna === 'barcode' ? 'barcode' : 'web',
+      basi: NOMI_ALIMENTI_BASE,
+    });
+    if (errori.length) return errori.join(' ');
+    const pronto = arricchisciAlimento(valido);
     if (salva) {
-      const errore = erroreNomeAlimentoCreato(alimento.nome, alimentiPersonalizzati);
+      const errore = erroreNomeAlimentoCreato(pronto.nome, alimentiPersonalizzati);
       if (errore) return errore;
-      if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(alimentiPersonalizzati, alimento));
-    } else setTemporanei(aggiornaElencoAlimenti(temporanei, alimento));
-    aggiungiAlimento(indicePasto, alimento);
+      if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(alimentiPersonalizzati, pronto));
+    } else setTemporanei(aggiornaElencoAlimenti(temporanei, pronto));
+    aggiungiAlimento(indicePasto, pronto);
     return '';
   };
 
   const salvaAlimentoCreato = () => {
     const erroreNome = erroreNomeAlimentoCreato(nuovoAlimento.nome, alimentiPersonalizzati);
     if (erroreNome) { setErroreCreazione(erroreNome); return; }
-    if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(alimentiPersonalizzati, creaAlimentoPersonalizzato(nuovoAlimento)));
+    const { alimento, errori } = creaAlimentoPersonalizzato(nuovoAlimento);
+    if (errori.length) { setErroreCreazione(errori.join(' ')); return; }
+    if (onAlimentiPersonalizzati) onAlimentiPersonalizzati(aggiornaElencoAlimenti(alimentiPersonalizzati, alimento));
     setNuovoAlimento({ nome: '', c: '', p: '', g: '' });
     setErroreCreazione('');
   };
@@ -729,6 +780,9 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
               </button>
             ))}
           </div>
+          {avvisoTarget && (
+            <div role="alert" style={{ border: `1px solid ${BORDEAUX}`, background: GRIGIO_FONDO, color: BORDEAUX, borderRadius: 8, padding: '8px 10px', fontSize: 12, fontWeight: 700, marginBottom: 10 }}>{avvisoTarget}</div>
+          )}
           <div style={{ fontWeight: 700, fontSize: 13, margin: '0 0 6px' }}>MACRO DA SEGUIRE</div>
           {righe.length ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -794,7 +848,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
               const sinistra = `calc(50% + ${posizione * (100 / 7)}%)`;
               const transizione = animazioneGiorni ? 'left var(--movimento-ritorno) ease, transform var(--movimento-ritorno) ease, color var(--movimento-ritorno) ease' : 'none';
               return (
-                <div key={`bianco-${iso}`} style={{ position: 'absolute', top: '50%', left: sinistra, width: '13%', height: 46, transform: `translate(-50%, -50%) scale(${1.08 - 0.14 * distanza})`, transition: transizione, background: '#fff', border: iso === oggi ? `2px solid ${BORDEAUX}` : `1px solid ${BORDO}`, borderRadius: 7, zIndex: 1 }} />
+                <div key={`bianco-${iso}`} style={{ position: 'absolute', top: '50%', left: sinistra, width: '13%', height: 46, transform: `translate(-50%, -50%) scale(${1.08 - 0.14 * distanza})`, transition: transizione, background: '#fff', border: iso === oggi ? `2px solid ${BORDEAUX}` : `1px solid ${BORDO}`, borderRadius: 8, zIndex: 1 }} />
               );
             })}
             <div style={{ position: 'absolute', top: '50%', left: '50%', width: '14.5%', height: 52, transform: 'translate(-50%, -50%)', background: GRADIENTE, borderRadius: 8, zIndex: 2, pointerEvents: 'none' }} />
@@ -969,13 +1023,20 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         onElimina={onEliminaGiornata}
         onRinomina={onRinominaGiornata}
         onSalvaDiario={onSalvaDiario}
+        dataIniziale={dataSelezionata}
         style={{ marginTop: 8 }}
       />
       {diarioCorrenteAperto && (
         <PopupSalvaDiario
           giornata={giornataCorrente()}
+          dataIniziale={dataSelezionata}
           onChiudi={() => setDiarioCorrenteAperto(false)}
-          onSalvaDiario={onSalvaDiario}
+          onSalvaDiario={(giornata, data) => {
+            // Stessa data del diario aperto: resta MANUALE,
+            // grammature/FIX intatti, nessuna rigenerazione.
+            if (data === dataSelezionata) impostaManuale();
+            onSalvaDiario(giornata, data);
+          }}
         />
       )}
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { arricchisciAlimento } from '../lib/nutrienti';
 import { CAMPI_WEB, completaAlimentoWeb } from '../lib/ricerca-web';
+import { NOMI_ALIMENTI_BASE } from '../lib/alimenti';
 import { formattaNumeroEsatto, pulisciNumeroNonNegativo } from '../lib/numeri-non-negativi';
 import { BORDO_PASTO, BORDEAUX, BtnAzione, GRIGIO_MEDIO, GRIGIO_SCURO, stileCampo } from './alimentazione-ui';
 
@@ -23,7 +24,7 @@ export default function ConfermaAlimentoWeb({ scelto, onUsa }) {
   if (!scelto) return null;
 
   const usa = (salva) => {
-    const { alimento, errori } = completaAlimentoWeb(scelto, aggiunte);
+    const { alimento, errori } = completaAlimentoWeb(scelto, aggiunte, { basi: NOMI_ALIMENTI_BASE });
     if (errori.length) {
       setErrore(errori[0]);
       return;

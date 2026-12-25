@@ -82,7 +82,7 @@ assert.equal(modificato.alimento.c, 3.5);
 assert.ok(modificato.alimento.zuccheri <= 3.5);
 assert.match(
   modificaAlimentoPersonalizzato({ nome: 'X' }, { nome: 'X', kcal: '', c: -1, p: 1, g: 1 }).errore,
-  /non negativi/,
+  /numero valido non negativo/,
 );
 
 // UI/percorso: MOD e X solo creati, pop-up centrali unici, regola
@@ -97,7 +97,7 @@ assert.doesNotMatch(database, /data-bounce/);
 
 for (const file of ['GeneratoreUnico.js']) {
   const codice = readFileSync(new URL(`../components/${file}`, import.meta.url), 'utf8');
-  assert.match(codice, /erroreNomeAlimentoCreato\(alimento\.nome/, file);
+  assert.match(codice, /erroreNomeAlimentoCreato\(pronto\.nome/, file);
   assert.match(codice, /erroreNomeAlimentoCreato\((personalizzato|nuovoAlimento)\.nome/, file);
 }
 const confermaWeb = readFileSync(new URL('../components/ConfermaAlimentoWeb.js', import.meta.url), 'utf8');

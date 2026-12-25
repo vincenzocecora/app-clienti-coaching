@@ -285,5 +285,5 @@ Ordine: SQL cicli → C → B → A → D punto 9 → STOP prova telefono
 - Vercel: connettore non collegato in questa macchina; verifica
   Production via browser a ogni blocco. Sito pubblico
   app.vincenzocecora.it risponde (titolo app, caricamento).
-- Blocco C pubblicato PR #711 commit c4efa0f (109/109 test, build OK; workflow CI da aggiungere via browser per 403 GitHub App); B/A/D punto 9 in corso in ordine; nessun dato cliente toccato,
+- Blocco C pubblicato PR #711 commit c4efa0f (109/109 test, build OK; workflow CI da aggiungere via browser per 403 GitHub App); Blocco B pubblicato PR #712 commit a9475ac (110/110 test, build OK); A/D punto 9 in corso in ordine; nessun dato cliente toccato,
   nessuna notifica reale.

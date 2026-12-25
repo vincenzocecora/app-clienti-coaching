@@ -33,6 +33,7 @@ assert.equal(perSucco[0], 'Succo di mandarino');
 const completato = completaAlimentoWeb(
   {
     nome: 'Clementina', nomeBase: 'Clementina', marca: '', categorie: ['en:fruits'],
+    fonteUrl: 'https://it.openfoodfacts.org/product/12345678',
     kcal: 47, c: 12.02, p: null, g: 0.2, zuccheri: 9.2, sodioMg: 1,
   },
   { kcal: 999, c: 99, p: '0,8', g: 99, zuccheri: 1, fibre: '1,7', sodioMg: 500, potassioMg: '177' },
@@ -48,7 +49,7 @@ assert.equal(completato.alimento.fibre, 1.7);
 assert.equal(completato.alimento.potassioMg, 177);
 assert.equal(completato.alimento.nomeBase, undefined);
 
-const mancante = completaAlimentoWeb({ nome: 'Mandarino', kcal: null, c: 13, p: null, g: 0.3 }, {});
+const mancante = completaAlimentoWeb({ nome: 'Mandarino', kcal: null, c: 13, p: null, g: 0.3, fonteUrl: 'https://it.openfoodfacts.org/product/12345678' }, {});
 assert.equal(mancante.alimento, null);
 assert.ok(mancante.errori.some((e) => e.includes('Proteine')));
 

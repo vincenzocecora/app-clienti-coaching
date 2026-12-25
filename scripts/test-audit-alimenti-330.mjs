@@ -6,16 +6,16 @@ import { ALIMENTI } from '../lib/alimenti.js';
 import { ALIMENTI_AGGIUNTI } from '../lib/alimenti-aggiunti.js';
 import { ALIMENTI_2000 } from '../lib/alimenti-2000.js';
 
-// Le 330 voci storiche ricontrollate il 2026-12-23 restano le
+// Le 328 voci storiche ricontrollate il 2026-12-23 restano le
 // prime; le aggiunte base/marca del 2026-12-24 sono in coda e
 // hanno il loro test (test-alimenti-aggiunti-marche.mjs).
-const STORICI = ALIMENTI.slice(0, 330);
+const STORICI = ALIMENTI.slice(0, 328);
 import { ALIMENTI_CREA_MAPPATI } from '../lib/alimenti-crea-mappati.js';
 import { OVERRIDE_VINCENZO } from '../lib/alimenti-crea.js';
 
-assert.equal(STORICI.length, 330, '330 alimenti storici');
-assert.equal(ALIMENTI.length, 330 + ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length, 'totale con aggiunte');
-assert.equal(ALIMENTI.length, 2000, '2000 alimenti totali');
+assert.equal(STORICI.length, 328, '328 alimenti storici dopo duplicati audit');
+assert.equal(ALIMENTI.length, 328 + ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length, 'totale con aggiunte');
+assert.equal(ALIMENTI.length, 1991, '1991 alimenti totali dopo audit Blocco A');
 const nomi = ALIMENTI.map((a) => a.nome.toLowerCase());
 assert.equal(new Set(nomi).size, ALIMENTI.length, 'nomi univoci, nessun doppione');
 assert.equal(Object.keys(ALIMENTI_CREA_MAPPATI).length, 189, '189 chiavi CREA');
@@ -25,7 +25,7 @@ const fonti = {};
 for (const a of STORICI) fonti[a.fonte] = (fonti[a.fonte] || 0) + 1;
 // Mozzarella di bufala è mappata CREA ma vince l'override:
 // 188 CREA effettive, non 189.
-assert.deepEqual(fonti, { CREA: 188, 'Database Vincenzo': 138, 'Override Vincenzo': 4 });
+assert.deepEqual(fonti, { CREA: 188, 'Database Vincenzo': 136, 'Override Vincenzo': 4 });
 
 // Conteggi effettivi dal mapping, con gli override attuali applicati:
 // mapping originario 189/49/46/44/2, effettivo 188/48/46/44/4.
@@ -65,7 +65,7 @@ assert.equal(hamburger.extraStimati, true, 'extra hamburger segnalati stimati');
 
 // Refuso corretto: Miglo -> Miglio, valori CREA invariati.
 assert.ok(!ALIMENTI.some((a) => a.nome.includes('Miglo')), 'nessun Miglo');
-const miglio = ALIMENTI.find((a) => a.nome === 'Miglio (crudo)');
+const miglio = ALIMENTI.find((a) => a.nome === 'Miglio');
 assert.deepEqual([miglio.kcal, miglio.c, miglio.p, miglio.g, miglio.fonte], [342, 67.8, 11, 4.2, 'CREA']);
 
 // Stime extra corrette: olio puro senza fibre/potassio da seme,
@@ -161,15 +161,15 @@ for (const [nome, valori] of Object.entries({
   'Parmigiano': [397, 0, 32.4, 29.7], 'Mortadella': [288, 0, 15.7, 25],
   'Fiocchi di latte': [98, 3.1, 10.5, 4.5], 'Robiola': [310, 2, 7, 30],
   'Stracchino': [310, 2.6, 14, 27], 'Burrata': [250, 1.5, 11.5, 21],
-  'Milk Pro (Müller)': [85, 7.5, 10, 1.5], 'Semi di chia': [486, 7.7, 17, 31],
-  'Coca-Cola': [42, 10.6, 0, 0], 'Pomodori secchi': [258, 43.7, 14, 3],
+  'Budino proteico · Müller Milk Pro': [85, 7.5, 10, 1.5], 'Semi di chia': [486, 7.7, 17, 31],
+  'Bevanda alla cola · Coca-Cola': [42, 10.6, 0, 0], 'Pomodori secchi': [258, 43.7, 14, 3],
 })) {
   const a = ALIMENTI.find((x) => x.nome === nome);
   assert.deepEqual([a.kcal, a.c, a.p, a.g], valori, `${nome} ricontrollo`);
 }
 // Extra non più da categoria sbagliata.
 const extra = (n) => ALIMENTI.find((a) => a.nome === n);
-assert.equal(extra('Coca-Cola').fibre, 0); assert.ok(extra('Coca-Cola').sodioMg < 20);
+assert.equal(extra('Bevanda alla cola · Coca-Cola').fibre, 0); assert.ok(extra('Bevanda alla cola · Coca-Cola').sodioMg < 20);
 assert.equal(extra('Semi di chia').fibre, 34.4);
 assert.equal(extra('Latte di avena').fibre, 1.5);
 assert.equal(extra('Panna da cucina').sodioMg, 60);
@@ -188,9 +188,9 @@ import { cercaAlimenti } from '../lib/alimenti.js';
 // Dal 2026-12-24 esiste la base Cola zero: cercando "cola"
 // viene prima la base, poi la marca Coca-Cola.
 assert.equal(cercaAlimenti('cola', ALIMENTI)[0].alimento.nome, 'Cola zero');
-assert.equal(cercaAlimenti('coca-cola', ALIMENTI)[0].alimento.nome, 'Coca-Cola');
+assert.equal(cercaAlimenti('coca-cola', ALIMENTI)[0].alimento.nome, 'Bevanda alla cola · Coca-Cola');
 assert.equal(cercaAlimenti('chia', ALIMENTI)[0].alimento.nome, 'Semi di chia');
 assert.equal(cercaAlimenti('olio', ALIMENTI)[0].alimento.nome, 'Olio EVO');
 assert.ok(cercaAlimenti('proteine', ALIMENTI).some((r) => r.alimento.nome === 'Caseina in polvere'));
 
-console.log(`test-audit-alimenti-330: OK (330 voci storiche + ${ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length} aggiunte = ${ALIMENTI.length})`);
+console.log(`test-audit-alimenti-330: OK (328 voci storiche + ${ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length} aggiunte = ${ALIMENTI.length})`);

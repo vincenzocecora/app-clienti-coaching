@@ -342,7 +342,7 @@ export function RigaAlimento({
   return (
     <SwipeElimina
       etichetta={nome}
-      raggio={chip ? 12 : 6}
+      raggio={6}
       onElimina={onElimina}
       onDestra={onDestra}
       etichettaDestra={etichettaDestra}
@@ -357,7 +357,7 @@ export function RigaAlimento({
         ...stileFondoAlimento,
         color: '#000',
         border: `1px solid ${fissato ? BORDEAUX : 'transparent'}`,
-        borderRadius: chip ? 12 : 6,
+        borderRadius: 6,
         boxSizing: 'border-box',
       }}
     >
