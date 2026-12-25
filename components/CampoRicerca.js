@@ -31,7 +31,6 @@ export const stileCampoRicerca = {
   fontSize: 13,
   fontWeight: 400,
   lineHeight: 1,
-  outline: 'none',
 };
 
 export default function CampoRicerca({

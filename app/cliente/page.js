@@ -607,7 +607,7 @@ export default function Cliente() {
             <CampoInvioChat valore={feedback} onChange={setFeedback} onInvia={inviaFeedback} invioInCorso={invioFeedbackInCorso} style={{ marginTop: 8 }} />
           </div>
         </div>
-        <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
+        <div className="contatti-propri" style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
       </div>
     </div>
   );

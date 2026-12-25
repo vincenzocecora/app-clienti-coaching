@@ -6,6 +6,9 @@ import {
 // Unico blocco contatti informativi ovunque: una sola riga,
 // tre colonne WhatsApp · mail · Instagram, icona sopra e
 // valore sotto, stesse icone e misura in ogni schermata.
+// Sotto i contatti sempre 9px + safe-area (home indicator),
+// una sola regola qui: i contenitori footer/pagina non sommano
+// altro padding inferiore (scelta Vincenzo audit21).
 // Cambia solo il colore secondo il fondo: #D8D8D8 su bordeaux
 // (chiaro=true), #555555 su chiaro. senzaWhatsApp=true solo
 // sulla programmazione scaduta, dove il grande tasto WhatsApp
@@ -25,7 +28,8 @@ export default function Contatti({ chiaro = false, centro = false, senzaWhatsApp
       columnGap: 8, alignItems: 'start', width: '100%', maxWidth: 480,
       margin: centro ? '0 auto' : 0,
       fontSize: 12, color: colore, lineHeight: 1.35,
-      textAlign: 'center',
+      textAlign: 'center', boxSizing: 'border-box',
+      paddingBottom: 'calc(9px + env(safe-area-inset-bottom))',
     }}>
       {!senzaWhatsApp && (
       <div style={colonna}>

@@ -86,7 +86,7 @@ export default function LampadinaIstruzioni({ tipo }) {
           role="dialog"
           aria-label={`Istruzioni ${istruzioni.sottotitolo.toLowerCase()}`}
           stile={{
-            width: 'min(94vw, 420px)',
+            width: 'min(94dvw, 420px)',
             maxHeight: 'calc(100dvh - 72px)',
             overflow: 'hidden',
             background: '#F2F2F2',

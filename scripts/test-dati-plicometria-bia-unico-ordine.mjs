@@ -93,7 +93,7 @@ assert.ok(editor.indexOf('BIA_CAMPI.map') < editor.indexOf('<RigaMassaGrassaRang
 assert.ok(dati.includes('{conRange && <RigaMassaGrassaRange sesso={dati.sesso} />}'), 'cliente/anteprima riga BIA, pop-up D senza ripetizione');
 assert.ok(dati.indexOf('visualizzazioneCliente ? BIA_CAMPI_CLIENTE : BIA_CAMPI') < dati.indexOf('{conRange && <RigaMassaGrassaRange'),
   'cliente/anteprima: MASSAGRASSA-RANGE sotto tutti i valori BIA, BMR ultimo incluso');
-const riquadro = dati.slice(dati.indexOf('export function RiquadroPlicometria'), dati.indexOf('function valoreBIA'));
+const riquadro = dati.slice(dati.indexOf('export function RiquadroPlicometria('), dati.indexOf('function valoreBIA'));
 const ordineRiquadro = ['numero-massa-grassa-percentuale', 'Massa grassa: <strong>{formattaNumero(jp.fm', 'Somma 7 pliche', 'BMI-RANGE:'].map((ago) => riquadro.indexOf(ago));
 assert.ok(ordineRiquadro.every((pos, i) => pos >= 0 && (i === 0 || pos > ordineRiquadro[i - 1])), 'ordine riquadro: % Massa grassa, masse kg, B.M.I./Somma, BMI-RANGE');
 assert.ok(!riquadro.includes('MASSAGRASSA-RANGE') && !riquadro.includes('testoMassaGrassaRange'), 'MASSAGRASSA-RANGE assente dal riquadro plicometria');
@@ -101,7 +101,8 @@ assert.equal((riquadro.match(/<TestoScorrevole className="riga-range riga-range-
 assert.equal((dati.match(/<TestoScorrevole className="riga-range /g) || []).length, 2, 'due sole righe range, stesso TestoScorrevole/.riga-range');
 assert.ok(riquadro.includes('{conRange && bmi != null && ('), 'BMI-RANGE escluso dal pop-up D con conRange=false');
 assert.ok(!dati.includes('RISULTATO PLICOMETRIA'));
-assert.equal((dati.match(/Massa grassa: <strong className="numero-massa-grassa-percentuale">/g) || []).length, 1, 'una sola Massa grassa grande nel riquadro');
+assert.equal((riquadro.match(/Massa grassa: <strong className="numero-massa-grassa-percentuale">/g) || []).length, 1, 'una sola Massa grassa grande nel riquadro');
+assert.ok(dati.includes('Calcolo in attesa del sesso'), 'senza sesso calcolo fermo a —');
 assert.ok(dati.includes("etichetta=\"Sesso\"") && dati.includes('sessoLettera'));
 assert.ok(dati.includes("interaRiga={k === 'bmr'}"));
 for (const titolo of ['ANAGRAFICA', 'PLICOMETRIA', 'CIRCONFERENZE', 'BIA']) {

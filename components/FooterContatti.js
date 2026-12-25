@@ -44,7 +44,7 @@ export default function FooterContatti() {
 
   if (paginaConContattiPropri || schermataScaduta) return null;
   return (
-    <footer className="container no-stampa">
+    <footer className="container footer-contatti no-stampa">
       <Contatti centro />
     </footer>
   );

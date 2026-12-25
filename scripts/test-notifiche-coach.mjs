@@ -91,7 +91,7 @@ assert.match(css, /@media \(max-width:600px\)\{\.pannello-coach>\.barra-pannello
 // schermo (::before/::after larghi metà schermo meno metà barra,
 // colore dei bordi del gradiente), barra e resto invariati.
 assert.match(css, /html,body\{overflow-x:clip\}/);
-assert.match(css, /\.pannello-coach>\.barra-pannello::before,\.pannello-coach>\.barra-pannello::after\{content:"";position:absolute;top:0;bottom:0;width:calc\(50vw - 50%\);background-color:#4d0000;background-image: var\(--gradiente-bordeaux-verticale\);pointer-events:none\}/);
+assert.match(css, /\.pannello-coach>\.barra-pannello::before,\.pannello-coach>\.barra-pannello::after\{content:"";position:absolute;top:0;bottom:0;width:calc\(50dvw - 50%\);background-color:#4d0000;background-image: var\(--gradiente-bordeaux-verticale\);pointer-events:none\}/);
 assert.match(css, /\.pannello-coach>\.barra-pannello::before\{right:100%\}/);
 assert.match(css, /\.pannello-coach>\.barra-pannello::after\{left:100%\}/);
 
@@ -105,7 +105,7 @@ const editor = leggi('app/coach/scheda/[id]/page.js');
 assert.match(editor, /className="no-stampa barra-editor"/);
 assert.match(css, /\.barra-editor\{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
 assert.match(css, /@media \(max-width:600px\)\{\.barra-editor\{margin-top:-9px\}\}/);
-assert.match(css, /\.barra-editor::before,\.barra-editor::after\{content:\"\";position:absolute;top:0;bottom:0;width:calc\(50vw - 50%\);background-color:#4d0000;background-image: var\(--gradiente-bordeaux-verticale\);pointer-events:none\}/);
+assert.match(css, /\.barra-editor::before,\.barra-editor::after\{content:\"\";position:absolute;top:0;bottom:0;width:calc\(50dvw - 50%\);background-color:#4d0000;background-image: var\(--gradiente-bordeaux-verticale\);pointer-events:none\}/);
 assert.match(css, /\.barra-editor::before\{right:100%\}/);
 assert.match(css, /\.barra-editor::after\{left:100%\}/);
 // Niente più regola PC anti-righino sotto la vecchia barra logo.
@@ -119,7 +119,7 @@ assert.equal(css.includes('102px'), false);
 assert.match(pannello, /<div className="ricerca-cliente">\s*<div style=\{\{ marginBottom: 10 \}\}>\s*<CampoRicerca valore=\{ricerca\} onCambia=\{setRicerca\} placeholder="Cerca cliente…"/);
 assert.match(pannello, /clienti in attesa di approvazione\.<\/p>/);
 assert.match(css, /\.ricerca-cliente\{position:relative;z-index:1;padding-top:8px;padding-bottom:10px\}/);
-assert.match(css, /\.ricerca-cliente::before\{content:"";position:absolute;top:0;bottom:0;left:calc\(50% - 50vw\);right:calc\(50% - 50vw\);background-image: var\(--gradiente-argento\);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none\}/);
+assert.match(css, /\.ricerca-cliente::before\{content:"";position:absolute;top:0;bottom:0;left:calc\(50% - 50dvw\);right:calc\(50% - 50dvw\);background-image: var\(--gradiente-argento\);background-size:100dvw 100%;background-position:center;z-index:-1;pointer-events:none\}/);
 assert.match(css, /\.ricerca-cliente \.etichetta\{margin-bottom:0\}/);
 
 // Rotta campanella coach: solo coach approvato, niente SI/NO.

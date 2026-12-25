@@ -15,7 +15,7 @@ export default function Info() {
         <img src="/info-vincenzo-bn.jpg" alt="Vincenzo Cecora" style={{ width: '94%', height: 'auto', display: 'block', margin: '4px auto 0', borderRadius: 18, WebkitMaskImage: 'radial-gradient(ellipse at center, #000 82%, transparent 100%)', maskImage: 'radial-gradient(ellipse at center, #000 82%, transparent 100%)' }} />
         <p style={{ margin: '14px 0 0' }}><TastoIndietro variante="shell" href="/login" testo="‹ Torna ad Home/Accedi" /></p>
       </div>
-      <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
+      <div className="contatti-propri" style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
     </div>
   );
 }

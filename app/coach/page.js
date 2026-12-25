@@ -90,17 +90,21 @@ const LARGHEZZA_COLONNA_DESTRA = 44;
 // dov'e' (bordo inferiore interamente visibile) e sotto compare
 // solo l'altra lettera, fondo grigio scuro di sistema #555 con
 // scritta bianca, stessa larghezza/altezza, riquadri separati.
+// Sesso mancante (scelta Vincenzo audit21): tasto «—», nessuna
+// assunzione Uomo, pop-up con entrambe M e F da scegliere.
 // Pop-up sul posto unico: sopra tutto, chiude toccando fuori.
 function TastoSessoCoach({ valore, aperto, onAlterna, onScegli }) {
   const ancoraRef = useRef(null);
-  const corrente = valore === 'Donna' ? 'F' : 'M';
-  const altra = corrente === 'F' ? { valore: 'Uomo', etichetta: 'M' } : { valore: 'Donna', etichetta: 'F' };
+  const corrente = valore === 'Donna' ? 'F' : valore === 'Uomo' ? 'M' : '—';
+  const opzioni = corrente === '—'
+    ? [{ valore: 'Uomo', etichetta: 'M' }, { valore: 'Donna', etichetta: 'F' }]
+    : [corrente === 'F' ? { valore: 'Uomo', etichetta: 'M' } : { valore: 'Donna', etichetta: 'F' }];
   return (
     <span data-popup-sul-posto style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
       <button
         ref={ancoraRef}
         type="button"
-        aria-label="Cambia sesso M/F"
+        aria-label={corrente === '—' ? 'Scegli sesso M/F' : 'Cambia sesso M/F'}
         aria-haspopup="listbox"
         aria-expanded={aperto}
         onClick={onAlterna}
@@ -116,19 +120,23 @@ function TastoSessoCoach({ valore, aperto, onAlterna, onScegli }) {
       </button>
       {aperto && (
         <PopupSulPosto contesto="coach" ancora={ancoraRef} allineamento="destra" scarto={2} stile={{ width: LARGHEZZA_COLONNA_DESTRA }}>
-          <button
-            type="button"
-            role="option"
-            aria-selected={false}
-            aria-label={`Cambia sesso in ${altra.etichetta}`}
-            onClick={() => onScegli(altra.valore)}
-            style={{
-              display: 'block', width: LARGHEZZA_COLONNA_DESTRA, height: 26, minHeight: 26,
-              padding: '0 6px', borderRadius: 6, border: '1px solid #555',
-              background: '#555', color: '#fff', fontSize: 12, fontWeight: 800,
-              cursor: 'pointer', textAlign: 'center',
-            }}
-          >{altra.etichetta}</button>
+          {opzioni.map((opzione, indice) => (
+            <button
+              key={opzione.valore}
+              type="button"
+              role="option"
+              aria-selected={false}
+              aria-label={`${corrente === '—' ? 'Scegli' : 'Cambia'} sesso in ${opzione.etichetta}`}
+              onClick={() => onScegli(opzione.valore)}
+              style={{
+                display: 'block', width: LARGHEZZA_COLONNA_DESTRA, height: 26, minHeight: 26,
+                marginTop: indice ? 2 : 0,
+                padding: '0 6px', borderRadius: 6, border: '1px solid #555',
+                background: '#555', color: '#fff', fontSize: 12, fontWeight: 800,
+                cursor: 'pointer', textAlign: 'center',
+              }}
+            >{opzione.etichetta}</button>
+          ))}
         </PopupSulPosto>
       )}
     </span>
@@ -1710,6 +1718,7 @@ export default function Coach() {
               </Link>
             )}
           </div>
+          {/* Senza sesso noto il tasto resta M finche' Vincenzo non sceglie la variante con — (anteprima Blocco E): i conteggi intanto non lo contano come maschio. */}
           <TastoSessoCoach valore={sessoClienteCoerente(cliente, mieSchede)} aperto={sessoPopupId === cliente.id} onAlterna={() => setSessoPopupId(sessoPopupId === cliente.id ? null : cliente.id)} onScegli={(sx) => cambiaSesso(cliente, mieSchede, sx)} />
         </div>
         {!aperta && novita.length > 0 && (
@@ -1846,18 +1855,18 @@ export default function Coach() {
   return (
     <div className="pannello-coach">
       <FiligranaLogo />
-      <div className="barra-pannello" data-barra-superiore="1" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: '1 1 auto', minWidth: 0 }}>
+      <div className="barra-pannello barra-coach-audit21" data-barra-superiore="1">
+        <div className="gruppo-barra-coach-sinistra">
           <button type="button" className="btn secondario" onClick={() => alternaTendinaBarra('calendario')} title="Calendario appuntamenti" aria-label="Calendario appuntamenti" aria-expanded={calendarioAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(calendarioAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></button>
           <button type="button" className="btn secondario" onClick={() => alternaTendinaBarra('promemoria')} title="Promemoria peso" aria-label="Promemoria peso" aria-expanded={promemoriaPesoAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(promemoriaPesoAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M7.5 10a5 5 0 0 1 9 0" /><path d="M12 10l2.4-2.4" /><circle cx="8" cy="16.5" r="1.15" fill="currentColor" stroke="none" /><circle cx="16" cy="16.5" r="1.15" fill="currentColor" stroke="none" /></svg></button>
           <h1 style={{ margin: 0, fontWeight: 800, textTransform: 'uppercase', backgroundImage: 'var(--gradiente-testo)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', WebkitTextFillColor: 'transparent' }}>COACH</h1>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div className="gruppo-barra-coach-destra">
           <button className="btn secondario" onClick={annullaUltima} disabled={cronologia.length === 0} title={cronologia[0] ? `Annulla operazione: ${cronologia[0].etichetta}` : 'Annulla operazione'} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
           <PulsanteRefresh variante="pannello" />
           <button ref={tastoOrdinaRef} data-popup-sul-posto className="btn secondario" onClick={() => setMenuOrdina(!menuOrdina)} title="Ordina clienti" aria-label="Ordina clienti" aria-expanded={menuOrdina} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(menuOrdina ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 3l4 4H9v9H7V7H4zM16 21l-4-4h3V8h2v9h3z"/></svg></button>
           {coachId && <CampanellaNotifiche userId={coachId} endpoint="/api/coach/notifiche" altezza={34} contornoPieno />}
-          <button className="btn secondario" onClick={esci} style={{ height: 34, minHeight: 34, padding: '0 10px', display: 'flex', alignItems: 'center' }}>Esci</button>
+          <button className="btn secondario tasto-esci-coach" onClick={esci} style={{ height: 34, minHeight: 34, padding: '0 10px', display: 'flex', alignItems: 'center' }}>Esci</button>
         </div>
       </div>
       <div style={{ position: 'relative', zIndex: 1 }}>

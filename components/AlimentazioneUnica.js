@@ -101,7 +101,7 @@ export function CardAlimentazioneHome({ schede, onApri, gestioneCoach = false })
         </DidascaliaHome>
       </button>
       <Tendina aperto={aperto}>
-        <div className="contenuto-alimentazione" style={{ margin: '0 14px 14px', borderRadius: 12, padding: 10 }}>
+        <div className="contenuto-alimentazione" style={{ margin: '0 14px 14px', borderRadius: 8, padding: 10 }}>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={bloccatiMacro} onClick={() => onApri('generatore')} style={tastoMacro}><span className="testo-tasto-alimentazione">GENERATORE<br />MACRO</span></button>
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('consigli')} style={tastoConsigli}><span className="testo-tasto-alimentazione">CONSIGLI E<br />DATABASE</span></button>

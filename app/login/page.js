@@ -149,7 +149,7 @@ function ModuloLogin() {
         <p className="testo-sfumato-login testo-sfumato-login-centrato" style={{ margin: '14px 0 0' }}>Se non hai un account, <Link href="/registrati">registrati qui</Link>.</p>
         <p className="etichetta testo-sfumato-login testo-sfumato-login-centrato" style={{ marginTop: 12 }}>Password dimenticata? In questa versione non c’è recupero via email: chiedi al coach di reimpostarla.</p>
       </div>
-      <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
+      <div className="contatti-propri" style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
     </>
   );
 }

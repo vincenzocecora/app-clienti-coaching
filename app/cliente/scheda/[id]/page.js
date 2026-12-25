@@ -551,7 +551,7 @@ export default function SchedaCliente() {
           Contatta il coach per fissare il nuovo check e riattivare la tua programmazione.
         </p>
         <a href={LINK_WHATSAPP_COACH} style={{ display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: GRADIENTE_BORDEAUX, color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: 15, minHeight: 44, boxSizing: 'border-box', borderRadius: 6, padding: '12px 22px', marginBottom: 18 }}>WhatsApp {TELEFONO_COACH}</a>
-        <Contatti centro senzaWhatsApp />
+        <div style={{ marginBottom: 'calc(-9px - env(safe-area-inset-bottom))' }}><Contatti centro senzaWhatsApp /></div>
         <div style={{ marginTop: 26 }}>
           <button type="button" className="btn secondario" onClick={esci}>Esci</button>
         </div>
@@ -604,7 +604,7 @@ export default function SchedaCliente() {
   ];
   const tastoMenu = ({ sezione: nomeSezione, testo, icona }) => (
     <div key={nomeSezione} style={{ width: '42%', minWidth: 0, aspectRatio: '1 / 1', position: 'relative', flexShrink: 0 }}>
-      <button type="button" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', minWidth: 0, minHeight: 0, background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', outline: 'none', boxShadow: '0 3px 8px rgba(0,0,0,.28)', borderRadius: '50%', padding: '13% 7% 10%', fontWeight: 700, fontSize: 'clamp(11px, 3.6vw, 15px)', lineHeight: 1.12, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5%' }}>
+      <button type="button" className="tasto-cerchio-menu" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', minWidth: 0, minHeight: 0, background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', boxShadow: '0 3px 8px rgba(0,0,0,.28)', borderRadius: '50%', padding: '13% 7% 10%', fontWeight: 700, fontSize: 'clamp(11px, 3.6vw, 15px)', lineHeight: 1.12, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5%' }}>
         <span aria-hidden="true" style={{ width: '58%', flex: '0 1 40%', minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', filter: 'drop-shadow(1.5px 2px 1px rgba(0,0,0,.55))' }}>{icona}</span>
         <span style={{ flex: '0 0 auto' }}>{testo}</span>
       </button>
@@ -644,8 +644,8 @@ export default function SchedaCliente() {
             {(dati.prossimoCheck?.data || dati.prossimoCheck?.ora) && (
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '2px', ...testoBiancoSfumato }}>PROSSIMO CHECK</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 12 }}><span className="pillola-argento">DATA</span><span className="pillola-argento">ORA</span></div>
-                <div style={{ display: 'grid', gridTemplateColumns: '120px 120px', justifyContent: 'center', marginTop: 3, color: '#fff', fontWeight: 700 }}><span>{formattaData(dati.prossimoCheck?.data) || '—'}</span><span>{oraValidaOvuota(dati.prossimoCheck?.ora) || SEGNO_ORA_MANCANTE}</span></div>
+                <div style={{ display: 'grid', gridTemplateColumns: '104px 104px', justifyContent: 'center', marginTop: 12 }}><span className="pillola-argento pillola-data-ora">DATA</span><span className="pillola-argento pillola-data-ora">ORA</span></div>
+                <div style={{ display: 'grid', gridTemplateColumns: '104px 104px', justifyContent: 'center', marginTop: 3, color: '#fff', fontWeight: 700, textAlign: 'center' }}><span>{formattaData(dati.prossimoCheck?.data) || '—'}</span><span>{oraValidaOvuota(dati.prossimoCheck?.ora) || SEGNO_ORA_MANCANTE}</span></div>
               </div>
             )}
           </div>

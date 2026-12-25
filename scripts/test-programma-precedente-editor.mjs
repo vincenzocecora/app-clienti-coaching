@@ -13,7 +13,7 @@ assert.ok(editor.includes('programmiPrecedentiPerTastoP(dati.programmi, pi, prog
 assert.ok(editor.includes("position: 'fixed'") && editor.includes('window.innerHeight - r.top + 8'));
 assert.ok(!editor.includes('P ↩</button>'));
 assert.ok(editor.includes("aperto ? { background: '#fff', color: '#4d0000'"));
-assert.ok(editor.includes("width: 'min(99vw, 1100px)'"));
+assert.ok(editor.includes("width: 'min(99dvw, 1100px)'"));
 assert.ok(editor.includes('onPointerDown={apri}'));
 assert.ok(editor.includes('onPointerMove={scorri}'));
 assert.ok(editor.includes('onPointerUp={chiudi}'));

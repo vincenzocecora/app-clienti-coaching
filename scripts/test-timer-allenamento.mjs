@@ -110,7 +110,7 @@ assert.equal(scheda.includes('barra-allenamento-scroll'), false, 'vecchia regola
 assert.match(scheda, /sezione === 'allenamento' && <TimerAllenamento \/>/);
 const css = fs.readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
 assert.match(css, /timer-allenamento-flash/);
-assert.ok(css.includes('.barra-bordeaux-scroll{position:absolute;left:calc(50% - 50vw);right:calc(50% - 50vw);bottom:100%;height:100dvh;background-color:#4d0000;pointer-events:none}'), 'regola unica bordeaux continuo sopra le barre superiori abbassando la pagina');
+assert.ok(css.includes('.barra-bordeaux-scroll{position:absolute;left:calc(50% - 50dvw);right:calc(50% - 50dvw);bottom:100%;height:100dvh;background-color:#4d0000;pointer-events:none}'), 'regola unica bordeaux continuo sopra le barre superiori abbassando la pagina');
 assert.equal(css.includes('barra-allenamento-scroll'), false, 'vecchia regola solo Allenamento eliminata dal CSS');
 assert.match(css, /\.timer-allenamento-popup \{ top: calc\(env\(safe-area-inset-top\) \+ 6px\)/);
 assert.match(css, /\.timer-allenamento-popup-basso \{[^}]*100dvh - 46px - env\(safe-area-inset-bottom\)/);
