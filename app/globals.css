@@ -249,10 +249,10 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    l'attributo disabled e resta intatta). */
 button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opacity: .55; cursor: default; }
 .card { background: #fff; border: 1px solid var(--bordo); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
-/* Riga cliente pannello coach: da chiusa tasto pillola come
-   anteprima approvata; da aperta card contenuto radius 8. */
-.card-cliente-coach { border-radius: var(--radius-tasto); }
-.card-cliente-coach[data-tendina-cliente-aperta] { border-radius: 8px; }
+/* Riga cliente pannello coach: tendina pillola-riquadro,
+   chiusa pillola (21 = meta altezza chiusa), aperta card 8. */
+.card-cliente-coach { --radius-tendina-chiusa: 21px; --radius-tendina-aperta: 8px; }
+.card-cliente-coach[data-tendina-cliente-aperta] { border-radius: var(--radius-tendina-aperta); }
 .sezione { border: 2px solid var(--bordeaux); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
 .sezione > h2 { margin: 0; background: var(--gradiente-bordeaux); color: #fff; padding: 8px 11px; font-size: 13.5px; }
 .sezione .corpo { padding: 8px; }
@@ -445,6 +445,14 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 
 /* Animazione tendine: il contenuto appare morbido all'apertura. */
 .tendina-griglia { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--movimento-tendina) ease; }
+/* Tendine pillola-riquadro (approvato Vincenzo 2026-12-25):
+   sistema unico per le superfici chiuse a pillola che aperte
+   diventano card. Il radius chiuso e finito (meta altezza
+   chiusa della superficie): con 999px il browser lo tronca a
+   meta altezza e la transizione resterebbe brusca quasi fino
+   alla fine. Stessa durata/easing della tendina, quindi forma
+   e altezza si muovono insieme in apertura e chiusura. */
+.tendina-pillola-riquadro { --radius-tendina-chiusa: var(--radius-tasto); --radius-tendina-aperta: 8px; border-radius: var(--radius-tendina-chiusa); transition: border-radius var(--movimento-tendina) ease; }
 .tendina-griglia.aperta { grid-template-rows: 1fr; }
 .tendina-interno { overflow: hidden; min-height: 0; }
 
@@ -495,10 +503,11 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    stato (#4d0000) senza stacco; strato fisso a tutto schermo
    dietro i contenuti, nessuna variazione ai lati. */
 .home-trasparente::before{content:""!important;position:fixed!important;inset:0!important;z-index:-1!important;background-image: var(--gradiente-bordeaux-verticale)!important;pointer-events:none!important}
-.home-trasparente button.riquadro-home,.home-trasparente .riquadro-home:has(textarea){background-image:var(--gradiente-argento);border-radius:var(--radius-tasto);overflow:hidden;color:#4d0000!important}
+.home-trasparente button.riquadro-home{background-image:var(--gradiente-argento);border-radius:var(--radius-tasto);overflow:hidden;color:#4d0000!important}
+.home-trasparente .riquadro-home:has(textarea){--radius-tendina-chiusa:52px;--radius-tendina-aperta:18px;background-image:var(--gradiente-argento);overflow:hidden;color:#4d0000!important}
 .home-trasparente button.riquadro-home *,.home-trasparente .riquadro-home:has(textarea)>button,.home-trasparente .riquadro-home:has(textarea)>button *{background:transparent!important;color:#4d0000!important}
-.home-trasparente .riquadro-home:first-child{position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;border-radius:var(--radius-tasto);overflow:visible}
-.home-trasparente .riquadro-home:first-child>div:last-child{background-image:var(--gradiente-argento);border-radius:0 0 var(--radius-tasto) var(--radius-tasto)}
+.home-trasparente .riquadro-home:first-child{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px;position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;overflow:visible}
+.home-trasparente .riquadro-home:first-child>div:last-child{background-image:var(--gradiente-argento);border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:border-radius var(--movimento-tendina) ease}
 .home-trasparente .riquadro-home:first-child>div:last-child span{color:#330000!important}
 /* Alimentazione unica in HOME: stessi colori di Programmazioni
    (testata su fondo bordeaux con bordo sfumato, titolo bianco,
@@ -506,22 +515,22 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    tendina, tasti argento con contorno bordeaux e scritta nera).
    Regole proprie della card, nessuna sovrascrittura delle altre
    sezioni HOME. */
-.home-trasparente .riquadro-home.riquadro-alimentazione{position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;border-radius:var(--radius-tasto);overflow:visible}
+.home-trasparente .riquadro-home.riquadro-alimentazione{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px;position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;overflow:visible}
 /* Bordo unico Programmazioni e Alimentazione: anello sfumato grigio
    ai lati e bianco al centro, stesso spessore e raggio di prima.
    Il bordo trasparente conserva le dimensioni; l'anello occupa
    esattamente i suoi 2px senza spostare contenuti o proporzioni. */
-.home-trasparente .riquadro-home:first-child::before,.home-trasparente .riquadro-home.riquadro-alimentazione::before{content:""!important;position:absolute!important;inset:-2px!important;border-radius:var(--radius-tasto)!important;padding:2px!important;background-image: var(--gradiente-testo)!important;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;-webkit-mask-composite:xor!important;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;mask-composite:exclude!important;pointer-events:none!important;z-index:1!important}
+.home-trasparente .riquadro-home:first-child::before,.home-trasparente .riquadro-home.riquadro-alimentazione::before{content:""!important;position:absolute!important;inset:-2px!important;border-radius:var(--radius-tendina-chiusa)!important;transition:border-radius var(--movimento-tendina) ease!important;padding:2px!important;background-image: var(--gradiente-testo)!important;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;-webkit-mask-composite:xor!important;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;mask-composite:exclude!important;pointer-events:none!important;z-index:1!important}
 /* Scritte HOME sfumate: righe sotto il logo con sfumatura propria
    ristretta alla scritta, grigio ai lati e bianco pieno al centro;
    titoli Programmazioni e Alimentazione da sinistra grigio a
    destra bianco, sempre ristretti alla sola scritta. */
 /* HOME aperta: la sezione torna card contenuto (radius 18 di
-   prima) cosi tendina e vicini non si deformano; da chiusa e
-   tasto pillola come anteprima approvata. */
-.home-trasparente .riquadro-home:has(.tendina-griglia.aperta){border-radius:18px}
-.home-trasparente .riquadro-home:first-child:has(.tendina-griglia.aperta)>div:last-child{border-radius:0 0 16px 16px}
-.home-trasparente .riquadro-home:first-child:has(.tendina-griglia.aperta)::before,.home-trasparente .riquadro-home.riquadro-alimentazione:has(.tendina-griglia.aperta)::before{border-radius:18px!important}
+   prima); il passaggio pillola-riquadro e graduale con la
+   stessa durata della tendina, in apertura e chiusura. */
+.home-trasparente .riquadro-home.tendina-pillola-riquadro:has(.tendina-griglia.aperta){border-radius:var(--radius-tendina-aperta)}
+.home-trasparente .riquadro-home:first-child:has(.tendina-griglia.aperta)>div:last-child{border-radius:0 0 calc(var(--radius-tendina-aperta) - 2px) calc(var(--radius-tendina-aperta) - 2px)}
+.home-trasparente .riquadro-home:first-child:has(.tendina-griglia.aperta)::before,.home-trasparente .riquadro-home.riquadro-alimentazione:has(.tendina-griglia.aperta)::before{border-radius:var(--radius-tendina-aperta)!important}
 .home-trasparente .testo-sfumato-home,.pagina-login .testo-sfumato-login{display:inline-block!important;width:fit-content!important;max-width:100%!important;background-image: var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
 .pagina-login .testo-sfumato-login *{color:transparent!important;-webkit-text-fill-color:transparent!important}
 .home-trasparente .testo-sfumato-home-centrato,.pagina-login .testo-sfumato-login-centrato{display:block!important;margin-inline:auto!important}
