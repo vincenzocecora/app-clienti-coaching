@@ -62,7 +62,7 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
         onClick={cerca}
         disabled={caricamento}
         aria-expanded={aperto}
-        style={{ width: '100%', textAlign: 'left', background: GRIGIO_FONDO, border: `1px solid ${BORDO}`, borderRadius: 8, padding: '8px 10px', cursor: caricamento ? 'default' : 'pointer', color: '#000' }}
+        style={{ width: '100%', textAlign: 'left', background: GRIGIO_FONDO, border: `1px solid ${BORDO}`, borderRadius: 'var(--radius-tasto)', padding: '8px 10px', cursor: caricamento ? 'default' : 'pointer', color: '#000' }}
       >
         <strong style={{ color: '#000', fontSize: 14 }}>Cerca sul web</strong>
         <span style={{ display: 'block', fontSize: 11, color: GRIGIO_SCURO }}>“{query}”</span>

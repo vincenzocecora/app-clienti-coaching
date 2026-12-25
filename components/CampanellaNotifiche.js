@@ -470,7 +470,7 @@ export default function CampanellaNotifiche({
         title={attive ? 'Notifiche attivate' : 'Notifiche disattivate'}
         aria-label={attive ? 'Notifiche attivate, tocca per disattivarle' : 'Notifiche disattivate, tocca per attivarle'}
         aria-pressed={attive}
-        style={{ background: 'none', border: contornoPieno ? '1px solid #fff' : '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: altezza, minHeight: altezza, padding: '0 8px', fontSize: 11, cursor: inCorso ? 'wait' : 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', opacity: attive ? (inCorso ? 0.6 : 1) : 0.35 }}
+        style={{ background: 'none', border: contornoPieno ? '1px solid #fff' : '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 'var(--radius-tasto)', height: altezza, minHeight: altezza, padding: '0 8px', fontSize: 11, cursor: inCorso ? 'wait' : 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', opacity: attive ? (inCorso ? 0.6 : 1) : 0.35 }}
       >
         <IconaCampanella sbarrata={!attive} />
       </button>

@@ -69,12 +69,12 @@ export function CardAlimentazioneHome({ schede, onApri, gestioneCoach = false })
   // duplicata, la pillola della riga dice TARGET.
   const unicoSenzaNome = righe.length === 1 && !righe[0].nome;
   // Fondo/bordo/colore dei tasti vivono nella regola unica
-  // .tasto-alimentazione di globals.css (argento, radius 6).
+  // .tasto-alimentazione di globals.css (argento, pillola).
   const tasto = {
     flex: 1,
     minWidth: 0,
     minHeight: 45,
-    borderRadius: 6,
+    borderRadius: 'var(--radius-tasto)',
     padding: '8px 2px',
     fontWeight: 800,
     fontSize: 11,

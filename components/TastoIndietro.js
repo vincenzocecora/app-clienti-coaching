@@ -23,7 +23,7 @@ import Link from 'next/link';
 //            approvato con la parola «Indietro» accanto.
 const STILE_BARRA = { background: 'none', border: 'none', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: 0 };
 const STILE_MENU = { background: 'transparent', height: 30, minHeight: 30, padding: '4px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', position: 'relative', zIndex: 1 };
-const STILE_SLIDE = { position: 'absolute', left: 12, top: 9, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 8, padding: '0 10px', fontSize: 14, fontWeight: 800, textDecoration: 'none' };
+const STILE_SLIDE = { position: 'absolute', left: 12, top: 9, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 'var(--radius-tasto)', padding: '0 10px', fontSize: 14, fontWeight: 800, textDecoration: 'none' };
 
 export default function TastoIndietro({ variante = 'barra', href, onClick, testo }) {
   if (variante === 'shell') {

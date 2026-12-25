@@ -24,7 +24,7 @@ for (const regola of [
   "background: 'transparent'",
   "color: '#4d0000'",
   "border: '2px dashed #4d0000'",
-  'borderRadius: 8,',
+  "borderRadius: 'var(--radius-tasto)',",
   "padding: '4px 8px'",
   'fontSize: 12,',
   'fontWeight: 700,',

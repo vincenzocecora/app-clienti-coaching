@@ -98,7 +98,7 @@ assert.ok(!calendario.includes('CalendarioCliente'), 'calendario COACH escluso d
 // Salva DATA: Annulla bianco come Chiudi, frecce chevron nude sopra
 // nella riga titolo mai laterali, nomi giorni bordeaux.
 assert.ok(giornate.includes('frecceNelTitolo') && giornate.includes('testoChiusura="Annulla"'), 'salva data frecce nel titolo e Annulla');
-assert.ok(alimentazioneUi.includes('className="popup-centrale-annulla"'), 'Annulla/Chiudi bianco radius 10 font 15 da classe unica');
+assert.ok(alimentazioneUi.includes('className="popup-centrale-annulla"'), 'Annulla/Chiudi bianco pillola font 15 da classe unica');
 assert.ok(alimentazioneUi.includes('width: 32,\n        height: 32,'), 'freccia navigazione area tocco 32');
 assert.ok(!giornate.includes("left: -16, top: '50%'") && !giornate.includes("right: -16, top: '50%'"), 'niente tasti mese laterali assoluti');
 assert.ok(alimentazioneUi.includes("fontSize: 11, fontWeight: 800, color: BORDEAUX"), 'nomi giorni bordeaux calendario cliente');

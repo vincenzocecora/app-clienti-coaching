@@ -523,7 +523,7 @@ export default function Cliente() {
               <div style={{ fontSize: 15, fontWeight: 700, color: '#555' }}>kg</div>
             </div>
             <div style={{ textAlign: 'center', fontSize: 15, fontWeight: 800, color: '#4d0000', margin: '12px 0' }}>Peso selezionato: {pesoKg || '70'},{pesoGr} kg</div>
-            <button type="button" onClick={inviaPeso} disabled={invioPesoInCorso} style={{ display: 'flex', margin: '0 auto', alignItems: 'center', gap: 8, background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 6, minHeight: 44, padding: '10px 22px', fontWeight: 700, fontSize: 15, cursor: invioPesoInCorso ? 'default' : 'pointer' }}>{testoTastoInAzione(invioPesoInCorso, 'Invio peso…', 'Invia peso')} {!invioPesoInCorso && <Spunta />}</button>
+            <button type="button" onClick={inviaPeso} disabled={invioPesoInCorso} style={{ display: 'flex', margin: '0 auto', alignItems: 'center', gap: 8, background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 'var(--radius-tasto)', minHeight: 44, padding: '10px 22px', fontWeight: 700, fontSize: 15, cursor: invioPesoInCorso ? 'default' : 'pointer' }}>{testoTastoInAzione(invioPesoInCorso, 'Invio peso…', 'Invia peso')} {!invioPesoInCorso && <Spunta />}</button>
           </div>
           <ContenutoAndamentoPeso pesi={pesi} messaggioVuoto={modalitaCoach ? 'Nessun peso registrato ancora.' : 'Nessun peso registrato ancora. Invia il primo peso qui sopra.'} />
         </div>
@@ -536,13 +536,13 @@ export default function Cliente() {
     <div className="home-trasparente" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'transparent', backgroundColor: '#4d0000', padding: '18px 14px 24px' }}>
       <div style={{ maxWidth: 400, margin: '0 auto' }}>
         <div data-barra-superiore="1" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <a href="/info" style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 14px', fontSize: 12, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>INFO</a>
+          <a href="/info" style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 'var(--radius-tasto)', height: 26, padding: '0 14px', fontSize: 12, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>INFO</a>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <PulsanteRefresh variante="home" />
           {modalitaCoach ? <CampanellaNotifiche userId={accountId} endpoint="/api/coach/notifiche" /> : <CampanellaNotifiche richiediIniziale={richiediNotifiche} userId={userId} />}
           {modalitaCoach
-            ? <button type="button" onClick={() => router.replace('/coach')} style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 10px', fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>COACH</button>
-            : <button type="button" onClick={esci} style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 10px', fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>Esci</button>}
+            ? <button type="button" onClick={() => router.replace('/coach')} style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 'var(--radius-tasto)', height: 26, padding: '0 10px', fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>COACH</button>
+            : <button type="button" onClick={esci} style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 'var(--radius-tasto)', height: 26, padding: '0 10px', fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>Esci</button>}
           </div>
         </div>
         <div style={{ textAlign: 'center', marginTop: 8 }}>
@@ -568,7 +568,7 @@ export default function Cliente() {
                 {schedeOrdinate.map((s) => (
                   <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: schedeOrdinate.length > 1 ? 8 : 0 }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--testo)' }}>Programma {formattaData(s.dati?.dataScheda)}</span>
-                    <Link href={modalitaCoach ? percorsoSchedaClienteCoach(s.id, userId) : `/cliente/scheda/${s.id}`} data-bounce="1" aria-label="Apri la scheda" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: GRADIENTE_BORDEAUX, color: '#fff', borderRadius: 6, padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}><svg aria-hidden="true" width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h5l2 2.5H20.5A1.5 1.5 0 0 1 22 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 14.5v-10Z" /></svg>Apri</Link>
+                    <Link href={modalitaCoach ? percorsoSchedaClienteCoach(s.id, userId) : `/cliente/scheda/${s.id}`} data-bounce="1" aria-label="Apri la scheda" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: GRADIENTE_BORDEAUX, color: '#fff', borderRadius: 'var(--radius-tasto)', padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}><svg aria-hidden="true" width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h5l2 2.5H20.5A1.5 1.5 0 0 1 22 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 14.5v-10Z" /></svg>Apri</Link>
                   </div>
                 ))}
               </div>

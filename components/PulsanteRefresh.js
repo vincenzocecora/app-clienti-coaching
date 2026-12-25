@@ -29,7 +29,7 @@ const VARIANTI = {
     style: { width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' },
   },
   home: {
-    style: { border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 6, height: 26, padding: '0 8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' },
+    style: { border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 'var(--radius-tasto)', height: 26, padding: '0 8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' },
   },
   barra: {
     style: { background: 'none', border: 'none', color: '#fff', cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center' },

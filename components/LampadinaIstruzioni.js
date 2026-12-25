@@ -64,7 +64,7 @@ export default function LampadinaIstruzioni({ tipo }) {
           background: aperto ? '#fff' : 'none',
           color: aperto ? '#4d0000' : '#fff',
           border: 'none',
-          borderRadius: 8,
+          borderRadius: 'var(--radius-tasto)',
           cursor: 'pointer',
           padding: 0,
           width: 26,
