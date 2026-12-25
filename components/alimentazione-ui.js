@@ -18,10 +18,10 @@ import TastoIndietro from './TastoIndietro';
 import SwipeElimina from './SwipeElimina';
 import TastoX from './TastoX';
 import { BadgeEtichetta } from './Badge';
-import { GRADIENTE_ARGENTO, GRADIENTE_BORDEAUX, GRADIENTE_BORDEAUX_VERTICALE } from '../lib/gradiente-bordeaux';
+import { COLORE_BORDEAUX, GRADIENTE_ARGENTO, GRADIENTE_BORDEAUX, GRADIENTE_BORDEAUX_VERTICALE } from '../lib/gradiente-bordeaux';
 import { formattaData } from '../lib/scheda';
 
-export const BORDEAUX = '#4d0000';
+export const BORDEAUX = COLORE_BORDEAUX;
 export const GRIGIO_SCURO = '#555';
 export const GRIGIO_MEDIO = '#888';
 export const GRIGIO_FONDO = '#F2F2F2';

@@ -320,14 +320,14 @@ export default function Cliente() {
     const idPeso = idPesoRef.current.id;
     if (!navigator.onLine) {
       const id = idPeso;
-      if (modalitaCoach) accoda({ id, tipo: 'check-coach', clienteId: userId, accountId, peso });
-      else accoda({ id, tipo: 'check', clienteId: userId, peso });
+      const inCoda = (modalitaCoach
+        ? accoda({ id, tipo: 'check-coach', clienteId: userId, accountId, peso })
+        : accoda({ id, tipo: 'check', clienteId: userId, peso })) >= 0;
       idPesoRef.current = null;
       const nuovi = [{ id, cliente_id: userId, peso, note: null, letto: modalitaCoach, created_at: new Date().toISOString() }, ...checks];
       setChecks(nuovi);
       const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, checks: nuovi });
-      setMessaggio(TESTO_OFFLINE_PESO_TELEFONO, 'info');
-      setPesoKg(''); setPesoGr('0');
+      if (inCoda) { setMessaggio(TESTO_OFFLINE_PESO_TELEFONO, 'info'); setPesoKg(''); setPesoGr('0'); }
       return;
     }
     let error = null;
@@ -347,13 +347,12 @@ export default function Cliente() {
       } catch (e) {
         // Rete caduta durante l'invio: stessa coda offline, id
         // stabile e nessuna duplicazione alla sincronizzazione.
-        accoda({ id: idPeso, tipo: 'check-coach', clienteId: userId, accountId, peso });
+        const inCoda = accoda({ id: idPeso, tipo: 'check-coach', clienteId: userId, accountId, peso }) >= 0;
         const nuovi = [{ id: idPeso, cliente_id: userId, peso, note: null, letto: true, created_at: new Date().toISOString() }, ...checks];
         setChecks(nuovi);
         const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, checks: nuovi });
         idPesoRef.current = null;
-        setMessaggio(TESTO_OFFLINE_PESO_TELEFONO, 'info');
-        setPesoKg(''); setPesoGr('0');
+        if (inCoda) { setMessaggio(TESTO_OFFLINE_PESO_TELEFONO, 'info'); setPesoKg(''); setPesoGr('0'); }
         return;
       }
     } else {
@@ -412,14 +411,15 @@ export default function Cliente() {
     const idFeedback = idFeedbackRef.current.id;
     if (!navigator.onLine) {
       const id = idFeedback;
-      if (modalitaCoach) accoda({ id, tipo: 'messaggio-coach-home', clienteId: userId, accountId, testo: testoFeedback, chiaveIdempotenza: id });
-      else accoda({ id, tipo: 'messaggio', clienteId: userId, autore: 'cliente', testo: testoFeedback });
+      const inCoda = (modalitaCoach
+        ? accoda({ id, tipo: 'messaggio-coach-home', clienteId: userId, accountId, testo: testoFeedback, chiaveIdempotenza: id })
+        : accoda({ id, tipo: 'messaggio', clienteId: userId, autore: 'cliente', testo: testoFeedback })) >= 0;
       idFeedbackRef.current = null;
       const nuovi = [...messaggi, { id, cliente_id: userId, autore: modalitaCoach ? 'coach' : 'cliente', testo: testoFeedback, created_at: new Date().toISOString() }];
       setMessaggi(nuovi);
       const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, messaggi: nuovi });
-      setMessaggio(TESTO_OFFLINE_MESSAGGIO_TELEFONO, 'info');
-      setFeedback(''); setChatAperta(true);
+      if (inCoda) { setMessaggio(TESTO_OFFLINE_MESSAGGIO_TELEFONO, 'info'); setFeedback(''); }
+      setChatAperta(true);
       return;
     }
     let error = null;
@@ -437,13 +437,13 @@ export default function Cliente() {
           error = new Error(datiErrore.errore || 'Messaggio non inviato. Riprova.');
         }
       } catch (e) {
-        accoda({ id: idFeedback, tipo: 'messaggio-coach-home', clienteId: userId, accountId, testo: testoFeedback, chiaveIdempotenza: idFeedback });
+        const inCoda = accoda({ id: idFeedback, tipo: 'messaggio-coach-home', clienteId: userId, accountId, testo: testoFeedback, chiaveIdempotenza: idFeedback }) >= 0;
         const nuovi = [...messaggi, { id: idFeedback, cliente_id: userId, autore: 'coach', testo: testoFeedback, created_at: new Date().toISOString() }];
         setMessaggi(nuovi);
         const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, messaggi: nuovi });
         idFeedbackRef.current = null;
-        setMessaggio(TESTO_OFFLINE_MESSAGGIO_TELEFONO, 'info');
-        setFeedback(''); setChatAperta(true);
+        if (inCoda) { setMessaggio(TESTO_OFFLINE_MESSAGGIO_TELEFONO, 'info'); setFeedback(''); }
+        setChatAperta(true);
         return;
       }
     } else {

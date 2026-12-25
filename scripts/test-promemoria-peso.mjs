@@ -218,7 +218,8 @@ assert.equal(tendina.includes('Clienti attivi'), false);
 assert.equal(tendina.includes('Messaggio inviato al cliente'), false);
 assert.match(tendina, /<ConfermaEliminaRiga/);
 assert.equal(tendina.includes('<PopupSulPosto'), false);
-assert.match(tendina, /promemoria-peso-vista/);
+assert.match(tendina, /CHIAVE_VISTA_PROMEMORIA_PESO/);
+assert.match(leggi('lib/promemoria-peso-testo.js'), /export const CHIAVE_VISTA_PROMEMORIA_PESO = 'promemoria-peso-vista';/);
 assert.match(tendina, /stato === 'approved'/);
 
 const coach = leggi('app/coach/page.js');

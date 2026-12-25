@@ -36,7 +36,8 @@ import { formattaNumero } from '../../lib/numeri-non-negativi';
 
 const traduciErroreCoach = (errore, esito) => traduciErrore(errore, { esito, ruolo: 'coach' });
 import { controllaNotificaCoachCheck20 } from '../../lib/notifica-coach-check-20-client';
-import { dataIsoValida, oraValida } from '../../lib/calendario-coach';
+import { CHIAVE_VISTA_CALENDARIO_PULL_REFRESH, dataIsoValida, oraValida } from '../../lib/calendario-coach';
+import { CHIAVE_VISTA_PROMEMORIA_PESO } from '../../lib/promemoria-peso-testo';
 import { compleannoOggi, formattaDataOra } from '../../lib/date-orari';
 import { salvaAppuntamentoCalendarioCoach } from '../../lib/calendario-coach-percorso';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
@@ -52,7 +53,6 @@ import { ORDINAMENTI_CLIENTI, ordinaClienti } from '../../lib/ordinamento-client
 import { percorsoHomeClienteCoach } from '../../lib/home-cliente-coach';
 
 const CHIAVE_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-aperto';
-const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
 const CHIAVE_PROMEMORIA_PESO_APERTO = 'promemoria-peso-aperto';
 // Audit grafico coach (B1-B9), scala ufficiale dichiarata:
 // grigi ruolo #555 testo secondario / #888 testo tenue /
@@ -71,7 +71,6 @@ const CHIAVE_PROMEMORIA_PESO_APERTO = 'promemoria-peso-aperto';
 // unica, opzioni 32 padding 8 radius 6, selezionato gradiente
 // bordeaux/testo bianco; CONFERMA larghezza unica 240.
 // Punto 5: scocca/opzioni menu uniche in components/MenuSelezione.js.
-const CHIAVE_VISTA_PROMEMORIA_PESO = 'promemoria-peso-vista';
 
 // Colonna destra unica del pannello (anteprime approvate
 // 2026-12-24): tasto sesso, conteggio M/F e pulsante mail
@@ -1366,6 +1365,8 @@ export default function Coach() {
   // Tendina cliente aperta: cliccando in qualsiasi punto fuori
   // dalla sua card si chiude, con la stessa logica del ritocco sul
   // nome (segna letti pesi/chat/macro e azzera le sotto-tendine).
+  // Pop-up sul posto (portal su body, fuori dalla card): il click
+  // dentro NON è fuori: non chiude la tendina e non segna letti.
   // Solo click, non pressione: scorrere la lista col dito non la
   // chiude. Esclusi il nome di un altro cliente (la regola
   // tendina singola chiude questa e apre la sua) e i pop-up
@@ -1374,7 +1375,7 @@ export default function Coach() {
   // far sparire la tendina sotto.
   useEffect(() => {
     const gestisci = (e) => {
-      if (e.target.closest?.('[data-tendina-cliente-aperta], [data-tendina-cliente-nome], [data-popup-centrale="1"]')) return;
+      if (e.target.closest?.('[data-tendina-cliente-aperta], [data-tendina-cliente-nome], [data-popup-centrale="1"], [data-popup-sul-posto]')) return;
       const apertoId = clienteApertoId(sezioniAperteRef.current);
       if (!apertoId) {
         // Apertura in attesa (cambio cliente, 280ms): un click

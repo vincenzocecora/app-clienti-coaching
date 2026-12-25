@@ -16,7 +16,7 @@ const badge = leggi('components/Badge.js');
 assert.ok(badge.includes('export function BadgeConteggio'), 'ruolo conteggio');
 assert.ok(badge.includes('export function BadgeEtichetta'), 'ruolo etichetta');
 assert.ok(badge.includes('export function PallinoStato'), 'ruolo stato');
-assert.ok(badge.includes("const BORDEAUX = '#4d0000'"), 'bordeaux di sistema');
+assert.ok(badge.includes('COLORE_BORDEAUX as BORDEAUX') && leggi('lib/gradiente-bordeaux.js').includes("export const COLORE_BORDEAUX = '#4d0000';"), 'bordeaux di sistema definizione unica');
 assert.ok(badge.includes('if (n === 0) return null'), 'conteggio a 0 sparisce');
 assert.ok(badge.includes("fontSize: 11") && badge.includes('fontWeight: 700'), 'conteggio font 11 grassetto');
 assert.ok(badge.includes("padding: '1px 7px'"), 'conteggio pillola stessa misura');

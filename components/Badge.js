@@ -17,8 +17,7 @@
 // I pallini pienezza del calendario COACH sono segni del
 // calendario, non badge: invariati.
 import { COLORE_STATO_ATTESA, COLORE_STATO_OK, COLORE_STATO_SCADUTO } from '../lib/colori-stato';
-
-const BORDEAUX = '#4d0000';
+import { COLORE_BORDEAUX as BORDEAUX } from '../lib/gradiente-bordeaux';
 
 export function BadgeConteggio({ numero, singolare = 'nuovo', plurale = 'nuovi' }) {
   const n = Math.max(0, Math.floor(Number(numero) || 0));

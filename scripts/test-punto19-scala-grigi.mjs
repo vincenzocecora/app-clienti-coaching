@@ -3,8 +3,8 @@
 // (#555 secondario, #888 attenuato, #D8D8D8 bordo/chat,
 // #F2F2F2 fondo), funzioni dichiarate (#b4b4b4 campo/pasto,
 // #bebebe argento, #7f7f7f testo sfumato, #c9c9c9 suggerimenti),
-// eccezioni intatte (campanella #d3d3d3, TARGET/DATA-ORA
-// #6f6f6f). Vecchi grigi quasi uguali eliminati, nessuna regola
+// eccezione intatta (campanella #d3d3d3). Vecchi grigi quasi
+// uguali eliminati (allowlist vecchia rimossa, audit21 punto 20), nessuna regola
 // doppia; questa scansione blocca nuovi grigi fuori scala.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -26,7 +26,7 @@ const GRIGI_SCALA = new Set([
   '#000000', '#1c1c1c', '#ffffff',
   '#555555', '#888888', '#d8d8d8', '#f2f2f2',
   '#b4b4b4', '#bebebe', '#7f7f7f', '#c9c9c9',
-  '#d3d3d3', '#6f6f6f',
+  '#d3d3d3',
 ]);
 const normalizza = (hex) => {
   const h = hex.toLowerCase();
@@ -73,7 +73,7 @@ for (const percorso of sorgenti) {
     assert.ok(!/#d3d3d3\b/i.test(leggi(percorso)), `${percorso}: #d3d3d3 solo campanella`);
   }
 }
-assert.ok(!css.includes('etichetta-macro-target-alimentazione'), 'vecchie lettere TARGET #6f6f6f eliminate, intestazioni a colonne');
-assert.ok(schedaCliente.includes('<span className="pillola-argento">DATA</span>') && schedaCliente.includes('<span className="pillola-argento">ORA</span>') && !schedaCliente.includes('#6f6f6f'), 'DATA/ORA pillole argento come ON/OFF, vecchio grigio eliminato');
+assert.ok(!css.includes('etichetta-macro-target-alimentazione'), 'vecchie lettere TARGET eliminate, intestazioni a colonne');
+assert.ok(schedaCliente.includes('<span className="pillola-argento">DATA</span>') && schedaCliente.includes('<span className="pillola-argento">ORA</span>') , 'DATA/ORA pillole argento come ON/OFF');
 
 console.log('test-punto19-scala-grigi: ok');

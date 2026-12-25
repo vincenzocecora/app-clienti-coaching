@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CHIAVE_VISTA_PROMEMORIA_PESO,
   GIORNI_PROMEMORIA_PESO,
   ORARI_PROMEMORIA_PESO,
   formattaOraPromemoriaPeso,
@@ -17,7 +18,6 @@ import { mostraAvviso } from '../lib/avvisi';
 import StatoVuoto from './StatoVuoto';
 import TastoX from './TastoX';
 
-const CHIAVE_VISTA_PROMEMORIA_PESO = 'promemoria-peso-vista';
 // Selezione in memoria di modulo: a tendina chiusa il contenuto si
 // smonta (Tendina leggera), ma giorno, ora e cliente selezionato
 // restano quelli di prima alla riapertura, come quando il

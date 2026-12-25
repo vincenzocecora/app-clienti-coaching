@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   appuntamentiAttiviCalendario, appuntamentiCalendario, celleMese, clientiCalendario, dataIsoValida,
   isoDaData, ORARI_MEZZORA, promemoriaGiaInviato,
-  nomeCalendarioValido, ombreCalendario, suggerimentiClientiCalendario, spostaMese,
+  CHIAVE_VISTA_CALENDARIO_PULL_REFRESH, nomeCalendarioValido, ombreCalendario, suggerimentiClientiCalendario, spostaMese,
 } from '../lib/calendario-coach';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 import PopupSulPosto from './PopupSulPosto';
@@ -17,21 +17,19 @@ import { testoTastoInAzione } from './Caricamento';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { PallinoStato } from './Badge';
 import { useSwipeMese } from '../lib/swipe-mese-calendario';
-import { formattaGiornoEsteso, formattaMeseAnno, isoDaData as isoDaDataUnica } from '../lib/date-orari';
+import { GIORNI_SETTIMANA_BREVI as GIORNI, formattaGiornoEsteso, formattaMeseAnno, isoDaData as isoDaDataUnica } from '../lib/date-orari';
 import { mostraAvviso } from '../lib/avvisi';
 import { traduciErrore } from '../lib/errori';
 import {
   avviaSpostamentoCalendario, cambiaMeseSpostamento, normalizzaOraCalendario, toccoGiornoSpostamento,
 } from '../lib/calendario-coach-percorso';
 
-const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';
 // Vista del calendario in memoria di modulo: a tendina chiusa il
 // contenuto si smonta (Tendina leggera), ma mese, giorno, riga di
 // aggiunta ed elenco utenti restano quelli di prima alla
 // riapertura, come quando il componente restava montato. Al
 // ricaricamento pagina vale la vista salvata per il pull-refresh.
 let vistaCalendarioInMemoria = null;
-const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
 const nomeCliente = (c) => c?.nome || c?.email || 'Cliente';
 // Scala pienezza unica: 1-2 clienti •, 3-4 ••, 5-6 •••,
 // 7-8 ••••, 9+ •••••. Vale per appuntamenti attivi (bordeaux)

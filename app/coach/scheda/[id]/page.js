@@ -222,15 +222,17 @@ export default function EditorScheda() {
       const cache = leggiCache(`coach:${userIdRef.current}`);
       if (cache?.schede) salvaCache(`coach:${userIdRef.current}`, { ...cache, schede: cache.schede.map((x) => (String(x.id) === String(params.id) ? { ...x, dati: pulita } : x)) });
     }
+    let codaFallita = false;
+    const accodaSchedaCorrente = () => { if (accoda({ tipo: 'scheda-coach', schedaId: params.id, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current }) < 0) codaFallita = true; };
     if (!navigator.onLine || letturaServerFallita) {
       // Lettura server fallita: niente scrittura diretta alla cieca
       // (potrebbe resuscitare una scheda cestinata); la coda offline
       // fonde col server e preserva lo stato Cestino.
-      accoda({ tipo: 'scheda-coach', schedaId: params.id, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+      accodaSchedaCorrente();
       error = 'offline';
     } else {
       ({ error } = await supabase.from('schede').update({ dati: pulita, updated_at: new Date().toISOString() }).eq('id', params.id));
-      if (error) accoda({ tipo: 'scheda-coach', schedaId: params.id, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current });
+      if (error) accodaSchedaCorrente();
       if (!error && clienteIdRef.current && schedeClienteNoteRef.current) {
         // Regola Vincenzo: cambiando data/orario del prossimo check
         // in editor, il calendario si aggiorna da solo e la vecchia
@@ -257,8 +259,8 @@ export default function EditorScheda() {
       }
     }
     if (error) {
-      mostraAvvisoOfflineUnaVolta();
-      if (datiRef.current === snapshot) setModificato(false); else setModificato(true);
+      if (!codaFallita) mostraAvvisoOfflineUnaVolta();
+      if (!codaFallita && datiRef.current === snapshot) setModificato(false); else setModificato(true);
       return false;
     }
     riarmaAvvisoOffline();

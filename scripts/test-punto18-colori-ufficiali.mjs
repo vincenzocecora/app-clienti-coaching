@@ -32,7 +32,7 @@ const PALETTE = new Set([
   '#ffffff', '#000000', '#1c1c1c',
   '#4d0000', '#6b0f0f', '#330000', '#8a1f1f',
   '#555555', '#888888', '#d8d8d8', '#f2f2f2',
-  '#bebebe', '#b4b4b4', '#6f6f6f',
+  '#bebebe', '#b4b4b4',
   '#7f7f7f', '#d3d3d3', '#c9c9c9',
 ]);
 // Eccezioni dichiarate: ammesse solo nel loro unico file.

@@ -1,3 +1,5 @@
+> **Documento storico (2026-12-23), superato come stato attuale:** audit delle 330 voci di allora; il database alimenti è poi cresciuto e va verificato sul codice/test attuali. Resta come traccia dell'audit.
+
 # Audit valori 330 alimenti — 2026-12-23
 
 Audit locale del database condiviso (`lib/alimenti.js` + mappa CREA +

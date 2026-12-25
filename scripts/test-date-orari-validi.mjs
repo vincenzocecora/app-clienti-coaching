@@ -115,9 +115,12 @@ const migrazione = readFileSync(new URL('supabase/migrations/20261221_date_orari
 const schema = readFileSync(new URL('supabase/schema.sql', radice), 'utf8');
 for (const testo of [migrazione, schema]) {
   assert.ok(testo.includes('create or replace function public.data_iso_valida(testo text)'));
-  assert.ok(testo.includes("public.data_iso_valida(ultima_dati -> 'prossimoCheck' ->> 'data')"));
   assert.ok(testo.includes("'^([01][0-9]|2[0-3]):[0-5][0-9]$'"), 'orari SQL 00:00-23:59');
 }
+assert.ok(migrazione.includes("public.data_iso_valida(ultima_dati -> 'prossimoCheck' ->> 'data')"));
+// Schema consolidato audit21: versione finale sincronizza usa
+// data_check_valida (migrazione cestino/date reali successiva).
+assert.ok(schema.includes("public.data_check_valida(ultima_dati -> 'prossimoCheck' ->> 'data')"));
 assert.ok(schema.includes("ora_check ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'"), 'check ora_check 00:00-23:59');
 assert.ok(migrazione.includes("public.data_iso_valida(u.dati -> 'prossimoCheck' ->> 'data')"), 'promemoria data reale');
 assert.ok(!migrazione.includes("coalesce(u.dati -> 'prossimoCheck' ->> 'data', '') ~"), 'vecchia regex data rimossa');
