@@ -51,6 +51,10 @@ import { GRADIENTE_BORDEAUX } from '../../lib/gradiente-bordeaux';
 import { BadgeConteggio, PallinoStato } from '../../components/Badge';
 import { ORDINAMENTI_CLIENTI, ordinaClienti } from '../../lib/ordinamento-clienti';
 import { percorsoHomeClienteCoach } from '../../lib/home-cliente-coach';
+import {
+  chiaveMessaggioTutti, mancantiMessaggioTutti, preparaStatoMessaggioTutti,
+  registraEsitiMessaggioTutti, statoMessaggioTuttiVuoto,
+} from '../../lib/messaggio-tutti';
 
 const CHIAVE_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-aperto';
 const CHIAVE_PROMEMORIA_PESO_APERTO = 'promemoria-peso-aperto';
@@ -347,7 +351,7 @@ export default function Coach() {
   const [invioMessaggioTutti, setInvioMessaggioTutti] = useState(false);
   const [nonRicevutoMessaggioTutti, setNonRicevutoMessaggioTutti] = useState([]);
   const timerNonRicevutoRef = useRef(null);
-  const chiaviMessaggioTuttiRef = useRef({ testo: '', chiavi: {} });
+  const chiaviMessaggioTuttiRef = useRef(statoMessaggioTuttiVuoto());
   useEffect(() => () => { if (timerNonRicevutoRef.current) clearTimeout(timerNonRicevutoRef.current); }, []);
   const [svuotamentoCestino, setSvuotamentoCestino] = useState(false);
   // Pop-up a comparsa pannello: M/F, Ordina e conferme riga
@@ -1181,8 +1185,9 @@ export default function Coach() {
   // Messaggio a tutti i clienti attivi (solo approvati, ricerca
   // esclusa: la ricerca filtra l'elenco, non i destinatari).
   // Stesso percorso chat esistente, un invio idempotente per
-  // cliente con chiave stabile per bozza: riprovare lo stesso
-  // testo non duplica chi l'ha gia' ricevuto. Consegnato = il
+  // cliente con chiave stabile per bozza: testo/chiavi conservati
+  // finché l'esito non è completo e riprova solo ai mancanti
+  // (lib/messaggio-tutti.js, punto 15). Consegnato = il
   // messaggio risulta salvato nella chat del cliente (il banner
   // push resta il percorso separato di sempre). A fine invio
   // avviso fisso con numero invii su totale; chi non l'ha
@@ -1192,23 +1197,42 @@ export default function Coach() {
     if (invioMessaggioTutti) return;
     if (!testo) { mostraAvviso('Scrivi il messaggio da inviare a tutti i clienti attivi.', 'errore'); return; }
     if (messaggioChatTroppoLungo(testoMessaggioTutti)) { mostraAvviso(ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO, 'errore'); return; }
-    if (!destinatari.length) { mostraAvviso('Nessun cliente attivo a cui inviare il messaggio.', 'errore'); return; }
-    setInvioMessaggioTutti(true);
-    if (chiaviMessaggioTuttiRef.current.testo !== testo) {
-      chiaviMessaggioTuttiRef.current = { testo, chiavi: {} };
-    }
-    const chiavePer = (clienteId) => {
-      const chiavi = chiaviMessaggioTuttiRef.current.chiavi;
-      if (!chiavi[clienteId]) {
-        chiavi[clienteId] = window.crypto?.randomUUID
-          ? window.crypto.randomUUID()
-          : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-            const r = Math.floor(Math.random() * 16);
-            return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-          });
+    // Punto 15: testo/chiavi/destinatari/riusciti conservati finché
+    // l'esito non è completo; la riprova manda solo ai mancanti con
+    // le stesse chiavi, mai un secondo invio a chi l'ha ricevuto.
+    const stato = preparaStatoMessaggioTutti(chiaviMessaggioTuttiRef.current, testo, destinatari);
+    chiaviMessaggioTuttiRef.current = stato;
+    const daInviare = mancantiMessaggioTutti(stato, destinatari);
+    if (!stato.destinatari.length) { mostraAvviso('Nessun cliente attivo a cui inviare il messaggio.', 'errore'); return; }
+    if (!daInviare.length) {
+      // Mancanti solo non più attivi: esclusi, segnalati non
+      // raggiunti, esito chiuso (niente riprova infinita).
+      const esito = registraEsitiMessaggioTutti(stato, [], destinatari);
+      if (timerNonRicevutoRef.current) clearTimeout(timerNonRicevutoRef.current);
+      setNonRicevutoMessaggioTutti(esito.nonRaggiunti);
+      if (esito.nonRaggiunti.length) {
+        setAttiviAperti(true);
+        setRicerca('');
+        timerNonRicevutoRef.current = setTimeout(() => setNonRicevutoMessaggioTutti([]), 60000);
       }
-      return chiavi[clienteId];
-    };
+      setMessaggioTuttiAperto(false);
+      chiaviMessaggioTuttiRef.current = statoMessaggioTuttiVuoto();
+      setTestoMessaggioTutti('');
+      mostraAvviso(esito.esclusi.length
+        ? `Messaggio consegnato a ${esito.riusciti}/${esito.totale} invii. ${esito.esclusi.length} ${esito.esclusi.length === 1 ? 'cliente non più attivo escluso e segnalato non raggiunto' : 'clienti non più attivi esclusi e segnalati non raggiunti'}.`
+        : `Messaggio consegnato a tutti · ${esito.riusciti}/${esito.totale} invii.`, esito.esclusi.length ? 'errore' : 'ok');
+      carica();
+      return;
+    }
+    setInvioMessaggioTutti(true);
+    const chiavePer = (clienteId) => chiaveMessaggioTutti(stato, clienteId, () => (
+      window.crypto?.randomUUID
+        ? window.crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+          const r = Math.floor(Math.random() * 16);
+          return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+        })
+    ));
     const inviaUno = async (cliente) => {
       try {
         for (let tentativo = 0; tentativo < 8; tentativo += 1) {
@@ -1229,21 +1253,21 @@ export default function Coach() {
         return false;
       }
     };
-    const falliti = [];
+    const esiti = [];
     // A piccoli gruppi: 36 invii insieme caricherebbero push e
     // server; uno alla volta sarebbe troppo lento.
-    for (let i = 0; i < destinatari.length; i += 4) {
-      const gruppo = destinatari.slice(i, i + 4);
-      const esiti = await Promise.all(gruppo.map(inviaUno));
-      gruppo.forEach((cliente, j) => { if (!esiti[j]) falliti.push(cliente.id); });
+    for (let i = 0; i < daInviare.length; i += 4) {
+      const gruppo = daInviare.slice(i, i + 4);
+      const risultati = await Promise.all(gruppo.map(inviaUno));
+      gruppo.forEach((cliente, j) => esiti.push({ id: cliente.id, ok: risultati[j] }));
     }
-    const totale = destinatari.length;
-    const riusciti = totale - falliti.length;
+    const { completo, riusciti, totale, falliti, esclusi, nonRaggiunti } = registraEsitiMessaggioTutti(stato, esiti, destinatari);
     setInvioMessaggioTutti(false);
-    setMessaggioTuttiAperto(false);
     if (timerNonRicevutoRef.current) clearTimeout(timerNonRicevutoRef.current);
-    setNonRicevutoMessaggioTutti(falliti);
-    if (falliti.length) {
+    setNonRicevutoMessaggioTutti(nonRaggiunti);
+    if (!completo) {
+      // Esito incompleto: pop-up resta aperto col testo, stato e
+      // chiavi conservati; "Invia" riprova solo i mancanti.
       // Pallini visibili davvero: elenco attivi aperto e ricerca
       // azzerata, altrimenti un filtro potrebbe nasconderli.
       setAttiviAperti(true);
@@ -1251,9 +1275,19 @@ export default function Coach() {
       timerNonRicevutoRef.current = setTimeout(() => setNonRicevutoMessaggioTutti([]), 60000);
       mostraAvviso(`Non consegnato a tutti: ${riusciti}/${totale} invii riusciti. Controlla la connessione e riprova.`, 'errore');
     } else {
-      chiaviMessaggioTuttiRef.current = { testo: '', chiavi: {} };
+      // Esito chiuso anche con esclusi non più attivi: pallini
+      // rossi sui non raggiunti per 60 secondi, stato azzerato.
+      if (nonRaggiunti.length) {
+        setAttiviAperti(true);
+        setRicerca('');
+        timerNonRicevutoRef.current = setTimeout(() => setNonRicevutoMessaggioTutti([]), 60000);
+      }
+      setMessaggioTuttiAperto(false);
+      chiaviMessaggioTuttiRef.current = statoMessaggioTuttiVuoto();
       setTestoMessaggioTutti('');
-      mostraAvviso(`Messaggio consegnato a tutti · ${riusciti}/${totale} invii.`, 'ok');
+      mostraAvviso(esclusi.length
+        ? `Messaggio consegnato a ${riusciti}/${totale} invii. ${esclusi.length} ${esclusi.length === 1 ? 'cliente non più attivo escluso e segnalato non raggiunto' : 'clienti non più attivi esclusi e segnalati non raggiunti'}.`
+        : `Messaggio consegnato a tutti · ${riusciti}/${totale} invii.`, esclusi.length ? 'errore' : 'ok');
     }
     carica();
   };
