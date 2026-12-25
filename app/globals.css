@@ -252,7 +252,6 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 /* Riga cliente pannello coach: tendina pillola-riquadro,
    chiusa pillola (21 = meta altezza chiusa), aperta card 8. */
 .card-cliente-coach { --radius-tendina-chiusa: 21px; --radius-tendina-aperta: 8px; }
-.card-cliente-coach[data-tendina-cliente-aperta] { border-radius: var(--radius-tendina-aperta); }
 .sezione { border: 2px solid var(--bordeaux); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
 .sezione > h2 { margin: 0; background: var(--gradiente-bordeaux); color: #fff; padding: 8px 11px; font-size: 13.5px; }
 .sezione .corpo { padding: 8px; }
@@ -453,7 +452,19 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    alla fine. Stessa durata/easing della tendina, quindi forma
    e altezza si muovono insieme in apertura e chiusura. */
 .tendina-pillola-riquadro { --radius-tendina-chiusa: var(--radius-tasto); --radius-tendina-aperta: 8px; border-radius: var(--radius-tendina-chiusa); transition: border-radius var(--movimento-tendina) ease; }
+.tendina-pillola-riquadro:has(> .tendina-griglia.aperta) { border-radius: var(--radius-tendina-aperta); }
 .tendina-griglia.aperta { grid-template-rows: 1fr; }
+/* Generatore: pasti e GIORNATE SALVATE sono contenitori unici.
+   Chiusi pillola pulita, aperti riquadro unico: testata integrata
+   fino ai bordi, niente pillola dentro un riquadro quadrato e
+   niente doppio contorno. Altezze chiuse e rientri contenuti
+   uguali a prima: pasto 20 = meta altezza chiusa, giornate 14. */
+.pasto-generatore { --radius-tendina-chiusa: 20px; --radius-tendina-aperta: 8px; border: 2px solid #b4b4b4; margin-bottom: 8px; }
+.intestazione-pasto { border-radius: calc(var(--radius-tendina-chiusa) - 2px); padding: 10px 14px; transition: border-radius var(--movimento-tendina) ease; }
+.pasto-generatore:has(> .tendina-griglia.aperta) > .intestazione-pasto { border-radius: 6px 6px 0 0; }
+.contenuto-pasto { padding: 6px 8px; }
+.giornate-salvate { --radius-tendina-chiusa: 14px; --radius-tendina-aperta: 8px; border: 2px solid var(--bordeaux); margin-bottom: 8px; overflow: hidden; background: rgba(255,255,255,.55); }
+.titolo-giornate-salvate { width: 100%; text-align: left; border: none; border-radius: 0; background: var(--gradiente-bordeaux); color: #fff; font-weight: 700; font-size: 12px; line-height: 1.2; padding: 5px 9px; cursor: pointer; }
 .tendina-interno { overflow: hidden; min-height: 0; }
 
 
@@ -528,7 +539,6 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 /* HOME aperta: la sezione torna card contenuto (radius 18 di
    prima); il passaggio pillola-riquadro e graduale con la
    stessa durata della tendina, in apertura e chiusura. */
-.home-trasparente .riquadro-home.tendina-pillola-riquadro:has(.tendina-griglia.aperta){border-radius:var(--radius-tendina-aperta)}
 .home-trasparente .riquadro-home:first-child:has(.tendina-griglia.aperta)>div:last-child{border-radius:0 0 calc(var(--radius-tendina-aperta) - 2px) calc(var(--radius-tendina-aperta) - 2px)}
 .home-trasparente .riquadro-home:first-child:has(.tendina-griglia.aperta)::before,.home-trasparente .riquadro-home.riquadro-alimentazione:has(.tendina-griglia.aperta)::before{border-radius:var(--radius-tendina-aperta)!important}
 .home-trasparente .testo-sfumato-home,.pagina-login .testo-sfumato-login{display:inline-block!important;width:fit-content!important;max-width:100%!important;background-image: var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}

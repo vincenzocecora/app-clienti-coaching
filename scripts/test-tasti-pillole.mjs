@@ -12,8 +12,8 @@ assert.ok(!css.includes('.btn { background: var(--gradiente-bordeaux); color: #f
 assert.ok(css.includes('.popup-centrale-annulla, .popup-centrale-conferma { flex: 1; min-width: 0; border-radius: var(--radius-tasto);'), 'pop-up centrali pillola');
 assert.ok(css.includes('border-radius:var(--radius-tasto)!important;background-image:var(--gradiente-argento)'), 'pillola argento ON/OFF/TARGET/DATA/ORA');
 assert.ok(css.includes('.card-cliente-coach { --radius-tendina-chiusa: 21px; --radius-tendina-aperta: 8px; }'), 'riga cliente chiusa pillola');
-assert.ok(css.includes('.card-cliente-coach[data-tendina-cliente-aperta] { border-radius: var(--radius-tendina-aperta); }'), 'riga cliente aperta card contenuto');
-assert.ok(css.includes('.home-trasparente .riquadro-home.tendina-pillola-riquadro:has(.tendina-griglia.aperta){border-radius:var(--radius-tendina-aperta)}'), 'HOME aperta card contenuto, chiusa pillola');
+assert.ok(css.includes('.tendina-pillola-riquadro:has(> .tendina-griglia.aperta) { border-radius: var(--radius-tendina-aperta); }'), 'tendine aperte card contenuto, regola unica');
+assert.ok(css.includes('.pasto-generatore { --radius-tendina-chiusa: 20px;') && css.includes('.giornate-salvate { --radius-tendina-chiusa: 14px;'), 'pasti e giornate chiusi pillola');
 
 // Definizioni uniche condivise: ON/OFF, azioni, aggiungi, opzioni.
 for (const [file, atteso] of [

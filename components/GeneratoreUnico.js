@@ -61,7 +61,6 @@ import {
   SezioneAlimentazione,
   SuggerimentoAlimento,
   ValoriKCPG,
-  stileContornoPasto,
 } from './alimentazione-ui';
 import { BadgeEtichetta } from './Badge';
 import TastoX from './TastoX';
@@ -901,6 +900,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
           marginBottom: 8,
           background: GRADIENTE,
           color: '#fff',
+          borderRadius: 'var(--radius-tasto)',
+          padding: '9px 24px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -935,12 +936,11 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
           ? cercaAlimenti(testoRicerca, tuttiAlimenti, 8)
           : [];
         return (
-          <div key={`${pasto.nome}-${indicePasto}`} style={{ ...stileContornoPasto, marginBottom: 8 }}>
+          <div key={`${pasto.nome}-${indicePasto}`} className="pasto-generatore tendina-pillola-riquadro">
             <IntestazionePasto
               titolo={pasto.nome}
               aperto={aperto}
               onToggle={() => setAperti({ ...aperti, [indicePasto]: !aperto })}
-              style={{ marginBottom: aperto ? 4 : 0 }}
               totale={!aperto ? <span style={{ color: '#000', fontSize: 10.5, whiteSpace: 'nowrap' }}><ValoriKCPG valori={totalePasto} /></span> : null}
               azioneExtra={eSpuntinoExtra(pasto.nome) ? (confermaEliminaPasto === indicePasto ? (
                 <ConfermaEliminaRiga onElimina={() => { setConfermaEliminaPasto(null); eliminaPasto(indicePasto); }} onAnnulla={() => setConfermaEliminaPasto(null)} />
@@ -949,7 +949,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
               )) : null}
             />
             <Tendina aperto={aperto}>
-              <div style={{ padding: '2px 2px 0' }}>
+              <div className="contenuto-pasto">
                 {(pasto.alimenti || []).map((alimento, indiceAlimento) => (
                   <RigaAlimento
                     key={alimento.id || indiceAlimento}

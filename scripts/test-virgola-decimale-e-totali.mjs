@@ -79,16 +79,16 @@ assert.ok(calendario.includes('formattaData(dataCalendario)'));
 assert.ok(calcolatrice.includes('Kcal calcolate in automatico') && !calcolatrice.includes("background: '#e6e6e6'"));
 // Totale pasto invariato; TOTALE GIORNATA stesso BoxTotali.
 assert.ok(calcolatrice.includes('<strong style={{ color: BORDEAUX, fontSize: 12.5 }}>Totale pasto</strong>'));
-assert.ok(calcolatrice.includes('<BoxTotali\n        className="totale-giornata-fisso"'));
+assert.ok(calcolatrice.includes('<BoxTotali\n        className="totale-giornata-fisso"') && calcolatrice.includes("borderRadius: 'var(--radius-tasto)',"), 'TOTALE GIORNATA pillola ancorata');
 assert.equal(calcolatrice.includes('data-elemento-fisso'),false,'TOTALE GIORNATA ancorato via classe unica, nessun marcatore tastiera');
 assert.equal(calcolatrice.includes("border: '2px solid transparent'"), false);
 
 // 23 — contorno grigio arrotondato intorno a ciascun pasto, riga pasto+ricerca dentro.
 const selezione = generatore.slice(generatore.indexOf('TOTALE GIORNATA'));
-const contorno = selezione.indexOf('style={{ ...stileContornoPasto, marginBottom: 8 }}');
+const contorno = selezione.indexOf('className="pasto-generatore tendina-pillola-riquadro"');
 assert.ok(contorno >= 0);
-// A11/A12: contorno pasto grigio 2px radius 8 unico in alimentazione-ui.
-assert.ok(alimentazioneUi.includes("border: `2px solid ${BORDO_PASTO}`,\n  borderRadius: 8,\n  padding: 6,"), 'contorno pasto 2px radius 8');
+// A11/A12: pasto contenitore unico pillola chiusa/riquadro aperto.
+assert.ok(!alimentazioneUi.includes('stileContornoPasto'), 'vecchio contorno pasto quadrato eliminato');
 assert.ok(selezione.indexOf('<IntestazionePasto') > contorno);
 assert.ok(selezione.indexOf('Cerca alimento…') > contorno);
 assert.equal(selezione.includes("border: '2px solid #4d0000', borderRadius: 10"), false);

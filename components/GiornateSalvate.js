@@ -23,8 +23,6 @@ import {
   TastoMatita,
   TastoMod,
   ValoriKCPG,
-  stileRiquadroSezione,
-  stileTitoloSezione,
 } from './alimentazione-ui';
 import TastoX from './TastoX';
 
@@ -151,8 +149,8 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
 
 
   return (
-    <div style={{ ...stileRiquadroSezione, ...style }}>
-      <button type="button" onClick={() => setAperte(!aperte)} aria-expanded={aperte} style={{ ...stileTitoloSezione, width: '100%', textAlign: 'left', border: 'none', cursor: 'pointer' }}>
+    <div className="giornate-salvate tendina-pillola-riquadro" style={style}>
+      <button type="button" className="titolo-giornate-salvate" onClick={() => setAperte(!aperte)} aria-expanded={aperte}>
         {aperte ? '▾' : '▸'} GIORNATE SALVATE ({elenco.length})
       </button>
       <Tendina aperto={aperte}>
