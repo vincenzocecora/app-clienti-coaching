@@ -172,6 +172,16 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [modalita, setModalita] = useState('manuale');
   const modalitaRef = useRef('manuale');
   const timerGenerazioneRef = useRef(null);
+  // Unico reset MANUALE: selezione, riferimento sincrono e
+  // annullamento di un'eventuale generazione automatica in attesa.
+  const impostaManuale = () => {
+    modalitaRef.current = 'manuale';
+    setModalita('manuale');
+    if (timerGenerazioneRef.current) {
+      clearTimeout(timerGenerazioneRef.current);
+      timerGenerazioneRef.current = null;
+    }
+  };
   const [confermaEliminaCreati, setConfermaEliminaCreati] = useState(false);
   const [alimentoCreatoDaEliminare, setAlimentoCreatoDaEliminare] = useState(null);
   const [confermaEliminaPasto, setConfermaEliminaPasto] = useState(null);
@@ -194,6 +204,9 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [statoCaricato, setStatoCaricato] = useState(false);
   // Stato locale prima del paint: niente flash Colazione/giornata.
   useEffettoLayout(() => {
+    // Apertura o cambio cliente/programmazione: la giornata
+    // ripristinata parte sempre MANUALE, mai AUTOMATICO ereditato.
+    impostaManuale();
     try {
       const chiaveVecchia = `calcolatrice-stato:${window.location.pathname}`;
       const grezzo = window.localStorage.getItem(`generatore-unico-stato:${chiaveStato}`)
@@ -376,20 +389,24 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   useEffect(() => () => {
     if (timerGenerazioneRef.current) clearTimeout(timerGenerazioneRef.current);
   }, []);
-  // Cambio data in AUTOMATICO: stessa modalità su passato, oggi e
-  // futuro, la giornata scelta viene rigenerata dopo 500 ms.
-  useEffect(() => {
-    if (statoCaricato) programmaGenerazione();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataSelezionata]);
   const cambiaModalita = (nuova) => {
+    if (nuova === 'manuale') {
+      impostaManuale();
+      return;
+    }
     modalitaRef.current = nuova;
     setModalita(nuova);
-    if (nuova === 'automatico') programmaGenerazione();
-    else if (timerGenerazioneRef.current) {
-      clearTimeout(timerGenerazioneRef.current);
-      timerGenerazioneRef.current = null;
-    }
+    programmaGenerazione();
+  };
+  // Regola unica cambio giorno: ogni data visualizzata diversa
+  // parte MANUALE. Il reset avviene prima di cambiare data e
+  // annulla anche una generazione automatica ancora in attesa,
+  // così grammature e FIX della giornata appena aperta non
+  // vengono mai ricalcolati finché AUTOMATICO non viene premuto
+  // proprio su quel giorno.
+  const cambiaGiorno = (nuovaData) => {
+    impostaManuale();
+    setDataSelezionata(nuovaData);
   };
   // Swipe verso destra sull'alimento: commuta il FIX ai grammi
   // correnti, in MANUALE e in AUTOMATICO. Libero -> FIX esatto;
@@ -544,8 +561,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       .map((pasto) => ({ nome: pasto.nome, alimenti: pasto.alimenti.map((a) => arricchisciAlimento(a)) }));
     // Riga macro collegata (non il titolo rinominato).
     const rigaSalvata = righe.some((r) => r.nome && r.nome === giornata.riga) ? giornata.riga : (riga.nome || '');
-    modalitaRef.current = 'manuale';
-    setModalita('manuale');
+    cambiaModalita('manuale');
     salvaGiorno(nuoviPasti, rigaSalvata);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -557,12 +573,15 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const scorrimentoGiorni = useRef({ x: null, larghezza: 0, mosso: false });
   const vaiAGiorno = (giorni) => {
     if (!giorni) { setAnimazioneGiorni(true); setScostamentoGiorni(0); return; }
+    // Reset subito, prima dell'animazione: nessuna generazione
+    // automatica in attesa può partire durante il cambio giorno.
+    impostaManuale();
     setAnimazioneGiorni(true);
     setScostamentoGiorni(giorni);
     window.setTimeout(() => {
       setAnimazioneGiorni(false);
       setScostamentoGiorni(0);
-      setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, giorni)));
+      cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, giorni)));
     }, MOVIMENTO_RITORNO_MS);
   };
   const iniziaScorrimentoGiorni = (e) => {
@@ -667,7 +686,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       setDataProntaCalendario(iso);
       return;
     }
-    setDataSelezionata(iso);
+    cambiaGiorno(iso);
     chiudiCalendario();
   };
 
@@ -735,14 +754,14 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '13px 0 6px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <FrecciaNavigazione direzione="precedente" ariaLabel="Settimana precedente" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, -7)))} />
+              <FrecciaNavigazione direzione="precedente" ariaLabel="Settimana precedente" onClick={() => cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, -7)))} />
               <button type="button" onClick={apriCalendario} aria-expanded={calendarioAperto} aria-label="Apri calendario completo" style={{ textAlign: 'left', fontWeight: 700, fontSize: 12.5, color: BORDEAUX, textTransform: 'capitalize', background: 'none', border: 'none', cursor: 'pointer', padding: 2, whiteSpace: 'nowrap' }}>{meseAnno} ▾</button>
-              <FrecciaNavigazione direzione="successivo" ariaLabel="Settimana successiva" onClick={() => setDataSelezionata(isoData(aggiungiGiorni(dataCorrente, 7)))} />
+              <FrecciaNavigazione direzione="successivo" ariaLabel="Settimana successiva" onClick={() => cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, 7)))} />
             </div>
             <button
               type="button"
               disabled={dataSelezionata === oggi}
-              onClick={() => { setDataSelezionata(oggi); setMeseCalendario(oggi); setDataCalendario(oggi); setDataProntaCalendario(null); }}
+              onClick={() => { cambiaGiorno(oggi); setMeseCalendario(oggi); setDataCalendario(oggi); setDataProntaCalendario(null); }}
               style={{
                 background: dataSelezionata === oggi ? '#fff' : GRADIENTE,
                 border: dataSelezionata === oggi ? `1px solid ${GRIGIO_MEDIO}` : '1px solid transparent',
