@@ -65,17 +65,24 @@ assert.ok(cliente.includes('<ContenutoAndamentoPeso pesi={pesi}'));
 assert.ok(!cliente.includes('function GraficoPeso'), 'grafico duplicato eliminato');
 assert.ok(andamento.includes('export function GraficoPeso') && andamento.includes('Storico'));
 
-// MASSAGRASSA-RANGE/BMI-RANGE: unici righe TestoScorrevole,
- // vecchie due righe e vecchia etichetta via. In stampa/PDF la
- // stessa classe .bmi-range va a capo e mostra i testi interi.
-assert.ok(dati.includes('<TestoScorrevole className="bmi-range">BMI-RANGE:'));
+// MASSAGRASSA-RANGE in fondo BIA e BMI-RANGE nel riquadro:
+ // unici righe TestoScorrevole, vecchie due righe e vecchia
+ // etichetta via. In stampa/PDF la stessa classe .riga-range va
+ // a capo e mostra i testi interi.
+assert.ok(dati.includes('<TestoScorrevole className="riga-range riga-range-bordeaux">BMI-RANGE:'));
+assert.ok(dati.includes('<TestoScorrevole className="riga-range riga-range-bia">{testoMassaGrassaRange(sesso)}</TestoScorrevole>'));
+assert.ok(editor.includes('<RigaMassaGrassaRange sesso={dati.sesso} />'), 'editor: riga in fondo BIA');
+assert.ok(dati.indexOf('visualizzazioneCliente ? BIA_CAMPI_CLIENTE : BIA_CAMPI') < dati.indexOf('{conRange && <RigaMassaGrassaRange'),
+  'anteprima cliente PDF: riga BIA sotto tutti i valori, BMR ultimo incluso');
 assert.ok(dati.includes('MASSAGRASSA-RANGE (M): <8% Atleta · 8–14% Fitness · 14–18% Normale · 18–24% Alta · >24% Elevata'));
 assert.ok(dati.includes('MASSAGRASSA-RANGE (F): <14% Atleta · 14–18% Fitness · 18–24% Normale · 24–33% Alta · >33% Elevata'));
 assert.ok(!dati.includes('B.M.I.-range') && !css.includes('B.M.I.-range'), 'vecchia etichetta B.M.I.-range eliminata');
-assert.ok(css.includes('.bmi-range, .bmi-range * { white-space: normal !important; overflow: visible !important; transform: none !important; }'), 'PDF/stampa: entrambe le righe range intere a capo');
+assert.ok(css.includes('.riga-range, .riga-range * { white-space: normal !important; overflow: visible !important; transform: none !important; }'), 'PDF/stampa: entrambe le righe range intere a capo');
 assert.ok(dati.includes('25,0–29,9 sovrappeso · 30,0–34,9 obesità I'));
-assert.ok(!css.includes('.bmi-range > div'), 'vecchia regola due righe eliminata');
-assert.ok(css.includes('.bmi-range, .bmi-range * { color: var(--bordo); font-size: 8px;'), 'righe range più piccole della riga B.M.I., anche testo interno anteprima');
+assert.ok(!css.includes('.bmi-range') && !dati.includes('bmi-range'), 'vecchia classe bmi-range eliminata');
+assert.ok(css.includes('.riga-range, .riga-range * { font-size: 8px;'), 'righe range piccole, anche testo interno anteprima');
+assert.ok(css.includes('.riga-range-bordeaux, .riga-range-bordeaux * { color: var(--bordo); }'), 'BMI-RANGE #D8D8D8 su bordeaux');
+assert.ok(css.includes('.riga-range-bia, .riga-range-bia * { color: var(--grigio-testo-secondario); }'), 'MASSAGRASSA-RANGE #555 su fondo chiaro BIA');
 assert.ok(css.includes('-webkit-text-size-adjust: none; text-size-adjust: none; }'), 'righe range carattere bloccato uguale editor/cliente, niente ingrandimento automatico');
 assert.ok(dati.includes('Massa grassa: <strong className="numero-massa-grassa-percentuale">') && !dati.includes('Massa grassa %:') && !dati.includes('Massa magra %'), 'Massa grassa in alto nel riquadro, % solo unità');
 console.log('test-editor-barra-pdf-peso-bmi-coach: OK');

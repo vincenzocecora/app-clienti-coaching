@@ -5,7 +5,7 @@ import {
   INTEGRATORI, PEN_RES, PLICHE, PLICHE_LABEL, TECNICHE, TECNICHE_SPIEGAZIONE,
   TEMPI_CARDIO, VELOCITA, calcolaBMI, calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, massaMagraBIA, tecnicheSelezionate,
 } from '../lib/scheda';
-import { RiquadroPlicometria, valoreDatiPulito } from './DatiScheda';
+import { RigaMassaGrassaRange, RiquadroPlicometria, valoreDatiPulito } from './DatiScheda';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
 import { TendinaAndamentoPeso } from './AndamentoPeso';
@@ -291,7 +291,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
             ))}
           </div>
           {jp ? (
-            <RiquadroPlicometria jp={jp} bmi={bmi} sesso={dati.sesso} />
+            <RiquadroPlicometria jp={jp} bmi={bmi} />
           ) : (
             <p className="etichetta">Il calcolo compare quando sono compilate le 7 pliche e l’età (dalla data di nascita).</p>
           )}
@@ -315,6 +315,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
               </div>
             ))}
           </div>
+          <RigaMassaGrassaRange sesso={dati.sesso} />
         </div>
       </section>
 

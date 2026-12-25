@@ -3,9 +3,9 @@
 // bilancia esterna con Massa magra automatica, audit Punti
 // 1,5,6,7,8,9,10,11 (2,3,4 rifiutati: nessuna scritta metodo,
 // B.M.I. non autonomo). Correzione 2026-12-24: nel riquadro
-// Massa grassa in alto al posto di Massa magra %,
-// MASSAGRASSA-RANGE M/F subito sotto la percentuale e BMI-RANGE
-// in basso, entrambi scorrevoli più piccoli dei caratteri B.M.I.
+// Massa grassa in alto al posto di Massa magra % e BMI-RANGE
+// in basso nel riquadro; MASSAGRASSA-RANGE M/F in fondo alla
+// sezione BIA, sotto tutti i valori. Entrambe scorrevoli piccole.
 // Data di nascita
 // da sola in riga sopra in editor e visualizzazione cliente,
 // campo data iOS contenuto nel riquadro senza sovrapporsi;
@@ -84,13 +84,21 @@ const rangeF = 'MASSAGRASSA-RANGE (F): <14% Atleta · 14–18% Fitness · 18–2
 assert.ok(dati.includes(rangeM), 'testo esatto MASSAGRASSA-RANGE M, % attaccato a ogni range');
 assert.ok(dati.includes(rangeF), 'testo esatto MASSAGRASSA-RANGE F, % attaccato a ogni range');
 assert.ok(dati.includes("sesso === 'Donna' || sesso === 'F'"), 'separazione M/F dal sesso scheda, legacy non-F come Uomo');
-assert.ok(editor.includes('<RiquadroPlicometria jp={jp} bmi={bmi} sesso={dati.sesso} />'), 'editor passa il sesso mostrato in Anagrafica: cambio pallini aggiorna la riga');
-assert.ok(dati.includes('<RiquadroPlicometria jp={jp} bmi={bmi} sesso={dati.sesso} conRange={conRange} />'), 'cliente/anteprima/pop-up D stesso sesso scheda');
+assert.ok(editor.includes('<RiquadroPlicometria jp={jp} bmi={bmi} />'), 'riquadro plicometria senza MASSAGRASSA-RANGE');
+assert.ok(dati.includes('<RiquadroPlicometria jp={jp} bmi={bmi} conRange={conRange} />'), 'cliente/anteprima/pop-up D stesso riquadro');
+assert.ok(editor.includes('<RigaMassaGrassaRange sesso={dati.sesso} />'), 'editor passa il sesso mostrato in Anagrafica: cambio pallini aggiorna la riga BIA');
+assert.ok(editor.indexOf('BIA_CAMPI.map') < editor.indexOf('<RigaMassaGrassaRange sesso={dati.sesso} />')
+  && editor.indexOf('<RigaMassaGrassaRange sesso={dati.sesso} />') < editor.indexOf('{/* 2. Kcal e macro */}'),
+  'editor: MASSAGRASSA-RANGE sotto tutti i valori BIA');
+assert.ok(dati.includes('{conRange && <RigaMassaGrassaRange sesso={dati.sesso} />}'), 'cliente/anteprima riga BIA, pop-up D senza ripetizione');
+assert.ok(dati.indexOf('visualizzazioneCliente ? BIA_CAMPI_CLIENTE : BIA_CAMPI') < dati.indexOf('{conRange && <RigaMassaGrassaRange'),
+  'cliente/anteprima: MASSAGRASSA-RANGE sotto tutti i valori BIA, BMR ultimo incluso');
 const riquadro = dati.slice(dati.indexOf('export function RiquadroPlicometria'), dati.indexOf('function valoreBIA'));
-const ordineRiquadro = ['numero-massa-grassa-percentuale', 'testoMassaGrassaRange(sesso)', 'Massa grassa: <strong>{formattaNumero(jp.fm', 'Somma 7 pliche', 'BMI-RANGE:'].map((ago) => riquadro.indexOf(ago));
-assert.ok(ordineRiquadro.every((pos, i) => pos >= 0 && (i === 0 || pos > ordineRiquadro[i - 1])), 'ordine riquadro: % Massa grassa, MASSAGRASSA-RANGE, masse kg, B.M.I./Somma, BMI-RANGE');
-assert.equal((riquadro.match(/<TestoScorrevole className="bmi-range">/g) || []).length, 2, 'due sole righe range, stesso TestoScorrevole/.bmi-range');
-assert.ok(riquadro.includes('{conRange && (\n        <TestoScorrevole className="bmi-range">{testoMassaGrassaRange(sesso)}</TestoScorrevole>'), 'MASSAGRASSA-RANGE escluso dal pop-up D con conRange=false');
+const ordineRiquadro = ['numero-massa-grassa-percentuale', 'Massa grassa: <strong>{formattaNumero(jp.fm', 'Somma 7 pliche', 'BMI-RANGE:'].map((ago) => riquadro.indexOf(ago));
+assert.ok(ordineRiquadro.every((pos, i) => pos >= 0 && (i === 0 || pos > ordineRiquadro[i - 1])), 'ordine riquadro: % Massa grassa, masse kg, B.M.I./Somma, BMI-RANGE');
+assert.ok(!riquadro.includes('MASSAGRASSA-RANGE') && !riquadro.includes('testoMassaGrassaRange'), 'MASSAGRASSA-RANGE assente dal riquadro plicometria');
+assert.equal((riquadro.match(/<TestoScorrevole className="riga-range riga-range-bordeaux">/g) || []).length, 1, 'nel riquadro resta solo BMI-RANGE');
+assert.equal((dati.match(/<TestoScorrevole className="riga-range /g) || []).length, 2, 'due sole righe range, stesso TestoScorrevole/.riga-range');
 assert.ok(riquadro.includes('{conRange && bmi != null && ('), 'BMI-RANGE escluso dal pop-up D con conRange=false');
 assert.ok(!dati.includes('RISULTATO PLICOMETRIA'));
 assert.equal((dati.match(/Massa grassa: <strong className="numero-massa-grassa-percentuale">/g) || []).length, 1, 'una sola Massa grassa grande nel riquadro');
@@ -117,8 +125,10 @@ assert.ok(css.includes('.scheda-editor input[type="date"] { -webkit-appearance: 
 assert.ok(!css.includes('.griglia-cliente-data-editor input[type="date"]') && !css.includes('.griglia-prossimo-check-editor input[type="date"]'), 'vecchie regole data separate eliminate');
 assert.ok(!editor.includes("style={{ width: '100%' }} value={dataValidaOvuota(dati.anagrafica?.dataNascita)}"), 'Data di nascita senza larghezza inline duplicata');
 assert.ok(css.includes('.riga-riquadro-plicometria { display: flex; align-items: baseline;'));
-assert.ok(css.includes('.bmi-range, .bmi-range * { color: var(--bordo); font-size: 8px;'), 'righe range 8px anche nel testo interno, uguali editor/cliente/anteprima');
-assert.ok(!css.includes('.bmi-range { color: var(--bordo); font-size: 9.5px;'), 'vecchia misura righe range eliminata');
+assert.ok(css.includes('.riga-range, .riga-range * { font-size: 8px;'), 'righe range 8px anche nel testo interno, uguali editor/cliente/anteprima');
+assert.ok(css.includes('.riga-range-bordeaux, .riga-range-bordeaux * { color: var(--bordo); }'), 'BMI-RANGE #D8D8D8 su bordeaux');
+assert.ok(css.includes('.riga-range-bia, .riga-range-bia * { color: var(--grigio-testo-secondario); }'), 'MASSAGRASSA-RANGE #555 su fondo chiaro BIA');
+assert.ok(!css.includes('.bmi-range') && !dati.includes('bmi-range') && !editor.includes('bmi-range'), 'vecchia classe bmi-range eliminata');
 for (const vecchia of ['griglia-anagrafica-editor', 'griglia-compatta-editor', 'sesso-plicometria-editor', 'risultato-jp-editor', '.anagrafica {']) {
   assert.ok(!css.includes(vecchia), `vecchia regola eliminata: ${vecchia}`);
 }

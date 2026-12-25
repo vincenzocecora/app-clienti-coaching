@@ -294,15 +294,18 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 @keyframes avviso-entra { from { transform: translateY(-8px); } to { transform: translateY(0); } }
 /* Riquadro plicometria identico editor/cliente/pop-up D: stesse
    dimensioni e caratteri, basi in linea a ogni grandezza, solo il
-   numero Massa grassa più grande. MASSAGRASSA-RANGE e BMI-RANGE
-   scorrevoli più piccoli dei caratteri della riga B.M.I. (13px). */
+   numero Massa grassa più grande. BMI-RANGE nel riquadro e
+   MASSAGRASSA-RANGE in fondo alla BIA: stessa riga scorrevole
+   piccola, colore secondo il fondo. */
 .risultato-jp { background: var(--gradiente-bordeaux); color: #fff; border-radius: 8px; padding: 9px 11px; margin-top: 6px; font-size: 13px; line-height: 1.45; }
 .risultato-jp strong { font-size: 15px; }
 .risultato-jp .numero-massa-grassa-percentuale { font-size: 20px; }
 .riga-riquadro-plicometria { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; }
 .unita-riquadro { font-size: 11px; }
-.bmi-range, .bmi-range * { color: var(--bordo); font-size: 8px; line-height: 1.35; -webkit-text-size-adjust: none; text-size-adjust: none; }
-.bmi-range { margin-top: 4px; }
+.riga-range, .riga-range * { font-size: 8px; line-height: 1.35; -webkit-text-size-adjust: none; text-size-adjust: none; }
+.riga-range { margin-top: 4px; }
+.riga-range-bordeaux, .riga-range-bordeaux * { color: var(--bordo); }
+.riga-range-bia, .riga-range-bia * { color: var(--grigio-testo-secondario); }
 .etichetta { font-size: 10px; color: var(--grigio-testo-secondario); }
 /* Titoli segmento Dati vicini alle voci: margine unico ridotto
    (prima margine predefinito h3), editor/cliente/pop-up D. */
@@ -369,7 +372,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
   /* Esporta PDF: niente spazi di fine pagina, i riquadri scorrono
      attaccati e si tagliano/continuano a pagina dopo. */
   .sezione { break-inside: auto; }
-  .bmi-range, .bmi-range * { white-space: normal !important; overflow: visible !important; transform: none !important; }
+  .riga-range, .riga-range * { white-space: normal !important; overflow: visible !important; transform: none !important; }
 }
 
 /* Shell unica login/registrati/privacy/INFO (audit grafico
