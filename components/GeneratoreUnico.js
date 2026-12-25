@@ -21,7 +21,7 @@ import CampoRicerca from './CampoRicerca';
 import StatoVuoto from './StatoVuoto';
 import { erroreNomeAlimentoCreato } from '../lib/alimenti-personalizzati';
 import { formattaIntero, formattaValoreOMancante, numeroNonNegativo, primoValorePresente, pulisciNumeroNonNegativo, testoCampoNumero, testoValoriAlimento } from '../lib/numeri-non-negativi';
-import { dataIsoValida, formattaMeseAnno, giorniNelMese as giorniRealiNelMese } from '../lib/date-orari';
+import { GIORNI_SETTIMANA_BREVI as GIORNI, dataIsoValida, formattaMeseAnno, giorniNelMese as giorniRealiNelMese } from '../lib/date-orari';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
@@ -65,7 +65,6 @@ import TastoX from './TastoX';
 
 const useEffettoLayout = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
-const GIORNI = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
 
 function isoData(data) {
   const anno = data.getFullYear();

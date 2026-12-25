@@ -49,7 +49,10 @@ export async function POST(req) {
     .eq('autore', 'coach')
     .eq('letto', false)
     .in('id', ids);
-  if (error) return NextResponse.json({ errore: error.message }, { status: 500 });
+  if (error) {
+    console.error('messaggi-letti:', error.message);
+    return NextResponse.json({ errore: 'Messaggi non segnati come letti. Riprova.' }, { status: 500 });
+  }
 
   return NextResponse.json({ ok: true, ids });
 }

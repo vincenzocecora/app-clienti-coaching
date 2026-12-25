@@ -329,8 +329,10 @@ export default function SchedaCliente() {
     if (cache?.schede) salvaCache(`cliente:${userId}`, { ...cache, schede: cache.schede.map((x) => (String(x.id) === String(params.id) ? { ...x, dati: pulita } : { ...x, dati: { ...(x.dati || {}), ...condivisiDa(pulita) } })) });
     schedeRef.current = schedeRef.current.map((x) => (String(x.id) === String(params.id) ? { ...x, dati: pulita } : { ...x, dati: { ...(x.dati || {}), ...condivisiDa(pulita) } }));
     let error = null;
+    let codaFallita = false;
+    const accodaSchedaCorrente = () => { if (accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current, senzaNotificaFeedback: modalitaCoach }) < 0) codaFallita = true; };
     if (!navigator.onLine) {
-      accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current, senzaNotificaFeedback: modalitaCoach });
+      accodaSchedaCorrente();
       error = 'offline';
     } else {
       // Conflitto sicuro (regola unica revisioni): se sul server una
@@ -376,19 +378,19 @@ export default function SchedaCliente() {
       if (letturaServerFallita) {
         // Niente scrittura diretta alla cieca: la coda offline fonde
         // col server e preserva lo stato Cestino.
-        accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current, senzaNotificaFeedback: modalitaCoach });
+        accodaSchedaCorrente();
         error = 'offline';
       } else {
         ({ error } = await supabase.from('schede').update({ dati: pulita, updated_at: new Date().toISOString() }).eq('id', params.id).eq('cliente_id', userId));
-        if (error) accoda({ tipo: 'scheda-cliente', schedaId: params.id, clienteId: userId, dati: pulita, baseUpdatedAt: baseUpdatedAtRef.current, senzaNotificaFeedback: modalitaCoach });
+        if (error) accodaSchedaCorrente();
       }
     }
     if (sincronizzaCondivisi) {
       await sincronizzaCondivisiAltreSchede(condivisiDa(pulita));
     }
     if (error) {
-      mostraAvvisoOfflineUnaVolta();
-      if (datiRef.current === snapshot) setModificato(false); else setModificato(true);
+      if (!codaFallita) mostraAvvisoOfflineUnaVolta();
+      if (!codaFallita && datiRef.current === snapshot) setModificato(false); else setModificato(true);
     }
     else {
       // Banner coach per i feedback macro contenuti in questo

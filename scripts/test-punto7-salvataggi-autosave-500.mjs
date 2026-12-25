@@ -55,7 +55,7 @@ assert.ok(refresh.includes('salvaPrimaDiLasciare'), 'refresh salva prima unico')
 assert.ok(!alimentazione.includes('const [salvataggio, setSalvataggio]'), 'alimentazione nessuno stato scritta salvataggio');
 assert.ok(alimentazione.includes('mostraAvvisoOfflineUnaVolta()'), 'alimentazione offline avviso una volta (punto 17)');
 assert.ok(!alimentazione.includes('avvisoOfflineRef'), 'alimentazione vecchio segno locale eliminato (punto 17)');
-assert.ok(alimentazione.includes('if (datiRef.current === snapshotDati) sporcoRef.current = false;'), 'alimentazione modifiche in corso non perse');
+assert.ok(alimentazione.includes('if (datiRef.current === snapshotDati && !codaFallita) sporcoRef.current = false;'), 'alimentazione modifiche in corso/coda fallita non perse');
 
 // Generatore/manuale: conferma dopo il tocco, unico punto.
 assert.ok(alimentazione.includes("mostraAvviso('Giornata salvata in Giornate salvate.', 'ok');"), 'conferma salva in giornate');

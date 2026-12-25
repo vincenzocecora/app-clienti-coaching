@@ -98,7 +98,7 @@ assert.ok(coach.includes('if (riapri) { setPromemoriaPesoAperto(false); setCalen
 assert.ok(coach.includes('else window.sessionStorage.removeItem(CHIAVE_VISTA_CALENDARIO_PULL_REFRESH);'), 'chiuso prima del refresh: nessuna vista vecchia');
 assert.ok(coach.includes("window.addEventListener('prima-pull-refresh', salvaCalendario);"), 'salva apertura prima del reload');
 assert.ok(coach.includes("if (calendarioAperto) window.sessionStorage.setItem(CHIAVE_CALENDARIO_PULL_REFRESH, '1');"));
-assert.ok(calendario.includes("const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';"));
+assert.ok(calendario.includes('CHIAVE_VISTA_CALENDARIO_PULL_REFRESH') && readFileSync(new URL('lib/calendario-coach.js', radice), 'utf8').includes("export const CHIAVE_VISTA_CALENDARIO_PULL_REFRESH = 'calendario-coach-pull-refresh-vista';"), 'chiave vista definizione unica in lib');
 assert.ok(calendario.includes("window.addEventListener('prima-pull-refresh', salvaVista);"), 'salva vista prima del reload');
 assert.ok(calendario.includes('anno: meseVista.anno,'), 'mese visualizzato salvato');
 assert.ok(calendario.includes('mese: meseVista.mese,'));

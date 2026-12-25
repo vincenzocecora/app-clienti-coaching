@@ -185,18 +185,19 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   const salvaInterno = async () => {
     if (!userId) return;
     let inCodaOffline = false;
+    let codaFallita = false;
     const snapshotDati = datiRef.current;
     const condivisi = condivisiDaDati(snapshotDati);
     applicaCondivisiLocali(condivisi);
     const adottati = {};
     for (const scheda of schedeRef.current) {
-      const accodaScheda = () => { inCodaOffline = true; accoda({
+      const accodaScheda = () => { if (accoda({
         tipo: 'scheda-cliente',
         schedaId: scheda.id,
         clienteId: userId,
         dati: pulisciScheda({ ...(scheda.dati || {}), ...condivisi }),
         baseUpdatedAt: scheda.updated_at || null,
-      }); };
+      }) >= 0) inCodaOffline = true; else codaFallita = true; };
       if (!navigator.onLine) { accodaScheda(); continue; }
       let riuscita = false;
       for (let tentativo = 0; tentativo < 2 && !riuscita; tentativo += 1) {
@@ -258,8 +259,11 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
     // Modifiche arrivate durante il salvataggio restano da
     // salvare: sporco si azzera solo se lo snapshot è ancora
     // l'ultimo (il timer/ripetizione le salva subito dopo).
-    if (datiRef.current === snapshotDati) sporcoRef.current = false;
-    if (inCodaOffline) {
+    if (datiRef.current === snapshotDati && !codaFallita) sporcoRef.current = false;
+    if (codaFallita) {
+      // Non salvata sul telefono: l'avviso memoria piena è già
+      // uscito da accoda; nessun falso "salvate sul telefono".
+    } else if (inCodaOffline) {
       // In coda sul telefono e mai perse: avviso
       // una sola volta per periodo offline.
       mostraAvvisoOfflineUnaVolta();

@@ -19,11 +19,12 @@ assert.ok(coach.includes("document.removeEventListener('click', gestisci)"), 'li
 assert.ok(!coach.includes("addEventListener('pointerdown'"), 'niente chiusura a pressione/scroll');
 assert.ok(!coach.includes("addEventListener('touchstart'"), 'niente chiusura a tocco/scroll');
 
-// Fuori chiude riusando apriChiudiSezione (segna letti e azzera
-// sotto-tendine); dentro card, nome altro cliente (tendina
-// singola: chiude questa e apre la sua) e pop-up centrali modali
-// non chiudono da questo percorso.
-assert.ok(coach.includes("closest?.('[data-tendina-cliente-aperta], [data-tendina-cliente-nome], [data-popup-centrale=\"1\"]')"), 'esclusioni dentro/nome/centrale');
+// Fuori vero chiude riusando apriChiudiSezione (segna letti e
+// azzera sotto-tendine); dentro card, nome altro cliente (tendina
+// singola: chiude questa e apre la sua), pop-up centrali modali e
+// pop-up sul posto (portal su body, fuori dalla card: audit21
+// punto 14) non chiudono e non segnano letti da questo percorso.
+assert.ok(coach.includes("closest?.('[data-tendina-cliente-aperta], [data-tendina-cliente-nome], [data-popup-centrale=\"1\"], [data-popup-sul-posto]')"), 'esclusioni dentro/nome/centrale/sul-posto');
 assert.ok(coach.includes('clienteApertoId(sezioniAperteRef.current)'), 'cliente aperto dallo stato corrente');
 assert.ok(coach.includes('apriChiudiSezioneRef.current?.(cliente)'), 'chiusura stessa logica del nome');
 assert.ok(coach.includes('apriChiudiSezioneRef.current = apriChiudiSezione'), 'logica sempre aggiornata');
