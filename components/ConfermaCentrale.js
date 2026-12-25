@@ -9,7 +9,7 @@ import { testoTastoInAzione } from './Caricamento';
 // titolo sempre nero e in grassetto, didascalia/sottotitolo
 // sempre grigio, Annulla bianco con bordo bordeaux sottile e
 // testo nero, Conferma/Elimina gradiente bordeaux con testo
-// bianco, tasti radius 10 carattere 15. Stessa
+// bianco, tasti pillola carattere 15. Stessa
 // regola per ogni nuovo pop-up centrale: usare questo componente,
 // oppure nei pop-up complessi le sole classi
 // .popup-centrale-titolo/.popup-centrale-sottotitolo. Lo stile vive

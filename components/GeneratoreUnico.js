@@ -787,7 +787,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                 style={{
                   flex: 1,
                   minHeight: 34,
-                  borderRadius: 8,
+                  borderRadius: 'var(--radius-tasto)',
                   border: `2px solid ${BORDEAUX}`,
                   background: modalita === valore ? GRADIENTE : '#fff',
                   color: modalita === valore ? '#fff' : BORDEAUX,
@@ -838,7 +838,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
               style={{
                 background: dataSelezionata === oggi ? '#fff' : GRADIENTE,
                 border: dataSelezionata === oggi ? `1px solid ${GRIGIO_MEDIO}` : '1px solid transparent',
-                borderRadius: 6,
+                borderRadius: 'var(--radius-tasto)',
                 color: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
                 WebkitTextFillColor: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
                 opacity: 1,
@@ -905,7 +905,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <strong style={{ color: '#fff', fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
-          <button type="button" data-bounce="1" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ flex: '0 0 auto', width: 'auto', background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 6, padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
+          <button type="button" data-bounce="1" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ flex: '0 0 auto', width: 'auto', background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 'var(--radius-tasto)', padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
           <span style={{ marginLeft: 'auto', color: '#D8D8D8', fontSize: 10.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
             <strong>Na</strong>: {fmtValore(totaleGiornata.sodioMg, 0)}mg - <strong>K</strong>: {fmtValore(totaleGiornata.potassioMg, 0)}mg
           </span>

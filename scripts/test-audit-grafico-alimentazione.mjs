@@ -52,7 +52,9 @@ assert.ok(giornate.includes('<ValoriKCPG valori={giornata.totali}'), 'A13 Giorna
 assert.ok(generatore.includes("color: '#D8D8D8', fontSize: 11, marginTop: 6") && generatore.includes('Scarto: K'), 'scarto grigio chiaro su bordeaux in AUTOMATICO');
 assert.ok(ui.includes('borderRadius: 8,\n  padding: 9,'), 'A13 box totali radius 8');
 
-// A14: RigaMacro bordo 1px sempre, inset 5px, aria-pressed, lettere nere.
+// A14: RigaMacro pillola radius unico, bordo 1px sempre, inset 5px,
+// aria-pressed, lettere nere.
+assert.ok(ui.includes("borderRadius: 'var(--radius-tasto)',\n        padding: '6px 9px',\n        minHeight: 38,"), 'A14 RigaMacro pillola stessa altezza/spazi');
 assert.ok(ui.includes('boxShadow: selezionata ? `inset 0 0 0 5px ${BORDEAUX}`'), 'A14 selezionata inset 5px');
 assert.ok(ui.includes('aria-pressed={selezionata}'), 'A14 aria-pressed');
 assert.ok(!generatore.includes('6px solid') && !calcolatrice.includes('6px solid'), 'A14 vecchio bordo 6px eliminato');
@@ -68,10 +70,10 @@ assert.ok(calcolatrice.includes('testoChiusura="Chiudi"') && giornate.includes('
 assert.ok(!calcolatrice.includes('Cerca data') && calcolatrice.includes('Giornata compilata'), 'A15 ricerca data eliminata, legenda Calcolatrice resta');
 assert.ok(giornate.includes('useSwipeMese(cambiaMese)') && calcolatrice.includes('iniziaSlideCalendario'), 'A15 swipe invariati');
 
-// A17: btn-azione h44 radius 8 padding 10x4 font 12; REPORT radius 6;
+// A17: btn-azione h44 pillola padding 10x4 font 12; REPORT pillola;
 // DATABASE h44; aggiungi dashed bassi non h44.
-assert.ok(ui.includes('height: 44,\n  borderRadius: 8,\n  padding: \'10px 4px\',\n  fontSize: 12,'), 'A17 btn-azione unico');
-assert.ok(calcolatrice.includes('borderRadius: 6, padding: \'2px 8px\''), 'A17 REPORT basso radius 6');
+assert.ok(ui.includes("height: 44,\n  borderRadius: 'var(--radius-tasto)',\n  padding: '10px 4px',\n  fontSize: 12,"), 'A17 btn-azione unico');
+assert.ok(calcolatrice.includes("borderRadius: 'var(--radius-tasto)', padding: '2px 8px'"), 'A17 REPORT basso pillola');
 assert.ok(database.includes('variante="argento"'), 'A17 DATABASE ALIMENTI btn-azione');
 assert.ok(ui.includes('argento: { background: GRADIENTE_ARGENTO, color: BORDEAUX, border: `1px solid ${BORDO_PASTO}` }'), 'A17 DATABASE ALIMENTI contorno grigio di sistema #b4b4b4');
 assert.ok(!ui.includes("argento: { background: GRADIENTE_ARGENTO, color: BORDEAUX, border: '1px solid #fff' }"), 'A17 vecchio contorno bianco DATABASE ALIMENTI eliminato');

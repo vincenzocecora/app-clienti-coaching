@@ -78,7 +78,7 @@ export function CampoInvioChat({ valore, onChange, onInvia, invioInCorso = false
           background: GRADIENTE_BORDEAUX,
           color: '#fff',
           border: 'none',
-          borderRadius: 6,
+          borderRadius: 'var(--radius-tasto)',
           cursor: invioInCorso || troppoLungo ? 'not-allowed' : 'pointer',
           flexShrink: 0,
         }}

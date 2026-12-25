@@ -49,6 +49,13 @@
   --movimento-ritorno: .25s;
   --movimento-flash-timer: .6s;
   --movimento-rotella-refresh: .7s;
+  /* Radius unico tasti veri (approvato Vincenzo 2026-12-25):
+     pillola completamente arrotondata ovunque, stesse misure,
+     font, colori e spazi. Eccezioni dichiarate invariati:
+     campi compilazione/ricerca, celle calendario/giorni e
+     settimana, checkbox, x eliminazione, icone gia circolari,
+     card/sezioni/contenuti non-tasto e testate integrate. */
+  --radius-tasto: 999px;
 }
 * { box-sizing: border-box; }
 /* L'iPhone ingrandisce i testi da solo quando si ruota in landscape: questa
@@ -57,7 +64,7 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; font-size: 12.5px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--testo); }
 a { color: var(--bordeaux); }
-button { font: inherit; cursor: pointer; }
+button, .btn { font: inherit; cursor: pointer; border-radius: var(--radius-tasto); }
 input, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 6px; width: 100%; background: #fff; }
 /* Riquadri Kg e Rep chiuse (programma): compatti, carattere piccolo.
    Il selettore include .tabella input così batte la regola verticale
@@ -219,7 +226,7 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    bordeaux; sul telefono la misura resta quella attuale. */
 .fascia-menu { width: 100dvw; margin-left: calc(50% - 50dvw); }
 .barra-menu::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 50dvw); right: calc(50% - 50dvw); z-index: -1; pointer-events: none; background-image: var(--gradiente-argento); background-size: 100% 100%; background-position: center; }
-.btn { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; }
+.btn { background: var(--gradiente-bordeaux); color: #fff; border: none; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.
    Primari bordeaux/bianchi -> bianchi/bordeaux; secondari
@@ -242,6 +249,10 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    l'attributo disabled e resta intatta). */
 button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opacity: .55; cursor: default; }
 .card { background: #fff; border: 1px solid var(--bordo); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+/* Riga cliente pannello coach: da chiusa tasto pillola come
+   anteprima approvata; da aperta card contenuto radius 8. */
+.card-cliente-coach { border-radius: var(--radius-tasto); }
+.card-cliente-coach[data-tendina-cliente-aperta] { border-radius: 8px; }
 .sezione { border: 2px solid var(--bordeaux); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
 .sezione > h2 { margin: 0; background: var(--gradiente-bordeaux); color: #fff; padding: 8px 11px; font-size: 13.5px; }
 .sezione .corpo { padding: 8px; }
@@ -484,10 +495,10 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    stato (#4d0000) senza stacco; strato fisso a tutto schermo
    dietro i contenuti, nessuna variazione ai lati. */
 .home-trasparente::before{content:""!important;position:fixed!important;inset:0!important;z-index:-1!important;background-image: var(--gradiente-bordeaux-verticale)!important;pointer-events:none!important}
-.home-trasparente button.riquadro-home,.home-trasparente .riquadro-home:has(textarea){background-image:var(--gradiente-argento);border-radius:18px;overflow:hidden;color:#4d0000!important}
+.home-trasparente button.riquadro-home,.home-trasparente .riquadro-home:has(textarea){background-image:var(--gradiente-argento);border-radius:var(--radius-tasto);overflow:hidden;color:#4d0000!important}
 .home-trasparente button.riquadro-home *,.home-trasparente .riquadro-home:has(textarea)>button,.home-trasparente .riquadro-home:has(textarea)>button *{background:transparent!important;color:#4d0000!important}
-.home-trasparente .riquadro-home:first-child{position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;border-radius:18px;overflow:visible}
-.home-trasparente .riquadro-home:first-child>div:last-child{background-image:var(--gradiente-argento);border-radius:0 0 16px 16px}
+.home-trasparente .riquadro-home:first-child{position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;border-radius:var(--radius-tasto);overflow:visible}
+.home-trasparente .riquadro-home:first-child>div:last-child{background-image:var(--gradiente-argento);border-radius:0 0 var(--radius-tasto) var(--radius-tasto)}
 .home-trasparente .riquadro-home:first-child>div:last-child span{color:#330000!important}
 /* Alimentazione unica in HOME: stessi colori di Programmazioni
    (testata su fondo bordeaux con bordo sfumato, titolo bianco,
@@ -495,16 +506,22 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    tendina, tasti argento con contorno bordeaux e scritta nera).
    Regole proprie della card, nessuna sovrascrittura delle altre
    sezioni HOME. */
-.home-trasparente .riquadro-home.riquadro-alimentazione{position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;border-radius:18px;overflow:visible}
+.home-trasparente .riquadro-home.riquadro-alimentazione{position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;border-radius:var(--radius-tasto);overflow:visible}
 /* Bordo unico Programmazioni e Alimentazione: anello sfumato grigio
    ai lati e bianco al centro, stesso spessore e raggio di prima.
    Il bordo trasparente conserva le dimensioni; l'anello occupa
    esattamente i suoi 2px senza spostare contenuti o proporzioni. */
-.home-trasparente .riquadro-home:first-child::before,.home-trasparente .riquadro-home.riquadro-alimentazione::before{content:""!important;position:absolute!important;inset:-2px!important;border-radius:18px!important;padding:2px!important;background-image: var(--gradiente-testo)!important;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;-webkit-mask-composite:xor!important;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;mask-composite:exclude!important;pointer-events:none!important;z-index:1!important}
+.home-trasparente .riquadro-home:first-child::before,.home-trasparente .riquadro-home.riquadro-alimentazione::before{content:""!important;position:absolute!important;inset:-2px!important;border-radius:var(--radius-tasto)!important;padding:2px!important;background-image: var(--gradiente-testo)!important;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;-webkit-mask-composite:xor!important;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;mask-composite:exclude!important;pointer-events:none!important;z-index:1!important}
 /* Scritte HOME sfumate: righe sotto il logo con sfumatura propria
    ristretta alla scritta, grigio ai lati e bianco pieno al centro;
    titoli Programmazioni e Alimentazione da sinistra grigio a
    destra bianco, sempre ristretti alla sola scritta. */
+/* HOME aperta: la sezione torna card contenuto (radius 18 di
+   prima) cosi tendina e vicini non si deformano; da chiusa e
+   tasto pillola come anteprima approvata. */
+.home-trasparente .riquadro-home:has(.tendina-griglia.aperta){border-radius:18px}
+.home-trasparente .riquadro-home:first-child:has(.tendina-griglia.aperta)>div:last-child{border-radius:0 0 16px 16px}
+.home-trasparente .riquadro-home:first-child:has(.tendina-griglia.aperta)::before,.home-trasparente .riquadro-home.riquadro-alimentazione:has(.tendina-griglia.aperta)::before{border-radius:18px!important}
 .home-trasparente .testo-sfumato-home,.pagina-login .testo-sfumato-login{display:inline-block!important;width:fit-content!important;max-width:100%!important;background-image: var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
 .pagina-login .testo-sfumato-login *{color:transparent!important;-webkit-text-fill-color:transparent!important}
 .home-trasparente .testo-sfumato-home-centrato,.pagina-login .testo-sfumato-login-centrato{display:block!important;margin-inline:auto!important}
@@ -525,7 +542,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .home-trasparente .riquadro-home.riquadro-alimentazione .intestazione-target-alimentazione{background-image:var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;font-size:13px!important;font-weight:800!important;letter-spacing:.5px!important;line-height:1!important;padding-bottom:2px!important}
 /* Pillola argento unica: ON/OFF/TARGET in HOME Alimentazione e
    DATA/ORA nel MENÙ, stesso stile, colori del sistema. */
-.pillola-argento{display:inline-block!important;justify-self:center!important;min-width:44px!important;padding:3px 10px!important;border-radius:6px!important;background-image:var(--gradiente-argento)!important;color:#4d0000!important;-webkit-text-fill-color:#4d0000!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important;text-align:center!important;white-space:nowrap!important;box-sizing:border-box!important}
+.pillola-argento{display:inline-block!important;justify-self:center!important;min-width:44px!important;padding:3px 10px!important;border-radius:var(--radius-tasto)!important;background-image:var(--gradiente-argento)!important;color:#4d0000!important;-webkit-text-fill-color:#4d0000!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important;text-align:center!important;white-space:nowrap!important;box-sizing:border-box!important}
 /* Solo MENÙ DATA/ORA: pillole uguali 72px (ON/OFF/TARGET HOME
    invariati, restano min-width 44 della regola unica sopra). */
 .pillola-data-ora{width:72px!important;min-width:72px!important}
@@ -744,7 +761,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    (.popup-centrale-titolo), sottotitolo grigio
    (.popup-centrale-sottotitolo), Annulla bianco con bordo
    bordeaux sottile e testo nero, Conferma/Elimina gradiente
-   bordeaux con testo bianco, tasti radius 10 carattere 15.
+   bordeaux con testo bianco, tasti pillola carattere 15.
    ConfermaCentrale è il componente unico per le conferme
    semplici; i pop-up complessi riusano le classi
    titolo/sottotitolo/scozza e tengono struttura e tasti propri.
@@ -761,7 +778,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
 .popup-centrale-titolo { font-size: 18px; font-weight: 800; color: #000; }
 .popup-centrale-sottotitolo { font-size: 12px; color: var(--grigio-attenuato); margin-top: 8px; }
 .popup-centrale-azioni { display: flex; gap: 8px; margin-top: 16px; }
-.popup-centrale-annulla, .popup-centrale-conferma { flex: 1; min-width: 0; border-radius: 10px; padding: 11px 8px; font-size: 15px; font-weight: 800; cursor: pointer; }
+.popup-centrale-annulla, .popup-centrale-conferma { flex: 1; min-width: 0; border-radius: var(--radius-tasto); padding: 11px 8px; font-size: 15px; font-weight: 800; cursor: pointer; }
 .popup-centrale-annulla { background: #fff; color: #000; border: 1px solid #4d0000; }
 .popup-centrale-conferma { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
 /* B1: pop-up sul posto in contesto coach (prop contesto="coach"
@@ -772,10 +789,11 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
 .popup-sul-posto-contesto-coach .btn { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); min-height: 32px; padding: 4px 8px; font-size: 11.5px; }
 .popup-sul-posto-contesto-coach .btn.secondario, .popup-sul-posto-contesto-coach .btn.pericolo { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
 
-/* Mappa radius ufficiale: campo/controllo 6, btn-azione
-   Alimentazione 8, sezione/box 8, bolla 10, tasto centrale/giorno
-   10, thread/P 14, pop-up centrale 16, card HOME 18, pill 999,
-   cerchi MENÙ 50%. Altezze ruolo cliente: principale pagina
+/* Mappa radius ufficiale: tasti veri pillola --radius-tasto
+   999 (regola unica sopra, approvata Vincenzo 2026-12-25);
+   eccezioni campo/controllo/ricerca 6, sezione/box/card 8,
+   bolla 10, giorno calendario 8/10, thread/P 14, pop-up
+   centrale 16, card HOME aperta 18, cerchi MENÙ 50%. Altezze ruolo cliente: principale pagina
    44/15, sezione 37/14 (barra Indietro e timer esclusi), riga
    26/12 (MENÙ TORNA 30 + logo intatti), nav HOME 45/11/800,
    campo pagina 44/16, campo app 31/13, Kg/Rep 26/11. Padding:

@@ -550,7 +550,7 @@ export default function SchedaCliente() {
           Sono passati più di 10 giorni dalla data del tuo check.<br />
           Contatta il coach per fissare il nuovo check e riattivare la tua programmazione.
         </p>
-        <a href={LINK_WHATSAPP_COACH} style={{ display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: GRADIENTE_BORDEAUX, color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: 15, minHeight: 44, boxSizing: 'border-box', borderRadius: 6, padding: '12px 22px', marginBottom: 18 }}>WhatsApp {TELEFONO_COACH}</a>
+        <a href={LINK_WHATSAPP_COACH} style={{ display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: GRADIENTE_BORDEAUX, color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: 15, minHeight: 44, boxSizing: 'border-box', borderRadius: 'var(--radius-tasto)', padding: '12px 22px', marginBottom: 18 }}>WhatsApp {TELEFONO_COACH}</a>
         <div style={{ marginBottom: 'calc(-9px - env(safe-area-inset-bottom))' }}><Contatti centro senzaWhatsApp /></div>
         <div style={{ marginTop: 26 }}>
           <button type="button" className="btn secondario" onClick={esci}>Esci</button>

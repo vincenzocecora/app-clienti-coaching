@@ -73,7 +73,7 @@ const CHIAVE_PROMEMORIA_PESO_APERTO = 'promemoria-peso-aperto';
 // campanella, P dinamico, lettera programma, giorni settimana
 // 10, scritta ombra 7). Preset pop-up sul posto MENU/CONFERMA:
 // scocca unica bianca bordo #D8D8D8 radius 10 padding 8 ombra
-// unica, opzioni 32 padding 8 radius 6, selezionato gradiente
+// unica, opzioni 32 padding 8 pillola, selezionato gradiente
 // bordeaux/testo bianco; CONFERMA larghezza unica 240.
 // Punto 5: scocca/opzioni menu uniche in components/MenuSelezione.js.
 
@@ -110,7 +110,7 @@ function TastoSessoCoach({ valore, aperto, onAlterna, onScegli }) {
         onClick={onAlterna}
         style={{
           width: LARGHEZZA_COLONNA_DESTRA, height: 26, minHeight: 26, padding: '0 6px',
-          borderRadius: 6, border: '1px solid #D8D8D8', background: 'transparent',
+          borderRadius: 'var(--radius-tasto)', border: '1px solid #D8D8D8', background: 'transparent',
           color: '#000', fontSize: 12, fontWeight: 800, cursor: 'pointer',
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4,
         }}
@@ -131,7 +131,7 @@ function TastoSessoCoach({ valore, aperto, onAlterna, onScegli }) {
               style={{
                 display: 'block', width: LARGHEZZA_COLONNA_DESTRA, height: 26, minHeight: 26,
                 marginTop: indice ? 2 : 0,
-                padding: '0 6px', borderRadius: 6, border: '1px solid #555',
+                padding: '0 6px', borderRadius: 'var(--radius-tasto)', border: '1px solid #555',
                 background: '#555', color: '#fff', fontSize: 12, fontWeight: 800,
                 cursor: 'pointer', textAlign: 'center',
               }}
@@ -1690,7 +1690,7 @@ export default function Coach() {
       ...macroAnteprimaNuovi.map((f) => ({ id: `mf-${f.chiave}`, tipo: 'macro', testo: `Macro feedback: ${f.testo}`, data: f.scheda.updated_at || f.scheda.created_at || new Date(0).toISOString() })),
     ].filter((n) => n.tipo === 'macro' || !novitaViste[cliente.id] || new Date(n.data) > new Date(novitaViste[cliente.id])).sort((a, b) => new Date(a.data) - new Date(b.data));
     return (
-      <div key={cliente.id} className="card" data-tendina-cliente-aperta={aperta ? cliente.id : undefined} style={aperta ? { border: '2px solid #4d0000', background: '#F2F2F2' } : undefined}>
+      <div key={cliente.id} className="card card-cliente-coach" data-tendina-cliente-aperta={aperta ? cliente.id : undefined} style={aperta ? { border: '2px solid #4d0000', background: '#F2F2F2' } : undefined}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
             <button type="button" onClick={() => segnaDaSviluppare(cliente)} title={cliente.programmazione_da_sviluppare ? 'Programmazione da sviluppare: tocca per togliere il segno' : 'Segna: programmazione da sviluppare'} aria-label="Programmazione da sviluppare" style={{ width: 13, height: 13, minWidth: 13, minHeight: 13, padding: 0, borderRadius: 3, border: cliente.programmazione_da_sviluppare ? '2px solid #4d0000' : '2px solid #888', background: cliente.programmazione_da_sviluppare ? GRADIENTE_BORDEAUX : '#fff', color: '#fff', fontSize: 9, fontWeight: 700, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>{cliente.programmazione_da_sviluppare ? '✓' : ''}</button>
@@ -1901,7 +1901,7 @@ export default function Coach() {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           <p className="etichetta" style={{ margin: 0 }}>{clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'pending').length} clienti in attesa di approvazione.</p>
-          <button type="button" onClick={() => setMessaggioTuttiAperto(true)} title="Messaggio a tutti i clienti attivi" aria-label="Messaggio a tutti i clienti attivi" style={{ width: LARGHEZZA_COLONNA_DESTRA, height: 26, minHeight: 26, marginRight: 20, padding: 0, border: 'none', borderRadius: 6, background: 'var(--gradiente-argento)', color: '#555', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <button type="button" onClick={() => setMessaggioTuttiAperto(true)} title="Messaggio a tutti i clienti attivi" aria-label="Messaggio a tutti i clienti attivi" style={{ width: LARGHEZZA_COLONNA_DESTRA, height: 26, minHeight: 26, marginRight: 20, padding: 0, border: 'none', borderRadius: 'var(--radius-tasto)', background: 'var(--gradiente-argento)', color: '#555', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
             <svg width="30" height="20" viewBox="0 0 30 20" fill="none" stroke="#555" strokeWidth="1.6" aria-hidden="true" style={{ display: 'block' }}>
               <rect x="1" y="1" width="28" height="18" rx="2" fill="none" />
               <path d="M1.5 2.5 L15 11 L28.5 2.5" fill="none" />

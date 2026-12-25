@@ -174,7 +174,7 @@ assert.ok(!componente.includes('CalcolatriceMacro') && !componente.includes('Gen
 assert.ok(componente.includes('<ConsigliDatabase dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} />'), 'Consigli e Database unico con alimenti condivisi');
 assert.ok(componente.includes("{sezione !== 'consigli' && ("), 'Consigli senza nome/data sotto la barra');
 assert.ok(consigli.includes('<DatabaseAlimenti dati={dati} chiaveCondivisa={chiaveCondivisa} onAlimentiPersonalizzati={onAlimentiPersonalizzati} />'), 'Database alimenti in Consigli e Database');
-assert.ok(databaseAlimenti.includes('variante="argento"') && databaseAlimenti.includes('DATABASE ALIMENTI'), 'A17 tasto DATABASE ALIMENTI btn-azione argento h44 radius 8');
+assert.ok(databaseAlimenti.includes('variante="argento"') && databaseAlimenti.includes('DATABASE ALIMENTI'), 'A17 tasto DATABASE ALIMENTI btn-azione argento h44 pillola');
 assert.ok(consigli.includes('NOTE GENERALI E CONSIGLI') && consigli.includes('MIGLIORI ALIMENTI CONSIGLIATI PER IL RAGGIUNGIMENTO DEI MACRO E DELLE KCAL'), 'contenuto Consigli spostato intero');
 assert.equal((componente.match(/onSalvaGiornata=\{salvaGiornataSalvata\}/g) || []).length, 1, 'giornate salvate nel Generatore unico');
 assert.ok(componente.includes("accoda({"), 'coda offline propagazione');

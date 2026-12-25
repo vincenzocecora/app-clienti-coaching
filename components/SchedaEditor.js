@@ -33,7 +33,7 @@ import { SEGNO_CAMPO_DA_COMPILARE, formattaNumero, numeroConVirgola } from '../l
 // Audit grafico coach (B1-B9), editor: preset MENU pop-up
 // sul posto (pennello, inverti programma) scocca unica bianca
 // bordo #D8D8D8 radius 10 padding 8 ombra unica, opzioni 32
-// padding 8 radius 6, primario gradiente bordeaux/testo
+// padding 8 pillola, primario gradiente bordeaux/testo
 // bianco, secondario bianco/bordeaux; eccezione dichiarata
 // pennello radius 12. Grigi ruolo #555/#888/#D8D8D8/#F2F2F2.
 // Radius 6 controlli, 8 card/celle, 10 pop-up/bolle, 999
@@ -430,7 +430,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
               {/* Separatore tra programmi h10: eccezione forte dichiarata, non il divisore h4. */}
               {pi > 0 && <div aria-hidden="true" style={{ height: 10, background: GRADIENTE_BORDEAUX, margin: '4px -11px 16px' }} />}
               <div className="riga-programma-settimana">
-                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={(e) => { setAncoraInverti(e.currentTarget); setPopUpInverti(popUpInverti === pi ? null : pi); }} className="titolo-programma-lettera" aria-expanded={popUpInverti === pi} style={{ background: popUpInverti === pi ? '#fff' : 'transparent', color: '#4d0000', border: 'none', borderRadius: 8, boxShadow: popUpInverti === pi ? 'inset 0 0 0 1px #4d0000' : 'none', padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<PopupSulPosto contesto="coach" ancora={ancoraInverti} scarto={4} stile={{ ...STILE_MENU_SELEZIONE, display: 'flex', flexDirection: 'column', gap: 4 }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, minHeight: 32, padding: '0 8px', border: '1px solid #D8D8D8', borderRadius: 6, background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</PopupSulPosto>)}</span></h3>
+                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={(e) => { setAncoraInverti(e.currentTarget); setPopUpInverti(popUpInverti === pi ? null : pi); }} className="titolo-programma-lettera" aria-expanded={popUpInverti === pi} style={{ background: popUpInverti === pi ? '#fff' : 'transparent', color: '#4d0000', border: 'none', borderRadius: 'var(--radius-tasto)', boxShadow: popUpInverti === pi ? 'inset 0 0 0 1px #4d0000' : 'none', padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<PopupSulPosto contesto="coach" ancora={ancoraInverti} scarto={4} stile={{ ...STILE_MENU_SELEZIONE, display: 'flex', flexDirection: 'column', gap: 4 }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, minHeight: 32, padding: '0 8px', border: '1px solid #D8D8D8', borderRadius: 'var(--radius-tasto)', background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</PopupSulPosto>)}</span></h3>
                 <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimanaVista} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane(selezioniConSettimanaProgramma(settimane, pr, pi, settimana, numeroSettimane))} />
                 {dati.programmi.length > 1 && (
                   <TastoX variante="compatta" aria-label={`Elimina programma ${pr.nome}`} onClick={() => setProgrammaDaEliminare(pi)} style={{ marginLeft: 'auto', marginBottom: 9 }} />
@@ -459,7 +459,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                             width: 26, height: 26, minWidth: 26, minHeight: 26, padding: 0,
                             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                             background: popUpPennello?.pi === pi && popUpPennello?.ei === ei ? '#fff' : 'transparent',
-                            color: '#4d0000', borderRadius: 6,
+                            color: '#4d0000', borderRadius: 'var(--radius-tasto)',
                             border: 'none', boxShadow: popUpPennello?.pi === pi && popUpPennello?.ei === ei ? 'inset 0 0 0 1px #4d0000' : 'none', cursor: 'pointer',
                           }}
                         >
@@ -548,7 +548,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           data-popup-sul-posto
           stile={{ ...STILE_MENU_SELEZIONE, width: 92, borderRadius: 12, display: 'flex', flexDirection: 'column', gap: 4 }}
         >
-          <button type="button" className="btn" style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 6, background: GRADIENTE_BORDEAUX, color: '#fff', fontWeight: 700 }} onClick={() => {
+          <button type="button" className="btn" style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 'var(--radius-tasto)', background: GRADIENTE_BORDEAUX, color: '#fff', fontWeight: 700 }} onClick={() => {
             const esercizio = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei] || {};
             const { nome, kg, repChiuse, settimane, ...resto } = esercizio;
             const copia = JSON.parse(JSON.stringify(resto));
@@ -556,7 +556,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
             try { window.localStorage.setItem('app-clienti-coaching-riga-esercizio-copiata', JSON.stringify(copia)); } catch { /* spazio non disponibile */ }
             chiudiPopUpPennello();
           }}>Copia</button>
-          <button type="button" className="btn btn-invertito-coach" style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 6, background: '#fff', color: '#4d0000', fontWeight: 700 }} disabled={!rigaCopiata} onClick={() => {
+          <button type="button" className="btn btn-invertito-coach" style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 'var(--radius-tasto)', background: '#fff', color: '#4d0000', fontWeight: 700 }} disabled={!rigaCopiata} onClick={() => {
             if (!rigaCopiata) return;
             const nomeAttuale = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei]?.nome || '';
             const incollata = JSON.parse(JSON.stringify(rigaCopiata));

@@ -160,9 +160,10 @@ export function BoxTotali({ style, className, children }) {
   return <div className={className} style={{ ...stileBoxTotali, ...style }}>{children}</div>;
 }
 
-// A14 — riga macro ON/OFF unica Generatore unico: bordo 1px
-// sempre, selezionata con box-shadow inset (altezza costante, la
-// selezione non sposta nulla), aria-pressed. Lettere KCPG nere.
+// A14 — riga macro ON/OFF unica Generatore unico: pillola
+// completamente arrotondata, bordo 1px sempre, selezionata con
+// box-shadow inset (altezza costante, la selezione non sposta
+// nulla), aria-pressed. Lettere KCPG nere.
 export function RigaMacro({ nome, valori, selezionata, onClick }) {
   return (
     <button
@@ -174,7 +175,7 @@ export function RigaMacro({ nome, valori, selezionata, onClick }) {
         background: '#fff',
         border: `1px solid ${BORDO}`,
         boxShadow: selezionata ? `inset 0 0 0 5px ${BORDEAUX}` : 'none',
-        borderRadius: 6,
+        borderRadius: 'var(--radius-tasto)',
         padding: '6px 9px',
         minHeight: 38,
         boxSizing: 'border-box',
@@ -190,8 +191,8 @@ export function RigaMacro({ nome, valori, selezionata, onClick }) {
   );
 }
 
-// A17 — btn-azione unico per i bottoni grandi salva: radius 8,
-// altezza 44, padding 10x4, font 12 (// SALVA IN DATA da radius 6 a 8).
+// A17 — btn-azione unico per i bottoni grandi salva: pillola,
+// altezza 44, padding 10x4, font 12.
 // Varianti: primario bordeaux, secondario bianco/bordeaux,
 // trasparente, argento con contorno grigio di sistema #b4b4b4
 // (DATABASE ALIMENTI). I +Aggiungi pasto /
@@ -199,7 +200,7 @@ export function RigaMacro({ nome, valori, selezionata, onClick }) {
 // altezza 30, NON h44.
 export const stileBtnAzione = {
   height: 44,
-  borderRadius: 8,
+  borderRadius: 'var(--radius-tasto)',
   padding: '10px 4px',
   fontSize: 12,
   fontWeight: 700,
@@ -401,7 +402,7 @@ export function SuggerimentoAlimento({ nome, motivo, valori, nota, onClick }) {
         background: '#fff',
         color: '#000',
         border: `1px solid ${BORDO}`,
-        borderRadius: 6,
+        borderRadius: 'var(--radius-tasto)',
         padding: '7px 9px',
         fontSize: 13,
         cursor: 'pointer',
@@ -454,7 +455,7 @@ export function FrecciaNavigazione({ direzione, ariaLabel, onClick }) {
 // grigio), titolo/frecce/giorni/celle-stati unici. Restano le
 // differenze funzionali: legenda e riepilogo solo
 // Generatore unico (childrenDopo), Chiudi bianco come
-// Annulla (radius 10, font 15 dalla classe popup-centrale-annulla),
+// Annulla (pillola, font 15 dalla classe popup-centrale-annulla),
 // frecce Salva DATA sopra nella riga titolo, mai laterali.
 // Swipe e click arrivano dai componenti genitori, qui c'è solo la
 // presentazione. Punto 4: la cella pronta (primo tocco, in

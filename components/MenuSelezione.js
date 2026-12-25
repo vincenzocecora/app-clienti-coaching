@@ -10,7 +10,7 @@ import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 // Più di 2 opzioni: sempre questo menu sul posto unico, ancorato
 // al campo/tasto, sopra tutto (PopupSulPosto), si chiude
 // scegliendo o toccando fuori. Liste lunghe scorrono dentro il
-// menu. Opzioni alte 32, angoli 10 scocca / 6 opzione, selezionata
+// menu. Opzioni alte 32, angoli 10 scocca / opzione pillola, selezionata
 // gradiente bordeaux con scritta bianca; solo colori di sistema.
 // Solo 2 opzioni (M/F): SceltaDue, due tasti affiancati uguali
 // in registrazione, entrambi bordeaux all'apertura e sfumatura
@@ -21,7 +21,7 @@ import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 export const STILE_MENU_SELEZIONE = { background: '#fff', border: '1px solid #D8D8D8', borderRadius: 10, padding: 8, boxSizing: 'border-box', boxShadow: '0 8px 24px rgba(0,0,0,.25)' };
 export const stileOpzioneMenuSelezione = (selezionata) => ({
   display: 'block', width: '100%', height: 32, minHeight: 32, padding: '0 8px',
-  border: selezionata ? '1px solid #4d0000' : '1px solid #D8D8D8', borderRadius: 6,
+  border: selezionata ? '1px solid #4d0000' : '1px solid #D8D8D8', borderRadius: 'var(--radius-tasto)',
   background: selezionata ? GRADIENTE_BORDEAUX : '#fff', color: selezionata ? '#fff' : '#000',
   fontSize: 12, fontWeight: 700, textAlign: 'left', cursor: 'pointer',
   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
@@ -109,7 +109,7 @@ export function SceltaDue({ valore, opzioni, onScegli, ariaLabel, stile, stileTa
             aria-pressed={selezionata}
             onClick={() => onScegli(o.valore)}
             style={{
-              height: 32, minHeight: 32, minWidth: 44, padding: '0 10px', borderRadius: 6,
+              height: 32, minHeight: 32, minWidth: 44, padding: '0 10px', borderRadius: 'var(--radius-tasto)',
               border: selezionata ? '1px solid #4d0000' : '1px solid #D8D8D8',
               background: selezionata ? 'var(--gradiente-argento)' : GRADIENTE_BORDEAUX,
               color: selezionata ? '#4d0000' : '#fff', fontSize: 13, fontWeight: 800, cursor: 'pointer',
