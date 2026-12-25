@@ -113,7 +113,7 @@ assert.ok(calcolatrice.includes('if (e.target === e.currentTarget) chiudiCalenda
 // o cambio mese ricominciano dal primo tocco.
 assert.ok(calcolatrice.includes('const [dataProntaCalendario, setDataProntaCalendario] = useState(null);'), 'stato primo tocco calendario macro');
 assert.ok(calcolatrice.includes('if (iso !== dataProntaCalendario) {\n      setDataCalendario(iso);\n      setDataProntaCalendario(iso);\n      return;\n    }'), 'primo tocco mostra dati senza selezionare');
-assert.ok(calcolatrice.includes('setDataSelezionata(iso);\n    chiudiCalendario();'), 'secondo tocco stessa data seleziona e chiude');
+assert.ok(calcolatrice.includes('cambiaGiorno(iso);\n    chiudiCalendario();'), 'secondo tocco stessa data seleziona MANUALE e chiude');
 assert.ok(!calcolatrice.includes('apriDataCalendario'), 'vecchia selezione immediata calendario macro eliminata');
 assert.ok(calcolatrice.includes('selezionata: iso === dataSelezionata') && calcolatrice.includes('pronta: iso === dataProntaCalendario'), 'giornata selezionata distinta da anteprima primo tocco');
 assert.ok(alimentazioneUi.includes("boxShadow: cella.pronta ? 'inset 0 0 0 2px #fff' : undefined"), 'cella pronta primo tocco visibile');

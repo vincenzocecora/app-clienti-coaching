@@ -2,6 +2,9 @@
 // eliminata come sezione, apertura MANUALE, generazione dopo
 // 500 ms, FIX in MANUALE e AUTOMATICO, restano in entrambe le direzioni, calendario unico,
 // totale giornata REPORT, tasti in basso approvati.
+// Regola Vincenzo 2026-12-25: ogni cambio giorno parte MANUALE,
+// anche tornando a oggi; nessun ricalcolo automatico della
+// giornata appena aperta.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { generaGiornata } from '../lib/generatore-giornata.js';
@@ -20,6 +23,20 @@ assert.ok(home.includes('GENERATORE<br />MACRO') && home.includes('CONSIGLI E<br
 assert.ok(cliente.includes("vistaUrl === 'calcolatrice' ? 'generatore'"), 'vecchio link -> Generatore unico');
 
 assert.ok(componente.includes("useState('manuale')"), 'apertura sempre MANUALE');
+assert.ok(componente.includes('const impostaManuale = () => {'), 'unico reset MANUALE');
+assert.ok(componente.includes("modalitaRef.current = 'manuale';\n    setModalita('manuale');\n    if (timerGenerazioneRef.current)"), 'reset MANUALE sincrono e timer automatico annullato');
+assert.ok(componente.includes('const cambiaGiorno = (nuovaData) => {\n    impostaManuale();\n    setDataSelezionata(nuovaData);\n  };'), 'cambio giorno: MANUALE prima della nuova data');
+assert.ok(!componente.includes('Cambio data in AUTOMATICO: stessa modalità'), 'vecchia regola cambio data in AUTOMATICO eliminata');
+assert.ok(!componente.includes('if (statoCaricato) programmaGenerazione();'), 'nessuna generazione automatica al cambio data');
+assert.ok(componente.includes('cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, giorni)))'), 'striscia giorni: cambio giorno MANUALE');
+assert.ok(componente.indexOf('impostaManuale();\n    setAnimazioneGiorni(true);') < componente.indexOf('cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, giorni)))'), 'striscia giorni: MANUALE prima dell’animazione, timer annullato');
+assert.ok(componente.includes('cambiaGiorno(iso);\n    chiudiCalendario();'), 'calendario/storico: cambio giorno MANUALE');
+assert.ok(componente.includes("cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, -7)))"), 'settimana precedente: cambio giorno MANUALE');
+assert.ok(componente.includes("cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, 7)))"), 'settimana successiva: cambio giorno MANUALE');
+assert.ok(componente.includes('cambiaGiorno(oggi); setMeseCalendario(oggi);'), 'Torna ad oggi: cambio giorno MANUALE');
+assert.equal((componente.match(/setDataSelezionata\(/g) || []).length, 2, 'data visualizzata cambia solo da cambiaGiorno o ripristino apertura MANUALE');
+assert.ok(componente.indexOf('impostaManuale();\n    try {') < componente.indexOf('setDataSelezionata(salvato.dataSelezionata)'), 'ripristino giornata: MANUALE prima della data salvata');
+assert.ok(componente.includes("cambiaModalita('manuale');\n    salvaGiorno(nuoviPasti, rigaSalvata);"), 'MOD giornata salvata resta MANUALE');
 assert.ok(componente.includes('RITARDO_AUTOSAVE_MS'), 'generazione/autosave 500 ms');
 assert.ok(!componente.includes('Genera giornata'), 'tasto Genera eliminato');
 assert.ok(!componente.includes('TRASFERISCI'), 'trasferimento eliminato');
