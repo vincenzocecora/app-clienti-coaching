@@ -555,7 +555,7 @@ export default function Cliente() {
           {formattaData(prossimo?.data) ? `Prossimo check: ${formattaData(prossimo.data)}${oraValida(prossimo.ora) ? ` ore ${prossimo.ora}` : ''}` : (primaScheda ? '' : 'Nessuna scheda ancora')}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
-          <div className="riquadro-home">
+          <div className="riquadro-home tendina-pillola-riquadro">
             <button type="button" aria-expanded={progAperto} onClick={() => setProgAperto(!progAperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
               <span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{progAperto ? '▾' : '▸'} Programmazioni</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><path d="M16 6h24l10 10v42H16z" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><path d="M40 6v10h10" fill="#F2F2F2" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><line x1="24" y1="28" x2="42" y2="28" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="38" x2="42" y2="38" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="48" x2="36" y2="48" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/></svg></span>
               <DidascaliaHome>
@@ -581,7 +581,7 @@ export default function Cliente() {
               Invio del peso corporeo, raccolta dello storico in ordine cronologico e grafico di andamento temporale.
             </DidascaliaHome>
           </button>
-          <div className="riquadro-home" style={{ padding: 14 }}>
+          <div className="riquadro-home tendina-pillola-riquadro" style={{ padding: 14 }}>
             <button type="button" aria-expanded={chatAperta} onClick={() => setChatAperta(!chatAperta)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
               <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{chatAperta ? '▾' : '▸'} Chat<span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="12" width="48" height="34" rx="12" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 46 L22 58 L36 46" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><circle cx="22" cy="29" r="4" fill="#4d0000"/><circle cx="32" cy="29" r="4" fill="#4d0000"/><circle cx="42" cy="29" r="4" fill="#4d0000"/></svg></span></div><DidascaliaHome colore="#555">Chat, promemoria e avvisi. I nuovi messaggi saranno mostrati anche a chat chiusa. Visualizzali aprendo e richiudendo la tendina per archiviarli.</DidascaliaHome>
             </button>

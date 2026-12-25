@@ -11,9 +11,9 @@ assert.ok(css.includes('button, .btn { font: inherit; cursor: pointer; border-ra
 assert.ok(!css.includes('.btn { background: var(--gradiente-bordeaux); color: #fff; border: none; border-radius:'), 'vecchio radius .btn eliminato, niente doppione');
 assert.ok(css.includes('.popup-centrale-annulla, .popup-centrale-conferma { flex: 1; min-width: 0; border-radius: var(--radius-tasto);'), 'pop-up centrali pillola');
 assert.ok(css.includes('border-radius:var(--radius-tasto)!important;background-image:var(--gradiente-argento)'), 'pillola argento ON/OFF/TARGET/DATA/ORA');
-assert.ok(css.includes('.card-cliente-coach { border-radius: var(--radius-tasto); }'), 'riga cliente chiusa pillola');
-assert.ok(css.includes('.card-cliente-coach[data-tendina-cliente-aperta] { border-radius: 8px; }'), 'riga cliente aperta card contenuto');
-assert.ok(css.includes('.home-trasparente .riquadro-home:has(.tendina-griglia.aperta){border-radius:18px}'), 'HOME aperta card contenuto, chiusa pillola');
+assert.ok(css.includes('.card-cliente-coach { --radius-tendina-chiusa: 21px; --radius-tendina-aperta: 8px; }'), 'riga cliente chiusa pillola');
+assert.ok(css.includes('.card-cliente-coach[data-tendina-cliente-aperta] { border-radius: var(--radius-tendina-aperta); }'), 'riga cliente aperta card contenuto');
+assert.ok(css.includes('.home-trasparente .riquadro-home.tendina-pillola-riquadro:has(.tendina-griglia.aperta){border-radius:var(--radius-tendina-aperta)}'), 'HOME aperta card contenuto, chiusa pillola');
 
 // Definizioni uniche condivise: ON/OFF, azioni, aggiungi, opzioni.
 for (const [file, atteso] of [

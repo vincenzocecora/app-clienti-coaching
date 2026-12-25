@@ -148,8 +148,8 @@ assert.ok(css.includes('.testo-tasto-alimentazione{color:#000!important}'), 'scr
 assert.ok(!componente.includes('logo-tasto-alimentazione') && !css.includes('logo-tasto-alimentazione'), 'nessun logo sopra i tre tasti Alimentazione');
 assert.ok(css.includes('button.tasto-alimentazione{background-image:var(--gradiente-argento);color:#000!important'), 'testo tasti Alimentazione nero da regola unica');
 assert.ok(componente.includes("onApri('consigli')"), 'tasto Consigli e Database apre la sezione unica');
-assert.ok(css.includes('.riquadro-alimentazione{position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;'), 'Alimentazione sfondo radiale come gli altri bordeaux');
-assert.ok(css.includes('.home-trasparente .riquadro-home:first-child{position:relative;background:var(--gradiente-bordeaux);'), 'Programmazioni sfondo radiale come gli altri bordeaux');
+assert.ok(css.includes('.riquadro-alimentazione{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px;position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;'), 'Alimentazione sfondo radiale come gli altri bordeaux');
+assert.ok(css.includes('.home-trasparente .riquadro-home:first-child{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px;position:relative;background:var(--gradiente-bordeaux);'), 'Programmazioni sfondo radiale come gli altri bordeaux');
 assert.ok(css.includes('.home-trasparente::before{') && css.includes('background-image: var(--gradiente-bordeaux-verticale)!important'), 'sfondo pagina HOME solo basso scuro verso alto barra');
 assert.ok(home.includes('className="home-trasparente"') && !home.includes("overflowY: 'auto', background: 'radial-gradient"), 'vecchio radiale sfondo pagina HOME eliminato');
 assert.ok(css.includes('.riquadro-home:first-child::before,.home-trasparente .riquadro-home.riquadro-alimentazione::before') && css.includes('background-image: var(--gradiente-testo)!important') && css.includes('mask-composite:exclude!important'), 'bordi Programmazioni e Alimentazione grigio lati bianco centro');
