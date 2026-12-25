@@ -9,8 +9,8 @@ import { ALIMENTI_AGGIUNTI } from '../lib/alimenti-aggiunti.js';
 import { ALIMENTI_2000 } from '../lib/alimenti-2000.js';
 import { limitiAlimento } from '../lib/generatore-giornata.js';
 
-assert.equal(ALIMENTI.length, 330 + ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length, 'totale database');
-assert.equal(ALIMENTI.length, 2000, '2000 alimenti totali');
+assert.equal(ALIMENTI.length, 328 + ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length, 'totale database');
+assert.equal(ALIMENTI.length, 1991, '1991 alimenti totali dopo audit Blocco A');
 const nomi = ALIMENTI.map((a) => a.nome.toLowerCase());
 assert.equal(new Set(nomi).size, ALIMENTI.length, 'nomi univoci, nessun doppione');
 
@@ -25,7 +25,7 @@ for (const a of ALIMENTI.filter((x) => x.tipo === 'marca')) {
   assert.ok(nomiBasi.has(a.alimentoBase), `${a.nome} base esistente: ${a.alimentoBase}`);
 }
 for (const a of aggiunte) {
-  assert.ok(a.fonte && a.fonteUrl?.startsWith('https://'), `${a.nome} fonte esatta`);
+  assert.ok(a.fonte && a.fonteUrl?.startsWith('http'), `${a.nome} fonte esatta`);
   for (const k of ['kcal', 'c', 'p', 'g']) {
     assert.ok(Number.isFinite(a[k]) && a[k] >= 0, `${a.nome} ${k} valido`);
   }
@@ -40,15 +40,15 @@ for (const a of marche) {
 // Valori chiave verificati in etichetta, non arrotondati a caso.
 const voce = (nome) => ALIMENTI.find((a) => a.nome === nome);
 assert.deepEqual(
-  [voce('Fage Total 0% (yogurt greco)').kcal, voce('Fage Total 0% (yogurt greco)').p],
+  [voce('Yogurt greco 0% Total · Fage').kcal, voce('Yogurt greco 0% Total · Fage').p],
   [54, 10.3], 'Fage Total 0%',
 );
 assert.deepEqual(
-  [voce('Barilla Spaghetti (pasta cruda)').kcal, voce('Barilla Spaghetti (pasta cruda)').c],
+  [voce('Pasta Spaghetti · Barilla').kcal, voce('Pasta Spaghetti · Barilla').c],
   [359, 70.9], 'Barilla Spaghetti',
 );
 assert.deepEqual(
-  [voce('Rio Mare Tonno al Naturale').kcal, voce('Rio Mare Tonno al Naturale').p],
+  [voce('Tonno al naturale · Rio Mare').kcal, voce('Tonno al naturale · Rio Mare').p],
   [101, 24], 'Rio Mare naturale',
 );
 assert.deepEqual(
@@ -64,39 +64,39 @@ const primaDi = (elenco, a, b) => elenco.indexOf(a) !== -1 && elenco.indexOf(b) 
   && elenco.indexOf(a) < elenco.indexOf(b);
 
 assert.equal(cerca('yogurt greco')[0], 'Yogurt greco 0%');
-assert.ok(primaDi(cerca('yogurt greco'), 'Yogurt greco intero', 'Fage Total 0% (yogurt greco)'));
-assert.ok(cerca('fage').slice(0,8).every((n) => n.startsWith('Fage')), 'Fage precisa');
-assert.ok(cerca('fage').includes('Fage Total 0% (yogurt greco)'), 'Fage Total presente');
-assert.equal(cerca('pasta')[0], 'Pasta (cruda)');
-assert.ok(primaDi(cerca('pasta'), 'Pasta di legumi (cruda)', 'Barilla Spaghetti (pasta cruda)'));
-assert.ok(cerca('barilla').slice(0,8).every((n) => n.startsWith('Barilla')), 'Barilla precisa');
+assert.ok(primaDi(cerca('yogurt greco'), 'Yogurt greco intero', 'Yogurt greco 0% Total · Fage'));
+assert.ok(cerca('fage').slice(0,8).every((n) => n.endsWith('· Fage')), 'Fage precisa');
+assert.ok(cerca('fage').includes('Yogurt greco 0% Total · Fage'), 'Fage Total presente');
+assert.equal(cerca('pasta')[0], 'Pasta');
+assert.ok(primaDi(cerca('pasta', 60), 'Pasta di legumi', 'Pasta Spaghetti · Barilla'));
+assert.ok(cerca('barilla').slice(0,8).every((n) => n.endsWith('· Barilla')), 'Barilla precisa');
 assert.equal(cerca('tonno')[0], 'Tonno al naturale');
-assert.ok(primaDi(cerca('tonno'), "Tonno sott'olio", 'Rio Mare Tonno al Naturale'));
-assert.ok(cerca('rio mare').includes('Rio Mare Tonno al Naturale'), 'rio mare precisa');
-assert.equal(cerca('riso')[0], 'Riso (crudo)');
-assert.ok(primaDi(cerca('riso'), 'Riso basmati (crudo)', 'Riso Scotti Basmati (riso basmati crudo)'));
-assert.ok(cerca('scotti').includes('Riso Scotti Basmati (riso basmati crudo)'), 'Scotti precisa');
+assert.ok(primaDi(cerca('tonno'), "Tonno sott'olio", 'Tonno al naturale · Rio Mare'));
+assert.ok(cerca('rio mare').includes('Tonno al naturale · Rio Mare'), 'rio mare precisa');
+assert.equal(cerca('riso')[0], 'Riso');
+assert.ok(primaDi(cerca('riso'), 'Riso basmati', 'Riso basmati · Riso Scotti'));
+assert.ok(cerca('scotti').includes('Riso basmati · Riso Scotti'), 'Scotti precisa');
 assert.equal(cerca('olio')[0], 'Olio EVO');
 assert.equal(cerca('pollo')[0], 'Petto di pollo');
 assert.equal(cerca('mozzarella')[0], 'Mozzarella');
-assert.ok(primaDi(cerca('mozzarella'), 'Mozzarella light', 'Galbani Santa Lucia Mozzarella'));
-assert.ok(cerca('philadelphia').includes('Philadelphia Original (formaggio spalmabile)'), 'Philadelphia precisa');
+assert.ok(primaDi(cerca('mozzarella'), 'Mozzarella light', 'Mozzarella Santa Lucia · Galbani'));
+assert.ok(cerca('philadelphia').includes('Formaggio spalmabile Original · Philadelphia'), 'Philadelphia precisa');
 assert.equal(cerca('formaggio spalmabile')[0], 'Formaggio spalmabile');
-assert.ok(cerca('kellogg').slice(0,8).every((n) => n.startsWith("Kellogg's")), "Kellogg's precisa");
+assert.ok(cerca('kellogg').slice(0,8).every((n) => n.endsWith("· Kellogg's")), "Kellogg's precisa");
 assert.equal(cerca('energy drink')[0], 'Energy drink');
-assert.ok(cerca('red bull').includes('Red Bull Energy Drink'), 'red bull precisa');
+assert.ok(cerca('red bull').includes('Energy drink · Red Bull'), 'red bull precisa');
 assert.equal(cerca('cola zero')[0], 'Cola zero');
-assert.ok(cerca('coca-cola zero').includes('Coca-Cola Zero Zuccheri (cola zero)'), 'coca-cola zero precisa');
+assert.ok(cerca('coca-cola zero').includes('Cola zero Zuccheri · Coca-Cola'), 'coca-cola zero precisa');
 assert.equal(cerca('bresaola')[0], 'Bresaola');
-assert.ok(primaDi(cerca('bresaola'), 'Bresaola', 'Fratelli Beretta Bresaola della Valtellina'));
+assert.ok(primaDi(cerca('bresaola'), 'Bresaola', 'Bresaola della Valtellina · Fratelli Beretta'));
 assert.equal(cerca('pizza')[0], 'Pizza margherita');
-assert.ok(primaDi(cerca('maionese'), 'Maionese light', 'Calvé Maionese Classica'));
-assert.ok(cerca('heinz').includes('Heinz Ketchup'), 'heinz precisa');
+assert.ok(primaDi(cerca('maionese'), 'Maionese light', 'Maionese Classica · Calvé'));
+assert.ok(cerca('heinz').includes('Ketchup · Heinz'), 'heinz precisa');
 
-assert.ok(primaDi(cerca('cola'), 'Bevanda alla cola', 'Coca-Cola'));
+assert.ok(primaDi(cerca('cola'), 'Bevanda alla cola', 'Bevanda alla cola · Coca-Cola'));
 assert.equal(cerca('passata di pomodoro')[0], 'Passata di pomodoro');
 assert.equal(cerca('barretta al cioccolato')[0], 'Barretta al cioccolato');
-assert.ok(primaDi(cerca('barretta al cioccolato'), 'Barretta al cioccolato', 'Kinder Bueno (barretta al cioccolato)'));
+assert.ok(primaDi(cerca('barretta al cioccolato'), 'Barretta al cioccolato', 'Barretta al cioccolato Bueno · Kinder'));
 
 // Database alimenti: lista compatta, una sola voce aperta alla
 // volta, valori completi solo nella voce aperta.

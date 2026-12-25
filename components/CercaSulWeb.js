@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { extraDaOpenFoodFacts } from '../lib/nutrienti';
-import { ordinaRisultatiWeb } from '../lib/ricerca-web';
+import { alimentoDaOpenFoodFacts, ordinaRisultatiWeb } from '../lib/ricerca-web';
+import { NOMI_ALIMENTI_BASE } from '../lib/alimenti';
 import ConfermaAlimentoWeb from './ConfermaAlimentoWeb';
 import { CaricamentoRicerca } from './Caricamento';
-import { formattaNumeroEsatto, numeroWeb } from '../lib/numeri-non-negativi';
+import { formattaNumeroEsatto } from '../lib/numeri-non-negativi';
 import { BORDO, GRIGIO_FONDO, GRIGIO_SCURO, PannelloEsterno, SuggerimentoAlimento } from './alimentazione-ui';
 
 const mostra = (v) => formattaNumeroEsatto(v);
@@ -27,38 +27,15 @@ export default function CercaSulWeb({ ricerca, onUsa }) {
     try {
       // Più candidati del necessario: l'ordinamento locale porta davanti
       // alimenti semplici/naturali/generici e lascia dopo marca/elaborati.
-      const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=50&fields=product_name,product_name_it,generic_name,generic_name_it,brands,categories_tags,nutriments`;
+      const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=50&fields=code,product_name,product_name_it,generic_name,generic_name_it,brands,categories_tags,nutriments`;
       const risposta = await fetch(url);
       if (!risposta.ok) throw new Error('ricerca non riuscita');
       const dati = await risposta.json();
       const candidati = (dati.products || []).map((prodotto) => {
-        const nomeBase = (prodotto.product_name_it || prodotto.product_name || '').trim();
-        const nomeGenerico = (prodotto.generic_name_it || prodotto.generic_name || '').trim();
-        const marca = (prodotto.brands || '').split(',')[0].trim();
-        const nutrimenti = prodotto.nutriments || {};
-        const kcalWeb = numeroWeb(nutrimenti['energy-kcal_100g']);
-        const c = numeroWeb(nutrimenti.carbohydrates_100g);
-        const p = numeroWeb(nutrimenti.proteins_100g);
-        const g = numeroWeb(nutrimenti.fat_100g);
-        const extra = extraDaOpenFoodFacts(nutrimenti);
-        if (!nomeBase || (kcalWeb === null && c === null && p === null && g === null && !Object.keys(extra).length)) return null;
-        const nome = marca && !nomeBase.toLowerCase().includes(marca.toLowerCase())
-          ? `${nomeBase} (${marca})`
-          : nomeBase;
-        return {
-          nome,
-          nomeBase,
-          nomeGenerico,
-          marca,
-          categorie: prodotto.categories_tags || [],
-          // Nessun valore web viene ricalcolato o reso modificabile. Gli
-          // assenti restano null e potranno essere aggiunti a mano.
-          kcal: kcalWeb === null ? null : Math.round(kcalWeb),
-          c,
-          p,
-          g,
-          ...extra,
-        };
+        const alimento = alimentoDaOpenFoodFacts(prodotto, { origine: 'web', basi: NOMI_ALIMENTI_BASE });
+        if (!alimento.nomeBase || !alimento.fonteUrl
+          || (alimento.kcal === null && alimento.c === null && alimento.p === null && alimento.g === null)) return null;
+        return alimento;
       }).filter(Boolean);
 
       const visti = new Set();

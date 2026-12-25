@@ -28,7 +28,7 @@ assert.equal(negativa.pasti[0].alimenti[0].grammi, 0);
 assert.deepEqual(negativa.totali, { kcal: 0, c: 0, p: 0, g: 0 });
 assert.deepEqual(calcolaTotaliAlimenti([{ kcal: -100, c: -1, p: 20, g: 2, grammi: 100 }]), { kcal: 0, c: 0, p: 20, g: 2 });
 const creato = creaAlimentoPersonalizzato({ nome: 'X', c: -10, p: 20, g: -2 });
-assert.equal(creato.c, 0); assert.equal(creato.g, 0); assert.ok(creato.kcal >= 0);
+assert.equal(creato.alimento, null); assert.ok(creato.errori.length, 'negativi rifiutati in creazione');
 const report = calcolaReport([{ nome: 'X', kcal: -100, c: -10, p: 20, g: 2, grammi: -50 }]);
 assert.equal(report.kcal, 0); assert.equal(report.alimenti, 0);
 console.log('test-giornate-condivise-negativi ok');

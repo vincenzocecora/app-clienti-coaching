@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { extraDaOpenFoodFacts } from '../lib/nutrienti';
-import { numeroWeb } from '../lib/numeri-non-negativi';
+import { alimentoDaOpenFoodFacts } from '../lib/ricerca-web';
+import { NOMI_ALIMENTI_BASE } from '../lib/alimenti';
 import ConfermaAlimentoWeb from './ConfermaAlimentoWeb';
 import { CaricamentoRicerca } from './Caricamento';
 import { GRIGIO_SCURO, PannelloEsterno } from './alimentazione-ui';
@@ -72,37 +72,20 @@ export default function CodiceABarre({ onUsa, aperto, setAperto }) {
     fermaScanner();
     setCaricamento(true); setErrore(''); setScelto(null);
     try {
-      const risposta = await fetch(`https://world.openfoodfacts.org/api/v2/product/${pulito}.json?fields=product_name,product_name_it,generic_name,generic_name_it,brands,categories_tags,nutriments`);
+      const risposta = await fetch(`https://world.openfoodfacts.org/api/v2/product/${pulito}.json?fields=code,product_name,product_name_it,generic_name,generic_name_it,brands,categories_tags,nutriments`);
       if (!risposta.ok) throw new Error('non trovato');
       const dati = await risposta.json();
       const prodotto = dati.product || {};
-      const nomeBase = (prodotto.product_name_it || prodotto.product_name || '').trim();
-      const nomeGenerico = (prodotto.generic_name_it || prodotto.generic_name || '').trim();
-      const marca = (prodotto.brands || '').split(',')[0].trim();
-      const n = prodotto.nutriments || {};
-      const kcalWeb = numeroWeb(n['energy-kcal_100g']);
-      const c = numeroWeb(n.carbohydrates_100g); const p = numeroWeb(n.proteins_100g); const g = numeroWeb(n.fat_100g);
-      const extra = extraDaOpenFoodFacts(n);
+      const alimento = alimentoDaOpenFoodFacts(prodotto, { codice: pulito, origine: 'barcode', basi: NOMI_ALIMENTI_BASE });
       if (!apertoRef.current) return;
-      if (!nomeBase || (kcalWeb === null && c === null && p === null && g === null && !Object.keys(extra).length)) {
+      if (!alimento.nomeBase
+        || (alimento.kcal === null && alimento.c === null && alimento.p === null && alimento.g === null)) {
         setErrore('Prodotto non trovato o senza valori. Riclicca l’icona per riprovare, oppure usa Cerca sul web o Crea alimento.');
         return;
       }
-      const nome = marca && !nomeBase.toLowerCase().includes(marca.toLowerCase()) ? `${nomeBase} (${marca})` : nomeBase;
       // Valori web in sola lettura; gli assenti restano null e la conferma
       // consente di aggiungere manualmente solo quelli.
-      setScelto({
-        nome,
-        nomeBase,
-        nomeGenerico,
-        marca,
-        categorie: prodotto.categories_tags || [],
-        kcal: kcalWeb === null ? null : Math.round(kcalWeb),
-        c,
-        p,
-        g,
-        ...extra,
-      });
+      setScelto(alimento);
     } catch (e) {
       if (apertoRef.current) setErrore('Prodotto non trovato. Riclicca l’icona per riprovare, oppure usa Cerca sul web o Crea alimento.');
     } finally { setCaricamento(false); }

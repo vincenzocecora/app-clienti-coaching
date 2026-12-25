@@ -130,7 +130,7 @@ assert.ok(!bloccoCalendarioCalcolatrice.includes('barra-bordeaux-scroll') && !bl
 // Calcolatrice immediata e campo data editor (sotto).
 assert.ok(giornate.includes('const [dataPronta, setDataPronta] = useState(null);'), 'stato primo tocco salva diario su data');
 assert.ok(giornate.includes('if (data !== dataPronta) { setDataPronta(data); return; }'), 'primo tocco salva diario prepara senza salvare');
-assert.ok(giornate.includes('onChiudi();\n          onSalvaDiario(giornata, data);'), 'secondo tocco stesso giorno salva diario e chiude');
+assert.ok(giornate.includes('try { onSalvaDiario(giornata, data); } finally { onChiudi(); }'), 'secondo tocco stesso giorno salva diario e chiude affidabile');
 assert.ok(giornate.includes('pronta: data === dataPronta'), 'giorno pronto salva diario distinto');
 assert.ok(giornate.includes('Altri dati segnati nel diario di questa data saranno sovrascritti. Tocca di nuovo lo stesso giorno per salvare.'), 'avviso sovrascrittura visibile nel calendario salva diario');
 assert.ok(!giornate.includes('setConferma(data)'), 'vecchio pop-up centrale dopo calendario salva diario eliminato');

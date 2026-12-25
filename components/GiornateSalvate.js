@@ -11,7 +11,7 @@ import {
   nomePastoMostrato,
   normalizzaGiornataSalvata,
 } from '../lib/giornate-salvate';
-import { formattaData, formattaMeseAnno, giorniNelMese, isoDaData } from '../lib/date-orari';
+import { formattaData, formattaMeseAnno, giorniNelMese, isoDaData, meseDaDataIso } from '../lib/date-orari';
 import { useSwipeMese } from '../lib/swipe-mese-calendario';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import {
@@ -57,8 +57,10 @@ function isoOggi() {
 // di sovrascrittura nel calendario, il secondo tocco sullo stesso
 // giorno salva; un altro giorno o il cambio mese ricominciano dal
 // primo tocco. Niente pop-up centrale dopo il calendario.
-export function PopupSalvaDiario({ giornata, onChiudi, onSalvaDiario }) {
-  const [mese, setMese] = useState(() => new Date());
+export function PopupSalvaDiario({ giornata, onChiudi, onSalvaDiario, dataIniziale }) {
+  // Apre sul mese visualizzato nel Generatore (dataIniziale): salvare
+  // sulla stessa data è il percorso normale, non un'eccezione.
+  const [mese, setMese] = useState(() => meseDaDataIso(dataIniziale));
   const [dataPronta, setDataPronta] = useState(null);
   const [slideMese, setSlideMese] = useState(0);
   const cambiaMese = (delta) => {
@@ -78,15 +80,15 @@ export function PopupSalvaDiario({ giornata, onChiudi, onSalvaDiario }) {
       return {
         chiave: data,
         giorno,
-        selezionata: data === isoOggi(),
+        selezionata: data === (dataIniziale || isoOggi()),
         pronta: data === dataPronta,
         oggi: data === isoOggi(),
         ariaLabel: `${formattaData(data)}${data === dataPronta ? ', tocca di nuovo per salvare nel diario' : ', tocca per preparare il salvataggio nel diario'}`,
         onClick: () => {
           if (swipeMese.clickBloccato()) return;
           if (data !== dataPronta) { setDataPronta(data); return; }
-          onChiudi();
-          onSalvaDiario(giornata, data);
+          // Chiusura affidabile: salva, poi chiudi sempre una volta.
+          try { onSalvaDiario(giornata, data); } finally { onChiudi(); }
         },
       };
     }),
@@ -128,7 +130,7 @@ function TastoSalvaData({ onClick }) {
   );
 }
 
-export default function GiornateSalvate({ giornate, risolviAlimento, onModifica, onElimina, onRinomina, onSalvaDiario, style }) {
+export default function GiornateSalvate({ giornate, risolviAlimento, onModifica, onElimina, onRinomina, onSalvaDiario, dataSelezionata, style }) {
   // Tendina sempre chiusa a ogni ingresso nella sezione: lo stato
   // nasce chiuso a ogni montaggio e non viene persistito.
   const [aperte, setAperte] = useState(false);
@@ -190,6 +192,7 @@ export default function GiornateSalvate({ giornate, risolviAlimento, onModifica,
       {diario && (
         <PopupSalvaDiario
           giornata={diario}
+          dataIniziale={dataSelezionata}
           onChiudi={() => setDiario(null)}
           onSalvaDiario={onSalvaDiario}
         />

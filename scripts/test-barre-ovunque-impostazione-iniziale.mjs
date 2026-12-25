@@ -13,7 +13,7 @@ const css = leggi('app/globals.css');
 
 // Regola barre + calendario/promemoria + TOTALE: tre sticky.
 assert.equal((css.match(/position: ?sticky/g) || []).length, 3, 'sticky solo regola barre + calendario/promemoria + TOTALE GIORNATA');
-assert.ok(css.includes('.totale-giornata-fisso { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px) + 62px); z-index: 55; }'), 'TOTALE GIORNATA ancorato sotto la barra, tastiera inclusa');
+assert.ok(css.includes('.totale-giornata-fisso { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px) + 54px); z-index: 55; }'), 'TOTALE GIORNATA ancorato sotto la barra, tastiera inclusa');
 assert.ok(css.includes('[data-barra-superiore="1"] { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px)); z-index: 60; }'), 'barre ancorate alla barra di stato, tastiera inclusa');
 assert.ok(css.includes('.tendina-barra-coach-fissa{position:sticky;top:calc(env(safe-area-inset-top) + 50px + var(--spostamento-barre-tastiera, 0px));z-index:55;'), 'calendario/promemoria sotto la barra COACH ancorata');
 assert.ok(css.includes('.tendina-barra-coach-contenuto{max-height:calc(100dvh - env(safe-area-inset-top) - 50px);overflow-y:auto;'), 'scorrimento interno riquadro fissato');

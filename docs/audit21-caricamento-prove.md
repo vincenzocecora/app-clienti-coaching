@@ -1,6 +1,6 @@
 # Audit21 — manifest caricamento sicuro e prove (non pubblicato)
 
-Stato: caricamenti a blocchi sicuri autorizzati da Vincenzo il 25 dicembre 2026. SQL cicli applicata sul database vivo; blocco C pubblicato PR #711, blocco B in pubblicazione, poi A e D punto 9, quindi STOP per prova telefono prima di 15/21/E. Nessun dato reale, nessuna notifica reale, nessun login autenticato. Checkpoint resta PR #710 unico attivo.
+Stato: caricamenti a blocchi sicuri autorizzati da Vincenzo il 25 dicembre 2026. SQL cicli applicata sul database vivo; blocco C pubblicato PR #711, blocchi C/B pubblicati PR #711/#712, blocco A in pubblicazione, poi D punto 9, quindi STOP per prova telefono prima di 15/21/E. Nessun dato reale, nessuna notifica reale, nessun login autenticato. Checkpoint resta PR #710 unico attivo.
 
 ## Regola di caricamento
 
