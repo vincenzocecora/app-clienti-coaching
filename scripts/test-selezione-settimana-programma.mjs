@@ -18,8 +18,8 @@ for (const [nome, sorgente] of [['cliente', cliente], ['editor', editor]]) {
   assert.ok(sorgente.includes("import SelezioneSettimana from './SelezioneSettimana';"), `${nome}: componente condiviso`);
   assert.ok(sorgente.includes('<div className="riga-programma-settimana">'), `${nome}: stessa riga`);
   assert.ok(
-    sorgente.includes('<SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />'),
-    `${nome}: barra collegata alle settimane del programma`,
+    sorgente.includes('<SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimanaVista} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane(selezioniConSettimanaProgramma(settimane, pr, pi, settimana, numeroSettimane))} />'),
+    `${nome}: barra collegata alla lettera del programma, selezione limitata alle settimane esistenti`,
   );
   assert.ok(!sorgente.includes('aria-label={`Settimana Programma ${pr.nome}`}'), `${nome}: vecchia tendina eliminata`);
   assert.ok(!sorgente.includes('>Settimana {n + 1}</option>'), `${nome}: niente dicitura Settimana n visibile`);

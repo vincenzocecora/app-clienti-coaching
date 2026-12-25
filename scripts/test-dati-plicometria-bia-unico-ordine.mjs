@@ -70,7 +70,7 @@ assert.ok(dati.includes('visualizzazioneCliente ? BIA_CAMPI_CLIENTE : BIA_CAMPI'
 const paginaCliente = leggi('app/cliente/scheda/[id]/page.js');
 const paginaCoach = leggi('app/coach/scheda/[id]/page.js');
 assert.ok(paginaCliente.includes('senzaIntestazione visualizzazioneCliente'));
-assert.ok(paginaCoach.includes('<SchedaView dati={dati} senzaIntestazione visualizzazioneCliente />'), 'anteprima cliente editor come visione cliente vera: BMR ultimo');
+assert.ok(paginaCoach.includes('<SchedaView dati={dati} senzaIntestazione visualizzazioneCliente settimaneSelezionate={settimaneSelezionate} onSettimaneSelezionateChange={setSettimaneSelezionate} />'), 'anteprima cliente editor come visione cliente vera: BMR ultimo, stessa settimana di editor/PDF');
 assert.ok(editor.includes('BIA_CAMPI.map'), 'editor invariato: ordine BIA originale');
 assert.ok(vista.includes('conRange={false} dataRiferimentoEta={d.dataScheda}'));
 assert.ok(vista.includes('macroConGrammi'));

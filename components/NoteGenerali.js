@@ -5,6 +5,7 @@ import TastoX from './TastoX';
 import { ConfermaEliminaCentrale } from './ConfermaEliminazione';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { formattaDataOra } from '../lib/date-orari';
+import { settimanaVistaDaAssoluta } from '../lib/scheda';
 function RotellaFame({ valore, onChange }) {
   const ref = useRef(null);
   useEffect(() => { if (ref.current) ref.current.scrollTop = (valore - 1) * 24; }, []);
@@ -20,7 +21,7 @@ function RotellaFame({ valore, onChange }) {
     </span>
   );
 }
-export default function NoteGenerali({ note, settimana, onInvia, onElimina, titolo, conFame, compatta, coachInAlto, recentiInAlto }) {
+export default function NoteGenerali({ note, settimana, senzaProssimoCheck, onInvia, onElimina, titolo, conFame, compatta, coachInAlto, recentiInAlto }) {
   const [aperto, setAperto] = useState(false);
   const [testo, setTesto] = useState('');
   const [fame, setFame] = useState(5);
@@ -37,9 +38,14 @@ export default function NoteGenerali({ note, settimana, onInvia, onElimina, tito
       : elenco;
   const noteCoach = coachInAlto ? ordinate.filter(({ n }) => n?.autore === 'coach') : [];
   const noteTendina = coachInAlto ? ordinate.filter(({ n }) => n?.autore !== 'coach') : ordinate;
+  // Senza prossimo check la nota si salva con la settimana
+  // assoluta (cicli separati: 7 = Settimana 1 del secondo ciclo)
+  // ma l'etichetta resta sett1-sett6 come il selettore; con check
+  // la settimana è quella vera anche oltre la 6.
+  const etichettaSettimana = (valore) => `sett${settimanaVistaDaAssoluta(valore, senzaProssimoCheck)}`;
   const rigaNota = ({ n, i }) => (
     <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 6 }}>
-      <strong style={{ color: '#4d0000', whiteSpace: 'nowrap' }}>{coachInAlto && n?.autore === 'coach' ? 'Coach' : `sett${n.settimana}${conFame && formattaDataOra(n?.dataOra) ? ` · ${formattaDataOra(n.dataOra)}` : ''}`}</strong>
+      <strong style={{ color: '#4d0000', whiteSpace: 'nowrap' }}>{coachInAlto && n?.autore === 'coach' ? 'Coach' : `${etichettaSettimana(n.settimana)}${conFame && formattaDataOra(n?.dataOra) ? ` · ${formattaDataOra(n.dataOra)}` : ''}`}</strong>
       <span style={{ color: '#000', whiteSpace: 'pre-wrap', flex: 1 }}>{n.testo}</span>
       {onElimina && <TastoX variante={compatta ? 'compatta' : 'riga'} aria-label="Elimina nota" onClick={() => setNotaDaEliminare(i)} style={compatta ? { flex: '0 0 auto' } : { padding: 0, width: 16, height: 16, flex: '0 0 auto' }} />}
     </div>

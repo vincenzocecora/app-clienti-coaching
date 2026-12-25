@@ -20,7 +20,7 @@ assert.ok(
   pagina.includes("id=\"anteprima-cliente-editor\" className={anteprimaClienteVisibile ? undefined : 'anteprima-cliente-nascosta'}"),
   'contenuto mostrato/nascosto dal tasto',
 );
-assert.ok(pagina.includes('<SchedaView dati={dati} senzaIntestazione visualizzazioneCliente />'), 'anteprima cliente editor identica alla visione cliente vera (BMR ultimo)');
+assert.ok(pagina.includes('<SchedaView dati={dati} senzaIntestazione visualizzazioneCliente settimaneSelezionate={settimaneSelezionate} onSettimaneSelezionateChange={setSettimaneSelezionate} />'), 'anteprima cliente editor identica alla visione cliente vera (BMR ultimo), stessa settimana selezionata di editor e PDF');
 // Filigrana dal componente condiviso FiligranaLogo, stesso img e
 // stesso stile di prima dentro il componente.
 const filigrana = '<img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: \'fixed\', top: \'50%\', left: \'50%\', transform: \'translate(-50%, -50%)\', width: \'min(72vw, 420px)\', opacity: 0.09, pointerEvents: \'none\', zIndex: 0 }} />';

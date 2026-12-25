@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
 import { sessioneCorrente, esci } from '../../../../lib/auth';
 import { salvaCache, leggiCache, accoda } from '../../../../lib/offline';
-import { pulisciScheda, formattaData, ordinaSchedePerDataProgrammazione } from '../../../../lib/scheda';
+import { pulisciScheda, formattaData, ordinaSchedePerDataProgrammazione, esercizioConCaricoSettimana } from '../../../../lib/scheda';
 import { diarioCanonico, revisioneDiario, stessoValore } from '../../../../lib/diario-condiviso';
 import { adottaCopiaServer, propagazioneNecessaria } from '../../../../lib/revisioni-condivise';
 import { dataDaIso, oraValidaOvuota } from '../../../../lib/date-orari';
@@ -470,11 +470,13 @@ export default function SchedaCliente() {
     router.replace(modalitaCoach ? percorsoHomeClienteCoach(userId) : '/cliente');
   };
 
+  // settimana è assoluta (senza check: 7 = Settimana 1 del
+  // secondo ciclo): i cicli passati in settimane{} restano.
   const aggiornaKg = (pi, ei, nuovoKg, settimana = 1) => {
     const base = datiRef.current || dati;
     if (!base) return;
     const programmi = (base.programmi || []).map((pr, k) =>
-      k === pi ? { ...pr, esercizi: (pr.esercizi || []).map((e, j) => (j === ei ? { ...e, ...(settimana === 1 ? { kg: nuovoKg } : {}), settimane: { ...(e.settimane || {}), [settimana]: { ...(e.settimane?.[settimana] || {}), kg: nuovoKg } } } : e)) } : pr,
+      k === pi ? { ...pr, esercizi: (pr.esercizi || []).map((e, j) => (j === ei ? esercizioConCaricoSettimana(e, 'kg', nuovoKg, settimana) : e)) } : pr,
     );
     setDati({ ...base, programmi });
     setModificato(true);
@@ -486,7 +488,7 @@ export default function SchedaCliente() {
     const base = datiRef.current || dati;
     if (!base) return;
     const programmi = (base.programmi || []).map((pr, k) =>
-      k === pi ? { ...pr, esercizi: (pr.esercizi || []).map((e, j) => (j === ei ? { ...e, ...(settimana === 1 ? { repChiuse: nuoveRep } : {}), settimane: { ...(e.settimane || {}), [settimana]: { ...(e.settimane?.[settimana] || {}), repChiuse: nuoveRep } } } : e)) } : pr,
+      k === pi ? { ...pr, esercizi: (pr.esercizi || []).map((e, j) => (j === ei ? esercizioConCaricoSettimana(e, 'repChiuse', nuoveRep, settimana) : e)) } : pr,
     );
     setDati({ ...base, programmi });
     setModificato(true);

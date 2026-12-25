@@ -4,6 +4,7 @@ import {
   ATTREZZI_CARDIO, BIA_CAMPI, BIA_LABEL, BIA_UNITA, CIRCONFERENZE, CIRCONFERENZE_LABEL,
   INTEGRATORI, PEN_RES, PLICHE, PLICHE_LABEL, TECNICHE, TECNICHE_SPIEGAZIONE,
   TEMPI_CARDIO, VELOCITA, calcolaBMI, calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, massaMagraBIA, tecnicheSelezionate,
+  settimanaAssolutaDaSelezionata, settimanaProgrammaSelezionata, selezioniConSettimanaProgramma, valoreCaricoSettimana, esercizioConCaricoSettimana,
 } from '../lib/scheda';
 import { RigaMassaGrassaRange, RiquadroPlicometria, valoreDatiPulito } from './DatiScheda';
 import CampoMultiriga from './CampoMultiriga';
@@ -19,7 +20,7 @@ import TastoAggiungi from './TastoAggiungi';
 import TastoX from './TastoX';
 import StatoVuoto from './StatoVuoto';
 import { Z_POPUP_SUL_POSTO } from '../lib/popup-sul-posto';
-import { dataValidaOvuota, isoDaData, oraValida } from '../lib/date-orari';
+import { dataCivileRomaIso, dataValidaOvuota, oraValida } from '../lib/date-orari';
 import { direzioneSwipeMese, spostaDataMesi } from '../lib/swipe-mese-calendario';
 // Orario del prossimo check: stessi orari 07:00-21:00 ogni 30 minuti
 // del calendario COACH, definizione unica in lib/calendario-coach.
@@ -71,7 +72,7 @@ function CampoDataSwipe({ value, onChange, style }) {
         if (!delta) return;
         e.preventDefault();
         bloccaClickRef.current = Date.now() + 400;
-        const base = dataValidaOvuota(value) || isoDaData(new Date());
+        const base = dataValidaOvuota(value) || dataCivileRomaIso();
         onChange({ target: { value: spostaDataMesi(base, delta) } });
       }}
       onTouchCancel={() => { toccoRef.current = null; }}
@@ -84,9 +85,14 @@ function CampoDataSwipe({ value, onChange, style }) {
 // Nessun campo è obbligatorio (salvataggio parziale, Fase 0 punto 6).
 // `programmiCopiati` è il programma copiato da un'altra scheda (solo sezione 6),
 // mostrato come appunto: i tasti Copia/Incolla stanno a fondo pagina.
-export default function SchedaEditor({ dati, onChange, programmiCopiati, programmiPrecedenti, onEliminaProgrammazione, pesiCliente }) {
+export default function SchedaEditor({ dati, onChange, programmiCopiati, programmiPrecedenti, onEliminaProgrammazione, pesiCliente, settimaneSelezionate, onSettimaneSelezionateChange }) {
   const lettere = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const [settimane, setSettimane] = useState({});
+  const [settimaneInterne, setSettimaneInterne] = useState({});
+  // Selezione settimane per lettera programma, limitata alle
+  // settimane esistenti e condivisa con ANTEPRIMA CLIENTE/PDF
+  // quando la pagina coach la passa dall'esterno.
+  const settimane = settimaneSelezionate ?? settimaneInterne;
+  const setSettimane = onSettimaneSelezionateChange || setSettimaneInterne;
   const [precedenteAperto, setPrecedenteAperto] = useState(null);
   const [popUpPennello, setPopUpPennello] = useState(null);
   const [popUpInverti, setPopUpInverti] = useState(null);
@@ -118,7 +124,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
     if (timerPennelloRef.current) clearTimeout(timerPennelloRef.current);
     setPopUpPennello({ pi, ei, elemento: ev.currentTarget });
   };
-  const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
+  const calcolo = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
+  const { numeroSettimane, settimanaCorrente, settimanaAssolutaCorrente, senzaProssimoCheck } = calcolo;
   const set = (patch) => onChange({ ...dati, ...patch });
   const setSotto = (chiave, patch) => set({ [chiave]: { ...dati[chiave], ...patch } });
 
@@ -355,7 +362,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
         <div className="corpo">
           <textarea className="note-macro-editor" value={dati.noteMacro || ''} onChange={(e) => set({ noteMacro: e.target.value })} placeholder="Scrivi qui le note sui macro…" rows={3} style={{ width: '100%' }} />
           <div className="no-stampa">
-            <NoteGenerali compatta titolo="Feedback su macro e kcal" conFame recentiInAlto note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={(testo, settimana) => set({ feedbackMacro: [...(dati.feedbackMacro || []), { settimana, testo, dataOra: new Date().toISOString() }] })} onElimina={(i) => set({ feedbackMacro: (dati.feedbackMacro || []).filter((_, j) => j !== i) })} />
+            <NoteGenerali compatta titolo="Feedback su macro e kcal" conFame recentiInAlto note={dati.feedbackMacro} settimana={settimanaAssolutaCorrente} senzaProssimoCheck={senzaProssimoCheck} onInvia={(testo, settimana) => set({ feedbackMacro: [...(dati.feedbackMacro || []), { settimana, testo, dataOra: new Date().toISOString() }] })} onElimina={(i) => set({ feedbackMacro: (dati.feedbackMacro || []).filter((_, j) => j !== i) })} />
           </div>
           <TendinaAndamentoPeso pesi={pesiCliente} />
         </div>
@@ -413,13 +420,16 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           {programmiCopiati && (
             <p className="etichetta" style={{ marginTop: 0 }}>Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi) — a fondo pagina premi “Incolla” per metterlo in questa scheda. La copia resta su questo dispositivo.</p>
           )}
-          {(dati.programmi || []).map((pr, pi) => (
+          {(dati.programmi || []).map((pr, pi) => {
+            const settimanaVista = settimanaProgrammaSelezionata(settimane, pr, pi, numeroSettimane, settimanaCorrente);
+            const settimanaAssoluta = settimanaAssolutaDaSelezionata(settimanaVista, calcolo);
+            return (
             <div key={pi} style={{ marginBottom: 20 }}>
               {/* Separatore tra programmi h10: eccezione forte dichiarata, non il divisore h4. */}
               {pi > 0 && <div aria-hidden="true" style={{ height: 10, background: GRADIENTE_BORDEAUX, margin: '4px -11px 16px' }} />}
               <div className="riga-programma-settimana">
                 <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={(e) => { setAncoraInverti(e.currentTarget); setPopUpInverti(popUpInverti === pi ? null : pi); }} className="titolo-programma-lettera" aria-expanded={popUpInverti === pi} style={{ background: popUpInverti === pi ? '#fff' : 'transparent', color: '#4d0000', border: 'none', borderRadius: 8, boxShadow: popUpInverti === pi ? 'inset 0 0 0 1px #4d0000' : 'none', padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<PopupSulPosto contesto="coach" ancora={ancoraInverti} scarto={4} stile={{ ...STILE_MENU_SELEZIONE, display: 'flex', flexDirection: 'column', gap: 4 }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, minHeight: 32, padding: '0 8px', border: '1px solid #D8D8D8', borderRadius: 6, background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</PopupSulPosto>)}</span></h3>
-                <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />
+                <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimanaVista} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane(selezioniConSettimanaProgramma(settimane, pr, pi, settimana, numeroSettimane))} />
                 {dati.programmi.length > 1 && (
                   <TastoX variante="compatta" aria-label={`Elimina programma ${pr.nome}`} onClick={() => setProgrammaDaEliminare(pi)} style={{ marginLeft: 'auto', marginBottom: 9 }} />
                 )}
@@ -462,8 +472,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                       <td><CampoMultiriga scorrevole value={e.set || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { set: ev.target.value })} placeholder="•" /></td>
                       <td><CampoMultiriga scorrevole value={e.rep || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rep: ev.target.value })} placeholder="•" /></td>
                       <td><CampoMultiriga scorrevole value={e.rec || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, { rec: ev.target.value })} placeholder="•" /></td>
-                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || ''} onChange={(ev) => { const w = settimane[pi] || settimanaCorrente; aggiornaEsercizio(pi, ei, { ...(w === 1 ? { kg: ev.target.value } : {}), settimane: { ...(e.settimane || {}), [w]: { ...(e.settimane?.[w] || {}), kg: ev.target.value } } }); }} placeholder={suggerimentoCaricoSettimana(e, 'kg', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || SEGNO_CAMPO_DA_COMPILARE} /></td>
-                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || ''} onChange={(ev) => { const w = settimane[pi] || settimanaCorrente; aggiornaEsercizio(pi, ei, { ...(w === 1 ? { repChiuse: ev.target.value } : {}), settimane: { ...(e.settimane || {}), [w]: { ...(e.settimane?.[w] || {}), repChiuse: ev.target.value } } }); }} placeholder={suggerimentoCaricoSettimana(e, 'repChiuse', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Rep chiuse ${e.nome || ''}`} /></td>
+                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={valoreCaricoSettimana(e, 'kg', settimanaAssoluta) || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, esercizioConCaricoSettimana(e, 'kg', ev.target.value, settimanaAssoluta))} placeholder={suggerimentoCaricoSettimana(e, 'kg', settimanaAssoluta) || SEGNO_CAMPO_DA_COMPILARE} /></td>
+                      <td><CampoMultiriga scorrevole className="input-kg-rep" value={valoreCaricoSettimana(e, 'repChiuse', settimanaAssoluta) || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, esercizioConCaricoSettimana(e, 'repChiuse', ev.target.value, settimanaAssoluta))} placeholder={suggerimentoCaricoSettimana(e, 'repChiuse', settimanaAssoluta) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Rep chiuse ${e.nome || ''}`} /></td>
                       <td>
                         <MenuSelezione contesto="coach" valore={e.tecnica || ''} opzioneVuota opzioni={TECNICHE.map((t) => ({ valore: t, etichetta: t }))} onScegli={(v) => aggiornaEsercizio(pi, ei, { tecnica: v })} ariaLabel="Tecnica" larghezzaMenu={240} stile={{ width: '100%' }} />
                       </td>
@@ -480,8 +490,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                 <TastoAggiungi onClick={() => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: [...p.esercizi, { nome: '', set: '', rep: '', rec: '', kg: '', repChiuse: '', tecnica: '' }] } : p)) })}>+ Aggiungi esercizio</TastoAggiungi>
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                <div style={{ flex: 1, minWidth: 0 }}><NoteGenerali compatta titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={(testo, settimana) => { const nota = { settimana, testo, autore: 'coach' }; set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), nota] } : p)) }); }} onElimina={(i) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: (p.noteGenerali || []).filter((_, j) => j !== i) } : p)) })} /></div>
-                {(settimane[pi] || settimanaCorrente) === 1 && programmiPrecedentiPerTastoP(dati.programmi, pi, programmiPrecedenti).filter(({ programma }) => (programma.esercizi || []).length).map(({ lettera, programma: precedente }) => {
+                <div style={{ flex: 1, minWidth: 0 }}><NoteGenerali compatta titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali} settimana={settimanaAssoluta} senzaProssimoCheck={senzaProssimoCheck} onInvia={(testo, settimana) => { const nota = { settimana, testo, autore: 'coach' }; set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: [...(p.noteGenerali || []), nota] } : p)) }); }} onElimina={(i) => set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, noteGenerali: (p.noteGenerali || []).filter((_, j) => j !== i) } : p)) })} /></div>
+                {settimanaAssoluta === 1 && programmiPrecedentiPerTastoP(dati.programmi, pi, programmiPrecedenti).filter(({ programma }) => (programma.esercizi || []).length).map(({ lettera, programma: precedente }) => {
                   const vista = programmaPrecedenteUltimaSettimana(precedente);
                   const righe = Math.max(1, vista.esercizi.length);
                   const baseCarattere = righe <= 6 ? 12 : righe <= 8 ? 11 : righe <= 10 ? 10 : righe <= 13 ? 9 : 8;
@@ -516,7 +526,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                 })}
               </div>
             </div>
-          ))}
+            );
+          })}
           <TastoAggiungi onClick={() => {
             const prossimo = lettere[(dati.programmi || []).length] || `P${(dati.programmi || []).length + 1}`;
             set({ programmi: [...(dati.programmi || []), { nome: prossimo, esercizi: [] }] });

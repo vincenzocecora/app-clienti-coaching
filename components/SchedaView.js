@@ -3,6 +3,7 @@
 import {
   TECNICHE_SPIEGAZIONE,
   calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
+  settimanaAssolutaDaSelezionata, settimanaProgrammaSelezionata, selezioniConSettimanaProgramma, valoreCaricoSettimana,
 } from '../lib/scheda';
 import DatiSchedaCliente, { datiClienteVuoti } from './DatiScheda';
 import { oraValidaOvuota } from '../lib/date-orari';
@@ -27,11 +28,17 @@ import { TELEFONO_COACH, INSTAGRAM_COACH } from '../lib/contatti';
 // numerica non ha il trattino, e serve poter scrivere anche 140-120 o 10-8.
 // Con la prop opzionale sezioni (es. [1] o [2, 3]) mostra solo quelle
 // sezioni, con la stessa grafica; senza, mostra la scheda intera.
-export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, onKgChange, onRepChiuseChange, onNotaChange, onEliminaNota, onFeedbackMacro, onEliminaFeedbackMacro, sezioni, senzaIntestazione, visualizzazioneCliente = false }) {
-  const [settimane, setSettimane] = useState({});
+export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, onKgChange, onRepChiuseChange, onNotaChange, onEliminaNota, onFeedbackMacro, onEliminaFeedbackMacro, sezioni, senzaIntestazione, visualizzazioneCliente = false, settimaneSelezionate, onSettimaneSelezionateChange }) {
+  const [settimaneInterne, setSettimaneInterne] = useState({});
+  // Selezione settimane per lettera programma, limitata alle
+  // settimane esistenti; dall'editor coach arriva dall'esterno
+  // così editor, ANTEPRIMA CLIENTE e PDF mostrano la stessa.
+  const settimane = settimaneSelezionate ?? settimaneInterne;
+  const setSettimane = onSettimaneSelezionateChange || setSettimaneInterne;
   const [precedenteAperto, setPrecedenteAperto] = useState(null);
   const [undoAperto, setUndoAperto] = useState(null);
-  const { numeroSettimane, settimanaCorrente } = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
+  const calcolo = calcoloSettimane(dati.dataScheda, dati.prossimoCheck?.data);
+  const { numeroSettimane, settimanaCorrente, settimanaAssolutaCorrente, senzaProssimoCheck } = calcolo;
   const mostra = (n) => !sezioni || sezioni.includes(n);
   const tecniche = tecnicheSelezionate(dati);
   const integrazione = (dati.integrazione || []).filter((r) => r.selezionato);
@@ -166,7 +173,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
 
       {mostra(2) && (
         <div className="no-stampa">
-          <NoteGenerali titolo="Feedback su macro e kcal" conFame note={dati.feedbackMacro} settimana={settimanaCorrente} onInvia={onFeedbackMacro} onElimina={onEliminaFeedbackMacro} />
+          <NoteGenerali titolo="Feedback su macro e kcal" conFame note={dati.feedbackMacro} settimana={settimanaAssolutaCorrente} senzaProssimoCheck={senzaProssimoCheck} onInvia={onFeedbackMacro} onElimina={onEliminaFeedbackMacro} />
         </div>
       )}
       {mostra(2) && tastoUndo('M', 'macro', 'MACRO & INTEGRAZIONE DELLA PROGRAMMAZIONE PRECEDENTE.', contenutoMacroPrecedenti())}
@@ -204,6 +211,8 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
             {(dati.programmi || []).map((pr, pi) => {
               if ((pr.esercizi || []).length === 0) return null;
               const primoVisibile = (dati.programmi || []).findIndex((x) => (x.esercizi || []).length > 0);
+              const settimanaVista = settimanaProgrammaSelezionata(settimane, pr, pi, numeroSettimane, settimanaCorrente);
+              const settimanaAssoluta = settimanaAssolutaDaSelezionata(settimanaVista, calcolo);
               // Colonna Tecnica allungata in base ai caratteri: testo sempre completo.
               const tecnicaPx = Math.max(64, ...pr.esercizi.map((e) => Math.ceil(((e.tecnica || '—').length) * 7.6) + 18));
               return (
@@ -211,7 +220,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
                 {pi > primoVisibile && <div aria-hidden="true" className="separatore-programmi" />}
                 <div className="riga-programma-settimana">
                   <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span className="titolo-programma-lettera">{pr.nome}</span></h3>
-                  <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimane[pi] || settimanaCorrente} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane((v) => ({ ...v, [pi]: settimana }))} />
+                  <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimanaVista} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane(selezioniConSettimanaProgramma(settimane, pr, pi, settimana, numeroSettimane))} />
                 </div>
                 <div className="tabella-scroll"><table className="tabella centrata-verticale" style={{ tableLayout: 'fixed', minWidth: 403 + tecnicaPx }}>
                   <colgroup><col style={{ width: 123 }} /><col style={{ width: 53 }} /><col style={{ width: 53 }} /><col style={{ width: 44 }} /><col style={{ width: 53 }} /><col style={{ width: 78 }} /><col style={{ width: tecnicaPx }} /></colgroup>
@@ -219,18 +228,18 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
                   <tbody>
                     {pr.esercizi.map((e, i) => (
                       <tr key={i}><td><TestoScorrevole className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{maiuscolaIniziale(e.nome)}</TestoScorrevole></td><td><span className="tecnica-scorrevole">{e.set || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rep || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rec || '—'}</span></td><td>{onKgChange ? (
-                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value, settimane[pi] || settimanaCorrente)} placeholder={suggerimentoCaricoSettimana(e, 'kg', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Kg ${e.nome || ''}`} />
-                      ) : (<span className="tecnica-scorrevole">{(e.settimane?.[settimane[pi] || settimanaCorrente]?.kg ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.kg : '')) || '—'}</span>)}</td><td>{onRepChiuseChange ? (
-                        <CampoMultiriga scorrevole className="input-kg-rep" value={(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value, settimane[pi] || settimanaCorrente)} placeholder={suggerimentoCaricoSettimana(e, 'repChiuse', settimane[pi] || settimanaCorrente, !dati.prossimoCheck?.data) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Rep chiuse ${e.nome || ''}`} />
-                      ) : (<span className="tecnica-scorrevole">{(e.settimane?.[settimane[pi] || settimanaCorrente]?.repChiuse ?? ((settimane[pi] || settimanaCorrente) === 1 ? e.repChiuse : '')) || '—'}</span>)}</td><td><span className="tecnica-scorrevole">{e.tecnica || '—'}</span></td></tr>
+                        <CampoMultiriga scorrevole className="input-kg-rep" value={valoreCaricoSettimana(e, 'kg', settimanaAssoluta) || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value, settimanaAssoluta)} placeholder={suggerimentoCaricoSettimana(e, 'kg', settimanaAssoluta) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Kg ${e.nome || ''}`} />
+                      ) : (<span className="tecnica-scorrevole">{valoreCaricoSettimana(e, 'kg', settimanaAssoluta) || '—'}</span>)}</td><td>{onRepChiuseChange ? (
+                        <CampoMultiriga scorrevole className="input-kg-rep" value={valoreCaricoSettimana(e, 'repChiuse', settimanaAssoluta) || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value, settimanaAssoluta)} placeholder={suggerimentoCaricoSettimana(e, 'repChiuse', settimanaAssoluta) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Rep chiuse ${e.nome || ''}`} />
+                      ) : (<span className="tecnica-scorrevole">{valoreCaricoSettimana(e, 'repChiuse', settimanaAssoluta) || '—'}</span>)}</td><td><span className="tecnica-scorrevole">{e.tecnica || '—'}</span></td></tr>
                     ))}
                   </tbody>
                 </table></div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <NoteGenerali titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali} settimana={settimane[pi] || settimanaCorrente} onInvia={onNotaChange ? (testo, settimana) => onNotaChange(pi, testo, settimana) : undefined} onElimina={onEliminaNota ? (i) => onEliminaNota(pi, i) : undefined} />
+                    <NoteGenerali titolo={`Note generali ${pr.nome}`} coachInAlto note={pr.noteGenerali} settimana={settimanaAssoluta} senzaProssimoCheck={senzaProssimoCheck} onInvia={onNotaChange ? (testo, settimana) => onNotaChange(pi, testo, settimana) : undefined} onElimina={onEliminaNota ? (i) => onEliminaNota(pi, i) : undefined} />
                   </div>
-                  {(settimane[pi] || settimanaCorrente) === 1 && programmiPrecedentiPerTastoP(dati.programmi, pi, programmiPrecedenti).filter(({ programma }) => (programma.esercizi || []).length).map(({ lettera, programma: precedente }) => {
+                  {settimanaAssoluta === 1 && programmiPrecedentiPerTastoP(dati.programmi, pi, programmiPrecedenti).filter(({ programma }) => (programma.esercizi || []).length).map(({ lettera, programma: precedente }) => {
                     const vista = programmaPrecedenteUltimaSettimana(precedente);
                     const righe = Math.max(1, vista.esercizi.length);
                     const baseCarattere = righe <= 6 ? 12 : righe <= 8 ? 11 : righe <= 10 ? 10 : righe <= 13 ? 9 : 8;
