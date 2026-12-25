@@ -6,7 +6,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  analizzaTestoCorrezionePromemoriaCheck,
   analizzaTestoPromemoriaCheck,
+  testoCorrezionePromemoriaCheck,
   testoPromemoriaCheck,
 } from '../lib/promemoria-check-testo.js';
 import {
@@ -201,6 +203,94 @@ const alle10 = new Date('2026-12-19T09:00:00Z');
   });
   assert.equal(esito.attiva, false);
   assert.equal(admin.messaggi.length, 0);
+}
+
+
+// --- Punto 9: cambio ora pendente / già inviato ---
+const alle11 = new Date('2026-12-19T10:00:00Z');
+const testoCorrezione = testoCorrezionePromemoriaCheck({ nome: 'Mario Rossi', dataCheck: '2026-12-20', oraCheck: '11:00' });
+assert.equal(testoCorrezione, "Ciao Mario! ⚠️ Correzione orario: l'appuntamento per il check di domani 20-12-2026 è alle 11:00. Conferma il tuo appuntamento quì in chat. 💪🏻");
+assert.deepEqual(analizzaTestoCorrezionePromemoriaCheck(testoCorrezione), { nome: 'Mario', data: '20-12-2026', ora: '11:00' });
+
+// Pendente (chat senza banner alle 9, ora 10:30 -> 11:00): stesso
+// messaggio aggiornato in chat, banner col testo nuovo, nessun doppione.
+{
+  const candidati = [{ ...candidato }];
+  const admin = creaAdmin(candidati);
+  let attiva = false;
+  const corpi = [];
+  const inviaPush = async (client, clienteId, opzioni) => {
+    corpi.push(opzioni.corpo);
+    return attiva
+      ? { inviate: 1, fallite: 0, configurata: true }
+      : { inviate: 0, fallite: 0, configurata: true, motivo: 'nessuna-subscription-attiva' };
+  };
+  let esito = await eseguiPromemoriaCheck({ admin, adesso: alle9, inviaPush });
+  assert.equal(esito.risultati[0].esito, 'chat-senza-banner');
+  const idMessaggio = admin.messaggi[0].id;
+  candidati[0] = { ...candidato, ora_check: '11:00' };
+  attiva = true;
+  esito = await eseguiPromemoriaCheck({ admin, adesso: alle10, inviaPush });
+  assert.equal(esito.risultati[0].esito, 'inviato');
+  assert.equal(admin.messaggi.length, 1);
+  assert.equal(admin.messaggi[0].id, idMessaggio);
+  assert.match(admin.messaggi[0].testo, /\| 11:00\./);
+  assert.match(corpi[1], /\| 11:00\./);
+  assert.equal(admin.log[0].ora_check, '11:00');
+}
+
+// Già inviato (banner alle 9, ora cambia): correttivo chiaro nuovo
+// messaggio+banner; corsa successiva stessa ora: nessun doppione.
+{
+  const candidati = [{ ...candidato }];
+  const admin = creaAdmin(candidati);
+  const pushChiamate = [];
+  const inviaPush = async (client, clienteId, opzioni) => {
+    pushChiamate.push(opzioni);
+    return { inviate: 1, fallite: 0, configurata: true };
+  };
+  await eseguiPromemoriaCheck({ admin, adesso: alle9, inviaPush });
+  candidati[0] = { ...candidato, ora_check: '11:00' };
+  let esito = await eseguiPromemoriaCheck({ admin, adesso: alle10, inviaPush });
+  assert.equal(esito.risultati[0].esito, 'correzione-inviata');
+  assert.equal(admin.messaggi.length, 2);
+  assert.equal(admin.messaggi[1].testo, testoCorrezione);
+  assert.equal(pushChiamate[1].titolo, 'Correzione orario check');
+  assert.equal(pushChiamate[1].corpo, testoCorrezione);
+  assert.equal(admin.log[0].ora_check, '11:00');
+  esito = await eseguiPromemoriaCheck({ admin, adesso: alle11, inviaPush });
+  assert.equal(esito.risultati[0].esito, 'gia-inviato');
+  assert.equal(admin.messaggi.length, 2);
+  assert.equal(pushChiamate.length, 2);
+}
+
+// Correttivo senza banner (campanella spenta alla corsa del cambio):
+// chat subito, corsa dopo riprova solo il banner, un solo correttivo.
+{
+  const candidati = [{ ...candidato }];
+  const admin = creaAdmin(candidati);
+  let attiva = true;
+  let tentativiCorrezione = 0;
+  const inviaPush = async (client, clienteId, opzioni) => {
+    if (opzioni.titolo === 'Correzione orario check') tentativiCorrezione += 1;
+    return attiva
+      ? { inviate: 1, fallite: 0, configurata: true }
+      : { inviate: 0, fallite: 0, configurata: true, motivo: 'nessuna-subscription-attiva' };
+  };
+  await eseguiPromemoriaCheck({ admin, adesso: alle9, inviaPush });
+  candidati[0] = { ...candidato, ora_check: '11:00' };
+  attiva = false;
+  let esito = await eseguiPromemoriaCheck({ admin, adesso: alle10, inviaPush });
+  assert.equal(esito.risultati[0].esito, 'correzione-chat-senza-banner');
+  assert.equal(admin.messaggi.length, 2);
+  assert.equal(admin.log[0].ora_check, '10:30'); // fino a consegna banner
+  attiva = true;
+  esito = await eseguiPromemoriaCheck({ admin, adesso: alle11, inviaPush });
+  assert.equal(esito.risultati[0].esito, 'correzione-inviata');
+  assert.equal(esito.risultati[0].messaggioCreato, false);
+  assert.equal(admin.messaggi.length, 2);
+  assert.equal(tentativiCorrezione, 2);
+  assert.equal(admin.log[0].ora_check, '11:00');
 }
 
 // --- Integrazione separata: campanella intatta, chat evidenzia ---
