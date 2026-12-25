@@ -5,6 +5,7 @@ import { formattaData, kcalDaMacro } from '../lib/scheda';
 import { RITARDO_AUTOSAVE_MS } from '../lib/salvataggio-automatico';
 import { generaGiornata } from '../lib/generatore-giornata';
 import { MOVIMENTO_RITORNO_MS } from '../lib/movimenti';
+import { creaNavigatoreStrisciaGiorni } from '../lib/striscia-giorni';
 import Tendina from './Tendina';
 import {
   aggiornaElencoAlimenti,
@@ -621,18 +622,28 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // bianchi, i giorni scorrono sotto ingrandendosi verso il centro.
   const settimana = Array.from({ length: 9 }, (_, i) => aggiungiGiorni(dataCorrente, i - 4));
   const scorrimentoGiorni = useRef({ x: null, larghezza: 0, mosso: false });
+  // Tocchi rapidi accumulati sulla stessa data di partenza (un
+  // solo arrivo, spostamenti sommati); tocco annullato dal sistema
+  // senza cambio giorno. Regola in lib/striscia-giorni.js.
+  const navigatoreGiorniRef = useRef(null);
+  if (!navigatoreGiorniRef.current) {
+    navigatoreGiorniRef.current = creaNavigatoreStrisciaGiorni({
+      ritardoMs: MOVIMENTO_RITORNO_MS,
+      onScostamento: setScostamentoGiorni,
+      onArrivo: (base, giorni) => {
+        setAnimazioneGiorni(false);
+        setScostamentoGiorni(0);
+        cambiaGiorno(isoData(aggiungiGiorni(base, giorni)));
+      },
+    });
+  }
   const vaiAGiorno = (giorni) => {
-    if (!giorni) { setAnimazioneGiorni(true); setScostamentoGiorni(0); return; }
+    if (!giorni) { setAnimazioneGiorni(true); navigatoreGiorniRef.current.annulla(); return; }
     // Reset subito, prima dell'animazione: nessuna generazione
     // automatica in attesa può partire durante il cambio giorno.
     impostaManuale();
     setAnimazioneGiorni(true);
-    setScostamentoGiorni(giorni);
-    window.setTimeout(() => {
-      setAnimazioneGiorni(false);
-      setScostamentoGiorni(0);
-      cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, giorni)));
-    }, MOVIMENTO_RITORNO_MS);
+    navigatoreGiorniRef.current.vai(giorni, dataCorrente);
   };
   const iniziaScorrimentoGiorni = (e) => {
     scorrimentoGiorni.current = { x: e.clientX, larghezza: e.currentTarget.getBoundingClientRect().width, mosso: false };
@@ -649,6 +660,15 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     if (scorrimentoGiorni.current.x == null) return;
     scorrimentoGiorni.current.x = null;
     vaiAGiorno(Math.round(scostamentoGiorni));
+  };
+  // pointercancel: gesto annullato dal sistema, nessun cambio
+  // giorno (prima confermava lo scorrimento come un rilascio).
+  const annullaScorrimentoGiorni = () => {
+    if (scorrimentoGiorni.current.x == null) return;
+    scorrimentoGiorni.current.x = null;
+    scorrimentoGiorni.current.mosso = true;
+    setAnimazioneGiorni(true);
+    navigatoreGiorniRef.current.annulla();
   };
   const meseAnno = formattaMeseAnno(dataCorrente);
   // Ordinata una volta sola: le option delle select esistono nel
@@ -837,7 +857,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
             onPointerDown={iniziaScorrimentoGiorni}
             onPointerMove={muoviScorrimentoGiorni}
             onPointerUp={fineScorrimentoGiorni}
-            onPointerCancel={fineScorrimentoGiorni}
+            onPointerCancel={annullaScorrimentoGiorni}
             style={{ position: 'relative', height: 54, overflow: 'hidden', touchAction: 'pan-y', userSelect: 'none' }}
           >
             {settimana.map((data, i) => {

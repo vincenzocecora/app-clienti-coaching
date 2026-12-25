@@ -161,9 +161,11 @@ assert.match(offline, /voce\.tipo === 'notifica-coach'/);
 assert.match(offline, /rimandaNotifica/);
 assert.match(offline, /idsServer/);
 
-// Rotazione subscription: coach approvato ammesso come il cliente.
-const rotazione = leggi('app/api/cliente/notifiche-rotazione/route.js');
+// Rotazione subscription: coach approvato ammesso come il cliente
+// (logica in lib/notifiche-rotazione.js, punto 21 blocco D).
+const rotazione = leggi('lib/notifiche-rotazione.js');
 assert.match(rotazione, /profilo\.ruolo === 'cliente' \|\| profilo\.ruolo === 'coach'/);
+assert.match(leggi('app/api/cliente/notifiche-rotazione/route.js'), /ruotaEndpointNotifiche/);
 
 // Migrazione: trigger/guardia/policy coach, log solo service_role,
 // GRANT espliciti.

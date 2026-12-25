@@ -37,6 +37,6 @@ const riga = coach.slice(coach.indexOf("display: 'inline-flex', alignItems: 'cen
 assert.ok(riga.indexOf("'▾' : '▸'") < riga.indexOf('PallinoStato'));
 assert.ok(riga.indexOf('PallinoStato') < riga.indexOf('🎂'));
 assert.ok(riga.indexOf('🎂') < riga.indexOf('cliente.nome || cliente.email'));
-assert.ok(coach.includes('compleannoOggi(s.dati?.anagrafica?.dataNascita)'));
+assert.ok(coach.includes('compleannoClienteOggi(mieSchede)'), 'compleanno dalla scheda recente/corretta, non da una vecchia qualsiasi');
 
 console.log('test-torta-compleanno-pannello-coach: ok');

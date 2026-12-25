@@ -36,7 +36,7 @@ assert.ok(!pannello.includes('<SceltaDue'), 'vecchi due tasti M/F pannello elimi
 assert.ok(pannello.includes('const [sessoPopupId, setSessoPopupId] = useState(null);'));
 
 // Conteggio M/F: fuori dal titolo, in colonna, piu' grande (11).
-assert.ok(pannello.includes("Clienti attivi ({clientiAttivi.length})"));
+assert.ok(pannello.includes("Clienti attivi ({conteggiAttivi.attivi})"));
 assert.ok(!pannello.includes('fontSize: 9, lineHeight: 1.05'), 'vecchio M/F piccolo nel titolo eliminato');
 assert.match(pannello, /width: LARGHEZZA_COLONNA_DESTRA, marginRight: 10[\s\S]*?fontSize: 11/);
 

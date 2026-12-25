@@ -59,7 +59,7 @@ assert.ok(leggi('lib/swipe-mese-calendario.js').includes("'transform var(--movim
 const calcolatrice = leggi('components/GeneratoreUnico.js');
 assert.ok(calcolatrice.includes("'transform var(--movimento-mese) ease'"), 'calendario macro swipe .26s');
 assert.ok(calcolatrice.includes("'left var(--movimento-ritorno) ease, transform var(--movimento-ritorno) ease, color var(--movimento-ritorno) ease'"), 'striscia giorni ritorno .25s');
-assert.ok(calcolatrice.includes('}, MOVIMENTO_RITORNO_MS);'), 'timer striscia giorni gemello');
+assert.ok(calcolatrice.includes('ritardoMs: MOVIMENTO_RITORNO_MS,'), 'timer striscia giorni gemello (navigatore tocchi rapidi)');
 
 // Ritorni .25s ovunque: swipe alimenti, pull, rotella indietro.
 const swipe = leggi('components/SwipeElimina.js');
