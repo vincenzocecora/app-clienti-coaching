@@ -74,6 +74,6 @@ for (const percorso of sorgenti) {
   }
 }
 assert.ok(!css.includes('etichetta-macro-target-alimentazione'), 'vecchie lettere TARGET eliminate, intestazioni a colonne');
-assert.ok(schedaCliente.includes('<span className="pillola-argento">DATA</span>') && schedaCliente.includes('<span className="pillola-argento">ORA</span>') , 'DATA/ORA pillole argento come ON/OFF');
+assert.ok(schedaCliente.includes('<span className="pillola-argento pillola-data-ora">DATA</span>') && schedaCliente.includes('<span className="pillola-argento pillola-data-ora">ORA</span>') , 'DATA/ORA pillole argento come ON/OFF');
 
 console.log('test-punto19-scala-grigi: ok');

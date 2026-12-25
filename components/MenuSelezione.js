@@ -66,7 +66,7 @@ export default function MenuSelezione({
         {testoTasto == null && <span aria-hidden="true" style={{ color: '#888', fontSize: 10, flexShrink: 0 }}>▾</span>}
       </button>
       {aperto && (
-        <PopupSulPosto contesto={contesto} ancora={ancoraRef} allineamento={allineamento} scarto={4} stile={{ ...STILE_MENU_SELEZIONE, width: larghezzaMenu, maxWidth: 'calc(100vw - 16px)' }}>
+        <PopupSulPosto contesto={contesto} ancora={ancoraRef} allineamento={allineamento} scarto={4} stile={{ ...STILE_MENU_SELEZIONE, width: larghezzaMenu, maxWidth: 'calc(100dvw - 16px)' }}>
           <div
             role="listbox"
             aria-label={ariaLabel}

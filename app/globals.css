@@ -173,9 +173,15 @@ textarea.nota-attivazione-editor { font-size: 12.5px; line-height: 1.2; height: 
    grigio di sistema #888, niente grassetto, ovunque uguale. */
 .campo-ricerca::placeholder { color: #888; opacity: 1; font-weight: 400; }
 input:focus, textarea:focus { outline: 2px solid var(--bordeaux); outline-offset: 0; }
-/* Focus da tastiera: 2px bordeaux su chiaro, bianco su bordeaux. */
+/* Focus da tastiera: 2px bordeaux su chiaro, bianco su bordeaux.
+   Ricerca unica e cerchi MENÙ: visibile solo con :focus-visible
+   (tastiera PC), tocco/mouse invariati. Cerchi: doppio anello
+   bianco+bordeaux di sistema sul fondo bordeaux. */
 :focus-visible { outline: 2px solid var(--bordeaux); outline-offset: 2px; }
 .pagina-login :focus-visible, .home-trasparente :focus-visible, .barra-pannello :focus-visible, .barra-editor :focus-visible { outline-color: #fff; }
+.campo-ricerca:focus { outline: none; }
+.campo-ricerca:focus-visible { outline: 2px solid var(--bordeaux); outline-offset: 2px; }
+.tasto-cerchio-menu:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px #4d0000, 0 3px 8px rgba(0,0,0,.28) !important; }
 label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 .container { max-width: 960px; margin: 0 auto; padding: 12px; }
 /* Niente barra logo in tutta l'app: il contenuto parte sotto la
@@ -183,7 +189,7 @@ label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 3px; }
 main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 /* Barre pannello coach ed editor: fondo e misure invariati;
    l'ancora in alto è la regola unica qui sotto. */
-.barra-pannello, .barra-editor { background-color: #4d0000; background-size: 100vw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+.barra-pannello, .barra-editor { background-color: #4d0000; background-size: 100dvw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
 /* Tutte le barre superiori dell'app ancorate alla barra di
    stato, ovunque: pannello coach, editor, HOME, MENÙ, sezioni
    Dati/Macro/Allenamento, Andamento peso, Alimentazione e
@@ -342,6 +348,24 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 /* Pannello coach compatto: solo questa pagina, scheda e resto invariati. */
 .pannello-coach { font-size: 11.5px; line-height: 1.35; }
 .pannello-coach h1 { font-size: 21px; line-height: 1; margin: 4px 0 8px; }
+/* Barra COACH audit21 variante B: telefono normale invariato
+   (COACH 21px, tasti 34px, gap 8, wrap come prima); telefoni
+   stretti sotto 390px una sola riga nowrap, gap 4, COACH 19px;
+   sotto 340px tasti 30px (Esci alto 30, larghezza propria).
+   Campanella: stessa icona/contorno, solo contenitore 30px
+   sotto 340px come gli altri tasti della barra. */
+.barra-coach-audit21{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.gruppo-barra-coach-sinistra{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+.gruppo-barra-coach-destra{display:flex;gap:8px}
+@media (max-width:389px){
+  .barra-coach-audit21{flex-wrap:nowrap}
+  .gruppo-barra-coach-sinistra,.gruppo-barra-coach-destra{gap:4px}
+  .pannello-coach .barra-coach-audit21 h1{font-size:19px}
+}
+@media (max-width:339px){
+  .barra-coach-audit21 button:not(.tasto-esci-coach){width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important}
+  .barra-coach-audit21 .tasto-esci-coach{height:30px!important;min-height:30px!important;padding:0 8px!important}
+}
 .pannello-coach h3 { font-size: 12.5px; margin: 6px 0; }
 .pannello-coach h4 { font-size: 12px; margin: 8px 0 4px; }
 .pannello-coach .card { padding: 7px 9px; margin-bottom: 7px; background: transparent; }
@@ -392,7 +416,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .pagina-login .login-titolo { color: #fff; font-weight: 700; letter-spacing: 2px; font-size: 11px; line-height: 1.3; text-align: center; white-space: nowrap; }
 .pagina-login .login-sottotitolo { color: #fff; font-size: 13px; margin-top: 6px; text-align: center; }
 .pagina-login .login-dettagli { color: #fff; font-size: 11px; margin-top: 4px; text-align: center; }
-.pagina-login .login-card { background: transparent; border-radius: 12px; max-width: 380px; margin: 26px auto 0; padding: 20px; color: #fff; }
+.pagina-login .login-card { background: transparent; border-radius: 16px; max-width: 380px; margin: 26px auto 0; padding: 20px; color: #fff; }
 .pagina-login .login-card h1 { font-size: 19px; font-weight: 800; color: #fff; -webkit-text-fill-color: #fff; margin: 0 0 14px; }
 .pagina-login .login-card label { color: #fff; -webkit-text-fill-color: #fff; }
 /* Accedi, Registrati e INFO stessa misura: metà card, 44, 13,
@@ -502,6 +526,15 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 /* Pillola argento unica: ON/OFF/TARGET in HOME Alimentazione e
    DATA/ORA nel MENÙ, stesso stile, colori del sistema. */
 .pillola-argento{display:inline-block!important;justify-self:center!important;min-width:44px!important;padding:3px 10px!important;border-radius:6px!important;background-image:var(--gradiente-argento)!important;color:#4d0000!important;-webkit-text-fill-color:#4d0000!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important;text-align:center!important;white-space:nowrap!important;box-sizing:border-box!important}
+/* Solo MENÙ DATA/ORA: pillole uguali 72px (ON/OFF/TARGET HOME
+   invariati, restano min-width 44 della regola unica sopra). */
+.pillola-data-ora{width:72px!important;min-width:72px!important}
+/* Contatti propri in pagina: il padding inferiore del contenitore
+   (9px telefono, 12px PC) è sostituito dal padding unico del
+   blocco contatti 9px+safe-area, senza sommarli. */
+.contatti-propri{margin-bottom:-9px}
+@media (min-width:601px){.contatti-propri{margin-bottom:-12px}}
+.footer-contatti{padding-bottom:0}
 .home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 17px!important;pointer-events:none!important;z-index:0!important}
 /* Loghi esatti anteprima approvata motore piu largo: sagome estratte
    pixel da quell'anteprima, filigrana leggera dietro TARGET.
@@ -578,7 +611,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;
    visualizzatore Chi sono/Panoramica hanno già fondo bordeaux
    a tutto schermo. */
 .bordeaux-scroll-pagina{position:absolute;top:-100dvh;left:0;right:0;height:100dvh;background-color:#4d0000;pointer-events:none}
-.barra-bordeaux-scroll{position:absolute;left:calc(50% - 50vw);right:calc(50% - 50vw);bottom:100%;height:100dvh;background-color:#4d0000;pointer-events:none}
+.barra-bordeaux-scroll{position:absolute;left:calc(50% - 50dvw);right:calc(50% - 50dvw);bottom:100%;height:100dvh;background-color:#4d0000;pointer-events:none}
 /* Solo MENÙ: fascia PROSSIMO CHECK e contatti sotto condividono
    un unico effetto radiale continuo, stessa base HOME (centro
    #6b0f0f, #4d0000 al 55%, bordi #330000), senza ripartenza né
@@ -624,7 +657,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    riempimenti al bordo schermo anche su PC con scrollbar classica,
    senza far comparire lo scroll orizzontale (regola html,body
    overflow-x:clip nella sezione fondo pagina qui sopra). */
-.pannello-coach>.barra-pannello::before,.pannello-coach>.barra-pannello::after{content:"";position:absolute;top:0;bottom:0;width:calc(50vw - 50%);background-color:#4d0000;background-image: var(--gradiente-bordeaux-verticale);pointer-events:none}
+.pannello-coach>.barra-pannello::before,.pannello-coach>.barra-pannello::after{content:"";position:absolute;top:0;bottom:0;width:calc(50dvw - 50%);background-color:#4d0000;background-image: var(--gradiente-bordeaux-verticale);pointer-events:none}
 .pannello-coach>.barra-pannello::before{right:100%}
 .pannello-coach>.barra-pannello::after{left:100%}
 /* Barra editor scheda: niente barra logo in tutta l'app, la
@@ -642,7 +675,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    nessuna variazione ai lati. Pulsanti e resto invariati. */
 .barra-editor{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var(--gradiente-bordeaux-verticale)}
 @media (max-width:600px){.barra-editor{margin-top:-9px}}
-.barra-editor::before,.barra-editor::after{content:"";position:absolute;top:0;bottom:0;width:calc(50vw - 50%);background-color:#4d0000;background-image: var(--gradiente-bordeaux-verticale);pointer-events:none}
+.barra-editor::before,.barra-editor::after{content:"";position:absolute;top:0;bottom:0;width:calc(50dvw - 50%);background-color:#4d0000;background-image: var(--gradiente-bordeaux-verticale);pointer-events:none}
 .barra-editor::before{right:100%}
 .barra-editor::after{left:100%}
 /* Blocco "Cerca cliente" + numero in attesa di approvazione:
@@ -651,13 +684,13 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    e barra di ricerca, senza nessun righino aderente al bordo
    superiore della ricerca. Il fondo è lo stesso gradiente della
    pagina, esteso a tutta la larghezza dello schermo dal
-   ::before (gradiente dimensionato 100vw e centrato, così le
+   ::before (gradiente dimensionato 100dvw e centrato, così le
    sfumature restano allineate a quelle del body).
    padding-bottom pari al vecchio margine inferiore del numero
    in attesa (azzerato qui sotto): le distanze restano identiche,
    resto invariato. */
 .ricerca-cliente{position:relative;z-index:1;padding-top:8px;padding-bottom:10px}
-.ricerca-cliente::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background-image: var(--gradiente-argento);background-size:100vw 100%;background-position:center;z-index:-1;pointer-events:none}
+.ricerca-cliente::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50dvw);right:calc(50% - 50dvw);background-image: var(--gradiente-argento);background-size:100dvw 100%;background-position:center;z-index:-1;pointer-events:none}
 .ricerca-cliente .etichetta{margin-bottom:0}
 /* Calendario e promemoria peso dal pannello coach: fissati
    subito sotto la barra COACH ancorata (alta 50px: tasti 34 +
@@ -666,7 +699,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    così niente traspare ai lati della card. Se il contenuto
    supera lo schermo scorre dentro il riquadro fissato, la
    pagina sotto resta libera. */
-.tendina-barra-coach-fissa{position:sticky;top:calc(env(safe-area-inset-top) + 50px + var(--spostamento-barre-tastiera, 0px));z-index:55;background-image:var(--gradiente-argento);background-size:100vw 100%;background-position:center}
+.tendina-barra-coach-fissa{position:sticky;top:calc(env(safe-area-inset-top) + 50px + var(--spostamento-barre-tastiera, 0px));z-index:55;background-image:var(--gradiente-argento);background-size:100dvw 100%;background-position:center}
 .tendina-barra-coach-contenuto{max-height:calc(100dvh - env(safe-area-inset-top) - 50px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 
 /* Autofill portafoglio password (login e registrazione): niente fondo

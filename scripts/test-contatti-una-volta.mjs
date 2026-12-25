@@ -18,7 +18,7 @@ assert.ok(layout.includes("import FooterContatti from '../components/FooterConta
 assert.ok(layout.includes('<FooterContatti />'));
 assert.ok(!layout.includes('<Contatti'));
 // Footer identico a prima quando presente.
-assert.ok(footer.includes('<footer className="container no-stampa">'));
+assert.ok(footer.includes('<footer className="container footer-contatti no-stampa">'));
 assert.ok(footer.includes('<Contatti centro />'));
 // Fuori dal DOM dove la pagina ha già i contatti propri.
 assert.ok(footer.includes("pathname === '/login'"));

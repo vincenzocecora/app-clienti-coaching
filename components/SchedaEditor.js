@@ -6,7 +6,7 @@ import {
   TEMPI_CARDIO, VELOCITA, calcolaBMI, calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, massaMagraBIA, tecnicheSelezionate,
   settimanaAssolutaDaSelezionata, settimanaProgrammaSelezionata, selezioniConSettimanaProgramma, valoreCaricoSettimana, esercizioConCaricoSettimana,
 } from '../lib/scheda';
-import { RigaMassaGrassaRange, RiquadroPlicometria, valoreDatiPulito } from './DatiScheda';
+import { RigaMassaGrassaRange, RiquadroPlicometria, RiquadroPlicometriaSenzaSesso, valoreDatiPulito } from './DatiScheda';
 import CampoMultiriga from './CampoMultiriga';
 import NoteGenerali from './NoteGenerali';
 import { TendinaAndamentoPeso } from './AndamentoPeso';
@@ -299,9 +299,11 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           </div>
           {jp ? (
             <RiquadroPlicometria jp={jp} bmi={bmi} />
+          ) : (dati.sesso !== 'Uomo' && dati.sesso !== 'Donna' && eta !== '' && PLICHE.every((k) => String(dati.pliche?.[k] ?? '').trim() !== '') ? (
+            <RiquadroPlicometriaSenzaSesso />
           ) : (
-            <p className="etichetta">Il calcolo compare quando sono compilate le 7 pliche e l’età (dalla data di nascita).</p>
-          )}
+            <p className="etichetta">Il calcolo compare quando sono compilate le 7 pliche, l’età (dalla data di nascita) e il sesso M/F.</p>
+          ))}
 
           <h3 className="sottotitolo-dati">CIRCONFERENZE</h3>
           <div className="griglia-dati">
@@ -509,7 +511,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                         onPointerDown={apri} onPointerMove={scorri} onPointerUp={chiudi} onPointerCancel={chiudi} onContextMenu={(ev) => ev.preventDefault()}
                       ><span aria-hidden="true">P</span><span aria-hidden="true" style={{ fontSize: 9 }}>{lettera}</span></button>
                       {aperto && (
-                        <div id={`popup-precedente-editor-${pi}-${lettera}`} className="no-stampa" style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: `${precedenteAperto.basso}px`, width: 'min(99vw, 1100px)', maxHeight: `${Math.max(0, precedenteAperto.alto - 16)}px`, overflowX: 'auto', overflowY: 'hidden', zIndex: Z_POPUP_SUL_POSTO, pointerEvents: 'none', background: '#F2F2F2', color: '#000', border: '2px solid #4d0000', borderRadius: 14, boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box' }}>
+                        <div id={`popup-precedente-editor-${pi}-${lettera}`} className="no-stampa" style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: `${precedenteAperto.basso}px`, width: 'min(99dvw, 1100px)', maxHeight: `${Math.max(0, precedenteAperto.alto - 16)}px`, overflowX: 'auto', overflowY: 'hidden', zIndex: Z_POPUP_SUL_POSTO, pointerEvents: 'none', background: '#F2F2F2', color: '#000', border: '2px solid #4d0000', borderRadius: 14, boxShadow: '0 14px 40px rgba(0,0,0,.35)', boxSizing: 'border-box' }}>
                           <div style={{ color: '#4d0000', fontWeight: 800, fontSize: 10, letterSpacing: '.04em', padding: '6px 10px 2px', lineHeight: 1.2, whiteSpace: 'nowrap' }}>ULTIMI KG E REP CHIUSE DELLA PROGRAMMAZIONE PRECEDENTE.</div>
                           <table style={{ width: 'max-content', minWidth: '100%', borderCollapse: 'collapse', tableLayout: 'auto', fontSize: carattere, whiteSpace: 'nowrap' }}>
                             <colgroup><col style={{ width: '27%' }} /><col style={{ width: '7%' }} /><col style={{ width: '8%' }} /><col style={{ width: '8%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '18%' }} /></colgroup>

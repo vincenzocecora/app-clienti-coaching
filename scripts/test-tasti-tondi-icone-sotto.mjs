@@ -17,7 +17,8 @@ assert.ok(scheda.includes('tastiMenu.slice(0, 2).map(tastoMenu)') && scheda.incl
 assert.ok(scheda.includes("position: 'absolute', inset: 0, width: '100%', height: '100%', minWidth: 0, minHeight: 0"), 'tasto ancorato al quadrato: larghezza e altezza identiche, niente ovale');
 assert.ok(scheda.includes("width: '58%', flex: '0 1 40%', minHeight: 0"), 'logo invariato nel cerchio più grande');
 assert.ok(scheda.includes("borderRadius: '50%'"), 'cerchio completo');
-assert.ok(scheda.includes("border: 'none', outline: 'none'"), 'nessun contorno sui tondi');
+assert.ok(scheda.includes('className="tasto-cerchio-menu"') && !scheda.includes("border: 'none', outline: 'none'"), 'tondi senza contorno al tocco, focus solo tastiera');
+assert.ok(css.includes('.tasto-cerchio-menu:focus-visible'), 'focus tastiera cerchi MENÙ');
 assert.ok(scheda.includes("filter: 'drop-shadow(1.5px 2px 1px rgba(0,0,0,.55))'"), 'icone tondi in rilievo');
 assert.ok(scheda.includes("testo: 'Dati'") && scheda.includes('Macro &amp;<br />Integrazione') && scheda.includes("testo: 'Allenamento'"), 'diciture tondi invariate');
 
@@ -35,7 +36,7 @@ assert.ok((scheda.match(/\{separatoreMenu\}/g) || []).length === 3, 'separatori 
 // PROSSIMO CHECK, stessa tonalità per tutte. Etichette DATA/ORA
 // in pillole argento come ON/OFF HOME Alimentazione, valori bianchi invariati.
 assert.ok(scheda.includes("const testoBiancoSfumato = { display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', backgroundImage: 'var(--gradiente-testo)'"), 'sfumatura ristretta alla larghezza della scritta, lati grigi visibili, bianco centrale 30%-70%');
-assert.ok(scheda.includes('<span className="pillola-argento">DATA</span><span className="pillola-argento">ORA</span>'), 'DATA e ORA pillole argento stile ON/OFF');
+assert.ok(scheda.includes('<span className="pillola-argento pillola-data-ora">DATA</span><span className="pillola-argento pillola-data-ora">ORA</span>'), 'DATA e ORA pillole argento stile ON/OFF');
 assert.ok(!scheda.includes('lettera-bordo-bianco-esterno') && !css.includes('lettera-bordo-bianco-esterno'), 'vecchia regola DATA/ORA grigia con bordo bianco eliminata');
 assert.ok(css.includes('.pillola-argento{display:inline-block!important;justify-self:center!important;min-width:44px!important') && css.includes('background-image:var(--gradiente-argento)!important;color:#4d0000!important'), 'pillola argento unica testo bordeaux');
 assert.ok(!scheda.includes('WebkitTextStroke'), 'nessun tratto centrato DATA/ORA');

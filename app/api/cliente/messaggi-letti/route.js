@@ -50,8 +50,12 @@ export async function POST(req) {
     .eq('letto', false)
     .in('id', ids);
   if (error) {
-    console.error('messaggi-letti:', error.message);
-    return NextResponse.json({ errore: 'Messaggi non segnati come letti. Riprova.' }, { status: 500 });
+    // Mai errore DB grezzo al telefono: codice solo nei log server.
+    console.error('Messaggi letti non segnati:', error.code || '');
+    return NextResponse.json(
+      { errore: 'Messaggi non segnati come letti. Riprova.' },
+      { status: 500 },
+    );
   }
 
   return NextResponse.json({ ok: true, ids });

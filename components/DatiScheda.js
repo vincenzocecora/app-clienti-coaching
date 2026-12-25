@@ -42,13 +42,25 @@ export function CampoDatiCliente({ etichetta, valore, unita, interaRiga = false 
 
 // Range massa grassa approvati da Vincenzo, separati per sesso:
 // una sola riga in fondo alla sezione BIA, sotto tutti i valori,
-// secondo il sesso della scheda. Legacy senza sesso segue la
-// regola già presente nel calcolo plicometrico e nelle nuove
-// schede: Uomo.
+// secondo il sesso della scheda. Senza sesso valido resta fermo
+// a «—»: mai range Uomo assunto (scelta Vincenzo audit21).
 export function testoMassaGrassaRange(sesso) {
-  return sesso === 'Donna' || sesso === 'F'
-    ? 'MASSAGRASSA-RANGE (F): <14% Atleta · 14–18% Fitness · 18–24% Normale · 24–33% Alta · >33% Elevata'
-    : 'MASSAGRASSA-RANGE (M): <8% Atleta · 8–14% Fitness · 14–18% Normale · 18–24% Alta · >24% Elevata';
+  if (sesso === 'Donna' || sesso === 'F') return 'MASSAGRASSA-RANGE (F): <14% Atleta · 14–18% Fitness · 18–24% Normale · 24–33% Alta · >33% Elevata';
+  if (sesso === 'Uomo' || sesso === 'M') return 'MASSAGRASSA-RANGE (M): <8% Atleta · 8–14% Fitness · 14–18% Normale · 18–24% Alta · >24% Elevata';
+  return 'MASSAGRASSA-RANGE: —';
+}
+
+// Plicometria completa ma senza sesso: calcolo fermo a «—» finché
+// il coach sceglie M/F, stesso riquadro bordeaux unico.
+export function RiquadroPlicometriaSenzaSesso() {
+  return (
+    <div className="risultato-jp">
+      <div className="riga-riquadro-plicometria">
+        <span>Massa grassa: <strong className="numero-massa-grassa-percentuale">—</strong></span>
+      </div>
+      <div className="riga-riquadro-plicometria"><span>Calcolo in attesa del sesso</span></div>
+    </div>
+  );
 }
 
 export function RigaMassaGrassaRange({ sesso }) {
@@ -147,7 +159,11 @@ export default function DatiSchedaCliente({ dati, conRange = true, dataRiferimen
               <CampoDatiCliente key={k} etichetta={PLICHE_LABEL[k]} valore={valoreDatiPulito(dati.pliche?.[k])} unita="mm" />
             ))}
           </div>
-          <RiquadroPlicometria jp={jp} bmi={bmi} conRange={conRange} />
+          {jp ? (
+            <RiquadroPlicometria jp={jp} bmi={bmi} conRange={conRange} />
+          ) : (sessoLettera(dati.sesso) === '—' && eta !== '' && PLICHE.every((k) => presente(dati.pliche?.[k])) ? (
+            <RiquadroPlicometriaSenzaSesso />
+          ) : null)}
         </>
       )}
       {circonferenzePiene && (

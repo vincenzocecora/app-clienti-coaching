@@ -150,7 +150,7 @@ export default function Registrati() {
           <p>Il tuo account è in attesa di approvazione da parte del coach. Appena ti approva potrai accedere con email e password.</p>
           <p style={{ textAlign: 'center', marginTop: 18 }}><TastoIndietro variante="shell" href="/login" testo="‹ Torna ad Accedi" /></p>
         </div>
-        <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
+        <div className="contatti-propri" style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
       </div>
     );
   }
@@ -185,7 +185,7 @@ export default function Registrati() {
       <p className="testo-sfumato-login testo-sfumato-login-centrato" style={{ margin: '14px 0 0' }}>Hai già un account? <Link href="/login">Accedi</Link>.</p>
       <p style={{ textAlign: 'center', marginTop: 18 }}><TastoIndietro variante="shell" href="/login" testo="‹ Torna ad Accedi" /></p>
       </div>
-      <div style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
+      <div className="contatti-propri" style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
     </div>
   );
 }

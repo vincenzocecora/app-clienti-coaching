@@ -50,7 +50,7 @@ assert.equal(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right
 // Barre bordeaux e login/INFO: colore pieno sotto il gradiente.
 // Tutte le barre superiori ancorate alla barra di stato con
 // regola unica, vecchia .barra-fissa eliminata.
-assert.match(css, /\.barra-pannello, \.barra-editor \{[^}]*background-color: #4d0000; background-size: 100vw 100%;/);
+assert.match(css, /\.barra-pannello, \.barra-editor \{[^}]*background-color: #4d0000; background-size: 100dvw 100%;/);
 assert.equal(css.includes('.barra-fissa'), false, 'vecchia barra fissa eliminata');
 assert.match(css, /\.pannello-coach>\.barra-pannello\{[^}]*background-image: var\(--gradiente-bordeaux-verticale\)\}/);
 assert.match(css, /\.barra-editor\{[^}]*background-image: var\(--gradiente-bordeaux-verticale\)\}/);
@@ -99,7 +99,7 @@ assert.match(leggi('components/FiligranaLogo.js'), /logo-black\.png/);
 // calendario/report/crea alimento Calcolatrice, Database).
 // HOME, login, INFO e visualizzatore Chi sono/Panoramica hanno
 // già fondo bordeaux a tutto schermo.
-assert.ok(css.includes('.barra-bordeaux-scroll{position:absolute;left:calc(50% - 50vw);right:calc(50% - 50vw);bottom:100%;height:100dvh;background-color:#4d0000;pointer-events:none}'), 'regola unica estensione bordeaux sopra le barre');
+assert.ok(css.includes('.barra-bordeaux-scroll{position:absolute;left:calc(50% - 50dvw);right:calc(50% - 50dvw);bottom:100%;height:100dvh;background-color:#4d0000;pointer-events:none}'), 'regola unica estensione bordeaux sopra le barre');
 assert.equal(css.includes('barra-allenamento-scroll'), false, 'vecchia regola solo Allenamento eliminata');
 const estensione = '<span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />';
 assert.ok(css.includes('.bordeaux-scroll-pagina{position:absolute;top:-100dvh;left:0;right:0;height:100dvh;background-color:#4d0000;pointer-events:none}'), 'regola estensione bordeaux sopra ogni pagina');
