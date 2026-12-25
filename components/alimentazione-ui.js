@@ -69,18 +69,12 @@ export function SezioneAlimentazione({ titolo, style, children }) {
   );
 }
 
-// A11/A12 — contorno pasto grigio 2px radius 8 ovunque (sostituisce
-// l'1px del Generatore); intestazione interna argento radius 6.
-export const stileContornoPasto = {
-  marginBottom: 10,
-  border: `2px solid ${BORDO_PASTO}`,
-  borderRadius: 8,
-  padding: 6,
-};
-
-// A12 — intestazione pasto unica: fondo argento, titolo 14/800
-// bordeaux stampatello. Variante Generatore unico: freccia tendina +
-// totale KCPG a destra (+ eventuale × spuntino extra).
+// A11/A12 — pasto Generatore: contenitore unico .pasto-generatore
+// in globals.css, chiuso pillola e aperto riquadro con testata
+// integrata; niente contorno quadrato con intestazione staccata.
+// Intestazione pasto unica: fondo argento, titolo 14/800 bordeaux
+// stampatello, freccia tendina + totale KCPG a destra (+ eventuale
+// × spuntino extra).
 export function IntestazionePasto({ titolo, aperto, onToggle, totale, azioneExtra, style }) {
   const contenuto = (
     <>
@@ -95,6 +89,7 @@ export function IntestazionePasto({ titolo, aperto, onToggle, totale, azioneExtr
     color: BORDEAUX,
     fontWeight: 800,
     fontSize: 14,
+    lineHeight: 1.15,
     textTransform: 'uppercase',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -102,14 +97,12 @@ export function IntestazionePasto({ titolo, aperto, onToggle, totale, azioneExtr
   };
   return (
     <div
+      className="intestazione-pasto"
       style={{
         display: 'flex',
         alignItems: 'center',
         gap: 6,
         background: GRADIENTE_ARGENTO,
-        borderRadius: 6,
-        padding: '4px 8px',
-        marginBottom: 4,
         ...style,
       }}
     >

@@ -168,7 +168,7 @@ assert.ok(componente.includes('className="logo-alimentazione-rilievo"') && compo
 // Componente unico: stessi handler condivisi per entrambe le
 // sezioni, propagazione solo parti condivise a tutte le schede.
 assert.ok(componente.includes('<GeneratoreUnico dati={dati} schedeCliente={schedeRef.current}'), 'Generatore unico con schede per target data');
-assert.equal((alimentazioneUi.match(/fontWeight: 800,\n    fontSize: 14,\n    textTransform: 'uppercase',/g) || []).length, 1, 'A12 nomi pasti stampatello grassetto: IntestazionePasto unica');
+assert.equal((alimentazioneUi.match(/fontWeight: 800,\n    fontSize: 14,\n    lineHeight: 1.15,\n    textTransform: 'uppercase',/g) || []).length, 1, 'A12 nomi pasti stampatello grassetto: IntestazionePasto unica');
 assert.equal((generatore.match(/<IntestazionePasto/g) || []).length, 1, 'intestazione pasto unica, sezione unica');
 assert.ok(!componente.includes('CalcolatriceMacro') && !componente.includes('GeneratoreAlimentare'), 'vecchi componenti separati eliminati');
 assert.ok(componente.includes('<ConsigliDatabase dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} />'), 'Consigli e Database unico con alimenti condivisi');

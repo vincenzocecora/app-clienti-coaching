@@ -35,13 +35,13 @@ assert.ok(ui.includes('border: `2px solid ${BORDEAUX}`'), 'A11 sezione bordeaux 
 for (const [nome, codice] of [['Generatore', generatore], ['Calcolatrice', calcolatrice], ['Report', report]]) {
   assert.ok(codice.includes('<SezioneAlimentazione'), `A11 ${nome} sezione unica`);
 }
-assert.ok(giornate.includes('stileRiquadroSezione'), 'A11 Giornate riquadro sezione');
-assert.ok(ui.includes('border: `2px solid ${BORDO_PASTO}`'), 'A11 pasto grigio 2px');
+assert.ok(giornate.includes('className="giornate-salvate tendina-pillola-riquadro"'), 'A11 Giornate contenitore unico pillola-riquadro');
+assert.ok(leggi('app/globals.css').includes('.pasto-generatore { --radius-tendina-chiusa: 20px; --radius-tendina-aperta: 8px; border: 2px solid #b4b4b4;'), 'A11 pasto grigio 2px pillola-riquadro');
 assert.ok(database.includes('border: `2px solid ${BORDO_PASTO}`'), 'A11 card Database bordo coerente');
 assert.ok(!generatore.includes("border: '1px solid #b4b4b4', borderRadius: 10"), 'A11 vecchio contorno pasto 1px Generatore eliminato');
 assert.ok(!calcolatrice.includes("border: '2px solid #b4b4b4'"), 'A11 vecchio riquadro Calcolatrice grigio eliminato');
 
-// A12: IntestazionePasto unica argento 14/800, radius 6/8.
+// A12: IntestazionePasto unica argento 14/800, integrata nel contenitore pillola-riquadro.
 assert.ok(ui.includes('background: GRADIENTE_ARGENTO') && ui.includes("textTransform: 'uppercase'"), 'A12 intestazione argento stampatello');
 assert.ok(calcolatrice.includes('totale={!aperto'), 'A12 variante Calcolatrice tendina+totale');
 assert.ok(ui.includes('aria-expanded={aperto}'), 'A12 tendina aria-expanded');
