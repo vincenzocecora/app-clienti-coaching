@@ -28,8 +28,8 @@ assert.ok(componente.includes("modalitaRef.current = 'manuale';\n    setModalita
 assert.ok(componente.includes('const cambiaGiorno = (nuovaData) => {\n    impostaManuale();\n    setDataSelezionata(nuovaData);\n  };'), 'cambio giorno: MANUALE prima della nuova data');
 assert.ok(!componente.includes('Cambio data in AUTOMATICO: stessa modalità'), 'vecchia regola cambio data in AUTOMATICO eliminata');
 assert.ok(!componente.includes('if (statoCaricato) programmaGenerazione();'), 'nessuna generazione automatica al cambio data');
-assert.ok(componente.includes('cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, giorni)))'), 'striscia giorni: cambio giorno MANUALE');
-assert.ok(componente.indexOf('impostaManuale();\n    setAnimazioneGiorni(true);') < componente.indexOf('cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, giorni)))'), 'striscia giorni: MANUALE prima dell’animazione, timer annullato');
+assert.ok(componente.includes('cambiaGiorno(isoData(aggiungiGiorni(base, giorni)))'), 'striscia giorni: arrivo unico tocchi rapidi accumulati');
+assert.ok(componente.indexOf('impostaManuale();\n    setAnimazioneGiorni(true);') < componente.indexOf('navigatoreGiorniRef.current.vai(giorni, dataCorrente)'), 'striscia giorni: MANUALE prima dell’animazione, timer annullato');
 assert.ok(componente.includes('cambiaGiorno(iso);\n    chiudiCalendario();'), 'calendario/storico: cambio giorno MANUALE');
 assert.ok(componente.includes("cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, -7)))"), 'settimana precedente: cambio giorno MANUALE');
 assert.ok(componente.includes("cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, 7)))"), 'settimana successiva: cambio giorno MANUALE');

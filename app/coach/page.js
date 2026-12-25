@@ -38,7 +38,8 @@ const traduciErroreCoach = (errore, esito) => traduciErrore(errore, { esito, ruo
 import { controllaNotificaCoachCheck20 } from '../../lib/notifica-coach-check-20-client';
 import { CHIAVE_VISTA_CALENDARIO_PULL_REFRESH, dataIsoValida, oraValida } from '../../lib/calendario-coach';
 import { CHIAVE_VISTA_PROMEMORIA_PESO } from '../../lib/promemoria-peso-testo';
-import { compleannoOggi, formattaDataOra } from '../../lib/date-orari';
+import { formattaDataOra } from '../../lib/date-orari';
+import { compleannoClienteOggi, conteggiClientiAttivi, sessoClienteCoerente } from '../../lib/pannello-coach-conteggi';
 import { salvaAppuntamentoCalendarioCoach } from '../../lib/calendario-coach-percorso';
 import { caricaTutteLeRighe } from '../../lib/paginazione-supabase';
 import { impostaNumerino } from '../../lib/numerino-client';
@@ -1574,12 +1575,9 @@ export default function Coach() {
 
   // Indici leggeri per cliente: niente scansioni complete ripetute
   // per ogni riga del pannello.
-  const schedePerCliente = new Map();
   const schedeAttivePerCliente = new Map();
   for (const sch of schede) {
     if (!sch.cliente_id) continue;
-    if (!schedePerCliente.has(sch.cliente_id)) schedePerCliente.set(sch.cliente_id, []);
-    schedePerCliente.get(sch.cliente_id).push(sch);
     if (!sch.dati?.cestinata) {
       if (!schedeAttivePerCliente.has(sch.cliente_id)) schedeAttivePerCliente.set(sch.cliente_id, []);
       schedeAttivePerCliente.get(sch.cliente_id).push(sch);
@@ -1633,9 +1631,13 @@ export default function Coach() {
   const clientiAttivi = ordinaClienti(clientiFiltrati.filter(
     (c) => c.stato !== 'disabled' && !String(c.stato || '').startsWith('trashed'),
   ), ordinamento, schedeAttivePerCliente, { notificati: clientiConNotifica, inAltoId: clienteInAltoId });
-  const sessoCliente = (c) => c.sesso || [...(schedePerCliente.get(c.id) || [])].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0]?.dati?.sesso || 'Uomo';
-  const maschiAttivi = clientiAttivi.filter((c) => sessoCliente(c) !== 'Donna').length;
-  const femmineAttive = clientiAttivi.filter((c) => sessoCliente(c) === 'Donna').length;
+  // Conteggi attivi/M/F su tutti i clienti: la ricerca filtra
+  // solo le righe mostrate, mai questi numeri. Fonte sesso unica
+  // (scheda attiva più recente, poi profilo; senza sesso noto
+  // nessun M assunto) in lib/pannello-coach-conteggi.js.
+  const conteggiAttivi = conteggiClientiAttivi(clienti, schedeAttivePerCliente);
+  const maschiAttivi = conteggiAttivi.maschi;
+  const femmineAttive = conteggiAttivi.femmine;
   const clientiDisattivati = clientiFiltrati.filter((c) => c.stato === 'disabled');
   // Destinatari messaggio a tutti: clienti attivi approvati,
   // senza il filtro ricerca dell'elenco.
@@ -1655,7 +1657,7 @@ export default function Coach() {
     const montato = aperta || dettagliMontati.includes(cliente.id);
     const dettaglio = dettagliCliente[cliente.id] || { stato: 'caricamento', errore: '' };
     const mieSchede = ordinaSchedePerDataProgrammazione(schedeAttivePerCliente.get(cliente.id) || []);
-    const compleanno = mieSchede.some((s) => compleannoOggi(s.dati?.anagrafica?.dataNascita));
+    const compleanno = compleannoClienteOggi(mieSchede);
     // Chiuso: solo non letti del riepilogo per conteggio/anteprime.
     // Aperto/montato: dettaglio completo caricato per questo cliente.
     const mieiCheck = montato ? checks.filter((k) => k.cliente_id === cliente.id) : (checksNonLettiPerCliente.get(cliente.id) || []);
@@ -1708,7 +1710,7 @@ export default function Coach() {
               </Link>
             )}
           </div>
-          <TastoSessoCoach valore={(cliente.sesso || mieSchede[0]?.dati?.sesso || 'Uomo')} aperto={sessoPopupId === cliente.id} onAlterna={() => setSessoPopupId(sessoPopupId === cliente.id ? null : cliente.id)} onScegli={(sx) => cambiaSesso(cliente, mieSchede, sx)} />
+          <TastoSessoCoach valore={sessoClienteCoerente(cliente, mieSchede)} aperto={sessoPopupId === cliente.id} onAlterna={() => setSessoPopupId(sessoPopupId === cliente.id ? null : cliente.id)} onScegli={(sx) => cambiaSesso(cliente, mieSchede, sx)} />
         </div>
         {!aperta && novita.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 8 }}>
@@ -1902,7 +1904,7 @@ export default function Coach() {
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           <button type="button" onClick={() => setAttiviAperti(!attiviAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
-            {attiviAperti ? '▾' : '▸'} Clienti attivi ({clientiAttivi.length})
+            {attiviAperti ? '▾' : '▸'} Clienti attivi ({conteggiAttivi.attivi})
           </button>
           <span aria-label={`${maschiAttivi} maschi, ${femmineAttive} femmine`} style={{ width: LARGHEZZA_COLONNA_DESTRA, marginRight: 10, display: 'inline-flex', flexDirection: 'column', fontSize: 11, fontWeight: 700, lineHeight: 1.05, textAlign: 'center', color: '#555', flexShrink: 0 }}><span>M{maschiAttivi}</span><span style={{ borderTop: '1px solid #555' }}>F{femmineAttive}</span></span>
         </div>

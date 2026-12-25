@@ -117,6 +117,11 @@ function creaAdmin(candidati, righeCalendario = [], opzioni = {}) {
       return { data: riga || null, error: null };
     }
     async single() { return this.esegui(); }
+    async maybeSingle() {
+      const esito = this.esegui();
+      const righeTrovate = Array.isArray(esito.data) ? esito.data : [];
+      return { data: righeTrovate[0] ? { ...righeTrovate[0] } : null, error: esito.error };
+    }
     async maybeSingle() { return this.esegui(); }
     then(risolvi, rifiuta) {
       return Promise.resolve(this.esegui()).then(risolvi, rifiuta);
@@ -401,6 +406,11 @@ for (const opzioni of [{}, { erroreRpc: { code: 'PGRST202' } }]) {
       return { data: righe.filter((r) => this.corrisponde(r)), error: null };
     }
     async single() { return this.esegui(); }
+    async maybeSingle() {
+      const esito = this.esegui();
+      const righeTrovate = Array.isArray(esito.data) ? esito.data : [];
+      return { data: righeTrovate[0] ? { ...righeTrovate[0] } : null, error: esito.error };
+    }
     then(risolvi, rifiuta) { return Promise.resolve(this.esegui()).then(risolvi, rifiuta); }
   }
   const adminDedicato = {
@@ -449,6 +459,25 @@ for (const opzioni of [{}, { erroreRpc: { code: 'PGRST202' } }]) {
     subscription: nuovaSubscription,
   }), true);
   assert.equal(righe[0].endpoint, nuovaSubscription.endpoint);
+
+  // Riallineamento (punto 21): nuovo endpoint già specchiato su
+  // altra riga con chiavi vecchie -> attiva con chiavi fresche,
+  // vecchia riga liberata, nessun errore unique.
+  righe.push({
+    coach_id: 'coach-1', dispositivo_id: 'altro-device', attive: false,
+    endpoint: 'https://web.push.apple.com/coach-check-20-altra',
+    p256dh: 'vecchia', auth: 'vecchia',
+  });
+  assert.equal(await ruotaDispositivoCoachCheck20(adminDedicato, {
+    vecchioEndpoint: nuovaSubscription.endpoint,
+    subscription: {
+      endpoint: 'https://web.push.apple.com/coach-check-20-altra',
+      keys: { p256dh, auth },
+    },
+  }), true);
+  assert.deepEqual([righe[1].attive, righe[1].p256dh], [true, p256dh]);
+  assert.equal(righe[0].endpoint, null);
+  righe.splice(1, 1); // ripristina lo scenario a una riga
 
   // Campanella coach spenta: specchio spento, nessun invio.
   await specchiaDispositivoCoachCheck20(adminDedicato, {

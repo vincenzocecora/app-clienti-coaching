@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import Contatti from '../../components/Contatti';
-import { leggiCache, riprendiSincronizzazioneCoda } from '../../lib/offline';
+import { riprendiSincronizzazioneCoda } from '../../lib/offline';
+import { leggiProfiloCache } from '../../lib/cache-profilo';
 import { leggiEmailRicordata, ricordaEmail } from '../../lib/email-ricordata';
 import { riprendiSessioneApi } from '../../lib/sessione-api';
 import { mostraAvviso } from '../../lib/avvisi';
@@ -60,7 +61,7 @@ function ModuloLogin() {
       }
       let profile = null;
       try { ({ data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle()); } catch { /* offline */ }
-      if (!profile) profile = leggiCache(`profilo:${user.id}`);
+      if (!profile) profile = leggiProfiloCache(user.id);
       if (!attivo) return;
       if (!profile) {
         setVerificaSessione(false);
