@@ -41,32 +41,35 @@ export function CampoDatiCliente({ etichetta, valore, unita, interaRiga = false 
 }
 
 // Range massa grassa approvati da Vincenzo, separati per sesso:
-// una sola riga secondo il sesso della scheda. Legacy senza sesso
-// segue la regola già presente nel calcolo plicometrico e nelle
-// nuove schede: Uomo.
+// una sola riga in fondo alla sezione BIA, sotto tutti i valori,
+// secondo il sesso della scheda. Legacy senza sesso segue la
+// regola già presente nel calcolo plicometrico e nelle nuove
+// schede: Uomo.
 export function testoMassaGrassaRange(sesso) {
   return sesso === 'Donna' || sesso === 'F'
     ? 'MASSAGRASSA-RANGE (F): <14% Atleta · 14–18% Fitness · 18–24% Normale · 24–33% Alta · >33% Elevata'
     : 'MASSAGRASSA-RANGE (M): <8% Atleta · 8–14% Fitness · 14–18% Normale · 18–24% Alta · >24% Elevata';
 }
 
+export function RigaMassaGrassaRange({ sesso }) {
+  return (
+    <TestoScorrevole className="riga-range riga-range-bia">{testoMassaGrassaRange(sesso)}</TestoScorrevole>
+  );
+}
+
 // Riquadro bordeaux unico editor/cliente/pop-up D: Massa grassa
-// in alto (solo quel numero più grande), subito sotto
-// MASSAGRASSA-RANGE secondo sesso, masse kg al centro, B.M.I.
-// automatico affiancato alla Somma 7 pliche, BMI-RANGE in basso.
-// Entrambe le righe range usano l'unico stile scorrevole
-// TestoScorrevole/.bmi-range (nel pop-up D non si ripetono).
+// in alto (solo quel numero più grande), masse kg al centro,
+// B.M.I. automatico affiancato alla Somma 7 pliche, BMI-RANGE
+// in basso. Le righe range usano l'unico stile scorrevole
+// TestoScorrevole/.riga-range (nel pop-up D non si ripetono).
 // Basi dei caratteri in linea a ogni grandezza (align-items baseline).
-export function RiquadroPlicometria({ jp, bmi, sesso, conRange = true }) {
+export function RiquadroPlicometria({ jp, bmi, conRange = true }) {
   if (!jp) return null;
   return (
     <div className="risultato-jp">
       <div className="riga-riquadro-plicometria">
         <span>Massa grassa: <strong className="numero-massa-grassa-percentuale">{formattaNumero(jp.perc, 1, 1)}</strong> <span className="unita-riquadro">%</span></span>
       </div>
-      {conRange && (
-        <TestoScorrevole className="bmi-range">{testoMassaGrassaRange(sesso)}</TestoScorrevole>
-      )}
       {jp.fm != null && (
         <div className="riga-riquadro-plicometria">
           <span>Massa grassa: <strong>{formattaNumero(jp.fm, 1, 1)}</strong> <span className="unita-riquadro">kg</span></span>
@@ -84,7 +87,7 @@ export function RiquadroPlicometria({ jp, bmi, sesso, conRange = true }) {
         <span>Somma 7 pliche: <strong>{formattaNumero(jp.somma, 1, 1)}</strong> <span className="unita-riquadro">mm</span></span>
       </div>
       {conRange && bmi != null && (
-        <TestoScorrevole className="bmi-range">BMI-RANGE: &lt;18,5 sottopeso · 18,5–24,9 normopeso · 25,0–29,9 sovrappeso · 30,0–34,9 obesità I · 35,0–39,9 obesità II · ≥40,0 obesità III</TestoScorrevole>
+        <TestoScorrevole className="riga-range riga-range-bordeaux">BMI-RANGE: &lt;18,5 sottopeso · 18,5–24,9 normopeso · 25,0–29,9 sovrappeso · 30,0–34,9 obesità I · 35,0–39,9 obesità II · ≥40,0 obesità III</TestoScorrevole>
       )}
     </div>
   );
@@ -144,7 +147,7 @@ export default function DatiSchedaCliente({ dati, conRange = true, dataRiferimen
               <CampoDatiCliente key={k} etichetta={PLICHE_LABEL[k]} valore={valoreDatiPulito(dati.pliche?.[k])} unita="mm" />
             ))}
           </div>
-          <RiquadroPlicometria jp={jp} bmi={bmi} sesso={dati.sesso} conRange={conRange} />
+          <RiquadroPlicometria jp={jp} bmi={bmi} conRange={conRange} />
         </>
       )}
       {circonferenzePiene && (
@@ -171,6 +174,7 @@ export default function DatiSchedaCliente({ dati, conRange = true, dataRiferimen
               />
             ))}
           </div>
+          {conRange && <RigaMassaGrassaRange sesso={dati.sesso} />}
         </>
       )}
     </>
