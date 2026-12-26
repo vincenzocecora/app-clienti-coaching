@@ -35,7 +35,9 @@
   --grigio-fondo-tenue: #F2F2F2;
   /* Scala movimenti unica (Punto 15 audit 2026-12-23, approvata
      da Vincenzo): quattro durate sole, definite qui una volta.
-     Tocco bounce tasti cliente gia approvati; tendine invariate;
+     Tocco bounce tasti cliente gia approvati; tendine durata
+     dinamica proporzionale altezza (240-450 ms, approvata
+     2026-12-26), impostata da Tendina.js in --durata-tendina;
      cambio mese identico frecce/swipe; ritorni (avviso fisso,
      swipe alimenti, pull-refresh, rotella indietro, timer
      pop-up, striscia giorni). Eccezioni funzionali dichiarate:
@@ -44,7 +46,7 @@
      centrali fermi, tasti centrali senza bounce. I millisecondi
      JS gemelli stanno in lib/movimenti.js, stessa scala. */
   --movimento-tocco: .35s;
-  --movimento-tendina: .45s;
+  --durata-tendina: .24s;
   --movimento-mese: .26s;
   --movimento-ritorno: .25s;
   --movimento-flash-timer: .6s;
@@ -443,7 +445,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 
 
 /* Animazione tendine: il contenuto appare morbido all'apertura. */
-.tendina-griglia { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--movimento-tendina) ease; }
+.tendina-griglia { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--durata-tendina) ease; }
 /* Tendine pillola-riquadro (approvato Vincenzo 2026-12-25):
    sistema unico per le superfici chiuse a pillola che aperte
    diventano card. Il radius chiuso e finito (meta altezza
@@ -451,7 +453,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    meta altezza e la transizione resterebbe brusca quasi fino
    alla fine. Stessa durata/easing della tendina, quindi forma
    e altezza si muovono insieme in apertura e chiusura. */
-.tendina-pillola-riquadro { --radius-tendina-chiusa: var(--radius-tasto); --radius-tendina-aperta: 8px; border-radius: var(--radius-tendina-chiusa); transition: border-radius var(--movimento-tendina) ease; }
+.tendina-pillola-riquadro { --radius-tendina-chiusa: var(--radius-tasto); --radius-tendina-aperta: 8px; border-radius: var(--radius-tendina-chiusa); transition: border-radius var(--durata-tendina) ease; }
 .tendina-pillola-riquadro:has(> .tendina-griglia.aperta) { border-radius: var(--radius-tendina-aperta); }
 .tendina-griglia.aperta { grid-template-rows: 1fr; }
 /* Generatore: pasti e GIORNATE SALVATE sono contenitori unici.
@@ -460,7 +462,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    niente doppio contorno. Altezze chiuse e rientri contenuti
    uguali a prima: pasto 20 = meta altezza chiusa, giornate 14. */
 .pasto-generatore { --radius-tendina-chiusa: 20px; --radius-tendina-aperta: 8px; border: 2px solid #b4b4b4; margin-bottom: 8px; }
-.intestazione-pasto { border-radius: calc(var(--radius-tendina-chiusa) - 2px); padding: 10px 14px; transition: border-radius var(--movimento-tendina) ease; }
+.intestazione-pasto { border-radius: calc(var(--radius-tendina-chiusa) - 2px); padding: 10px 14px; transition: border-radius var(--durata-tendina) ease; }
 .pasto-generatore:has(> .tendina-griglia.aperta) > .intestazione-pasto { border-radius: 6px 6px 0 0; }
 .contenuto-pasto { padding: 6px 8px; }
 .giornate-salvate { --radius-tendina-chiusa: 14px; --radius-tendina-aperta: 8px; border: 2px solid var(--bordeaux); margin-bottom: 8px; overflow: hidden; background: rgba(255,255,255,.55); }
@@ -518,7 +520,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .home-trasparente .riquadro-home:has(textarea){--radius-tendina-chiusa:52px;--radius-tendina-aperta:18px;background-image:var(--gradiente-argento);overflow:hidden;color:#4d0000!important}
 .home-trasparente button.riquadro-home *,.home-trasparente .riquadro-home:has(textarea)>button,.home-trasparente .riquadro-home:has(textarea)>button *{background:transparent!important;color:#4d0000!important}
 .home-trasparente .riquadro-home:first-child{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px;position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;overflow:visible}
-.home-trasparente .riquadro-home:first-child>div:last-child{background-image:var(--gradiente-argento);border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:border-radius var(--movimento-tendina) ease}
+.home-trasparente .riquadro-home:first-child>div:last-child{background-image:var(--gradiente-argento);border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:border-radius var(--durata-tendina) ease}
 .home-trasparente .riquadro-home:first-child>div:last-child span{color:#330000!important}
 /* Alimentazione unica in HOME: stessi colori di Programmazioni
    (testata su fondo bordeaux con bordo sfumato, titolo bianco,
@@ -531,7 +533,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    ai lati e bianco al centro, stesso spessore e raggio di prima.
    Il bordo trasparente conserva le dimensioni; l'anello occupa
    esattamente i suoi 2px senza spostare contenuti o proporzioni. */
-.home-trasparente .riquadro-home:first-child::before,.home-trasparente .riquadro-home.riquadro-alimentazione::before{content:""!important;position:absolute!important;inset:-2px!important;border-radius:var(--radius-tendina-chiusa)!important;transition:border-radius var(--movimento-tendina) ease!important;padding:2px!important;background-image: var(--gradiente-testo)!important;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;-webkit-mask-composite:xor!important;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;mask-composite:exclude!important;pointer-events:none!important;z-index:1!important}
+.home-trasparente .riquadro-home:first-child::before,.home-trasparente .riquadro-home.riquadro-alimentazione::before{content:""!important;position:absolute!important;inset:-2px!important;border-radius:var(--radius-tendina-chiusa)!important;transition:border-radius var(--durata-tendina) ease!important;padding:2px!important;background-image: var(--gradiente-testo)!important;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;-webkit-mask-composite:xor!important;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;mask-composite:exclude!important;pointer-events:none!important;z-index:1!important}
 /* Scritte HOME sfumate: righe sotto il logo con sfumatura propria
    ristretta alla scritta, grigio ai lati e bianco pieno al centro;
    titoli Programmazioni e Alimentazione da sinistra grigio a
