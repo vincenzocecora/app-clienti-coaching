@@ -1,8 +1,9 @@
 // Punto 15 (audit 2026-12-23, approvato da Vincenzo): movimenti
-// con una sola scala, quattro durate. Tocco bounce .35s solo tasti
+// con una sola scala. Tocco bounce .35s solo tasti
 // cliente gia approvati (coach/editor inversione colori,
-// campanella intatta con lo stesso bounce); tendine .45s
-// invariate; cambio mese .26s identico frecce e swipe; ritorni
+// campanella intatta con lo stesso bounce); tendine durata
+// dinamica proporzionale altezza 240-450 ms (approvata
+// 2026-12-26, test dedicato); cambio mese .26s identico frecce e swipe; ritorni
 // .25s (avviso fisso scende 8px senza dissolvenza, swipe
 // alimenti, pull-refresh, rotella indietro, timer pop-up,
 // striscia giorni). Pagine e pop-up centrali fermi. Eccezioni
@@ -14,9 +15,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import {
   MOVIMENTO_TOCCO_MS,
-  MOVIMENTO_TENDINA_MS,
   MOVIMENTO_MESE_MS,
   MOVIMENTO_RITORNO_MS,
+  DURATA_TENDINA_MIN_MS,
+  DURATA_TENDINA_MAX_MS,
+  durataTendinaMs,
 } from '../lib/movimenti.js';
 
 const radice = new URL('../', import.meta.url);
@@ -26,7 +29,6 @@ const css = leggi('app/globals.css');
 // Scala unica dichiarata una volta sola, CSS e JS gemelli.
 for (const [variabile, valore, ms] of [
   ['--movimento-tocco', '.35s', MOVIMENTO_TOCCO_MS],
-  ['--movimento-tendina', '.45s', MOVIMENTO_TENDINA_MS],
   ['--movimento-mese', '.26s', MOVIMENTO_MESE_MS],
   ['--movimento-ritorno', '.25s', MOVIMENTO_RITORNO_MS],
 ]) {
@@ -41,7 +43,7 @@ assert.ok(css.includes('--movimento-rotella-refresh: .7s;'), 'eccezione rotella 
 for (const regola of [
   '.tasto-bounce { animation: bounce-tasto var(--movimento-tocco) cubic-bezier(.34,1.56,.64,1) both; }',
   '@keyframes bounce-tasto { 0% { transform: scale(1); } 30% { transform: scale(.86); } 55% { transform: scale(1.05); } 75% { transform: scale(.97); } 100% { transform: scale(1); } }',
-  '.tendina-griglia { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--movimento-tendina) ease; }',
+  '.tendina-griglia { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--durata-tendina) ease; }',
   '.slide-mese-avanti { animation: slide-mese-avanti var(--movimento-mese) ease; }',
   '.slide-mese-indietro { animation: slide-mese-indietro var(--movimento-mese) ease; }',
   'animation: avviso-entra var(--movimento-ritorno) ease;',
@@ -78,7 +80,7 @@ const transizione = leggi('components/TransizionePagina.js');
 assert.ok(transizione.includes("'transform var(--movimento-ritorno) ease'"), 'rotella indietro ritorno .25s');
 assert.ok(transizione.includes("'width var(--movimento-ritorno) ease, height var(--movimento-ritorno) ease'"), 'rotella indietro misura .25s');
 assert.equal((transizione.match(/MOVIMENTO_TOCCO_MS/g) || []).length, 4, 'durata bounce unica anche per attesa fine bounce');
-assert.ok(leggi('components/Tendina.js').includes('MOVIMENTO_TENDINA_MS + 10'), 'smontaggio tendina a animazione finita');
+assert.ok(leggi('components/Tendina.js').includes('durata + 10'), 'smontaggio tendina a animazione finita');
 // Campanella intatta: stesso bounce unico, nessuna durata sua.
 assert.ok(leggi('components/CampanellaNotifiche.js').includes("className={bounce ? 'tasto-bounce' : undefined}"), 'campanella bounce unico');
 
@@ -100,10 +102,20 @@ for (const file of fileApp) {
   for (const riga of sorgente.split('\n')) {
     if (/(transition|animation):/.test(riga) && !riga.includes('5000s')) {
       assert.ok(
-        riga.includes('var(--movimento-') || riga.includes('transition: transizione'),
+        riga.includes('var(--movimento-') || riga.includes('var(--durata-tendina)') || riga.includes('transition: transizione'),
         `${file}: movimento fuori scala: ${riga.trim().slice(0, 90)}`,
       );
     }
   }
 }
+// Tendine: vecchia durata fissa eliminata ovunque, resta la
+// dinamica 240-450 ms proporzionale all'altezza.
+assert.ok(!css.includes('--movimento-tendina'), 'vecchia variabile tendina fissa eliminata');
+assert.equal((css.match(/--durata-tendina:/g) || []).length, 1, '--durata-tendina definita una volta');
+assert.ok(css.includes('--durata-tendina: .24s;'), 'default tendina = minimo 240 ms');
+assert.equal(DURATA_TENDINA_MIN_MS, 240);
+assert.equal(DURATA_TENDINA_MAX_MS, 450);
+assert.equal(durataTendinaMs(50), 240, 'una riga ~50px = 240 ms');
+assert.equal(durataTendinaMs(200), 340, 'Alimentazione ~200px = 340 ms');
+assert.equal(durataTendinaMs(10000), 450, 'tetto 450 ms');
 console.log('Punto 15 movimenti: scala unica ok');

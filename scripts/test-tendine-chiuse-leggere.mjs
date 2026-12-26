@@ -15,12 +15,12 @@ const coach = leggi('app/coach/page.js');
 const calcolatrice = leggi('components/GeneratoreUnico.js');
 
 // Chiusa: contenuto fuori dal DOM; aperta: montato; chiusura:
-// smontato solo a animazione finita (scala movimenti Punto 15:
-// MOVIMENTO_TENDINA_MS + 10 > --movimento-tendina .45s CSS).
+// smontato solo a animazione finita (durata dinamica misurata
+// sull'altezza reale + 10 ms).
 assert.ok(tendina.includes('{montato ? children : null}'));
 assert.ok(tendina.includes('const [montato, setMontato] = useState(aperto);'));
-assert.ok(tendina.includes('setTimeout(() => setMontato(false), MOVIMENTO_TENDINA_MS + 10)'));
-assert.ok(css.includes('.tendina-griglia { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--movimento-tendina) ease; }'));
+assert.ok(tendina.includes('setTimeout(() => setMontato(false), durata + 10)'));
+assert.ok(css.includes('.tendina-griglia { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--durata-tendina) ease; }'));
 assert.ok(css.includes('.tendina-griglia.aperta { grid-template-rows: 1fr; }'));
 // Apertura animata da 0fr: classe aperta dopo il primo layout.
 assert.ok(tendina.includes('void ref.current.offsetHeight;'));
