@@ -520,7 +520,11 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .home-trasparente .riquadro-home:has(textarea){--radius-tendina-chiusa:52px;--radius-tendina-aperta:18px;background-image:var(--gradiente-argento);overflow:hidden;color:#4d0000!important}
 .home-trasparente button.riquadro-home *,.home-trasparente .riquadro-home:has(textarea)>button,.home-trasparente .riquadro-home:has(textarea)>button *{background:transparent!important;color:#4d0000!important}
 .home-trasparente .riquadro-home:first-child{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px;position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;overflow:visible}
-.home-trasparente .riquadro-home:first-child>div:last-child{background-image:var(--gradiente-argento);border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:border-radius var(--durata-tendina) ease}
+/* Questo div e la .tendina-griglia di Programmazioni: la sua
+   transition deve includere grid-template-rows, altrimenti con
+   specificita maggiore sostituisce quella della tendina e
+   l'altezza cambia di colpo senza animazione (bug 2026-12-26). */
+.home-trasparente .riquadro-home:first-child>div:last-child{background-image:var(--gradiente-argento);border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:grid-template-rows var(--durata-tendina) ease,border-radius var(--durata-tendina) ease}
 .home-trasparente .riquadro-home:first-child>div:last-child span{color:#330000!important}
 /* Alimentazione unica in HOME: stessi colori di Programmazioni
    (testata su fondo bordeaux con bordo sfumato, titolo bianco,

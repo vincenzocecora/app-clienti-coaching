@@ -20,7 +20,7 @@ assert.ok(css.includes('--radius-tendina-chiusa:35px;--radius-tendina-aperta:18p
 assert.ok(css.includes('.home-trasparente .riquadro-home:has(textarea){--radius-tendina-chiusa:52px;--radius-tendina-aperta:18px'), 'Chat chiusa pillola, aperta card 18 non ovale');
 assert.ok(css.includes('.tendina-pillola-riquadro:has(> .tendina-griglia.aperta) { border-radius: var(--radius-tendina-aperta); }'), 'aperta riquadro, regola unica per HOME/coach/Generatore');
 assert.ok(css.includes('border-radius:var(--radius-tendina-chiusa)!important;transition:border-radius var(--durata-tendina) ease!important'), 'anello bordo Programmazioni/Alimentazione morph sincronizzato');
-assert.ok(css.includes('border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:border-radius var(--durata-tendina) ease'), 'fondo argento Programmazioni morph sincronizzato');
+assert.ok(css.includes('border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:grid-template-rows var(--durata-tendina) ease,border-radius var(--durata-tendina) ease'), 'fondo argento Programmazioni: altezza e morph sincronizzati (div:last-child e la griglia tendina)');
 assert.ok(css.includes('.card-cliente-coach { --radius-tendina-chiusa: 21px; --radius-tendina-aperta: 8px; }'), 'riga cliente chiusa pillola');
 assert.ok(!css.includes('.card-cliente-coach[data-tendina-cliente-aperta] { border-radius:'), 'vecchia regola aperta coach eliminata, resta la generica');
 assert.ok(!css.includes('.home-trasparente .riquadro-home.tendina-pillola-riquadro:has(.tendina-griglia.aperta){border-radius:'), 'vecchia regola aperta HOME eliminata, resta la generica');
