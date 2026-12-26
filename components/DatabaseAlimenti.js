@@ -17,6 +17,7 @@ import {
   TastoMod,
 } from './alimentazione-ui';
 import TastoX from './TastoX';
+import Tendina from './Tendina';
 import TestoScorrevole from './TestoScorrevole';
 import { BadgeEtichetta } from './Badge';
 import ConfermaCentrale from './ConfermaCentrale';
@@ -33,9 +34,14 @@ import {
 // Riga memoizzata: con 2000 alimenti, aprire una voce ri-renderizza
 // solo quella. I valori extra si calcolano solo per la riga aperta.
 const ValoriDatabase = memo(function ValoriDatabase({ alimento, creato, aperto, onToggle, onModifica, onElimina }) {
-  const a = aperto ? arricchisciAlimento(alimento) : alimento;
-  const kcalMacro = aperto ? (parseFloat(a.c) || 0) * 4 + (parseFloat(a.p) || 0) * 4 + (parseFloat(a.g) || 0) * 9 : 0;
-  const righe = !aperto ? [] : [
+  // Dettaglio nella tendina unica: animazione apertura/chiusura
+  // come tutte le tendine. I valori restano calcolati anche
+  // durante la chiusura, finche la tendina non si smonta.
+  const [dettaglioMontato, setDettaglioMontato] = useState(aperto);
+  if (aperto && !dettaglioMontato) setDettaglioMontato(true);
+  const a = dettaglioMontato ? arricchisciAlimento(alimento) : alimento;
+  const kcalMacro = dettaglioMontato ? (parseFloat(a.c) || 0) * 4 + (parseFloat(a.p) || 0) * 4 + (parseFloat(a.g) || 0) * 9 : 0;
+  const righe = !dettaglioMontato ? [] : [
     ['Calorie', `${fmtValore(a.kcal, 0)} kcal`],
     ['Carboidrati', `${fmtValore(a.c)} g`],
     ['di cui zuccheri', `${fmtValore(a.zuccheri)} g`, true],
@@ -72,7 +78,7 @@ const ValoriDatabase = memo(function ValoriDatabase({ alimento, creato, aperto, 
           {' · '}C {fmtValore(a.c)} · P {fmtValore(a.p)} · G {fmtValore(a.g)}
         </span>
       </button>
-      {aperto && (
+      <Tendina aperto={aperto}>
         <div style={{ padding: '2px 10px 6px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 24 }}>
             <span style={{ color: GRIGIO_SCURO, fontSize: 11, whiteSpace: 'nowrap' }}>per 100g{a.fonte ? ` · ${a.fonte}` : ''}{a.extraStimati ? ' · valori extra stimati' : ''}</span>
@@ -89,7 +95,7 @@ const ValoriDatabase = memo(function ValoriDatabase({ alimento, creato, aperto, 
             <RigaNutriente key={etichetta} etichetta={etichetta} valore={valore} sottovoce={!!sottovoce} />
           ))}
         </div>
-      )}
+      </Tendina>
     </div>
   );
 });

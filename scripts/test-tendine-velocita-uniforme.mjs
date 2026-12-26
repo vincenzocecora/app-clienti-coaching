@@ -52,9 +52,29 @@ for (const regola of [
   '.tendina-pillola-riquadro { --radius-tendina-chiusa: var(--radius-tasto); --radius-tendina-aperta: 8px; border-radius: var(--radius-tendina-chiusa); transition: border-radius var(--durata-tendina) ease; }',
   '.intestazione-pasto { border-radius: calc(var(--radius-tendina-chiusa) - 2px); padding: 10px 14px; transition: border-radius var(--durata-tendina) ease; }',
   'transition:border-radius var(--durata-tendina) ease!important',
-  'transition:border-radius var(--durata-tendina) ease}',
+  // Programmazioni: il div:last-child e la .tendina-griglia, la
+  // transition include altezza e radius insieme (regressione
+  // 2026-12-26: solo border-radius = nessuna animazione).
+  '.home-trasparente .riquadro-home:first-child>div:last-child{background-image:var(--gradiente-argento);border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:grid-template-rows var(--durata-tendina) ease,border-radius var(--durata-tendina) ease}',
 ]) {
   assert.ok(css.includes(regola), `durata dinamica sincronizzata: ${regola.slice(0, 60)}`);
+}
+
+// Regressione struttura Programmazioni: nessuna regola CSS che
+// puo colpire la .tendina-griglia (selettore con tendina-griglia
+// o il div:last-child di Programmazioni) deve dichiarare una
+// transition senza grid-template-rows, perche sostituirebbe
+// quella della tendina e l'altezza cambierebbe di colpo.
+for (const blocco of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const selettore = blocco[1].trim();
+  const corpo = blocco[2];
+  const colpisceGriglia = selettore.includes('.tendina-griglia')
+    || selettore.includes('.riquadro-home:first-child>div:last-child');
+  if (!colpisceGriglia || !corpo.includes('transition')) continue;
+  assert.ok(
+    corpo.includes('grid-template-rows var(--durata-tendina)'),
+    `transition senza altezza sulla griglia tendina: ${selettore.slice(0, 80)}`,
+  );
 }
 assert.ok(!/transition:[^;]*\.45s/.test(css), 'nessuna transizione fissa .45s residua');
 
@@ -83,6 +103,29 @@ assert.ok(leggi('components/GeneratoreUnico.js').includes('<Tendina aperto={aper
 assert.ok(leggi('components/GiornateSalvate.js').includes('<Tendina aperto={aperte}>'), 'Giornate salvate');
 assert.ok(leggi('components/AndamentoPeso.js').includes('<Tendina aperto={aperto}>'), 'Andamento peso editor stessa regola');
 assert.ok(leggi('components/NoteGenerali.js').includes('<Tendina aperto={aperto}>'), 'Note generali stessa regola');
+// Audit completo 2026-12-26: ogni superficie a tendina usa il
+// componente unico, nessuna espansione condizionale senza
+// animazione (riga Database alimenti corretta).
+for (const [file, uso] of [
+  ['app/coach/page.js', '<Tendina aperto={!!chatAperte[cliente.id]}>'],
+  ['app/coach/page.js', '<Tendina aperto={!!pesiAperti[cliente.id]}>'],
+  ['app/coach/page.js', '<Tendina aperto={!!macroAperti[cliente.id]}>'],
+  ['app/coach/page.js', '<Tendina aperto={calendarioAperto} className="tendina-barra-coach-fissa">'],
+  ['app/coach/page.js', '<Tendina aperto={promemoriaPesoAperto} className="tendina-barra-coach-fissa">'],
+  ['app/coach/page.js', '<Tendina aperto={attiviAperti}>'],
+  ['app/coach/page.js', '<Tendina aperto={disattivatiAperti}>'],
+  ['app/coach/page.js', '<Tendina aperto={cestinoAperto}>'],
+  ['app/coach/page.js', '<Tendina aperto={resetAperto}>'],
+  ['components/DatabaseAlimenti.js', '<Tendina aperto={aperto}>'],
+]) {
+  assert.ok(leggi(file).includes(uso), `superficie tendina animata: ${uso}`);
+}
+const database = leggi('components/DatabaseAlimenti.js');
+assert.ok(!database.includes('{aperto && (\n        <div style={{ padding:'), 'dettaglio Database non piu condizionale istantaneo');
+assert.ok(database.includes('dettaglioMontato'), 'valori Database restano durante la chiusura');
+// La classe extra calendario/promemoria non dichiara transition:
+// non puo sostituire quella della griglia.
+assert.ok(!/\.tendina-barra-coach-fissa\{[^}]*transition/.test(css), 'barra coach fissa senza transition propria');
 
 // Neighbours invariati: bounce, campanella, radius chiusi.
 assert.ok(css.includes('--movimento-tocco: .35s;'), 'bounce invariato');
