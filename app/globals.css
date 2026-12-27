@@ -199,23 +199,50 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
 /* Barre pannello coach ed editor: fondo e misure invariati;
    l'ancora in alto è la regola unica qui sotto. */
 .barra-pannello, .barra-editor { background-color: #4d0000; background-size: 100dvw 100%; background-position: center top; background-repeat: no-repeat; padding: 8px 0; border-bottom: 1px solid var(--bordo); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
-/* Tutte le barre superiori dell'app ancorate alla barra di
-   stato, ovunque: pannello coach, editor, HOME, MENÙ, sezioni
-   Dati/Macro/Allenamento, Andamento peso, Alimentazione e
-   overlay Report/Database/Crea, marcate data-barra-superiore.
-   Una sola regola: sticky subito sotto la safe-area; con la
-   tastiera aperta segue la viewport visiva tramite la variabile
-   di BarreSempreVisibili (niente transform: la campanella nelle
-   barre ha un dialogo fixed che deve restare a tutto schermo). */
-[data-barra-superiore="1"] { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px)); z-index: 60; }
+/* Barre superiori dell'app completamente immobili (ordine
+   Vincenzo 2026-12-27, dopo la PR724: il bug restava nel pannello
+   COACH e ha chiesto barra immobile ovunque con la tastiera):
+   una sola regola fixed sotto la safe-area per tutte le barre
+   marcate data-barra-superiore (pannello COACH, editor, HOME,
+   MENÙ, Dati/Macro/Allenamento, Andamento peso, Alimentazione/
+   Generatore, Consigli/Database e overlay Report/Database/Crea).
+   Nessuna barra insegue tastiera o scorrimento: niente sticky,
+   niente variabile visualViewport, niente transform (la
+   campanella nelle barre ha un dialogo fixed a tutto schermo).
+   Il contenuto scorre sotto; lo spazio della barra in flusso è
+   riservato dai contenitori (padding-top), grafica invariata.
+   Varianti di sola geometria qui sotto: barre dentro .container
+   (COACH, editor, MENÙ) larghe come il contenuto, HOME larga
+   come la sua colonna 400, barre Indietro a tutta larghezza. */
+[data-barra-superiore="1"] { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; z-index: 60; }
+.barra-pannello, .barra-editor, .barra-menu { left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; }
+.barra-home { top: max(18px, env(safe-area-inset-top)); left: 14px; right: 14px; max-width: 400px; margin-left: auto; margin-right: auto; }
+/* MENÙ: barra alla sua posizione di riposo (safe-area + padding
+   container 12 + margine 10), immobile; il fondo argento si
+   estende in alto fino alla safe-area così il contenuto che
+   scorre sotto non traspare sopra la barra. */
+.barra-menu { top: calc(env(safe-area-inset-top) + 22px); }
+/* Contenitori a tutto schermo con barra Indietro fixed alta
+   46px: riservano il suo spazio in flusso. */
+.contenitore-spazio-barra { padding-top: 46px; }
+/* Editor: spazio barra fixed 50 + margine 16 - padding container 12. */
+.editor-coach { padding-top: 54px; }
+@media (max-width: 600px) {
+  .barra-pannello, .barra-editor, .barra-menu { left: 8px; right: 8px; }
+  .barra-menu { top: calc(env(safe-area-inset-top) + 19px); }
+  .pannello-coach { padding-top: 41px; }
+  .editor-coach { padding-top: 57px; }
+}
 /* TOTALE GIORNATA Generatore: salendo con lo scorrimento si
    ferma ancorato sotto la barra superiore Alimentazione e
    resta sempre visibile; i pasti scorrono sotto. Misura reale
    barra 46px (padding 10+10, contenuto max lampadina 26):
    ancoraggio a 54px = distacco 8px (scelta Vincenzo audit21).
-   Con la tastiera aperta segue la barra tramite la stessa
-   variabile unica. */
-.totale-giornata-fisso { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px) + 54px); z-index: 55; }
+   Fixed immobile sotto la barra (54px = barra 46 + distacco
+   8): GeneratoreUnico lo ancora solo quando scorrendo raggiunge
+   la barra, con segnaposto della stessa altezza in flusso, così
+   a riposo non copre calendario/target e i pasti non saltano. */
+.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 55; }
 /* Riga alta HOME trasparente: nessun fondo dietro i tasti
    ancorati, logo e contenuto restano visibili tra INFO,
    aggiorna, campanella ed Esci. Solo la riga MENÙ mantiene il
@@ -227,7 +254,8 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    di scorrimento non sposta né taglia separatori e fasce
    bordeaux; sul telefono la misura resta quella attuale. */
 .fascia-menu { width: 100dvw; margin-left: calc(50% - 50dvw); }
-.barra-menu::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 50dvw); right: calc(50% - 50dvw); z-index: -1; pointer-events: none; background-image: var(--gradiente-argento); background-size: 100% 100%; background-position: center; }
+.barra-menu::before { content: ""; position: absolute; top: -22px; bottom: 0; left: calc(50% - 50dvw); right: calc(50% - 50dvw); z-index: -1; pointer-events: none; background-image: var(--gradiente-argento); background-size: 100% 100%; background-position: center; }
+@media (max-width: 600px) { .barra-menu::before { top: -19px; } }
 .btn { background: var(--gradiente-bordeaux); color: #fff; border: none; padding: 8px 12px; font-weight: 700; }
 .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.
@@ -358,7 +386,10 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .scheda-intestazione .riga { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .scheda-intestazione img { height: 40px; }
 /* Pannello coach compatto: solo questa pagina, scheda e resto invariati. */
-.pannello-coach { font-size: 11.5px; line-height: 1.35; }
+/* padding-top: spazio della barra COACH fixed (50px) meno il
+   padding-top di main.container (12px): il contenuto parte
+   esattamente dove partiva con la barra sticky, senza salti. */
+.pannello-coach { font-size: 11.5px; line-height: 1.35; padding-top: 38px; }
 .pannello-coach h1 { font-size: 21px; line-height: 1; margin: 4px 0 8px; }
 /* Barra COACH audit21 variante B: telefono normale invariato
    (COACH 21px, tasti 34px, gap 8, wrap come prima); telefoni
@@ -405,6 +436,9 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
   body::before, body:has(.menu-cliente)::after { display: none !important; }
   .barra-menu::before, .ricerca-cliente::before { display: none !important; }
   .no-stampa { display: none !important; }
+  [data-barra-superiore="1"], .tendina-barra-coach-fissa { display: none !important; }
+  .totale-giornata-fisso { position: static; }
+  .pannello-coach { padding-top: 0; }
   .container { max-width: none; padding: 0; }
   .selezione-settimana-barra { overflow: visible; flex-wrap: wrap; }
   .selezione-settimana-numero { flex: 0 0 auto; }
@@ -684,8 +718,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
 /* Solo barra pannello coach: sfumatura solo verticale come le
    barre Indietro, alto #4d0000 uguale alla barra di stato sopra,
    sotto scuro #330000, nessuna variazione ai lati. */
-.pannello-coach>.barra-pannello{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var(--gradiente-bordeaux-verticale)}
-@media (max-width:600px){.pannello-coach>.barra-pannello{margin-top:-9px}}
+.pannello-coach>.barra-pannello{box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var(--gradiente-bordeaux-verticale)}
 /* Solo i lati della barra PANNELLO COACH: gli spazi chiari ai due
    fianchi (padding di .container su telefono, margini su PC) sono
    riempiti in bordeaux fino ai bordi dello schermo. La barra resta
@@ -715,8 +748,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    Sfumatura solo verticale come barra pannello coach: alto
    #4d0000 uguale alla barra superiore, sotto scuro #330000,
    nessuna variazione ai lati. Pulsanti e resto invariati. */
-.barra-editor{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var(--gradiente-bordeaux-verticale)}
-@media (max-width:600px){.barra-editor{margin-top:-9px}}
+.barra-editor{box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var(--gradiente-bordeaux-verticale)}
 .barra-editor::before,.barra-editor::after{content:"";position:absolute;top:0;bottom:0;width:calc(50dvw - 50%);background-color:#4d0000;background-image: var(--gradiente-bordeaux-verticale);pointer-events:none}
 .barra-editor::before{right:100%}
 .barra-editor::after{left:100%}
@@ -741,7 +773,8 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    così niente traspare ai lati della card. Se il contenuto
    supera lo schermo scorre dentro il riquadro fissato, la
    pagina sotto resta libera. */
-.tendina-barra-coach-fissa{position:sticky;top:calc(env(safe-area-inset-top) + 50px + var(--spostamento-barre-tastiera, 0px));z-index:55;background-image:var(--gradiente-argento);background-size:100dvw 100%;background-position:center}
+.tendina-barra-coach-fissa{position:fixed;top:calc(env(safe-area-inset-top) + 50px);left:12px;right:12px;max-width:936px;margin-left:auto;margin-right:auto;z-index:55;background-image:var(--gradiente-argento);background-size:100dvw 100%;background-position:center}
+@media (max-width:600px){.tendina-barra-coach-fissa{left:8px;right:8px}}
 .tendina-barra-coach-contenuto{max-height:calc(100dvh - env(safe-area-inset-top) - 50px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 
 /* Autofill portafoglio password (login e registrazione): niente fondo

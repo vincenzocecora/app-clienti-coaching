@@ -1,57 +1,56 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 const leggi = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
-// Regressione delirio tastiera+scorrimento (video 2026-12-27):
-// offsetTop inseguito sempre con ritardo lasciava la barra a
-// metà schermo durante lo scorrimento con tastiera aperta.
-const barre = leggi('components/BarreSempreVisibili.js');
-// Inseguimento morbido solo mentre la tastiera si muove:
-// altezza viewport in cambiamento o finestra dopo focus.
-assert.ok(barre.includes('tastieraInMovimentoFinoA'), 'finestra tastiera in movimento');
-assert.ok(barre.includes('Math.abs(viewport.height - altezzaViewport) > 0.5'), 'movimento tastiera da altezza viewport');
-assert.ok(barre.includes("window.addEventListener('focusin', cambioFocus"), 'focusin apre la finestra morbida');
-assert.ok(barre.includes("window.addEventListener('focusout', cambioFocus"), 'focusout apre la finestra morbida');
-// A tastiera ferma aggancio sincrono nello stesso evento.
-assert.ok(barre.includes('fermaInseguimento();\n        mostrato = obiettivo;\n        applica();'), 'scorrimento a tastiera ferma: aggancio immediato');
-// Mai indietro oltre 80px nemmeno durante l'apertura.
-assert.ok(barre.includes('Math.abs(obiettivo - mostrato) > 80'), 'ritardo massimo 80px');
-// Vecchia regola (inseguimento incondizionato) eliminata:
-// aggiornamento senza controllo finestra non deve esistere.
-assert.equal(barre.includes("window.addEventListener('focusin', aggiorna"), false, 'vecchio focusin diretto eliminato');
-assert.equal(barre.includes("window.addEventListener('focusout', aggiorna"), false, 'vecchio focusout diretto eliminato');
-// Variabile unica e ascoltatori viewport invariati.
-assert.ok(barre.includes("document.documentElement.style.setProperty('--spostamento-barre-tastiera', valore);"), 'variabile tastiera unica');
-assert.ok(barre.includes("viewport.addEventListener('scroll', aggiorna"), 'scroll viewport ascoltato');
-assert.ok(barre.includes("viewport.addEventListener('resize', aggiorna"), 'resize viewport ascoltato');
-assert.ok(leggi('app/layout.js').includes('<BarreSempreVisibili />'), 'meccanismo comune in layout: ogni superficie');
-
-// Inventario superfici con barra superiore: tutte marcate,
-// tutte seguono la stessa variabile unica.
+// Regressione barre completamente immobili (Vincenzo 2026-12-27,
+// dopo la PR724: bug restava solo nel pannello COACH, poi ordine
+// barra immobile ovunque con la tastiera). Causa residua: la
+// variabile di spostamento tastiera cambiava a ogni evento
+// scroll della viewport visiva e ridipingeva la pagina; nel
+// pannello COACH, superficie piu lunga con seconda tendina
+// calendario/promemoria, il repaint restava indietro: barra
+// doppia/fantasma, salti, sovrapposizioni. Correzione: sistema
+// unico fixed, meccanismo di inseguimento eliminato del tutto.
 const css = leggi('app/globals.css');
-assert.ok(css.includes('[data-barra-superiore="1"] { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px)); z-index: 60; }'), 'regola unica barre');
-assert.ok(css.includes('.totale-giornata-fisso { position: sticky; top: calc(env(safe-area-inset-top) + var(--spostamento-barre-tastiera, 0px) + 54px); z-index: 55; }'), 'TOTALE GIORNATA stessa variabile');
-assert.ok(css.includes('.tendina-barra-coach-fissa{position:sticky;top:calc(env(safe-area-inset-top) + 50px + var(--spostamento-barre-tastiera, 0px));'), 'calendario/promemoria COACH stessa variabile');
+assert.equal(css.includes('--spostamento-barre-tastiera'), false, 'variabile inseguimento tastiera eliminata');
+assert.equal(css.includes('position: sticky'), false, 'nessuno sticky residuo');
+assert.equal(css.includes('position:sticky'), false, 'nessuno sticky residuo compatto');
+assert.equal(existsSync(new URL('../components/BarreSempreVisibili.js', import.meta.url)), false, 'componente inseguimento eliminato');
+assert.equal(leggi('app/layout.js').includes('BarreSempreVisibili'), false, 'layout senza meccanismo inseguimento');
+assert.ok(css.includes('[data-barra-superiore="1"] { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; z-index: 60; }'), 'regola unica barre fixed immobile');
+assert.ok(css.includes('.barra-pannello, .barra-editor, .barra-menu { left: 12px; right: 12px; max-width: 936px;'), 'barre container larghe come contenuto');
+assert.ok(css.includes('.barra-home { top: max(18px, env(safe-area-inset-top)); left: 14px; right: 14px; max-width: 400px;'), 'barra HOME colonna 400 immobile');
+assert.ok(css.includes('.barra-menu { top: calc(env(safe-area-inset-top) + 22px); }'), 'barra MENU posizione di riposo');
+assert.ok(css.includes('.contenitore-spazio-barra { padding-top: 46px; }'), 'spazio barra Indietro riservato');
+assert.ok(css.includes('.pannello-coach { font-size: 11.5px; line-height: 1.35; padding-top: 38px; }'), 'spazio barra COACH riservato');
+assert.ok(css.includes('.editor-coach { padding-top: 54px; }'), 'spazio barra editor riservato');
+assert.ok(css.includes('.tendina-barra-coach-fissa{position:fixed;top:calc(env(safe-area-inset-top) + 50px);'), 'calendario/promemoria fixed sotto barra COACH');
+assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px);'), 'TOTALE GIORNATA fixed sotto barra');
 const superficiBarra = [
-  ['app/coach/page.js', 1], // pannello COACH: ricerca, chat, calendario, promemoria
-  ['app/cliente/page.js', 2], // HOME + vista sezione (chat/peso)
-  ['app/cliente/scheda/[id]/page.js', 2], // MENÙ + Dati/Macro/Allenamento
-  ['app/coach/scheda/[id]/page.js', 1], // editor
-  ['components/AlimentazioneUnica.js', 2], // Alimentazione/Generatore/Consigli
-  ['components/alimentazione-ui.js', 1], // overlay Database/Report/Crea
+  ['app/coach/page.js', 1],
+  ['app/cliente/page.js', 2],
+  ['app/cliente/scheda/[id]/page.js', 2],
+  ['app/coach/scheda/[id]/page.js', 1],
+  ['components/AlimentazioneUnica.js', 2],
+  ['components/alimentazione-ui.js', 1],
 ];
 for (const [f, quante] of superficiBarra) {
-  assert.equal((leggi(f).match(/data-barra-superiore="1"/g) || []).length, quante, `${f}: barre marcate`);
+  const codice = leggi(f);
+  assert.equal((codice.match(/data-barra-superiore="1"/g) || []).length, quante, `${f}: barre marcate`);
+  assert.equal(codice.includes("position: 'sticky'"), false, `${f}: nessuno sticky inline`);
 }
-// Superfici con input senza barra propria: login/registrazione
-// sono gusci fixed a tutto schermo, pop-up centrali fixed:
-// nessuna barra sticky da spostare, meccanismo non le tocca.
-assert.ok(css.includes('.pagina-login { position: fixed; inset: 0;'), 'login/registrazione guscio fixed');
+assert.equal((leggi('components/AlimentazioneUnica.js').match(/contenitore-spazio-barra/g) || []).length, 2, 'Alimentazione: spazio barra riservato');
+assert.ok(leggi('app/cliente/page.js').includes('className="barra-home" data-barra-superiore="1"'), 'HOME barra geometria propria');
+assert.ok(leggi('app/cliente/page.js').includes('paddingTop: 26'), 'HOME spazio barra riservato');
+assert.ok(leggi('app/cliente/scheda/[id]/page.js').includes('paddingTop: 46'), 'MENU spazio barra riservato');
+assert.ok(leggi('app/coach/scheda/[id]/page.js').includes('className="editor-coach"'), 'editor spazio barra riservato');
+const generatore = leggi('components/GeneratoreUnico.js');
+assert.ok(generatore.includes("className={totaleFisso ? 'totale-giornata-fisso' : undefined}"), 'TOTALE fixed solo a soglia raggiunta');
+assert.ok(generatore.includes('totaleSegnapostoRef'), 'TOTALE segnaposto stessa altezza');
+assert.equal(generatore.includes('visualViewport'), false, 'TOTALE nessun inseguimento viewport');
+assert.ok(css.includes('.pagina-login { position: fixed; inset: 0;'), 'login/registrazione/privacy guscio fixed');
 assert.ok(css.includes('.popup-centrale { position: fixed; inset: 0;'), 'pop-up centrali fixed');
-for (const f of ['app/login/page.js', 'app/registrati/page.js']) {
-  assert.equal(leggi(f).includes('data-barra-superiore'), false, `${f}: nessuna barra sticky`);
+for (const f of ['app/login/page.js', 'app/registrati/page.js', 'app/privacy/page.js']) {
+  assert.equal(leggi(f).includes('data-barra-superiore'), false, `${f}: nessuna barra da spostare`);
 }
-// Campanella/notifiche e bounce fuori dal meccanismo.
-assert.equal(barre.includes('Campanella'), false, 'campanella non toccata');
-assert.equal(css.includes('transform: translateY(var(--spostamento-barre-tastiera'), false, 'niente transform sulle barre');
-console.log('barre tastiera scorrimento ok');
+console.log('barre immobili ovunque ok');

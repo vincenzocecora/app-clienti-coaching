@@ -5,7 +5,6 @@ import FooterContatti from '../components/FooterContatti';
 import TransizionePagina from '../components/TransizionePagina';
 import Offline from '../components/Offline';
 import AvvisiFissi from '../components/AvvisiFissi';
-import BarreSempreVisibili from '../components/BarreSempreVisibili';
 import { TimerAllenamentoPopup } from '../components/TimerAllenamento';
 
 export const metadata = {
@@ -31,7 +30,6 @@ export default function RootLayout({ children }) {
         <TransizionePagina />
         <Offline />
         <AvvisiFissi />
-        <BarreSempreVisibili />
         <TimerAllenamentoPopup />
         <div className="striscia-superiore no-stampa" aria-hidden="true" />
         <span className="bordeaux-scroll-pagina no-stampa" aria-hidden="true" />

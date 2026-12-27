@@ -496,6 +496,7 @@ export function CalendarioCliente({
   );
   return (
     <div
+      className="contenitore-spazio-barra"
       role="dialog"
       aria-modal="true"
       data-popup-centrale="1"

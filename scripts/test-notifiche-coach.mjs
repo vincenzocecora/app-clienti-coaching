@@ -83,10 +83,10 @@ assert.equal(css.includes('.pannello-coach .barra-pannello{width:100vw'), false)
 // condivisa rimossi solo qui): il bordeaux prevale fino al bordo
 // inferiore, sopra "Cerca cliente". Barra ancorata alla barra
 // di stato dalla regola unica data-barra-superiore.
-assert.match(css, /\[data-barra-superiore="1"\] \{ position: sticky; top: calc\(env\(safe-area-inset-top\)/);
+assert.match(css, /\[data-barra-superiore="1"\] \{ position: fixed; top: env\(safe-area-inset-top\);/);
 assert.equal(css.includes('.barra-fissa'), false, 'vecchia barra fissa eliminata');
-assert.match(css, /\.pannello-coach>\.barra-pannello\{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
-assert.match(css, /@media \(max-width:600px\)\{\.pannello-coach>\.barra-pannello\{margin-top:-9px\}\}/);
+assert.match(css, /\.pannello-coach>\.barra-pannello\{box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
+assert.ok(css.includes('.pannello-coach { padding-top: 41px; }'), 'spazio barra COACH telefono');
 // Solo i lati della barra: riempimenti bordeaux fino ai bordi dello
 // schermo (::before/::after larghi metà schermo meno metà barra,
 // colore dei bordi del gradiente), barra e resto invariati.
@@ -103,8 +103,8 @@ assert.match(css, /\.pannello-coach>\.barra-pannello::after\{left:100%\}/);
 // sulla barra dell'editor, resto invariato.
 const editor = leggi('app/coach/scheda/[id]/page.js');
 assert.match(editor, /className="no-stampa barra-editor"/);
-assert.match(css, /\.barra-editor\{width:auto;margin:-12px 0 0;box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
-assert.match(css, /@media \(max-width:600px\)\{\.barra-editor\{margin-top:-9px\}\}/);
+assert.match(css, /\.barra-editor\{box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
+assert.ok(css.includes('.editor-coach { padding-top: 57px; }'), 'spazio barra editor telefono');
 assert.match(css, /\.barra-editor::before,\.barra-editor::after\{content:\"\";position:absolute;top:0;bottom:0;width:calc\(50dvw - 50%\);background-color:#4d0000;background-image: var\(--gradiente-bordeaux-verticale\);pointer-events:none\}/);
 assert.match(css, /\.barra-editor::before\{right:100%\}/);
 assert.match(css, /\.barra-editor::after\{left:100%\}/);

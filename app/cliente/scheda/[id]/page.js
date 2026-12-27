@@ -563,7 +563,7 @@ export default function SchedaCliente() {
   if (sezione) {
     const numeri = { dati: [1], macro: [2, 3], allenamento: [4, 5, 6, 7] };
     return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
+      <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
         <div className="no-stampa" data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
@@ -613,8 +613,8 @@ export default function SchedaCliente() {
   return (
     <div className="menu-cliente">
       <FiligranaLogo />
-      <div className="no-stampa" style={{ position: 'relative', zIndex: 1 }}>
-        <div className="barra-menu" data-barra-superiore="1" style={{ display: 'flex', gap: 8, marginTop: 10, marginBottom: 6, alignItems: 'center', justifyContent: 'space-between' }}>
+      <div className="no-stampa" style={{ position: 'relative', zIndex: 1, paddingTop: 46 }}>
+        <div className="barra-menu" data-barra-superiore="1" style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
           <TastoIndietro variante="menu" onClick={tornaHome} />
           <img src="/logo-black.png" alt="" aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 34, height: 30, objectFit: 'contain', pointerEvents: 'none' }} />
           <PulsanteRefresh variante="menu" />

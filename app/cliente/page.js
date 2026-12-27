@@ -503,7 +503,7 @@ export default function Cliente() {
   // Pagina Andamento peso (pagina nuova a tutto schermo).
   if (vista === 'peso') {
     return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
+      <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
         <div data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
@@ -534,8 +534,8 @@ export default function Cliente() {
   // Menu principale: pagina bordeaux con logo grande e quattro sezioni.
   return (
     <div className="home-trasparente" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: 'transparent', backgroundColor: '#4d0000', padding: '18px 14px 24px' }}>
-      <div style={{ maxWidth: 400, margin: '0 auto' }}>
-        <div data-barra-superiore="1" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ maxWidth: 400, margin: '0 auto', paddingTop: 26 }}>
+        <div className="barra-home" data-barra-superiore="1" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <a href="/info" style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 'var(--radius-tasto)', height: 26, padding: '0 14px', fontSize: 12, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>INFO</a>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <PulsanteRefresh variante="home" />

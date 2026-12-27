@@ -54,7 +54,7 @@ assert.ok(!scheda.includes('100vw') && !css.includes('left: calc(50% - 50vw); ri
 assert.ok(!scheda.includes("margin: '0 -12px'"), 'vecchio margine che restringeva le fasce eliminato');
 // Torna ad Home e aggiorna abbassati di 10px; margine inferiore
 // ridotto di altrettanto, così separatore e resto restano fermi.
-assert.ok(scheda.includes('className="barra-menu" data-barra-superiore="1" style={{ display: \'flex\', gap: 8, marginTop: 10, marginBottom: 6, alignItems: \'center\', justifyContent: \'space-between\' }}'), 'barra MENÙ ancorata alla barra di stato, tasti abbassati di 10px, separatore fermo');
+assert.ok(scheda.includes('className="barra-menu" data-barra-superiore="1" style={{ display: \'flex\', gap: 8, alignItems: \'center\', justifyContent: \'space-between\' }}'), 'barra MENÙ fixed immobile alla posizione di riposo, separatore fermo');
 assert.ok(!scheda.includes("display: 'flex', gap: 8, marginBottom: 16, alignItems: 'center', justifyContent: 'space-between'"), 'vecchia posizione tasti eliminata');
 // MENÙ in flusso normale, fascia PROSSIMO CHECK finita
 // (minHeight 112). Solo lo sfondo contatti/piè di pagina è
