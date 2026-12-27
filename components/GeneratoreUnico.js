@@ -64,6 +64,7 @@ import {
 } from './alimentazione-ui';
 import { BadgeEtichetta } from './Badge';
 import TastoX from './TastoX';
+import NomeDataProgrammazione from './NomeDataProgrammazione';
 
 const useEffettoLayout = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 const PASTI_BASE = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];
@@ -171,53 +172,25 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [diarioCorrenteAperto, setDiarioCorrenteAperto] = useState(false);
   // Apertura sempre MANUALE: l'automatico parte solo dal tasto.
   const [modalita, setModalita] = useState('manuale');
-  // TOTALE GIORNATA immobile (2026-12-27): in flusso finché
-  // scorrendo raggiunge la barra superiore, poi fixed sotto la
-  // barra (classe totale-giornata-fisso) con segnaposto della
-  // stessa altezza in flusso: niente sticky, niente inseguimento
-  // tastiera/viewport, a riposo non copre calendario/target.
-  const [totaleFisso, setTotaleFisso] = useState(false);
-  const [altezzaTotale, setAltezzaTotale] = useState(0);
-  const totaleSegnapostoRef = useRef(null);
-  const totaleFissoRef = useRef(false);
-  useEffect(() => {
-    const segnaposto = totaleSegnapostoRef.current;
-    if (!segnaposto) return undefined;
-    let contenitore = segnaposto.parentElement;
-    while (contenitore && getComputedStyle(contenitore).overflowY !== 'auto') contenitore = contenitore.parentElement;
-    const bersaglio = contenitore || window;
-    let fotogramma = 0;
-    const controlla = () => {
-      fotogramma = 0;
-      const barra = document.querySelector('[data-barra-superiore="1"]');
-      const soglia = barra ? barra.getBoundingClientRect().bottom + 8 : 54;
-      const rect = segnaposto.getBoundingClientRect();
-      if (!totaleFissoRef.current && rect.top <= soglia) {
-        setAltezzaTotale(segnaposto.offsetHeight + 8);
-        totaleFissoRef.current = true;
-        setTotaleFisso(true);
-      } else if (totaleFissoRef.current && rect.top > soglia) {
-        totaleFissoRef.current = false;
-        setTotaleFisso(false);
-      }
-    };
-    const suScroll = () => { if (!fotogramma) fotogramma = requestAnimationFrame(controlla); };
-    controlla();
-    bersaglio.addEventListener('scroll', suScroll, { passive: true });
-    window.addEventListener('resize', suScroll, { passive: true });
-    return () => {
-      if (fotogramma) cancelAnimationFrame(fotogramma);
-      bersaglio.removeEventListener('scroll', suScroll);
-      window.removeEventListener('resize', suScroll);
-    };
+  // TOTALE GIORNATA sempre visibile (Vincenzo 2026-12-27):
+  // fixed immobile sotto la barra superiore dall'apertura,
+  // durante lo scorrimento e con tastiera aperta/chiusa.
+  // Nessun inseguimento tastiera/scorrimento: lo spazio in
+  // testa al contenuto e riservato dal segnaposto misurato
+  // sulla pillola (altezza + 8px), cosi nome/data, target,
+  // calendario e pasti non vengono coperti e non saltano.
+  const [altezzaTotale, setAltezzaTotale] = useState(110);
+  const totaleRef = useRef(null);
+  useEffettoLayout(() => {
+    const totale = totaleRef.current;
+    if (!totale) return undefined;
+    const misura = () => setAltezzaTotale(totale.offsetHeight + 8);
+    misura();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const osservatore = new ResizeObserver(misura);
+    osservatore.observe(totale);
+    return () => osservatore.disconnect();
   }, []);
-  // Altezza pillola cambiata da ancorata (riga scarto): segnaposto
-  // riallineato, i pasti sotto non saltano.
-  useEffect(() => {
-    if (!totaleFisso || !totaleSegnapostoRef.current?.firstElementChild) return;
-    const altezza = totaleSegnapostoRef.current.firstElementChild.offsetHeight + 8;
-    if (altezza !== altezzaTotale) setAltezzaTotale(altezza);
-  });
   const [avvisoTarget, setAvvisoTarget] = useState('');
   const modalitaRef = useRef('manuale');
   const timerGenerazioneRef = useRef(null);
@@ -821,6 +794,43 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
   return (
     <div>
+      <div aria-hidden="true" className="segnaposto-totale-giornata" style={{ height: altezzaTotale }} />
+      <div ref={totaleRef} className="totale-giornata-fisso">
+      <BoxTotali
+        style={{
+          marginBottom: 0,
+          background: GRADIENTE,
+          color: '#fff',
+          borderRadius: 'var(--radius-tasto)',
+          padding: '9px 24px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <strong style={{ color: '#fff', fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
+          <button type="button" data-bounce="1" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ flex: '0 0 auto', width: 'auto', background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 'var(--radius-tasto)', padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
+          <span style={{ marginLeft: 'auto', color: '#D8D8D8', fontSize: 10.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
+            <strong>Na</strong>: {fmtValore(totaleGiornata.sodioMg, 0)}mg - <strong>K</strong>: {fmtValore(totaleGiornata.potassioMg, 0)}mg
+          </span>
+        </div>
+        {righe.length > 0 && (
+          <>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, marginTop: 3 }}>
+              <ColonnaTarget etichetta="KCAL" valore={totaleGiornata.kcal} target={target.kcal} principale />
+              <ColonnaTarget etichetta="C" valore={totaleGiornata.c} target={target.c} />
+              <ColonnaTarget etichetta="P" valore={totaleGiornata.p} target={target.p} />
+              <ColonnaTarget etichetta="G" valore={totaleGiornata.g} target={target.g} />
+            </div>
+            {modalita === 'automatico' && (
+              <div style={{ color: '#D8D8D8', fontSize: 11, marginTop: 6, textAlign: 'center' }}>
+                Scarto: K{formattaScartoPreciso(totaleGiornata.kcal - target.kcal)}{'  '}C{formattaScartoPreciso(totaleGiornata.c - target.c)}{'  '}P{formattaScartoPreciso(totaleGiornata.p - target.p)}{'  '}G{formattaScartoPreciso(totaleGiornata.g - target.g)}
+              </div>
+            )}
+          </>
+        )}
+      </BoxTotali>
+      </div>
+
+      <NomeDataProgrammazione dati={dati} />
       <SezioneAlimentazione titolo="GENERATORE MACRO">
           <div role="group" aria-label="Modalità Generatore" style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
             {[['manuale', 'MANUALE'], ['automatico', 'AUTOMATICO']].map(([valore, etichetta]) => (
@@ -940,42 +950,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
           </div>
 
       </SezioneAlimentazione>
-
-      <div ref={totaleSegnapostoRef} style={totaleFisso ? { height: altezzaTotale } : undefined}>
-      <BoxTotali
-        className={totaleFisso ? 'totale-giornata-fisso' : undefined}
-        style={{
-          marginBottom: 8,
-          background: GRADIENTE,
-          color: '#fff',
-          borderRadius: 'var(--radius-tasto)',
-          padding: '9px 24px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <strong style={{ color: '#fff', fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
-          <button type="button" data-bounce="1" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ flex: '0 0 auto', width: 'auto', background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 'var(--radius-tasto)', padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
-          <span style={{ marginLeft: 'auto', color: '#D8D8D8', fontSize: 10.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
-            <strong>Na</strong>: {fmtValore(totaleGiornata.sodioMg, 0)}mg - <strong>K</strong>: {fmtValore(totaleGiornata.potassioMg, 0)}mg
-          </span>
-        </div>
-        {righe.length > 0 && (
-          <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, marginTop: 3 }}>
-              <ColonnaTarget etichetta="KCAL" valore={totaleGiornata.kcal} target={target.kcal} principale />
-              <ColonnaTarget etichetta="C" valore={totaleGiornata.c} target={target.c} />
-              <ColonnaTarget etichetta="P" valore={totaleGiornata.p} target={target.p} />
-              <ColonnaTarget etichetta="G" valore={totaleGiornata.g} target={target.g} />
-            </div>
-            {modalita === 'automatico' && (
-              <div style={{ color: '#D8D8D8', fontSize: 11, marginTop: 6, textAlign: 'center' }}>
-                Scarto: K{formattaScartoPreciso(totaleGiornata.kcal - target.kcal)}{'  '}C{formattaScartoPreciso(totaleGiornata.c - target.c)}{'  '}P{formattaScartoPreciso(totaleGiornata.p - target.p)}{'  '}G{formattaScartoPreciso(totaleGiornata.g - target.g)}
-              </div>
-            )}
-          </>
-        )}
-      </BoxTotali>
-      </div>
 
       {pasti.map((pasto, indicePasto) => {
         const aperto = !!aperti[indicePasto];
