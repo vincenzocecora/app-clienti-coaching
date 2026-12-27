@@ -70,6 +70,7 @@ assert.ok(componente.includes('height: 5, borderRadius: 999') && componente.incl
 assert.ok(componente.includes('height: 18, display:') && componente.includes('height: 22,') && componente.includes('height: 13, display:') && !componente.includes('minHeight: 14') && !componente.includes('minHeight: 12'), 'righe fisse uguali: barre di riempimento allineate, numerini più in alto');
 assert.ok(!componente.includes("position: 'sticky'") && !componente.includes('top: 50,') && !componente.includes('data-totale-giornata') && !componente.includes('data-segnaposto-totale') && !componente.includes('--spostamento-tastiera-totale') && !componente.includes('data-elemento-fisso') && !componente.includes('--spostamento-barre-tastiera'), 'TOTALE GIORNATA ancorato via classe CSS unica: nessuna ancora inline nel componente');
 assert.ok(componente.includes('window.visualViewport') && componente.includes('viewportVisiva?.offsetTop') && componente.includes('totale.style.transform'), 'TOTALE compensa sincronicamente viewport visiva iOS solo sul proprio elemento');
+assert.ok(componente.includes('- 46 * progressoTastiera'), 'tastiera aperta TOTALE a 8px dalla barra di stato (safe+8), chiusa 8px sotto barra (safe+54)');
 assert.ok(!componente.includes('requestAnimationFrame'), 'TOTALE compensazione senza ritardo frame');
 assert.ok(componente.indexOf('placeholder="Cerca alimento…"') < componente.indexOf('>Totale pasto</strong>'), 'totale pasto sotto ricerca');
 const basso = componente.slice(componente.indexOf('+ Aggiungi pasto'));

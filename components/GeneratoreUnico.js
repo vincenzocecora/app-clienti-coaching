@@ -173,18 +173,23 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // Apertura sempre MANUALE: l'automatico parte solo dal tasto.
   const [modalita, setModalita] = useState('manuale');
   // TOTALE GIORNATA sempre visibile (Vincenzo 2026-12-27):
-  // fixed sotto la barra superiore dall'apertura, durante lo
-  // scorrimento e con tastiera aperta/chiusa. Su iOS la
-  // tastiera sposta la viewport visiva rispetto a quella di
-  // layout: senza compensazione la pillola fixed dentro il
-  // contenitore scorrevole finisce fuori vista. Solo questo
-  // elemento compensa sincronicamente offsetTop con un
-  // transform diretto (niente variabile root, repaint pagina,
-  // ritardo o inseguimento morbido); le altre barre restano
-  // immobili come da PR725. Lo spazio in testa al contenuto
-  // e riservato dal segnaposto misurato sulla pillola
-  // (altezza + 8px), cosi nome/data, target, calendario e
-  // pasti non vengono coperti e non saltano.
+  // tastiera chiusa fixed 8px sotto la barra superiore
+  // (safe-area + 54px); tastiera aperta fixed 8px sotto la
+  // barra di stato (safe-area + 8px), cioe sale di 46px.
+  // Su iOS la tastiera sposta e restringe la viewport visiva
+  // rispetto a quella di layout: solo questo elemento
+  // compensa sincronicamente offsetTop e la salita con un
+  // unico transform diretto (niente variabile root, repaint
+  // pagina, ritardo o inseguimento morbido); le altre barre
+  // restano immobili come da PR725. La salita segue la
+  // riduzione di altezza della viewport visiva durante
+  // apertura/chiusura tastiera (soglia 120px: le variazioni
+  // della barra del browser non la attivano; attiva solo
+  // con campo modificabile a fuoco su schermo touch, resta
+  // attiva fino a chiusura completa). Lo spazio in testa al
+  // contenuto e riservato dal segnaposto misurato sulla
+  // pillola (altezza + 8px), cosi nome/data, target,
+  // calendario e pasti non vengono coperti e non saltano.
   const [altezzaTotale, setAltezzaTotale] = useState(110);
   const totaleRef = useRef(null);
   useEffettoLayout(() => {
@@ -192,9 +197,30 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     if (!totale) return undefined;
     const misura = () => setAltezzaTotale(totale.offsetHeight + 8);
     const viewportVisiva = window.visualViewport;
+    let altezzaMassima = viewportVisiva?.height || window.innerHeight;
+    let larghezza = viewportVisiva?.width || window.innerWidth;
+    let tastieraAttiva = false;
     const compensaViewportVisiva = () => {
-      const spostamento = Math.max(0, viewportVisiva?.offsetTop || 0);
-      totale.style.transform = spostamento > 0
+      const altezza = viewportVisiva?.height || window.innerHeight;
+      const larghezzaOra = viewportVisiva?.width || window.innerWidth;
+      if (Math.abs(larghezzaOra - larghezza) > 40) {
+        larghezza = larghezzaOra;
+        altezzaMassima = altezza;
+        tastieraAttiva = false;
+      }
+      if (!tastieraAttiva && altezza > altezzaMassima) altezzaMassima = altezza;
+      const riduzione = Math.max(0, altezzaMassima - altezza);
+      const attivo = document.activeElement;
+      const campoModificabile = attivo && (attivo.tagName === 'INPUT' || attivo.tagName === 'TEXTAREA' || attivo.isContentEditable);
+      if (!tastieraAttiva && riduzione > 120 && campoModificabile && window.matchMedia('(pointer: coarse)').matches) {
+        tastieraAttiva = true;
+      }
+      if (tastieraAttiva && riduzione < 40) tastieraAttiva = false;
+      const progressoTastiera = tastieraAttiva
+        ? Math.min(1, Math.max(0, (riduzione - 120) / 120))
+        : 0;
+      const spostamento = Math.max(0, viewportVisiva?.offsetTop || 0) - 46 * progressoTastiera;
+      totale.style.transform = spostamento !== 0
         ? `translate3d(0, ${spostamento}px, 0)`
         : '';
     };
@@ -204,6 +230,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     viewportVisiva?.addEventListener('resize', compensaViewportVisiva, { passive: true });
     window.addEventListener('scroll', compensaViewportVisiva, { passive: true });
     window.addEventListener('resize', compensaViewportVisiva, { passive: true });
+    document.addEventListener('focusin', compensaViewportVisiva, { passive: true });
     const osservatore = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(misura);
     osservatore?.observe(totale);
     return () => {
@@ -211,6 +238,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       viewportVisiva?.removeEventListener('resize', compensaViewportVisiva);
       window.removeEventListener('scroll', compensaViewportVisiva);
       window.removeEventListener('resize', compensaViewportVisiva);
+      document.removeEventListener('focusin', compensaViewportVisiva);
       osservatore?.disconnect();
       totale.style.transform = '';
     };
