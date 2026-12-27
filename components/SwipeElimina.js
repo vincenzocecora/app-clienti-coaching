@@ -4,8 +4,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { MOVIMENTO_RITORNO_MS } from '../lib/movimenti';
 
 // Eliminazione veloce con swipe verso sinistra sull'alimento:
-// scorrendo compare a destra solo il testo bordeaux "Elimina" (toccabile),
-// scorrendo ancora oltre la soglia l'alimento si elimina da solo.
+// scorrendo compare a destra la pillola bordeaux #4d0000 "Elimina"
+// con testo bianco, cliccabile; scorrendo ancora oltre la soglia
+// l'alimento si elimina da solo.
 // Con onDestra (Generatore unico) lo swipe verso destra commuta
 // il FIX: compare a sinistra l'etichettaDestra ("Fissa FIX" se
 // libero, "Annulla fissaggio" se fissato) e, rilasciando oltre la
@@ -125,7 +126,7 @@ export default function SwipeElimina({ onElimina, onDestra, etichettaDestra = 'A
         aria-hidden={!aperto}
         style={{
           position: 'absolute', inset: 0, background: 'transparent', borderRadius: raggio,
-          display: 'flex', justifyContent: 'flex-end', alignItems: 'stretch',
+          display: 'flex', justifyContent: 'flex-end', alignItems: 'center',
           opacity: Math.min(1, Math.max(0, -scostamento / 40)),
           transition: trascinando ? 'none' : 'opacity var(--movimento-ritorno) ease',
         }}
@@ -136,7 +137,10 @@ export default function SwipeElimina({ onElimina, onDestra, etichettaDestra = 'A
           tabIndex={aperto ? 0 : -1}
           onClick={() => elimina(gesto.current?.larghezza)}
           style={{
-            width: larghezzaPulsante, background: 'transparent', color: '#4d0000', border: 'none',
+            width: Math.max(0, larghezzaPulsante - 6), height: 'calc(100% - 6px)',
+            marginRight: 3, boxSizing: 'border-box',
+            background: 'var(--gradiente-bordeaux)', color: '#fff', border: 'none',
+            borderRadius: 'var(--radius-tasto)',
             fontSize: 13, fontWeight: 800, cursor: 'pointer', padding: 0,
             transition: trascinando ? 'none' : 'width var(--movimento-ritorno) ease',
           }}
