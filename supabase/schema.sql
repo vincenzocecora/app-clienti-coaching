@@ -1,16 +1,27 @@
--- App Clienti Coaching — schema Supabase CONSOLIDATO (audit21
--- punto 17, base PR #710 / commit 367b184).
--- Stato reale finale ricavato da schema precedente + tutte le
--- migrazioni in supabase/migrations/ (versioni finali di funzioni,
--- trigger, policy, indici e GRANT; tabelle/funzioni obsolete
--- escluse perché eliminate dalle migrazioni successive).
+-- App Clienti Coaching — schema Supabase CONSOLIDATO.
+-- Riferimento attuale: produzione PR #735, checkpoint attivo
+-- PR #734. Stato finale ricavato da schema precedente + tutte le
+-- migrazioni storiche in supabase/migrations-storiche/ (versioni
+-- finali di funzioni, trigger, policy, indici e GRANT;
+-- tabelle/funzioni obsolete escluse perché eliminate dalle
+-- migrazioni successive).
 -- Uso: ripristino su database Supabase VUOTO o checkpoint, seguendo
--- docs/ripristino-checkpoint.md. NON eseguire sul database vivo per
--- "allinearlo" senza backup e verifica: qui non è stato toccato
--- nessun database reale e il checkpoint PR #710 resta invariato.
--- Le migrazioni restano la storia; per un ripristino da zero questo
--- file da solo è lo stato finale, non serve rieseguirle in ordine.
+-- docs/ripristino-checkpoint.md. È l'UNICO file da eseguire per un
+-- ripristino da zero: le migrazioni storiche sono solo traccia e
+-- NON vanno rieseguite (vedi supabase/migrations-storiche/README.md).
+-- NON eseguire sul database vivo per "allinearlo" senza backup e
+-- verifica. Nessun dato reale e nessun seed di clienti/appuntamenti
+-- in questo file: un database vuoto nasce senza dati.
+-- Idempotenza oggetti: tabelle/indici "if not exists", funzioni
+-- "create or replace", policy/trigger preceduti da "drop ... if
+-- exists", GRANT ripetibili. Resta uno schema da database vuoto,
+-- non una migrazione di allineamento per un database esistente con
+-- struttura diversa (una tabella già presente con colonne diverse
+-- non viene corretta da "create table if not exists").
+-- Transazione unica: o entra tutto lo schema o non entra niente.
 -- Bootstrap coach e ordine completo: docs/ripristino-checkpoint.md.
+
+begin;
 
 create table if not exists public.profiles (
   id uuid primary key,
@@ -309,50 +320,6 @@ grant select, insert, delete on public.ombre_appuntamenti_cancellate_coach
   to authenticated;
 grant select, insert, update, delete
   on public.ombre_appuntamenti_cancellate_coach to service_role;
-
--- Seed storico richiesto da Vincenzo (2026-12-22): appuntamenti
--- di oggi già svolti, visibili solo come ombre sulla data
--- 2026-12-22. cliente_id solo se il nome normalizzato individua
--- un unico profilo cliente non cestinato; altrimenti null (nome
--- manuale), così l'ombra compare comunque. Idempotente: niente
--- doppioni per nome/data/orario né per cliente/data/orario, anche
--- rieseguendo la migrazione. Se un appuntamento attivo coincide
--- ancora con data/orario, la UI nasconde l'ombra (solo attivo).
-with richiesti(nome_calendario, data_check, ora_check) as (
-  values
-    ('Giovanni Principe', date '2026-12-22', '15:00'),
-    ('Andrea Tizzano', date '2026-12-22', '16:00'),
-    ('Walter Rossi', date '2026-12-22', '17:00')
-), abbinati as (
-  select
-    r.nome_calendario,
-    r.data_check,
-    r.ora_check,
-    case when count(p.id) = 1 then (array_agg(p.id))[1] end as cliente_id
-  from richiesti r
-  left join public.profiles p
-    on p.ruolo = 'cliente'
-   and coalesce(p.stato, '') not like 'trashed%'
-   and public.nome_calendario_normalizzato(p.nome)
-       = public.nome_calendario_normalizzato(r.nome_calendario)
-  group by r.nome_calendario, r.data_check, r.ora_check
-)
-insert into public.storico_appuntamenti_calendario_coach
-  (cliente_id, nome_calendario, data_check, ora_check)
-select a.cliente_id, a.nome_calendario, a.data_check, a.ora_check
-from abbinati a
-where (a.data_check + a.ora_check::time) at time zone 'Europe/Rome' < now()
-  and not exists (
-  select 1
-  from public.storico_appuntamenti_calendario_coach s
-  where s.data_check = a.data_check
-    and s.ora_check = a.ora_check
-    and (
-      s.nome_normalizzato = public.nome_calendario_normalizzato(a.nome_calendario)
-      or (a.cliente_id is not null and s.cliente_id = a.cliente_id)
-    )
-)
-on conflict do nothing;
 
 -- Registra un'ombra solo se data+ora sono già passate
 -- (idempotente sui doppioni).
@@ -1552,7 +1519,7 @@ end;
 $$;
 
 -- Funzione finale da 20261222_cestino_e_ultima_scheda_date_reali.sql
-create function public.promemoria_check_candidati_v2(data_target date)
+create or replace function public.promemoria_check_candidati_v2(data_target date)
 returns table (cliente_id uuid, nome_profilo text, nome_scheda text, scheda_id uuid, data_check date, ora_check text, sesso text)
 language sql security definer stable set search_path = public as $$
   with ultima_scheda as (
@@ -2274,3 +2241,5 @@ revoke all on public.notifica_nuova_programmazione_log from public, anon, authen
 grant select, insert, update, delete on public.notifica_nuova_programmazione_log to service_role;
 revoke all on public.numerino_coach_stato from public, anon, authenticated;
 grant select, insert, update, delete on public.numerino_coach_stato to service_role;
+
+commit;

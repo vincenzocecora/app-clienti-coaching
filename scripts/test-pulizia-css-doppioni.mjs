@@ -110,12 +110,15 @@ assert.ok(!giornate.includes('PASTI_GENERATORE'), 'PASTI_GENERATORE inutilizzato
 assert.ok(!giornate.includes('pastoGeneratoreDi'), 'pastoGeneratoreDi inutilizzato rimosso');
 assert.ok(!schedaCliente.includes('setSalvataggio'), 'setSalvataggio inutilizzato rimosso');
 
-// README attuale senza prezzi/indirizzo; package con test e senza lint.
+// README attuale senza prezzi/indirizzo; package con test e lint
+// leggero senza dipendenze (node --check, niente eslint finto).
 const readme = leggi('README.md');
 assert.ok(readme.startsWith('# Vincenzo Cecora app coaching'), 'README nome app attuale');
 assert.ok(!/Via Adriano|€\s?\d/.test(readme), 'README senza indirizzo studio e senza prezzi');
 const pkg = JSON.parse(leggi('package.json'));
 assert.ok(pkg.scripts.test.includes('scripts/test-*.mjs'), 'script test esegue scripts/test-*.mjs');
-assert.ok(!('lint' in pkg.scripts), 'lint senza config rimosso, nessuna dipendenza lint aggiunta');
+assert.ok(pkg.scripts.lint.includes('node --check'), 'lint = node --check, nessuna dipendenza lint aggiunta');
+assert.ok(!pkg.scripts.lint.includes('eslint'), 'niente eslint senza config');
+assert.equal(pkg.engines.node, '>=22', 'engines node >=22');
 
 console.log('test-pulizia-css-doppioni: ok');

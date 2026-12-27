@@ -248,7 +248,7 @@ assert.match(rotta, /CRON_SECRET/);
 assert.match(rotta, /inviaPushCliente/);
 assert.match(rotta, /eseguiPromemoriaPeso/);
 
-const migrazione = leggi('supabase/migrations/20261219_promemoria_peso_separato.sql');
+const migrazione = leggi('supabase/migrations-storiche/20261219_promemoria_peso_separato.sql');
 assert.match(migrazione, /create table if not exists public\.promemoria_peso_clienti/);
 assert.match(migrazione, /unique \(cliente_id, giorno, ora\)/);
 assert.match(migrazione, /ora in \('06:00', '14:00', '20:00'\)/);
