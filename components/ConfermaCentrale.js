@@ -32,7 +32,6 @@ export default function ConfermaCentrale({
   onSfondo,
   className,
   disabilitato = false,
-  disabilitatoConferma = false,
   children,
 }) {
   useBloccoScrollPopupCentrale();
@@ -51,7 +50,7 @@ export default function ConfermaCentrale({
         {children}
         <div className="popup-centrale-azioni">
           <button type="button" className="popup-centrale-annulla" onClick={onAnnulla} disabled={disabilitato}>{testoAnnulla}</button>
-          <button type="button" className="popup-centrale-conferma" onClick={onConferma} disabled={disabilitato || disabilitatoConferma}>{testoTastoInAzione(disabilitato, testoConfermaInAzione || testoConferma, testoConferma)}</button>
+          <button type="button" className="popup-centrale-conferma" onClick={onConferma} disabled={disabilitato}>{testoTastoInAzione(disabilitato, testoConfermaInAzione || testoConferma, testoConferma)}</button>
         </div>
       </div>
     </div>
