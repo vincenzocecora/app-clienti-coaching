@@ -71,11 +71,11 @@ assert.match(leggi('public/manifest.webmanifest'), /"theme_color": "#4d0000"/);
 assert.match(leggi('public/manifest.webmanifest'), /"background_color": "#4d0000"/);
 // Barre ancorate alla barra di stato ovunque, calendario e
 // promemoria fissati sotto la barra COACH.
-assert.match(css, /\[data-barra-superiore="1"\] \{ position: sticky; top: calc\(env\(safe-area-inset-top\)/);
-assert.match(css, /\.pannello-coach>\.barra-pannello\{width:auto;margin:-12px 0 0;/);
-assert.match(css, /\.barra-editor\{width:auto;margin:-12px 0 0;/);
+assert.match(css, /\[data-barra-superiore="1"\] \{ position: fixed; top: env\(safe-area-inset-top\);/);
+assert.match(css, /\.pannello-coach>\.barra-pannello\{box-sizing:border-box;/);
+assert.match(css, /\.barra-editor\{box-sizing:border-box;/);
 assert.match(css, /\.ricerca-cliente\{position:relative;/);
-assert.match(css, /\.tendina-barra-coach-fissa\{position:sticky;top:calc\(env\(safe-area-inset-top\) \+ 50px/);
+assert.match(css, /\.tendina-barra-coach-fissa\{position:fixed;top:calc\(env\(safe-area-inset-top\) \+ 50px\);/);
 
 // Pastiglia Offline nella pila avvisi (punto 17), non più pop-up
 // fisso suo a 60px né agganciata alla barra logo.

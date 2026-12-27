@@ -171,6 +171,53 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [diarioCorrenteAperto, setDiarioCorrenteAperto] = useState(false);
   // Apertura sempre MANUALE: l'automatico parte solo dal tasto.
   const [modalita, setModalita] = useState('manuale');
+  // TOTALE GIORNATA immobile (2026-12-27): in flusso finché
+  // scorrendo raggiunge la barra superiore, poi fixed sotto la
+  // barra (classe totale-giornata-fisso) con segnaposto della
+  // stessa altezza in flusso: niente sticky, niente inseguimento
+  // tastiera/viewport, a riposo non copre calendario/target.
+  const [totaleFisso, setTotaleFisso] = useState(false);
+  const [altezzaTotale, setAltezzaTotale] = useState(0);
+  const totaleSegnapostoRef = useRef(null);
+  const totaleFissoRef = useRef(false);
+  useEffect(() => {
+    const segnaposto = totaleSegnapostoRef.current;
+    if (!segnaposto) return undefined;
+    let contenitore = segnaposto.parentElement;
+    while (contenitore && getComputedStyle(contenitore).overflowY !== 'auto') contenitore = contenitore.parentElement;
+    const bersaglio = contenitore || window;
+    let fotogramma = 0;
+    const controlla = () => {
+      fotogramma = 0;
+      const barra = document.querySelector('[data-barra-superiore="1"]');
+      const soglia = barra ? barra.getBoundingClientRect().bottom + 8 : 54;
+      const rect = segnaposto.getBoundingClientRect();
+      if (!totaleFissoRef.current && rect.top <= soglia) {
+        setAltezzaTotale(segnaposto.offsetHeight + 8);
+        totaleFissoRef.current = true;
+        setTotaleFisso(true);
+      } else if (totaleFissoRef.current && rect.top > soglia) {
+        totaleFissoRef.current = false;
+        setTotaleFisso(false);
+      }
+    };
+    const suScroll = () => { if (!fotogramma) fotogramma = requestAnimationFrame(controlla); };
+    controlla();
+    bersaglio.addEventListener('scroll', suScroll, { passive: true });
+    window.addEventListener('resize', suScroll, { passive: true });
+    return () => {
+      if (fotogramma) cancelAnimationFrame(fotogramma);
+      bersaglio.removeEventListener('scroll', suScroll);
+      window.removeEventListener('resize', suScroll);
+    };
+  }, []);
+  // Altezza pillola cambiata da ancorata (riga scarto): segnaposto
+  // riallineato, i pasti sotto non saltano.
+  useEffect(() => {
+    if (!totaleFisso || !totaleSegnapostoRef.current?.firstElementChild) return;
+    const altezza = totaleSegnapostoRef.current.firstElementChild.offsetHeight + 8;
+    if (altezza !== altezzaTotale) setAltezzaTotale(altezza);
+  });
   const [avvisoTarget, setAvvisoTarget] = useState('');
   const modalitaRef = useRef('manuale');
   const timerGenerazioneRef = useRef(null);
@@ -894,8 +941,9 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
       </SezioneAlimentazione>
 
+      <div ref={totaleSegnapostoRef} style={totaleFisso ? { height: altezzaTotale } : undefined}>
       <BoxTotali
-        className="totale-giornata-fisso"
+        className={totaleFisso ? 'totale-giornata-fisso' : undefined}
         style={{
           marginBottom: 8,
           background: GRADIENTE,
@@ -927,6 +975,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
           </>
         )}
       </BoxTotali>
+      </div>
 
       {pasti.map((pasto, indicePasto) => {
         const aperto = !!aperti[indicePasto];
