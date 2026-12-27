@@ -172,7 +172,8 @@ assert.equal((alimentazioneUi.match(/fontWeight: 800,\n    fontSize: 14,\n    li
 assert.equal((generatore.match(/<IntestazionePasto/g) || []).length, 1, 'intestazione pasto unica, sezione unica');
 assert.ok(!componente.includes('CalcolatriceMacro') && !componente.includes('GeneratoreAlimentare'), 'vecchi componenti separati eliminati');
 assert.ok(componente.includes('<ConsigliDatabase dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} />'), 'Consigli e Database unico con alimenti condivisi');
-assert.ok(componente.includes("{sezione !== 'consigli' && ("), 'Consigli senza nome/data sotto la barra');
+assert.equal(componente.includes('<NomeDataProgrammazione'), false, 'Consigli senza nome/data sotto la barra');
+assert.ok(generatore.includes('<NomeDataProgrammazione dati={dati} />'), 'Generatore nome/data sotto spazio TOTALE');
 assert.ok(consigli.includes('<DatabaseAlimenti dati={dati} chiaveCondivisa={chiaveCondivisa} onAlimentiPersonalizzati={onAlimentiPersonalizzati} />'), 'Database alimenti in Consigli e Database');
 assert.ok(databaseAlimenti.includes('variante="argento"') && databaseAlimenti.includes('DATABASE ALIMENTI'), 'A17 tasto DATABASE ALIMENTI btn-azione argento h44 pillola');
 assert.ok(consigli.includes('NOTE GENERALI E CONSIGLI') && consigli.includes('MIGLIORI ALIMENTI CONSIGLIATI PER IL RAGGIUNGIMENTO DEI MACRO E DELLE KCAL'), 'contenuto Consigli spostato intero');

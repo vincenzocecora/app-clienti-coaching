@@ -47,9 +47,10 @@ assert.ok(leggi('components/alimentazione-ui.js').includes('export function Over
 
 // TOTALE GIORNATA: ancorato sotto la barra, sempre visibile.
 const generatore = leggi('components/GeneratoreUnico.js');
-assert.ok(generatore.includes("className={totaleFisso ? 'totale-giornata-fisso' : undefined}"), 'TOTALE GIORNATA fixed a soglia');
+assert.ok(generatore.includes('className="totale-giornata-fisso"'), 'TOTALE GIORNATA fixed dall apertura');
 assert.equal(generatore.includes("position: 'sticky'"), false, 'ancora TOTALE solo nella regola CSS unica');
-assert.ok(generatore.includes("document.querySelector('[data-barra-superiore=\"1\"]')"), 'TOTALE soglia misurata sulla barra fixed');
+assert.equal(generatore.includes('totaleFisso'), false, 'TOTALE nessuna soglia scroll');
+assert.ok(generatore.includes('className="segnaposto-totale-giornata"'), 'TOTALE spazio riservato in testa');
 
 // Calendario/promemoria fixed; meccanismo inseguimento eliminato.
 const pannello = leggi('app/coach/page.js');

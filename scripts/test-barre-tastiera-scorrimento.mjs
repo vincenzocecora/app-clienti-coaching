@@ -45,8 +45,13 @@ assert.ok(leggi('app/cliente/page.js').includes('paddingTop: 26'), 'HOME spazio 
 assert.ok(leggi('app/cliente/scheda/[id]/page.js').includes('paddingTop: 46'), 'MENU spazio barra riservato');
 assert.ok(leggi('app/coach/scheda/[id]/page.js').includes('className="editor-coach"'), 'editor spazio barra riservato');
 const generatore = leggi('components/GeneratoreUnico.js');
-assert.ok(generatore.includes("className={totaleFisso ? 'totale-giornata-fisso' : undefined}"), 'TOTALE fixed solo a soglia raggiunta');
-assert.ok(generatore.includes('totaleSegnapostoRef'), 'TOTALE segnaposto stessa altezza');
+assert.ok(generatore.includes('className="totale-giornata-fisso"'), 'TOTALE fixed dall apertura, sempre visibile');
+assert.equal(generatore.includes('totaleFisso'), false, 'TOTALE nessuna ancora dopo scroll');
+assert.equal(generatore.includes('totaleSegnapostoRef'), false, 'vecchio segnaposto a soglia eliminato');
+assert.ok(generatore.includes('className="segnaposto-totale-giornata" style={{ height: altezzaTotale }}'), 'TOTALE spazio riservato misurato');
+assert.ok(generatore.indexOf('segnaposto-totale-giornata') < generatore.indexOf('<NomeDataProgrammazione dati={dati} />'), 'spazio TOTALE prima di nome/data');
+assert.ok(generatore.indexOf('<NomeDataProgrammazione dati={dati} />') < generatore.indexOf('<SezioneAlimentazione'), 'nome/data e target sotto spazio TOTALE');
+assert.ok(css.includes('.segnaposto-totale-giornata { height: 110px; }'), 'segnaposto TOTALE altezza iniziale');
 assert.equal(generatore.includes('visualViewport'), false, 'TOTALE nessun inseguimento viewport');
 assert.ok(css.includes('.pagina-login { position: fixed; inset: 0;'), 'login/registrazione/privacy guscio fixed');
 assert.ok(css.includes('.popup-centrale { position: fixed; inset: 0;'), 'pop-up centrali fixed');

@@ -28,7 +28,6 @@ import {
   senzaProgrammazioneCliente,
 } from '../lib/alimentazione-unica';
 import GeneratoreUnico from './GeneratoreUnico';
-import NomeDataProgrammazione from './NomeDataProgrammazione';
 import ConsigliDatabase from './ConsigliDatabase';
 import FiligranaLogo from './FiligranaLogo';
 import PulsanteRefresh from './PulsanteRefresh';
@@ -410,9 +409,6 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
         </span>
       </div>
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px', position: 'relative' }}>
-        {sezione !== 'consigli' && (
-          <NomeDataProgrammazione dati={dati} />
-        )}
         {sezione === 'generatore'
           ? <GeneratoreUnico dati={dati} schedeCliente={schedeRef.current} chiaveCondivisa={userId} onChange={aggiornaDiarioAlimentare} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} onSalvaGiornata={salvaGiornataSalvata} onRinominaGiornata={rinominaGiornataSalvata} onEliminaGiornata={eliminaGiornataSalvata} onSalvaDiario={salvaGiornataNelDiario} gestioneCoach={gestioneCoach} />
           : <ConsigliDatabase dati={dati} chiaveCondivisa={userId} onAlimentiPersonalizzati={aggiornaAlimentiPersonalizzati} />}
