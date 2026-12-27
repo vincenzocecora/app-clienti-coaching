@@ -233,21 +233,20 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
   .pannello-coach { padding-top: 41px; }
   .editor-coach { padding-top: 57px; }
 }
-/* TOTALE GIORNATA Generatore: sempre visibile dall'apertura;
+/* TOTALE GIORNATA Generatore: sempre ed esclusivamente 8px
+   sotto la barra di stato (safe-area + 8px), tastiera aperta
+   o chiusa, scroll e refresh compresi (Vincenzo 2026-12-27);
    contenuto, calendario, target e pasti scorrono sotto.
-   Misura reale barra 46px (padding 10+10, contenuto max
-   lampadina 26): tastiera chiusa ancoraggio a safe-area +
-   54px = distacco 8px sotto la barra (scelta Vincenzo
-   audit21); tastiera aperta sale di 46px a safe-area + 8px,
-   distacco 8px dalla barra di stato (Vincenzo 2026-12-27).
-   Su iOS solo questa pillola compensa sincronicamente la
-   posizione assoluta con un unico transform diretto nel
-   componente; nessuna transizione. z-index 61: a
-   tastiera aperta sta sopra la barra superiore, non sotto.
+   Sopra la barra Indietro (z-index 61 contro 60) senza
+   intercettarne i tocchi: pointer-events none sulla pillola,
+   solo REPORT resta cliccabile. Su iOS solo questa pillola
+   compensa sincronicamente offsetTop della viewport visiva
+   con un transform diretto idempotente nel componente;
+   nessuna transizione, nessuna correzione sul rettangolo.
    Lo spazio in testa e riservato dal segnaposto misurato
-   sulla pillola, nessuna copertura. */
-.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 61; }
-.segnaposto-totale-giornata { height: 110px; }
+   sulla pillola, nessuna copertura del contenuto. */
+.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 61; pointer-events: none; }
+.segnaposto-totale-giornata { height: 64px; }
 /* Riga alta HOME trasparente: nessun fondo dietro i tasti
    ancorati, logo e contenuto restano visibili tra INFO,
    aggiorna, campanella ed Esci. Solo la riga MENÙ mantiene il

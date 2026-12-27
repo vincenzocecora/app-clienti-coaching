@@ -172,77 +172,57 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [diarioCorrenteAperto, setDiarioCorrenteAperto] = useState(false);
   // Apertura sempre MANUALE: l'automatico parte solo dal tasto.
   const [modalita, setModalita] = useState('manuale');
-  // TOTALE GIORNATA sempre visibile (Vincenzo 2026-12-27):
-  // tastiera chiusa fixed 8px sotto la barra superiore
-  // (safe-area + 54px); tastiera aperta fixed sempre ed
-  // esclusivamente 8px sotto la barra di stato (safe-area
-  // + 8px), anche dopo refresh/remount con tastiera gia
-  // aperta e a ogni riapertura. Nessuna baseline catturata
-  // al mount: la riduzione assoluta e innerHeight meno
-  // visualViewport.height, quindi un mount a tastiera aperta
-  // la riconosce subito. La posizione finale e corretta sul
-  // rettangolo reale della pillola rispetto al top CSS
-  // safe-area + 54px: qualsiasi offset residuo iOS dopo
-  // refresh, scroll o rotazione viene annullato in sincrono
-  // sul solo elemento (niente variabile root, repaint pagina,
-  // ritardo o inseguimento morbido); le altre barre restano
-  // immobili come da PR725. Lo spazio in testa al contenuto
-  // e riservato dal segnaposto misurato sulla pillola
-  // (altezza + 8px), cosi nome/data, target, calendario e
-  // pasti non vengono coperti e non saltano.
-  const [altezzaTotale, setAltezzaTotale] = useState(110);
+  // TOTALE GIORNATA sempre ed esclusivamente 8px sotto la
+  // barra di stato (safe-area + 8px), tastiera aperta o
+  // chiusa, scroll e refresh compresi (Vincenzo 2026-12-27).
+  // Sistema unico e semplice: fixed CSS a safe-area + 8px,
+  // sopra la barra Indietro (z-index 61). Su iOS la tastiera
+  // sposta la viewport visiva (offsetTop) rispetto a quella
+  // di layout a cui il fixed e ancorato: solo questa pillola
+  // compensa sincronicamente quel solo offset con un
+  // transform diretto e idempotente (stesso offset = stesso
+  // valore, nessuna accumulazione, nessuna lettura del
+  // rettangolo, nessun listener sullo scroll di pagina o
+  // contenitore: niente feedback, jitter o ghost). Le altre
+  // barre restano immobili come da PR725. Lo spazio in testa
+  // al contenuto e riservato dal segnaposto misurato sulla
+  // pillola (altezza - 38px: la pillola sale di 46px rispetto
+  // alla vecchia posizione sotto la barra, il distacco dal
+  // contenuto resta 8px), cosi nome/data, target, calendario
+  // e pasti non vengono coperti e non saltano.
+  const [altezzaTotale, setAltezzaTotale] = useState(64);
   const totaleRef = useRef(null);
   useEffettoLayout(() => {
     const totale = totaleRef.current;
     if (!totale) return undefined;
-    const misura = () => setAltezzaTotale(totale.offsetHeight + 8);
+    const misura = () => setAltezzaTotale(totale.offsetHeight - 38);
     const viewportVisiva = window.visualViewport;
-    let spostamentoCorrente = 0;
-    let topBase = Number.parseFloat(window.getComputedStyle(totale).top) || 54;
+    let spostamentoApplicato = null;
     const compensaViewportVisiva = () => {
-      const altezzaVisiva = viewportVisiva?.height || window.innerHeight;
-      const riduzioneAssoluta = Math.max(0, window.innerHeight - altezzaVisiva);
-      const progressoTastiera = window.matchMedia('(pointer: coarse)').matches
-        ? Math.min(1, Math.max(0, (riduzioneAssoluta - 120) / 120))
-        : 0;
-      const topObiettivo = topBase - 46 * progressoTastiera;
-      const correzione = topObiettivo - totale.getBoundingClientRect().top;
-      if (Math.abs(correzione) > 0.5) {
-        spostamentoCorrente += correzione;
-        totale.style.transform = spostamentoCorrente !== 0
-          ? `translate3d(0, ${spostamentoCorrente}px, 0)`
-          : '';
-      }
-    };
-    const aggiornaTopBase = () => {
-      topBase = Number.parseFloat(window.getComputedStyle(totale).top) || 54;
-      compensaViewportVisiva();
+      const spostamento = viewportVisiva?.offsetTop || 0;
+      if (spostamentoApplicato !== null && Math.abs(spostamento - spostamentoApplicato) <= 0.5) return;
+      spostamentoApplicato = spostamento;
+      totale.style.transform = spostamento !== 0
+        ? `translate3d(0, ${spostamento}px, 0)`
+        : '';
     };
     misura();
     compensaViewportVisiva();
     viewportVisiva?.addEventListener('scroll', compensaViewportVisiva, { passive: true });
     viewportVisiva?.addEventListener('resize', compensaViewportVisiva, { passive: true });
-    window.addEventListener('scroll', compensaViewportVisiva, { passive: true });
-    window.addEventListener('resize', aggiornaTopBase, { passive: true });
-    window.addEventListener('orientationchange', aggiornaTopBase, { passive: true });
-    window.addEventListener('pageshow', aggiornaTopBase, { passive: true });
-    document.addEventListener('scroll', compensaViewportVisiva, { passive: true, capture: true });
+    window.addEventListener('pageshow', compensaViewportVisiva, { passive: true });
     document.addEventListener('focusin', compensaViewportVisiva, { passive: true });
     document.addEventListener('focusout', compensaViewportVisiva, { passive: true });
-    document.addEventListener('visibilitychange', aggiornaTopBase, { passive: true });
+    document.addEventListener('visibilitychange', compensaViewportVisiva, { passive: true });
     const osservatore = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(misura);
     osservatore?.observe(totale);
     return () => {
       viewportVisiva?.removeEventListener('scroll', compensaViewportVisiva);
       viewportVisiva?.removeEventListener('resize', compensaViewportVisiva);
-      window.removeEventListener('scroll', compensaViewportVisiva);
-      window.removeEventListener('resize', aggiornaTopBase);
-      window.removeEventListener('orientationchange', aggiornaTopBase);
-      window.removeEventListener('pageshow', aggiornaTopBase);
-      document.removeEventListener('scroll', compensaViewportVisiva, { capture: true });
+      window.removeEventListener('pageshow', compensaViewportVisiva);
       document.removeEventListener('focusin', compensaViewportVisiva);
       document.removeEventListener('focusout', compensaViewportVisiva);
-      document.removeEventListener('visibilitychange', aggiornaTopBase);
+      document.removeEventListener('visibilitychange', compensaViewportVisiva);
       osservatore?.disconnect();
       totale.style.transform = '';
     };
@@ -863,7 +843,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <strong style={{ color: '#fff', fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
-          <button type="button" data-bounce="1" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ flex: '0 0 auto', width: 'auto', background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 'var(--radius-tasto)', padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
+          <button type="button" data-bounce="1" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ pointerEvents: 'auto', flex: '0 0 auto', width: 'auto', background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 'var(--radius-tasto)', padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
           <span style={{ marginLeft: 'auto', color: '#D8D8D8', fontSize: 10.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
             <strong>Na</strong>: {fmtValore(totaleGiornata.sodioMg, 0)}mg - <strong>K</strong>: {fmtValore(totaleGiornata.potassioMg, 0)}mg
           </span>
