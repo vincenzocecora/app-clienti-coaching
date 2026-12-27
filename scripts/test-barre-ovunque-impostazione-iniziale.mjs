@@ -13,14 +13,14 @@ const css = leggi('app/globals.css');
 
 // Nessuno sticky: barre, calendario/promemoria e TOTALE fixed immobili.
 assert.equal((css.match(/position: ?sticky/g) || []).length, 0, 'nessuno sticky residuo');
-assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px);'), 'TOTALE GIORNATA fixed immobile sotto la barra');
-assert.ok(css.includes('[data-barra-superiore="1"] { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; z-index: 60; }'), 'barre fixed immobili sotto safe-area');
+assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(var(--spazio-barra-superiore) + 8px);'), 'TOTALE GIORNATA fixed immobile sotto la barra');
+assert.ok(css.includes('[data-barra-superiore="1"] { position: fixed; top: var(--safe-area-superiore); left: 0; right: 0; z-index: 60; }'), 'barre fixed immobili sotto safe-area');
 assert.ok(css.includes('.tendina-barra-coach-fissa{position:fixed;top:calc(env(safe-area-inset-top) + 50px);'), 'calendario/promemoria sotto la barra COACH ancorata');
 assert.ok(css.includes('.tendina-barra-coach-contenuto{max-height:calc(100dvh - env(safe-area-inset-top) - 50px);overflow-y:auto;'), 'scorrimento interno riquadro fissato');
 assert.equal(css.includes('--spostamento-barre-tastiera'), false, 'nessuna variabile inseguimento tastiera');
 assert.equal(css.includes('barra-fissa'), false, 'vecchia .barra-fissa eliminata');
 assert.equal(css.includes('data-barra-tastiera'), false, 'vecchio marcatore tastiera eliminato');
-assert.ok(css.includes('.barra-home { top: max(18px, env(safe-area-inset-top));'), 'barra HOME geometria immobile, fondo trasparente invariato');
+assert.ok(css.includes('.barra-home { top: max(18px, var(--safe-area-superiore));'), 'barra HOME geometria immobile, fondo trasparente invariato');
 assert.ok(css.includes('.barra-menu::before { content: ""; position: absolute;'), 'fondo pieno barra MENÙ ancorata');
 assert.ok(css.includes('left: calc(50% - 50dvw); right: calc(50% - 50dvw); z-index: -1; pointer-events: none; background-image: var(--gradiente-argento); background-size: 100% 100%;'), 'fondo MENÙ argento a tutta larghezza visibile, PC incluso');
 assert.ok(css.includes('.ricerca-cliente{position:relative;'), 'ricerca cliente scorre sotto la barra COACH');
@@ -40,7 +40,7 @@ for (const [f, quante] of Object.entries(marcate)) {
   assert.equal(codice.includes("position: 'sticky'"), false, `${f}: nessuna ancora inline duplicata`);
 }
 assert.ok(leggi('app/cliente/page.js').includes('className="barra-home" data-barra-superiore="1"'), 'riga alta HOME immobile e trasparente');
-assert.ok(leggi('app/cliente/page.js').includes('paddingTop: 26'), 'HOME spazio barra riservato');
+assert.ok(leggi('app/cliente/page.js').includes('className="contenuto-home"') && css.includes('.contenuto-home { max-width: 400px; margin: 0 auto; padding-top: calc(26px + max(0px, var(--safe-area-superiore) - 18px)); }'), 'HOME spazio barra riservato con safe-area');
 assert.ok(leggi('app/cliente/scheda/[id]/page.js').includes('className="barra-menu" data-barra-superiore="1"'), 'riga MENÙ ancorata');
 assert.ok(leggi('app/cliente/scheda/[id]/page.js').includes("sezione === 'allenamento' && <TimerAllenamento />"), 'barra Allenamento con timer invariata');
 assert.ok(leggi('components/alimentazione-ui.js').includes('export function OverlayPagina'), 'overlay Report/Database/Crea presente');

@@ -12,7 +12,7 @@ const offline = leggi('lib/offline.js');
 const push = leggi('lib/push-trasporto.js');
 const handlerCampanella = leggi('lib/notifiche-campanella-handler.js');
 const promemoria = leggi('lib/promemoria-check.js');
-const migrazione = leggi('supabase/migrations/20261218_audit_notifiche.sql');
+const migrazione = leggi('supabase/migrations-storiche/20261218_audit_notifiche.sql');
 
 // Scelta campanella non confermata: resta pendente e vince sulla sync.
 assert.match(campanella, /pendente: dati\.pendente === true/);

@@ -71,7 +71,7 @@ assert.match(leggi('public/manifest.webmanifest'), /"theme_color": "#4d0000"/);
 assert.match(leggi('public/manifest.webmanifest'), /"background_color": "#4d0000"/);
 // Barre ancorate alla barra di stato ovunque, calendario e
 // promemoria fissati sotto la barra COACH.
-assert.match(css, /\[data-barra-superiore="1"\] \{ position: fixed; top: env\(safe-area-inset-top\);/);
+assert.match(css, /\[data-barra-superiore="1"\] \{ position: fixed; top: var\(--safe-area-superiore\);/);
 assert.match(css, /\.pannello-coach>\.barra-pannello\{box-sizing:border-box;/);
 assert.match(css, /\.barra-editor\{box-sizing:border-box;/);
 assert.match(css, /\.ricerca-cliente\{position:relative;/);

@@ -39,7 +39,7 @@ assert.ok(css.includes('button:not(.tasto-esci-coach){width:30px!important;heigh
 assert.ok(pannello.includes('altezza={34} contornoPieno'), 'campanella normale invariata');
 
 // --- TOTALE GIORNATA distacco 8px, ancoraggio/tastiera invariati.
-assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px);'));
+assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(var(--spazio-barra-superiore) + 8px);'));
 assert.ok(!css.includes('+ 62px)'), 'vecchio ancoraggio 62 eliminato');
 
 // --- DATA/ORA pillole uguali 72px, valori centrati; ON/OFF invariati.

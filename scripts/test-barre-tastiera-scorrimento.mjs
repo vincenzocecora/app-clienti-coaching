@@ -17,15 +17,15 @@ assert.equal(css.includes('position: sticky'), false, 'nessuno sticky residuo');
 assert.equal(css.includes('position:sticky'), false, 'nessuno sticky residuo compatto');
 assert.equal(existsSync(new URL('../components/BarreSempreVisibili.js', import.meta.url)), false, 'componente inseguimento eliminato');
 assert.equal(leggi('app/layout.js').includes('BarreSempreVisibili'), false, 'layout senza meccanismo inseguimento');
-assert.ok(css.includes('[data-barra-superiore="1"] { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; z-index: 60; }'), 'regola unica barre fixed immobile');
+assert.ok(css.includes('[data-barra-superiore="1"] { position: fixed; top: var(--safe-area-superiore); left: 0; right: 0; z-index: 60; }'), 'regola unica barre fixed immobile');
 assert.ok(css.includes('.barra-pannello, .barra-editor, .barra-menu { left: 12px; right: 12px; max-width: 936px;'), 'barre container larghe come contenuto');
-assert.ok(css.includes('.barra-home { top: max(18px, env(safe-area-inset-top)); left: 14px; right: 14px; max-width: 400px;'), 'barra HOME colonna 400 immobile');
+assert.ok(css.includes('.barra-home { top: max(18px, var(--safe-area-superiore)); left: 14px; right: 14px; max-width: 400px;'), 'barra HOME colonna 400 immobile');
 assert.ok(css.includes('.barra-menu { top: calc(env(safe-area-inset-top) + 22px); }'), 'barra MENU posizione di riposo');
-assert.ok(css.includes('.contenitore-spazio-barra { padding-top: 46px; }'), 'spazio barra Indietro riservato');
+assert.ok(css.includes('.contenitore-spazio-barra { padding-top: var(--spazio-barra-superiore); }'), 'spazio barra Indietro riservato');
 assert.ok(css.includes('.pannello-coach { font-size: 11.5px; line-height: 1.35; padding-top: 38px; }'), 'spazio barra COACH riservato');
 assert.ok(css.includes('.editor-coach { padding-top: 54px; }'), 'spazio barra editor riservato');
 assert.ok(css.includes('.tendina-barra-coach-fissa{position:fixed;top:calc(env(safe-area-inset-top) + 50px);'), 'calendario/promemoria fixed sotto barra COACH');
-assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 61; pointer-events: none; }'), 'TOTALE tastiera chiusa 8px sotto barra Indietro, nessuna copertura');
+assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(var(--spazio-barra-superiore) + 8px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 61; pointer-events: none; }'), 'TOTALE tastiera chiusa 8px sotto barra Indietro, nessuna copertura');
 const superficiBarra = [
   ['app/coach/page.js', 1],
   ['app/cliente/page.js', 2],
@@ -41,7 +41,7 @@ for (const [f, quante] of superficiBarra) {
 }
 assert.equal((leggi('components/AlimentazioneUnica.js').match(/contenitore-spazio-barra/g) || []).length, 2, 'Alimentazione: spazio barra riservato');
 assert.ok(leggi('app/cliente/page.js').includes('className="barra-home" data-barra-superiore="1"'), 'HOME barra geometria propria');
-assert.ok(leggi('app/cliente/page.js').includes('paddingTop: 26'), 'HOME spazio barra riservato');
+assert.ok(leggi('app/cliente/page.js').includes('className="contenuto-home"') && css.includes('.contenuto-home { max-width: 400px; margin: 0 auto; padding-top: calc(26px + max(0px, var(--safe-area-superiore) - 18px)); }'), 'HOME spazio barra riservato con safe-area');
 assert.ok(leggi('app/cliente/scheda/[id]/page.js').includes('paddingTop: 46'), 'MENU spazio barra riservato');
 assert.ok(leggi('app/coach/scheda/[id]/page.js').includes('className="editor-coach"'), 'editor spazio barra riservato');
 const generatore = leggi('components/GeneratoreUnico.js');
@@ -52,7 +52,7 @@ assert.ok(generatore.includes('className="segnaposto-totale-giornata" style={{ h
 assert.ok(generatore.indexOf('segnaposto-totale-giornata') < generatore.indexOf('<NomeDataProgrammazione dati={dati} />'), 'spazio TOTALE prima di nome/data');
 assert.ok(generatore.indexOf('<NomeDataProgrammazione dati={dati} />') < generatore.indexOf('<SezioneAlimentazione'), 'nome/data e target sotto spazio TOTALE');
 assert.ok(css.includes('.segnaposto-totale-giornata { height: 110px; }'), 'segnaposto TOTALE altezza iniziale');
-assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px);'), 'TOTALE due sole posizioni: safe+54 chiusa, safe+8 solo tastiera aperta');
+assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(var(--spazio-barra-superiore) + 8px);'), 'TOTALE due sole posizioni: safe+54 chiusa, safe+8 solo tastiera aperta');
 assert.ok(css.includes('z-index: 61; pointer-events: none;'), 'TOTALE z-index 61, tocchi passano fuori da REPORT');
 assert.ok(generatore.includes("pointerEvents: 'auto'"), 'REPORT resta cliccabile');
 assert.ok(generatore.includes('window.visualViewport'), 'TOTALE compensa viewport visiva iOS');
