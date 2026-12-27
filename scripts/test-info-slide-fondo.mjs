@@ -53,6 +53,24 @@ assert.equal(rosso(basso, 1, 1) - rosso(basso, 0, 1), -22, 'contrasto filigrana 
 assert.equal(rosso(basso, 4, 4), 76, 'bordeaux interno foto intatto in basso');
 assert.equal(rosso(basso, 8, 8), 93, 'box bordeaux intatto in basso');
 
+// Slide smartphone già sfumata: fondo 70 in alto -> 51 in basso,
+// filigrana 20 sotto il fondo. Il raccordo sposta ogni riga sul
+// gradiente viewer senza scurire due volte la sfumatura.
+const sfumata = slideSintetica();
+for (let y = 0; y < 10; y++) {
+  const fondo = Math.round(70 + (51 - 70) * y / 9);
+  for (let x = 0; x < 10; x++) {
+    const i = (y * 10 + x) * 4;
+    if (sfumata.data[i + 1] === 0 && sfumata.data[i + 2] === 0 && sfumata.data[i] <= 82) {
+      sfumata.data[i] = sfumata.data[i] === 54 ? fondo - 20 : fondo;
+    }
+  }
+}
+adattaFondoSlideGradiente(sfumata, { altezzaViewer: 1000, topSlide: 0, altezzaSlide: 1000 });
+assert.equal(rosso(sfumata, 0, 0), rossoGradienteViewer(50, 1000), 'alto sfumato raccordato una volta');
+assert.equal(rosso(sfumata, 0, 9), rossoGradienteViewer(950, 1000), 'basso sfumato raccordato una volta');
+assert.equal(rosso(sfumata, 1, 1) - rosso(sfumata, 0, 1), -20, 'contrasto filigrana smartphone preservato');
+
 // Geometria mancante: nessuna modifica, fallback originale.
 const senza = slideSintetica();
 assert.equal(adattaFondoSlideGradiente(senza, null), 0);

@@ -23,7 +23,7 @@ export default function VisualizzatorePdf({ titolo, cartella, pagine }) {
   const [slideAdattate, setSlideAdattate] = useState({});
   const [versioneGeometria, setVersioneGeometria] = useState(0);
   const inLavorazione = useRef(new Set());
-  const srcPagina = (n) => `/info-immagini/${cartella}/pagina-${n}.jpg`;
+  const srcPagina = (n) => `/info-immagini/${cartella}/pagina-${n}.svg`;
   const srcMostrata = (n) => slideAdattate[srcPagina(n)] || srcPagina(n);
   useEffect(() => {
     const alResize = () => {
