@@ -1,5 +1,8 @@
 # Push fine recupero timer Allenamento (modulo separato e cancellabile)
 
+> **Nota storica (audit PR #735):** le istruzioni SQL/migrazione in questo documento descrivono l'attivazione di allora. Oggi è **vietato rieseguire** le migrazioni in `supabase/migrations-storiche/`; l'unico restore è `supabase/schema.sql` (vedi `docs/ripristino-checkpoint.md`). Checkpoint attivo PR #734, produzione PR #735.
+
+
 Ricostruito il 2026-12-22 dopo ritardi background di 40-50s.
 Causa vecchia architettura: cron ogni minuto che prenotava solo
 scadenze entro 65s; un timer breve avviato dopo il giro cron
@@ -91,7 +94,7 @@ usa i dispositivi campanella già attivi dell'account.
 ## Setup
 
 1. Eseguire in Supabase > SQL Editor
-   `supabase/migrations/20261222_notifica_timer_allenamento.sql`
+   `supabase/migrations-storiche/20261222_notifica_timer_allenamento.sql`
    **prima** del deploy (tabella, RLS righe proprie, GRANT
    espliciti `authenticated` e `service_role`). Nessuna nuova
    migrazione per il waiter: stessa tabella/stati.

@@ -1,4 +1,11 @@
-# Audit21 — manifest caricamento sicuro e prove (non pubblicato)
+# Audit21 — manifest caricamento sicuro e prove
+
+> **Documento storico (25 dicembre 2026), superato come stato
+> attuale:** manifest e prove dei caricamenti audit21 di allora,
+> poi pubblicati a blocchi. Riferimento attuale: checkpoint attivo
+> PR #734, produzione PR #735. Le menzioni di PR #710 qui sotto
+> sono il checkpoint di quel momento, non quello corrente. Stato
+> attuale in `README.md` e `docs/ripristino-checkpoint.md`.
 
 Stato: caricamenti a blocchi sicuri autorizzati da Vincenzo il 25 dicembre 2026. SQL cicli applicata sul database vivo; blocco C pubblicato PR #711, blocchi C/B pubblicati PR #711/#712, blocchi C/B/A pubblicati PR #711/#712/#713, D punto 9 in pubblicazione, poi STOP prova telefono, quindi STOP per prova telefono prima di 15/21/E. Nessun dato reale, nessuna notifica reale, nessun login autenticato. Checkpoint resta PR #710 unico attivo.
 
@@ -18,7 +25,7 @@ riconciliare a mano, mai sovrascrivere in blocco: `app/globals.css`,
 
 ### 0. Migrazione SQL Allenamento (prima del blocco B)
 
-- File: `supabase/migrations/20261225_audit21_cicli_settimane.sql`,
+- File: `supabase/migrations-storiche/20261225_audit21_cicli_settimane.sql`,
   da sola sul database vivo. Mai l'intero `supabase/schema.sql`
   sul database vivo (è per database vuoto/ripristino).
 - Prova: SQL eseguita senza errori; nessuna scheda cliente aperta

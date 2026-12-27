@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { formattaData, kcalDaMacro } from '../lib/scheda';
 import { RITARDO_AUTOSAVE_MS } from '../lib/salvataggio-automatico';
-import { generaGiornata } from '../lib/generatore-giornata';
+import { generaGiornata, grammiInModifica } from '../lib/generatore-giornata';
 import { MOVIMENTO_RITORNO_MS } from '../lib/movimenti';
 import { creaNavigatoreStrisciaGiorni } from '../lib/striscia-giorni';
 import Tendina from './Tendina';
@@ -34,6 +34,7 @@ import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';
 import { ConfermaEliminaCentrale, ConfermaEliminaRiga } from './ConfermaEliminazione';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import {
+  applicaAdAlimento,
   calcolaTotaliAlimenti,
   convertiPastiDiario,
   normalizzaGiornataSalvata,
@@ -112,7 +113,7 @@ function ColonnaTarget({ etichetta, valore, target, principale = false }) {
   const oltre = eccesso > 0.5;
   return (
     <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0, minWidth: 0 }}>
-      {!principale && <span aria-hidden="true" style={{ position: 'absolute', left: -4, top: 0, bottom: 0, width: 1, background: '#888888' }} />}
+      {!principale && <span aria-hidden="true" style={{ position: 'absolute', left: -4, top: 0, bottom: 0, width: 1, background: '#888' }} />}
       <span style={{ height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, maxWidth: '100%' }}>
         <strong style={{ fontSize: principale ? 11 : 15, lineHeight: 1.2, color: '#D8D8D8', whiteSpace: 'nowrap', letterSpacing: 0.2 }}>{etichetta}</strong>
         {oltre && (
@@ -248,11 +249,16 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [avvisoTarget, setAvvisoTarget] = useState('');
   const modalitaRef = useRef('manuale');
   const timerGenerazioneRef = useRef(null);
-  // Unico reset MANUALE: selezione, riferimento sincrono e
-  // annullamento di un'eventuale generazione automatica in attesa.
+  // Unico reset MANUALE: selezione, riferimento sincrono,
+  // annullamento di un'eventuale generazione automatica in attesa
+  // e azzeramento dell'avviso target (cambio giorno compreso: il
+  // nuovo giorno parte MANUALE senza avvisi del giorno prima).
+  // Chi blocca AUTOMATICO per target incompleto imposta l'avviso
+  // subito dopo questo reset, e resta visibile.
   const impostaManuale = () => {
     modalitaRef.current = 'manuale';
     setModalita('manuale');
+    setAvvisoTarget('');
     if (timerGenerazioneRef.current) {
       clearTimeout(timerGenerazioneRef.current);
       timerGenerazioneRef.current = null;
@@ -435,6 +441,18 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   rigaNomeRef.current = riga.nome || '';
   const salvaGiornoRef = useRef(salvaGiorno);
   salvaGiornoRef.current = salvaGiorno;
+  // Riferimenti sempre aggiornati per le azioni swipe confermate
+  // dopo il ritardo del movimento: diario, data, salvataggio e
+  // risolutore correnti, mai quelli del render in cui è partito
+  // il gesto.
+  const diarioRef = useRef(diario);
+  diarioRef.current = diario;
+  const dataSelezionataRef = useRef(dataSelezionata);
+  dataSelezionataRef.current = dataSelezionata;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const risolviAlimentoRef = useRef(risolviAlimento);
+  risolviAlimentoRef.current = risolviAlimento;
 
   // AUTOMATICO: generazione dopo 500 ms dall'ultima modifica
   // (stesso ritardo dell'autosave). MANUALE è manuale al 100%:
@@ -455,6 +473,15 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       if (!targetMacroCompleto(targetRef.current)) { impostaManuale(); return; }
       const pastiCorrenti = pastiRef.current;
       if (!pastiCorrenti.some((pasto) => (pasto.alimenti || []).length)) return;
+      // Grammi svuotati/in modifica: ricalcolo bloccato finché il
+      // campo resta vuoto, un FIX svuotato non diventa 0 g
+      // confermato e nessun altro alimento si muove. Appena i
+      // grammi tornano validi la modifica riprogramma la
+      // generazione. Controllo qui, sui pasti correnti allo
+      // scadere del ritardo, non alla programmazione (dove i
+      // pasti del render precedente non vedono ancora la cifra
+      // appena digitata o cancellata).
+      if (grammiInModifica(pastiCorrenti)) return;
       const perPasto = {};
       pastiCorrenti.forEach((pasto) => {
         perPasto[pasto.nome] = (pasto.alimenti || []).map((alimento) => ({
@@ -486,7 +513,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const cambiaModalita = (nuova) => {
     if (nuova === 'manuale') {
       impostaManuale();
-      setAvvisoTarget('');
       return;
     }
     if (!targetCompleto) {
@@ -517,31 +543,54 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     impostaManuale();
     setDataSelezionata(nuovaData);
   };
+  // Azioni swipe (Elimina, FIX) su identità stabile, mai su
+  // indice: il gesto cattura data + nome pasto + id stabile
+  // dell'alimento e la conferma arriva dopo il ritardo del
+  // movimento, quando la lista può essere cambiata. L'azione si
+  // applica ai pasti correnti di quella data (anche se nel
+  // frattempo si è cambiato giorno, preservando riga e snapshot
+  // target di quel giorno); se l'alimento non c'è più, nessuna
+  // azione sul vicino di posizione. In AUTOMATICO il ricalcolo
+  // parte solo se si è ancora sul giorno dell'azione.
+  const applicaAzioneAlimento = (data, nomePasto, idAlimento, trasforma) => {
+    const giornoPrima = diarioRef.current[data] || {};
+    const pastiPrima = data === dataSelezionataRef.current
+      ? pastiRef.current
+      : (giornoPrima.pasti?.length ? giornoPrima.pasti : pastiVuoti());
+    const nuoviPasti = applicaAdAlimento(pastiPrima, nomePasto, idAlimento, trasforma);
+    if (!nuoviPasti) return;
+    if (data === dataSelezionataRef.current) {
+      salvaGiornoRef.current(nuoviPasti, rigaNomeRef.current);
+      programmaGenerazione();
+    } else {
+      onChangeRef.current({
+        ...diarioRef.current,
+        [data]: { ...giornoPrima, pasti: normalizzaPastiDiario(nuoviPasti, risolviAlimentoRef.current) },
+      });
+    }
+  };
   // Swipe verso destra sull'alimento: commuta il FIX ai grammi
   // correnti, in MANUALE e in AUTOMATICO. Libero -> FIX esatto;
   // FIX -> libero. In MANUALE nessun altro alimento si ricalcola;
-  // in AUTOMATICO i liberi si ricalcolano dopo 500 ms.
-  const commutaFissaggio = (indicePasto, indiceAlimento) => {
-    const nuoviPasti = pasti.map((pasto, i) => i === indicePasto
-      ? {
-          ...pasto,
-          alimenti: (pasto.alimenti || []).map((alimento, j) => {
-            if (j !== indiceAlimento) return alimento;
-            if (alimento.fissato) return { ...alimento, fissato: false, grammiFissati: null };
-            const grammiCorrenti = Math.max(0, parseFloat(String(alimento.grammi).replace(',', '.')) || 0);
-            return { ...alimento, fissato: true, grammiFissati: grammiCorrenti };
-          }),
-        }
-      : pasto);
-    salvaGiorno(nuoviPasti);
-    programmaGenerazione();
+  // in AUTOMATICO i liberi si ricalcolano dopo 500 ms. Grammi
+  // svuotati/in modifica: non si fissa uno 0 mai digitato.
+  const commutaFissaggio = (data, nomePasto, idAlimento) => {
+    applicaAzioneAlimento(data, nomePasto, idAlimento, (alimento) => {
+      if (alimento.fissato) return { ...alimento, fissato: false, grammiFissati: null };
+      const grammiCorrenti = parseFloat(String(alimento.grammi ?? '').replace(',', '.'));
+      if (!Number.isFinite(grammiCorrenti) || grammiCorrenti < 0) return alimento;
+      return { ...alimento, fissato: true, grammiFissati: grammiCorrenti };
+    });
   };
 
   const selezionaRiga = (indice) => {
     // MANUALE: cambia solo il target, mai le grammature.
     // AUTOMATICO con riga completa: rigenera; riga incompleta:
-    // torna MANUALE, grammature invariate.
-    if (modalitaRef.current === 'automatico' && !targetMacroCompleto(targetDaRiga(righe[indice]))) {
+    // torna MANUALE, grammature invariate. Riga con target
+    // completo: l'eventuale avviso precedente si azzera.
+    if (targetMacroCompleto(targetDaRiga(righe[indice]))) {
+      setAvvisoTarget('');
+    } else if (modalitaRef.current === 'automatico') {
       impostaManuale();
       setAvvisoTarget('Target incompleto: AUTOMATICO bloccato, grammature MANUALE invariate. Servono carboidrati, proteine e grassi maggiori di zero.');
     }
@@ -628,12 +677,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     selezionaCampoInserito();
   };
 
-  const eliminaAlimento = (indicePasto, indiceAlimento) => {
-    const nuoviPasti = pasti.map((pasto, i) => i === indicePasto
-      ? { ...pasto, alimenti: (pasto.alimenti || []).filter((_, j) => j !== indiceAlimento) }
-      : pasto);
-    salvaGiorno(nuoviPasti);
-    programmaGenerazione();
+  const eliminaAlimento = (data, nomePasto, idAlimento) => {
+    applicaAzioneAlimento(data, nomePasto, idAlimento, () => null);
   };
 
   const aggiornaGrammi = (indicePasto, indiceAlimento, valore) => {
@@ -1063,8 +1108,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                     fissato={!!alimento.fissato}
                     sottoNome={alimento.fissato ? <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: BORDEAUX }}>FIX · fissato a mano</span> : null}
                     valori={testoValori(calcolaTotaliAlimenti([alimento]))}
-                    onElimina={() => eliminaAlimento(indicePasto, indiceAlimento)}
-                    onDestra={() => commutaFissaggio(indicePasto, indiceAlimento)}
+                    onElimina={() => eliminaAlimento(dataSelezionata, pasto.nome, alimento.id || idStabileAlimento(alimento))}
+                    onDestra={() => commutaFissaggio(dataSelezionata, pasto.nome, alimento.id || idStabileAlimento(alimento))}
                     etichettaDestra={alimento.fissato ? 'Annulla fissaggio' : 'Fissa FIX'}
                     grammi={(
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>

@@ -58,6 +58,19 @@
      settimana, checkbox, x eliminazione, icone gia circolari,
      card/sezioni/contenuti non-tasto e testate integrate. */
   --radius-tasto: 999px;
+  /* Geometria unica barra superiore (blocco A audit safe-area
+     2026-12-27): una sola variabile per lo spazio occupato
+     dalla barra Indietro fixed a tutto schermo (alta 46px:
+     padding 10 + contenuto 26 + padding 10) sotto la
+     safe-area del telefono. Contenitori a tutto schermo,
+     overlay Report/Database/Crea, TOTALE GIORNATA e HOME
+     derivano tutti da qui: niente riserve 46px senza
+     safe-area, niente doppioni. Con safe-area 0 le misure
+     restano quelle approvate; con safe-area 47px il
+     contenuto scende di 47px e nessuna barra lo copre. */
+  --safe-area-superiore: env(safe-area-inset-top);
+  --altezza-barra-superiore: 46px;
+  --spazio-barra-superiore: calc(var(--safe-area-superiore) + var(--altezza-barra-superiore));
 }
 * { box-sizing: border-box; }
 /* L'iPhone ingrandisce i testi da solo quando si ruota in landscape: questa
@@ -214,17 +227,27 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    Varianti di sola geometria qui sotto: barre dentro .container
    (COACH, editor, MENÙ) larghe come il contenuto, HOME larga
    come la sua colonna 400, barre Indietro a tutta larghezza. */
-[data-barra-superiore="1"] { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; z-index: 60; }
+[data-barra-superiore="1"] { position: fixed; top: var(--safe-area-superiore); left: 0; right: 0; z-index: 60; }
 .barra-pannello, .barra-editor, .barra-menu { left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; }
-.barra-home { top: max(18px, env(safe-area-inset-top)); left: 14px; right: 14px; max-width: 400px; margin-left: auto; margin-right: auto; }
+.barra-home { top: max(18px, var(--safe-area-superiore)); left: 14px; right: 14px; max-width: 400px; margin-left: auto; margin-right: auto; }
+/* HOME: il contenuto riserva lo spazio della barra ancorata
+   (top max(18px, safe-area), tasti alti 26 con padding 6+6).
+   I 26px approvati restano con safe-area fino a 18px; oltre,
+   il contenuto scende solo dell'eccedenza, così il logo resta
+   sempre sotto i tasti con la stessa distanza di prima. */
+.contenuto-home { max-width: 400px; margin: 0 auto; padding-top: calc(26px + max(0px, var(--safe-area-superiore) - 18px)); }
 /* MENÙ: barra alla sua posizione di riposo (safe-area + padding
    container 12 + margine 10), immobile; il fondo argento si
    estende in alto fino alla safe-area così il contenuto che
    scorre sotto non traspare sopra la barra. */
 .barra-menu { top: calc(env(safe-area-inset-top) + 22px); }
-/* Contenitori a tutto schermo con barra Indietro fixed alta
-   46px: riservano il suo spazio in flusso. */
-.contenitore-spazio-barra { padding-top: 46px; }
+/* Contenitori a tutto schermo con barra Indietro fixed
+   (Alimentazione, Andamento peso, sezioni scheda, overlay
+   Report/Database/Crea): riservano in flusso l'intero spazio
+   barra + safe-area dalla variabile unica. Il padding
+   interno approvato (12px) resta nei componenti: contenuto
+   a safe-area + 58px, 12px sotto la barra a ogni safe-area. */
+.contenitore-spazio-barra { padding-top: var(--spazio-barra-superiore); }
 /* Editor: spazio barra fixed 50 + margine 16 - padding container 12. */
 .editor-coach { padding-top: 54px; }
 @media (max-width: 600px) {
@@ -234,18 +257,22 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
   .editor-coach { padding-top: 57px; }
 }
 /* TOTALE GIORNATA Generatore, due sole posizioni esatte
-   (Vincenzo 2026-12-27): tastiera chiusa 8px sotto la barra
-   Indietro (safe-area + 54px: barra alta 46px, visibile e
-   cliccabile, nessuna copertura); solo tastiera aperta 8px
-   sotto la barra di stato (safe-area + 8px), tramite i 46px
-   binari sottratti nel transform idempotente del componente
-   insieme alla compensazione offsetTop della viewport
-   visiva. Contenuto, calendario, target e pasti scorrono
-   sotto. pointer-events none sulla pillola, solo REPORT
-   resta cliccabile. Nessuna transizione, nessuna correzione
-   sul rettangolo. Lo spazio in testa e riservato dal
-   segnaposto misurato sulla pillola (altezza + 8px). */
-.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 61; pointer-events: none; }
+   (Vincenzo 2026-12-27, intatte): tastiera chiusa 8px sotto
+   la barra Indietro (spazio barra + 8px = safe-area + 54px:
+   barra alta 46px, visibile e cliccabile, nessuna
+   copertura); solo tastiera aperta 8px sotto la barra di
+   stato (safe-area + 8px), tramite i 46px binari sottratti
+   nel transform idempotente del componente insieme alla
+   compensazione offsetTop della viewport visiva. Contenuto,
+   calendario, target e pasti scorrono sotto. pointer-events
+   none sulla pillola, solo REPORT resta cliccabile. Nessuna
+   transizione, nessuna correzione sul rettangolo. Lo spazio
+   in testa e riservato dal contenitore (safe-area + 46px),
+   dal padding interno 12px e dal segnaposto misurato sulla
+   pillola (altezza + 8px): il segnaposto non aggiunge la
+   safe-area, gia conteggiata una volta sola nel contenitore,
+   e nome/data resta 12px sotto la pillola a ogni safe-area. */
+.totale-giornata-fisso { position: fixed; top: calc(var(--spazio-barra-superiore) + 8px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 61; pointer-events: none; }
 .segnaposto-totale-giornata { height: 110px; }
 /* Riga alta HOME trasparente: nessun fondo dietro i tasti
    ancorati, logo e contenuto restano visibili tra INFO,

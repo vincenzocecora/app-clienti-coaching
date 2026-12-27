@@ -8,9 +8,11 @@ Instagram vincech_92.
 **Dominio:** `app.vincenzocecora.it`
 **Stack:** Next.js 14.2.35 (App Router) + React 18.3.1 + Supabase
 (PostgreSQL in UE) + Vercel.
-**Stato:** app in uso con i clienti; base di riferimento PR #710
-(commit `367b184`). Il lavoro audit21, scelte finali di Vincenzo
-del 25 dicembre 2026 incluse, è pubblicazione a blocchi sicuri autorizzata da Vincenzo il 25 dicembre 2026: database alimenti
+**Stato:** app in uso con i clienti; produzione PR #735,
+checkpoint attivo PR #734 (non sostituito finché Vincenzo non
+conferma sul telefono una versione successiva e ordina un nuovo
+checkpoint). Le scelte finali audit21 di Vincenzo del 25 dicembre
+2026 sono incluse: database alimenti
 1991 pulito senza +9, niente scritta “Ciclo 2”, barra COACH stretta
 variante B, TOTALE GIORNATA a 8 px, DATA/ORA 72 px, larghezze PC in
 `dvw`, focus tastiera `:focus-visible`, contatti 9 px+safe-area,
@@ -18,8 +20,8 @@ angoli scelti con eccezioni checkbox 3/pennello 12 e pesi 600
 invariati, P cliente con Note generali, sesso mancante senza
 assumere uomo, profilo offline 7 giorni, messaggio a tutti con
 mancante non attivo escluso e segnalato, TARGET nuova
-programmazione senza macro dalla prima riga. Manifest e prove in
-`docs/audit21-caricamento-prove.md`. Questo
+programmazione senza macro dalla prima riga. Manifest e prove di
+allora nel documento storico `docs/audit21-caricamento-prove.md`. Questo
 repository è il codice dell'app (nome progetto/repository:
 App Clienti Coaching).
 
@@ -72,7 +74,8 @@ lib/          logica pura e condivisa (scheda, alimenti, diario,
               giornate salvate, calendario, notifiche, offline, auth)
 public/       icone, logo nero, manifest PWA, service worker, INFO
 scripts/      test (test-*.mjs) e strumenti dati alimenti CREA
-supabase/     schema.sql consolidato finale e migrations/ (storia)
+supabase/     schema.sql consolidato finale (unico restore) e
+              migrations-storiche/ (storia, vietato rieseguirle)
 docs/         note tecniche, ripristino checkpoint, audit21
 .github/      CI test+build (nessun segreto richiesto)
 ```
@@ -81,11 +84,14 @@ docs/         note tecniche, ripristino checkpoint, audit21
 
 ```bash
 cp .env.example .env.local   # inserire i valori reali di Supabase/VAPID
-npm install
+npm ci                       # dipendenze esatte da package-lock.json
 npm run dev                  # http://localhost:3000
+npm run lint                 # node --check su lib/, rotte API, config
 npm test                     # tutti gli scripts/test-*.mjs, conta i falliti
-npm run build                # build di produzione
+npm run build                # build di produzione (copre anche il JSX)
 ```
+
+Node 22 (`.nvmrc`, `engines` in `package.json`).
 
 Le variabili d'ambiente sono elencate in `.env.example` (solo nomi,
 nessun valore reale): chiavi Supabase pubbliche e server, chiavi VAPID
@@ -96,30 +102,33 @@ per le push e `CRON_SECRET` per le rotte cron.
 - **Vercel:** progetto collegato al repository, framework Next.js,
   variabili d'ambiente impostate in Settings → Environment Variables,
   dominio `app.vincenzocecora.it`, cron da `vercel.json`.
-- **Supabase:** `supabase/schema.sql` è consolidato allo stato finale
-  PR #710 più la migrazione audit21
-  `20261225_audit21_cicli_settimane.sql` (chiavi settimana assolute
-  Allenamento oltre 99), già inclusa nello schema: per un ripristino
-  da zero si esegue solo lo schema, senza rieseguire le migrazioni
-  storiche in `supabase/migrations/`. Sul database vivo esistente va
-  invece eseguita quella sola migrazione prima di pubblicare il
-  blocco B Allenamento. Ordine completo in
-  `docs/ripristino-checkpoint.md`. Oltre alle policy RLS, ogni nuova
+- **Supabase:** `supabase/schema.sql` è consolidato allo stato
+  finale di produzione PR #735 (checkpoint attivo PR #734),
+  migrazione audit21 cicli settimane inclusa: per un ripristino
+  da zero su database vuoto si esegue solo lo schema, in un'unica
+  transazione, senza rieseguire le migrazioni storiche in
+  `supabase/migrations-storiche/` (vietato il replay: vedi il README
+  in quella cartella). Sul database vivo esistente non si esegue né
+  lo schema intero né le migrazioni storiche per "allinearlo".
+  Ordine completo in `docs/ripristino-checkpoint.md`. Oltre alle
+  policy RLS, ogni nuova
   tabella richiede i GRANT espliciti al ruolo `authenticated`
   (e a `service_role` dove serve lato server), altrimenti l'app riceve
   "permission denied" anche con le policy corrette. La conferma email
   in Authentication va disattivata: l'approvazione è del coach.
-  Il checkpoint PR #710 non va sostituito finché Vincenzo non
-  conferma sul telefono una versione successiva.
+  Il checkpoint PR #734 non va sostituito finché Vincenzo non
+  conferma sul telefono una versione successiva e ordina un nuovo
+  checkpoint.
 - Il primo coach si imposta da SQL Editor promuovendo il suo profilo
   (`ruolo = 'coach'`, `stato = 'approved'`).
 
 ## Documentazione
 
 - `docs/ripristino-checkpoint.md` — ordine di ripristino e checkpoint.
-- `docs/audit21-blocco-c.md` — sistema audit21 (sviluppo non online).
-- `docs/audit21-caricamento-prove.md` — manifest blocchi, scelte
-  finali e prove telefono/PC (niente pubblicato).
+- `docs/audit21-blocco-c.md` e `AUDIT-21-STATO.md` — documenti
+  storici audit21 (banner in testa), non stato attuale.
+- `docs/audit21-caricamento-prove.md` — documento storico: manifest
+  blocchi, scelte finali e prove telefono/PC di allora.
 - `docs/notifiche-push-setup.md` e i documenti dei singoli moduli
   separati (promemoria, coach check 20, timer, nuovo cliente,
   nuova programmazione).

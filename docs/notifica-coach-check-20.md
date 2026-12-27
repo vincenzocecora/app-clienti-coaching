@@ -1,5 +1,8 @@
 # Notifica coach 20 minuti prima del check (modulo separato)
 
+> **Nota storica (audit PR #735):** le istruzioni SQL/migrazione in questo documento descrivono l'attivazione di allora. Oggi è **vietato rieseguire** le migrazioni in `supabase/migrations-storiche/`; l'unico restore è `supabase/schema.sql` (vedi `docs/ripristino-checkpoint.md`). Checkpoint attivo PR #734, produzione PR #735.
+
+
 Aggiunta il 2026-12-19 come modulo isolato e cancellabile: non
 modifica campanella, chat, schede, calendario, promemoria check
 cliente o promemoria peso.
@@ -93,12 +96,12 @@ cliente o promemoria peso.
 ## Deploy
 
 1. Migrazioni
-   `supabase/migrations/20261219_notifica_coach_check_20_separata.sql`,
+   `supabase/migrations-storiche/20261219_notifica_coach_check_20_separata.sql`,
    poi
-   `supabase/migrations/20261219_notifica_coach_check_20_nome_manuale.sql`,
-   `supabase/migrations/20261219_notifica_coach_check_20_riparazione.sql`
+   `supabase/migrations-storiche/20261219_notifica_coach_check_20_nome_manuale.sql`,
+   `supabase/migrations-storiche/20261219_notifica_coach_check_20_riparazione.sql`
    e per ultima
-   `supabase/migrations/20261219_notifica_coach_check_20_app_chiusa.sql`
+   `supabase/migrations-storiche/20261219_notifica_coach_check_20_app_chiusa.sql`
    (tabella dispositivi dedicati + backfill immediato delle righe
    coach attuali: nessuna riattivazione campanella necessaria)
    in Supabase SQL Editor, prima del deploy. Idempotenti.
