@@ -25,7 +25,7 @@ assert.ok(css.includes('.contenitore-spazio-barra { padding-top: 46px; }'), 'spa
 assert.ok(css.includes('.pannello-coach { font-size: 11.5px; line-height: 1.35; padding-top: 38px; }'), 'spazio barra COACH riservato');
 assert.ok(css.includes('.editor-coach { padding-top: 54px; }'), 'spazio barra editor riservato');
 assert.ok(css.includes('.tendina-barra-coach-fissa{position:fixed;top:calc(env(safe-area-inset-top) + 50px);'), 'calendario/promemoria fixed sotto barra COACH');
-assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px);'), 'TOTALE GIORNATA fixed sotto barra');
+assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 61; }'), 'TOTALE tastiera chiusa 8px sotto barra, sopra barra a tastiera aperta');
 const superficiBarra = [
   ['app/coach/page.js', 1],
   ['app/cliente/page.js', 2],
@@ -54,7 +54,10 @@ assert.ok(generatore.indexOf('<NomeDataProgrammazione dati={dati} />') < generat
 assert.ok(css.includes('.segnaposto-totale-giornata { height: 110px; }'), 'segnaposto TOTALE altezza iniziale');
 assert.ok(generatore.includes('window.visualViewport'), 'TOTALE compensa viewport visiva iOS');
 assert.ok(generatore.includes('viewportVisiva?.offsetTop'), 'TOTALE usa offsetTop viewport visiva');
-assert.ok(generatore.includes('totale.style.transform = spostamento > 0'), 'compensazione sincrona diretta solo elemento TOTALE');
+assert.ok(generatore.includes('const spostamento = Math.max(0, viewportVisiva?.offsetTop || 0) - 46 * progressoTastiera;'), 'tastiera aperta TOTALE sale 46px: da safe+54 a safe+8, 8px dalla barra di stato');
+assert.ok(generatore.includes('riduzione > 120') && generatore.includes('(riduzione - 120) / 120'), 'salita segue apertura tastiera, soglia sopra variazioni barra browser');
+assert.ok(generatore.includes("window.matchMedia('(pointer: coarse)').matches"), 'salita solo schermo touch con tastiera');
+assert.ok(generatore.includes('totale.style.transform = spostamento !== 0'), 'compensazione sincrona diretta solo elemento TOTALE');
 assert.ok(generatore.includes("viewportVisiva?.addEventListener('scroll', compensaViewportVisiva, { passive: true })"), 'compensazione immediata allo scroll viewport visiva');
 assert.ok(generatore.includes("viewportVisiva?.addEventListener('resize', compensaViewportVisiva, { passive: true })"), 'compensazione immediata apertura/chiusura tastiera');
 assert.equal(generatore.includes('requestAnimationFrame'), false, 'TOTALE nessun ritardo frame');

@@ -233,17 +233,20 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
   .pannello-coach { padding-top: 41px; }
   .editor-coach { padding-top: 57px; }
 }
-/* TOTALE GIORNATA Generatore: sempre visibile dall'apertura,
-   fixed sotto la barra superiore Alimentazione anche con
-   tastiera aperta; contenuto, calendario, target e pasti
-   scorrono sotto. Misura reale barra 46px (padding 10+10,
-   contenuto max lampadina 26): ancoraggio a 54px = distacco
-   8px (scelta Vincenzo audit21). Su iOS solo questa pillola
-   compensa sincronicamente offsetTop della viewport visiva
-   con transform diretto nel componente; nessuna transizione.
+/* TOTALE GIORNATA Generatore: sempre visibile dall'apertura;
+   contenuto, calendario, target e pasti scorrono sotto.
+   Misura reale barra 46px (padding 10+10, contenuto max
+   lampadina 26): tastiera chiusa ancoraggio a safe-area +
+   54px = distacco 8px sotto la barra (scelta Vincenzo
+   audit21); tastiera aperta sale di 46px a safe-area + 8px,
+   distacco 8px dalla barra di stato (Vincenzo 2026-12-27).
+   Su iOS solo questa pillola compensa sincronicamente
+   offsetTop e salita tastiera con un unico transform diretto
+   nel componente; nessuna transizione. z-index 61: a
+   tastiera aperta sta sopra la barra superiore, non sotto.
    Lo spazio in testa e riservato dal segnaposto misurato
    sulla pillola, nessuna copertura. */
-.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 55; }
+.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 61; }
 .segnaposto-totale-giornata { height: 110px; }
 /* Riga alta HOME trasparente: nessun fondo dietro i tasti
    ancorati, logo e contenuto restano visibili tra INFO,
