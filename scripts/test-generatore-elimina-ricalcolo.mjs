@@ -38,8 +38,8 @@ assert.equal(trova(generati, 'Cena', 'Olio EVO').grammi, 13.5);
 // Componente unico: eliminazione salva subito e in AUTOMATICO
 // programma la rigenerazione dopo 500 ms.
 const componente = readFileSync(new URL('../components/GeneratoreUnico.js', import.meta.url), 'utf8');
-assert.match(componente, /const eliminaAlimento = \(indicePasto, indiceAlimento\)/);
-assert.match(componente, /onElimina=\{\(\) => eliminaAlimento\(indicePasto, indiceAlimento\)\}/);
+assert.match(componente, /const eliminaAlimento = \(data, nomePasto, idAlimento\)/);
+assert.match(componente, /onElimina=\{\(\) => eliminaAlimento\(dataSelezionata, pasto\.nome, alimento\.id \|\| idStabileAlimento\(alimento\)\)\}/);
 assert.ok(componente.includes('RITARDO_AUTOSAVE_MS'), 'generazione dopo 500 ms');
 
 console.log('test-generatore-elimina-ricalcolo: ok');

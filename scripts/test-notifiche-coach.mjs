@@ -83,7 +83,7 @@ assert.equal(css.includes('.pannello-coach .barra-pannello{width:100vw'), false)
 // condivisa rimossi solo qui): il bordeaux prevale fino al bordo
 // inferiore, sopra "Cerca cliente". Barra ancorata alla barra
 // di stato dalla regola unica data-barra-superiore.
-assert.match(css, /\[data-barra-superiore="1"\] \{ position: fixed; top: env\(safe-area-inset-top\);/);
+assert.match(css, /\[data-barra-superiore="1"\] \{ position: fixed; top: var\(--safe-area-superiore\);/);
 assert.equal(css.includes('.barra-fissa'), false, 'vecchia barra fissa eliminata');
 assert.match(css, /\.pannello-coach>\.barra-pannello\{box-sizing:border-box;border-bottom:none;box-shadow:none;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
 assert.ok(css.includes('.pannello-coach { padding-top: 41px; }'), 'spazio barra COACH telefono');
@@ -169,7 +169,7 @@ assert.match(leggi('app/api/cliente/notifiche-rotazione/route.js'), /ruotaEndpoi
 
 // Migrazione: trigger/guardia/policy coach, log solo service_role,
 // GRANT espliciti.
-const migrazione = leggi('supabase/migrations/20261218_notifiche_coach.sql');
+const migrazione = leggi('supabase/migrations-storiche/20261218_notifiche_coach.sql');
 assert.match(migrazione, /new\.ruolo not in \('cliente', 'coach'\)/);
 assert.match(migrazione, /if public\.is_coach\(\) then/);
 assert.match(migrazione, /dispositivi propri coach/);

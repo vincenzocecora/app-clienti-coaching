@@ -111,7 +111,7 @@ assert.equal(normalizzaCandidatoCheck20({ soggetto_chiave: 'x', data_check: '202
 
 // SQL: helper unico, trigger e promemoria lo usano, schema allineato.
 const radice = new URL('../', import.meta.url);
-const migrazione = readFileSync(new URL('supabase/migrations/20261221_date_orari_validi.sql', radice), 'utf8');
+const migrazione = readFileSync(new URL('supabase/migrations-storiche/20261221_date_orari_validi.sql', radice), 'utf8');
 const schema = readFileSync(new URL('supabase/schema.sql', radice), 'utf8');
 for (const testo of [migrazione, schema]) {
   assert.ok(testo.includes('create or replace function public.data_iso_valida(testo text)'));

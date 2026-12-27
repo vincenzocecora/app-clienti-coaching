@@ -34,14 +34,14 @@ const calendario = readFileSync(new URL('components/CalendarioCoach.js', radice)
 const percorso = readFileSync(new URL('lib/calendario-coach-percorso.js', radice), 'utf8');
 const pullRefresh = readFileSync(new URL('components/PullRefresh.js', radice), 'utf8');
 const refreshPagina = readFileSync(new URL('lib/refresh-pagina.js', radice), 'utf8');
-const migrazione = readFileSync(new URL('supabase/migrations/20261218_calendario_coach_senza_scheda.sql', radice), 'utf8');
-const migrazioneNome = readFileSync(new URL('supabase/migrations/20261218_calendario_nome_non_registrato.sql', radice), 'utf8');
+const migrazione = readFileSync(new URL('supabase/migrations-storiche/20261218_calendario_coach_senza_scheda.sql', radice), 'utf8');
+const migrazioneNome = readFileSync(new URL('supabase/migrations-storiche/20261218_calendario_nome_non_registrato.sql', radice), 'utf8');
 const schema = readFileSync(new URL('supabase/schema.sql', radice), 'utf8');
-const migrazioneSync = readFileSync(new URL('supabase/migrations/20261221_sync_check_editor_calendario.sql', radice), 'utf8');
+const migrazioneSync = readFileSync(new URL('supabase/migrations-storiche/20261221_sync_check_editor_calendario.sql', radice), 'utf8');
 const editor = readFileSync(new URL('app/coach/scheda/[id]/page.js', radice), 'utf8');
-const migrazioneStorico = readFileSync(new URL('supabase/migrations/20261222_storico_appuntamenti_calendario_coach.sql', radice), 'utf8');
-const migrazioneFixNome = readFileSync(new URL('supabase/migrations/20261222_fix_nome_ambiguo_ombra.sql', radice), 'utf8');
-const migrazioneOmbraPassata = readFileSync(new URL('supabase/migrations/20261222_ombra_solo_appuntamento_passato.sql', radice), 'utf8');
+const migrazioneStorico = readFileSync(new URL('supabase/migrations-storiche/20261222_storico_appuntamenti_calendario_coach.sql', radice), 'utf8');
+const migrazioneFixNome = readFileSync(new URL('supabase/migrations-storiche/20261222_fix_nome_ambiguo_ombra.sql', radice), 'utf8');
+const migrazioneOmbraPassata = readFileSync(new URL('supabase/migrations-storiche/20261222_ombra_solo_appuntamento_passato.sql', radice), 'utf8');
 assert.ok(migrazioneFixNome.includes('v_nome text') && migrazioneFixNome.includes('trim(p.nome)') && !migrazioneFixNome.includes('trim(nome)'), 'fix 42702 nome ambiguo');
 
 // Barra: COACH (non più PANNELLO COACH), tasto calendario a sinistra.
@@ -489,13 +489,15 @@ assert.ok(schema.includes('grant select, delete on public.storico_appuntamenti_c
 assert.ok(!/public\.appuntamenti(?!_)/.test(migrazioneStorico), 'nessuna tabella public.appuntamenti inesistente nella migrazione ombra');
 assert.ok(!/public\.appuntamenti(?!_)/.test(schema), 'nessuna tabella public.appuntamenti inesistente nello schema');
 for (const seed of ["('Giovanni Principe', date '2026-12-22', '15:00')", "('Andrea Tizzano', date '2026-12-22', '16:00')", "('Walter Rossi', date '2026-12-22', '17:00')"]) {
-  assert.ok(migrazioneStorico.includes(seed), `seed ombra oggi ${seed}`);
-  assert.ok(schema.includes(seed), `schema seed ombra oggi ${seed}`);
+  assert.ok(migrazioneStorico.includes(seed), `seed storico solo nella migrazione storica ${seed}`);
+  assert.ok(!schema.includes(seed), `schema senza seed/nomi reali ${seed}`);
 }
 assert.ok(migrazioneStorico.includes('case when count(p.id) = 1'), 'seed cliente_id solo match nome univoco, altrimenti null');
 assert.ok(migrazioneStorico.includes('and not exists ('), 'seed ombre oggi idempotente senza doppioni');
 assert.ok(migrazioneStorico.includes("(a.data_check + a.ora_check::time) at time zone 'Europe/Rome' < now()"), 'seed ombre solo se già passate');
-assert.ok(schema.includes("(a.data_check + a.ora_check::time) at time zone 'Europe/Rome' < now()"), 'schema seed ombre solo se già passate');
+// Schema da database vuoto: nessun seed, nessuna riga dati inserita.
+assert.ok(!schema.includes('Seed storico'), 'schema senza seed storico');
+assert.ok(!/insert into public\.storico_appuntamenti_calendario_coach\s*\n?\s*\(cliente_id, nome_calendario/.test(schema.split('create or replace function public.registra_ombra_appuntamento')[0]), 'schema: nessun insert seed ombre fuori dalla funzione');
 
 // Passati data+orario senza nuovo appuntamento: ombra storico,
 // fuori dagli attivi/conteggi, prossimo check intatto. Confine:

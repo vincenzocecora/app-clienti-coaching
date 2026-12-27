@@ -66,7 +66,7 @@ const campanella = readFileSync(new URL('components/CampanellaNotifiche.js', rad
 assert.equal(campanella.includes('promemoria dei check'), false);
 assert.match(campanella, /nuovi messaggi del coach in chat/);
 const migrazione = readFileSync(
-  new URL('supabase/migrations/20261218_notifiche_controllo_360.sql', radice), 'utf8',
+  new URL('supabase/migrations-storiche/20261218_notifiche_controllo_360.sql', radice), 'utf8',
 );
 assert.match(migrazione, /drop table if exists public\.promemoria_check/);
 assert.match(migrazione, /drop column if exists chiave_promemoria/);

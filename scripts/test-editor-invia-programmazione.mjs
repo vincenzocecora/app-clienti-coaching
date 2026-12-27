@@ -17,7 +17,7 @@ const editor = leggi('app/coach/scheda/[id]/page.js');
 const schedaEditor = leggi('components/SchedaEditor.js');
 const rotta = leggi('app/api/coach/invia-programmazione/route.js');
 const rendering = leggi('components/TestoMessaggioChat.js');
-const migrazione = leggi('supabase/migrations/20261220_notifica_nuova_programmazione_separata.sql');
+const migrazione = leggi('supabase/migrations-storiche/20261220_notifica_nuova_programmazione_separata.sql');
 
 assert.equal(TESTO_NUOVA_PROGRAMMAZIONE, 'Nuova programmazione pronta in APP! 💪🏻📲');
 assert.equal(isMessaggioNuovaProgrammazione(TESTO_NUOVA_PROGRAMMAZIONE), true);
