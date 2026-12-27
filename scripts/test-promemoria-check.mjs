@@ -319,7 +319,7 @@ const rotta = readFileSync(new URL('app/api/cron/promemoria-check/route.js', rad
 assert.match(rotta, /CRON_SECRET/);
 assert.match(rotta, /inviaPushCliente/);
 const migrazione = readFileSync(
-  new URL('supabase/migrations/20261218_promemoria_check_separato.sql', radice), 'utf8',
+  new URL('supabase/migrations-storiche/20261218_promemoria_check_separato.sql', radice), 'utf8',
 );
 assert.match(migrazione, /create table if not exists public\.promemoria_check_log/);
 assert.match(migrazione, /unique \(cliente_id, data_check\)/);
@@ -333,7 +333,7 @@ assert.equal(/(create|alter|drop) table[^;]*notifiche_dispositivi/i.test(migrazi
 // scheda completa prima, calendario solo senza check completo in
 // scheda; percorsi separati, vecchia RPC v1 rimossa.
 const migrazioneSync = readFileSync(
-  new URL('../supabase/migrations/20261221_sync_check_editor_calendario.sql', import.meta.url),
+  new URL('../supabase/migrations-storiche/20261221_sync_check_editor_calendario.sql', import.meta.url),
   'utf8',
 );
 assert.ok(migrazioneSync.includes('drop function if exists public.promemoria_check_candidati(date);'));

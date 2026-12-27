@@ -584,7 +584,7 @@ assert.equal(lib.includes('inserito-meno-20'), false);
 assert.equal(lib.includes('Check tra 20 minuti —'), false);
 assert.equal(lib.includes('Orario check:'), false);
 
-const migrazione = leggi('supabase/migrations/20261219_notifica_coach_check_20_separata.sql');
+const migrazione = leggi('supabase/migrations-storiche/20261219_notifica_coach_check_20_separata.sql');
 assert.match(migrazione, /create table if not exists public\.notifica_coach_check_20_log/);
 assert.match(migrazione, /unique \(soggetto_chiave, data_check, ora_check\)/);
 assert.match(migrazione, /alter table public\.notifica_coach_check_20_log enable row level security/);
@@ -597,7 +597,7 @@ assert.match(migrazione, /not like 'trashed%'/);
 assert.match(migrazione, /grant execute on function public\.notifica_coach_check_20_candidati\(date, date\)/);
 assert.equal(/(create|alter|drop) table[^;]*(notifiche_dispositivi|messaggi|promemoria_check_log|promemoria_peso_log)/i.test(migrazione), false);
 
-const migrazioneManuale = leggi('supabase/migrations/20261219_notifica_coach_check_20_nome_manuale.sql');
+const migrazioneManuale = leggi('supabase/migrations-storiche/20261219_notifica_coach_check_20_nome_manuale.sql');
 assert.match(migrazioneManuale, /create or replace function public\.notifica_coach_check_20_candidati\(date, date\)|create or replace function public\.notifica_coach_check_20_candidati\(/);
 assert.match(migrazioneManuale, /a\.nome_calendario is not null/);
 assert.match(migrazioneManuale, /char_length\(trim\(a\.nome_calendario\)\) between 1 and 120/);
@@ -614,12 +614,16 @@ assert.match(schema, /20261219_notifica_coach_check_20_nome_manuale\.sql/);
 assert.match(schema, /create table if not exists public\.notifica_coach_check_20_log/);
 assert.match(leggi('app/privacy/page.js'), /check è tra 20 minuti/);
 const pushServer = leggi('lib/push-server.js');
-assert.match(pushServer, /titoloEsatto \? String\(titolo \|\| ''\)\.trim\(\) : titoloPush\(titolo\)/);
+// Il ramo titoloEsatto in push-server era senza chiamanti (il
+// check 20 usa il suo wrapper dedicato, che mette titolo esatto
+// e flag nel proprio payload: asserito sotto su dispositivi):
+// rimosso, qui il titolo è sempre contestuale.
+assert.equal(pushServer.includes('titoloEsatto ?'), false);
+assert.match(pushServer, /titolo: titoloPush\(titolo\)/);
 // Solo push: il flag titoloEsatto viaggia nel payload solo per
 // questa notifica, così il service worker mostra il titolo esatto
 // sullo schermo/barra notifiche invece di "Nuovo avviso"; le altre
 // push non portano il flag e restano invariate.
-assert.match(pushServer, /\.\.\.\(titoloEsatto \? \{ titoloEsatto: true \} : \{\}\)/);
 const serviceWorker = leggi('public/sw.js');
 assert.match(serviceWorker, /dati\.titoloEsatto === true && titoloGrezzo/);
 assert.match(serviceWorker, /showNotification\(titolo/);
@@ -654,7 +658,7 @@ assert.match(paginaCoach, /setInterval\(\(\) => \{\s*carica\(\);\s*controllaNoti
 assert.match(rotta, /motivi/);
 assert.match(pushServer, /ttlSecondi/);
 assert.match(serviceWorker, /const VERSIONE = 'v12';/);
-const migrazioneRiparazione = leggi('supabase/migrations/20261219_notifica_coach_check_20_riparazione.sql');
+const migrazioneRiparazione = leggi('supabase/migrations-storiche/20261219_notifica_coach_check_20_riparazione.sql');
 assert.match(migrazioneRiparazione, /grant select, insert, update, delete\s+on public\.notifica_coach_check_20_log to service_role/);
 assert.match(migrazioneRiparazione, /grant select, update on public\.notifiche_dispositivi to service_role/);
 assert.match(migrazioneRiparazione, /create or replace function public\.notifica_coach_check_20_candidati\(/);
@@ -677,7 +681,7 @@ assert.match(rottaCampanellaCoach, /specchiaDispositivoCoachCheck20/);
 const rottaRotazione = leggi('app/api/cliente/notifiche-rotazione/route.js');
 assert.match(rottaRotazione, /ruotaDispositivoCoachCheck20/);
 const migrazioneAppChiusa = leggi(
-  'supabase/migrations/20261219_notifica_coach_check_20_app_chiusa.sql',
+  'supabase/migrations-storiche/20261219_notifica_coach_check_20_app_chiusa.sql',
 );
 assert.match(migrazioneAppChiusa, /create table if not exists public\.notifica_coach_check_20_dispositivi/);
 assert.match(migrazioneAppChiusa, /enable row level security/);

@@ -87,10 +87,13 @@ assert.match(viewer, /pagina - 1, pagina \+ 1/);
 assert.match(viewer, /slideAdattate\[srcPagina\(n\)\] \|\| srcPagina\(n\)/);
 assert.match(viewer, /versioneGeometria/);
 assert.match(viewer, /scrollSnapType: 'x mandatory'/);
-// Doppio tocco unico: niente click (arrivava anche dopo swipe e
-// trascinamento), solo tocco fermo rilasciato in fretta, secondo
-// tocco vicino e nello stesso contesto; pinch lo annulla.
-assert.doesNotMatch(viewer, /onClick|doppioTocco/);
+// Doppio tocco unico: niente click sulle slide (arrivava anche
+// dopo swipe e trascinamento), solo tocco fermo rilasciato in
+// fretta, secondo tocco vicino e nello stesso contesto; pinch lo
+// annulla. Unico onClick ammesso: frecce desktop vaiAPagina.
+assert.doesNotMatch(viewer, /doppioTocco/);
+assert.equal((viewer.match(/onClick/g) || []).length, 1, 'unico onClick: frecce desktop');
+assert.match(viewer, /onClick=\{\(\) => vaiAPagina\(pagina \+ delta\)\}/);
 assert.match(viewer, /function fineTocco\(e, contesto, azione\)/);
 assert.match(viewer, /t\.spostato \|\| dita\.current\.size > 1 \|\| Date\.now\(\) - t\.ora > 350/);
 assert.match(viewer, /ora - prima\.ora <= 400 && Math\.hypot\(e\.clientX - prima\.x, e\.clientY - prima\.y\) <= 56/);

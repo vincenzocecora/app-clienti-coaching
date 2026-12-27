@@ -24,7 +24,7 @@ assert.ok(cliente.includes("vistaUrl === 'calcolatrice' ? 'generatore'"), 'vecch
 
 assert.ok(componente.includes("useState('manuale')"), 'apertura sempre MANUALE');
 assert.ok(componente.includes('const impostaManuale = () => {'), 'unico reset MANUALE');
-assert.ok(componente.includes("modalitaRef.current = 'manuale';\n    setModalita('manuale');\n    if (timerGenerazioneRef.current)"), 'reset MANUALE sincrono e timer automatico annullato');
+assert.ok(componente.includes("modalitaRef.current = 'manuale';\n    setModalita('manuale');\n    setAvvisoTarget('');\n    if (timerGenerazioneRef.current)"), 'reset MANUALE sincrono, avviso target azzerato e timer automatico annullato');
 assert.ok(componente.includes('const cambiaGiorno = (nuovaData) => {\n    impostaManuale();\n    setDataSelezionata(nuovaData);\n  };'), 'cambio giorno: MANUALE prima della nuova data');
 assert.ok(!componente.includes('Cambio data in AUTOMATICO: stessa modalità'), 'vecchia regola cambio data in AUTOMATICO eliminata');
 assert.ok(!componente.includes('if (statoCaricato) programmaGenerazione();'), 'nessuna generazione automatica al cambio data');
@@ -48,7 +48,7 @@ assert.ok(componente.indexOf('Torna ad oggi') > componente.indexOf('MACRO DA SEG
 assert.ok(componente.includes('fissato={!!alimento.fissato}'), 'FIX visibili in MANUALE e AUTOMATICO');
 assert.ok(!componente.includes("modalita === 'automatico' && !!alimento.fissato"), 'nessuna regola FIX solo AUTOMATICO');
 assert.ok(componente.includes('sottoNome={alimento.fissato ?'), 'badge FIX in entrambe le modalità');
-assert.ok(componente.includes('onDestra={() => commutaFissaggio(indicePasto, indiceAlimento)}'), 'swipe destra commuta FIX sempre, entrambe le modalità');
+assert.ok(componente.includes('onDestra={() => commutaFissaggio(dataSelezionata, pasto.nome, alimento.id || idStabileAlimento(alimento))}'), 'swipe destra commuta FIX sempre, entrambe le modalità');
 assert.ok(componente.includes("etichettaDestra={alimento.fissato ? 'Annulla fissaggio' : 'Fissa FIX'}"), 'etichetta swipe destra secondo stato');
 assert.ok(componente.includes('fissato: true, grammiFissati: grammiCorrenti'), 'swipe destra fissa ai grammi correnti');
 assert.ok(componente.includes("if (modalitaRef.current === 'automatico')"), 'AUTOMATICO: cambio grammi fissa anche');
@@ -61,7 +61,7 @@ assert.ok(componente.includes('function ColonnaTarget') && !componente.includes(
 assert.ok(componente.includes("gridTemplateColumns: 'repeat(4, minmax(0, 1fr))'"), 'quattro colonne K/C/P/G');
 assert.ok(componente.includes('principale = false') && componente.includes('target={target.kcal} principale'), 'KCAL colonna principale');
 assert.ok(componente.includes('fontSize: principale ? 22 : 20') && componente.includes('fontSize: principale ? 11 : 15') && componente.includes('fontSize: principale ? 10.5 : 9.5'), 'macro leggermente più piccoli di KCAL');
-assert.ok(componente.includes("{!principale && <span aria-hidden=\"true\"") && componente.includes("left: -4, top: 0, bottom: 0, width: 1, background: '#888888'"), 'barretta verticale grigia tra KCAL e ogni macro');
+assert.ok(componente.includes("{!principale && <span aria-hidden=\"true\"") && componente.includes("left: -4, top: 0, bottom: 0, width: 1, background: '#888'"), 'barretta verticale grigia tra KCAL e ogni macro');
 assert.ok(componente.includes('background: GRADIENTE,') && componente.includes("color: '#fff', border: '1px solid #fff'"), 'sfondo bordeaux e REPORT bianco');
 assert.ok(componente.includes('-2px 0 0 #888') && componente.includes('2px 2px 0 #888') && componente.includes('+{Math.round(eccesso)}'), 'oltre limite: numero scontornato spesso 2px grigio medio #888 e pillola eccesso');
 assert.ok(componente.includes('etichetta="C"') && componente.includes('etichetta="P"') && componente.includes('etichetta="G"') && !componente.includes('etichetta="CARBOIDRATI"') && !componente.includes('etichetta="PROTEINE"') && !componente.includes('etichetta="GRASSI"'), 'etichette C P G, vecchie scritte eliminate');

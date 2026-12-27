@@ -8,14 +8,14 @@ for(const f of ['app/cliente/scheda/[id]/page.js','components/GeneratoreUnico.js
  const s=leggi(f); assert.ok(s.includes('<NomeDataProgrammazione dati={dati} />'),f); assert.equal(s.includes('Programmazione del'),false,f);
 }
 const css=leggi('app/globals.css');
-assert.ok(css.includes('[data-barra-superiore="1"] { position: fixed; top: env(safe-area-inset-top);'),'tutte le barre fixed immobili sotto safe-area');
+assert.ok(css.includes('[data-barra-superiore="1"] { position: fixed; top: var(--safe-area-superiore);'),'tutte le barre fixed immobili sotto safe-area');
 assert.equal(css.includes('--spostamento-barre-tastiera'),false,'variabile inseguimento tastiera eliminata');
 assert.equal(leggi('app/layout.js').includes('BarreSempreVisibili'),false,'meccanismo inseguimento eliminato');
 const alimentazione=leggi('components/AlimentazioneUnica.js');
 assert.equal((alimentazione.match(/data-barra-superiore="1"/g)||[]).length,2,'barra Alimentazione immobile in entrambe le varianti');
 const generatore=leggi('components/GeneratoreUnico.js');
 assert.ok(generatore.includes('className="totale-giornata-fisso"'),'TOTALE GIORNATA fixed dall apertura sotto la barra');
-assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px);'),'TOTALE tastiera chiusa 8px sotto barra Indietro');
+assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(var(--spazio-barra-superiore) + 8px);'),'TOTALE tastiera chiusa 8px sotto barra Indietro');
 assert.equal(generatore.includes("position: 'sticky'"),false,'nessuno sticky TOTALE');
 assert.ok(generatore.includes('viewportVisiva?.offsetTop') && generatore.includes('totale.style.transform') && !generatore.includes('getBoundingClientRect().top'),'solo TOTALE compensa offsetTop idempotente, nessun feedback rettangolo');
 assert.ok(!generatore.includes('progressoTastiera') && !generatore.includes('altezzaMassima'),'TOTALE due stati binari, nessun progresso ne baseline mount');

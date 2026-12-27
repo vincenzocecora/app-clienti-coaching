@@ -35,7 +35,7 @@ assert.ok(componente.includes('onScegli={(v) => scegliAlimento(indicePasto, v)}'
 assert.equal((componente.match(/usaAlimentoEsterno\(indicePasto, alimento, salva\)/g) || []).length, 2, 'web/barcode percorso invariato');
 assert.ok(componente.includes('onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, pulisciNumeroNonNegativo(e.target.value))}'), 'grammi inline mentre si digita');
 assert.ok(componente.includes('const totaleGiornata = calcolaReport(') && componente.includes('>TOTALE GIORNATA</strong>'), 'TOTALE GIORNATA live dai pasti aggiornati');
-assert.ok(componente.includes('onElimina={() => eliminaAlimento(indicePasto, indiceAlimento)}'), 'Elimina swipe invariato');
-assert.ok(componente.includes('onDestra={() => commutaFissaggio(indicePasto, indiceAlimento)}'), 'FIX swipe invariato');
+assert.ok(componente.includes('onElimina={() => eliminaAlimento(dataSelezionata, pasto.nome, alimento.id || idStabileAlimento(alimento))}'), 'Elimina swipe invariato');
+assert.ok(componente.includes('onDestra={() => commutaFissaggio(dataSelezionata, pasto.nome, alimento.id || idStabileAlimento(alimento))}'), 'FIX swipe invariato');
 
 console.log('test-generatore-inserimento-diretto-manuale ok');

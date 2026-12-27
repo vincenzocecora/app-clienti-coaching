@@ -1,5 +1,12 @@
 # Audit generale 21 punti — stato sviluppo locale
 
+> **Documento storico (25 dicembre 2026), superato come stato
+> attuale:** descrive lo sviluppo audit21 di allora. Riferimento
+> attuale: checkpoint attivo PR #734, produzione PR #735. Le
+> menzioni di PR #710 qui sotto sono la base/checkpoint di quel
+> momento, non il riferimento corrente. Stato attuale in
+> `README.md` e `docs/ripristino-checkpoint.md`.
+
 Aggiornato: 25 dicembre 2026. Sviluppo locale integrato, **non pubblicato**:
 niente push, niente merge su main, niente deploy, niente dati reali,
 niente notifiche reali, nessun login autenticato app.
@@ -277,7 +284,7 @@ Ordine: SQL cicli → C → B → A → D punto 9 → STOP prova telefono
   aperta (solo vecchie PR #487/#480, non audit); nessun blocco già
   caricato, niente da duplicare.
 - Passo 1 SQL: file esatto
-  `supabase/migrations/20261225_audit21_cicli_settimane.sql`
+  `supabase/migrations-storiche/20261225_audit21_cicli_settimane.sql`
   verificato (sha256
   `75783310b5964991436bd61e5e0ea18fb503b2e6114de8483d6b8e82d43d0d4e`),
   unica funzione `guardia_scheda_cliente`, guardia settimane

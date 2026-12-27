@@ -129,7 +129,7 @@ assert.match(
 );
 
 const migrazione = leggi(
-  'supabase/migrations/20261221_pulizia_frammenti_eliminati.sql',
+  'supabase/migrations-storiche/20261221_pulizia_frammenti_eliminati.sql',
 );
 assert.match(migrazione, /create table if not exists public\.eliminazioni_definitive_clienti/);
 assert.match(migrazione, /create or replace function public\.pulizia_frammenti_eliminati\(\)/);

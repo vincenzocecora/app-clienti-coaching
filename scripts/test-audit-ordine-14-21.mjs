@@ -623,7 +623,7 @@ for (const statoFinale of ['annullata', 'suonato-in-app']) {
 
 // ---------- 21: migrazione, schema, rotte, cron ----------
 {
-  const migrazione = leggi('supabase/migrations/20261222_notifica_timer_allenamento.sql');
+  const migrazione = leggi('supabase/migrations-storiche/20261222_notifica_timer_allenamento.sql');
   assert.match(migrazione, /create table if not exists public\.notifica_timer_allenamento/);
   assert.match(migrazione, /alter table public\.notifica_timer_allenamento enable row level security/);
   assert.match(migrazione, /account_id = auth\.uid\(\)/);

@@ -135,8 +135,11 @@ export default function SwipeElimina({ onElimina, onDestra, etichettaDestra = 'A
           type="button"
           aria-label={`Elimina ${etichetta || 'alimento'}`}
           tabIndex={aperto ? 0 : -1}
-          onClick={() => elimina(gesto.current?.larghezza)}
+          onClick={() => { if (aperto) elimina(gesto.current?.larghezza); }}
           style={{
+            // Cliccabile solo da aperta: a swipe parziale la parte
+            // scoperta della striscia non deve eliminare.
+            pointerEvents: aperto ? 'auto' : 'none',
             width: Math.max(0, larghezzaPulsante - 6), height: 'calc(100% - 6px)',
             marginRight: 3, boxSizing: 'border-box',
             background: 'var(--gradiente-bordeaux)', color: '#fff', border: 'none',

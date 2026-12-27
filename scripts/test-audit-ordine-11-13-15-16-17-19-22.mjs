@@ -130,7 +130,7 @@ const editor = leggi('app/coach/scheda/[id]/page.js');
 assert.ok(editor.includes('if (attuale.dati.cestinata) pulita.cestinata = true;'), 'autosave editor non resuscita');
 const clienteScheda = leggi('app/cliente/scheda/[id]/page.js');
 assert.ok(clienteScheda.includes('pulita = { ...pulita, cestinata: true }'), 'autosave cliente non resuscita');
-const migrazione = leggi('supabase/migrations/20261222_cestino_e_ultima_scheda_date_reali.sql');
+const migrazione = leggi('supabase/migrations-storiche/20261222_cestino_e_ultima_scheda_date_reali.sql');
 assert.ok(migrazione.includes('data_programmazione_scheda'), 'SQL ultima scheda date reali');
 assert.ok(migrazione.includes('proteggi_cestino_scheda'), 'SQL anti-resurrezione');
 assert.ok(migrazione.includes('proteggi_delete_scheda'), 'SQL delete solo cestinata');

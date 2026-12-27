@@ -496,7 +496,6 @@ export function CalendarioCliente({
   );
   return (
     <div
-      className="contenitore-spazio-barra"
       role="dialog"
       aria-modal="true"
       data-popup-centrale="1"
@@ -609,9 +608,14 @@ export function CalendarioCliente({
 // orizzontale anche per Crea (sostituisce il bianco piatto), una
 // sola barra Indietro/refresh, una sola testata nome-data.
 // L'aria-expanded sta sui tasti che aprono l'overlay.
+// Blocco A audit safe-area: stesso contenitore-spazio-barra
+// dell'Alimentazione, cosi nome/data e contenuto partono
+// sotto la barra Indietro fixed (safe-area + 46px + padding
+// interno 12px) e non vengono mai coperti.
 export function OverlayPagina({ ariaLabel, onIndietro, clienteNome, dataScheda, children }) {
   return (
     <div
+      className="contenitore-spazio-barra"
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}

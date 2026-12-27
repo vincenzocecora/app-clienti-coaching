@@ -1,5 +1,8 @@
 # Promemoria peso (modulo separato e cancellabile)
 
+> **Nota storica (audit PR #735):** le istruzioni SQL/migrazione in questo documento descrivono l'attivazione di allora. Oggi è **vietato rieseguire** le migrazioni in `supabase/migrations-storiche/`; l'unico restore è `supabase/schema.sql` (vedi `docs/ripristino-checkpoint.md`). Checkpoint attivo PR #734, produzione PR #735.
+
+
 Aggiunto il 2026-12-19 come modulo isolato: non modifica campanella,
 chat normale, schede o promemoria check.
 
@@ -59,7 +62,7 @@ chat normale, schede o promemoria check.
 
 ## Deploy
 
-1. Migrazione `supabase/migrations/20261219_promemoria_peso_separato.sql`
+1. Migrazione `supabase/migrations-storiche/20261219_promemoria_peso_separato.sql`
    in Supabase SQL Editor, prima del deploy. Idempotente.
 2. Env Vercel Production: `CRON_SECRET` già presente per il
    promemoria check, oltre a VAPID/Supabase per la campanella.

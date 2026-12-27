@@ -107,7 +107,7 @@ for (const [nome, contenuto] of [
 
 // Migrazione: solo log dedicato, cliente unico, RLS senza policy
 // authenticated/anon, GRANT service_role espliciti e rimozione.
-const migrazione = leggi('supabase/migrations/20261218_notifica_nuovo_cliente.sql');
+const migrazione = leggi('supabase/migrations-storiche/20261218_notifica_nuovo_cliente.sql');
 assert.match(migrazione, /create table if not exists public\.notifiche_nuovo_cliente_log/);
 assert.match(migrazione, /cliente_id uuid not null unique references public\.profiles\(id\) on delete cascade/);
 assert.match(migrazione, /alter table public\.notifiche_nuovo_cliente_log enable row level security/);

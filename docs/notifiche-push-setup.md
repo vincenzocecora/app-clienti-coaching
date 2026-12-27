@@ -1,5 +1,8 @@
 # Notifiche push/banner campanella — sistema da zero
 
+> **Nota storica (audit PR #735):** le istruzioni SQL/migrazione in questo documento descrivono l'attivazione di allora. Oggi è **vietato rieseguire** le migrazioni in `supabase/migrations-storiche/`; l'unico restore è `supabase/schema.sql` (vedi `docs/ripristino-checkpoint.md`). Checkpoint attivo PR #734, produzione PR #735.
+
+
 Ricostruito il 2026-12-18 dopo consegna zero ripetuta. Architettura
 semplice, un solo percorso per ogni cosa:
 
@@ -50,7 +53,7 @@ chiaro `#d3d3d3`, "notifiche attivate" / "notifiche disattivate".
 ## Setup / deploy
 
 1. **Migrazione prima del deploy**:
-   `supabase/migrations/20261218_notifiche_da_zero.sql` in Supabase
+   `supabase/migrations-storiche/20261218_notifiche_da_zero.sql` in Supabase
    SQL Editor. Cancella `push_subscriptions` e
    `preferenze_notifiche` con tutte le vecchie subscription/scelte,
    crea `notifiche_dispositivi`, RLS, GRANT authenticated +
@@ -105,7 +108,7 @@ transitorio = 503 e il cliente accoda (`notifica-coach` in coda
 offline, rimandata in fondo senza bloccare le modifiche dati).
 
 Migrazione prima del deploy:
-`supabase/migrations/20261218_notifiche_coach.sql` (guardia/trigger/
+`supabase/migrations-storiche/20261218_notifiche_coach.sql` (guardia/trigger/
 policy coach, log, GRANT). Senza, il trigger profilo spegnerebbe
 le subscription coach e la guardia le rifiuterebbe.
 
@@ -129,7 +132,7 @@ registrazione mai bloccata dalla notifica.
 ## Audit 2026-12-18
 
 Prima del deploy dell'audit eseguire in Supabase SQL Editor
-`supabase/migrations/20261218_audit_notifiche.sql`: guardie trigger
+`supabase/migrations-storiche/20261218_audit_notifiche.sql`: guardie trigger
 senza bypass `current_user`, colonna terminale
 `notifiche_coach_log.completata_at`, SI/NO riproposto anche dopo
 ripristino da Cestino e risposta solo entro il lease. La rotta

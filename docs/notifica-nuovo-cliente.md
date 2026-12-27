@@ -1,5 +1,8 @@
 # Notifica coach nuovo cliente (modulo separato e rimovibile)
 
+> **Nota storica (audit PR #735):** le istruzioni SQL/migrazione in questo documento descrivono l'attivazione di allora. Oggi è **vietato rieseguire** le migrazioni in `supabase/migrations-storiche/`; l'unico restore è `supabase/schema.sql` (vedi `docs/ripristino-checkpoint.md`). Checkpoint attivo PR #734, produzione PR #735.
+
+
 Aggiunto il 2026-12-18 come percorso isolato: non modifica chat,
 peso, feedback macro, promemoria check o campanella.
 
@@ -31,7 +34,7 @@ peso, feedback macro, promemoria check o campanella.
 ## Deploy
 
 1. Migrazione
-   `supabase/migrations/20261218_notifica_nuovo_cliente.sql` in
+   `supabase/migrations-storiche/20261218_notifica_nuovo_cliente.sql` in
    Supabase SQL Editor, prima del deploy. Idempotente: crea solo
    il log dedicato, RLS senza policy authenticated/anon e GRANT
    espliciti `service_role`.
@@ -51,7 +54,7 @@ peso, feedback macro, promemoria check o campanella.
    `lib/notifica-nuovo-cliente.js`,
    `lib/notifica-nuovo-cliente-client.js`,
    `scripts/test-notifica-nuovo-cliente.mjs`, questo file e
-   `supabase/migrations/20261218_notifica_nuovo_cliente.sql`;
+   `supabase/migrations-storiche/20261218_notifica_nuovo_cliente.sql`;
    togliere il blocco tabella da `supabase/schema.sql`.
 3. In Supabase:
 

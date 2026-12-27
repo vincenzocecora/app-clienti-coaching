@@ -1,4 +1,10 @@
-# Audit21 BLOCCO C — sistema (sviluppo locale, non online)
+# Audit21 BLOCCO C — sistema
+
+> **Documento storico (25 dicembre 2026), superato come stato
+> attuale:** descrive il blocco C audit21 di allora. Riferimento
+> attuale: checkpoint attivo PR #734, produzione PR #735. Le
+> menzioni di PR #710 qui sotto sono la base/checkpoint di quel
+> momento, non il riferimento corrente.
 
 Base: PR #710, commit `367b184`. Pubblicazione blocco C autorizzata; SQL cicli già applicata sul database vivo il 25 dicembre 2026, niente dati reali,
 checkpoint PR #710 non sostituito. Scelte finali audit21 di

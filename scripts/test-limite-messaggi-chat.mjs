@@ -22,7 +22,7 @@ const coach = readFileSync(new URL('../app/coach/page.js', import.meta.url), 'ut
 const apiCoach = readFileSync(new URL('../app/api/coach/messaggio/route.js', import.meta.url), 'utf8');
 const offline = readFileSync(new URL('../lib/offline.js', import.meta.url), 'utf8');
 const schema = readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
-const migrazione = readFileSync(new URL('../supabase/migrations/20261221_limite_messaggi_chat.sql', import.meta.url), 'utf8');
+const migrazione = readFileSync(new URL('../supabase/migrations-storiche/20261221_limite_messaggi_chat.sql', import.meta.url), 'utf8');
 
 const chatUnica = readFileSync(new URL('../components/ChatUnica.js', import.meta.url), 'utf8');
 for (const [nome, sorgente] of [['cliente', cliente], ['coach', coach]]) {

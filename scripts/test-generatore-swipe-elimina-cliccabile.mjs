@@ -15,7 +15,7 @@ assert.ok(ui.includes('export function RigaAlimento'), 'riga alimento unica Gene
 assert.ok(swipe.includes("background: 'var(--gradiente-bordeaux)'"), 'Elimina fondo bordeaux sistema');
 assert.ok(swipe.includes("color: '#fff'"), 'Elimina testo bianco');
 assert.ok(swipe.includes("borderRadius: 'var(--radius-tasto)'"), 'Elimina pillola sistema');
-assert.ok(swipe.includes("onClick={() => elimina(gesto.current?.larghezza)}"), 'clic Elimina elimina');
+assert.ok(swipe.includes("onClick={() => { if (aperto) elimina(gesto.current?.larghezza); }}"), 'clic Elimina elimina');
 assert.ok(swipe.includes('if (scostamento < -LARGHEZZA_ELIMINA / 2)'), 'swipe parziale resta aperto su Elimina');
 assert.ok(swipe.includes('setScostamento(-LARGHEZZA_ELIMINA)'), 'swipe parziale rivela tutta la pillola');
 assert.ok(swipe.includes('if (scostamento <= -sogliaEliminazione) { elimina(g.larghezza); return; }'), 'swipe completo elimina come prima');

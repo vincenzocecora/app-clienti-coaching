@@ -69,7 +69,7 @@ assert.match(campanella, /nuovi messaggi del coach in chat/);
 assert.equal(campanella.includes('promemoria'), false);
 
 const migrazione = readFileSync(
-  new URL('supabase/migrations/20261218_notifiche_da_zero.sql', radice), 'utf8',
+  new URL('supabase/migrations-storiche/20261218_notifiche_da_zero.sql', radice), 'utf8',
 );
 assert.match(migrazione, /drop table if exists public\.push_subscriptions cascade/);
 assert.match(migrazione, /drop table if exists public\.preferenze_notifiche cascade/);
@@ -178,7 +178,7 @@ const pannelloCoach = readFileSync(new URL('app/coach/page.js', radice), 'utf8')
 assert.match(pannelloCoach, /riprovaServer: true/);
 assert.match(pannelloCoach, /invio-in-corso/);
 const migrazioneCoach = readFileSync(
-  new URL('supabase/migrations/20261218_messaggio_coach_push.sql', radice), 'utf8',
+  new URL('supabase/migrations-storiche/20261218_messaggio_coach_push.sql', radice), 'utf8',
 );
 assert.match(migrazioneCoach, /dispositivi coach legge aggiorna/);
 assert.match(migrazioneCoach, /grant select, insert, update, delete on public\.messaggi to service_role/);

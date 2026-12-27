@@ -1,17 +1,18 @@
 # Ripristino checkpoint — ordine operativo
 
-Stato di riferimento: **PR #710, commit `367b184`**. Il checkpoint
-PR #710 esistente **non va sostituito** da questo lavoro audit21:
+Stato di riferimento attuale: **produzione PR #735, checkpoint
+attivo PR #734**. Il checkpoint PR #734 **non va sostituito**:
 resta il punto di ripristino finché Vincenzo non conferma sul
 telefono una versione successiva e ordina un nuovo checkpoint.
 
-Questo documento descrive solo l'ordine di ripristino. Nel lavoro
-audit21 BLOCCO C **non** è stato toccato il database vivo, non è
-stato pubblicato nulla e non sono stati usati dati reali.
+Questo documento descrive solo l'ordine di ripristino. Nessuna
+operazione qui descritta va eseguita sul database vivo per
+"allinearlo": il ripristino riguarda un database vuoto o un
+checkpoint da verificare, con backup preventivo se ci sono dati.
 
 ## 1. Prima di tutto: proteggere l'esistente
 
-1. Verificare branch/commit del checkpoint PR #710 e annotarli.
+1. Verificare branch/commit del checkpoint PR #734 e annotarli.
 2. Se il ripristino riguarda un ambiente con dati, fare prima
    backup/export completo (database + Auth) e conservarlo fuori
    dal repository. Nessuna chiave o dato reale va nel repo.
@@ -26,21 +27,36 @@ stato pubblicato nulla e non sono stati usati dati reali.
 2. In Authentication disattivare la conferma email: l'approvazione
    dei clienti è del coach, l'app non invia email.
 3. Eseguire **una sola volta** `supabase/schema.sql` completo in
-   SQL Editor. È consolidato allo stato finale PR #710: tabelle,
-   indici, funzioni finali, trigger, policy RLS e GRANT espliciti
-   (anche `authenticated` e `service_role`, senza i quali Supabase
-   risponde "permission denied" nonostante le policy).
-4. **Non rieseguire** poi le migrazioni in `supabase/migrations/`:
-   sono la storia che ha prodotto lo schema consolidato. Rieseguirle
-   su uno schema già finale può ricreare oggetti obsoleti eliminati
-   dalle migrazioni successive.
-5. Lo schema contiene il seed storico idempotente delle ombre
-   calendario del 2026-12-22 già presente nel repository: su un
-   database vuoto crea solo quelle tre ombre storiche, nessun altro
-   dato cliente.
+   SQL Editor. È consolidato allo stato finale di produzione
+   PR #735 (checkpoint attivo PR #734): tabelle, indici, funzioni
+   finali, trigger, policy RLS e GRANT espliciti (anche
+   `authenticated` e `service_role`, senza i quali Supabase
+   risponde "permission denied" nonostante le policy). Lo schema è
+   in un'unica transazione (`begin;` … `commit;`): o entra tutto o
+   non entra niente. Gli oggetti sono idempotenti (`if not exists`,
+   `create or replace`, `drop ... if exists` prima di policy e
+   trigger), ma resta uno schema da database vuoto, non una
+   migrazione di allineamento per un database esistente con
+   struttura diversa.
+4. **Non rieseguire** le migrazioni in
+   `supabase/migrations-storiche/`: sono solo la storia che ha
+   prodotto lo schema consolidato e il replay è vietato (ordine
+   reale dentro la stessa giornata non ricostruibile dai nomi file;
+   rieseguirle può ricreare oggetti obsoleti eliminati dalle
+   migrazioni successive). Vedi
+   `supabase/migrations-storiche/README.md`.
+5. Lo schema **non contiene dati reali né seed** di clienti o
+   appuntamenti: su un database vuoto crea solo la struttura,
+   nessun dato cliente.
 6. Registrare il coach dall'app, poi promuoverlo da SQL Editor
    (`ruolo = 'coach'`, `stato = 'approved'` sul suo profilo).
    La registrazione dall'app crea sempre cliente in attesa.
+
+**Limite noto:** lo schema consolidato **non è ancora stato provato
+su un ambiente Supabase vuoto**; la prima esecuzione va fatta su un
+progetto di prova vuoto, mai direttamente come ripristino vero, e
+gli eventuali errori vanno corretti nello schema prima di fidarsi
+del ripristino.
 
 ## 3. Variabili d'ambiente (solo nomi)
 
@@ -64,18 +80,22 @@ campanella sui telefoni.
 
 ```bash
 npm ci --ignore-scripts
+npm run lint    # node --check su lib/, rotte API, next.config.js
 npm test        # esegue tutti gli scripts/test-*.mjs e conta i falliti
-npm run build
+npm run build   # copre anche pagine/componenti JSX
 ```
 
 Stack di riferimento: Next.js 14.2.35 (patch linea 14.x), React
-18.3.1. La CI locale è `.github/workflows/test.yml`
-(`npm ci --ignore-scripts`, test, build; nessun segreto richiesto).
+18.3.1, Node 22 (`.nvmrc`, `engines` in `package.json`). La CI è
+`.github/workflows/test.yml` (`npm ci --ignore-scripts`, lint, test,
+build; nessun segreto richiesto; una sola esecuzione per commit:
+push solo su `main`, branch con PR solo come `pull_request`;
+concurrency con cancellazione delle esecuzioni superate e timeout
+di 15 minuti).
 
 ## 5. Deploy e prova sul telefono
 
-1. Deploy solo dopo conferma esplicita di Vincenzo; audit21 è
-   sviluppo locale finché non viene pubblicato.
+1. Deploy solo dopo conferma esplicita di Vincenzo.
 2. Verificare login coach e cliente, pannello coach, HOME cliente,
    MENÙ scheda, Alimentazione, calendario COACH e campanella.
 3. Le notifiche si considerano verificate solo con prova sul
@@ -89,10 +109,11 @@ Stack di riferimento: Next.js 14.2.35 (patch linea 14.x), React
 
 ## 6. Se qualcosa non torna
 
-- Fermarsi e tornare al checkpoint PR #710: non correggere il
+- Fermarsi e tornare al checkpoint PR #734: non correggere il
   database vivo con SQL improvvisato.
 - Confrontare oggetti mancanti con l'inventario consolidato in
   `supabase/schema.sql` (33 funzioni, 19 tabelle, 16 trigger,
-  27 policy, 22 indici) e con la storia in `supabase/migrations/`.
+  27 policy, 22 indici) e con la storia in
+  `supabase/migrations-storiche/` (sola lettura, mai replay).
 - Segnalare esattamente quale oggetto/verifica manca prima di
   qualsiasi nuova migrazione.

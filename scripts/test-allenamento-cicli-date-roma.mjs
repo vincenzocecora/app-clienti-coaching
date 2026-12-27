@@ -160,7 +160,7 @@ assert.equal((coach.match(/settimaneSelezionate=\{settimaneSelezionate\}/g) || [
 assert.ok(note.includes('settimanaVistaDaAssoluta(valore, senzaProssimoCheck)'), 'etichetta nota sett1-6 senza check');
 
 // Guardia server: chiavi settimana assolute oltre 99 accettate.
-for (const file of ['supabase/schema.sql', 'supabase/migrations/20261225_audit21_cicli_settimane.sql']) {
+for (const file of ['supabase/schema.sql', 'supabase/migrations-storiche/20261225_audit21_cicli_settimane.sql']) {
   const sql = leggi(file);
   assert.ok(sql.includes("settimana_chiave ~ '^[0-9]{1,4}$'"), `${file}: chiavi settimana 1-4 cifre`);
   assert.ok(!sql.includes("settimana_chiave ~ '^[0-9]{1,2}$'"), `${file}: vecchio tetto 99 eliminato`);
