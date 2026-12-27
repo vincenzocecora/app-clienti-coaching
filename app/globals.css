@@ -234,12 +234,15 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
   .editor-coach { padding-top: 57px; }
 }
 /* TOTALE GIORNATA Generatore: sempre visibile dall'apertura,
-   fixed immobile sotto la barra superiore Alimentazione anche
-   con tastiera aperta; contenuto, calendario, target e pasti
+   fixed sotto la barra superiore Alimentazione anche con
+   tastiera aperta; contenuto, calendario, target e pasti
    scorrono sotto. Misura reale barra 46px (padding 10+10,
    contenuto max lampadina 26): ancoraggio a 54px = distacco
-   8px (scelta Vincenzo audit21). Lo spazio in testa e riservato
-   dal segnaposto misurato sulla pillola, nessuna copertura. */
+   8px (scelta Vincenzo audit21). Su iOS solo questa pillola
+   compensa sincronicamente offsetTop della viewport visiva
+   con transform diretto nel componente; nessuna transizione.
+   Lo spazio in testa e riservato dal segnaposto misurato
+   sulla pillola, nessuna copertura. */
 .totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 55; }
 .segnaposto-totale-giornata { height: 110px; }
 /* Riga alta HOME trasparente: nessun fondo dietro i tasti
@@ -436,7 +439,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
   .barra-menu::before, .ricerca-cliente::before { display: none !important; }
   .no-stampa { display: none !important; }
   [data-barra-superiore="1"], .tendina-barra-coach-fissa { display: none !important; }
-  .totale-giornata-fisso { position: static; margin-bottom: 8px; }
+  .totale-giornata-fisso { position: static; margin-bottom: 8px; transform: none !important; }
   .segnaposto-totale-giornata { display: none; }
   .pannello-coach { padding-top: 0; }
   .container { max-width: none; padding: 0; }

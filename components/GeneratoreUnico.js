@@ -173,23 +173,47 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // Apertura sempre MANUALE: l'automatico parte solo dal tasto.
   const [modalita, setModalita] = useState('manuale');
   // TOTALE GIORNATA sempre visibile (Vincenzo 2026-12-27):
-  // fixed immobile sotto la barra superiore dall'apertura,
-  // durante lo scorrimento e con tastiera aperta/chiusa.
-  // Nessun inseguimento tastiera/scorrimento: lo spazio in
-  // testa al contenuto e riservato dal segnaposto misurato
-  // sulla pillola (altezza + 8px), cosi nome/data, target,
-  // calendario e pasti non vengono coperti e non saltano.
+  // fixed sotto la barra superiore dall'apertura, durante lo
+  // scorrimento e con tastiera aperta/chiusa. Su iOS la
+  // tastiera sposta la viewport visiva rispetto a quella di
+  // layout: senza compensazione la pillola fixed dentro il
+  // contenitore scorrevole finisce fuori vista. Solo questo
+  // elemento compensa sincronicamente offsetTop con un
+  // transform diretto (niente variabile root, repaint pagina,
+  // ritardo o inseguimento morbido); le altre barre restano
+  // immobili come da PR725. Lo spazio in testa al contenuto
+  // e riservato dal segnaposto misurato sulla pillola
+  // (altezza + 8px), cosi nome/data, target, calendario e
+  // pasti non vengono coperti e non saltano.
   const [altezzaTotale, setAltezzaTotale] = useState(110);
   const totaleRef = useRef(null);
   useEffettoLayout(() => {
     const totale = totaleRef.current;
     if (!totale) return undefined;
     const misura = () => setAltezzaTotale(totale.offsetHeight + 8);
+    const viewportVisiva = window.visualViewport;
+    const compensaViewportVisiva = () => {
+      const spostamento = Math.max(0, viewportVisiva?.offsetTop || 0);
+      totale.style.transform = spostamento > 0
+        ? `translate3d(0, ${spostamento}px, 0)`
+        : '';
+    };
     misura();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const osservatore = new ResizeObserver(misura);
-    osservatore.observe(totale);
-    return () => osservatore.disconnect();
+    compensaViewportVisiva();
+    viewportVisiva?.addEventListener('scroll', compensaViewportVisiva, { passive: true });
+    viewportVisiva?.addEventListener('resize', compensaViewportVisiva, { passive: true });
+    window.addEventListener('scroll', compensaViewportVisiva, { passive: true });
+    window.addEventListener('resize', compensaViewportVisiva, { passive: true });
+    const osservatore = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(misura);
+    osservatore?.observe(totale);
+    return () => {
+      viewportVisiva?.removeEventListener('scroll', compensaViewportVisiva);
+      viewportVisiva?.removeEventListener('resize', compensaViewportVisiva);
+      window.removeEventListener('scroll', compensaViewportVisiva);
+      window.removeEventListener('resize', compensaViewportVisiva);
+      osservatore?.disconnect();
+      totale.style.transform = '';
+    };
   }, []);
   const [avvisoTarget, setAvvisoTarget] = useState('');
   const modalitaRef = useRef('manuale');
