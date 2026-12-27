@@ -174,22 +174,22 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [modalita, setModalita] = useState('manuale');
   // TOTALE GIORNATA sempre visibile (Vincenzo 2026-12-27):
   // tastiera chiusa fixed 8px sotto la barra superiore
-  // (safe-area + 54px); tastiera aperta fixed 8px sotto la
-  // barra di stato (safe-area + 8px), cioe sale di 46px.
-  // Su iOS la tastiera sposta e restringe la viewport visiva
-  // rispetto a quella di layout: solo questo elemento
-  // compensa sincronicamente offsetTop e la salita con un
-  // unico transform diretto (niente variabile root, repaint
-  // pagina, ritardo o inseguimento morbido); le altre barre
-  // restano immobili come da PR725. La salita segue la
-  // riduzione di altezza della viewport visiva durante
-  // apertura/chiusura tastiera (soglia 120px: le variazioni
-  // della barra del browser non la attivano; attiva solo
-  // con campo modificabile a fuoco su schermo touch, resta
-  // attiva fino a chiusura completa). Lo spazio in testa al
-  // contenuto e riservato dal segnaposto misurato sulla
-  // pillola (altezza + 8px), cosi nome/data, target,
-  // calendario e pasti non vengono coperti e non saltano.
+  // (safe-area + 54px); tastiera aperta fixed sempre ed
+  // esclusivamente 8px sotto la barra di stato (safe-area
+  // + 8px), anche dopo refresh/remount con tastiera gia
+  // aperta e a ogni riapertura. Nessuna baseline catturata
+  // al mount: la riduzione assoluta e innerHeight meno
+  // visualViewport.height, quindi un mount a tastiera aperta
+  // la riconosce subito. La posizione finale e corretta sul
+  // rettangolo reale della pillola rispetto al top CSS
+  // safe-area + 54px: qualsiasi offset residuo iOS dopo
+  // refresh, scroll o rotazione viene annullato in sincrono
+  // sul solo elemento (niente variabile root, repaint pagina,
+  // ritardo o inseguimento morbido); le altre barre restano
+  // immobili come da PR725. Lo spazio in testa al contenuto
+  // e riservato dal segnaposto misurato sulla pillola
+  // (altezza + 8px), cosi nome/data, target, calendario e
+  // pasti non vengono coperti e non saltano.
   const [altezzaTotale, setAltezzaTotale] = useState(110);
   const totaleRef = useRef(null);
   useEffettoLayout(() => {
@@ -197,48 +197,52 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     if (!totale) return undefined;
     const misura = () => setAltezzaTotale(totale.offsetHeight + 8);
     const viewportVisiva = window.visualViewport;
-    let altezzaMassima = viewportVisiva?.height || window.innerHeight;
-    let larghezza = viewportVisiva?.width || window.innerWidth;
-    let tastieraAttiva = false;
+    let spostamentoCorrente = 0;
+    let topBase = Number.parseFloat(window.getComputedStyle(totale).top) || 54;
     const compensaViewportVisiva = () => {
-      const altezza = viewportVisiva?.height || window.innerHeight;
-      const larghezzaOra = viewportVisiva?.width || window.innerWidth;
-      if (Math.abs(larghezzaOra - larghezza) > 40) {
-        larghezza = larghezzaOra;
-        altezzaMassima = altezza;
-        tastieraAttiva = false;
-      }
-      if (!tastieraAttiva && altezza > altezzaMassima) altezzaMassima = altezza;
-      const riduzione = Math.max(0, altezzaMassima - altezza);
-      const attivo = document.activeElement;
-      const campoModificabile = attivo && (attivo.tagName === 'INPUT' || attivo.tagName === 'TEXTAREA' || attivo.isContentEditable);
-      if (!tastieraAttiva && riduzione > 120 && campoModificabile && window.matchMedia('(pointer: coarse)').matches) {
-        tastieraAttiva = true;
-      }
-      if (tastieraAttiva && riduzione < 40) tastieraAttiva = false;
-      const progressoTastiera = tastieraAttiva
-        ? Math.min(1, Math.max(0, (riduzione - 120) / 120))
+      const altezzaVisiva = viewportVisiva?.height || window.innerHeight;
+      const riduzioneAssoluta = Math.max(0, window.innerHeight - altezzaVisiva);
+      const progressoTastiera = window.matchMedia('(pointer: coarse)').matches
+        ? Math.min(1, Math.max(0, (riduzioneAssoluta - 120) / 120))
         : 0;
-      const spostamento = Math.max(0, viewportVisiva?.offsetTop || 0) - 46 * progressoTastiera;
-      totale.style.transform = spostamento !== 0
-        ? `translate3d(0, ${spostamento}px, 0)`
-        : '';
+      const topObiettivo = topBase - 46 * progressoTastiera;
+      const correzione = topObiettivo - totale.getBoundingClientRect().top;
+      if (Math.abs(correzione) > 0.5) {
+        spostamentoCorrente += correzione;
+        totale.style.transform = spostamentoCorrente !== 0
+          ? `translate3d(0, ${spostamentoCorrente}px, 0)`
+          : '';
+      }
+    };
+    const aggiornaTopBase = () => {
+      topBase = Number.parseFloat(window.getComputedStyle(totale).top) || 54;
+      compensaViewportVisiva();
     };
     misura();
     compensaViewportVisiva();
     viewportVisiva?.addEventListener('scroll', compensaViewportVisiva, { passive: true });
     viewportVisiva?.addEventListener('resize', compensaViewportVisiva, { passive: true });
     window.addEventListener('scroll', compensaViewportVisiva, { passive: true });
-    window.addEventListener('resize', compensaViewportVisiva, { passive: true });
+    window.addEventListener('resize', aggiornaTopBase, { passive: true });
+    window.addEventListener('orientationchange', aggiornaTopBase, { passive: true });
+    window.addEventListener('pageshow', aggiornaTopBase, { passive: true });
+    document.addEventListener('scroll', compensaViewportVisiva, { passive: true, capture: true });
     document.addEventListener('focusin', compensaViewportVisiva, { passive: true });
+    document.addEventListener('focusout', compensaViewportVisiva, { passive: true });
+    document.addEventListener('visibilitychange', aggiornaTopBase, { passive: true });
     const osservatore = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(misura);
     osservatore?.observe(totale);
     return () => {
       viewportVisiva?.removeEventListener('scroll', compensaViewportVisiva);
       viewportVisiva?.removeEventListener('resize', compensaViewportVisiva);
       window.removeEventListener('scroll', compensaViewportVisiva);
-      window.removeEventListener('resize', compensaViewportVisiva);
+      window.removeEventListener('resize', aggiornaTopBase);
+      window.removeEventListener('orientationchange', aggiornaTopBase);
+      window.removeEventListener('pageshow', aggiornaTopBase);
+      document.removeEventListener('scroll', compensaViewportVisiva, { capture: true });
       document.removeEventListener('focusin', compensaViewportVisiva);
+      document.removeEventListener('focusout', compensaViewportVisiva);
+      document.removeEventListener('visibilitychange', aggiornaTopBase);
       osservatore?.disconnect();
       totale.style.transform = '';
     };
