@@ -80,7 +80,7 @@ assert.ok(basso.indexOf('SALVA IN DATA') < basso.indexOf('<GiornateSalvate'), 'G
 assert.ok(!componente.includes('SALVA DIARIO'), 'giornata corrente autosalvata');
 assert.ok(!componente.includes('placeholder="g"'), 'campo grammi accanto alla ricerca eliminato');
 assert.ok(!componente.includes('const [grammi, setGrammi]'), 'stato grammi ricerca eliminato');
-assert.ok(componente.includes('grammi = 100') && componente.includes('{ ...alimento, grammi }'), 'inserimento diretto a 100 g, pop-up MANUALE con grammi confermati');
+assert.ok(componente.includes('grammi = 100') && componente.includes('{ ...alimento, grammi }'), 'inserimento diretto a 100 g, MANUALE senza pop-up');
 assert.ok(componente.includes('programmaGenerazione();'), 'AUTOMATICO: ricalcolo dopo inserimento');
 
 // FIX conservato nella normalizzazione diario: resta visibile e

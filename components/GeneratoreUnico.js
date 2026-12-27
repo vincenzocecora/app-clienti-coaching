@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { formattaData, kcalDaMacro } from '../lib/scheda';
 import { RITARDO_AUTOSAVE_MS } from '../lib/salvataggio-automatico';
 import { generaGiornata } from '../lib/generatore-giornata';
@@ -23,7 +24,7 @@ import CampoRicerca from './CampoRicerca';
 import StatoVuoto from './StatoVuoto';
 import { erroreNomeAlimentoCreato } from '../lib/alimenti-personalizzati';
 import { targetMacroCompleto, validaAlimento } from '../lib/regole-alimenti';
-import { formattaIntero, formattaNumero, formattaValoreOMancante, numeroConVirgola, numeroNonNegativo, primoValorePresente, pulisciNumeroNonNegativo, testoCampoNumero, testoValoriAlimento } from '../lib/numeri-non-negativi';
+import { formattaIntero, formattaValoreOMancante, numeroNonNegativo, primoValorePresente, pulisciNumeroNonNegativo, testoCampoNumero, testoValoriAlimento } from '../lib/numeri-non-negativi';
 import { GIORNI_SETTIMANA_BREVI as GIORNI, dataIsoValida, formattaMeseAnno, giorniNelMese as giorniRealiNelMese } from '../lib/date-orari';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
@@ -31,7 +32,6 @@ import ReportGenerale from './ReportGenerale';
 import { eSpuntinoExtra, nomeSpuntinoExtra, righeMacroSnapshot, snapshotTargetMacro, snapshotTargetValido } from '../lib/diario-condiviso';
 import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';
 import { ConfermaEliminaCentrale, ConfermaEliminaRiga } from './ConfermaEliminazione';
-import ConfermaCentrale from './ConfermaCentrale';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import {
   calcolaTotaliAlimenti,
@@ -39,6 +39,7 @@ import {
   normalizzaGiornataSalvata,
   normalizzaPastiDiario,
   formattaScartoPreciso,
+  idStabileAlimento,
 } from '../lib/giornate-salvate';
 import {
   BORDO,
@@ -149,53 +150,6 @@ function ColonnaTarget({ etichetta, valore, target, principale = false }) {
   );
 }
 
-// Inserimento da ricerca in MANUALE (Vincenzo 2026-12-27):
-// pop-up centrale unico ConfermaCentrale, campo che parte da
-// 100 g selezionato e conteggio K/C/P/G live sui grammi digitati,
-// senza riferimento ai 100 g. Conferma attiva solo con grammi
-// maggiori di zero; Annulla resta sempre disponibile. La modifica
-// dei grammi di un alimento gia inserito resta inline nella riga,
-// senza pop-up, con TOTALE GIORNATA aggiornato live.
-function PopupGrammiManuale({ alimento, grammi, onCambiaGrammi, onAnnulla, onConferma }) {
-  const numeroGrammi = numeroConVirgola(grammi);
-  const valido = Number.isFinite(numeroGrammi) && numeroGrammi > 0;
-  const valori = calcolaTotaliAlimenti([{ ...alimento, grammi: valido ? numeroGrammi : 0 }]);
-  const conteggio = `K${formattaIntero(valori.kcal)}  C${formattaNumero(valori.c + 1e-9, 1, 1)}  P${formattaNumero(valori.p + 1e-9, 1, 1)}  G${formattaNumero(valori.g + 1e-9, 1, 1)}`;
-  return (
-    <ConfermaCentrale
-      titolo={alimento.nome}
-      sottotitolo={conteggio}
-      onAnnulla={onAnnulla}
-      onConferma={onConferma}
-      disabilitatoConferma={!valido}
-    >
-      <label style={{ display: 'block', marginTop: 14, color: '#555', fontSize: 13 }}>
-        Grammatura da inserire
-        <span style={{ position: 'relative', display: 'block', width: 190, maxWidth: '100%', margin: '8px auto 0' }}>
-          <CampoAlimentazione
-            autoFocus
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            aria-label={`Grammatura da inserire per ${alimento.nome}`}
-            aria-invalid={!valido}
-            value={grammi}
-            onFocus={selezionaGrammatura}
-            onClick={selezionaGrammatura}
-            onChange={(e) => onCambiaGrammi(pulisciNumeroNonNegativo(e.target.value))}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && valido) onConferma();
-              if (e.key === 'Escape') onAnnulla();
-            }}
-            style={{ width: '100%', height: 44, fontSize: 20, fontWeight: 800, textAlign: 'center', padding: '2px 34px 2px 12px' }}
-          />
-          <span aria-hidden="true" style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', color: '#555', fontSize: 14, pointerEvents: 'none' }}>g</span>
-        </span>
-      </label>
-    </ConfermaCentrale>
-  );
-}
-
 export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati, onSalvaGiornata, onEliminaGiornata, onSalvaDiario, onRinominaGiornata, gestioneCoach = false }) {
   const oggi = isoData(new Date());
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
@@ -206,7 +160,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const aperti = apertiPerGiorno[dataSelezionata] || {};
   const setAperti = (nuovi) => setApertiPerGiorno((prec) => ({ ...prec, [dataSelezionata]: nuovi }));
   const [ricerca, setRicerca] = useState({});
-  const [inserimentoManuale, setInserimentoManuale] = useState(null);
   const [codiceAperto, setCodiceAperto] = useState({});
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [meseCalendario, setMeseCalendario] = useState(oggi);
@@ -625,10 +578,10 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     programmaGenerazione();
   };
 
-  // Inserimento diretto (elenco +, web, barcode e ricerca in
-  // AUTOMATICO): entra subito a 100 g, poi AUTOMATICO ricalcola
-  // tutto dopo 500 ms. Solo il risultato della ricerca in
-  // MANUALE passa dal pop-up grammatura qui sotto.
+  // Inserimento diretto unico (ricerca MANUALE e AUTOMATICO,
+  // elenco +, web, barcode): entra subito a 100 g. In AUTOMATICO
+  // poi ricalcola tutto dopo 500 ms; in MANUALE il risultato
+  // ricerca seleziona subito il riquadro grammi qui sotto.
   const aggiungiAlimento = (indicePasto, alimentoDiretto, grammi = 100) => {
     const alimento = alimentoDiretto
       || tuttiAlimenti.find((a) => a.nome.toLowerCase() === (ricerca[indicePasto] || '').trim().toLowerCase());
@@ -651,20 +604,28 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     if (!nome) return;
     const alimento = tuttiAlimenti.find((a) => a.nome.toLowerCase() === nome.toLowerCase());
     if (!alimento) return;
-    if (modalitaRef.current === 'manuale') {
-      setInserimentoManuale({ indicePasto, alimento, grammi: '100' });
+    if (modalitaRef.current !== 'manuale') {
+      aggiungiAlimento(indicePasto, alimento);
       return;
     }
-    aggiungiAlimento(indicePasto, alimento);
-  };
-
-  const confermaInserimentoManuale = () => {
-    if (!inserimentoManuale) return;
-    const grammi = numeroConVirgola(inserimentoManuale.grammi);
-    if (!Number.isFinite(grammi) || grammi <= 0) return;
-    const { indicePasto, alimento } = inserimentoManuale;
-    setInserimentoManuale(null);
-    aggiungiAlimento(indicePasto, alimento, grammi);
+    // MANUALE: inserimento diretto a 100 g e focus sincrono nel
+    // gesto di tocco sul riquadro grammi della riga inserita (o
+    // del duplicato unito), con valore selezionato e tastiera
+    // numerica pronta. Digitando, aggiornaGrammi aggiorna subito
+    // pasti e TOTALE GIORNATA live. Nessun pop-up.
+    const idAlimento = idStabileAlimento(alimento);
+    flushSync(() => aggiungiAlimento(indicePasto, alimento));
+    const selezionaCampoInserito = () => {
+      const campi = [...document.querySelectorAll(`[data-indice-pasto="${indicePasto}"] [data-campo-grammi="1"]`)];
+      const campo = campi.find((c) => c.dataset.idAlimento === idAlimento)
+        || campi.filter((c) => c.dataset.nomeAlimento === alimento.nome).at(-1);
+      if (!campo) return false;
+      campo.focus();
+      campo.select();
+      try { campo.setSelectionRange(0, campo.value.length); } catch { /* selezione non disponibile */ }
+      return true;
+    };
+    selezionaCampoInserito();
   };
 
   const eliminaAlimento = (indicePasto, indiceAlimento) => {
@@ -1080,7 +1041,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
           ? cercaAlimenti(testoRicerca, tuttiAlimenti, 8)
           : [];
         return (
-          <div key={`${pasto.nome}-${indicePasto}`} className="pasto-generatore tendina-pillola-riquadro">
+          <div key={`${pasto.nome}-${indicePasto}`} data-indice-pasto={indicePasto} className="pasto-generatore tendina-pillola-riquadro">
             <IntestazionePasto
               titolo={pasto.nome}
               aperto={aperto}
@@ -1108,6 +1069,9 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                     grammi={(
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
                         <CampoGrammi
+                          data-campo-grammi="1"
+                          data-id-alimento={alimento.id || ''}
+                          data-nome-alimento={alimento.nome}
                           fissato={!!alimento.fissato}
                           value={testoCampoNumero(alimento.grammi)}
                           onFocus={selezionaGrammatura}
@@ -1201,16 +1165,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
             if (data === dataSelezionata) impostaManuale();
             onSalvaDiario(giornata, data);
           }}
-        />
-      )}
-
-      {inserimentoManuale && (
-        <PopupGrammiManuale
-          alimento={inserimentoManuale.alimento}
-          grammi={inserimentoManuale.grammi}
-          onCambiaGrammi={(grammi) => setInserimentoManuale((corrente) => corrente ? { ...corrente, grammi } : corrente)}
-          onAnnulla={() => setInserimentoManuale(null)}
-          onConferma={confermaInserimentoManuale}
         />
       )}
 
