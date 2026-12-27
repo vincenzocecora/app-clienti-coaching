@@ -233,20 +233,20 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
   .pannello-coach { padding-top: 41px; }
   .editor-coach { padding-top: 57px; }
 }
-/* TOTALE GIORNATA Generatore: sempre ed esclusivamente 8px
-   sotto la barra di stato (safe-area + 8px), tastiera aperta
-   o chiusa, scroll e refresh compresi (Vincenzo 2026-12-27);
-   contenuto, calendario, target e pasti scorrono sotto.
-   Sopra la barra Indietro (z-index 61 contro 60) senza
-   intercettarne i tocchi: pointer-events none sulla pillola,
-   solo REPORT resta cliccabile. Su iOS solo questa pillola
-   compensa sincronicamente offsetTop della viewport visiva
-   con un transform diretto idempotente nel componente;
-   nessuna transizione, nessuna correzione sul rettangolo.
-   Lo spazio in testa e riservato dal segnaposto misurato
-   sulla pillola, nessuna copertura del contenuto. */
-.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 61; pointer-events: none; }
-.segnaposto-totale-giornata { height: 64px; }
+/* TOTALE GIORNATA Generatore, due sole posizioni esatte
+   (Vincenzo 2026-12-27): tastiera chiusa 8px sotto la barra
+   Indietro (safe-area + 54px: barra alta 46px, visibile e
+   cliccabile, nessuna copertura); solo tastiera aperta 8px
+   sotto la barra di stato (safe-area + 8px), tramite i 46px
+   binari sottratti nel transform idempotente del componente
+   insieme alla compensazione offsetTop della viewport
+   visiva. Contenuto, calendario, target e pasti scorrono
+   sotto. pointer-events none sulla pillola, solo REPORT
+   resta cliccabile. Nessuna transizione, nessuna correzione
+   sul rettangolo. Lo spazio in testa e riservato dal
+   segnaposto misurato sulla pillola (altezza + 8px). */
+.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 61; pointer-events: none; }
+.segnaposto-totale-giornata { height: 110px; }
 /* Riga alta HOME trasparente: nessun fondo dietro i tasti
    ancorati, logo e contenuto restano visibili tra INFO,
    aggiorna, campanella ed Esci. Solo la riga MENÙ mantiene il

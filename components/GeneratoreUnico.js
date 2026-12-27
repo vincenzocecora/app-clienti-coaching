@@ -172,34 +172,48 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [diarioCorrenteAperto, setDiarioCorrenteAperto] = useState(false);
   // Apertura sempre MANUALE: l'automatico parte solo dal tasto.
   const [modalita, setModalita] = useState('manuale');
-  // TOTALE GIORNATA sempre ed esclusivamente 8px sotto la
-  // barra di stato (safe-area + 8px), tastiera aperta o
-  // chiusa, scroll e refresh compresi (Vincenzo 2026-12-27).
-  // Sistema unico e semplice: fixed CSS a safe-area + 8px,
-  // sopra la barra Indietro (z-index 61). Su iOS la tastiera
-  // sposta la viewport visiva (offsetTop) rispetto a quella
-  // di layout a cui il fixed e ancorato: solo questa pillola
-  // compensa sincronicamente quel solo offset con un
-  // transform diretto e idempotente (stesso offset = stesso
-  // valore, nessuna accumulazione, nessuna lettura del
-  // rettangolo, nessun listener sullo scroll di pagina o
-  // contenitore: niente feedback, jitter o ghost). Le altre
-  // barre restano immobili come da PR725. Lo spazio in testa
-  // al contenuto e riservato dal segnaposto misurato sulla
-  // pillola (altezza - 38px: la pillola sale di 46px rispetto
-  // alla vecchia posizione sotto la barra, il distacco dal
-  // contenuto resta 8px), cosi nome/data, target, calendario
-  // e pasti non vengono coperti e non saltano.
-  const [altezzaTotale, setAltezzaTotale] = useState(64);
+  // TOTALE GIORNATA, due sole posizioni esatte (Vincenzo
+  // 2026-12-27): tastiera chiusa 8px sotto la barra Indietro
+  // (fixed CSS safe-area + 54px, barra visibile e cliccabile);
+  // solo tastiera aperta 8px sotto la barra di stato
+  // (safe-area + 8px). Su iOS la tastiera sposta la viewport
+  // visiva (offsetTop) rispetto a quella di layout a cui il
+  // fixed e ancorato: solo questa pillola compensa
+  // sincronicamente con un transform diretto e idempotente,
+  // offsetTop meno 46px binari a tastiera aperta (stessi
+  // valori = stesso transform, nessuna accumulazione, nessuna
+  // lettura del rettangolo, nessun listener sullo scroll di
+  // pagina o contenitore: niente feedback, jitter o ghost).
+  // Stato tastiera binario assoluto, senza baseline al mount:
+  // riduzione innerHeight - visualViewport.height oltre 120px
+  // oppure viewport visiva sotto il 72% dello schermo su
+  // dispositivo touch (copre refresh/remount a tastiera gia
+  // aperta); chiusura solo sotto 40px e sopra l'80% dello
+  // schermo, isteresi anti-sfarfallio, nessuna posizione
+  // intermedia. Le altre barre restano immobili come da
+  // PR725. Lo spazio in testa al contenuto e riservato dal
+  // segnaposto misurato sulla pillola (altezza + 8px), cosi
+  // nome/data, target, calendario e pasti non vengono
+  // coperti e non saltano aprendo o chiudendo la tastiera.
+  const [altezzaTotale, setAltezzaTotale] = useState(110);
   const totaleRef = useRef(null);
   useEffettoLayout(() => {
     const totale = totaleRef.current;
     if (!totale) return undefined;
-    const misura = () => setAltezzaTotale(totale.offsetHeight - 38);
+    const misura = () => setAltezzaTotale(totale.offsetHeight + 8);
     const viewportVisiva = window.visualViewport;
+    let tastieraAperta = false;
     let spostamentoApplicato = null;
     const compensaViewportVisiva = () => {
-      const spostamento = viewportVisiva?.offsetTop || 0;
+      if (viewportVisiva) {
+        const riduzione = window.innerHeight - viewportVisiva.height;
+        const altezzaSchermo = window.screen?.height || 0;
+        const rapportoSchermo = altezzaSchermo > 0 ? viewportVisiva.height / altezzaSchermo : 1;
+        const dispositivoTouch = window.matchMedia?.('(pointer: coarse)').matches;
+        if (!tastieraAperta && dispositivoTouch && (riduzione > 120 || rapportoSchermo < 0.72)) tastieraAperta = true;
+        else if (tastieraAperta && riduzione < 40 && rapportoSchermo > 0.8) tastieraAperta = false;
+      }
+      const spostamento = (viewportVisiva?.offsetTop || 0) - (tastieraAperta ? 46 : 0);
       if (spostamentoApplicato !== null && Math.abs(spostamento - spostamentoApplicato) <= 0.5) return;
       spostamentoApplicato = spostamento;
       totale.style.transform = spostamento !== 0
@@ -211,6 +225,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     viewportVisiva?.addEventListener('scroll', compensaViewportVisiva, { passive: true });
     viewportVisiva?.addEventListener('resize', compensaViewportVisiva, { passive: true });
     window.addEventListener('pageshow', compensaViewportVisiva, { passive: true });
+    window.addEventListener('orientationchange', compensaViewportVisiva, { passive: true });
     document.addEventListener('focusin', compensaViewportVisiva, { passive: true });
     document.addEventListener('focusout', compensaViewportVisiva, { passive: true });
     document.addEventListener('visibilitychange', compensaViewportVisiva, { passive: true });
@@ -220,6 +235,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       viewportVisiva?.removeEventListener('scroll', compensaViewportVisiva);
       viewportVisiva?.removeEventListener('resize', compensaViewportVisiva);
       window.removeEventListener('pageshow', compensaViewportVisiva);
+      window.removeEventListener('orientationchange', compensaViewportVisiva);
       document.removeEventListener('focusin', compensaViewportVisiva);
       document.removeEventListener('focusout', compensaViewportVisiva);
       document.removeEventListener('visibilitychange', compensaViewportVisiva);
