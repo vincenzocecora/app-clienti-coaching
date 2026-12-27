@@ -52,7 +52,14 @@ assert.ok(generatore.includes('className="segnaposto-totale-giornata" style={{ h
 assert.ok(generatore.indexOf('segnaposto-totale-giornata') < generatore.indexOf('<NomeDataProgrammazione dati={dati} />'), 'spazio TOTALE prima di nome/data');
 assert.ok(generatore.indexOf('<NomeDataProgrammazione dati={dati} />') < generatore.indexOf('<SezioneAlimentazione'), 'nome/data e target sotto spazio TOTALE');
 assert.ok(css.includes('.segnaposto-totale-giornata { height: 110px; }'), 'segnaposto TOTALE altezza iniziale');
-assert.equal(generatore.includes('visualViewport'), false, 'TOTALE nessun inseguimento viewport');
+assert.ok(generatore.includes('window.visualViewport'), 'TOTALE compensa viewport visiva iOS');
+assert.ok(generatore.includes('viewportVisiva?.offsetTop'), 'TOTALE usa offsetTop viewport visiva');
+assert.ok(generatore.includes('totale.style.transform = spostamento > 0'), 'compensazione sincrona diretta solo elemento TOTALE');
+assert.ok(generatore.includes("viewportVisiva?.addEventListener('scroll', compensaViewportVisiva, { passive: true })"), 'compensazione immediata allo scroll viewport visiva');
+assert.ok(generatore.includes("viewportVisiva?.addEventListener('resize', compensaViewportVisiva, { passive: true })"), 'compensazione immediata apertura/chiusura tastiera');
+assert.equal(generatore.includes('requestAnimationFrame'), false, 'TOTALE nessun ritardo frame');
+assert.equal(css.includes('--spostamento-tastiera-totale'), false, 'TOTALE nessuna variabile root');
+assert.equal(/\.totale-giornata-fisso \{[^}]*transition/.test(css), false, 'TOTALE nessuna transizione/inseguimento morbido');
 assert.ok(css.includes('.pagina-login { position: fixed; inset: 0;'), 'login/registrazione/privacy guscio fixed');
 assert.ok(css.includes('.popup-centrale { position: fixed; inset: 0;'), 'pop-up centrali fixed');
 for (const f of ['app/login/page.js', 'app/registrati/page.js', 'app/privacy/page.js']) {

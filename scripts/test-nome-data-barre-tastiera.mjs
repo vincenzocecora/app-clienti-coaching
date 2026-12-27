@@ -17,4 +17,6 @@ const generatore=leggi('components/GeneratoreUnico.js');
 assert.ok(generatore.includes('className="totale-giornata-fisso"'),'TOTALE GIORNATA fixed dall apertura sotto la barra');
 assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(env(safe-area-inset-top) + 54px);'),'TOTALE immobile anche con tastiera');
 assert.equal(generatore.includes("position: 'sticky'"),false,'nessuno sticky TOTALE');
+assert.ok(generatore.includes('viewportVisiva?.offsetTop') && generatore.includes('totale.style.transform'),'solo TOTALE compensa offset viewport visiva tastiera iOS');
+assert.ok(alimentazione.includes('data-barra-superiore="1"'),'barra Generatore resta fixed immobile PR725');
 console.log('nome-data barre tastiera ok');
