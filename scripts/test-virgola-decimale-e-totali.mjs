@@ -120,7 +120,7 @@ const titoloTotale = calcolatrice.indexOf('>TOTALE GIORNATA</strong>');
 const tastoReport = calcolatrice.indexOf('>REPORT</button>');
 const sodioPotassio = calcolatrice.indexOf('<strong>Na</strong>');
 assert.ok(titoloTotale >= 0 && titoloTotale < tastoReport && tastoReport < sodioPotassio, 'REPORT tra titolo TOTALE GIORNATA e Na/K');
-assert.ok(calcolatrice.includes("onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ flex: '0 0 auto', width: 'auto'"));
+assert.ok(calcolatrice.includes("onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ pointerEvents: 'auto', flex: '0 0 auto', width: 'auto'"));
 assert.ok(calcolatrice.includes("borderRadius: 'var(--radius-tasto)', padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1"), 'A17 REPORT basso pillola');
 assert.equal(calcolatrice.split('setReportAperto(true)').length - 1, 1, 'un solo tasto report, nessuna vecchia posizione');
 
