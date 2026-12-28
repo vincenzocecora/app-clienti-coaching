@@ -46,8 +46,8 @@ for (const nome of ['+ Aggiungi riga', '+ Aggiungi esercizio', '+ Aggiungi progr
 }
 assert.equal(calcolatrice.split('variante="grigio"').length - 1, 2, 'pasto/crea alimento grigi');
 assert.ok(calcolatrice.includes('+ Aggiungi pasto') && calcolatrice.includes('+ Crea alimento'), 'nomi Calcolatrice invariati');
-assert.ok(calcolatrice.includes('stile={stileTastoAggiungiPiu}'), 'Calcolatrice: + alimento bordeaux h31');
-assert.ok(generatore.includes('stile={stileTastoAggiungiPiu}'), 'Generatore: + alimento bordeaux h31');
+assert.ok(calcolatrice.includes('style={stileTastoAggiungiPiu}'), 'Calcolatrice: + alimento bordeaux h31');
+assert.ok(generatore.includes('style={stileTastoAggiungiPiu}'), 'Generatore: + alimento bordeaux h31');
 
 // Vecchie definizioni eliminate ovunque in app/components.
 function* fileSorgente(dir) {

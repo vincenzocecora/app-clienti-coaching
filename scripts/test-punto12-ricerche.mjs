@@ -56,7 +56,7 @@ assert.ok(database.includes('placeholder="Cerca alimento…"'), 'database: Cerca
 assert.ok(generatore.includes('placeholder="Cerca alimento…"') && generatore.includes('conCodiceABarre'), 'Generatore unico: campo unico con barcode');
 assert.ok(calcolatrice.includes('placeholder="Cerca alimento…"') && calcolatrice.includes('conCodiceABarre'), 'Calcolatrice: campo unico con barcode');
 assert.ok(generatore.includes('<IconaCodiceABarre') && calcolatrice.includes('<IconaCodiceABarre'), 'barcode invariato');
-assert.ok(generatore.includes('stile={stileTastoAggiungiPiu}') && calcolatrice.includes('stile={stileTastoAggiungiPiu}'), 'tasto + pasto invariato');
+assert.ok(generatore.includes('style={stileTastoAggiungiPiu}') && calcolatrice.includes('style={stileTastoAggiungiPiu}'), 'tasto + pasto invariato');
 
 // Svuotare rimostra tutto: la × passa dallo stesso onCambia di
 // chi usa il campo (filtro/suggerimenti tornano completi) e nel
