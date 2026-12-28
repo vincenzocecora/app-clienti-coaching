@@ -42,7 +42,7 @@ for (const p of sorgenti) {
 for (const [p, atteso] of [
   ['components/SchedaEditor.js', /MenuSelezione[\s\S]*sesso-pallini-editor/],
   ['components/PromemoriaPesoCoach.js', /MenuSelezione/],
-  ['components/GeneratoreUnico.js', /MenuSelezione[\s\S]*testoTasto="\+"/],
+  ['components/GeneratoreUnico.js', /PopupAggiungiAlimento/],
   ['app/coach/page.js', /MenuSelezione[\s\S]*TastoSessoCoach/],
   ['app/registrati/page.js', /SceltaDue/],
 ]) assert.match(leggi(p), atteso, p);

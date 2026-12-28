@@ -18,7 +18,7 @@ import {
   unisciDatabaseAlimenti,
 } from '../lib/alimenti';
 import CercaSulWeb from './CercaSulWeb';
-import MenuSelezione from './MenuSelezione';
+import PopupAggiungiAlimento from './PopupAggiungiAlimento';
 import TastoAggiungi, { stileTastoAggiungiPiu } from './TastoAggiungi';
 import CampoRicerca from './CampoRicerca';
 import StatoVuoto from './StatoVuoto';
@@ -161,6 +161,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const aperti = apertiPerGiorno[dataSelezionata] || {};
   const setAperti = (nuovi) => setApertiPerGiorno((prec) => ({ ...prec, [dataSelezionata]: nuovi }));
   const [ricerca, setRicerca] = useState({});
+  const [popupPiuIndice, setPopupPiuIndice] = useState(null);
   const [codiceAperto, setCodiceAperto] = useState({});
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [meseCalendario, setMeseCalendario] = useState(oggi);
@@ -416,6 +417,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     // Le tendine non si resettano cambiando giornata: ogni giornata
     // ritrova le sue aperte/chiuse come lasciate.
     setRicerca({});
+    setPopupPiuIndice(null);
   }, [dataSelezionata]);
 
   const salvaGiorno = (nuoviPasti, rigaNome = riga.nome || '', opzioni) => {
@@ -627,11 +629,12 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     programmaGenerazione();
   };
 
-  // Inserimento diretto unico (ricerca MANUALE e AUTOMATICO,
-  // elenco +, web, barcode): entra subito a 100 g. In AUTOMATICO
-  // poi ricalcola tutto dopo 500 ms; in MANUALE il risultato
-  // ricerca seleziona subito il riquadro grammi qui sotto.
-  const aggiungiAlimento = (indicePasto, alimentoDiretto, grammi = 100) => {
+  // Inserimento unico (ricerca nel pasto, pop-up +, web,
+  // barcode). Ricerca e AUTOMATICO entrano a 100 g e in
+  // AUTOMATICO ricalcola tutto dopo 500 ms; MANUALE da ricerca
+  // seleziona subito il riquadro grammi qui sotto, MANUALE da
+  // pop-up + entra con la grammatura confermata con OK.
+  const aggiungiAlimento = (indicePasto, alimentoDiretto, grammi = 100, opzioni = {}) => {
     const alimento = alimentoDiretto
       || tuttiAlimenti.find((a) => a.nome.toLowerCase() === (ricerca[indicePasto] || '').trim().toLowerCase());
     if (!alimento) return;
@@ -640,13 +643,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       : pasto);
     salvaGiorno(nuoviPasti);
     programmaGenerazione();
-    setRicerca({ ...ricerca, [indicePasto]: '' });
-  };
-
-  const scegliAlimento = (indicePasto, nome) => {
-    if (!nome) return;
-    const alimento = tuttiAlimenti.find((a) => a.nome.toLowerCase() === nome.toLowerCase());
-    if (alimento) aggiungiAlimento(indicePasto, alimento);
+    if (!opzioni.daPopupPiu) setRicerca({ ...ricerca, [indicePasto]: '' });
   };
 
   const scegliRisultatoRicerca = (indicePasto, nome) => {
@@ -817,16 +814,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     navigatoreGiorniRef.current.annulla();
   };
   const meseAnno = formattaMeseAnno(dataCorrente);
-  // Ordinata una volta sola: le option delle select esistono nel
-  // DOM solo a tendina pasto aperta (Tendina leggera).
-  const alimentiOrdinati = useMemo(
-    () => [...tuttiAlimenti].sort((a, b) => a.nome.localeCompare(b.nome, 'it')),
-    [tuttiAlimenti],
-  );
-  const opzioniAggiungiAlimento = useMemo(
-    () => alimentiOrdinati.map((a) => ({ valore: a.nome, etichetta: `${a.nome} — ${testoValoriAlimento(a)}` })),
-    [alimentiOrdinati],
-  );
 
   const apriCalendario = () => {
     setMeseCalendario(dataSelezionata);
@@ -1133,7 +1120,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                 ))}
 
                 <div style={{ display: 'flex', gap: 5, marginTop: (pasto.alimenti || []).length ? 7 : 0 }}>
-                  <MenuSelezione valore="" testoTasto="+" opzioni={opzioniAggiungiAlimento} onScegli={(v) => scegliAlimento(indicePasto, v)} ariaLabel={`Aggiungi alimento ${pasto.nome}`} larghezzaMenu={300} stile={stileTastoAggiungiPiu} />
+                  <TastoAggiungi onClick={() => setPopupPiuIndice(indicePasto)} aria-label={`Aggiungi alimento ${pasto.nome}`} aria-haspopup="dialog" aria-expanded={popupPiuIndice === indicePasto} style={stileTastoAggiungiPiu}>+</TastoAggiungi>
                   <CampoRicerca
                     conCodiceABarre
                     placeholder="Cerca alimento…"
@@ -1210,6 +1197,17 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
             if (data === dataSelezionata) impostaManuale();
             onSalvaDiario(giornata, data);
           }}
+        />
+      )}
+
+      {popupPiuIndice !== null && pasti[popupPiuIndice] && (
+        <PopupAggiungiAlimento
+          nomePasto={pasti[popupPiuIndice].nome}
+          modalita={modalita}
+          tuttiAlimenti={tuttiAlimenti}
+          alimentiPasto={pasti[popupPiuIndice].alimenti || []}
+          onAggiungi={(alimento, grammi) => aggiungiAlimento(popupPiuIndice, alimento, grammi, { daPopupPiu: true })}
+          onChiudi={() => setPopupPiuIndice(null)}
         />
       )}
 

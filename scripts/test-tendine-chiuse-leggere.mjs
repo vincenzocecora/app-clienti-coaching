@@ -28,11 +28,11 @@ assert.ok(tendina.includes('setClasseAperta(true);'));
 // Non focusabile da chiusa/in chiusura.
 assert.ok(tendina.includes('ref.current.inert = !aperto;'));
 assert.ok(tendina.includes('aria-hidden={!aperto}'));
-// Calcolatrice: select alimenti dentro la tendina pasto, lista
-// ordinata una volta sola.
+// Generatore: contenuto pasto dentro la tendina; il + apre il
+// pop-up ricerca, nessuna lista lunga di option montata.
 assert.ok(calcolatrice.includes('<Tendina aperto={aperto}>'));
-assert.ok(calcolatrice.includes('alimentiOrdinati.map((a) => ('));
-assert.ok(calcolatrice.includes('const alimentiOrdinati = useMemo('));
+assert.ok(calcolatrice.includes('PopupAggiungiAlimento'));
+assert.ok(!calcolatrice.includes('alimentiOrdinati'));
 // Stato identico alla riapertura: calendario e promemoria tengono
 // vista/selezione in memoria di modulo allo smontaggio.
 const calendario = leggi('components/CalendarioCoach.js');
