@@ -1,6 +1,7 @@
 -- App Clienti Coaching — schema Supabase CONSOLIDATO.
--- Riferimento attuale: produzione PR #735, checkpoint attivo
--- PR #734. Stato finale ricavato da schema precedente + tutte le
+-- Riferimento: checkpoint attivo PR #743 (28 dicembre 2026);
+-- produzione almeno PR #743. Stato finale ricavato da schema
+-- precedente + tutte le
 -- migrazioni storiche in supabase/migrations-storiche/ (versioni
 -- finali di funzioni, trigger, policy, indici e GRANT;
 -- tabelle/funzioni obsolete escluse perché eliminate dalle

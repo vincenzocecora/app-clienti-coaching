@@ -2,7 +2,7 @@
 
 > **Documento storico (25 dicembre 2026), superato come stato
 > attuale:** descrive lo sviluppo audit21 di allora. Riferimento
-> attuale: checkpoint attivo PR #734, produzione PR #735. Le
+> attuale: checkpoint attivo PR #743, produzione almeno PR #743 (28 dicembre 2026). Le
 > menzioni di PR #710 qui sotto sono la base/checkpoint di quel
 > momento, non il riferimento corrente. Stato attuale in
 > `README.md` e `docs/ripristino-checkpoint.md`.

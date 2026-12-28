@@ -29,4 +29,4 @@ queste migrazioni per "allinearlo": una futura modifica al database
 va fatta con una nuova migrazione dedicata, applicata una sola volta
 e poi consolidata in `supabase/schema.sql`.
 
-Riferimento attuale: checkpoint attivo PR #734, produzione PR #735.
+Riferimento attuale: checkpoint attivo PR #743, produzione almeno PR #743 (28 dicembre 2026).

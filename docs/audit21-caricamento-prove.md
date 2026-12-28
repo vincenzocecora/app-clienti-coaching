@@ -3,7 +3,7 @@
 > **Documento storico (25 dicembre 2026), superato come stato
 > attuale:** manifest e prove dei caricamenti audit21 di allora,
 > poi pubblicati a blocchi. Riferimento attuale: checkpoint attivo
-> PR #734, produzione PR #735. Le menzioni di PR #710 qui sotto
+> PR #743, produzione almeno PR #743 (28 dicembre 2026). Le menzioni di PR #710 qui sotto
 > sono il checkpoint di quel momento, non quello corrente. Stato
 > attuale in `README.md` e `docs/ripristino-checkpoint.md`.
 
