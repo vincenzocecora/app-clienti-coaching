@@ -16,7 +16,7 @@ import { OVERRIDE_VINCENZO } from '../lib/alimenti-crea.js';
 
 assert.equal(STORICI.length, 328, '328 alimenti storici dopo duplicati audit');
 assert.equal(ALIMENTI.length, 328 + ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length + ALIMENTI_INTEGRATORI.length, 'totale con aggiunte');
-assert.equal(ALIMENTI.length, 2299, '2299 alimenti totali con integratori');
+assert.equal(ALIMENTI.length, 2310, '2310 alimenti totali con integratori');
 const nomi = ALIMENTI.map((a) => a.nome.toLowerCase());
 assert.equal(new Set(nomi).size, ALIMENTI.length, 'nomi univoci, nessun doppione');
 assert.equal(Object.keys(ALIMENTI_CREA_MAPPATI).length, 189, '189 chiavi CREA');

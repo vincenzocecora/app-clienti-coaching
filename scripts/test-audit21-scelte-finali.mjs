@@ -24,8 +24,8 @@ for (const cartella of ['app', 'components', 'lib']) {
   }
 }
 
-// --- Database 2299 con integratori, niente +9.
-assert.equal(ALIMENTI.length, 2299);
+// --- Database 2310 con integratori, niente +9.
+assert.equal(ALIMENTI.length, 2310);
 
 // --- Barra COACH variante B: normale invariato, stretti nowrap.
 assert.ok(css.includes('.pannello-coach h1 { font-size: 21px;'), 'COACH normale 21px');
