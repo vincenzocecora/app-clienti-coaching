@@ -1,9 +1,10 @@
 # Ripristino checkpoint — ordine operativo
 
-Stato di riferimento attuale: **produzione PR #735, checkpoint
-attivo PR #734**. Il checkpoint PR #734 **non va sostituito**:
-resta il punto di ripristino finché Vincenzo non conferma sul
-telefono una versione successiva e ordina un nuovo checkpoint.
+Stato di riferimento: **checkpoint attivo PR #743**, branch
+`checkpoint-ripristino-2026-12-28-pr743`, commit
+`4bc87799c736884060e1ecc91397f2cb2c8776fd`; produzione
+almeno PR #743 al 28 dicembre 2026. Il checkpoint PR #743 **non va
+sostituito** finché Vincenzo non ordina un nuovo checkpoint.
 
 Questo documento descrive solo l'ordine di ripristino. Nessuna
 operazione qui descritta va eseguita sul database vivo per
@@ -12,7 +13,7 @@ checkpoint da verificare, con backup preventivo se ci sono dati.
 
 ## 1. Prima di tutto: proteggere l'esistente
 
-1. Verificare branch/commit del checkpoint PR #734 e annotarli.
+1. Verificare che il branch `checkpoint-ripristino-2026-12-28-pr743` punti esattamente al commit `4bc87799c736884060e1ecc91397f2cb2c8776fd` e annotarlo.
 2. Se il ripristino riguarda un ambiente con dati, fare prima
    backup/export completo (database + Auth) e conservarlo fuori
    dal repository. Nessuna chiave o dato reale va nel repo.
@@ -28,7 +29,7 @@ checkpoint da verificare, con backup preventivo se ci sono dati.
    dei clienti è del coach, l'app non invia email.
 3. Eseguire **una sola volta** `supabase/schema.sql` completo in
    SQL Editor. È consolidato allo stato finale di produzione
-   PR #735 (checkpoint attivo PR #734): tabelle, indici, funzioni
+   checkpoint PR #743: tabelle, indici, funzioni
    finali, trigger, policy RLS e GRANT espliciti (anche
    `authenticated` e `service_role`, senza i quali Supabase
    risponde "permission denied" nonostante le policy). Lo schema è
@@ -109,7 +110,7 @@ di 15 minuti).
 
 ## 6. Se qualcosa non torna
 
-- Fermarsi e tornare al checkpoint PR #734: non correggere il
+- Fermarsi e tornare al checkpoint PR #743: non correggere il
   database vivo con SQL improvvisato.
 - Confrontare oggetti mancanti con l'inventario consolidato in
   `supabase/schema.sql` (33 funzioni, 19 tabelle, 16 trigger,

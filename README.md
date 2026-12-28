@@ -8,12 +8,14 @@ Instagram vincech_92.
 **Dominio:** `app.vincenzocecora.it`
 **Stack:** Next.js 14.2.35 (App Router) + React 18.3.1 + Supabase
 (PostgreSQL in UE) + Vercel.
-**Stato:** app in uso con i clienti; produzione PR #735,
-checkpoint attivo PR #734 (non sostituito finché Vincenzo non
-conferma sul telefono una versione successiva e ordina un nuovo
-checkpoint). Le scelte finali audit21 di Vincenzo del 25 dicembre
+**Stato:** app in uso con i clienti; produzione almeno PR #743
+(28 dicembre 2026), checkpoint attivo PR #743 sul branch
+`checkpoint-ripristino-2026-12-28-pr743`, commit
+`4bc87799c736884060e1ecc91397f2cb2c8776fd` (non sostituito finché
+Vincenzo non ordina un nuovo checkpoint). Le scelte finali audit21 di Vincenzo del 25 dicembre
 2026 sono incluse: database alimenti
-1991 pulito senza +9, niente scritta “Ciclo 2”, barra COACH stretta
+allora 1991 pulito senza +9, poi ampliato a 2310 voci con
+integratori per marca (PR #740–#741), niente scritta “Ciclo 2”, barra COACH stretta
 variante B, TOTALE GIORNATA a 8 px, DATA/ORA 72 px, larghezze PC in
 `dvw`, focus tastiera `:focus-visible`, contatti 9 px+safe-area,
 angoli scelti con eccezioni checkbox 3/pennello 12 e pesi 600
@@ -103,7 +105,8 @@ per le push e `CRON_SECRET` per le rotte cron.
   variabili d'ambiente impostate in Settings → Environment Variables,
   dominio `app.vincenzocecora.it`, cron da `vercel.json`.
 - **Supabase:** `supabase/schema.sql` è consolidato allo stato
-  finale di produzione PR #735 (checkpoint attivo PR #734),
+  finale al checkpoint PR #743 (produzione almeno PR #743 al
+  28 dicembre 2026),
   migrazione audit21 cicli settimane inclusa: per un ripristino
   da zero su database vuoto si esegue solo lo schema, in un'unica
   transazione, senza rieseguire le migrazioni storiche in
@@ -116,9 +119,8 @@ per le push e `CRON_SECRET` per le rotte cron.
   (e a `service_role` dove serve lato server), altrimenti l'app riceve
   "permission denied" anche con le policy corrette. La conferma email
   in Authentication va disattivata: l'approvazione è del coach.
-  Il checkpoint PR #734 non va sostituito finché Vincenzo non
-  conferma sul telefono una versione successiva e ordina un nuovo
-  checkpoint.
+  Il checkpoint PR #743 non va sostituito finché Vincenzo non
+  ordina un nuovo checkpoint.
 - Il primo coach si imposta da SQL Editor promuovendo il suo profilo
   (`ruolo = 'coach'`, `stato = 'approved'`).
 

@@ -1,5 +1,5 @@
 // Audit PR735 blocco C: CI senza duplicati, docs allineati a
-// checkpoint PR #734 / produzione PR #735, package Node 22 + lint
+// checkpoint PR #743 / produzione almeno PR #743, package Node 22 + lint
 // leggero, schema idempotente senza seed reali, migrazioni storiche
 // vietate al replay con schema.sql unico restore.
 import assert from 'node:assert/strict';
@@ -30,11 +30,11 @@ assert.ok(!pkg.scripts.lint.includes('eslint'), 'niente eslint finto');
 assert.ok(!('eslint' in (pkg.devDependencies || {})), 'nessuna dipendenza eslint aggiunta');
 assert.equal(leggi('.nvmrc').trim(), '22', '.nvmrc 22');
 
-// --- Docs attuali: PR #734 checkpoint, PR #735 produzione, niente 710 ---
+// --- Docs attuali: PR #743 checkpoint/produzione minima, niente 710 ---
 for (const f of ['README.md', 'docs/ripristino-checkpoint.md']) {
   const testo = leggi(f);
-  assert.ok(testo.includes('PR #734'), `${f}: checkpoint PR #734`);
-  assert.ok(testo.includes('PR #735'), `${f}: produzione PR #735`);
+  assert.ok(testo.includes('PR #743'), `${f}: checkpoint PR #743`);
+  assert.ok(testo.includes('almeno PR #743'), `${f}: produzione almeno PR #743`);
   assert.ok(!testo.includes('710'), `${f}: nessun riferimento PR #710 come attuale`);
 }
 const readme = leggi('README.md');
@@ -47,13 +47,13 @@ for (const f of ['AUDIT-21-STATO.md', 'docs/audit21-caricamento-prove.md', 'docs
   const testo = leggi(f);
   const testa = testo.slice(0, 800);
   assert.ok(testa.includes('Documento storico'), `${f}: banner storico in testa`);
-  assert.ok(testa.includes('PR #734') && testa.includes('PR #735'), `${f}: banner con riferimento attuale`);
+  assert.ok(testa.includes('PR #743') && testa.includes('almeno PR #743'), `${f}: banner con riferimento checkpoint`);
 }
 
 // --- Schema: intestazione attuale, transazione, idempotenza, no seed ---
 const schema = leggi('supabase/schema.sql');
 const intestazione = schema.slice(0, schema.indexOf('begin;'));
-assert.ok(intestazione.includes('PR #735') && intestazione.includes('PR #734'), 'schema intestazione PR #735/PR #734');
+assert.ok(intestazione.includes('checkpoint attivo PR #743') && intestazione.includes('almeno PR #743'), 'schema intestazione checkpoint PR #743');
 assert.ok(!intestazione.includes('710'), 'schema intestazione senza PR #710');
 assert.ok(/^begin;$/m.test(schema), 'schema apre transazione');
 assert.ok(schema.trimEnd().endsWith('commit;'), 'schema chiude transazione');
@@ -81,7 +81,7 @@ const readmeStoriche = leggi('supabase/migrations-storiche/README.md');
 assert.ok(readmeStoriche.includes('NON rieseguire'), 'README storiche vieta replay');
 assert.ok(readmeStoriche.includes('vietato il replay'), 'README storiche: replay vietato esplicito');
 assert.ok(readmeStoriche.includes('supabase/schema.sql'), 'README storiche: schema unico restore');
-assert.ok(readmeStoriche.includes('PR #734') && readmeStoriche.includes('PR #735'), 'README storiche riferimento attuale');
+assert.ok(readmeStoriche.includes('PR #743') && readmeStoriche.includes('almeno PR #743'), 'README storiche riferimento checkpoint');
 
 // Nessun riferimento residuo al vecchio percorso in docs/test/schema.
 const vecchioPercorso = ['supabase', 'migrations', ''].join('/');
