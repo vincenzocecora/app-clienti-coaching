@@ -45,10 +45,12 @@ assert.ok(popup.includes('height: 46') && popup.includes("flex: '0 0 46px'"), 'F
 assert.ok(popup.includes('onClick={onConferma}'), 'Fatto conferma');
 assert.ok(popup.includes('onClick={onAnnulla}'), 'X annulla');
 assert.ok(popup.includes("if (e.key === 'Escape') onAnnulla()"), 'Escape annulla come X');
-assert.equal((popup.match(/overflowY: 'auto'/g) || []).length, 2, 'liste scroll interno indipendente');
+assert.equal((popup.match(/overflowY: 'auto'/g) || []).length, 1, 'lista aggiunti scroll interno');
+assert.ok(popup.includes("overflowY: selezionato ? 'visible' : 'auto'"), 'suggerimenti scroll, scheda grammatura intera mai tagliata');
 assert.equal((popup.match(/overscrollBehavior: 'contain'/g) || []).length, 2, 'scroll liste non trascina pagina');
 assert.ok(!popup.includes('maxHeight: 176') && !popup.includes('maxHeight: 300'), 'vecchi tetti fissi liste eliminati: crescono fino all area utile');
-assert.equal((popup.match(/flex: '0 1 auto'/g) || []).length, 3, 'suggerimenti, blocco aggiunti e lista aggiunti si restringono nell area utile');
+assert.equal((popup.match(/flex: '0 1 auto'/g) || []).length, 2, 'blocco aggiunti e lista aggiunti si restringono nell area utile');
+assert.ok(popup.includes("flex: selezionato ? '0 0 auto' : '0 1 auto'"), 'scheda selezionato altezza intera, suggerimenti si restringono');
 assert.ok(popup.includes("alignItems: 'center'"), 'riquadro centrato verticalmente nell area utile');
 assert.ok(!popup.includes("alignItems: 'flex-start'"), 'vecchia posizione in alto eliminata, nessun duplicato');
 assert.ok(popup.includes("maxHeight: '100%'"), 'altezza contenuto con tetto all area utile sotto TOTALE');
@@ -66,7 +68,7 @@ assert.ok(popup.includes('useBloccoScrollPopupCentrale(true)'), 'scroll pagina b
 // Ricerca completa come barra normale
 assert.ok(popup.includes('conCodiceABarre'), 'barra pop-up con codice a barre');
 assert.ok(popup.includes('<IconaCodiceABarre'), 'icona barcode identica');
-assert.ok(popup.includes('<CodiceABarre aperto={codiceAperto}'), 'scanner dentro pop-up');
+assert.ok(popup.includes('<CodiceABarre') && popup.includes('aperto={codiceAperto}'), 'scanner dentro pop-up');
 assert.ok(popup.includes('<CercaSulWeb ricerca={ricerca.trim()} onUsa={usaEsterno} />'), 'Cerca sul web come barra normale');
 assert.ok(popup.includes('cercaAlimenti(ricerca.trim(), tuttiAlimenti, 30)'), 'suggerimenti mentre scrive');
 // Flussi
@@ -81,5 +83,13 @@ assert.ok(popup.includes('onClick={() => onCommutaFix(idAlimento)}'), 'FIX/sbloc
 assert.ok(popup.includes('FIX · fissato a mano'), 'etichetta FIX attivo');
 assert.ok(popup.includes('onClick={() => { setConfermaEliminaId(null); onElimina(idAlimento); }}'), 'elimina dentro pop-up');
 assert.ok(popup.includes('Annulla eliminazione'), 'annulla eliminazione riga');
+
+// Focus ricerca: Aggiunti scompaiono, dopo inserito ricompaiono
+assert.ok(popup.includes('const mostraAggiunti = !ricercaAttiva && !ricerca.trim() && !selezionato && !codiceAperto;'), 'unica regola visibilita Aggiunti');
+assert.ok(popup.includes('{mostraAggiunti && ('), 'blocco Aggiunti condizionale, nessun duplicato');
+assert.ok(popup.includes("if (e.target.closest('input')) setRicercaAttiva(true);"), 'tocco campo ricerca nasconde Aggiunti');
+assert.ok(popup.includes('if (testo.trim()) setRicercaAttiva(true);'), 'scrittura ricerca nasconde Aggiunti');
+assert.ok((popup.match(/setRicercaAttiva\(false\);/g) || []).length >= 5, 'inserimento MANUALE/AUTOMATICO/web/barcode e chiusure scanner fanno ricomparire Aggiunti');
+assert.ok(popup.includes("getAttribute('aria-label') === 'Svuota ricerca'"), 'x svuota ricerca fa ricomparire Aggiunti');
 
 console.log('test-generatore-popup-piu ok');

@@ -18,9 +18,9 @@ const perNome = (nome) => ALIMENTI.find((a) => a.nome === nome);
 const primo = (query) => cercaAlimenti(query, ALIMENTI, 3)[0]?.alimento.nome;
 
 // Conteggi reali dopo eliminazioni/inserimenti verificati.
-assert.equal(ALIMENTI.length, 2299);
+assert.equal(ALIMENTI.length, 2310);
 assert.equal(ALIMENTI.filter((a) => a.tipo === 'base').length, 428);
-assert.equal(ALIMENTI.filter((a) => a.tipo === 'marca').length, 1871);
+assert.equal(ALIMENTI.filter((a) => a.tipo === 'marca').length, 1882);
 assert.equal(new Set(ALIMENTI.map((a) => a.nome.toLowerCase())).size, ALIMENTI.length, 'nomi unici');
 
 // Punto 6: Zymil parzialmente/scremato/Benefit, niente duplicati.
@@ -170,4 +170,4 @@ assert.equal(primo('parmalat zymil latte scremato'), 'Latte scremato · Parmalat
 assert.equal(primo('nutella'), 'Crema di nocciole · Nutella');
 assert.equal(primo('latte'), 'Latte parzialmente scremato');
 
-console.log('audit blocco A ok: 2299 alimenti, Zymil/oli/nomi/ricerca/validazione');
+console.log('audit blocco A ok: 2310 alimenti, Zymil/oli/nomi/ricerca/validazione');

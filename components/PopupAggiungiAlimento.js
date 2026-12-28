@@ -39,8 +39,13 @@ function testoValori(valori) {
 // e icona codice a barre identiche. MANUALE: alimento scelto ->
 // grammatura selezionata + OK -> entra in lista e il pop-up
 // resta aperto. AUTOMATICO: alimento scelto entra subito con
-// grammatura automatica, pop-up resta aperto. Ogni alimento in
-// lista ha FIX/sblocca ed elimina toccabili senza chiudere.
+// grammatura automatica, pop-up resta aperto. Focus totale
+// sulla ricerca (Vincenzo 2026-12-28): appena si tocca/scrive
+// nella ricerca, e per tutta la grammatura MANUALE, la lista
+// Aggiunti scompare; quando l'alimento e inserito ricompare
+// tutto aggiornato. Stessa regola AUTOMATICO, web e codice a
+// barre. Ogni alimento in lista ha FIX/sblocca ed elimina
+// toccabili senza chiudere.
 // Sessione in bozza (gestita da GeneratoreUnico): X in alto
 // annulla tutte le modifiche, Fatto - Chiudi conferma e salva.
 export default function PopupAggiungiAlimento({
@@ -60,12 +65,21 @@ export default function PopupAggiungiAlimento({
   const [selezionato, setSelezionato] = useState(null);
   const [grammi, setGrammi] = useState('100');
   const [codiceAperto, setCodiceAperto] = useState(false);
+  // Fase ricerca attiva dal tocco/scrittura dell'utente nella
+  // barra (non dal focus automatico all'apertura o dopo un
+  // inserimento: in quegli stati la lista Aggiunti si vede).
+  const [ricercaAttiva, setRicercaAttiva] = useState(false);
   const [confermaEliminaId, setConfermaEliminaId] = useState(null);
   const sfondoRef = useRef(null);
   const ricercaRef = useRef(null);
   const aggiuntiRef = useRef(null);
   const manuale = modalita === 'manuale';
   const titoloPasto = nomePastoTitolo(nomePasto);
+  // Unica regola visibilita Aggiunti: nascosti in fase ricerca,
+  // con testo/suggerimenti, grammatura selezionata o scanner
+  // aperto; visibili a ricerca vuota senza selezione, cioe
+  // all'apertura e appena un alimento e stato inserito.
+  const mostraAggiunti = !ricercaAttiva && !ricerca.trim() && !selezionato && !codiceAperto;
 
   // Posizione unica nell'area utile sotto TOTALE GIORNATA:
   // lo sfondo occupa la viewport visiva (altezza e offsetTop
@@ -147,6 +161,7 @@ export default function PopupAggiungiAlimento({
     if (!manuale) {
       onAggiungi(alimento, 100);
       setRicerca('');
+      setRicercaAttiva(false);
       focalizzaRicerca();
       return;
     }
@@ -160,6 +175,7 @@ export default function PopupAggiungiAlimento({
     setSelezionato(null);
     setGrammi('100');
     setRicerca('');
+    setRicercaAttiva(false);
     focalizzaRicerca();
   };
 
@@ -171,6 +187,7 @@ export default function PopupAggiungiAlimento({
     if (typeof esito === 'string') return esito;
     setCodiceAperto(false);
     setRicerca('');
+    setRicercaAttiva(false);
     if (manuale) {
       setSelezionato(esito);
       setGrammi(esito.classeDose === 'DOSE_FIX' && Number(esito.doseGrammi) > 0 ? String(esito.doseGrammi) : '100');
@@ -235,18 +252,41 @@ export default function PopupAggiungiAlimento({
           />
         </div>
 
-        <div ref={ricercaRef} style={{ display: 'flex', flexShrink: 0 }}>
+        <div
+          ref={ricercaRef}
+          style={{ display: 'flex', flexShrink: 0 }}
+          onPointerDownCapture={(e) => {
+            // Tocco utente sul campo: focus ricerca, Aggiunti via.
+            // Tocco sulla x svuota: ricerca annullata, Aggiunti
+            // ricompaiono appena il testo si svuota. Icona barcode
+            // esclusa: la governa codiceAperto, chiudendo lo
+            // scanner la lista ricompare.
+            if (e.target.closest('input')) setRicercaAttiva(true);
+            else if (e.target.closest('button')?.getAttribute('aria-label') === 'Svuota ricerca') setRicercaAttiva(false);
+          }}
+          onBlurCapture={(e) => {
+            if (e.target.closest('input') && !ricerca.trim()) setRicercaAttiva(false);
+          }}
+        >
           <CampoRicerca
             conCodiceABarre
             placeholder="Cerca alimento…"
             valore={ricerca}
-            onCambia={(testo) => { setRicerca(testo); setSelezionato(null); }}
+            onCambia={(testo) => {
+              setRicerca(testo);
+              setSelezionato(null);
+              if (testo.trim()) setRicercaAttiva(true);
+            }}
             ariaLabel={`Cerca alimento da aggiungere a ${titoloPasto}`}
           >
             <IconaCodiceABarre
               label={`Codice a barre ${titoloPasto}`}
               ariaExpanded={codiceAperto}
-              onClick={() => { setCodiceAperto(!codiceAperto); setSelezionato(null); }}
+              onClick={() => {
+                if (codiceAperto) setRicercaAttiva(false);
+                setCodiceAperto(!codiceAperto);
+                setSelezionato(null);
+              }}
             />
           </CampoRicerca>
         </div>
@@ -254,9 +294,9 @@ export default function PopupAggiungiAlimento({
         <div
           data-lista-suggerimenti-popup="1"
           style={{
-            flex: '0 1 auto',
+            flex: selezionato ? '0 0 auto' : '0 1 auto',
             minHeight: 0,
-            overflowY: 'auto',
+            overflowY: selezionato ? 'visible' : 'auto',
             overscrollBehavior: 'contain',
             WebkitOverflowScrolling: 'touch',
             display: 'flex',
@@ -315,7 +355,14 @@ export default function PopupAggiungiAlimento({
               </div>
             </div>
           ) : codiceAperto ? (
-            <CodiceABarre aperto={codiceAperto} setAperto={setCodiceAperto} onUsa={usaEsterno} />
+            <CodiceABarre
+              aperto={codiceAperto}
+              setAperto={(aperto) => {
+                setCodiceAperto(aperto);
+                if (!aperto) setRicercaAttiva(false);
+              }}
+              onUsa={usaEsterno}
+            />
           ) : (
             <>
               {ricerca.trim() ? suggerimenti.map(({ alimento: a, motivo }) => (
@@ -341,6 +388,7 @@ export default function PopupAggiungiAlimento({
           )}
         </div>
 
+        {mostraAggiunti && (
         <div style={{ flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', marginTop: 10 }}>
           <strong style={{ display: 'block', fontSize: 12.5, color: BORDEAUX, marginBottom: 5, flexShrink: 0 }}>
             Aggiunti a {titoloPasto}
@@ -454,6 +502,7 @@ export default function PopupAggiungiAlimento({
             )}
           </div>
         </div>
+        )}
 
         <button
           type="button"
