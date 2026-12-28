@@ -31,7 +31,7 @@ assert.ok(componente.includes('campo.focus();') && componente.includes('campo.se
 assert.ok(componente.includes('campo.setSelectionRange(0, campo.value.length)'), 'selezione completa pronta a digitare');
 assert.ok(componente.includes('inputMode="decimal"'), 'tastiera numerica');
 assert.ok(componente.includes('onClick={() => scegliRisultatoRicerca(indicePasto, a.nome)}'), 'solo risultato ricerca seleziona grammi MANUALE');
-assert.ok(componente.includes('onClick={() => setPopupPiuIndice(indicePasto)}'), 'tasto + apre nuovo pop-up ricerca');
+assert.ok(componente.includes('onClick={() => apriPopupPiu(indicePasto)}'), 'tasto + apre nuovo pop-up ricerca');
 assert.ok(!componente.includes('MenuSelezione'), 'vecchio elenco lungo + eliminato');
 assert.equal((componente.match(/usaAlimentoEsterno\(indicePasto, alimento, salva\)/g) || []).length, 2, 'web/barcode percorso invariato');
 assert.ok(componente.includes('onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, pulisciNumeroNonNegativo(e.target.value))}'), 'grammi inline mentre si digita');

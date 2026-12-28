@@ -35,10 +35,11 @@ assert.equal(grammiInModifica(pastoCon('0')), false, 'zero digitato conferma 0 g
 assert.equal(grammiInModifica(pastoCon('123,5')), false);
 assert.equal(grammiInModifica([{ nome: 'CENA', alimenti: [] }]), false);
 assert.equal(grammiInModifica([]), false);
-// Il blocco sta nel timer, sui pasti correnti allo scadere.
-assert.ok(generatore.includes('if (grammiInModifica(pastiCorrenti)) return;'), 'ricalcolo bloccato con grammi vuoti');
+// Il blocco sta nella generazione unica (giornata vera e bozza
+// pop-up), sui pasti correnti allo scadere del timer.
+assert.ok(generatore.includes('if (grammiInModifica(pastiInput)) return null;'), 'ricalcolo bloccato con grammi vuoti');
 assert.ok(
-  generatore.indexOf('if (grammiInModifica(pastiCorrenti)) return;')
+  generatore.indexOf('if (grammiInModifica(pastiInput)) return null;')
     < generatore.indexOf('const generati = generaGiornata(perPasto, targetRef.current);'),
   'blocco prima della generazione: nessun 0 g confermato',
 );
@@ -88,13 +89,14 @@ assert.ok(!generatore.includes('eliminaAlimento(indicePasto'), 'niente indice pe
 assert.ok(!generatore.includes('commutaFissaggio(indicePasto'), 'niente indice per FIX');
 assert.ok(generatore.includes('applicaAdAlimento(pastiPrima, nomePasto, idAlimento, trasforma)'));
 assert.ok(generatore.includes('diarioRef.current[data]'), 'azione sulla data catturata, diario corrente');
-// Striscia Elimina cliccabile solo aperta.
-assert.ok(swipe.includes("pointerEvents: aperto ? 'auto' : 'none'"), 'striscia non cliccabile chiusa/parziale');
-assert.ok(swipe.includes('onClick={() => { if (aperto) elimina(gesto.current?.larghezza); }}'));
-assert.ok(swipe.includes('tabIndex={aperto ? 0 : -1}'), 'tastiera solo aperta');
-// Swipe completo e destra invariati.
-assert.ok(swipe.includes('if (scostamento <= -sogliaEliminazione) { elimina(g.larghezza); return; }'));
-assert.ok(swipe.includes('if (onDestra && scostamento >= sogliaDestra)'));
+// Striscia Elimina cliccabile solo aperta (stato esplicito,
+// pillola sopra primo piano area piena, pointerup robusto).
+assert.ok(swipe.includes("pointerEvents: pillolaAttiva ? 'auto' : 'none'"), 'striscia non cliccabile chiusa/parziale');
+assert.ok(swipe.includes('apertoRef.current && !eliminandoRef.current'), 'tap Elimina solo aperta, anti-doppio');
+assert.ok(swipe.includes('tabIndex={pillolaAttiva ? 0 : -1}'), 'tastiera solo aperta');
+// Swipe completo e destra invariati (decisione pura testata).
+assert.ok(swipe.includes('decisioneFineSwipe({ finale, larghezza: g.larghezza, conDestra: !!onDestra })'));
+assert.ok(swipe.includes("if (decisione === 'elimina')") && swipe.includes("if (decisione === 'destra')"));
 
 // --- 1) Avviso target: reset MANUALE unico lo azzera (cambio
 // giorno compreso), blocco AUTOMATICO lo imposta dopo il reset,

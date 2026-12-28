@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import CampoRicerca from './CampoRicerca';
+import CercaSulWeb from './CercaSulWeb';
+import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import TastoX from './TastoX';
 import {
   BORDO,
@@ -14,7 +16,7 @@ import {
 } from './alimentazione-ui';
 import { cercaAlimenti, selezionaGrammatura } from '../lib/alimenti';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
-import { calcolaTotaliAlimenti } from '../lib/giornate-salvate';
+import { calcolaTotaliAlimenti, idStabileAlimento } from '../lib/giornate-salvate';
 import { formattaIntero, pulisciNumeroNonNegativo, testoCampoNumero, testoValoriAlimento } from '../lib/numeri-non-negativi';
 
 function nomePastoTitolo(nome) {
@@ -26,29 +28,35 @@ function testoValori(valori) {
   return `K${formattaIntero(valori.kcal)}  C${formattaIntero(valori.c)}  P${formattaIntero(valori.p)}  G${formattaIntero(valori.g)}`;
 }
 
-// Pop-up unico del tasto + (Vincenzo 2026-12-28), entrambe le
-// modalità: ricerca con suggerimenti mentre si scrive e lista
-// degli alimenti già nel pasto, entrambe a scorrimento interno
-// indipendente; pop-up fermo, ricerca e Fatto sempre visibili
-// anche con tastiera aperta. MANUALE: alimento scelto ->
+// Pop-up unico del tasto + (Vincenzo 2026-12-28), compatto:
+// altezza sul contenuto, nessuno spazio vuoto, Fatto - Chiudi
+// 46px fissi subito sotto la lista in ogni stato. Ricerca come
+// la barra normale: suggerimenti mentre si scrive, Cerca sul web
+// e icona codice a barre identiche. MANUALE: alimento scelto ->
 // grammatura selezionata + OK -> entra in lista e il pop-up
-// resta aperto pronto per il prossimo. AUTOMATICO: alimento
-// scelto entra subito e la grammatura la decide il Generatore,
-// pop-up resta aperto. La barra di ricerca nel pasto resta
-// com'era (inserimento diretto), questo sostituisce solo il
-// vecchio elenco lungo del +.
+// resta aperto. AUTOMATICO: alimento scelto entra subito con
+// grammatura automatica, pop-up resta aperto. Ogni alimento in
+// lista ha FIX/sblocca ed elimina toccabili senza chiudere.
+// Sessione in bozza (gestita da GeneratoreUnico): X in alto
+// annulla tutte le modifiche, Fatto - Chiudi conferma e salva.
 export default function PopupAggiungiAlimento({
   nomePasto,
   modalita,
   tuttiAlimenti,
   alimentiPasto,
   onAggiungi,
-  onChiudi,
+  onElimina,
+  onCommutaFix,
+  onUsaEsterno,
+  onAnnulla,
+  onConferma,
 }) {
   useBloccoScrollPopupCentrale(true);
   const [ricerca, setRicerca] = useState('');
   const [selezionato, setSelezionato] = useState(null);
   const [grammi, setGrammi] = useState('100');
+  const [codiceAperto, setCodiceAperto] = useState(false);
+  const [confermaEliminaId, setConfermaEliminaId] = useState(null);
   const ricercaRef = useRef(null);
   const aggiuntiRef = useRef(null);
   const manuale = modalita === 'manuale';
@@ -102,13 +110,31 @@ export default function PopupAggiungiAlimento({
     focalizzaRicerca();
   };
 
+  // Web/barcode: stesso flusso della ricerca. MANUALE va alla
+  // grammatura + OK, AUTOMATICO entra subito in lista. Ritorna
+  // stringa errore per il pannello di conferma, '' se riuscito.
+  const usaEsterno = (alimento, salva) => {
+    const esito = onUsaEsterno(alimento, salva);
+    if (typeof esito === 'string') return esito;
+    setCodiceAperto(false);
+    setRicerca('');
+    if (manuale) {
+      setSelezionato(esito);
+      setGrammi('100');
+    } else {
+      onAggiungi(esito, 100);
+      focalizzaRicerca();
+    }
+    return '';
+  };
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       data-popup-centrale="1"
       aria-label={`Aggiungi a ${titoloPasto}`}
-      onKeyDown={(e) => { if (e.key === 'Escape') onChiudi(); }}
+      onKeyDown={(e) => { if (e.key === 'Escape') onAnnulla(); }}
       style={{
         position: 'fixed',
         inset: 0,
@@ -130,7 +156,7 @@ export default function PopupAggiungiAlimento({
           padding: '14px 14px 12px',
           maxWidth: 390,
           width: '100%',
-          height: 'min(680px, calc(100dvh - env(safe-area-inset-top) - 24px))',
+          height: 'auto',
           maxHeight: 'calc(100dvh - env(safe-area-inset-top) - 24px)',
           boxSizing: 'border-box',
           boxShadow: '0 12px 32px rgba(0,0,0,.32)',
@@ -146,115 +172,129 @@ export default function PopupAggiungiAlimento({
           </div>
           <TastoX
             variante="chiusura"
-            aria-label="Chiudi aggiungi alimento"
-            onClick={onChiudi}
+            aria-label="Annulla aggiungi alimento"
+            onClick={onAnnulla}
             style={{ position: 'absolute', right: 0, top: 0, padding: 2 }}
           />
         </div>
 
         <div ref={ricercaRef} style={{ display: 'flex', flexShrink: 0 }}>
           <CampoRicerca
+            conCodiceABarre
             placeholder="Cerca alimento…"
             valore={ricerca}
             onCambia={(testo) => { setRicerca(testo); setSelezionato(null); }}
             ariaLabel={`Cerca alimento da aggiungere a ${titoloPasto}`}
-          />
+          >
+            <IconaCodiceABarre
+              label={`Codice a barre ${titoloPasto}`}
+              ariaExpanded={codiceAperto}
+              onClick={() => { setCodiceAperto(!codiceAperto); setSelezionato(null); }}
+            />
+          </CampoRicerca>
         </div>
 
-        {selezionato ? (
-          <div style={{ flexShrink: 0, marginTop: 8, background: '#fff', border: `1px solid ${BORDO}`, borderRadius: 8, padding: '8px 9px', boxSizing: 'border-box' }}>
-            <strong style={{ display: 'block', fontSize: 13, color: '#000', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {selezionato.nome}
-            </strong>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 7 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                <CampoGrammi
-                  data-grammi-popup-piu="1"
-                  altezza={31}
-                  value={grammi}
-                  onFocus={selezionaGrammatura}
-                  onClick={selezionaGrammatura}
-                  onChange={(e) => setGrammi(pulisciNumeroNonNegativo(e.target.value))}
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); confermaManuale(); } }}
-                  inputMode="decimal"
-                  aria-label={`Grammi ${selezionato.nome}`}
-                  style={{ width: 58, flex: '0 0 58px', fontSize: 13 }}
-                />
-                <span style={{ fontSize: 11, color: '#000' }}>g</span>
-              </span>
-              <span style={{ flex: 1, minWidth: 0, fontSize: 10.5, color: '#000', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {valoriSelezionato}
-              </span>
-              <button
-                type="button"
-                onClick={confermaManuale}
-                disabled={!grammiValidi}
-                style={{
-                  height: 31,
-                  minWidth: 58,
-                  borderRadius: 'var(--radius-tasto)',
-                  border: '1px solid #fff',
-                  background: GRADIENTE_BORDEAUX,
-                  color: '#fff',
-                  fontSize: 13,
-                  fontWeight: 800,
-                  cursor: grammiValidi ? 'pointer' : 'default',
-                  opacity: grammiValidi ? 1 : 0.45,
-                  padding: '2px 12px',
-                  boxSizing: 'border-box',
-                }}
-              >
-                OK
-              </button>
+        <div
+          data-lista-suggerimenti-popup="1"
+          style={{
+            flex: '0 1 auto',
+            minHeight: 0,
+            maxHeight: 300,
+            overflowY: 'auto',
+            overscrollBehavior: 'contain',
+            WebkitOverflowScrolling: 'touch',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 4,
+            marginTop: 8,
+            paddingRight: 2,
+            boxSizing: 'border-box',
+          }}
+        >
+          {selezionato ? (
+            <div style={{ flexShrink: 0, background: '#fff', border: `1px solid ${BORDO}`, borderRadius: 8, padding: '8px 9px', boxSizing: 'border-box' }}>
+              <strong style={{ display: 'block', fontSize: 13, color: '#000', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {selezionato.nome}
+              </strong>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 7 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                  <CampoGrammi
+                    data-grammi-popup-piu="1"
+                    altezza={31}
+                    value={grammi}
+                    onFocus={selezionaGrammatura}
+                    onClick={selezionaGrammatura}
+                    onChange={(e) => setGrammi(pulisciNumeroNonNegativo(e.target.value))}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); confermaManuale(); } }}
+                    inputMode="decimal"
+                    aria-label={`Grammi ${selezionato.nome}`}
+                    style={{ width: 58, flex: '0 0 58px', fontSize: 13 }}
+                  />
+                  <span style={{ fontSize: 11, color: '#000' }}>g</span>
+                </span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 10.5, color: '#000', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {valoriSelezionato}
+                </span>
+                <button
+                  type="button"
+                  onClick={confermaManuale}
+                  disabled={!grammiValidi}
+                  style={{
+                    height: 31,
+                    minWidth: 58,
+                    borderRadius: 'var(--radius-tasto)',
+                    border: '1px solid #fff',
+                    background: GRADIENTE_BORDEAUX,
+                    color: '#fff',
+                    fontSize: 13,
+                    fontWeight: 800,
+                    cursor: grammiValidi ? 'pointer' : 'default',
+                    opacity: grammiValidi ? 1 : 0.45,
+                    padding: '2px 12px',
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  OK
+                </button>
+              </div>
             </div>
-          </div>
-        ) : (
-          <div
-            data-lista-suggerimenti-popup="1"
-            style={{
-              flex: '1 1 auto',
-              minHeight: 64,
-              overflowY: 'auto',
-              overscrollBehavior: 'contain',
-              WebkitOverflowScrolling: 'touch',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 4,
-              marginTop: 8,
-              paddingRight: 2,
-              boxSizing: 'border-box',
-            }}
-          >
-            {ricerca.trim() ? suggerimenti.map(({ alimento: a, motivo }) => (
-              <SuggerimentoAlimento
-                key={a.nome}
-                nome={a.nome}
-                motivo={motivo}
-                valori={testoValoriAlimento(a)}
-                onClick={() => scegli(a)}
-              />
-            )) : (
-              <div style={{ fontSize: 12, color: '#555', textAlign: 'center', padding: '14px 8px' }}>
-                Scrivi il nome dell’alimento: i suggerimenti compaiono mentre scrivi.
-              </div>
-            )}
-            {ricerca.trim() && !suggerimenti.length && (
-              <div style={{ fontSize: 12, color: '#555', textAlign: 'center', padding: '14px 8px' }}>
-                Nessun alimento trovato.
-              </div>
-            )}
-          </div>
-        )}
+          ) : codiceAperto ? (
+            <CodiceABarre aperto={codiceAperto} setAperto={setCodiceAperto} onUsa={usaEsterno} />
+          ) : (
+            <>
+              {ricerca.trim() ? suggerimenti.map(({ alimento: a, motivo }) => (
+                <SuggerimentoAlimento
+                  key={a.nome}
+                  nome={a.nome}
+                  motivo={motivo}
+                  valori={testoValoriAlimento(a)}
+                  onClick={() => scegli(a)}
+                />
+              )) : (
+                <div style={{ fontSize: 12, color: '#555', textAlign: 'center', padding: '6px 8px 2px' }}>
+                  Scrivi il nome dell’alimento: i suggerimenti compaiono mentre scrivi.
+                </div>
+              )}
+              {ricerca.trim() && !suggerimenti.length && (
+                <div style={{ fontSize: 12, color: '#555', textAlign: 'center', padding: '6px 8px 2px' }}>
+                  Nessun alimento trovato.
+                </div>
+              )}
+              {ricerca.trim() && <CercaSulWeb ricerca={ricerca.trim()} onUsa={usaEsterno} />}
+            </>
+          )}
+        </div>
 
-        <div style={{ flexShrink: 0, marginTop: 10 }}>
-          <strong style={{ display: 'block', fontSize: 12.5, color: BORDEAUX, marginBottom: 5 }}>
+        <div style={{ flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', marginTop: 10 }}>
+          <strong style={{ display: 'block', fontSize: 12.5, color: BORDEAUX, marginBottom: 5, flexShrink: 0 }}>
             Aggiunti a {titoloPasto}
           </strong>
           <div
             ref={aggiuntiRef}
             data-lista-aggiunti-popup="1"
             style={{
-              maxHeight: 132,
+              minHeight: 0,
+              maxHeight: 176,
               overflowY: 'auto',
               overscrollBehavior: 'contain',
               WebkitOverflowScrolling: 'touch',
@@ -265,36 +305,96 @@ export default function PopupAggiungiAlimento({
               boxSizing: 'border-box',
             }}
           >
-            {alimentiPasto.length ? alimentiPasto.map((alimento, i) => (
-              <div
-                key={alimento.id || `${alimento.nome}-${i}`}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  fontSize: 13,
-                  lineHeight: 1.15,
-                  padding: '4px 6px',
-                  ...stileFondoAlimento,
-                  color: '#000',
-                  border: `1px solid ${alimento.fissato ? BORDEAUX : 'transparent'}`,
-                  borderRadius: 6,
-                  boxSizing: 'border-box',
-                  flexShrink: 0,
-                }}
-              >
-                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 700 }}>
-                  {alimento.nome}
-                </span>
-                <span style={{ fontSize: 9, color: alimento.fissato ? BORDEAUX : '#000', whiteSpace: 'nowrap', flexShrink: 0 }}>
-                  {testoValori(calcolaTotaliAlimenti([alimento]))}
-                </span>
-                <span style={{ fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap', flexShrink: 0 }}>
-                  {testoCampoNumero(alimento.grammi)} g
-                </span>
-              </div>
-            )) : (
-              <div style={{ fontSize: 12, color: '#555', padding: '6px 2px' }}>Nessun alimento in questo pasto.</div>
+            {alimentiPasto.length ? alimentiPasto.map((alimento, i) => {
+              const idAlimento = alimento.id || idStabileAlimento(alimento);
+              const confermaElimina = confermaEliminaId === idAlimento;
+              return (
+                <div
+                  key={idAlimento || `${alimento.nome}-${i}`}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    fontSize: 13,
+                    lineHeight: 1.15,
+                    padding: '4px 6px',
+                    ...stileFondoAlimento,
+                    color: '#000',
+                    border: `1px solid ${alimento.fissato ? BORDEAUX : 'transparent'}`,
+                    borderRadius: 6,
+                    boxSizing: 'border-box',
+                    flexShrink: 0,
+                  }}
+                >
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 700 }}>
+                      {alimento.nome}
+                    </span>
+                    {alimento.fissato && (
+                      <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: BORDEAUX }}>FIX · fissato a mano</span>
+                    )}
+                  </span>
+                  <span style={{ fontSize: 9, color: alimento.fissato ? BORDEAUX : '#000', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                    {testoValori(calcolaTotaliAlimenti([alimento]))}
+                  </span>
+                  <span style={{ fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap', flexShrink: 0 }}>
+                    {testoCampoNumero(alimento.grammi)} g
+                  </span>
+                  {confermaElimina ? (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={`Elimina ${alimento.nome}`}
+                        onClick={() => { setConfermaEliminaId(null); onElimina(idAlimento); }}
+                        style={{
+                          height: 26, flexShrink: 0, borderRadius: 'var(--radius-tasto)',
+                          border: '1px solid #fff', background: GRADIENTE_BORDEAUX, color: '#fff',
+                          fontSize: 11, fontWeight: 800, cursor: 'pointer', padding: '0 9px', boxSizing: 'border-box',
+                        }}
+                      >
+                        Elimina
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Annulla eliminazione ${alimento.nome}`}
+                        onClick={() => setConfermaEliminaId(null)}
+                        style={{
+                          height: 26, flexShrink: 0, borderRadius: 'var(--radius-tasto)',
+                          border: `1px solid ${BORDEAUX}`, background: '#fff', color: '#000',
+                          fontSize: 11, fontWeight: 800, cursor: 'pointer', padding: '0 9px', boxSizing: 'border-box',
+                        }}
+                      >
+                        Annulla
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={alimento.fissato ? `Sblocca FIX ${alimento.nome}` : `Fissa FIX ${alimento.nome}`}
+                        aria-pressed={!!alimento.fissato}
+                        onClick={() => onCommutaFix(idAlimento)}
+                        style={{
+                          height: 26, flexShrink: 0, borderRadius: 'var(--radius-tasto)',
+                          border: `1px solid ${alimento.fissato ? '#fff' : BORDO}`,
+                          background: alimento.fissato ? GRADIENTE_BORDEAUX : '#fff',
+                          color: alimento.fissato ? '#fff' : '#000',
+                          fontSize: 11, fontWeight: 800, cursor: 'pointer', padding: '0 9px', boxSizing: 'border-box',
+                        }}
+                      >
+                        FIX
+                      </button>
+                      <TastoX
+                        aria-label={`Elimina ${alimento.nome}`}
+                        onClick={() => setConfermaEliminaId(idAlimento)}
+                        style={{ flexShrink: 0, padding: 2 }}
+                      />
+                    </>
+                  )}
+                </div>
+              );
+            }) : (
+              <div style={{ fontSize: 12, color: '#555', padding: '2px' }}>Nessun alimento in questo pasto.</div>
             )}
           </div>
         </div>
@@ -302,8 +402,17 @@ export default function PopupAggiungiAlimento({
         <button
           type="button"
           className="popup-centrale-annulla"
-          onClick={onChiudi}
-          style={{ width: '100%', marginTop: 12, flexShrink: 0 }}
+          onClick={onConferma}
+          style={{
+            width: '100%',
+            height: 46,
+            minHeight: 46,
+            maxHeight: 46,
+            flex: '0 0 46px',
+            marginTop: 10,
+            padding: '0 8px',
+            boxSizing: 'border-box',
+          }}
         >
           Fatto · Chiudi
         </button>

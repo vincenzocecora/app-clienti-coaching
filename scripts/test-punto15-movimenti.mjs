@@ -67,7 +67,7 @@ assert.ok(calcolatrice.includes('ritardoMs: MOVIMENTO_RITORNO_MS,'), 'timer stri
 const swipe = leggi('components/SwipeElimina.js');
 for (const regola of [
   "'opacity var(--movimento-ritorno) ease'",
-  "'width var(--movimento-ritorno) ease'",
+  "'width var(--movimento-ritorno) ease, opacity var(--movimento-ritorno) ease'",
   "'transform var(--movimento-ritorno) ease, opacity var(--movimento-ritorno) ease'",
 ]) {
   assert.ok(swipe.includes(regola), `swipe alimenti: ${regola}`);

@@ -245,8 +245,13 @@ export default function TransizionePagina() {
       // sotto (il touchstart fermato ha impedito il click nativo).
       if (inizio && (inizio.suStriscia || inizio.bloccoNativo) && inizio.deciso !== 'rotella') {
         const t = e.changedTouches && e.changedTouches[0];
-        if (t && Math.hypot(t.clientX - inizio.x, t.clientY - inizio.y) < 10 && Date.now() - inizio.tempo < 500) {
-          const sotto = inizio.reale.closest && inizio.reale.closest('button, a[href], input, textarea, [role="button"]');
+        const sotto = inizio.reale.closest && inizio.reale.closest('button, a[href], input, textarea, [role="button"]');
+        // Pillola Elimina swipe alimento sul bordo destro: tap
+        // inoltrato anche se lento o con lieve rotolamento dito,
+        // altrimenti il tocco si perdeva sulla striscia invisibile.
+        const eliminaSwipe = !!(sotto && sotto.getAttribute && (sotto.getAttribute('aria-label') || '').startsWith('Elimina '));
+        if (t && Math.hypot(t.clientX - inizio.x, t.clientY - inizio.y) < (eliminaSwipe ? 16 : 10)
+          && (eliminaSwipe || Date.now() - inizio.tempo < 500)) {
           if (sotto) { if (sotto.matches('input, textarea')) sotto.focus(); else sotto.click(); }
         }
       }
