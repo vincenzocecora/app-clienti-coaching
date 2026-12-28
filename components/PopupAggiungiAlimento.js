@@ -44,8 +44,12 @@ function testoValori(valori) {
 // nella ricerca, e per tutta la grammatura MANUALE, la lista
 // Aggiunti scompare; quando l'alimento e inserito ricompare
 // tutto aggiornato. Stessa regola AUTOMATICO, web e codice a
-// barre. Ogni alimento in lista ha FIX/sblocca ed elimina
-// toccabili senza chiudere.
+// barre. Ricerca iniziale e ritorno dopo inserimento a
+// selezione neutra: nessun focus/caret/anello intorno alla
+// barra e tastiera chiusa, cosi il primo click reale la
+// attiva subito al centro con tastiera pronta (niente
+// autofocus che consuma il tocco su iPhone). Ogni alimento
+// in lista ha FIX/sblocca ed elimina toccabili senza chiudere.
 // Sessione in bozza (gestita da GeneratoreUnico): X in alto
 // annulla tutte le modifiche, Fatto - Chiudi conferma e salva.
 export default function PopupAggiungiAlimento({
@@ -65,9 +69,9 @@ export default function PopupAggiungiAlimento({
   const [selezionato, setSelezionato] = useState(null);
   const [grammi, setGrammi] = useState('100');
   const [codiceAperto, setCodiceAperto] = useState(false);
-  // Fase ricerca attiva dal tocco/scrittura dell'utente nella
-  // barra (non dal focus automatico all'apertura o dopo un
-  // inserimento: in quegli stati la lista Aggiunti si vede).
+  // Fase ricerca attiva solo dal primo click/scrittura reale
+  // nella barra. Apertura e ritorno dopo inserimento sono
+  // neutri: nessun focus automatico, Aggiunti visibili.
   const [ricercaAttiva, setRicercaAttiva] = useState(false);
   const [confermaEliminaId, setConfermaEliminaId] = useState(null);
   const sfondoRef = useRef(null);
@@ -82,50 +86,48 @@ export default function PopupAggiungiAlimento({
   const mostraAggiunti = !ricercaAttiva && !ricerca.trim() && !selezionato && !codiceAperto;
 
   // Posizione unica nell'area utile sotto TOTALE GIORNATA:
-  // lo sfondo occupa la viewport visiva (altezza e offsetTop
-  // assoluti, ricalcolati uguali a ogni evento, nessuna
-  // correzione accumulata: a tastiera aperta il fondo e il
-  // bordo superiore della tastiera) e il padding superiore e
-  // il bordo inferiore reale di TOTALE + 8px, cosi il riquadro
-  // centrato con alignItems center non copre mai TOTALE e
-  // resta tra TOTALE e tastiera. TOTALE resta sopra il velo
-  // (zIndex in GeneratoreUnico solo a pop-up aperto).
+  // velo a tutta altezza layout (mai striscia trasparente con
+  // SALVA fantasma sotto accessoria/tastiera), riquadro
+  // centrato con alignItems center tra fondo reale di TOTALE
+  // + 8px e bordo tastiera. Offset viewport visiva contato
+  // una sola volta nel padding superiore, altezza tastiera
+  // ricavata dalla parte layout coperta in basso; aggiornamenti
+  // coalesciati in un solo requestAnimationFrame, nessun
+  // ricalcolo su focus e nessuna correzione accumulata.
+  // TOTALE resta sopra il velo (zIndex in GeneratoreUnico
+  // solo a pop-up aperto).
   useLayoutEffect(() => {
     const sfondo = sfondoRef.current;
     if (!sfondo) return undefined;
     const viewportVisiva = window.visualViewport;
+    let raf = 0;
     const posiziona = () => {
+      raf = 0;
       const totale = document.querySelector('.totale-giornata-fisso');
       const fondoTotale = totale ? totale.getBoundingClientRect().bottom : 0;
       const altezzaVisiva = viewportVisiva?.height || window.innerHeight;
       const spostamento = viewportVisiva?.offsetTop || 0;
-      sfondo.style.height = `${altezzaVisiva}px`;
-      sfondo.style.transform = spostamento ? `translate3d(0, ${spostamento}px, 0)` : '';
-      sfondo.style.paddingTop = `${Math.max(0, fondoTotale + 8)}px`;
-      // A tastiera aperta il fondo area e la tastiera stessa:
-      // solo 12px di riserva, la safe-area inferiore e coperta.
-      sfondo.style.paddingBottom = window.innerHeight - altezzaVisiva > 120
-        ? '12px'
+      const copertaBasso = Math.max(0, window.innerHeight - spostamento - altezzaVisiva);
+      sfondo.style.paddingTop = `${Math.max(0, fondoTotale + spostamento + 8)}px`;
+      sfondo.style.paddingBottom = copertaBasso > 120
+        ? `${copertaBasso + 12}px`
         : 'calc(12px + env(safe-area-inset-bottom))';
     };
+    const programma = () => { if (!raf) raf = requestAnimationFrame(posiziona); };
     posiziona();
-    const raf = requestAnimationFrame(posiziona);
-    viewportVisiva?.addEventListener('resize', posiziona, { passive: true });
-    viewportVisiva?.addEventListener('scroll', posiziona, { passive: true });
-    window.addEventListener('resize', posiziona, { passive: true });
-    window.addEventListener('orientationchange', posiziona, { passive: true });
-    window.addEventListener('pageshow', posiziona, { passive: true });
-    document.addEventListener('focusin', posiziona, { passive: true });
-    document.addEventListener('focusout', posiziona, { passive: true });
+    programma();
+    viewportVisiva?.addEventListener('resize', programma, { passive: true });
+    viewportVisiva?.addEventListener('scroll', programma, { passive: true });
+    window.addEventListener('resize', programma, { passive: true });
+    window.addEventListener('orientationchange', programma, { passive: true });
+    window.addEventListener('pageshow', programma, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
-      viewportVisiva?.removeEventListener('resize', posiziona);
-      viewportVisiva?.removeEventListener('scroll', posiziona);
-      window.removeEventListener('resize', posiziona);
-      window.removeEventListener('orientationchange', posiziona);
-      window.removeEventListener('pageshow', posiziona);
-      document.removeEventListener('focusin', posiziona);
-      document.removeEventListener('focusout', posiziona);
+      viewportVisiva?.removeEventListener('resize', programma);
+      viewportVisiva?.removeEventListener('scroll', programma);
+      window.removeEventListener('resize', programma);
+      window.removeEventListener('orientationchange', programma);
+      window.removeEventListener('pageshow', programma);
     };
   }, []);
 
@@ -139,11 +141,24 @@ export default function PopupAggiungiAlimento({
     ? testoValori(calcolaTotaliAlimenti([{ ...selezionato, grammi: numeroGrammi }]))
     : '';
 
-  const focalizzaRicerca = () => {
-    requestAnimationFrame(() => ricercaRef.current?.querySelector('input')?.focus());
+  // Ritorno unico alla schermata iniziale neutra: blur
+  // dell'elemento attivo (ricerca o grammi) chiude tastiera e
+  // toglie caret/selezione, ricerca vuota, Aggiunti visibili.
+  // Mai rifocalizzare: il prossimo primo click reale deve
+  // aprire subito tastiera e centrare il pop-up.
+  const ritornaInizialeNeutro = () => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    setRicerca('');
+    setRicercaAttiva(false);
+    setSelezionato(null);
+    setGrammi('100');
   };
 
-  useEffect(() => { focalizzaRicerca(); }, []);
+  // Apertura neutra anche se fuori dal pop-up era aperta la
+  // tastiera della barra pasto: nessun focus ereditato.
+  useEffect(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  }, []);
   useEffect(() => {
     if (!selezionato) return;
     const campo = document.querySelector('[data-grammi-popup-piu="1"]');
@@ -160,9 +175,7 @@ export default function PopupAggiungiAlimento({
   const scegli = (alimento) => {
     if (!manuale) {
       onAggiungi(alimento, 100);
-      setRicerca('');
-      setRicercaAttiva(false);
-      focalizzaRicerca();
+      ritornaInizialeNeutro();
       return;
     }
     setSelezionato(alimento);
@@ -172,11 +185,7 @@ export default function PopupAggiungiAlimento({
   const confermaManuale = () => {
     if (!selezionato || !grammiValidi) return;
     onAggiungi(selezionato, numeroGrammi);
-    setSelezionato(null);
-    setGrammi('100');
-    setRicerca('');
-    setRicercaAttiva(false);
-    focalizzaRicerca();
+    ritornaInizialeNeutro();
   };
 
   // Web/barcode: stesso flusso della ricerca. MANUALE va alla
@@ -186,14 +195,14 @@ export default function PopupAggiungiAlimento({
     const esito = onUsaEsterno(alimento, salva);
     if (typeof esito === 'string') return esito;
     setCodiceAperto(false);
-    setRicerca('');
-    setRicercaAttiva(false);
     if (manuale) {
+      setRicerca('');
+      setRicercaAttiva(false);
       setSelezionato(esito);
       setGrammi(esito.classeDose === 'DOSE_FIX' && Number(esito.doseGrammi) > 0 ? String(esito.doseGrammi) : '100');
     } else {
       onAggiungi(esito, 100);
-      focalizzaRicerca();
+      ritornaInizialeNeutro();
     }
     return '';
   };
@@ -211,7 +220,8 @@ export default function PopupAggiungiAlimento({
         top: 0,
         left: 0,
         right: 0,
-        height: '100dvh',
+        bottom: 0,
+        height: 'auto',
         zIndex: 300,
         background: 'rgba(0,0,0,.45)',
         display: 'flex',
@@ -256,13 +266,17 @@ export default function PopupAggiungiAlimento({
           ref={ricercaRef}
           style={{ display: 'flex', flexShrink: 0 }}
           onPointerDownCapture={(e) => {
-            // Tocco utente sul campo: focus ricerca, Aggiunti via.
-            // Tocco sulla x svuota: ricerca annullata, Aggiunti
-            // ricompaiono appena il testo si svuota. Icona barcode
-            // esclusa: la governa codiceAperto, chiudendo lo
-            // scanner la lista ricompare.
+            // Primo click reale sul campo neutro: Aggiunti via
+            // subito, focus nativo dello stesso gesto apre la
+            // tastiera e il pop-up si centra sopra di lei.
+            // x svuota: annulla ricerca e torna neutro tastiera
+            // chiusa. Icona barcode esclusa: la governa
+            // codiceAperto, chiudendo lo scanner lista neutra.
             if (e.target.closest('input')) setRicercaAttiva(true);
-            else if (e.target.closest('button')?.getAttribute('aria-label') === 'Svuota ricerca') setRicercaAttiva(false);
+            else if (e.target.closest('button')?.getAttribute('aria-label') === 'Svuota ricerca') {
+              ricercaRef.current?.querySelector('input')?.blur();
+              setRicercaAttiva(false);
+            }
           }}
           onBlurCapture={(e) => {
             if (e.target.closest('input') && !ricerca.trim()) setRicercaAttiva(false);
@@ -283,7 +297,8 @@ export default function PopupAggiungiAlimento({
               label={`Codice a barre ${titoloPasto}`}
               ariaExpanded={codiceAperto}
               onClick={() => {
-                if (codiceAperto) setRicercaAttiva(false);
+                if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+                if (codiceAperto) { setRicerca(''); setRicercaAttiva(false); }
                 setCodiceAperto(!codiceAperto);
                 setSelezionato(null);
               }}
@@ -359,7 +374,7 @@ export default function PopupAggiungiAlimento({
               aperto={codiceAperto}
               setAperto={(aperto) => {
                 setCodiceAperto(aperto);
-                if (!aperto) setRicercaAttiva(false);
+                if (!aperto) ritornaInizialeNeutro();
               }}
               onUsa={usaEsterno}
             />
