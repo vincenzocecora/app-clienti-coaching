@@ -55,13 +55,14 @@ assert.ok(popup.includes("alignItems: 'center'"), 'riquadro centrato verticalmen
 assert.ok(!popup.includes("alignItems: 'flex-start'"), 'vecchia posizione in alto eliminata, nessun duplicato');
 assert.ok(popup.includes("maxHeight: '100%'"), 'altezza contenuto con tetto all area utile sotto TOTALE');
 assert.ok(!popup.includes("maxHeight: 'calc(100dvh - env(safe-area-inset-top) - 24px)'"), 'vecchio tetto tutta schermata eliminato');
-assert.ok(popup.includes("document.querySelector('.totale-giornata-fisso')") && popup.includes('totale.getBoundingClientRect().bottom') && popup.includes('fondoTotale + 8'), 'bordo superiore almeno 8px sotto il bordo inferiore reale di TOTALE');
+assert.ok(popup.includes("document.querySelector('.totale-giornata-fisso')") && popup.includes('totale.getBoundingClientRect().bottom') && popup.includes('fondoTotale + spostamento + 8'), 'bordo superiore almeno 8px sotto il bordo inferiore reale di TOTALE');
 assert.ok(popup.includes('sfondo.style.paddingTop'), 'area utile inizia sotto TOTALE, regola unica');
-assert.ok(popup.includes('viewportVisiva?.height') && popup.includes('viewportVisiva?.offsetTop'), 'sfondo sulla viewport visiva: tastiera aperta tra TOTALE e tastiera');
-assert.ok(popup.includes("sfondo.style.height = `${altezzaVisiva}px`"), 'fondo area utile al bordo tastiera');
-assert.ok(popup.includes("translate3d(0, ${spostamento}px, 0)"), 'compensazione offsetTop assoluta, nessuna accumulazione');
-assert.ok(popup.includes("viewportVisiva?.addEventListener('resize', posiziona") && popup.includes("viewportVisiva?.addEventListener('scroll', posiziona"), 'riposizionamento a tastiera che si apre/chiude/scorre');
-assert.ok(popup.includes('window.innerHeight - altezzaVisiva > 120') && popup.includes("sfondo.style.paddingBottom"), 'tastiera aperta: riserva fondo solo 12px sopra la tastiera');
+assert.ok(popup.includes('viewportVisiva?.height') && popup.includes('viewportVisiva?.offsetTop'), 'geometria viewport visiva: tastiera aperta tra TOTALE e tastiera');
+assert.ok(popup.includes('bottom: 0') && popup.includes("height: 'auto'"), 'velo tutta altezza layout, niente SALVA fantasma');
+assert.ok(popup.includes('fondoTotale + spostamento + 8') && !popup.includes('translate3d'), 'offset viewport contato una sola volta, nessuna accumulazione');
+assert.ok(popup.includes("viewportVisiva?.addEventListener('resize', programma") && popup.includes("viewportVisiva?.addEventListener('scroll', programma") && popup.includes('requestAnimationFrame(posiziona)'), 'riposizionamento coalesciato a tastiera che si apre/chiude/scorre');
+assert.ok(!popup.includes("addEventListener('focus"), 'nessun ricalcolo su focus: niente salti/ghost');
+assert.ok(popup.includes('window.innerHeight - spostamento - altezzaVisiva') && popup.includes('copertaBasso + 12'), 'tastiera aperta: area utile finisce 12px sopra tastiera/accessoria');
 assert.ok(generatore.includes('sessionePopup ? { zIndex: 301 } : undefined'), 'TOTALE sopra il velo solo a pop-up + aperto');
 assert.ok(generatore.includes("pointerEvents: sessionePopup ? 'none' : 'auto'"), 'REPORT non cliccabile durante la sessione pop-up');
 assert.ok(popup.includes('useBloccoScrollPopupCentrale(true)'), 'scroll pagina bloccato');
@@ -93,3 +94,10 @@ assert.ok((popup.match(/setRicercaAttiva\(false\);/g) || []).length >= 5, 'inser
 assert.ok(popup.includes("getAttribute('aria-label') === 'Svuota ricerca'"), 'x svuota ricerca fa ricomparire Aggiunti');
 
 console.log('test-generatore-popup-piu ok');
+
+// Selezione neutra iniziale/ritorno, primo click tastiera pronta
+assert.ok(!popup.includes('focalizzaRicerca'), 'autofocus ricerca eliminato: non consuma il primo click');
+assert.ok(popup.includes('const ritornaInizialeNeutro'), 'ritorno unico iniziale neutro');
+assert.ok((popup.match(/ritornaInizialeNeutro\(\);/g) || []).length >= 4, 'MANUALE/AUTOMATICO/web-barcode/scanner tornano neutri tastiera chiusa');
+assert.ok(popup.includes('document.activeElement.blur()'), 'blur chiude tastiera e toglie caret/selezione');
+assert.ok(popup.includes('Apertura neutra anche se fuori dal pop-up'), 'apertura senza focus ereditato');
