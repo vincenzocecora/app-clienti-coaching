@@ -7,10 +7,11 @@ import { readFileSync } from 'node:fs';
 import { ALIMENTI, cercaAlimenti } from '../lib/alimenti.js';
 import { ALIMENTI_AGGIUNTI } from '../lib/alimenti-aggiunti.js';
 import { ALIMENTI_2000 } from '../lib/alimenti-2000.js';
+import { ALIMENTI_INTEGRATORI } from '../lib/alimenti-integratori.js';
 import { limitiAlimento } from '../lib/generatore-giornata.js';
 
-assert.equal(ALIMENTI.length, 328 + ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length, 'totale database');
-assert.equal(ALIMENTI.length, 1991, '1991 alimenti totali dopo audit Blocco A');
+assert.equal(ALIMENTI.length, 328 + ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length + ALIMENTI_INTEGRATORI.length, 'totale database');
+assert.equal(ALIMENTI.length, 2299, '2299 alimenti totali con integratori');
 const nomi = ALIMENTI.map((a) => a.nome.toLowerCase());
 assert.equal(new Set(nomi).size, ALIMENTI.length, 'nomi univoci, nessun doppione');
 
@@ -22,7 +23,7 @@ assert.ok(marche.length >= 1500, `marche aggiunte: ${marche.length}`);
 // Nessun alimentoBase orfano: ogni marca punta a una base esistente.
 const nomiBasi = new Set(ALIMENTI.filter((a) => a.tipo === 'base').map((a) => a.nome));
 for (const a of ALIMENTI.filter((x) => x.tipo === 'marca')) {
-  assert.ok(nomiBasi.has(a.alimentoBase), `${a.nome} base esistente: ${a.alimentoBase}`);
+  assert.ok(a.integratore || nomiBasi.has(a.alimentoBase), `${a.nome} base esistente: ${a.alimentoBase}`);
 }
 for (const a of aggiunte) {
   assert.ok(a.fonte && a.fonteUrl?.startsWith('http'), `${a.nome} fonte esatta`);

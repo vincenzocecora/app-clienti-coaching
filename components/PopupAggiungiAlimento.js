@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import CampoRicerca from './CampoRicerca';
 import CercaSulWeb from './CercaSulWeb';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
@@ -28,8 +28,12 @@ function testoValori(valori) {
   return `K${formattaIntero(valori.kcal)}  C${formattaIntero(valori.c)}  P${formattaIntero(valori.p)}  G${formattaIntero(valori.g)}`;
 }
 
-// Pop-up unico del tasto + (Vincenzo 2026-12-28), compatto:
-// altezza sul contenuto, nessuno spazio vuoto, Fatto - Chiudi
+// Pop-up unico del tasto + (Vincenzo 2026-12-28), compatto e
+// centrato nell'area utile sotto TOTALE GIORNATA (anteprima
+// approvata): bordo superiore sempre almeno 8px sotto TOTALE,
+// a tastiera aperta centrato tra TOTALE e tastiera, altezza
+// sul contenuto con tetto all'area utile, liste a scroll
+// indipendente, nessuno spazio vuoto, Fatto - Chiudi
 // 46px fissi subito sotto la lista in ogni stato. Ricerca come
 // la barra normale: suggerimenti mentre si scrive, Cerca sul web
 // e icona codice a barre identiche. MANUALE: alimento scelto ->
@@ -57,10 +61,59 @@ export default function PopupAggiungiAlimento({
   const [grammi, setGrammi] = useState('100');
   const [codiceAperto, setCodiceAperto] = useState(false);
   const [confermaEliminaId, setConfermaEliminaId] = useState(null);
+  const sfondoRef = useRef(null);
   const ricercaRef = useRef(null);
   const aggiuntiRef = useRef(null);
   const manuale = modalita === 'manuale';
   const titoloPasto = nomePastoTitolo(nomePasto);
+
+  // Posizione unica nell'area utile sotto TOTALE GIORNATA:
+  // lo sfondo occupa la viewport visiva (altezza e offsetTop
+  // assoluti, ricalcolati uguali a ogni evento, nessuna
+  // correzione accumulata: a tastiera aperta il fondo e il
+  // bordo superiore della tastiera) e il padding superiore e
+  // il bordo inferiore reale di TOTALE + 8px, cosi il riquadro
+  // centrato con alignItems center non copre mai TOTALE e
+  // resta tra TOTALE e tastiera. TOTALE resta sopra il velo
+  // (zIndex in GeneratoreUnico solo a pop-up aperto).
+  useLayoutEffect(() => {
+    const sfondo = sfondoRef.current;
+    if (!sfondo) return undefined;
+    const viewportVisiva = window.visualViewport;
+    const posiziona = () => {
+      const totale = document.querySelector('.totale-giornata-fisso');
+      const fondoTotale = totale ? totale.getBoundingClientRect().bottom : 0;
+      const altezzaVisiva = viewportVisiva?.height || window.innerHeight;
+      const spostamento = viewportVisiva?.offsetTop || 0;
+      sfondo.style.height = `${altezzaVisiva}px`;
+      sfondo.style.transform = spostamento ? `translate3d(0, ${spostamento}px, 0)` : '';
+      sfondo.style.paddingTop = `${Math.max(0, fondoTotale + 8)}px`;
+      // A tastiera aperta il fondo area e la tastiera stessa:
+      // solo 12px di riserva, la safe-area inferiore e coperta.
+      sfondo.style.paddingBottom = window.innerHeight - altezzaVisiva > 120
+        ? '12px'
+        : 'calc(12px + env(safe-area-inset-bottom))';
+    };
+    posiziona();
+    const raf = requestAnimationFrame(posiziona);
+    viewportVisiva?.addEventListener('resize', posiziona, { passive: true });
+    viewportVisiva?.addEventListener('scroll', posiziona, { passive: true });
+    window.addEventListener('resize', posiziona, { passive: true });
+    window.addEventListener('orientationchange', posiziona, { passive: true });
+    window.addEventListener('pageshow', posiziona, { passive: true });
+    document.addEventListener('focusin', posiziona, { passive: true });
+    document.addEventListener('focusout', posiziona, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      viewportVisiva?.removeEventListener('resize', posiziona);
+      viewportVisiva?.removeEventListener('scroll', posiziona);
+      window.removeEventListener('resize', posiziona);
+      window.removeEventListener('orientationchange', posiziona);
+      window.removeEventListener('pageshow', posiziona);
+      document.removeEventListener('focusin', posiziona);
+      document.removeEventListener('focusout', posiziona);
+    };
+  }, []);
 
   const suggerimenti = useMemo(
     () => (ricerca.trim() ? cercaAlimenti(ricerca.trim(), tuttiAlimenti, 30) : []),
@@ -98,7 +151,7 @@ export default function PopupAggiungiAlimento({
       return;
     }
     setSelezionato(alimento);
-    setGrammi('100');
+    setGrammi(alimento.classeDose === 'DOSE_FIX' && Number(alimento.doseGrammi) > 0 ? String(alimento.doseGrammi) : '100');
   };
 
   const confermaManuale = () => {
@@ -120,7 +173,7 @@ export default function PopupAggiungiAlimento({
     setRicerca('');
     if (manuale) {
       setSelezionato(esito);
-      setGrammi('100');
+      setGrammi(esito.classeDose === 'DOSE_FIX' && Number(esito.doseGrammi) > 0 ? String(esito.doseGrammi) : '100');
     } else {
       onAggiungi(esito, 100);
       focalizzaRicerca();
@@ -130,6 +183,7 @@ export default function PopupAggiungiAlimento({
 
   return (
     <div
+      ref={sfondoRef}
       role="dialog"
       aria-modal="true"
       data-popup-centrale="1"
@@ -137,13 +191,16 @@ export default function PopupAggiungiAlimento({
       onKeyDown={(e) => { if (e.key === 'Escape') onAnnulla(); }}
       style={{
         position: 'fixed',
-        inset: 0,
+        top: 0,
+        left: 0,
+        right: 0,
+        height: '100dvh',
         zIndex: 300,
         background: 'rgba(0,0,0,.45)',
         display: 'flex',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding: 'calc(env(safe-area-inset-top) + 12px) 14px 12px',
+        padding: 'calc(var(--spazio-barra-superiore) + 126px) 14px calc(12px + env(safe-area-inset-bottom))',
         boxSizing: 'border-box',
         overscrollBehavior: 'none',
       }}
@@ -157,7 +214,7 @@ export default function PopupAggiungiAlimento({
           maxWidth: 390,
           width: '100%',
           height: 'auto',
-          maxHeight: 'calc(100dvh - env(safe-area-inset-top) - 24px)',
+          maxHeight: '100%',
           boxSizing: 'border-box',
           boxShadow: '0 12px 32px rgba(0,0,0,.32)',
           display: 'flex',
@@ -199,7 +256,6 @@ export default function PopupAggiungiAlimento({
           style={{
             flex: '0 1 auto',
             minHeight: 0,
-            maxHeight: 300,
             overflowY: 'auto',
             overscrollBehavior: 'contain',
             WebkitOverflowScrolling: 'touch',
@@ -293,8 +349,8 @@ export default function PopupAggiungiAlimento({
             ref={aggiuntiRef}
             data-lista-aggiunti-popup="1"
             style={{
+              flex: '0 1 auto',
               minHeight: 0,
-              maxHeight: 176,
               overflowY: 'auto',
               overscrollBehavior: 'contain',
               WebkitOverflowScrolling: 'touch',
