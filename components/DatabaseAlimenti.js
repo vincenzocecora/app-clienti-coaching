@@ -74,14 +74,15 @@ const ValoriDatabase = memo(function ValoriDatabase({ alimento, creato, aperto, 
           : <span style={{ fontSize: 15, fontWeight: 700, minWidth: 0, flex: 1 }}>{a.nome}</span>}
         {creato && <BadgeEtichetta>CREATO</BadgeEtichetta>}
         <span style={{ marginLeft: 'auto', flexShrink: 0, whiteSpace: 'nowrap', fontSize: 12 }}>
-          <strong style={{ color: BORDEAUX }}>{fmtValore(a.kcal, 0)} kcal</strong>
-          {' · '}C {fmtValore(a.c)} · P {fmtValore(a.p)} · G {fmtValore(a.g)}
+          {a.macroNonDichiarati
+            ? <strong style={{ color: BORDEAUX }}>dose {fmtValore(a.doseGrammi)} g</strong>
+            : <><strong style={{ color: BORDEAUX }}>{fmtValore(a.kcal, 0)} kcal</strong>{' · '}C {fmtValore(a.c)} · P {fmtValore(a.p)} · G {fmtValore(a.g)}</>}
         </span>
       </button>
       <Tendina aperto={aperto}>
         <div style={{ padding: '2px 10px 6px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 24 }}>
-            <span style={{ color: GRIGIO_SCURO, fontSize: 11, whiteSpace: 'nowrap' }}>per 100g{a.fonte ? ` · ${a.fonte}` : ''}{a.extraStimati ? ' · valori extra stimati' : ''}</span>
+            <span style={{ color: GRIGIO_SCURO, fontSize: 11, whiteSpace: 'nowrap' }}>per 100g{a.fonte ? ` · ${a.fonte}` : ''}{a.extraStimati && !a.extraNonStimare ? ' · valori extra stimati' : ''}{a.macroNonDichiarati ? ' · macro non dichiarati' : ''}{a.classeDose === 'DOSE_FIX' ? ` · dose FIX ${fmtValore(a.doseGrammi)} g` : ''}</span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto', flexShrink: 0 }}>
               {creato && onModifica && (
                 <TastoMod onClick={() => onModifica(a)} aria-label={`Modifica ${a.nome}`} />

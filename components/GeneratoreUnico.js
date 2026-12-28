@@ -640,8 +640,13 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     const alimento = alimentoDiretto
       || tuttiAlimenti.find((a) => a.nome.toLowerCase() === (ricerca[indicePasto] || '').trim().toLowerCase());
     if (!alimento) return;
+    const doseFix = alimento.classeDose === 'DOSE_FIX' && Number(alimento.doseGrammi) > 0;
+    const grammiFinali = doseFix && grammi === 100 ? Number(alimento.doseGrammi) : grammi;
+    const voce = doseFix
+      ? { ...alimento, grammi: grammiFinali, fissato: true, grammiFissati: Number(grammiFinali) }
+      : { ...alimento, grammi };
     const nuoviPasti = pasti.map((pasto, i) => i === indicePasto
-      ? { ...pasto, alimenti: [...(pasto.alimenti || []), { ...alimento, grammi }] }
+      ? { ...pasto, alimenti: [...(pasto.alimenti || []), voce] }
       : pasto);
     salvaGiorno(nuoviPasti);
     programmaGenerazione();
@@ -1026,7 +1031,10 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   return (
     <div>
       <div aria-hidden="true" className="segnaposto-totale-giornata" style={{ height: altezzaTotale }} />
-      <div ref={totaleRef} className="totale-giornata-fisso">
+      {/* A pop-up + aperto TOTALE resta sopra il velo, visibile
+          nell'area sopra il riquadro centrato; REPORT non
+          cliccabile finche la sessione pop-up e aperta. */}
+      <div ref={totaleRef} className="totale-giornata-fisso" style={sessionePopup ? { zIndex: 301 } : undefined}>
       <BoxTotali
         style={{
           marginBottom: 0,
@@ -1038,7 +1046,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <strong style={{ color: '#fff', fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
-          <button type="button" data-bounce="1" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ pointerEvents: 'auto', flex: '0 0 auto', width: 'auto', background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 'var(--radius-tasto)', padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
+          <button type="button" data-bounce="1" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ pointerEvents: sessionePopup ? 'none' : 'auto', flex: '0 0 auto', width: 'auto', background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 'var(--radius-tasto)', padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
           <span style={{ marginLeft: 'auto', color: '#D8D8D8', fontSize: 10.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
             <strong>Na</strong>: {fmtValore(totaleGiornata.sodioMg, 0)}mg - <strong>K</strong>: {fmtValore(totaleGiornata.potassioMg, 0)}mg
           </span>

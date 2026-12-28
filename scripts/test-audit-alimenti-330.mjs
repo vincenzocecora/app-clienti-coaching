@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { ALIMENTI } from '../lib/alimenti.js';
 import { ALIMENTI_AGGIUNTI } from '../lib/alimenti-aggiunti.js';
 import { ALIMENTI_2000 } from '../lib/alimenti-2000.js';
+import { ALIMENTI_INTEGRATORI } from '../lib/alimenti-integratori.js';
 
 // Le 328 voci storiche ricontrollate il 2026-12-23 restano le
 // prime; le aggiunte base/marca del 2026-12-24 sono in coda e
@@ -14,8 +15,8 @@ import { ALIMENTI_CREA_MAPPATI } from '../lib/alimenti-crea-mappati.js';
 import { OVERRIDE_VINCENZO } from '../lib/alimenti-crea.js';
 
 assert.equal(STORICI.length, 328, '328 alimenti storici dopo duplicati audit');
-assert.equal(ALIMENTI.length, 328 + ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length, 'totale con aggiunte');
-assert.equal(ALIMENTI.length, 1991, '1991 alimenti totali dopo audit Blocco A');
+assert.equal(ALIMENTI.length, 328 + ALIMENTI_AGGIUNTI.length + ALIMENTI_2000.length + ALIMENTI_INTEGRATORI.length, 'totale con aggiunte');
+assert.equal(ALIMENTI.length, 2299, '2299 alimenti totali con integratori');
 const nomi = ALIMENTI.map((a) => a.nome.toLowerCase());
 assert.equal(new Set(nomi).size, ALIMENTI.length, 'nomi univoci, nessun doppione');
 assert.equal(Object.keys(ALIMENTI_CREA_MAPPATI).length, 189, '189 chiavi CREA');
@@ -44,7 +45,7 @@ assert.deepEqual(stati, {
 });
 
 // Nessun valore impossibile in nessuna voce.
-for (const a of ALIMENTI) {
+for (const a of ALIMENTI.filter((x) => !x.macroNonDichiarati)) {
   for (const k of ['kcal', 'c', 'p', 'g']) {
     assert.ok(Number.isFinite(a[k]) && a[k] >= 0, `${a.nome} ${k} valido`);
   }

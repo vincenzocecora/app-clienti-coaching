@@ -1,5 +1,8 @@
-// Pop-up + compatto completo (Vincenzo 2026-12-28): altezza sul
-// contenuto, Fatto 46px fissi sotto lista, liste scroll interno,
+// Pop-up + compatto completo (Vincenzo 2026-12-28): centrato
+// nell'area utile sotto TOTALE GIORNATA, bordo superiore almeno
+// 8px sotto TOTALE, tastiera aperta tra TOTALE e tastiera,
+// altezza sul contenuto con tetto all'area utile, Fatto 46px
+// fissi sotto lista, liste scroll interno indipendente,
 // FIX/elimina dentro, web+barcode come barra normale, sessione
 // bozza: X annulla tutto, Fatto conferma/salva, nessun autosave
 // definitivo prima (pasti, personalizzati, temporanei).
@@ -44,7 +47,21 @@ assert.ok(popup.includes('onClick={onAnnulla}'), 'X annulla');
 assert.ok(popup.includes("if (e.key === 'Escape') onAnnulla()"), 'Escape annulla come X');
 assert.equal((popup.match(/overflowY: 'auto'/g) || []).length, 2, 'liste scroll interno indipendente');
 assert.equal((popup.match(/overscrollBehavior: 'contain'/g) || []).length, 2, 'scroll liste non trascina pagina');
-assert.ok(popup.includes('maxHeight: 176'), 'lista aggiunti cappata scorrevole');
+assert.ok(!popup.includes('maxHeight: 176') && !popup.includes('maxHeight: 300'), 'vecchi tetti fissi liste eliminati: crescono fino all area utile');
+assert.equal((popup.match(/flex: '0 1 auto'/g) || []).length, 3, 'suggerimenti, blocco aggiunti e lista aggiunti si restringono nell area utile');
+assert.ok(popup.includes("alignItems: 'center'"), 'riquadro centrato verticalmente nell area utile');
+assert.ok(!popup.includes("alignItems: 'flex-start'"), 'vecchia posizione in alto eliminata, nessun duplicato');
+assert.ok(popup.includes("maxHeight: '100%'"), 'altezza contenuto con tetto all area utile sotto TOTALE');
+assert.ok(!popup.includes("maxHeight: 'calc(100dvh - env(safe-area-inset-top) - 24px)'"), 'vecchio tetto tutta schermata eliminato');
+assert.ok(popup.includes("document.querySelector('.totale-giornata-fisso')") && popup.includes('totale.getBoundingClientRect().bottom') && popup.includes('fondoTotale + 8'), 'bordo superiore almeno 8px sotto il bordo inferiore reale di TOTALE');
+assert.ok(popup.includes('sfondo.style.paddingTop'), 'area utile inizia sotto TOTALE, regola unica');
+assert.ok(popup.includes('viewportVisiva?.height') && popup.includes('viewportVisiva?.offsetTop'), 'sfondo sulla viewport visiva: tastiera aperta tra TOTALE e tastiera');
+assert.ok(popup.includes("sfondo.style.height = `${altezzaVisiva}px`"), 'fondo area utile al bordo tastiera');
+assert.ok(popup.includes("translate3d(0, ${spostamento}px, 0)"), 'compensazione offsetTop assoluta, nessuna accumulazione');
+assert.ok(popup.includes("viewportVisiva?.addEventListener('resize', posiziona") && popup.includes("viewportVisiva?.addEventListener('scroll', posiziona"), 'riposizionamento a tastiera che si apre/chiude/scorre');
+assert.ok(popup.includes('window.innerHeight - altezzaVisiva > 120') && popup.includes("sfondo.style.paddingBottom"), 'tastiera aperta: riserva fondo solo 12px sopra la tastiera');
+assert.ok(generatore.includes('sessionePopup ? { zIndex: 301 } : undefined'), 'TOTALE sopra il velo solo a pop-up + aperto');
+assert.ok(generatore.includes("pointerEvents: sessionePopup ? 'none' : 'auto'"), 'REPORT non cliccabile durante la sessione pop-up');
 assert.ok(popup.includes('useBloccoScrollPopupCentrale(true)'), 'scroll pagina bloccato');
 // Ricerca completa come barra normale
 assert.ok(popup.includes('conCodiceABarre'), 'barra pop-up con codice a barre');

@@ -18,9 +18,9 @@ const perNome = (nome) => ALIMENTI.find((a) => a.nome === nome);
 const primo = (query) => cercaAlimenti(query, ALIMENTI, 3)[0]?.alimento.nome;
 
 // Conteggi reali dopo eliminazioni/inserimenti verificati.
-assert.equal(ALIMENTI.length, 1991);
+assert.equal(ALIMENTI.length, 2299);
 assert.equal(ALIMENTI.filter((a) => a.tipo === 'base').length, 428);
-assert.equal(ALIMENTI.filter((a) => a.tipo === 'marca').length, 1563);
+assert.equal(ALIMENTI.filter((a) => a.tipo === 'marca').length, 1871);
 assert.equal(new Set(ALIMENTI.map((a) => a.nome.toLowerCase())).size, ALIMENTI.length, 'nomi unici');
 
 // Punto 6: Zymil parzialmente/scremato/Benefit, niente duplicati.
@@ -67,8 +67,8 @@ assert.deepEqual([isolate.kcal, isolate.c, isolate.p, isolate.g, isolate.fibre, 
 assert.equal(perNome('Zucchero').c, 100);
 assert.equal(perNome('Vino rosso').alcol, 10.7);
 assert.equal(perNome('Birra').alcol, 2.8);
-assert.ok(ALIMENTI.every((a) => a.c <= 100 && a.p <= 100 && a.g <= 100));
-const disc50 = ALIMENTI.filter((a) => Math.abs(a.kcal - kcalDaValori(a)) > 50);
+assert.ok(ALIMENTI.filter((a) => !a.macroNonDichiarati).every((a) => a.c <= 100 && a.p <= 100 && a.g <= 100));
+const disc50 = ALIMENTI.filter((a) => !a.integratore && Math.abs(a.kcal - kcalDaValori(a)) > 50);
 assert.ok(disc50.length <= 3, `discrepanze >50: ${disc50.map((a) => a.nome)}`);
 
 // Punto 5: nomi marca, crudo, snapshot vecchi.
@@ -170,4 +170,4 @@ assert.equal(primo('parmalat zymil latte scremato'), 'Latte scremato · Parmalat
 assert.equal(primo('nutella'), 'Crema di nocciole · Nutella');
 assert.equal(primo('latte'), 'Latte parzialmente scremato');
 
-console.log('audit blocco A ok: 1991 alimenti, Zymil/oli/nomi/ricerca/validazione');
+console.log('audit blocco A ok: 2299 alimenti, Zymil/oli/nomi/ricerca/validazione');
