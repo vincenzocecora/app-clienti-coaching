@@ -6,7 +6,7 @@ Contatti: WhatsApp 346 82 72 627, email vcecora@gmail.com,
 Instagram vincech_92.
 
 **Dominio:** `app.vincenzocecora.it`
-**Stack:** Next.js 14.2.35 (App Router) + React 18.3.1 + Supabase
+**Stack:** Next.js 16.5.3 (App Router) + React 18.3.1 + Supabase
 (PostgreSQL in UE) + Vercel.
 **Stato:** app in uso con i clienti; produzione almeno PR #743
 (28 dicembre 2026), checkpoint attivo PR #743 sul branch

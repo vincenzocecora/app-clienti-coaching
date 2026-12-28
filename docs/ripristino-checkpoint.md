@@ -86,8 +86,11 @@ npm test        # esegue tutti gli scripts/test-*.mjs e conta i falliti
 npm run build   # copre anche pagine/componenti JSX
 ```
 
-Stack di riferimento: Next.js 14.2.35 (patch linea 14.x), React
-18.3.1, Node 22 (`.nvmrc`, `engines` in `package.json`). La CI è
+Stack corrente su `main`: Next.js 16.5.3, React 18.3.1, Node 22
+(`.nvmrc`, `engines` in `package.json`). Il checkpoint PR #743 resta
+invece congelato con lo stack del suo commit (Next.js 14.2.35):
+ripristinarlo significa usare quel `package.json`/`package-lock.json`,
+senza riscrivere il checkpoint. La CI è
 `.github/workflows/test.yml` (`npm ci --ignore-scripts`, lint, test,
 build; nessun segreto richiesto; una sola esecuzione per commit:
 push solo su `main`, branch con PR solo come `pull_request`;
