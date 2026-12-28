@@ -46,10 +46,17 @@ function testoValori(valori) {
 // tutto aggiornato. Stessa regola AUTOMATICO, web e codice a
 // barre. Ricerca iniziale e ritorno dopo inserimento a
 // selezione neutra: nessun focus/caret/anello intorno alla
-// barra e tastiera chiusa, cosi il primo click reale la
-// attiva subito al centro con tastiera pronta (niente
-// autofocus che consuma il tocco su iPhone). Ogni alimento
-// in lista ha FIX/sblocca ed elimina toccabili senza chiudere.
+// barra e tastiera chiusa. Primo click unico (Vincenzo
+// 2026-12-28, video PR742): la fase ricerca si attiva su
+// onFocus, mai su pointerdown, cosi il layout si muove solo
+// dopo che iOS ha concesso focus e tastiera allo stesso
+// gesto: centro e gia scrivibile, niente secondo click.
+// Mentre si modifica la grammatura selezionata prima di OK
+// l'anteprima va a GeneratoreUnico e TOTALE GIORNATA in
+// background si aggiorna live dalla bozza. Ogni alimento in
+// lista ha grammatura modificabile inline, FIX/sblocca ed
+// elimina toccabili senza chiudere; in AUTOMATICO modificare
+// i grammi fissa l'alimento e gli altri ricalcolano live.
 // Sessione in bozza (gestita da GeneratoreUnico): X in alto
 // annulla tutte le modifiche, Fatto - Chiudi conferma e salva.
 export default function PopupAggiungiAlimento({
@@ -60,6 +67,8 @@ export default function PopupAggiungiAlimento({
   onAggiungi,
   onElimina,
   onCommutaFix,
+  onModificaGrammi,
+  onAnteprima,
   onUsaEsterno,
   onAnnulla,
   onConferma,
@@ -140,6 +149,20 @@ export default function PopupAggiungiAlimento({
   const valoriSelezionato = selezionato && grammiValidi
     ? testoValori(calcolaTotaliAlimenti([{ ...selezionato, grammi: numeroGrammi }]))
     : '';
+
+  // Anteprima live per TOTALE GIORNATA: alimento selezionato
+  // con la grammatura in corso di modifica, prima di OK.
+  // Grammi vuoti/invalidi = nessuna anteprima (mai uno 0 non
+  // digitato nel totale). A inserimento avvenuto Generatore
+  // azzera l'anteprima nello stesso gesto: nessun doppio
+  // conteggio con la bozza aggiornata.
+  useEffect(() => {
+    if (onAnteprima) {
+      onAnteprima(selezionato && grammiValidi ? { ...selezionato, grammi: numeroGrammi } : null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selezionato, grammi]);
+  useEffect(() => () => { if (onAnteprima) onAnteprima(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ritorno unico alla schermata iniziale neutra: blur
   // dell'elemento attivo (ricerca o grammi) chiude tastiera e
@@ -233,6 +256,15 @@ export default function PopupAggiungiAlimento({
       }}
     >
       <div
+        onPointerDownCapture={(e) => {
+          // Fine modifica grammi Aggiunti: tocco fuori da
+          // campi/tasti chiude tastiera e torna alla schermata
+          // iniziale neutra (Aggiunti gia visibili).
+          const attivo = document.activeElement;
+          if (attivo instanceof HTMLElement
+            && attivo.dataset.grammiAggiuntiPopup === '1'
+            && !e.target.closest('input, button')) attivo.blur();
+        }}
         style={{
           background: GRADIENTE_ARGENTO,
           backgroundColor: '#fff',
@@ -266,17 +298,27 @@ export default function PopupAggiungiAlimento({
           ref={ricercaRef}
           style={{ display: 'flex', flexShrink: 0 }}
           onPointerDownCapture={(e) => {
-            // Primo click reale sul campo neutro: Aggiunti via
-            // subito, focus nativo dello stesso gesto apre la
-            // tastiera e il pop-up si centra sopra di lei.
-            // x svuota: annulla ricerca e torna neutro tastiera
-            // chiusa. Icona barcode esclusa: la governa
-            // codiceAperto, chiudendo lo scanner lista neutra.
-            if (e.target.closest('input')) setRicercaAttiva(true);
-            else if (e.target.closest('button')?.getAttribute('aria-label') === 'Svuota ricerca') {
+            // Mai attivare la fase ricerca su pointerdown: il
+            // salto di layout a meta gesto (Aggiunti via,
+            // pop-up al centro) sposta l'input sotto il dito e
+            // iOS non concede focus/tastiera a quel tocco
+            // (video PR742: primo click solo centro, secondo
+            // per scrivere). L'attivazione sta su onFocus qui
+            // sotto. x svuota: annulla ricerca e torna neutro
+            // tastiera chiusa. Icona barcode esclusa: la
+            // governa codiceAperto, chiudendo lo scanner lista
+            // neutra.
+            if (e.target.closest('button')?.getAttribute('aria-label') === 'Svuota ricerca') {
               ricercaRef.current?.querySelector('input')?.blur();
               setRicercaAttiva(false);
             }
+          }}
+          onFocusCapture={(e) => {
+            // Primo click unico: iOS ha gia concesso focus e
+            // tastiera allo stesso gesto, ora Aggiunti possono
+            // scomparire e il pop-up centrarsi sopra la
+            // tastiera restando subito scrivibile.
+            if (e.target.closest('input')) setRicercaAttiva(true);
           }}
           onBlurCapture={(e) => {
             if (e.target.closest('input') && !ricerca.trim()) setRicercaAttiva(false);
@@ -390,7 +432,9 @@ export default function PopupAggiungiAlimento({
                 />
               )) : (
                 <div style={{ fontSize: 12, color: '#555', textAlign: 'center', padding: '6px 8px 2px' }}>
-                  Scrivi il nome dell’alimento: i suggerimenti compaiono mentre scrivi.
+                  {mostraAggiunti && alimentiPasto.length
+                    ? 'Tocca i grammi per modificarli: TOTALE live.'
+                    : 'Scrivi il nome dell’alimento: i suggerimenti compaiono mentre scrivi.'}
                 </div>
               )}
               {ricerca.trim() && !suggerimenti.length && (
@@ -456,8 +500,21 @@ export default function PopupAggiungiAlimento({
                   <span style={{ fontSize: 9, color: alimento.fissato ? BORDEAUX : '#000', whiteSpace: 'nowrap', flexShrink: 0 }}>
                     {testoValori(calcolaTotaliAlimenti([alimento]))}
                   </span>
-                  <span style={{ fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap', flexShrink: 0 }}>
-                    {testoCampoNumero(alimento.grammi)} g
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
+                    <CampoGrammi
+                      data-grammi-aggiunti-popup="1"
+                      fissato={!!alimento.fissato}
+                      altezza={26}
+                      value={testoCampoNumero(alimento.grammi)}
+                      onFocus={selezionaGrammatura}
+                      onClick={selezionaGrammatura}
+                      onChange={(e) => onModificaGrammi(idAlimento, pulisciNumeroNonNegativo(e.target.value))}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
+                      inputMode="decimal"
+                      aria-label={`Grammi ${alimento.nome}`}
+                      style={{ width: 50, flex: '0 0 50px', fontSize: 12 }}
+                    />
+                    <span style={{ fontSize: 11, color: '#000' }}>g</span>
                   </span>
                   {confermaElimina ? (
                     <>

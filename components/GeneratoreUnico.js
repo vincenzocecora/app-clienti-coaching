@@ -166,6 +166,10 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // finche' Vincenzo non preme Fatto - Chiudi; la X in alto annulla
   // tutta la sessione e ripristina lo stato all'apertura.
   const [sessionePopup, setSessionePopup] = useState(null);
+  // Alimento selezionato nel pop-up con grammatura in corso di
+  // modifica (prima di OK): entra solo nel TOTALE GIORNATA
+  // live, mai nella bozza finche' Vincenzo non conferma.
+  const [anteprimaPopup, setAnteprimaPopup] = useState(null);
   const [codiceAperto, setCodiceAperto] = useState({});
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [meseCalendario, setMeseCalendario] = useState(oggi);
@@ -404,9 +408,23 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
   // Stesso calcolo del Report generale: KCPG dallo snapshot del diario,
   // sodio/potassio dagli extra salvati o dal database aggiornato.
+  // A pop-up + aperto il TOTALE e' live sulla bozza (Vincenzo
+  // 2026-12-28): modifiche/inserimenti/eliminazioni in sessione
+  // e grammatura selezionata in corso prima di OK aggiornano
+  // subito K/C/P/G, Na/K e scarto in background; X annulla e
+  // il totale torna ai pasti veri, Fatto conferma la bozza.
+  // Nessuna scrittura definitiva prima di Fatto.
+  const risolviBozzaPopup = useMemo(() => (sessionePopup
+    ? risolutoreAlimenti(unisciDatabaseAlimenti(
+      sessionePopup.alimentiPersonalizzati || [], sessionePopup.temporanei || [],
+    ))
+    : null), [sessionePopup?.alimentiPersonalizzati, sessionePopup?.temporanei]);
   const totaleGiornata = calcolaReport(
-    pasti.flatMap((pasto) => pasto.alimenti || []),
-    risolviAlimento,
+    [
+      ...(sessionePopup ? sessionePopup.pasti : pasti).flatMap((pasto) => pasto.alimenti || []),
+      ...(sessionePopup && anteprimaPopup ? [anteprimaPopup] : []),
+    ],
+    risolviBozzaPopup || risolviAlimento,
   );
 
   // Giornata corrente unica per SALVA IN GIORNATE e SALVA IN DATA: stesso schema del Generatore, nessuna costruzione doppia.
@@ -423,6 +441,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     // pop-up aperto = sessione annullata, nessuna modifica salvata.
     setRicerca({});
     setSessionePopup(null);
+    setAnteprimaPopup(null);
   }, [dataSelezionata]);
 
   const salvaGiorno = (nuoviPasti, rigaNome = riga.nome || '', opzioni) => {
@@ -748,6 +767,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       clearTimeout(timerGenerazioneRef.current);
       timerGenerazioneRef.current = null;
     }
+    setAnteprimaPopup(null);
     setSessionePopup({
       indicePasto,
       pasti: copiaProfonda(pasti),
@@ -756,26 +776,32 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       generazioneInAttesa,
     });
   };
-  const normalizzaBozza = (sessione, nuoviPasti) => {
+  const normalizzaBozza = (sessione, nuoviPasti, opzioni) => {
     const risolviBozza = risolutoreAlimenti(
       unisciDatabaseAlimenti(sessione.alimentiPersonalizzati || [], sessione.temporanei || []),
     );
-    let pastiBozza = normalizzaPastiDiario(nuoviPasti, risolviBozza);
+    let pastiBozza = normalizzaPastiDiario(nuoviPasti, risolviBozza, opzioni);
     if (modalitaRef.current === 'automatico' && targetMacroCompleto(targetRef.current)) {
+      // Grammi svuotati/in modifica: generaPastiAutomatici
+      // ritorna null e nessun altro alimento si ricalcola
+      // (mai uno 0 non digitato, regola PR736).
       pastiBozza = generaPastiAutomatici(pastiBozza) || pastiBozza;
-      pastiBozza = normalizzaPastiDiario(pastiBozza, risolviBozza);
+      pastiBozza = normalizzaPastiDiario(pastiBozza, risolviBozza, opzioni);
     }
     return pastiBozza;
   };
-  const aggiornaSessionePasti = (trasforma) => {
+  const aggiornaSessionePasti = (trasforma, opzioni) => {
     setSessionePopup((sessione) => {
       if (!sessione) return sessione;
       const nuoviPasti = trasforma(sessione);
       if (!nuoviPasti) return sessione;
-      return { ...sessione, pasti: normalizzaBozza(sessione, nuoviPasti) };
+      return { ...sessione, pasti: normalizzaBozza(sessione, nuoviPasti, opzioni) };
     });
   };
   const aggiungiInSessione = (alimento, grammi = 100) => {
+    // Anteprima azzerata nello stesso gesto dell'inserimento:
+    // TOTALE conta l'alimento una volta sola, dalla bozza.
+    setAnteprimaPopup(null);
     aggiornaSessionePasti((sessione) => sessione.pasti.map((pasto, i) => (
       i === sessione.indicePasto
         ? { ...pasto, alimenti: [...(pasto.alimenti || []), { ...alimento, grammi }] }
@@ -796,6 +822,29 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         return { ...alimento, fissato: true, grammiFissati: grammiCorrenti };
       },
     ));
+  };
+  // Grammature Aggiunti modificabili dentro il pop-up
+  // (Vincenzo 2026-12-28), stessa regola della riga pasto
+  // fuori: MANUALE cambia solo quei grammi (FIX gia presente
+  // segue), AUTOMATICO modificare fissa l'alimento e gli
+  // altri liberi ricalcolano sincroni sulla bozza con TOTALE
+  // e scarto live. Campo svuotato/invalido: resta il testo
+  // scritto e il ricalcolo si blocca, mai 0 non digitato.
+  // Duplicati non uniti mentre si scrive, come fuori.
+  const modificaGrammiInSessione = (idAlimento, valore) => {
+    aggiornaSessionePasti((sessione) => applicaAdAlimento(
+      sessione.pasti, sessione.pasti[sessione.indicePasto]?.nome, idAlimento, (alimento) => {
+        const numeroGrammi = parseFloat(String(valore).replace(',', '.'));
+        const valido = Number.isFinite(numeroGrammi) && numeroGrammi >= 0;
+        if (!valido) return { ...alimento, grammi: valore };
+        if (modalitaRef.current === 'automatico') {
+          return { ...alimento, grammi: valore, fissato: true, grammiFissati: numeroGrammi };
+        }
+        return alimento.fissato
+          ? { ...alimento, grammi: valore, grammiFissati: numeroGrammi }
+          : { ...alimento, grammi: valore };
+      },
+    ), { unisciDuplicati: false });
   };
   // Web/barcode dentro il pop-up: stessa validazione della barra
   // normale, ma salvataggio personalizzato/temporaneo solo in
@@ -825,6 +874,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const annullaSessionePopup = () => {
     const generazioneInAttesa = sessionePopup?.generazioneInAttesa;
     setSessionePopup(null);
+    setAnteprimaPopup(null);
     // Solo la generazione gia' in attesa prima dell'apertura
     // riparte sullo stato originale; la X non ricalcola altro.
     if (generazioneInAttesa) programmaGenerazione();
@@ -833,6 +883,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     if (!sessionePopup) return;
     const sessione = sessionePopup;
     setSessionePopup(null);
+    setAnteprimaPopup(null);
     const invariata = JSON.stringify(sessione.pasti) === JSON.stringify(pasti)
       && JSON.stringify(sessione.alimentiPersonalizzati) === JSON.stringify(alimentiPersonalizzati)
       && JSON.stringify(sessione.temporanei) === JSON.stringify(temporanei);
@@ -1334,6 +1385,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
           onAggiungi={aggiungiInSessione}
           onElimina={eliminaInSessione}
           onCommutaFix={commutaFixInSessione}
+          onModificaGrammi={modificaGrammiInSessione}
+          onAnteprima={setAnteprimaPopup}
           onUsaEsterno={usaEsternoInSessione}
           onAnnulla={annullaSessionePopup}
           onConferma={confermaSessionePopup}
