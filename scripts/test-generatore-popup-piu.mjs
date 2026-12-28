@@ -88,7 +88,7 @@ assert.ok(popup.includes('Annulla eliminazione'), 'annulla eliminazione riga');
 // Focus ricerca: Aggiunti scompaiono, dopo inserito ricompaiono
 assert.ok(popup.includes('const mostraAggiunti = !ricercaAttiva && !ricerca.trim() && !selezionato && !codiceAperto;'), 'unica regola visibilita Aggiunti');
 assert.ok(popup.includes('{mostraAggiunti && ('), 'blocco Aggiunti condizionale, nessun duplicato');
-assert.ok(popup.includes("if (e.target.closest('input')) setRicercaAttiva(true);"), 'tocco campo ricerca nasconde Aggiunti');
+assert.ok(popup.includes('onFocusCapture') && popup.includes("if (e.target.closest('input')) setRicercaAttiva(true);"), 'focus campo ricerca nasconde Aggiunti');
 assert.ok(popup.includes('if (testo.trim()) setRicercaAttiva(true);'), 'scrittura ricerca nasconde Aggiunti');
 assert.ok((popup.match(/setRicercaAttiva\(false\);/g) || []).length >= 5, 'inserimento MANUALE/AUTOMATICO/web/barcode e chiusure scanner fanno ricomparire Aggiunti');
 assert.ok(popup.includes("getAttribute('aria-label') === 'Svuota ricerca'"), 'x svuota ricerca fa ricomparire Aggiunti');
@@ -101,3 +101,27 @@ assert.ok(popup.includes('const ritornaInizialeNeutro'), 'ritorno unico iniziale
 assert.ok((popup.match(/ritornaInizialeNeutro\(\);/g) || []).length >= 4, 'MANUALE/AUTOMATICO/web-barcode/scanner tornano neutri tastiera chiusa');
 assert.ok(popup.includes('document.activeElement.blur()'), 'blur chiude tastiera e toglie caret/selezione');
 assert.ok(popup.includes('Apertura neutra anche se fuori dal pop-up'), 'apertura senza focus ereditato');
+
+// 3 punti Vincenzo 2026-12-28 (video PR742): primo click
+// centro+scrivibile stesso gesto, TOTALE live bozza+anteprima,
+// grammature Aggiunti modificabili nel pop-up.
+const pointerDown = popup.slice(popup.indexOf('onPointerDownCapture'), popup.indexOf('onFocusCapture'));
+assert.ok(!pointerDown.includes('setRicercaAttiva(true)'), 'pointerdown non muove layout a meta gesto: iOS concede focus/tastiera al primo click');
+assert.ok(popup.includes('Mai attivare la fase ricerca su pointerdown'), 'regola primo click unico documentata nel codice');
+assert.ok(generatore.includes('sessionePopup ? sessionePopup.pasti : pasti'), 'TOTALE live sulla bozza a pop-up aperto');
+assert.ok(generatore.includes('sessionePopup && anteprimaPopup ? [anteprimaPopup]'), 'grammatura selezionata prima di OK nel TOTALE live');
+assert.ok(generatore.includes('risolviBozzaPopup || risolviAlimento'), 'Na/K TOTALE live dal database bozza');
+assert.ok(popup.includes('onAnteprima(selezionato && grammiValidi ? { ...selezionato, grammi: numeroGrammi } : null)'), 'anteprima grammatura in corso, vuota/invalida nessuna');
+assert.ok(generatore.includes('onAnteprima={setAnteprimaPopup}'), 'anteprima collegata');
+const aggiungi = generatore.slice(generatore.indexOf('const aggiungiInSessione'), generatore.indexOf('const eliminaInSessione'));
+assert.ok(aggiungi.includes('setAnteprimaPopup(null);'), 'inserimento azzera anteprima stesso gesto: nessun doppio conteggio');
+assert.ok(popup.includes('data-grammi-aggiunti-popup="1"'), 'campo grammi modificabile in lista Aggiunti');
+assert.ok(popup.includes('onChange={(e) => onModificaGrammi(idAlimento, pulisciNumeroNonNegativo(e.target.value))}'), 'modifica grammi Aggiunti inline');
+assert.ok(popup.includes('Tocca i grammi per modificarli: TOTALE live.'), 'hint grammi modificabili');
+assert.ok(generatore.includes('onModificaGrammi={modificaGrammiInSessione}'), 'modifica grammi in sessione collegata');
+const modifica = generatore.slice(generatore.indexOf('const modificaGrammiInSessione'), generatore.indexOf('const usaEsternoInSessione'));
+assert.ok(modifica.includes("modalitaRef.current === 'automatico'") && modifica.includes('fissato: true, grammiFissati: numeroGrammi'), 'AUTOMATICO modifica grammi fissa alimento');
+assert.ok(modifica.includes('if (!valido) return { ...alimento, grammi: valore };'), 'campo svuotato resta testo, ricalcolo bloccato da grammiInModifica');
+assert.ok(modifica.includes('{ unisciDuplicati: false }'), 'duplicati non uniti mentre si scrive');
+assert.ok(generatore.includes('generaPastiAutomatici(pastiBozza) || pastiBozza'), 'AUTOMATICO ricalcola altri sincrono su bozza, vuoto blocca');
+console.log('test-generatore-popup-piu 3 punti ok');
