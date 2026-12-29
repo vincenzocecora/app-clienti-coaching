@@ -23,7 +23,8 @@ assert.ok(componente.includes('const bloccatiMacro = scaduta || senzaProgrammazi
 assert.ok(componente.includes("disabled={bloccatiMacro} onClick={() => onApri('generatore')}"));
 assert.ok(!componente.includes("onApri('calcolatrice')"), 'niente tasto Calcolatrice');
 assert.ok(componente.includes("disabled={scaduta} onClick={() => onApri('consigli')}"));
-assert.ok(componente.includes('Nessuna programmazione: il Generatore sarà disponibile'));
+assert.ok(componente.includes('La tua programmazione sarà disponibile appena il coach la inserirà.'), 'frase cliente TARGET');
+assert.ok(componente.includes('Nessuna programmazione: crea prima una programmazione dal pannello coach.'), 'frase coach TARGET invariata');
 // URL diretto: sezione bloccata con avviso e Indietro, Consigli no.
 assert.ok(componente.includes("if (sezione !== 'consigli' && senzaProgrammazioneCliente(schede)) {"));
 assert.ok(componente.includes('NESSUNA<br />PROGRAMMAZIONE'));
