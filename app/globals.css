@@ -77,10 +77,10 @@
    regola blocca l'ingrandimento automatico in tutta l'app, così i caratteri
    restano della stessa grandezza in verticale e in orizzontale. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { margin: 0; font-size: 12.5px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--testo); }
-a { color: var(--bordeaux); }
+body { margin: 0; font-size: 12.5px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #fff; }
+a { color: #fff; }
 button, .btn { font: inherit; cursor: pointer; border-radius: var(--radius-tasto); }
-input, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 6px; width: 100%; background: #fff; }
+input, textarea { font: inherit; color: var(--testo); padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 6px; width: 100%; background: #fff; }
 /* Riquadri Kg e Rep chiuse (programma): compatti, carattere piccolo.
    Il selettore include .tabella input così batte la regola verticale
    (.tabella input { min-height: 40px }) che altrimenti li terrebbe grossi. */
@@ -285,41 +285,41 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
    di scorrimento non sposta né taglia separatori e fasce
    bordeaux; sul telefono la misura resta quella attuale. */
 .fascia-menu { width: 100dvw; margin-left: calc(50% - 50dvw); }
-.barra-menu::before { content: ""; position: absolute; top: -22px; bottom: 0; left: calc(50% - 50dvw); right: calc(50% - 50dvw); z-index: -1; pointer-events: none; background-image: var(--gradiente-argento); background-size: 100% 100%; background-position: center; }
+.barra-menu::before { content: ""; position: absolute; top: -22px; bottom: 0; left: calc(50% - 50dvw); right: calc(50% - 50dvw); z-index: -1; pointer-events: none; background-color: #4d0000; background-image: var(--gradiente-bordeaux-verticale); background-size: 100% 100%; background-position: center; }
 @media (max-width: 600px) { .barra-menu::before { top: -19px; } }
-.btn { background: var(--gradiente-bordeaux); color: #fff; border: none; padding: 8px 12px; font-weight: 700; }
-.btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
+.btn { background: var(--gradiente-argento); color: var(--bordeaux); border: 1px solid var(--bordeaux); padding: 8px 12px; font-weight: 700; }
+.btn.secondario { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
 /* Pannello ed editor coach: inversione dei soli colori dei tasti.
    Primari bordeaux/bianchi -> bianchi/bordeaux; secondari
    bianchi/bordeaux -> bordeaux/bianchi; pericolo -> bordeaux/bianco.
    Campanella invariata e Salva con regola dedicata sotto;
    anteprima cliente e scheda cliente non sono toccate. */
-.pannello-coach .btn, .barra-editor .btn, .scheda-editor .btn, .btn.btn-invertito-coach { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
-.pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
-.pannello-coach .btn.pericolo, .barra-editor .btn.pericolo, .scheda-editor .btn.pericolo, .btn.btn-invertito-coach.pericolo { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
+.pannello-coach .btn, .barra-editor .btn, .scheda-editor .btn, .btn.btn-invertito-coach { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
+.pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: var(--gradiente-argento); color: var(--bordeaux); border: 1px solid var(--bordeaux); }
+.pannello-coach .btn.pericolo, .barra-editor .btn.pericolo, .scheda-editor .btn.pericolo, .btn.btn-invertito-coach.pericolo { background: var(--gradiente-argento); color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 /* Come anteprima approvata: Apri resta bianco/bordeaux. */
 /* Solo pannello coach: "+ Nuova" a sinistra usa TastoAggiungi
    (Punto 11); posizione e funzione invariate. */
-.pannello-coach .btn.btn-bianco-coach { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
+.pannello-coach .btn.btn-bianco-coach { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
 /* Salva: contorno bianco come gli altri tasti bordeaux dell'editor. */
-.barra-editor .btn.btn-salva-invariato { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; height: 34px; min-height: 34px; padding: 0 12px; display: inline-flex; align-items: center; }
+.barra-editor .btn.btn-salva-invariato { background: var(--gradiente-argento); color: var(--bordeaux); border: 1px solid #fff; height: 34px; min-height: 34px; padding: 0 12px; display: inline-flex; align-items: center; }
 /* Campanella invariata, compresa l'eventuale richiesta SI/NO. */
-.pannello-coach .richiesta-notifiche .btn { background: var(--gradiente-bordeaux); color: #fff; border: none; }
-.pannello-coach .richiesta-notifiche .btn.secondario { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); }
+.pannello-coach .richiesta-notifiche .btn { background: var(--gradiente-argento); color: var(--bordeaux); border: none; }
+.pannello-coach .richiesta-notifiche .btn.secondario { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
 /* Disabilitato unico .55 in tutta l'app (la campanella non usa
    l'attributo disabled e resta intatta). */
 button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opacity: .55; cursor: default; }
-.card { background: #fff; border: 1px solid var(--bordo); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.card { background: #fff; color: var(--testo); border: 1px solid var(--bordo); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
 /* Riga cliente pannello coach: tendina pillola-riquadro,
    chiusa pillola (21 = meta altezza chiusa), aperta card 8. */
 .card-cliente-coach { --radius-tendina-chiusa: 21px; --radius-tendina-aperta: 8px; }
-.sezione { border: 2px solid var(--bordeaux); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
-.sezione > h2 { margin: 0; background: var(--gradiente-bordeaux); color: #fff; padding: 8px 11px; font-size: 13.5px; }
+.sezione { background: #fff; color: var(--testo); border: 2px solid var(--bordeaux); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+.sezione > h2 { margin: 0; background: var(--gradiente-argento); color: var(--bordeaux); padding: 8px 11px; font-size: 13.5px; }
 .sezione .corpo { padding: 8px; }
 .griglia2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .tabella { width: 100%; border-collapse: collapse; }
 .tabella-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
-.scheda-titolo { font-size: 17px; font-weight: 800; color: #4d0000; letter-spacing: 1px; }
+.scheda-titolo { font-size: 17px; font-weight: 800; color: #fff; letter-spacing: 1px; }
 @media (max-width: 600px) {
   .griglia2 { grid-template-columns: 1fr; }
   html, body { overflow-x: hidden; overflow-x: clip; }
@@ -374,14 +374,14 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    numero Massa grassa più grande. BMI-RANGE nel riquadro e
    MASSAGRASSA-RANGE in fondo alla BIA: stessa riga scorrevole
    piccola, colore secondo il fondo. */
-.risultato-jp { background: var(--gradiente-bordeaux); color: #fff; border-radius: 8px; padding: 9px 11px; margin-top: 6px; font-size: 13px; line-height: 1.45; }
+.risultato-jp { background: var(--gradiente-argento); color: var(--bordeaux); border-radius: 8px; padding: 9px 11px; margin-top: 6px; font-size: 13px; line-height: 1.45; }
 .risultato-jp strong { font-size: 15px; }
 .risultato-jp .numero-massa-grassa-percentuale { font-size: 20px; }
 .riga-riquadro-plicometria { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; }
 .unita-riquadro { font-size: 11px; }
 .riga-range, .riga-range * { font-size: 8px; line-height: 1.35; -webkit-text-size-adjust: none; text-size-adjust: none; }
 .riga-range { margin-top: 4px; }
-.riga-range-bordeaux, .riga-range-bordeaux * { color: var(--bordo); }
+.riga-range-bordeaux, .riga-range-bordeaux * { color: var(--grigio-testo-secondario); }
 .riga-range-bia, .riga-range-bia * { color: var(--grigio-testo-secondario); }
 .etichetta { font-size: 10px; color: var(--grigio-testo-secondario); }
 /* Titoli segmento Dati vicini alle voci: margine unico ridotto
@@ -406,14 +406,14 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .selezione-settimana-titolo { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--grigio-testo-secondario); text-align: center; line-height: 1.2; white-space: nowrap; }
 .selezione-settimana-barra { position: relative; display: flex; overflow-x: auto; overflow-y: hidden; border: none; background: transparent; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
 .selezione-settimana-barra::-webkit-scrollbar { display: none; }
-.selezione-settimana-numero { flex: 0 0 15.8%; min-width: 28px; height: 30px; min-height: 30px; padding: 0; border: none; background: transparent; color: var(--testo); font-size: 12.5px; font-weight: 700; line-height: 1; scroll-snap-align: start; -webkit-tap-highlight-color: transparent; }
+.selezione-settimana-numero { flex: 0 0 15.8%; min-width: 28px; height: 30px; min-height: 30px; padding: 0; border: none; background: transparent; color: inherit; font-size: 12.5px; font-weight: 700; line-height: 1; scroll-snap-align: start; -webkit-tap-highlight-color: transparent; }
 .selezione-settimana-numero + .selezione-settimana-numero { border-left: 1px solid var(--bordo); }
-.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; border-radius: 6px; }
+.selezione-settimana-numero.attiva { background: var(--gradiente-argento); color: var(--bordeaux); border-radius: 6px; }
 .selezione-settimana-numero:focus-visible { outline: 2px solid var(--bordeaux); outline-offset: -2px; }
 /* Separatore tra programmi: a tutto corpo sezione (padding 8px),
    mai oltre il bordo su telefono. */
 .separatore-programmi { height: 10px; background-image: var(--gradiente-bordeaux); margin: 4px -8px 16px; }
-.scheda-intestazione { background: #fff; border-bottom: 3px solid var(--bordeaux); padding: 9px 0; margin-bottom: 12px; }
+.scheda-intestazione { background: #fff; color: var(--testo); border-bottom: 3px solid var(--bordeaux); padding: 9px 0; margin-bottom: 12px; }
 .scheda-intestazione .riga { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .scheda-intestazione img { height: 40px; }
 /* Pannello coach compatto: solo questa pagina, scheda e resto invariati. */
@@ -442,7 +442,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 }
 .pannello-coach h3 { font-size: 12.5px; margin: 6px 0; }
 .pannello-coach h4 { font-size: 12px; margin: 8px 0 4px; }
-.pannello-coach .card { padding: 7px 9px; margin-bottom: 7px; background: transparent; }
+.pannello-coach .card { padding: 7px 9px; margin-bottom: 7px; background: #fff; }
 .pannello-coach .btn { padding: 4px 8px; font-size: 11.5px; }
 .pannello-coach .etichetta { font-size: 10px; }
 .pannello-coach label { font-size: 10.5px; margin-bottom: 2px; }
@@ -463,7 +463,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    !important a schermo) è nascosto in stampa; contenuto, colori
    e proporzioni della scheda invariati. Unico blocco print. */
 @media print {
-  html, body { background-color: #fff !important; background-image: none !important; }
+  html, body { background-color: #fff !important; background-image: none !important; color: var(--testo) !important; }
   body::before, body:has(.menu-cliente)::after { display: none !important; }
   .barra-menu::before, .ricerca-cliente::before { display: none !important; }
   .no-stampa { display: none !important; }
@@ -528,12 +528,12 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    fino ai bordi, niente pillola dentro un riquadro quadrato e
    niente doppio contorno. Altezze chiuse e rientri contenuti
    uguali a prima: pasto 20 = meta altezza chiusa, giornate 14. */
-.pasto-generatore { --radius-tendina-chiusa: 20px; --radius-tendina-aperta: 8px; border: 2px solid #b4b4b4; margin-bottom: 8px; }
+.pasto-generatore { --radius-tendina-chiusa: 20px; --radius-tendina-aperta: 8px; border: 2px solid #b4b4b4; margin-bottom: 8px; background: #fff; color: var(--testo); }
 .intestazione-pasto { border-radius: calc(var(--radius-tendina-chiusa) - 2px); padding: 10px 14px; transition: border-radius var(--durata-tendina) ease; }
 .pasto-generatore:has(> .tendina-griglia.aperta) > .intestazione-pasto { border-radius: 6px 6px 0 0; }
 .contenuto-pasto { padding: 6px 8px; }
-.giornate-salvate { --radius-tendina-chiusa: 14px; --radius-tendina-aperta: 8px; border: 2px solid var(--bordeaux); margin-bottom: 8px; overflow: hidden; background: rgba(255,255,255,.55); }
-.titolo-giornate-salvate { width: 100%; text-align: left; border: none; border-radius: 0; background: var(--gradiente-bordeaux); color: #fff; font-weight: 700; font-size: 12px; line-height: 1.2; padding: 5px 9px; cursor: pointer; }
+.giornate-salvate { --radius-tendina-chiusa: 14px; --radius-tendina-aperta: 8px; border: 2px solid var(--bordeaux); margin-bottom: 8px; overflow: hidden; background: #fff; color: var(--testo); }
+.titolo-giornate-salvate { width: 100%; text-align: left; border: none; border-radius: 0; background: var(--gradiente-argento); color: var(--bordeaux); font-weight: 700; font-size: 12px; line-height: 1.2; padding: 5px 9px; cursor: pointer; }
 .tendina-interno { overflow: hidden; min-height: 0; }
 
 
@@ -623,15 +623,15 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    contatti non usano questa classe e restano invariati. */
 .pagina-login .testo-sfumato-info{display:block!important;width:fit-content!important;max-width:100%!important;margin-inline:auto!important;background-image: var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .contenuto-alimentazione{background-image:var(--gradiente-argento)}
-.home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background-image:var(--gradiente-argento);color:#000!important;border:2px solid #4d0000}
-.home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:var(--gradiente-bordeaux)!important;border:1px solid #4d0000!important;color:#fff!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background-image:var(--gradiente-bordeaux);color:#fff!important;border:2px solid #4d0000}
+.home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#fff!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:var(--gradiente-argento)!important;border:1px solid #4d0000!important;color:#4d0000!important}
 /* TARGET a colonne: intestazioni TARGET/KCAL/C/P/G, ON/OFF in
    pillole argento, valori bianchi grassetto incolonnati con
    divisori grigi di sistema. Schema unico senza nome: la
    pillola dice TARGET e l'intestazione sopra resta vuota. */
 .home-trasparente .riquadro-home.riquadro-alimentazione .griglia-target-alimentazione{position:relative!important;z-index:1!important;display:grid!important;grid-template-columns:minmax(72px,1.3fr) minmax(56px,1.1fr) repeat(3,minmax(40px,1fr))!important;align-items:center!important;text-align:center!important;row-gap:6px!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .intestazione-target-alimentazione{background-image:var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;font-size:13px!important;font-weight:800!important;letter-spacing:.5px!important;line-height:1!important;padding-bottom:2px!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .intestazione-target-alimentazione{background-image:none!important;color:#4d0000!important;-webkit-text-fill-color:#4d0000!important;font-size:13px!important;font-weight:800!important;letter-spacing:.5px!important;line-height:1!important;padding-bottom:2px!important}
 /* Pillola argento unica: ON/OFF/TARGET in HOME Alimentazione e
    DATA/ORA nel MENÙ, stesso stile, colori del sistema. */
 .pillola-argento{display:inline-block!important;justify-self:center!important;min-width:44px!important;padding:3px 10px!important;border-radius:var(--radius-tasto)!important;background-image:var(--gradiente-argento)!important;color:#4d0000!important;-webkit-text-fill-color:#4d0000!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important;text-align:center!important;white-space:nowrap!important;box-sizing:border-box!important}
@@ -643,7 +643,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    blocco contatti 9px+safe-area, senza sommarli. */
 .contatti-propri{margin-bottom:-9px}
 @media (min-width:601px){.contatti-propri{margin-bottom:-12px}}
-.footer-contatti{padding-bottom:0}
+.footer-contatti{padding-bottom:0;color:#D8D8D8}.footer-contatti a{color:#D8D8D8}.footer-contatti svg{fill:#D8D8D8}
 .home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 17px!important;pointer-events:none!important;z-index:0!important}
 /* Loghi esatti anteprima approvata motore piu largo: sagome estratte
    pixel da quell'anteprima, filigrana leggera dietro TARGET.
@@ -655,8 +655,8 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-calcolatrice{width:47px!important;height:53px!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-fogli{width:45px!important;height:53px!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-monitor{width:53px!important;height:53px!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .valore-macro-target-alimentazione{color:#fff!important;font-size:17px!important;font-weight:800!important;line-height:1.2!important;border-left:1px solid #888!important;padding:2px 0!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .avviso-target-alimentazione{color:#fff!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .valore-macro-target-alimentazione{color:#4d0000!important;font-size:17px!important;font-weight:800!important;line-height:1.2!important;border-left:1px solid #888!important;padding:2px 0!important}
+.home-trasparente .riquadro-home.riquadro-alimentazione .avviso-target-alimentazione{color:#4d0000!important}
 .home-trasparente .riquadro-home:has(textarea) textarea{background:#fff;color:#000!important;border:2px solid #bebebe}
 .home-trasparente .riquadro-home:has(textarea) textarea::placeholder{color:var(--grigio-attenuato)!important}
 /* Thread chat HOME: bordo campo #b4b4b4 eccezione funzionale.
@@ -680,8 +680,8 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    proprio colore pieno. iOS memorizza lo
    stile icone all'aggiunta alla Home: dopo questa modifica
    l'icona va eliminata e riaggiunta, ricontrollando le notifiche. */
-html{background-color:#fff!important;background-image: var(--gradiente-argento)!important;background-attachment:fixed!important}
-body{background-color:#fff!important;background-image: var(--gradiente-argento)!important;background-attachment:fixed!important;min-height:100dvh}
+html{background-color:#4d0000!important;background-image: var(--gradiente-bordeaux-verticale)!important;background-attachment:fixed!important}
+body{background-color:#4d0000!important;background-image: var(--gradiente-bordeaux-verticale)!important;background-attachment:fixed!important;min-height:100dvh}
 /* Solo rotella indietro: ogni elemento dichiara pan-y, così il
    browser gestisce solo lo scorrimento verticale e lo swipe
    orizzontale di pagina/indietro nativo non parte mai (su
@@ -700,7 +700,7 @@ body,body *{touch-action:pan-y}
 .tabella-scroll,.tabella-scroll *,.tecnica-scorrevole,.tecnica-scorrevole *,.selezione-settimana-barra,.selezione-settimana-barra *,.slide-info-scorrimento,.slide-info-scorrimento *{touch-action:pan-x pan-y}
 .slide-info-zoom,.slide-info-zoom *{touch-action:none}
 html,body{overflow-x:clip}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#4d0000;background-image: var(--gradiente-bordeaux-verticale)}
 .striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000;background-image:none}
 /* Su PC e schermi larghi non c'è la barra di stato del telefono:
    la striscia resta solo nell'area sicura reale, così scorrendo
@@ -797,8 +797,8 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    in attesa (azzerato qui sotto): le distanze restano identiche,
    resto invariato. */
 .ricerca-cliente{position:relative;z-index:1;padding-top:8px;padding-bottom:10px}
-.ricerca-cliente::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50dvw);right:calc(50% - 50dvw);background-image: var(--gradiente-argento);background-size:100dvw 100%;background-position:center;z-index:-1;pointer-events:none}
-.ricerca-cliente .etichetta{margin-bottom:0}
+.ricerca-cliente::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50dvw);right:calc(50% - 50dvw);background-color:#4d0000;background-image: var(--gradiente-bordeaux-verticale);background-size:100dvw 100%;background-position:center;z-index:-1;pointer-events:none}
+.ricerca-cliente .etichetta{margin-bottom:0;color:#D8D8D8}
 /* Calendario e promemoria peso dal pannello coach: fissati
    subito sotto la barra COACH ancorata (alta 50px: tasti 34 +
    padding 8+8) mentre la lista clienti scorre sotto, anche con
@@ -806,7 +806,7 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    così niente traspare ai lati della card. Se il contenuto
    supera lo schermo scorre dentro il riquadro fissato, la
    pagina sotto resta libera. */
-.tendina-barra-coach-fissa{position:fixed;top:calc(env(safe-area-inset-top) + 50px);left:12px;right:12px;max-width:936px;margin-left:auto;margin-right:auto;z-index:55;background-image:var(--gradiente-argento);background-size:100dvw 100%;background-position:center}
+.tendina-barra-coach-fissa{position:fixed;top:calc(env(safe-area-inset-top) + 50px);left:12px;right:12px;max-width:936px;margin-left:auto;margin-right:auto;z-index:55;background-color:#4d0000;background-image:var(--gradiente-bordeaux-verticale);background-size:100dvw 100%;background-position:center}
 @media (max-width:600px){.tendina-barra-coach-fissa{left:8px;right:8px}}
 .tendina-barra-coach-contenuto{max-height:calc(100dvh - env(safe-area-inset-top) - 50px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 
@@ -840,11 +840,12 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    .popup-centrale-titolo/.popup-centrale-sottotitolo. Qui restano
    soltanto i suoi tasti propri SI/NO, con gli stessi valori di
    prima e senza !important. */
-.home-trasparente .richiesta-notifiche-si { background: var(--gradiente-bordeaux); color: #fff; border: none; }
-.home-trasparente .richiesta-notifiche-no { background: #F2F2F2; color: #4d0000; border: 1px solid #4d0000; }
+.home-trasparente .richiesta-notifiche-si { background: var(--gradiente-argento); color: var(--bordeaux); border: none; }
+.home-trasparente .richiesta-notifiche-no { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
 
 /* Punto 13: stati vuoti unico componente StatoVuoto (font 12, #555, margine 4px; suScuro bianco solo TARGET bordeaux); vecchia regola nessuna-scheda-nera nera 10px eliminata. In HOME il bianco globale non deve coprire gli stati vuoti su fondo chiaro (Programmazioni/Chat argento): unica eccezione .stato-vuoto non scuro, TARGET .stato-vuoto-scuro resta bianco su bordeaux. */
 .home-trasparente .stato-vuoto:not(.stato-vuoto-scuro){color:#555!important}
+.home-trasparente a[aria-label="Apri la scheda"],.home-trasparente a[aria-label="Apri la scheda"] *{color:#4d0000!important}
 
 /* Pop-up centrali e calendari cliente, regola ufficiale audit
    grafico 2026-12-22 (sostituisce la scocca bianca "Salvare nel
@@ -866,20 +867,20 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
    oltre lo schermo e senza trascinare la pagina al limite. */
 [data-popup-centrale="1"] { overscroll-behavior: none; }
 [data-popup-centrale="1"] > * { max-height: calc(100dvh - 36px); overflow-y: auto; overscroll-behavior: contain; }
-.popup-centrale-riquadro { background-color: #fff; background-image: var(--gradiente-argento); border: none; border-radius: 16px; padding: 20px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,.32); }
-.popup-centrale-titolo { font-size: 18px; font-weight: 800; color: #000; }
-.popup-centrale-sottotitolo { font-size: 12px; color: var(--grigio-attenuato); margin-top: 8px; }
+.popup-centrale-riquadro { background-color: #4d0000; background-image: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 16px; padding: 20px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,.32); }
+.popup-centrale-titolo { font-size: 18px; font-weight: 800; color: #fff; }
+.popup-centrale-sottotitolo { font-size: 12px; color: var(--bordo); margin-top: 8px; }
 .popup-centrale-azioni { display: flex; gap: 8px; margin-top: 16px; }
 .popup-centrale-annulla, .popup-centrale-conferma { flex: 1; min-width: 0; border-radius: var(--radius-tasto); padding: 11px 8px; font-size: 15px; font-weight: 800; cursor: pointer; }
-.popup-centrale-annulla { background: #fff; color: #000; border: 1px solid #4d0000; }
-.popup-centrale-conferma { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
+.popup-centrale-annulla { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
+.popup-centrale-conferma { background: var(--gradiente-argento); color: var(--bordeaux); border: 1px solid #fff; }
 /* B1: pop-up sul posto in contesto coach (prop contesto="coach"
    di PopupSulPosto, opt-in): i tasti .btn figli prendono
    inversione colori e misura 32 del pannello coach. Senza la
    prop nessuna regola: campanella e cliente invariati. Posizione
    e z-index restano quelli di PopupSulPosto. */
-.popup-sul-posto-contesto-coach .btn { background: #fff; color: var(--bordeaux); border: 1px solid var(--bordeaux); min-height: 32px; padding: 4px 8px; font-size: 11.5px; }
-.popup-sul-posto-contesto-coach .btn.secondario, .popup-sul-posto-contesto-coach .btn.pericolo { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }
+.popup-sul-posto-contesto-coach .btn { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid var(--bordeaux); min-height: 32px; padding: 4px 8px; font-size: 11.5px; }
+.popup-sul-posto-contesto-coach .btn.secondario, .popup-sul-posto-contesto-coach .btn.pericolo { background: var(--gradiente-argento); color: var(--bordeaux); border: 1px solid var(--bordeaux); }
 
 /* Mappa radius ufficiale: tasti veri pillola --radius-tasto
    999 (regola unica sopra, approvata Vincenzo 2026-12-25);
@@ -902,3 +903,5 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
 @keyframes timer-allenamento-flash { 0%, 100% { background: var(--gradiente-bordeaux); color: #fff; } 50% { background: #fff; color: #4d0000; } }
 .timer-allenamento-finito { animation: timer-allenamento-flash var(--movimento-flash-timer) ease-in-out infinite; }
 .timer-allenamento-finito > span { color: inherit !important; }
+
+.scheda-intestazione .scheda-titolo{color:#4d0000}

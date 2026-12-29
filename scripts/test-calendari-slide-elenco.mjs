@@ -101,7 +101,7 @@ assert.ok(giornate.includes('frecceNelTitolo') && giornate.includes('testoChiusu
 assert.ok(alimentazioneUi.includes('className="popup-centrale-annulla"'), 'Annulla/Chiudi bianco pillola font 15 da classe unica');
 assert.ok(alimentazioneUi.includes('width: 32,\n        height: 32,'), 'freccia navigazione area tocco 32');
 assert.ok(!giornate.includes("left: -16, top: '50%'") && !giornate.includes("right: -16, top: '50%'"), 'niente tasti mese laterali assoluti');
-assert.ok(alimentazioneUi.includes("fontSize: 11, fontWeight: 800, color: BORDEAUX"), 'nomi giorni bordeaux calendario cliente');
+assert.ok(alimentazioneUi.includes("fontSize: 11, fontWeight: 800, color: '#fff'"), 'nomi giorni bordeaux calendario cliente');
 // Calendario Calcolatrice Macro: pop-up centrale, non pagina intera.
 assert.ok(calcolatrice.includes('useBloccoScrollPopupCentrale(calendarioAperto)'), 'scroll/refresh bloccati pop-up calendario calcolatrice');
 assert.ok(alimentazioneUi.includes('data-popup-centrale="1"') && calcolatrice.includes('ariaLabel="Calendario"'), 'dialog centrale calendario calcolatrice');
@@ -139,7 +139,7 @@ assert.ok(giornate.includes('const cambiaMese = (delta) => {\n    setDataPronta(
 // Stesso segno giorno pronto ovunque: bordo bordeaux, fondo
 // grigio, anello interno bianco; in CalendarioCliente vince
 // sulla giornata selezionata piena, nel COACH idem.
-assert.ok(alimentazioneUi.includes('background: cella.pronta ? GRIGIO_FONDO : cella.selezionata ? GRADIENTE_BORDEAUX'), 'segno pronta calendario cliente vince su selezionata');
+assert.ok(alimentazioneUi.includes('background: cella.pronta ? GRIGIO_FONDO : cella.selezionata ? GRADIENTE_ARGENTO'), 'segno pronta calendario cliente vince su selezionata');
 assert.ok(alimentazioneUi.includes('color: cella.pronta ? BORDEAUX : cella.selezionata'), 'testo pronta bordeaux calendario cliente');
 assert.ok(calendario.includes("border: spostamento?.dataPronta === iso ? '2px solid #4d0000'"), 'bordo pronta calendario coach');
 assert.ok(calendario.includes("background: spostamento?.dataPronta === iso ? '#F2F2F2'"), 'fondo grigio pronta calendario coach');

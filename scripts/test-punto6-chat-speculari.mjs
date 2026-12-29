@@ -14,11 +14,11 @@ const contatore = leggi('components/ContatoreMessaggioChat.js');
 // Bolla unica: proprio destra bordeaux/bianco, altro sinistra
 // #D8D8D8/nero, bolle 12, data 10, evidenziazioni speculari.
 assert.ok(chat.includes("alignSelf: proprio ? 'flex-end' : 'flex-start'"), 'propri destra, altro sinistra');
-assert.ok(chat.includes("background: proprio ? GRADIENTE_BORDEAUX : '#D8D8D8'"), 'proprio bordeaux, altro grigio sistema');
-assert.ok(chat.includes("color: proprio ? '#fff' : '#000'"), 'testo proprio bianco, altro nero');
+assert.ok(chat.includes("background: proprio ? GRADIENTE_ARGENTO : GRADIENTE_BORDEAUX"), 'proprio bordeaux, altro grigio sistema');
+assert.ok(chat.includes("color: proprio ? '#4d0000' : '#fff'"), 'testo proprio bianco, altro nero');
 assert.ok(chat.includes('fontSize: 12') && chat.includes('lineHeight: 1.25'), 'bolle 12/1.25');
-assert.ok(chat.includes("fontSize: 10, color: proprio ? '#D8D8D8' : '#555'"), 'data 10 grigi sistema');
-assert.ok(chat.includes("coloreEvidenziazione={proprio ? '#fff' : '#4d0000'}"), 'evidenziazioni bianco su bordeaux, bordeaux su grigio');
+assert.ok(chat.includes("fontSize: 10, color: proprio ? '#555' : '#D8D8D8'"), 'data 10 grigi sistema');
+assert.ok(chat.includes("coloreEvidenziazione={proprio ? '#4d0000' : '#fff'}"), 'evidenziazioni bianco su bordeaux, bordeaux su grigio');
 assert.ok(chat.includes('borderRadius: 10') && chat.includes("padding: '6px 9px'"), 'geometria bolla unica');
 
 // Campo unico: 13 alto 31, placeholder unico, contatore, Invia
@@ -26,7 +26,7 @@ assert.ok(chat.includes('borderRadius: 10') && chat.includes("padding: '6px 9px'
 assert.ok(chat.includes('placeholder="Scrivi un messaggio…"'), 'placeholder unico');
 assert.ok(chat.includes('fontSize: 13, height: 31, minHeight: 31'), 'campo 13 alto 31');
 assert.ok(chat.includes('<ContatoreMessaggioChat testo={valore} />'), 'contatore unico');
-assert.ok(chat.includes("background: GRADIENTE_BORDEAUX") && chat.includes("testoTastoInAzione(invioInCorso, 'Invio…', 'Invia')"), 'tasto Invia bordeaux');
+assert.ok(chat.includes("background: GRADIENTE_ARGENTO") && chat.includes("testoTastoInAzione(invioInCorso, 'Invio…', 'Invia')"), 'tasto Invia bordeaux');
 assert.ok(chat.includes("e.key === 'Enter' && !e.shiftKey"), 'Invio invia, Maiusc+Invio a capo');
 assert.ok(chat.includes('disabled={invioInCorso || troppoLungo}'), 'invio bloccato in corso/oltre limite');
 assert.ok(chat.includes('onSubmit={(e) => { e.preventDefault(); onInvia(); }}'), 'form submit unico');

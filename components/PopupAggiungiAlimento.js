@@ -266,8 +266,9 @@ export default function PopupAggiungiAlimento({
             && !e.target.closest('input, button')) attivo.blur();
         }}
         style={{
-          background: GRADIENTE_ARGENTO,
-          backgroundColor: '#fff',
+          background: GRADIENTE_BORDEAUX,
+          backgroundColor: BORDEAUX,
+          color: '#fff',
           borderRadius: 16,
           padding: '14px 14px 12px',
           maxWidth: 390,
@@ -283,7 +284,7 @@ export default function PopupAggiungiAlimento({
       >
         <div style={{ position: 'relative', textAlign: 'center', marginBottom: 10, flexShrink: 0 }}>
           <div className="popup-centrale-titolo" style={{ fontSize: 16 }}>Aggiungi a {titoloPasto}</div>
-          <div style={{ fontSize: 10.5, fontWeight: 800, color: BORDEAUX, marginTop: 2 }}>
+          <div style={{ fontSize: 10.5, fontWeight: 800, color: '#fff', marginTop: 2 }}>
             {manuale ? 'MANUALE' : 'AUTOMATICO'}
           </div>
           <TastoX
@@ -396,9 +397,9 @@ export default function PopupAggiungiAlimento({
                     height: 31,
                     minWidth: 58,
                     borderRadius: 'var(--radius-tasto)',
-                    border: '1px solid #fff',
-                    background: GRADIENTE_BORDEAUX,
-                    color: '#fff',
+                    border: `1px solid ${BORDEAUX}`,
+                    background: GRADIENTE_ARGENTO,
+                    color: BORDEAUX,
                     fontSize: 13,
                     fontWeight: 800,
                     cursor: grammiValidi ? 'pointer' : 'default',
@@ -431,14 +432,14 @@ export default function PopupAggiungiAlimento({
                   onClick={() => scegli(a)}
                 />
               )) : (
-                <div style={{ fontSize: 12, color: '#555', textAlign: 'center', padding: '6px 8px 2px' }}>
+                <div style={{ fontSize: 12, color: '#D8D8D8', textAlign: 'center', padding: '6px 8px 2px' }}>
                   {mostraAggiunti && alimentiPasto.length
                     ? 'Tocca i grammi per modificarli: TOTALE live.'
                     : 'Scrivi il nome dell’alimento: i suggerimenti compaiono mentre scrivi.'}
                 </div>
               )}
               {ricerca.trim() && !suggerimenti.length && (
-                <div style={{ fontSize: 12, color: '#555', textAlign: 'center', padding: '6px 8px 2px' }}>
+                <div style={{ fontSize: 12, color: '#D8D8D8', textAlign: 'center', padding: '6px 8px 2px' }}>
                   Nessun alimento trovato.
                 </div>
               )}
@@ -449,7 +450,7 @@ export default function PopupAggiungiAlimento({
 
         {mostraAggiunti && (
         <div style={{ flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', marginTop: 10 }}>
-          <strong style={{ display: 'block', fontSize: 12.5, color: BORDEAUX, marginBottom: 5, flexShrink: 0 }}>
+          <strong style={{ display: 'block', fontSize: 12.5, color: '#fff', marginBottom: 5, flexShrink: 0 }}>
             Aggiunti a {titoloPasto}
           </strong>
           <div
@@ -482,6 +483,7 @@ export default function PopupAggiungiAlimento({
                     lineHeight: 1.15,
                     padding: '4px 6px',
                     ...stileFondoAlimento,
+                    backgroundColor: '#fff',
                     color: '#000',
                     border: `1px solid ${alimento.fissato ? BORDEAUX : 'transparent'}`,
                     borderRadius: 6,
@@ -570,7 +572,7 @@ export default function PopupAggiungiAlimento({
                 </div>
               );
             }) : (
-              <div style={{ fontSize: 12, color: '#555', padding: '2px' }}>Nessun alimento in questo pasto.</div>
+              <div style={{ fontSize: 12, color: '#D8D8D8', padding: '2px' }}>Nessun alimento in questo pasto.</div>
             )}
           </div>
         </div>
@@ -578,7 +580,7 @@ export default function PopupAggiungiAlimento({
 
         <button
           type="button"
-          className="popup-centrale-annulla"
+          className="popup-centrale-conferma"
           onClick={onConferma}
           style={{
             width: '100%',

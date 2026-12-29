@@ -114,9 +114,9 @@ assert.ok(!componente.includes('etichetta-macro-target-alimentazione') && !css.i
 assert.equal((componente.match(/valore-macro-target-alimentazione/g) || []).length, 4, 'grammature K C P G dedicate');
 assert.ok(!componente.includes('date-target-alimentazione') && !css.includes('date-target-alimentazione'), 'date sotto TARGET MACRO eliminate');
 assert.ok(!componente.includes('dataProgrammazione') && !componente.includes('dataCheck'), 'variabili date target eliminate');
-assert.ok(css.includes('.target-alimentazione{background:var(--gradiente-bordeaux)!important'), 'riquadro target macro fondo centro bordeaux lati scuri');
+assert.ok(css.includes('.target-alimentazione{background:var(--gradiente-argento)!important'), 'riquadro target macro fondo centro bordeaux lati scuri');
 assert.ok(css.includes('.griglia-target-alimentazione{position:relative!important;z-index:1!important;display:grid!important;grid-template-columns:minmax(72px,1.3fr) minmax(56px,1.1fr) repeat(3,minmax(40px,1fr))!important'), 'griglia TARGET cinque colonne allineate');
-assert.ok(css.includes('.intestazione-target-alimentazione{background-image:var(--gradiente-testo)!important'), 'intestazioni TARGET sfumatura grigio bianco di sistema');
+assert.ok(css.includes('.intestazione-target-alimentazione{background-image:none!important'), 'intestazioni TARGET sfumatura grigio bianco di sistema');
 assert.ok(css.includes('.pillola-argento{display:inline-block!important;justify-self:center!important;min-width:44px!important') && css.includes('background-image:var(--gradiente-argento)!important;color:#4d0000!important'), 'pillole ON/OFF argento testo bordeaux');
 assert.ok(home.includes('testo-sfumato-home testo-sfumato-home-centrato') && home.includes('VINCENZO CECORA') && home.includes('NATURAL BODYBUILDING') && home.includes('Prossimo check:'), 'scritte HOME sotto logo sfumate');
 assert.ok(home.includes('testo-sfumato-home-sinistra-destra') && home.includes('Programmazioni</span>'), 'titolo Programmazioni sinistra grigio destra bianco');
@@ -140,13 +140,13 @@ assert.ok(!css.includes('lettera-bordo-bianco-esterno') && !componente.includes(
 assert.ok(!css.includes('pillola-target-alimentazione') && !componente.includes('pillola-target-alimentazione'), 'vecchia classe pillola TARGET sostituita dalla pillola argento unica');
 assert.ok(componente.includes('filigrana-loghi-target-alimentazione') && componente.includes('logo-target-motore') && componente.includes('logo-target-calendario') && componente.includes('logo-target-calcolatrice') && componente.includes('logo-target-fogli') && componente.includes('logo-target-monitor'), 'filigrana loghi esatti dietro TARGET');
 assert.ok(css.includes('align-items:center!important;text-align:center!important'), 'colonne TARGET centrate');
-assert.ok(css.includes('.valore-macro-target-alimentazione{color:#fff!important;font-size:17px!important;font-weight:800!important') && css.includes('border-left:1px solid #888!important'), 'valori TARGET bianchi grassetto con divisori grigi');
+assert.ok(css.includes('.valore-macro-target-alimentazione{color:#4d0000!important;font-size:17px!important;font-weight:800!important') && css.includes('border-left:1px solid #888!important'), 'valori TARGET bianchi grassetto con divisori grigi');
 assert.ok(componente.includes('<span className="testo-tasto-alimentazione">GENERATORE<br />MACRO</span>') && !componente.includes('CALCOLATRICE<br />MACRO/DIARIO') && componente.includes('<span className="testo-tasto-alimentazione">CONSIGLI E<br />DATABASE</span>'), 'due tasti Alimentazione, Calcolatrice eliminata');
 assert.ok(!componente.includes('FiligranaTastoAlimentazione'), 'filigrane loghi tasti Alimentazione eliminate come prima');
 assert.ok(!css.includes('filigrana-tasto-alimentazione'), 'regole filigrana tasti eliminate');
-assert.ok(css.includes('.testo-tasto-alimentazione{color:#000!important}'), 'scritte tasti Alimentazione nere');
+assert.ok(css.includes('.testo-tasto-alimentazione{color:#fff!important}'), 'scritte tasti Alimentazione nere');
 assert.ok(!componente.includes('logo-tasto-alimentazione') && !css.includes('logo-tasto-alimentazione'), 'nessun logo sopra i tre tasti Alimentazione');
-assert.ok(css.includes('button.tasto-alimentazione{background-image:var(--gradiente-argento);color:#000!important'), 'testo tasti Alimentazione nero da regola unica');
+assert.ok(css.includes('button.tasto-alimentazione{background-image:var(--gradiente-bordeaux);color:#fff!important'), 'testo tasti Alimentazione nero da regola unica');
 assert.ok(componente.includes("onApri('consigli')"), 'tasto Consigli e Database apre la sezione unica');
 assert.ok(css.includes('.riquadro-alimentazione{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px;position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;'), 'Alimentazione sfondo radiale come gli altri bordeaux');
 assert.ok(css.includes('.home-trasparente .riquadro-home:first-child{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px;position:relative;background:var(--gradiente-bordeaux);'), 'Programmazioni sfondo radiale come gli altri bordeaux');

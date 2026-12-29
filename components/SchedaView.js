@@ -14,7 +14,7 @@ import SelezioneSettimana from './SelezioneSettimana';
 import TestoScorrevole from './TestoScorrevole';
 import StatoVuoto from './StatoVuoto';
 import { useState } from 'react';
-import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { GRADIENTE_ARGENTO, GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { Z_POPUP_SUL_POSTO } from '../lib/popup-sul-posto';
 import { programmiPrecedentiPerTastoP } from '../lib/programma-precedente';
 import { TELEFONO_COACH, INSTAGRAM_COACH } from '../lib/contatti';
@@ -53,7 +53,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
     return (
       <div className="no-stampa" style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10 }}>
         <button type="button" className="btn" data-no-pull-refresh="1" aria-expanded={aperto} aria-label={`Tieni premuto per vedere ${titolo.toLowerCase()}`}
-          style={{ width: 34, height: 27, minWidth: 34, minHeight: 27, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(aperto ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: GRADIENTE_BORDEAUX, color: '#fff', border: '2px solid #4d0000' }) }}
+          style={{ width: 34, height: 27, minWidth: 34, minHeight: 27, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(aperto ? { background: GRADIENTE_BORDEAUX, color: '#fff', border: '2px solid #4d0000' } : { background: GRADIENTE_ARGENTO, color: '#4d0000', border: '2px solid #4d0000' }) }}
           onPointerDown={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); setUndoAperto({ tipo, alto: r.top, documento: r.top + window.scrollY }); }}
           onPointerUp={() => setUndoAperto(null)} onPointerLeave={() => setUndoAperto(null)} onPointerCancel={() => setUndoAperto(null)}
           onContextMenu={(ev) => ev.preventDefault()}
@@ -253,7 +253,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
                     return (
                       <span key={lettera} style={{ display: 'contents' }}>
                         <button type="button" className="btn no-stampa" data-no-pull-refresh="1" aria-expanded={aperto} aria-label={`Tieni premuto e scorri a sinistra per vedere il Programma ${lettera} precedente`}
-                          style={{ flex: '0 0 auto', marginTop: 14, width: 38, height: 27, minWidth: 38, minHeight: 27, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 2, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(aperto ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: GRADIENTE_BORDEAUX, color: '#fff', border: '2px solid #4d0000' }) }}
+                          style={{ flex: '0 0 auto', marginTop: 14, width: 38, height: 27, minWidth: 38, minHeight: 27, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 2, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(aperto ? { background: GRADIENTE_BORDEAUX, color: '#fff', border: '2px solid #4d0000' } : { background: GRADIENTE_ARGENTO, color: '#4d0000', border: '2px solid #4d0000' }) }}
                           onPointerDown={apri} onPointerMove={scorri} onPointerUp={chiudi} onPointerCancel={chiudi} onContextMenu={(ev) => ev.preventDefault()}
                         ><span aria-hidden="true">P</span><span aria-hidden="true" style={{ fontSize: 9 }}>{lettera}</span></button>
                         {aperto && (

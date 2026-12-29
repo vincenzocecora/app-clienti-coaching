@@ -19,7 +19,7 @@ const sw = leggi('public/sw.js');
 assert.ok(indietro.includes('width: 34, height: 34, minWidth: 34, minHeight: 34') && indietro.includes('<svg width="16" height="24"'), '< editor 34 angolo aperto');
 assert.ok(!refresh.includes('width: 42') && refresh.includes('pannello COACH ed editor (34)'), 'aggiorna editor 34, eccezione 42 eliminata');
 assert.ok(editorPagina.includes('width: 34, height: 34, minWidth: 34, minHeight: 34') && editorPagina.includes('<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ display: \'block\' }}><path d="M12.5 8c-2.65'), 'undo editor 34 icona 22');
-assert.ok(css.includes('.barra-editor .btn.btn-salva-invariato { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; height: 34px; min-height: 34px;'), 'Salva alto 34');
+assert.ok(css.includes('.barra-editor .btn.btn-salva-invariato { background: var(--gradiente-argento); color: var(--bordeaux); border: 1px solid #fff; height: 34px; min-height: 34px;'), 'Salva alto 34');
 assert.ok(!editorPagina.includes('width: 42') && !indietro.includes('width: 42'), 'nessuna misura 42 residua barra editor');
 
 // Campanella: contorno pieno solo pannello coach, cliente invariata.

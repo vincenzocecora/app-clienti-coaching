@@ -101,7 +101,7 @@ assert.ok(alimentazioneUi.includes("border: `2px solid ${BORDEAUX}`,\n  borderRa
 assert.ok(calcolatrice.includes('<IntestazionePasto'), 'intestazione pasto unica Calcolatrice');
 // Punto 11: +Aggiungi pasto/+Crea alimento grigi, h30, non h44.
 assert.equal(calcolatrice.split('variante="grigio"').length - 1, 2);
-assert.ok(tastoAggiungi.includes("border: '2px dashed #888'"), 'dashed grigio di sistema');
+assert.ok(tastoAggiungi.includes("border: '2px dashed #D8D8D8'"), 'dashed grigio di sistema');
 assert.ok(!alimentazioneUi.includes('stileBtnAggiungi'), 'vecchio token aggiungi eliminato');
 assert.ok(alimentazioneUi.includes("const lettera = { color: BORDEAUX, fontWeight: 800 }"), 'lettere KCPG bordeaux 800 uniche');
 assert.equal(calcolatrice.split('<ValoriKCPG valori={totalePasto} />').length - 1, 2);

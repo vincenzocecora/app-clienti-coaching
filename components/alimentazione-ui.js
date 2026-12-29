@@ -49,12 +49,13 @@ export const stileRiquadroSezione = {
   borderRadius: 8,
   marginBottom: 8,
   overflow: 'hidden',
-  background: 'rgba(255,255,255,.55)',
+  background: '#fff',
+  color: '#1c1c1c',
 };
 export const stileTitoloSezione = {
   margin: 0,
-  background: GRADIENTE_BORDEAUX,
-  color: '#fff',
+  background: GRADIENTE_ARGENTO,
+  color: BORDEAUX,
   fontWeight: 700,
   fontSize: 12,
   padding: '5px 9px',
@@ -203,10 +204,10 @@ export const stileBtnAzione = {
 
 export function BtnAzione({ variante = 'primario', style, className, children, ...props }) {
   const varianti = {
-    primario: { background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none' },
-    secondario: { background: '#fff', color: BORDEAUX, border: `1px solid ${BORDEAUX}` },
-    trasparente: { background: 'transparent', color: BORDEAUX, border: `1px solid ${BORDEAUX}` },
-    argento: { background: GRADIENTE_ARGENTO, color: BORDEAUX, border: `1px solid ${BORDO_PASTO}` },
+    primario: { background: GRADIENTE_ARGENTO, color: BORDEAUX, border: `1px solid ${BORDEAUX}` },
+    secondario: { background: GRADIENTE_BORDEAUX, color: '#fff', border: '1px solid #fff' },
+    trasparente: { background: 'transparent', color: '#fff', border: '1px solid #fff' },
+    argento: { background: GRADIENTE_BORDEAUX, color: '#fff', border: `1px solid ${BORDO_PASTO}` },
   };
   return (
     <button
@@ -485,7 +486,7 @@ export function CalendarioCliente({
           textAlign: 'center',
           fontSize: 16,
           fontWeight: 800,
-          color: frecceNelTitolo ? undefined : BORDEAUX,
+          color: frecceNelTitolo ? undefined : '#fff',
           textTransform: 'capitalize',
         }}
       >
@@ -515,7 +516,8 @@ export function CalendarioCliente({
     >
       <div
         style={{
-          background: GRADIENTE_ARGENTO,
+          background: GRADIENTE_BORDEAUX,
+          color: '#fff',
           borderRadius: 16,
           padding: '14px 14px 16px',
           maxWidth: larghezzaMax,
@@ -544,7 +546,7 @@ export function CalendarioCliente({
             {!frecceNelTitolo && <div style={{ margin: '12px 0 6px' }}>{rigaMese}</div>}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, marginTop: frecceNelTitolo ? 14 : 0 }}>
               {['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'].map((giorno) => (
-                <div key={giorno} style={{ fontSize: 11, fontWeight: 800, color: BORDEAUX }}>{giorno}</div>
+                <div key={giorno} style={{ fontSize: 11, fontWeight: 800, color: '#fff' }}>{giorno}</div>
               ))}
               {celle.map((cella) => (cella.vuota ? (
                 <div key={cella.chiave} />
@@ -557,8 +559,8 @@ export function CalendarioCliente({
                   aria-pressed={cella.selezionata || cella.pronta || undefined}
                   style={{
                     height: 40,
-                    background: cella.pronta ? GRIGIO_FONDO : cella.selezionata ? GRADIENTE_BORDEAUX : cella.compilata ? GRIGIO_FONDO : '#fff',
-                    color: cella.pronta ? BORDEAUX : cella.selezionata ? '#fff' : cella.altroMese ? GRIGIO_MEDIO : '#000',
+                    background: cella.pronta ? GRIGIO_FONDO : cella.selezionata ? GRADIENTE_ARGENTO : cella.compilata ? GRIGIO_FONDO : '#fff',
+                    color: cella.pronta ? BORDEAUX : cella.selezionata ? BORDEAUX : cella.altroMese ? GRIGIO_MEDIO : '#000',
                     border: cella.selezionata || cella.pronta || cella.oggi ? `2px solid ${BORDEAUX}` : `1px solid ${BORDO}`,
                     boxShadow: cella.pronta ? 'inset 0 0 0 2px #fff' : undefined,
                     borderRadius: 8,
@@ -581,7 +583,7 @@ export function CalendarioCliente({
                         width: 5,
                         height: 5,
                         borderRadius: '50%',
-                        background: cella.selezionata && !cella.pronta ? '#fff' : GRADIENTE_BORDEAUX,
+                        background: cella.selezionata && !cella.pronta ? BORDEAUX : GRADIENTE_BORDEAUX,
                       }}
                     />
                   )}
@@ -624,8 +626,9 @@ export function OverlayPagina({ ariaLabel, onIndietro, clienteNome, dataScheda, 
         inset: 0,
         zIndex: 120,
         overflowY: 'auto',
-        background: GRADIENTE_ARGENTO,
-        backgroundColor: '#fff',
+        background: GRADIENTE_BORDEAUX_VERTICALE,
+        backgroundColor: BORDEAUX,
+        color: '#fff',
       }}
     >
       <div
@@ -644,9 +647,9 @@ export function OverlayPagina({ ariaLabel, onIndietro, clienteNome, dataScheda, 
         <PulsanteRefresh variante="barra" />
       </div>
       <div style={{ maxWidth: 960, margin: '0 auto', padding: '12px 12px 24px' }}>
-        {clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: BORDEAUX }}>{clienteNome}</div>}
+        {clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#fff' }}>{clienteNome}</div>}
         {dataScheda && (
-          <div style={{ fontSize: 12.5, color: GRIGIO_SCURO, margin: '1px 0 12px' }}>
+          <div style={{ fontSize: 12.5, color: '#D8D8D8', margin: '1px 0 12px' }}>
             Programmazione del {formattaData(dataScheda)}
           </div>
         )}

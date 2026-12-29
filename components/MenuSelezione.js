@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import PopupSulPosto from './PopupSulPosto';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
-import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { GRADIENTE_ARGENTO, GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 
 // Punto 5 — selezioni: UNA sola regola secondo il tipo di scelta,
 // vecchi meccanismi eliminati (niente tendina del telefono).
@@ -22,7 +22,7 @@ export const STILE_MENU_SELEZIONE = { background: '#fff', border: '1px solid #D8
 export const stileOpzioneMenuSelezione = (selezionata) => ({
   display: 'block', width: '100%', height: 32, minHeight: 32, padding: '0 8px',
   border: selezionata ? '1px solid #4d0000' : '1px solid #D8D8D8', borderRadius: 'var(--radius-tasto)',
-  background: selezionata ? GRADIENTE_BORDEAUX : '#fff', color: selezionata ? '#fff' : '#000',
+  background: selezionata ? GRADIENTE_ARGENTO : GRADIENTE_BORDEAUX, color: selezionata ? '#4d0000' : '#fff',
   fontSize: 12, fontWeight: 700, textAlign: 'left', cursor: 'pointer',
   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
 });

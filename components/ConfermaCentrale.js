@@ -4,7 +4,7 @@ import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-central
 import { testoTastoInAzione } from './Caricamento';
 
 // Unico pop-up centrale di conferma dell'app, stile ufficiale
-// audit grafico 2026-12-22: scocca argento orizzontale (gradiente
+// audit grafico 2026-12-22: scocca bordeaux orizzontale (gradiente
 // pasti/totali, sostituisce il bianco "Salvare nel diario"),
 // titolo sempre nero e in grassetto, didascalia/sottotitolo
 // sempre grigio, Annulla bianco con bordo bordeaux sottile e
