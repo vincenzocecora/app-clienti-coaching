@@ -112,8 +112,8 @@ assert.ok(
 assert.ok(scheda.includes('<td><TestoScorrevole className="tecnica-scorrevole">{r.nota || \'\'}</TestoScorrevole></td>'), 'nota Attivazione/Defaticamento invariata');
 assert.ok(scheda.includes('<TestoScorrevole className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{maiuscolaIniziale(e.nome)}</TestoScorrevole>'), 'esercizio Allenamento invariato');
 assert.ok(
-  scheda.includes("<colgroup><col style={{ width: '28%' }} /><col style={{ width: '12%' }} /><col style={{ width: '12%' }} /><col style={{ width: '10%' }} /><col style={{ width: '38%' }} /></colgroup>"),
-  'larghezze colonne Attivazione/Defaticamento invariate',
+  scheda.includes("<colgroup><col style={{ width: '32%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '38%' }} /></colgroup>"),
+  'SET REP REC uguali, spazio a ESERCIZIO, NOTE invariata',
 );
 for (const campo of ['r.set', 'r.rep', 'r.rec', 'e.set', 'e.rep', 'e.rec']) {
   assert.ok(scheda.includes(`<TestoScorrevole className="tecnica-scorrevole">{`) && scheda.includes(campo), `SET/REP/REC scorrevole: ${campo}`);

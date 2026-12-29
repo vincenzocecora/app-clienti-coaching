@@ -32,9 +32,9 @@ assert.ok(editor.includes('ariaLabel={`Rep chiuse ${e.nome || \'\'}`}'), 'aria R
 // Tecnica dinamica verso destra, tabella allungata a destra.
 assert.ok(
   editor.includes(
-    '<colgroup><col style={{ width: 28 }} /><col style={{ width: 28 }} /><col style={{ width: 223 }} /><col style={{ width: 48 }} /><col style={{ width: 48 }} /><col style={{ width: 43 }} /><col style={{ width: 48 }} /><col style={{ width: 84 }} /><col style={{ width: larghezzaTecnica(pr) }} /><col style={{ width: 21 }} /></colgroup>',
+    '<colgroup><col style={{ width: 28 }} /><col style={{ width: 28 }} /><col style={{ width: 233 }} /><col style={{ width: 43 }} /><col style={{ width: 43 }} /><col style={{ width: 43 }} /><col style={{ width: 48 }} /><col style={{ width: 84 }} /><col style={{ width: larghezzaTecnica(pr) }} /><col style={{ width: 21 }} /></colgroup>',
   ),
-  'colonne sinistra fisse, REP CHIUSE allargata, Tecnica dinamica',
+  'SET REP REC uguali, spazio a ESERCIZIO, KG/REP CHIUSE/Tecnica invariati',
 );
 assert.ok(editor.includes('minWidth: 571 + larghezzaTecnica(pr)'), 'tabella si allunga verso destra');
 assert.ok(editor.includes('return Math.max(48, Math.ceil(piuLunga * 7.2) + 36);'), 'Tecnica si dilata col nome selezionato');
