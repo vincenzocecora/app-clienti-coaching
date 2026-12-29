@@ -52,10 +52,9 @@ for (const regola of [
   '.tendina-pillola-riquadro { --radius-tendina-chiusa: var(--radius-tasto); --radius-tendina-aperta: 8px; border-radius: var(--radius-tendina-chiusa); transition: border-radius var(--durata-tendina) ease; }',
   '.intestazione-pasto { border-radius: calc(var(--radius-tendina-chiusa) - 2px); padding: 10px 14px; transition: border-radius var(--durata-tendina) ease; }',
   'transition:border-radius var(--durata-tendina) ease!important',
-  // Programmazioni: il div:last-child e la .tendina-griglia, la
-  // transition include altezza e radius insieme (regressione
-  // 2026-12-26: solo border-radius = nessuna animazione).
-  '.home-trasparente .riquadro-programmazioni-home>.tendina-griglia:last-child{background-image:var(--gradiente-argento);border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:grid-template-rows var(--durata-tendina) ease,border-radius var(--durata-tendina) ease}',
+  // Programmazioni: nessuna regola a filo sulla tendina, la
+  // cornice interna unica non dichiara transition e non puo
+  // sostituire quella di altezza della .tendina-griglia.
 ]) {
   assert.ok(css.includes(regola), `durata dinamica sincronizzata: ${regola.slice(0, 60)}`);
 }

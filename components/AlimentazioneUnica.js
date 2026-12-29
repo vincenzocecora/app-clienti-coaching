@@ -22,10 +22,9 @@ import {
   revisioneAlimentiPersonalizzati,
 } from '../lib/alimenti-personalizzati';
 import {
+  bloccoSezioneAlimentazione,
   condivisiDaDati,
   datiAlimentazioneUnica,
-  programmazioneScadutaCliente,
-  senzaProgrammazioneCliente,
 } from '../lib/alimentazione-unica';
 import GeneratoreUnico from './GeneratoreUnico';
 import ConsigliDatabase from './ConsigliDatabase';
@@ -54,14 +53,14 @@ export function CardAlimentazioneHome({ schede, onApri, gestioneCoach = false })
   const [aperto, setAperto] = useState(false);
   const oggi = isoOggi();
   const { dati } = useMemo(() => datiAlimentazioneUnica(schede, oggi), [schede, oggi]);
-  // HOME aperta dal coach con la casetta: la scadenza blocca il
-  // cliente, non il coach che deve gestire storico e grammature.
-  // Senza programmazione resta bloccato anche per il coach: diario,
-  // giornate e alimenti vivono nelle schede e non avrebbero dove
-  // essere salvati.
-  const scaduta = !gestioneCoach && programmazioneScadutaCliente(schede, oggi);
-  const senzaProgrammazione = senzaProgrammazioneCliente(schede);
-  const bloccatiMacro = scaduta || senzaProgrammazione;
+  // Regola unica di blocco (lib/alimentazione-unica), stessa per
+  // card, tasto MANGIA e URL diretto: scaduta blocca Generatore
+  // e Consigli per il cliente (casetta coach entra comunque),
+  // senza programmazione blocca solo il Generatore.
+  const bloccoGeneratore = bloccoSezioneAlimentazione('generatore', schede, oggi, gestioneCoach);
+  const scaduta = bloccoSezioneAlimentazione('consigli', schede, oggi, gestioneCoach) === 'scaduta';
+  const senzaProgrammazione = bloccoGeneratore === 'senza-programmazione';
+  const bloccatiMacro = Boolean(bloccoGeneratore);
   const righe = (dati.kcal || []).filter((r) => r.nome || r.proteine || r.carboidrati || r.grassi);
   // Schema unico senza nome (opzione A): niente intestazione TARGET
   // duplicata, la pillola della riga dice TARGET.
@@ -95,11 +94,11 @@ export function CardAlimentazioneHome({ schede, onApri, gestioneCoach = false })
       <button type="button" className="testata-alimentazione" aria-expanded={aperto} onClick={() => setAperto(!aperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
         <span className="titolo-alimentazione testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{aperto ? '▾' : '▸'} Alimentazione</span><span aria-hidden="true" className="logo-alimentazione-rilievo" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><circle cx="32" cy="32" r="27" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 14v12M17 14v8a5 5 0 0 0 10 0v-8M22 26v24" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M42 14c4 5 4 12 0 17v19M42 14v36" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
         <DidascaliaHome>
-          Generatore manuale-automatico per lo sviluppo dei macronutrienti attuali, diario alimentare con storico, consigli alimentari e database alimenti.
+          Generatore manuale/automatico, diario e database.
         </DidascaliaHome>
       </button>
       <Tendina aperto={aperto}>
-        <div className="contenuto-alimentazione" style={{ margin: '0 14px 14px', borderRadius: 8, padding: 10 }}>
+        <div className="contenuto-home-interno">
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={bloccatiMacro} onClick={() => onApri('generatore')} style={tastoMacro}><span className="testo-tasto-alimentazione">GENERATORE<br />MACRO</span></button>
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('consigli')} style={tastoConsigli}><span className="testo-tasto-alimentazione">CONSIGLI E<br />DATABASE</span></button>
@@ -365,12 +364,15 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
     onChiudi();
   };
 
-  // Senza programmazione il Generatore non si apre,
-  // nemmeno da URL diretto ?vista=generatore o dai
-  // vecchi link dentro la scheda: solo l'avviso e Indietro.
-  // Consigli e Database restano aperti (non dipendono da una
-  // programmazione).
-  if (sezione !== 'consigli' && senzaProgrammazioneCliente(schede)) {
+  // Regola unica di blocco, stessa della card HOME: con
+  // programmazione scaduta il cliente non apre né Generatore
+  // (nemmeno dal tasto MANGIA o da URL diretto
+  // ?vista=generatore) né Consigli e Database
+  // (?vista=consigli): solo l'avviso e Indietro. In gestione
+  // coach (casetta) si entra comunque. Senza programmazione
+  // resta bloccato solo il Generatore, Consigli aperti.
+  const bloccoSezione = bloccoSezioneAlimentazione(sezione, schede, oggi, gestioneCoach);
+  if (bloccoSezione) {
     return (
       <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
         <div className="no-stampa" data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -379,9 +381,11 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
           <PulsanteRefresh variante="barra" />
         </div>
         <div style={{ maxWidth: 420, margin: '0 auto', padding: '36px 18px 24px', position: 'relative', textAlign: 'center' }}>
-          <h1 style={{ color: '#4d0000', fontSize: 24, lineHeight: 1.2, margin: '0 0 18px' }}>NESSUNA<br />PROGRAMMAZIONE</h1>
+          <h1 style={{ color: '#4d0000', fontSize: 24, lineHeight: 1.2, margin: '0 0 18px' }}>{bloccoSezione === 'scaduta' ? <>PROGRAMMAZIONE<br />SCADUTA</> : <>NESSUNA<br />PROGRAMMAZIONE</>}</h1>
           <p style={{ fontSize: 16, lineHeight: 1.55, color: '#1c1c1c', margin: 0 }}>
-            {gestioneCoach ? 'Crea prima una programmazione dal pannello coach.' : 'Il Generatore sarà disponibile quando il coach ti preparerà la programmazione.'}
+            {bloccoSezione === 'scaduta'
+              ? 'Contatta il coach per fissare il nuovo check e riattivare la tua programmazione.'
+              : (gestioneCoach ? 'Crea prima una programmazione dal pannello coach.' : 'Il Generatore sarà disponibile quando il coach ti preparerà la programmazione.')}
           </p>
         </div>
       </div>

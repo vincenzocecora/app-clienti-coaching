@@ -184,15 +184,15 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [diarioCorrenteAperto, setDiarioCorrenteAperto] = useState(false);
   // Apertura sempre MANUALE: l'automatico parte solo dal tasto.
   const [modalita, setModalita] = useState('manuale');
-  // TOTALE GIORNATA, due sole posizioni esatte (Vincenzo
-  // 2026-12-27): tastiera chiusa 8px sotto la barra Indietro
-  // (fixed CSS safe-area + 54px, barra visibile e cliccabile);
-  // solo tastiera aperta 8px sotto la barra di stato
-  // (safe-area + 8px). Su iOS la tastiera sposta la viewport
-  // visiva (offsetTop) rispetto a quella di layout a cui il
-  // fixed e ancorato: solo questa pillola compensa
-  // sincronicamente con un transform diretto e idempotente,
-  // offsetTop meno 46px binari a tastiera aperta (stessi
+  // TOTALE GIORNATA a fascia, due sole posizioni esatte
+  // (Vincenzo 2026-12-29): tastiera chiusa attaccata proprio
+  // sotto la barra Indietro (fixed CSS safe-area + 46px, zero
+  // stacco); solo tastiera aperta attaccata proprio sotto la
+  // barra di stato (safe-area + 0px). Su iOS la tastiera
+  // sposta la viewport visiva (offsetTop) rispetto a quella
+  // di layout a cui il fixed e ancorato: solo questa fascia
+  // compensa sincronicamente con un transform diretto e
+  // idempotente, offsetTop meno 46px binari a tastiera aperta (stessi
   // valori = stesso transform, nessuna accumulazione, nessuna
   // lettura del rettangolo, nessun listener sullo scroll di
   // pagina o contenitore: niente feedback, jitter o ghost).
@@ -204,15 +204,15 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // schermo, isteresi anti-sfarfallio, nessuna posizione
   // intermedia. Le altre barre restano immobili come da
   // PR725. Lo spazio in testa al contenuto e riservato dal
-  // segnaposto misurato sulla pillola (altezza + 8px), cosi
+  // segnaposto misurato sulla fascia (sola altezza), cosi
   // nome/data, target, calendario e pasti non vengono
   // coperti e non saltano aprendo o chiudendo la tastiera.
-  const [altezzaTotale, setAltezzaTotale] = useState(110);
+  const [altezzaTotale, setAltezzaTotale] = useState(102);
   const totaleRef = useRef(null);
   useEffettoLayout(() => {
     const totale = totaleRef.current;
     if (!totale) return undefined;
-    const misura = () => setAltezzaTotale(totale.offsetHeight + 8);
+    const misura = () => setAltezzaTotale(totale.offsetHeight);
     const viewportVisiva = window.visualViewport;
     let tastieraAperta = false;
     let spostamentoApplicato = null;
@@ -1091,8 +1091,9 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
           marginBottom: 0,
           background: GRADIENTE,
           color: '#fff',
-          borderRadius: 'var(--radius-tasto)',
-          padding: '9px 24px',
+          border: 'none',
+          borderRadius: 0,
+          padding: '11px 24px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

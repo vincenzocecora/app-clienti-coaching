@@ -4,6 +4,7 @@ import {
   TECNICHE_SPIEGAZIONE,
   calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
   settimanaAssolutaDaSelezionata, settimanaProgrammaSelezionata, selezioniConSettimanaProgramma, valoreCaricoSettimana,
+  colonneAttivazioneDefaticamento, valoreCardioSenzaPrefisso,
 } from '../lib/scheda';
 import DatiSchedaCliente, { datiClienteVuoti } from './DatiScheda';
 import { oraValidaOvuota } from '../lib/date-orari';
@@ -187,17 +188,25 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
           <div className="corpo">
             <div className="tabella-scroll"><table className="tabella centrata-verticale" style={{ tableLayout: 'fixed' }}>
               <colgroup><col style={{ width: '32%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '38%' }} /></colgroup>
-              <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th></tr></thead>
               <tbody>
-                {righe.map((r, i) => (
-                  <tr key={i}>
-                    <td><TestoScorrevole className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{r.tipo === 'cardio' ? (r.attrezzo || '—') : r.nome}</TestoScorrevole></td>
-                    <td><TestoScorrevole className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</TestoScorrevole></td>
-                    <td><TestoScorrevole className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.penRes ? (String(r.penRes).startsWith('P') ? r.penRes : `P${r.penRes}`) : '—') : r.rep || '—'}</TestoScorrevole></td>
-                    <td><TestoScorrevole className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.velocita ? (String(r.velocita).startsWith('V') ? r.velocita : `V${r.velocita}`) : '—') : r.rec || '—'}</TestoScorrevole></td>
-                    <td><TestoScorrevole className="tecnica-scorrevole">{r.nota || ''}</TestoScorrevole></td>
-                  </tr>
-                ))}
+                {righe.flatMap((r, i) => {
+                  const cambiaTipo = i === 0 || (r.tipo === 'cardio') !== (righe[i - 1].tipo === 'cardio');
+                  const colonne = colonneAttivazioneDefaticamento(r.tipo);
+                  return [
+                    ...(cambiaTipo ? [(
+                      <tr key={`intestazione-${i}`}><th>Esercizio</th><th>{colonne[0]}</th><th>{colonne[1]}</th><th>{colonne[2]}</th><th>Note</th></tr>
+                    )] : []),
+                    (
+                      <tr key={i}>
+                        <td><TestoScorrevole className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{r.tipo === 'cardio' ? (r.attrezzo || '—') : r.nome}</TestoScorrevole></td>
+                        <td><TestoScorrevole className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</TestoScorrevole></td>
+                        <td><TestoScorrevole className="tecnica-scorrevole">{r.tipo === 'cardio' ? (valoreCardioSenzaPrefisso(r.penRes, 'P') || '—') : r.rep || '—'}</TestoScorrevole></td>
+                        <td><TestoScorrevole className="tecnica-scorrevole">{r.tipo === 'cardio' ? (valoreCardioSenzaPrefisso(r.velocita, 'V') || '—') : r.rec || '—'}</TestoScorrevole></td>
+                        <td><TestoScorrevole className="tecnica-scorrevole">{r.nota || ''}</TestoScorrevole></td>
+                      </tr>
+                    ),
+                  ];
+                })}
               </tbody>
             </table></div>
           </div>

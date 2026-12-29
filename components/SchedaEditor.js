@@ -5,6 +5,7 @@ import {
   INTEGRATORI, PEN_RES, PLICHE, PLICHE_LABEL, TECNICHE, TECNICHE_SPIEGAZIONE,
   TEMPI_CARDIO, VELOCITA, calcolaBMI, calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, massaMagraBIA, tecnicheSelezionate,
   settimanaAssolutaDaSelezionata, settimanaProgrammaSelezionata, selezioniConSettimanaProgramma, valoreCaricoSettimana, esercizioConCaricoSettimana,
+  colonneAttivazioneDefaticamento, valoreCardioSenzaPrefisso,
 } from '../lib/scheda';
 import { RigaMassaGrassaRange, RiquadroPlicometria, RiquadroPlicometriaSenzaSesso, valoreDatiPulito } from './DatiScheda';
 import CampoMultiriga from './CampoMultiriga';
@@ -641,9 +642,18 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
       <div className="corpo">
         <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed', minWidth: 520 }}>
           <colgroup><col style={{ width: 28 }} /><col style={{ width: '44%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '4%' }} /></colgroup>
-          <thead><tr><th /><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th><th /></tr></thead>
           <tbody>
-            {righe.map((r, i) => (
+            {righe.length === 0 && (
+              <tr><th /><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th><th /></tr>
+            )}
+            {righe.flatMap((r, i) => {
+              const cambiaTipo = i === 0 || (r.tipo === 'cardio') !== (righe[i - 1].tipo === 'cardio');
+              const colonne = colonneAttivazioneDefaticamento(r.tipo);
+              return [
+                ...(cambiaTipo ? [(
+                  <tr key={`intestazione-${i}`}><th /><th /><th>Esercizio</th><th>{colonne[0]}</th><th>{colonne[1]}</th><th>{colonne[2]}</th><th>Note</th><th /></tr>
+                )] : []),
+                (
               <tr key={i} style={trascinata && trascinata.i === i ? { background: '#F2F2F2' } : undefined}>
                 <td style={{ width: 28, textAlign: 'center', touchAction: 'none', cursor: 'grab', color: '#4d0000', fontWeight: 800, userSelect: 'none' }}
                   onPointerDown={(ev) => { ev.preventDefault(); setTrascinata({ i, y: ev.clientY }); }}
@@ -661,8 +671,8 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                 {r.tipo === 'cardio' ? (
                   <>
                     <td><MenuSelezione contesto="coach" valore={r.tempo || ''} opzioneVuota etichettaVuota="Tempo -" opzioni={TEMPI_CARDIO.filter(Boolean).map((v) => ({ valore: v, etichetta: `${v}` }))} onScegli={(v) => aggiornaRiga(sezione, i, { tempo: v })} ariaLabel="Tempo" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
-                    <td><MenuSelezione contesto="coach" valore={r.penRes || ''} opzioneVuota etichettaVuota="Pen/Res -" opzioni={PEN_RES.filter(Boolean).map((v) => ({ valore: v, etichetta: `P${v}` }))} onScegli={(v) => aggiornaRiga(sezione, i, { penRes: v })} ariaLabel="Pen/Res" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
-                    <td><MenuSelezione contesto="coach" valore={r.velocita || ''} opzioneVuota etichettaVuota="Velocità -" opzioni={VELOCITA.filter(Boolean).map((v) => ({ valore: v, etichetta: `V${v}` }))} onScegli={(v) => aggiornaRiga(sezione, i, { velocita: v })} ariaLabel="Velocità" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
+                    <td><MenuSelezione contesto="coach" valore={valoreCardioSenzaPrefisso(r.penRes, 'P')} opzioneVuota etichettaVuota="P/R -" opzioni={PEN_RES.filter(Boolean).map((v) => ({ valore: v, etichetta: v }))} onScegli={(v) => aggiornaRiga(sezione, i, { penRes: v })} ariaLabel="P/R" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
+                    <td><MenuSelezione contesto="coach" valore={valoreCardioSenzaPrefisso(r.velocita, 'V')} opzioneVuota etichettaVuota="V -" opzioni={VELOCITA.filter(Boolean).map((v) => ({ valore: v, etichetta: v }))} onScegli={(v) => aggiornaRiga(sezione, i, { velocita: v })} ariaLabel="V" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
                   </>
                 ) : (
                   <>
@@ -683,7 +693,9 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                   <TastoX variante="compatta" aria-label="Elimina riga" onClick={() => setConfermaEliminaRiga(i)} />
                 )}</td>
               </tr>
-            ))}
+                ),
+              ];
+            })}
           </tbody>
         </table></div>
         <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>

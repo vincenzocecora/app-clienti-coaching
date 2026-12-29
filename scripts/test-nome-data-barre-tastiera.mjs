@@ -15,7 +15,7 @@ const alimentazione=leggi('components/AlimentazioneUnica.js');
 assert.equal((alimentazione.match(/data-barra-superiore="1"/g)||[]).length,2,'barra Alimentazione immobile in entrambe le varianti');
 const generatore=leggi('components/GeneratoreUnico.js');
 assert.ok(generatore.includes('className="totale-giornata-fisso"'),'TOTALE GIORNATA fixed dall apertura sotto la barra');
-assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(var(--spazio-barra-superiore) + 8px);'),'TOTALE tastiera chiusa 8px sotto barra Indietro');
+assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: var(--spazio-barra-superiore); left: 0; right: 0;'),'TOTALE fascia tastiera chiusa attaccata sotto barra Indietro');
 assert.equal(generatore.includes("position: 'sticky'"),false,'nessuno sticky TOTALE');
 assert.ok(generatore.includes('viewportVisiva?.offsetTop') && generatore.includes('totale.style.transform') && !generatore.includes('getBoundingClientRect().top'),'solo TOTALE compensa offsetTop idempotente, nessun feedback rettangolo');
 assert.ok(!generatore.includes('progressoTastiera') && !generatore.includes('altezzaMassima'),'TOTALE due stati binari, nessun progresso ne baseline mount');

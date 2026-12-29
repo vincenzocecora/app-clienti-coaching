@@ -17,10 +17,10 @@ const css = leggi('app/globals.css');
 assert.ok(css.includes('.tendina-pillola-riquadro { --radius-tendina-chiusa: var(--radius-tasto); --radius-tendina-aperta: 8px; border-radius: var(--radius-tendina-chiusa); transition: border-radius var(--durata-tendina) ease; }'), 'sistema unico morph stessa durata tendina');
 assert.ok(css.includes('.tendina-griglia { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--durata-tendina) ease; }'), 'altezza tendina stessa durata/easing');
 assert.ok(css.includes('--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px'), 'Programmazioni/Alimentazione chiuse pillola, aperte card 18');
-assert.ok(css.includes('.riquadro-home-bordeaux.riquadro-chat-home{--radius-tendina-chiusa:52px;--radius-tendina-aperta:18px}'), 'Chat chiusa pillola, aperta card 18 non ovale');
+assert.ok(css.includes('.riquadro-home-bordeaux.riquadro-chat-home{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px}'), 'Chat chiusa pulita stessa forma altre card, aperta card 18');
 assert.ok(css.includes('.tendina-pillola-riquadro:has(> .tendina-griglia.aperta) { border-radius: var(--radius-tendina-aperta); }'), 'aperta riquadro, regola unica per HOME/coach/Generatore');
 assert.ok(css.includes('border-radius:var(--radius-tendina-chiusa)!important;transition:border-radius var(--durata-tendina) ease!important'), 'anello bordo Programmazioni/Alimentazione morph sincronizzato');
-assert.ok(css.includes('border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:grid-template-rows var(--durata-tendina) ease,border-radius var(--durata-tendina) ease'), 'fondo argento Programmazioni: altezza e morph sincronizzati (div:last-child e la griglia tendina)');
+assert.ok(css.includes('.tendina-griglia { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--durata-tendina) ease; }') && css.includes('.home-trasparente .contenuto-home-interno{background-image:var(--gradiente-argento);margin:0 14px 14px;border-radius:8px;padding:10px}') && !css.includes('.riquadro-programmazioni-home>.tendina-griglia:last-child{background-image'), 'Programmazioni cornice interna unica, altezza tendina sincronizzata senza argento a filo');
 assert.ok(css.includes('.card-cliente-coach { --radius-tendina-chiusa: 21px; --radius-tendina-aperta: 8px; }'), 'riga cliente chiusa pillola');
 assert.ok(!css.includes('.card-cliente-coach[data-tendina-cliente-aperta] { border-radius:'), 'vecchia regola aperta coach eliminata, resta la generica');
 assert.ok(!css.includes('.home-trasparente .riquadro-home.tendina-pillola-riquadro:has(.tendina-griglia.aperta){border-radius:'), 'vecchia regola aperta HOME eliminata, resta la generica');
@@ -45,7 +45,7 @@ assert.ok(giornate.includes('className="giornate-salvate tendina-pillola-riquadr
 assert.ok(css.includes('.giornate-salvate { --radius-tendina-chiusa: 14px; --radius-tendina-aperta: 8px; border: 2px solid var(--bordeaux); margin-bottom: 8px; overflow: hidden; background: rgba(255,255,255,.55); }'), 'giornate chiuse pillola bordeaux, aperte riquadro 8');
 assert.ok(css.includes('.titolo-giornate-salvate { width: 100%; text-align: left; border: none; border-radius: 0;'), 'testata giornate integrata, niente pillola nel quadrato');
 assert.ok(!giornate.includes('stileRiquadroSezione') && !giornate.includes('stileTitoloSezione'), 'vecchie regole giornate eliminate');
-assert.ok(generatore.includes("borderRadius: 'var(--radius-tasto)',\n          padding: '9px 24px',"), 'TOTALE GIORNATA pillola completamente arrotondata, contenuti dentro la curva');
+assert.ok(generatore.includes("border: 'none',\n          borderRadius: 0,\n          padding: '11px 24px',"), 'TOTALE GIORNATA fascia angoli dritti senza contorno, altezza invariata');
 
 // Non equivalenti invariati: testate integrate radius 6/8.
 assert.ok(leggi('components/alimentazione-ui.js').includes('borderRadius: 6,'), 'campi/righe radius 6 invariati');

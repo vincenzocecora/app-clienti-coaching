@@ -256,24 +256,26 @@ main.container { padding-top: calc(12px + env(safe-area-inset-top)); }
   .pannello-coach { padding-top: 41px; }
   .editor-coach { padding-top: 57px; }
 }
-/* TOTALE GIORNATA Generatore, due sole posizioni esatte
-   (Vincenzo 2026-12-27, intatte): tastiera chiusa 8px sotto
-   la barra Indietro (spazio barra + 8px = safe-area + 54px:
-   barra alta 46px, visibile e cliccabile, nessuna
-   copertura); solo tastiera aperta 8px sotto la barra di
-   stato (safe-area + 8px), tramite i 46px binari sottratti
+/* TOTALE GIORNATA Generatore a fascia, due sole posizioni
+   esatte (Vincenzo 2026-12-29): tutta larghezza, angoli
+   dritti, tastiera chiusa attaccata proprio sotto la barra
+   Indietro (spazio barra = safe-area + 46px, zero stacco);
+   solo tastiera aperta attaccata proprio sotto la barra di
+   stato (safe-area + 0px), tramite i 46px binari sottratti
    nel transform idempotente del componente insieme alla
-   compensazione offsetTop della viewport visiva. Contenuto,
-   calendario, target e pasti scorrono sotto. pointer-events
-   none sulla pillola, solo REPORT resta cliccabile. Nessuna
-   transizione, nessuna correzione sul rettangolo. Lo spazio
-   in testa e riservato dal contenitore (safe-area + 46px),
-   dal padding interno 12px e dal segnaposto misurato sulla
-   pillola (altezza + 8px): il segnaposto non aggiunge la
-   safe-area, gia conteggiata una volta sola nel contenitore,
-   e nome/data resta 12px sotto la pillola a ogni safe-area. */
-.totale-giornata-fisso { position: fixed; top: calc(var(--spazio-barra-superiore) + 8px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 61; pointer-events: none; }
-.segnaposto-totale-giornata { height: 110px; }
+   compensazione offsetTop della viewport visiva. Barra e
+   fascia formano un unico blocco bordeaux continuo.
+   Contenuto, calendario, target e pasti scorrono sotto.
+   pointer-events none sulla fascia, solo REPORT resta
+   cliccabile. Nessuna transizione, nessuna correzione sul
+   rettangolo. Lo spazio in testa e riservato dal contenitore
+   (safe-area + 46px), dal padding interno 12px e dal
+   segnaposto misurato sulla fascia (sola altezza): il
+   segnaposto non aggiunge la safe-area, gia conteggiata una
+   volta sola nel contenitore, e nome/data resta 12px sotto
+   la fascia a ogni safe-area. */
+.totale-giornata-fisso { position: fixed; top: var(--spazio-barra-superiore); left: 0; right: 0; z-index: 61; pointer-events: none; }
+.segnaposto-totale-giornata { height: 102px; }
 /* Riga alta HOME trasparente: nessun fondo dietro i tasti
    ancorati, logo e contenuto restano visibili tra INFO,
    aggiorna, campanella ed Esci. Solo la riga MENÙ mantiene il
@@ -589,21 +591,27 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    Vecchie regole argento Andamento/Chat e selettori separati
    Programmazioni/Alimentazione eliminati: una sola definizione.
    Raggi/dimensioni di ciascuna card invariati (variabili proprie:
-   Programmazioni/Alimentazione 35/18, Chat 52/18, Andamento
+   Programmazioni/Alimentazione/Chat 35/18, Andamento
    pillola senza morph); contenuto aperto su argento. */
 .home-trasparente .riquadro-home-bordeaux{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px;position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;overflow:visible}
-.home-trasparente .riquadro-home-bordeaux.riquadro-chat-home{--radius-tendina-chiusa:52px;--radius-tendina-aperta:18px}
+.home-trasparente .riquadro-home-bordeaux.riquadro-chat-home{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px}
 .home-trasparente button.riquadro-home-bordeaux.riquadro-andamento-home{--radius-tendina-chiusa:var(--radius-tasto);border-radius:var(--radius-tasto);overflow:visible}
 .home-trasparente .riquadro-home-bordeaux::before{content:""!important;position:absolute!important;inset:-2px!important;border-radius:var(--radius-tendina-chiusa)!important;transition:border-radius var(--durata-tendina) ease!important;padding:2px!important;background-image: var(--gradiente-testo)!important;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;-webkit-mask-composite:xor!important;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;mask-composite:exclude!important;pointer-events:none!important;z-index:1!important}
 .home-trasparente .riquadro-home-bordeaux:has(.tendina-griglia.aperta)::before{border-radius:var(--radius-tendina-aperta)!important}
-/* Contenuto Programmazioni aperto su argento (tendina), come prima. */
-.home-trasparente .riquadro-programmazioni-home>.tendina-griglia:last-child{background-image:var(--gradiente-argento);border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:grid-template-rows var(--durata-tendina) ease,border-radius var(--durata-tendina) ease}
-.home-trasparente .riquadro-programmazioni-home>.tendina-griglia:last-child span{color:#330000!important}
-.home-trasparente .riquadro-programmazioni-home:has(.tendina-griglia.aperta)>.tendina-griglia:last-child{border-radius:0 0 calc(var(--radius-tendina-aperta) - 2px) calc(var(--radius-tendina-aperta) - 2px)}
-/* Chat: testata bordeaux, zona sotto argento come Programmazioni
-   aperta; bolle/campo/Invia invariati, stato vuoto #555 leggibile. */
-.home-trasparente .contenuto-chat-home{background-image:var(--gradiente-argento);margin:8px -12px -12px;padding:0 12px 12px;border-radius:0 0 calc(var(--radius-tendina-chiusa) - 2px) calc(var(--radius-tendina-chiusa) - 2px);transition:border-radius var(--durata-tendina) ease}
-.home-trasparente .riquadro-chat-home:has(.tendina-griglia.aperta) .contenuto-chat-home{border-radius:0 0 calc(var(--radius-tendina-aperta) - 2px) calc(var(--radius-tendina-aperta) - 2px)}
+/* Cornice interna HOME unica (2026-12-29): Programmazioni,
+   Alimentazione e Chat aperte hanno lo stesso riquadro argento
+   interno, margini laterali/inferiore 14px, radius 8px e
+   padding 10px; attorno resta la cornice bordeaux della card,
+   niente argento tagliato a filo. Vecchie regole a filo di
+   Programmazioni/Chat e fondo solo Alimentazione eliminate.
+   Chat chiusa pulita: zona argento solo a chat aperta
+   (messaggi, campo, Invia) o con nuovi messaggi da mostrare a
+   chat chiusa (sole bolle, niente campo). La card Chat ha gia
+   padding 12px: margine 14px sopra e 2px ai lati/sotto danno
+   gli stessi 14px visivi senza spostare testata e card chiusa. */
+.home-trasparente .contenuto-home-interno{background-image:var(--gradiente-argento);margin:0 14px 14px;border-radius:8px;padding:10px}
+.home-trasparente .riquadro-chat-home .contenuto-home-interno{margin:14px 2px 2px}
+.home-trasparente .riquadro-programmazioni-home .contenuto-home-interno span{color:#330000!important}
 /* Scritte HOME sfumate: righe sotto il logo con sfumatura propria
    ristretta alla scritta, grigio ai lati e bianco pieno al centro;
    titoli Programmazioni e Alimentazione da sinistra grigio a
@@ -619,7 +627,6 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    grigio ai lati e bianco pieno al centro. Torna ad Home e
    contatti non usano questa classe e restano invariati. */
 .pagina-login .testo-sfumato-info{display:block!important;width:fit-content!important;max-width:100%!important;margin-inline:auto!important;background-image: var(--gradiente-testo)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .contenuto-alimentazione{background-image:var(--gradiente-argento)}
 .home-trasparente .riquadro-home.riquadro-alimentazione button.tasto-alimentazione{background-image:var(--gradiente-argento);color:#000!important;border:2px solid #4d0000}
 .home-trasparente .riquadro-home.riquadro-alimentazione .testo-tasto-alimentazione{color:#000!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .target-alimentazione{background:var(--gradiente-bordeaux)!important;border:1px solid #4d0000!important;color:#fff!important}

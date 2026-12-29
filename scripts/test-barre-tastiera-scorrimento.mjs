@@ -25,7 +25,7 @@ assert.ok(css.includes('.contenitore-spazio-barra { padding-top: var(--spazio-ba
 assert.ok(css.includes('.pannello-coach { font-size: 11.5px; line-height: 1.35; padding-top: 38px; }'), 'spazio barra COACH riservato');
 assert.ok(css.includes('.editor-coach { padding-top: 54px; }'), 'spazio barra editor riservato');
 assert.ok(css.includes('.tendina-barra-coach-fissa{position:fixed;top:calc(env(safe-area-inset-top) + 50px);'), 'calendario/promemoria fixed sotto barra COACH');
-assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(var(--spazio-barra-superiore) + 8px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 61; pointer-events: none; }'), 'TOTALE tastiera chiusa 8px sotto barra Indietro, nessuna copertura');
+assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: var(--spazio-barra-superiore); left: 0; right: 0; z-index: 61; pointer-events: none; }'), 'TOTALE fascia tastiera chiusa attaccata sotto barra Indietro, tutta larghezza');
 const superficiBarra = [
   ['app/coach/page.js', 1],
   ['app/cliente/page.js', 2],
@@ -51,14 +51,14 @@ assert.equal(generatore.includes('totaleSegnapostoRef'), false, 'vecchio segnapo
 assert.ok(generatore.includes('className="segnaposto-totale-giornata" style={{ height: altezzaTotale }}'), 'TOTALE spazio riservato misurato');
 assert.ok(generatore.indexOf('segnaposto-totale-giornata') < generatore.indexOf('<NomeDataProgrammazione dati={dati} />'), 'spazio TOTALE prima di nome/data');
 assert.ok(generatore.indexOf('<NomeDataProgrammazione dati={dati} />') < generatore.indexOf('<SezioneAlimentazione'), 'nome/data e target sotto spazio TOTALE');
-assert.ok(css.includes('.segnaposto-totale-giornata { height: 110px; }'), 'segnaposto TOTALE altezza iniziale');
-assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(var(--spazio-barra-superiore) + 8px);'), 'TOTALE due sole posizioni: safe+54 chiusa, safe+8 solo tastiera aperta');
+assert.ok(css.includes('.segnaposto-totale-giornata { height: 102px; }'), 'segnaposto TOTALE altezza fascia iniziale');
+assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: var(--spazio-barra-superiore);'), 'TOTALE due sole posizioni: safe+46 chiusa, safe+0 solo tastiera aperta');
 assert.ok(css.includes('z-index: 61; pointer-events: none;'), 'TOTALE z-index 61, tocchi passano fuori da REPORT');
 assert.ok(generatore.includes("pointerEvents: sessionePopup ? 'none' : 'auto'"), 'REPORT cliccabile, bloccato solo a pop-up + aperto con TOTALE sopra il velo');
 assert.ok(generatore.includes('window.visualViewport'), 'TOTALE compensa viewport visiva iOS');
 assert.ok(generatore.includes('const spostamento = (viewportVisiva?.offsetTop || 0) - (tastieraAperta ? 46 : 0);'), 'TOTALE transform idempotente offsetTop meno 46 binari solo tastiera aperta');
 assert.ok(generatore.includes('const riduzione = window.innerHeight - viewportVisiva.height;') && generatore.includes('riduzione > 120 || rapportoSchermo < 0.72') && generatore.includes('riduzione < 40 && rapportoSchermo > 0.8'), 'TOTALE stato tastiera binario assoluto con isteresi, refresh incluso');
-assert.ok(generatore.includes('useState(110)') && generatore.includes('totale.offsetHeight + 8'), 'segnaposto TOTALE altezza pillola + 8');
+assert.ok(generatore.includes('useState(102)') && generatore.includes('setAltezzaTotale(totale.offsetHeight)'), 'segnaposto TOTALE sola altezza fascia');
 assert.equal(generatore.includes('getBoundingClientRect().top'), false, 'TOTALE nessuna correzione sul rettangolo (feedback/ghost eliminato)');
 assert.equal(generatore.includes('spostamentoCorrente +='), false, 'TOTALE nessuna accumulazione correzioni');
 assert.equal(generatore.includes('progressoTastiera'), false, 'TOTALE nessun progresso tastiera parziale');

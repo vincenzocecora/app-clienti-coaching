@@ -34,16 +34,17 @@ assert.ok(css.includes('.contenuto-home { max-width: 400px; margin: 0 auto; padd
 assert.equal(home.includes('paddingTop: 26'), false, 'vecchio padding HOME inline eliminato');
 assert.ok(home.includes('className="contenuto-home"'), 'HOME usa la riserva unica');
 
-// TOTALE: stessa posizione tastiera chiusa (spazio barra + 8
-// = safe-area + 54), tastiera aperta invariata nel componente
-// (transform offsetTop - 46 binari = safe-area + 8).
-assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(var(--spazio-barra-superiore) + 8px); left: 12px; right: 12px; max-width: 936px; margin-left: auto; margin-right: auto; z-index: 61; pointer-events: none; }'), 'TOTALE 8px sotto barra Indietro');
+// TOTALE a fascia: tastiera chiusa attaccata sotto Indietro
+// (spazio barra = safe-area + 46, zero stacco), tastiera
+// aperta attaccata sotto la barra di stato (transform
+// offsetTop - 46 binari = safe-area + 0).
+assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: var(--spazio-barra-superiore); left: 0; right: 0; z-index: 61; pointer-events: none; }'), 'TOTALE fascia attaccata sotto barra Indietro, tutta larghezza');
 assert.equal(css.includes('top: calc(env(safe-area-inset-top) + 54px)'), false, 'vecchia formula TOTALE sostituita');
-assert.ok(generatore.includes('const spostamento = (viewportVisiva?.offsetTop || 0) - (tastieraAperta ? 46 : 0);'), 'TOTALE tastiera aperta: transform invariato');
+assert.ok(generatore.includes('const spostamento = (viewportVisiva?.offsetTop || 0) - (tastieraAperta ? 46 : 0);'), 'TOTALE tastiera aperta: transform zero sotto stato');
 // Segnaposto invariato: la safe-area la conteggia una volta
 // sola il contenitore, mai doppia nel segnaposto.
-assert.ok(css.includes('.segnaposto-totale-giornata { height: 110px; }'), 'segnaposto TOTALE altezza iniziale invariata');
-assert.ok(generatore.includes('className="segnaposto-totale-giornata" style={{ height: altezzaTotale }}'), 'segnaposto misurato sulla pillola invariato');
+assert.ok(css.includes('.segnaposto-totale-giornata { height: 102px; }'), 'segnaposto TOTALE altezza fascia iniziale');
+assert.ok(generatore.includes('className="segnaposto-totale-giornata" style={{ height: altezzaTotale }}'), 'segnaposto misurato sulla fascia');
 
 // OverlayPagina: stesso contenitore dell'Alimentazione, una
 // sola volta; il pop-up calendario centrale non porta piu la
@@ -61,12 +62,12 @@ for (const safe of [0, 18, 47]) {
   const barraBottom = safe + 46;
   const contenutoAlimentazione = safe + 46 + 12;
   assert.equal(contenutoAlimentazione - barraBottom, 12, `Alimentazione/overlay 12px sotto barra, safe ${safe}`);
-  const totaleTop = safe + 46 + 8;
-  assert.equal(totaleTop - barraBottom, 8, `TOTALE 8px sotto Indietro chiusa, safe ${safe}`);
-  assert.equal(totaleTop - 46, safe + 8, `TOTALE 8px sotto status tastiera aperta, safe ${safe}`);
-  const pillola = 80;
-  const nomeData = contenutoAlimentazione + pillola + 8;
-  assert.equal(nomeData - (totaleTop + pillola), 12, `nome/data 12px sotto TOTALE, safe ${safe}`);
+  const totaleTop = safe + 46;
+  assert.equal(totaleTop - barraBottom, 0, `TOTALE attaccato sotto Indietro chiusa, safe ${safe}`);
+  assert.equal(totaleTop - 46, safe, `TOTALE attaccato sotto status tastiera aperta, safe ${safe}`);
+  const fascia = 80;
+  const nomeData = contenutoAlimentazione + fascia;
+  assert.equal(nomeData - (totaleTop + fascia), 12, `nome/data 12px sotto TOTALE, safe ${safe}`);
   // HOME: barra top max(18, safe), tasti 26 con padding 6+6;
   // logo a 18 (padding pagina) + riserva + 8 (margine logo).
   const barraHomeTop = Math.max(18, safe);
