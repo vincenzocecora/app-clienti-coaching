@@ -478,6 +478,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
      attaccati e si tagliano/continuano a pagina dopo. */
   .sezione { break-inside: auto; }
   .riga-range, .riga-range * { white-space: normal !important; overflow: visible !important; transform: none !important; }
+  .tecnica-scorrevole, .tecnica-scorrevole * { white-space: normal !important; overflow: visible !important; transform: none !important; }
 }
 
 /* Shell unica login/registrati/privacy/INFO (audit grafico
