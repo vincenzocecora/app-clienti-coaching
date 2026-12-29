@@ -543,7 +543,23 @@ export default function Cliente() {
             : <button type="button" onClick={esci} style={{ border: '1px solid rgba(255,255,255,.5)', color: '#fff', borderRadius: 'var(--radius-tasto)', height: 26, padding: '0 10px', fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>Esci</button>}
           </div>
         </div>
-        <div style={{ textAlign: 'center', marginTop: 8 }}>
+        <div style={{ textAlign: 'center', marginTop: 8, position: 'relative' }}>
+          {primaScheda && (
+            <Link href={modalitaCoach ? percorsoSchedaClienteCoach(primaScheda.id, userId, 'allenamento') : `/cliente/scheda/${primaScheda.id}?sezione=allenamento`} data-bounce="1" aria-label="Allenati: apri l'allenamento dell'ultima programmazione" style={{ position: 'absolute', left: 0, top: 0, width: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textDecoration: 'none' }}>
+              <span style={{ width: 64, height: 64, borderRadius: '50%', backgroundImage: 'var(--gradiente-argento)', boxShadow: '0 3px 8px rgba(0,0,0,.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>
+                <svg viewBox="0 0 72 48" width="40" height="27" fill="none" stroke="#4d0000" strokeWidth="5" strokeLinecap="round" aria-hidden="true"><path d="M4 24h64" /><path d="M13 14v20M21 8v32M51 8v32M59 14v20" strokeWidth="7" /></svg>
+              </span>
+              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.5px', color: '#fff' }}>ALLENATI</span>
+            </Link>
+          )}
+          {primaScheda && (
+            <button type="button" onClick={() => apriVista('generatore')} data-bounce="1" aria-label="Mangia: apri direttamente il Generatore" style={{ position: 'absolute', right: 0, top: 0, width: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+              <span style={{ width: 64, height: 64, borderRadius: '50%', backgroundImage: 'var(--gradiente-argento)', boxShadow: '0 3px 8px rgba(0,0,0,.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>
+                <span aria-hidden="true" style={{ width: 42, height: 29, backgroundColor: '#4d0000', WebkitMaskImage: 'url(/logo-target-motore.png)', maskImage: 'url(/logo-target-motore.png)', WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center' }} />
+              </span>
+              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.5px', color: '#fff', whiteSpace: 'nowrap' }}>MANGIA</span>
+            </button>
+          )}
           <img src="/logo-black.png" alt="Natural Bodybuilding & Fitness" style={{ width: 170, maxWidth: '65%', height: 'auto', display: 'block', margin: '0 auto 8px' }} />
           <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ fontWeight: 800, letterSpacing: '2px', fontSize: 15, marginTop: 2 }}>VINCENZO CECORA</div>
           <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ fontWeight: 700, letterSpacing: '2.5px', fontSize: 11, marginTop: 2, whiteSpace: 'nowrap' }}>NATURAL BODYBUILDING &amp; FITNESS</div>
