@@ -7,7 +7,6 @@ import { supabase } from '../../lib/supabase';
 import { sessioneCorrente, esci } from '../../lib/auth';
 import { salvaCache, leggiCache, accoda } from '../../lib/offline';
 import Contatti from '../../components/Contatti';
-import FiligranaLogo from '../../components/FiligranaLogo';
 import PulsanteRefresh from '../../components/PulsanteRefresh';
 import TastoIndietro from '../../components/TastoIndietro';
 import Tendina from '../../components/Tendina';
@@ -504,7 +503,6 @@ export default function Cliente() {
   if (vista === 'peso') {
     return (
       <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
-        <FiligranaLogo />
         <div data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
           <TastoIndietro variante="barra" onClick={() => apriVista('menu')} />

@@ -1,6 +1,6 @@
 // Editor: titolo ANTEPRIMA CLIENTE con tasto Mostra/Nascondi accanto.
-// Anteprima nascosta all'apertura, filigrana sempre visibile anche ad
-// anteprima chiusa, stampa/export invariati, resto uguale.
+// Anteprima nascosta all'apertura, filigrana solo nel MENÙ (via da
+// editor e ogni altra schermata), stampa/export invariati.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -21,15 +21,18 @@ assert.ok(
   'contenuto mostrato/nascosto dal tasto',
 );
 assert.ok(pagina.includes('<SchedaView dati={dati} senzaIntestazione visualizzazioneCliente settimaneSelezionate={settimaneSelezionate} onSettimaneSelezionateChange={setSettimaneSelezionate} />'), 'anteprima cliente editor identica alla visione cliente vera (BMR ultimo), stessa settimana selezionata di editor e PDF');
-// Filigrana dal componente condiviso FiligranaLogo, stesso img e
-// stesso stile di prima dentro il componente.
+// Filigrana solo nel MENÙ: componente invariato, unico uso nella
+// pagina scheda cliente (MENÙ), zero in editor/pannello/HOME peso/
+// Alimentazione; sezioni Dati/Macro/Allenamento e scaduta senza.
 const filigrana = '<img src="/logo-black.png" alt="" aria-hidden="true" className="no-stampa" style={{ position: \'fixed\', top: \'50%\', left: \'50%\', transform: \'translate(-50%, -50%)\', width: \'min(72vw, 420px)\', opacity: 0.09, pointerEvents: \'none\', zIndex: 0 }} />';
 assert.equal(filigranaLogo.split(filigrana).length - 1, 1, 'filigrana condivisa stile invariato');
-assert.equal(pagina.split('<FiligranaLogo />').length - 1, 1, 'una sola filigrana editor');
-assert.ok(
-  pagina.indexOf('<FiligranaLogo />') < pagina.indexOf('id="anteprima-cliente-editor"'),
-  'filigrana fuori dal contenuto nascosto: visibile anche ad anteprima chiusa',
-);
+assert.ok(!pagina.includes('FiligranaLogo'), 'filigrana via da editor');
+const schedaCliente = readFileSync(new URL('app/cliente/scheda/[id]/page.js', radice), 'utf8');
+assert.equal(schedaCliente.split('<FiligranaLogo />').length - 1, 1, 'filigrana solo nel MENU');
+assert.ok(schedaCliente.indexOf('<FiligranaLogo />') > schedaCliente.indexOf('className="menu-cliente"'), 'filigrana dentro il MENU, non sezioni/scaduta');
+for (const f of ['app/cliente/page.js', 'app/coach/page.js', 'components/AlimentazioneUnica.js']) {
+  assert.ok(!readFileSync(new URL(f, radice), 'utf8').includes('FiligranaLogo'), `filigrana via da ${f}`);
+}
 assert.ok(
   css.includes('@media screen {\n  .anteprima-cliente-nascosta { display: none; }\n}'),
   'nascosta solo a schermo, stampa/export invariati',

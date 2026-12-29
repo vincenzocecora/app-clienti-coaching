@@ -644,17 +644,6 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 .contatti-propri{margin-bottom:-9px}
 @media (min-width:601px){.contatti-propri{margin-bottom:-12px}}
 .footer-contatti{padding-bottom:0}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 17px!important;pointer-events:none!important;z-index:0!important}
-/* Loghi esatti anteprima approvata motore piu largo: sagome estratte
-   pixel da quell'anteprima, filigrana leggera dietro TARGET.
-   Misure proporzionate al riquadro: motore 65x38, calendario 47x53,
-   calcolatrice 47x53, fogli 45x53, monitor stretto 53x53. */
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione img{object-fit:fill!important;opacity:.12!important;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.28))!important;user-select:none!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-motore{width:65px!important;height:38px!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-calendario{width:47px!important;height:53px!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-calcolatrice{width:47px!important;height:53px!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-fogli{width:45px!important;height:53px!important}
-.home-trasparente .riquadro-home.riquadro-alimentazione .filigrana-loghi-target-alimentazione .logo-target-monitor{width:53px!important;height:53px!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .valore-macro-target-alimentazione{color:#fff!important;font-size:17px!important;font-weight:800!important;line-height:1.2!important;border-left:1px solid #888!important;padding:2px 0!important}
 .home-trasparente .riquadro-home.riquadro-alimentazione .avviso-target-alimentazione{color:#fff!important}
 .home-trasparente .riquadro-home:has(textarea) textarea{background:#fff;color:#000!important;border:2px solid #bebebe}

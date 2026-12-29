@@ -14,7 +14,6 @@ import SchedaEditor from '../../../../components/SchedaEditor';
 import SchedaView from '../../../../components/SchedaView';
 import TestoMessaggioChat from '../../../../components/TestoMessaggioChat';
 import { ConfermaEliminaCentrale } from '../../../../components/ConfermaEliminazione';
-import FiligranaLogo from '../../../../components/FiligranaLogo';
 import PulsanteRefresh from '../../../../components/PulsanteRefresh';
 import TastoIndietro from '../../../../components/TastoIndietro';
 import { motivoPushNonConsegnata } from '../../../../lib/testo-errori-push';
@@ -492,7 +491,6 @@ export default function EditorScheda() {
         <SchedaEditor dati={dati} onChange={cambiaDati} programmiCopiati={programmiCopiati} programmiPrecedenti={programmiPrecedenti} pesiCliente={pesiCliente} settimaneSelezionate={settimaneSelezionate} onSettimaneSelezionateChange={setSettimaneSelezionate} onEliminaProgrammazione={() => setConfermaEliminaProgrammazione(true)} />
       </div>
       <div style={{ marginTop: 16, position: 'relative' }}>
-        <FiligranaLogo />
         <div className="no-stampa" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
           <h3 style={{ margin: 0, color: '#4d0000', fontSize: 13 }}>ANTEPRIMA CLIENTE</h3>
           <button type="button" className="btn btn-invertito-coach" style={{ height: 32, minHeight: 32, padding: '0 8px', fontSize: 12 }} aria-expanded={anteprimaClienteVisibile} aria-controls="anteprima-cliente-editor" onClick={() => setAnteprimaClienteVisibile((v) => !v)}>{anteprimaClienteVisibile ? 'Nascondi' : 'Mostra'}</button>
