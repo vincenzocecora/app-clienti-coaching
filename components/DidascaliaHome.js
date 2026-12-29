@@ -8,9 +8,8 @@ import TestoScorrevole from './TestoScorrevole';
 // scorrevoli. Carattere piccolo come prima (12px) impostato
 // direttamente sull'elemento, come le didascalie originali, senza
 // classi CSS: sul telefono la regola in foglio di stile non
-// arrivava e i testi restavano grandi. Colore bianco sulle card
-// bordeaux, #555 sulle card argento (Andamento peso e Chat), come
-// le didascalie che sostituisce.
+// arrivava e i testi restavano grandi. Colore bianco: le quattro
+// card HOME sono tutte bordeaux (regola unica riquadro-home-bordeaux).
 export default function DidascaliaHome({ children, colore = '#fff' }) {
   return (
     <TestoScorrevole

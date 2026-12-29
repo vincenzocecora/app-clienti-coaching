@@ -82,7 +82,7 @@ for (const vecchio of ['#7a1a1a', '#230000', '#1a0000', '#c00000', '#8a6a6a', '#
 const css = leggi('app/globals.css');
 assert.equal((css.match(/#6b0f0f !important/g) || []).length, 4, 'autofill login #6b0f0f');
 assert.ok(css.includes('linear-gradient(90deg,#888 0%,#bebebe 50%,#888 100%)'), 'fascio INFO argento ufficiale');
-assert.ok(css.includes('.home-trasparente .riquadro-home:first-child>div:last-child span{color:#330000!important}'), 'testo HOME #330000');
+assert.ok(css.includes('.home-trasparente .riquadro-programmazioni-home>.tendina-griglia:last-child span{color:#330000!important}'), 'testo HOME #330000');
 assert.ok(leggi('app/cliente/page.js').includes('stroke="#4d0000" strokeWidth="4"'), 'lancetta peso bordeaux logo');
 assert.ok(leggi('components/AvvisiFissi.js').includes("border: '1px solid #330000'"), 'bordo pastiglia Offline #330000');
 assert.ok(leggi('components/GeneratoreUnico.js').includes("linear-gradient(90deg,#D8D8D8 0%,#fff 100%)"), 'mini-barra totale #D8D8D8 su bordeaux');

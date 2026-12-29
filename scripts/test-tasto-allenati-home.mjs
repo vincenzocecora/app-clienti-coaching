@@ -25,6 +25,6 @@ console.log('test-tasto-allenati-home ok');
 assert.ok(home.includes("onClick={() => apriVista('generatore')}"), 'apre direttamente il Generatore');
 assert.ok(home.includes('url(/logo-target-motore.png)'), 'spia motore esistente TARGET');
 assert.ok(home.includes('>MANGIA</span>'), 'titolo MANGIA sotto il cerchio');
-assert.ok(home.includes('right: 0, top: 0, width: 64'), 'a destra, stessa riga di ALLENATI, cerchio simmetrico');
+assert.ok(home.includes('right: 0, top: 44, width: 64') && home.includes('left: 0, top: 44, width: 64'), 'centro cerchi allineato centro logo (top 44), stessa riga simmetrica');
 assert.equal((home.match(/\{primaScheda && \(/g) || []).length, 2, 'entrambi nascosti senza programmazione');
 console.log('test-tasto-generatore-home ok');

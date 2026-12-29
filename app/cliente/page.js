@@ -545,7 +545,7 @@ export default function Cliente() {
         </div>
         <div style={{ textAlign: 'center', marginTop: 8, position: 'relative' }}>
           {primaScheda && (
-            <Link href={modalitaCoach ? percorsoSchedaClienteCoach(primaScheda.id, userId, 'allenamento') : `/cliente/scheda/${primaScheda.id}?sezione=allenamento`} data-bounce="1" aria-label="Allenati: apri l'allenamento dell'ultima programmazione" style={{ position: 'absolute', left: 0, top: 0, width: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textDecoration: 'none' }}>
+            <Link href={modalitaCoach ? percorsoSchedaClienteCoach(primaScheda.id, userId, 'allenamento') : `/cliente/scheda/${primaScheda.id}?sezione=allenamento`} data-bounce="1" aria-label="Allenati: apri l'allenamento dell'ultima programmazione" style={{ position: 'absolute', left: 0, top: 44, width: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textDecoration: 'none' }}>
               <span style={{ width: 64, height: 64, borderRadius: '50%', backgroundImage: 'var(--gradiente-argento)', boxShadow: '0 3px 8px rgba(0,0,0,.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>
                 <svg viewBox="0 0 72 48" width="40" height="27" fill="none" stroke="#4d0000" strokeWidth="5" strokeLinecap="round" aria-hidden="true"><path d="M4 24h64" /><path d="M13 14v20M21 8v32M51 8v32M59 14v20" strokeWidth="7" /></svg>
               </span>
@@ -553,7 +553,7 @@ export default function Cliente() {
             </Link>
           )}
           {primaScheda && (
-            <button type="button" onClick={() => apriVista('generatore')} data-bounce="1" aria-label="Mangia: apri direttamente il Generatore" style={{ position: 'absolute', right: 0, top: 0, width: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+            <button type="button" onClick={() => apriVista('generatore')} data-bounce="1" aria-label="Mangia: apri direttamente il Generatore" style={{ position: 'absolute', right: 0, top: 44, width: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
               <span style={{ width: 64, height: 64, borderRadius: '50%', backgroundImage: 'var(--gradiente-argento)', boxShadow: '0 3px 8px rgba(0,0,0,.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>
                 <span aria-hidden="true" style={{ width: 42, height: 29, backgroundColor: '#4d0000', WebkitMaskImage: 'url(/logo-target-motore.png)', maskImage: 'url(/logo-target-motore.png)', WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center' }} />
               </span>
@@ -569,7 +569,7 @@ export default function Cliente() {
           {formattaData(prossimo?.data) ? `Prossimo check: ${formattaData(prossimo.data)}${oraValida(prossimo.ora) ? ` ore ${prossimo.ora}` : ''}` : (primaScheda ? '' : 'Nessuna scheda ancora')}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
-          <div className="riquadro-home tendina-pillola-riquadro">
+          <div className="riquadro-home riquadro-home-bordeaux riquadro-programmazioni-home tendina-pillola-riquadro">
             <button type="button" aria-expanded={progAperto} onClick={() => setProgAperto(!progAperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
               <span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{progAperto ? '▾' : '▸'} Programmazioni</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><path d="M16 6h24l10 10v42H16z" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><path d="M40 6v10h10" fill="#F2F2F2" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><line x1="24" y1="28" x2="42" y2="28" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="38" x2="42" y2="38" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="48" x2="36" y2="48" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/></svg></span>
               <DidascaliaHome>
@@ -589,16 +589,17 @@ export default function Cliente() {
             </Tendina>
           </div>
           <CardAlimentazioneHome schede={schedeTutte} onApri={apriVista} gestioneCoach={modalitaCoach} />
-          <button className="riquadro-home" type="button" onClick={() => apriVista('peso')} style={{ border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer' }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>Andamento peso<span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="10" width="48" height="44" rx="10" fill="#D8D8D8" stroke="#4d0000" strokeWidth="3"/><path d="M18 34a14 14 0 0 1 28 0" fill="#f2f2f2" stroke="#4d0000" strokeWidth="3"/><line x1="32" y1="34" x2="42" y2="22" stroke="#4d0000" strokeWidth="4" strokeLinecap="round"/><circle cx="32" cy="34" r="4" fill="#4d0000"/></svg></span></div>
-            <DidascaliaHome colore="#555">
+          <button className="riquadro-home riquadro-home-bordeaux riquadro-andamento-home" type="button" onClick={() => apriVista('peso')} style={{ padding: 12, textAlign: 'left', cursor: 'pointer' }}>
+            <div><span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>Andamento peso</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="10" width="48" height="44" rx="10" fill="#D8D8D8" stroke="#4d0000" strokeWidth="3"/><path d="M18 34a14 14 0 0 1 28 0" fill="#f2f2f2" stroke="#4d0000" strokeWidth="3"/><line x1="32" y1="34" x2="42" y2="22" stroke="#4d0000" strokeWidth="4" strokeLinecap="round"/><circle cx="32" cy="34" r="4" fill="#4d0000"/></svg></span></div>
+            <DidascaliaHome>
               Invio del peso corporeo, raccolta dello storico in ordine cronologico e grafico di andamento temporale.
             </DidascaliaHome>
           </button>
-          <div className="riquadro-home tendina-pillola-riquadro" style={{ padding: 14 }}>
+          <div className="riquadro-home riquadro-home-bordeaux riquadro-chat-home tendina-pillola-riquadro" style={{ padding: 12 }}>
             <button type="button" aria-expanded={chatAperta} onClick={() => setChatAperta(!chatAperta)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#4d0000' }}>{chatAperta ? '▾' : '▸'} Chat<span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="12" width="48" height="34" rx="12" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 46 L22 58 L36 46" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><circle cx="22" cy="29" r="4" fill="#4d0000"/><circle cx="32" cy="29" r="4" fill="#4d0000"/><circle cx="42" cy="29" r="4" fill="#4d0000"/></svg></span></div><DidascaliaHome colore="#555">Chat, promemoria e avvisi. I nuovi messaggi saranno mostrati anche a chat chiusa. Visualizzali aprendo e richiudendo la tendina per archiviarli.</DidascaliaHome>
+              <div><span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{chatAperta ? '▾' : '▸'} Chat</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="12" width="48" height="34" rx="12" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 46 L22 58 L36 46" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><circle cx="22" cy="29" r="4" fill="#4d0000"/><circle cx="32" cy="29" r="4" fill="#4d0000"/><circle cx="42" cy="29" r="4" fill="#4d0000"/></svg></span></div><DidascaliaHome>Chat, promemoria e avvisi. I nuovi messaggi saranno mostrati anche a chat chiusa. Visualizzali aprendo e richiudendo la tendina per archiviarli.</DidascaliaHome>
             </button>
+            <div className="contenuto-chat-home">
             {!chatAperta && nuoviCoach.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
                 {nuoviCoach.map((m) => (
@@ -619,6 +620,7 @@ export default function Cliente() {
               </div>
             </Tendina>
             <CampoInvioChat valore={feedback} onChange={setFeedback} onInvia={inviaFeedback} invioInCorso={invioFeedbackInCorso} style={{ marginTop: 8 }} />
+            </div>
           </div>
         </div>
         <div className="contatti-propri" style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
