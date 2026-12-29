@@ -127,7 +127,7 @@ assert.ok(!css.includes('.griglia-cliente-data-editor input[type="date"]') && !c
 assert.ok(!editor.includes("style={{ width: '100%' }} value={dataValidaOvuota(dati.anagrafica?.dataNascita)}"), 'Data di nascita senza larghezza inline duplicata');
 assert.ok(css.includes('.riga-riquadro-plicometria { display: flex; align-items: baseline;'));
 assert.ok(css.includes('.riga-range, .riga-range * { font-size: 8px;'), 'righe range 8px anche nel testo interno, uguali editor/cliente/anteprima');
-assert.ok(css.includes('.riga-range-bordeaux, .riga-range-bordeaux * { color: var(--grigio-testo-secondario); }'), 'BMI-RANGE #D8D8D8 su bordeaux');
+assert.ok(css.includes('.riga-range-bordeaux, .riga-range-bordeaux * { color: var(--bordo); }'), 'BMI-RANGE #D8D8D8 su bordeaux');
 assert.ok(css.includes('.riga-range-bia, .riga-range-bia * { color: var(--grigio-testo-secondario); }'), 'MASSAGRASSA-RANGE #555 su fondo chiaro BIA');
 assert.ok(!css.includes('.bmi-range') && !dati.includes('bmi-range') && !editor.includes('bmi-range'), 'vecchia classe bmi-range eliminata');
 for (const vecchia of ['griglia-anagrafica-editor', 'griglia-compatta-editor', 'sesso-plicometria-editor', 'risultato-jp-editor', '.anagrafica {']) {

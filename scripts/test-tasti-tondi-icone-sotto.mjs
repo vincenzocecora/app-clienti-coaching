@@ -41,7 +41,7 @@ assert.ok(!scheda.includes('lettera-bordo-bianco-esterno') && !css.includes('let
 assert.ok(css.includes('.pillola-argento{display:inline-block!important;justify-self:center!important;min-width:44px!important') && css.includes('background-image:var(--gradiente-argento)!important;color:#4d0000!important'), 'pillola argento unica testo bordeaux');
 assert.ok(!scheda.includes('WebkitTextStroke'), 'nessun tratto centrato DATA/ORA');
 assert.ok(scheda.includes('src="/logo-black.png"') && scheda.includes("left: '50%'"), 'logo nero piccolo centrato tra Torna ad Home e aggiorna');
-assert.equal((scheda.match(/\.\.\.testoBiancoSfumato \}/g) || []).length, 1, 'sfumatura solo PROSSIMO CHECK, titolo/APP COACHING bordeaux su argento');
+assert.equal((scheda.match(/\.\.\.testoBiancoSfumato \}/g) || []).length, 3, 'stessa sfumatura su titolo, APP COACHING e PROSSIMO CHECK');
 assert.ok(!scheda.includes("testoBiancoSfumato('#"), 'vecchie tonalità separate eliminate');
 // Nome cliente MENÙ più grande, una riga sola con ridimensionamento.
 assert.ok(scheda.includes('const DIMENSIONE_NOME_MENU = 27'), 'nome cliente più grande');
@@ -79,7 +79,7 @@ assert.ok(css.includes('body:has(.menu-cliente)>footer,body:has(.menu-cliente)>f
 assert.ok(css.includes('body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}'), 'loghi contatti #D8D8D8 sul bordeaux (Punto 23)');
 assert.ok(!css.includes('.menu-contenuto') && !css.includes('.menu-prossimo'), 'regole MENÙ fisso/no-scroll eliminate');
 assert.ok(!css.includes('max(220px,42dvh)'), 'ampio padding scrollabile PR #540 rimosso');
-assert.ok(css.includes('body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#4d0000;background-image: var(--gradiente-bordeaux-verticale)}'), 'parte bianca/grigia sotto la fascia');
+assert.ok(css.includes('body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var(--gradiente-argento)}'), 'parte bianca/grigia sotto la fascia');
 assert.ok(css.includes('.striscia-superiore{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));z-index:40;background-color:#4d0000'), 'barra di stato bordeaux mantenuta sul telefono');
 assert.ok(css.includes('@media (min-width:601px){.striscia-superiore{height:env(safe-area-inset-top)}}'), 'su PC la striscia non taglia la barra superiore ancorata');
 console.log('test-tasti-tondi-icone-sotto: ok');

@@ -13,7 +13,7 @@ import {
   resettaTimer,
   segnaNormaleVisibile,
 } from '../lib/timer-allenamento';
-import { GRADIENTE_ARGENTO, GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { avviaSincronizzazioneNotificaTimer } from '../lib/notifica-timer-allenamento-client';
 
 function useTimer() {
@@ -53,7 +53,7 @@ function RotellaTimer({ valore, valori, onChange, etichetta, bloccata = false })
 const btn = { background: '#fff', color: '#4d0000', border: 'none', borderRadius: 'var(--radius-tasto)', width: 30, height: 28, fontWeight: 800, cursor: 'pointer', padding: 0, flexShrink: 0 };
 // In barra Allenamento play/reset sono bordeaux con contorno e
 // simboli bianchi (anteprima approvata); nel pop-up restano bianchi.
-const btnBarra = { ...btn, background: GRADIENTE_ARGENTO, color: '#4d0000', border: '1.5px solid #fff', boxSizing: 'border-box' };
+const btnBarra = { ...btn, background: GRADIENTE_BORDEAUX, color: '#fff', border: '1.5px solid #fff', boxSizing: 'border-box' };
 
 // Unico tasto switch play/pausa, uguale in barra e pop-up: play
 // parte e compare pausa (due lineette); pausa ferma ai secondi
@@ -101,7 +101,7 @@ export default function TimerAllenamento() {
       <RotellaTimer valore={minuti} valori={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} etichetta="Minuti timer" bloccata={bloccate} onChange={(v) => impostaTimer(v, secondi)} />
       <span style={{ color: '#fff', fontWeight: 800, fontSize: 16, lineHeight: 1, width: 8, textAlign: 'center' }}>:</span>
       <RotellaTimer valore={secondi} valori={Array.from({ length: 60 }, (_, n) => n)} etichetta="Secondi timer" bloccata={bloccate} onChange={(v) => impostaTimer(minuti, v)} />
-      <TastoPlayPausa stato={timer.stato} altezza={34} dimensioneIcona={20} stile={{ ...btnBarra, marginLeft: 12 }} coloreIcona="#4d0000" />
+      <TastoPlayPausa stato={timer.stato} altezza={34} dimensioneIcona={20} stile={{ ...btnBarra, marginLeft: 12 }} coloreIcona="#fff" />
       <button type="button" data-bounce="0" onClick={resettaTimer} style={{ ...btnBarra, height: 34, fontSize: 20 }} aria-label="Reset timer">↺</button>
     </span>
   );
@@ -175,8 +175,8 @@ export function TimerAllenamentoPopup() {
         gap: 6,
         height: 40,
         boxSizing: 'border-box',
-        background: finito ? undefined : GRADIENTE_ARGENTO,
-        color: '#4d0000',
+        background: finito ? undefined : GRADIENTE_BORDEAUX,
+        color: '#fff',
         borderRadius: 10,
         padding: '6px 8px',
         boxShadow: '0 6px 18px rgba(0,0,0,.35)',

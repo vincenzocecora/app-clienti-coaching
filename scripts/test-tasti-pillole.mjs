@@ -34,14 +34,14 @@ for (const [file, atteso] of [
 
 // Eccezioni invariati: campi/ricerca, giorni/settimana, checkbox,
 // x eliminazione, cerchi, card/sezioni/contenuti, testate integrate.
-assert.ok(css.includes('input, textarea { font: inherit; color: var(--testo); padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 6px;'), 'campi radius 6');
+assert.ok(css.includes('input, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 6px;'), 'campi radius 6');
 assert.ok(leggi('components/CampoRicerca.js').includes('borderRadius: 6,'), 'ricerca radius 6');
-assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-argento); color: var(--bordeaux); border-radius: 6px; }'), 'settimana radius 6');
+assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; border-radius: 6px; }'), 'settimana radius 6');
 assert.ok(leggi('components/alimentazione-ui.js').includes('borderRadius: 8,\n                    cursor:'), 'giorno calendario radius 8');
 assert.ok(leggi('app/coach/page.js').includes('borderRadius: 3,'), 'checkbox radius 3');
 assert.ok(leggi('components/PromemoriaPesoCoach.js').includes('borderRadius: 6, cursor: salvataggio'), 'x eliminazione invariata');
 assert.ok(leggi('app/cliente/scheda/[id]/page.js').includes("borderRadius: '50%'"), 'cerchi MENU invariati');
-assert.ok(css.includes('.card { background: #fff; color: var(--testo); border: 1px solid var(--bordo); border-radius: 8px;'), 'card contenuto radius 8');
+assert.ok(css.includes('.card { background: #fff; border: 1px solid var(--bordo); border-radius: 8px;'), 'card contenuto radius 8');
 assert.ok(leggi('components/AndamentoPeso.js').includes("borderRadius: aperto ? '6px 6px 0 0' : 6"), 'testata integrata invariata');
 assert.ok(leggi('components/MenuSelezione.js').includes("border: '1px solid #b4b4b4', borderRadius: 6,"), 'trigger selezione campo invariato');
 

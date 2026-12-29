@@ -43,15 +43,15 @@ assert.ok(!css.includes('.nota-btn'), 'nota-btn morta rimossa');
 assert.ok(!giornate.includes('calendario-annulla'), 'A15: Annulla Salva DATA bianco, vecchia classe calendario-annulla eliminata');
 
 // Stile unico pop-up centrale, valori approvati.
-assert.ok(css.includes('.popup-centrale-riquadro { background-color: #4d0000; background-image: var(--gradiente-bordeaux); color: #fff; border: none; border-radius: 16px; padding: 20px; max-width: 360px;'), 'riquadro senza bordo esterno');
-assert.ok(css.includes('.popup-centrale-titolo { font-size: 18px; font-weight: 800; color: #fff; }'), 'titolo nero grassetto');
-assert.ok(css.includes('.popup-centrale-sottotitolo { font-size: 12px; color: var(--bordo); margin-top: 8px; }'), 'sottotitolo grigio');
+assert.ok(css.includes('.popup-centrale-riquadro { background-color: #fff; background-image: var(--gradiente-argento); border: none; border-radius: 16px; padding: 20px; max-width: 360px;'), 'riquadro senza bordo esterno');
+assert.ok(css.includes('.popup-centrale-titolo { font-size: 18px; font-weight: 800; color: #000; }'), 'titolo nero grassetto');
+assert.ok(css.includes('.popup-centrale-sottotitolo { font-size: 12px; color: var(--grigio-attenuato); margin-top: 8px; }'), 'sottotitolo grigio');
 assert.equal((css.match(/^\.popup-centrale-titolo \{/gm) || []).length, 1, 'una sola regola titolo');
 assert.equal((css.match(/^\.popup-centrale-sottotitolo \{/gm) || []).length, 1, 'una sola regola sottotitolo');
 assert.ok(!css.includes('popup-centrale-titolo-nero'), 'variante titolo nero rimossa: nero è la regola');
 assert.ok(!css.includes('.richiesta-notifiche-titolo { color: #4d0000'), 'titolo richiesta notifiche non più bordeaux');
-assert.ok(css.includes('.popup-centrale-annulla { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }'), 'Annulla bianco/nero/bordo sottile');
-assert.ok(css.includes('.popup-centrale-conferma { background: var(--gradiente-argento); color: var(--bordeaux); border: 1px solid #fff; }'), 'Conferma sfumata/rigo bianco');
+assert.ok(css.includes('.popup-centrale-annulla { background: #fff; color: #000; border: 1px solid #4d0000; }'), 'Annulla bianco/nero/bordo sottile');
+assert.ok(css.includes('.popup-centrale-conferma { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }'), 'Conferma sfumata/rigo bianco');
 assert.equal((css.match(/^\.popup-centrale-annulla \{/gm) || []).length, 1, 'una sola regola Annulla');
 assert.equal((css.match(/^\.popup-centrale-conferma \{/gm) || []).length, 1, 'una sola regola Conferma');
 
@@ -95,8 +95,8 @@ assert.ok(css.includes('.home-trasparente *:not([data-popup-centrale="1"],.popup
 assert.ok(css.includes('.home-trasparente>div>div:first-child button:not([data-popup-centrale="1"] *,.popup-centrale *){background:var(--gradiente-bordeaux)!important}'), 'fondo tasti HOME esclude pop-up centrali');
 assert.ok(!css.includes('.home-trasparente .richiesta-notifiche *'), 'niente eccezione colore richiesta notifiche');
 assert.ok(!css.includes('.richiesta-notifiche-testo { color: #555'), 'sottotitolo richiesta solo grigio unico #888');
-assert.ok(css.includes('.home-trasparente .richiesta-notifiche-si { background: var(--gradiente-argento); color: var(--bordeaux); border: none; }'), 'tasto SI invariato');
-assert.ok(css.includes('.home-trasparente .richiesta-notifiche-no { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }'), 'tasto NO invariato');
+assert.ok(css.includes('.home-trasparente .richiesta-notifiche-si { background: var(--gradiente-bordeaux); color: #fff; border: none; }'), 'tasto SI invariato');
+assert.ok(css.includes('.home-trasparente .richiesta-notifiche-no { background: #F2F2F2; color: #4d0000; border: 1px solid #4d0000; }'), 'tasto NO invariato');
 
 // Login/home consolidati: niente override morti in cascata.
 assert.equal((css.match(/\.pagina-login \.login-card \{/g) || []).length, 1, 'login-card regola unica');

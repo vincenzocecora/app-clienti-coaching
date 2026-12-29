@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Tendina from './Tendina';
 import TastoX from './TastoX';
 import { ConfermaEliminaCentrale } from './ConfermaEliminazione';
-import { GRADIENTE_ARGENTO, GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { formattaDataOra } from '../lib/date-orari';
 import { settimanaVistaDaAssoluta } from '../lib/scheda';
 function RotellaFame({ valore, onChange }) {
@@ -54,7 +54,7 @@ export default function NoteGenerali({ note, settimana, senzaProssimoCheck, onIn
   return (
     <>
     <div style={{ marginTop: 14, marginBottom: 16, border: conFame ? '2px solid #4d0000' : 'none', borderRadius: 8, overflow: 'hidden' }}>
-      <button type="button" aria-expanded={aperto} onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: coachInAlto ? 'transparent' : GRADIENTE_ARGENTO, color: '#4d0000', border: coachInAlto ? '2px solid #4d0000' : 'none', borderRadius: (aperto || noteCoach.length > 0) ? '6px 6px 0 0' : 6, minHeight: compatta ? undefined : 37, padding: coachInAlto ? '3px 10px' : '5px 10px', fontSize: compatta && coachInAlto ? 13 : 14, fontWeight: 700, cursor: 'pointer' }}>
+      <button type="button" aria-expanded={aperto} onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: coachInAlto ? 'transparent' : GRADIENTE_BORDEAUX, color: coachInAlto ? '#4d0000' : '#fff', border: coachInAlto ? '2px solid #4d0000' : 'none', borderRadius: (aperto || noteCoach.length > 0) ? '6px 6px 0 0' : 6, minHeight: compatta ? undefined : 37, padding: coachInAlto ? '3px 10px' : '5px 10px', fontSize: compatta && coachInAlto ? 13 : 14, fontWeight: 700, cursor: 'pointer' }}>
         {aperto ? '▾' : '▸'} {titolo || 'Note generali'}
       </button>
       {noteCoach.length > 0 && (

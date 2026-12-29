@@ -1901,7 +1901,7 @@ export default function Coach() {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           <p className="etichetta" style={{ margin: 0 }}>{clienti.filter((c) => c.ruolo === 'cliente' && c.stato === 'pending').length} clienti in attesa di approvazione.</p>
-          <button type="button" onClick={() => setMessaggioTuttiAperto(true)} title="Messaggio a tutti i clienti attivi" aria-label="Messaggio a tutti i clienti attivi" style={{ width: LARGHEZZA_COLONNA_DESTRA, height: 26, minHeight: 26, marginRight: 20, padding: 0, border: 'none', borderRadius: 'var(--radius-tasto)', background: 'var(--gradiente-argento)', color: '#4d0000', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <button type="button" onClick={() => setMessaggioTuttiAperto(true)} title="Messaggio a tutti i clienti attivi" aria-label="Messaggio a tutti i clienti attivi" style={{ width: LARGHEZZA_COLONNA_DESTRA, height: 26, minHeight: 26, marginRight: 20, padding: 0, border: 'none', borderRadius: 'var(--radius-tasto)', background: 'var(--gradiente-argento)', color: '#555', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
             <svg width="30" height="20" viewBox="0 0 30 20" fill="none" stroke="#555" strokeWidth="1.6" aria-hidden="true" style={{ display: 'block' }}>
               <rect x="1" y="1" width="28" height="18" rx="2" fill="none" />
               <path d="M1.5 2.5 L15 11 L28.5 2.5" fill="none" />
@@ -1912,21 +1912,21 @@ export default function Coach() {
       </div>
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-          <button type="button" onClick={() => setAttiviAperti(!attiviAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#D8D8D8' }}>
+          <button type="button" onClick={() => setAttiviAperti(!attiviAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
             {attiviAperti ? '▾' : '▸'} Clienti attivi ({conteggiAttivi.attivi})
           </button>
-          <span aria-label={`${maschiAttivi} maschi, ${femmineAttive} femmine`} style={{ width: LARGHEZZA_COLONNA_DESTRA, marginRight: 10, display: 'inline-flex', flexDirection: 'column', fontSize: 11, fontWeight: 700, lineHeight: 1.05, textAlign: 'center', color: '#D8D8D8', flexShrink: 0 }}><span>M{maschiAttivi}</span><span style={{ borderTop: '1px solid #D8D8D8' }}>F{femmineAttive}</span></span>
+          <span aria-label={`${maschiAttivi} maschi, ${femmineAttive} femmine`} style={{ width: LARGHEZZA_COLONNA_DESTRA, marginRight: 10, display: 'inline-flex', flexDirection: 'column', fontSize: 11, fontWeight: 700, lineHeight: 1.05, textAlign: 'center', color: '#555', flexShrink: 0 }}><span>M{maschiAttivi}</span><span style={{ borderTop: '1px solid #555' }}>F{femmineAttive}</span></span>
         </div>
         <Tendina aperto={attiviAperti}><div style={{ marginTop: 8 }}>{clientiAttivi.map(sezioneCliente)}</div></Tendina>
       </div>
       <div className="card">
-          <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#D8D8D8' }}>
+          <button type="button" onClick={() => setDisattivatiAperti(!disattivatiAperti)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
             {disattivatiAperti ? '▾' : '▸'} Clienti disattivati ({clientiDisattivati.length})
           </button>
           <Tendina aperto={disattivatiAperti}><div style={{ marginTop: 8 }}>{clientiDisattivati.map(sezioneCliente)}</div></Tendina>
       </div>
       <div className="card cestino-coach">
-          <button type="button" onClick={() => setCestinoAperto(!cestinoAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#D8D8D8' }}>
+          <button type="button" onClick={() => setCestinoAperto(!cestinoAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
             {cestinoAperto ? '▾' : '▸'} Cestino ({schedeCestinate.length + clientiCestinati.length})
           </button>
           <Tendina aperto={cestinoAperto}>
@@ -1961,7 +1961,7 @@ export default function Coach() {
           </Tendina>
       </div>
       <div className="card">
-        <button type="button" onClick={() => setResetAperto(!resetAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#D8D8D8' }}>
+        <button type="button" onClick={() => setResetAperto(!resetAperto)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 700, textAlign: 'left', padding: 0, color: '#555' }}>
           {resetAperto ? '▾' : '▸'} Reimposta password
         </button>
         <Tendina aperto={resetAperto}>

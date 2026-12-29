@@ -26,8 +26,8 @@ export const stileTastoAggiungi = {
 
 export const stileTastoAggiungiGrigio = {
   ...stileTastoAggiungi,
-  color: '#fff',
-  border: '2px dashed #D8D8D8',
+  color: '#555',
+  border: '2px dashed #888',
 };
 
 export const stileTastoAggiungiPiu = {

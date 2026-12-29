@@ -11,7 +11,7 @@ assert.match(menu, /PopupSulPosto/);
 assert.match(menu, /useChiusuraClickFuori\(\(\) => setAperto\(false\)\)/);
 assert.match(menu, /maxHeight: 260, overflowY: 'auto'/);
 assert.match(menu, /height: 32, minHeight: 32/);
-assert.match(menu, /background: selezionata \? GRADIENTE_ARGENTO : GRADIENTE_BORDEAUX, color: selezionata \? '#4d0000'/);
+assert.match(menu, /background: selezionata \? GRADIENTE_BORDEAUX : '#fff', color: selezionata \? '#fff'/);
 assert.match(menu, /borderRadius: 10/);
 // SceltaDue M/F Registrati: all'apertura entrambi bordeaux con
 // lettera bianca; sfumatura grigio-bianco il selezionato,

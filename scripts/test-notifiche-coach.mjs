@@ -119,8 +119,8 @@ assert.equal(css.includes('102px'), false);
 assert.match(pannello, /<div className="ricerca-cliente">\s*<div style=\{\{ marginBottom: 10 \}\}>\s*<CampoRicerca valore=\{ricerca\} onCambia=\{setRicerca\} placeholder="Cerca cliente…"/);
 assert.match(pannello, /clienti in attesa di approvazione\.<\/p>/);
 assert.match(css, /\.ricerca-cliente\{position:relative;z-index:1;padding-top:8px;padding-bottom:10px\}/);
-assert.match(css, /\.ricerca-cliente::before\{content:"";position:absolute;top:0;bottom:0;left:calc\(50% - 50dvw\);right:calc\(50% - 50dvw\);background-color:#4d0000;background-image: var\(--gradiente-bordeaux-verticale\);background-size:100dvw 100%;background-position:center;z-index:-1;pointer-events:none\}/);
-assert.match(css, /\.ricerca-cliente \.etichetta\{margin-bottom:0;color:#D8D8D8\}/);
+assert.match(css, /\.ricerca-cliente::before\{content:"";position:absolute;top:0;bottom:0;left:calc\(50% - 50dvw\);right:calc\(50% - 50dvw\);background-image: var\(--gradiente-argento\);background-size:100dvw 100%;background-position:center;z-index:-1;pointer-events:none\}/);
+assert.match(css, /\.ricerca-cliente \.etichetta\{margin-bottom:0\}/);
 
 // Rotta campanella coach: solo coach approvato, niente SI/NO.
 const rottaCoach = leggi('app/api/coach/notifiche/route.js');

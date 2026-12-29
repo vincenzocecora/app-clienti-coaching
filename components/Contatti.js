@@ -13,7 +13,7 @@ import {
 // (chiaro=true), #555555 su chiaro. senzaWhatsApp=true solo
 // sulla programmazione scaduta, dove il grande tasto WhatsApp
 // fa già da azione immediata e non va ripetuto sotto.
-export default function Contatti({ chiaro = true, centro = false, senzaWhatsApp = false }) {
+export default function Contatti({ chiaro = false, centro = false, senzaWhatsApp = false }) {
   const colore = chiaro ? '#D8D8D8' : '#555555';
   const icona = { width: 15, height: 15, fill: colore, flex: '0 0 auto' };
   const link = { color: colore, textDecoration: 'none', whiteSpace: 'nowrap' };
