@@ -441,7 +441,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                   Tecnica dinamica verso destra per leggere tutta la tecnica
                   selezionata. La tabella si allunga a destra (scroll). */}
               <div className="tabella-scroll"><table className="tabella tabella-editor-programma" style={{ tableLayout: 'fixed', minWidth: 571 + larghezzaTecnica(pr) }}>
-                <colgroup><col style={{ width: 28 }} /><col style={{ width: 28 }} /><col style={{ width: 223 }} /><col style={{ width: 48 }} /><col style={{ width: 48 }} /><col style={{ width: 43 }} /><col style={{ width: 48 }} /><col style={{ width: 84 }} /><col style={{ width: larghezzaTecnica(pr) }} /><col style={{ width: 21 }} /></colgroup>
+                <colgroup><col style={{ width: 28 }} /><col style={{ width: 28 }} /><col style={{ width: 233 }} /><col style={{ width: 43 }} /><col style={{ width: 43 }} /><col style={{ width: 43 }} /><col style={{ width: 48 }} /><col style={{ width: 84 }} /><col style={{ width: larghezzaTecnica(pr) }} /><col style={{ width: 21 }} /></colgroup>
                 <thead><tr><th /><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th style={{ whiteSpace: 'nowrap' }}>REP CHIUSE</th><th>Tecnica</th><th /></tr></thead>
                 <tbody>
                   {(pr.esercizi || []).map((e, ei) => (
@@ -640,7 +640,7 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
       <h2>{titolo}</h2>
       <div className="corpo">
         <div className="tabella-scroll"><table className="tabella" style={{ tableLayout: 'fixed', minWidth: 520 }}>
-          <colgroup><col style={{ width: 28 }} /><col style={{ width: '42%' }} /><col style={{ width: '11%' }} /><col style={{ width: '11%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '4%' }} /></colgroup>
+          <colgroup><col style={{ width: 28 }} /><col style={{ width: '44%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '4%' }} /></colgroup>
           <thead><tr><th /><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th><th /></tr></thead>
           <tbody>
             {righe.map((r, i) => (
