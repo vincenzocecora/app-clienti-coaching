@@ -58,7 +58,7 @@ const ValoriDatabase = memo(function ValoriDatabase({ alimento, creato, aperto, 
       : '—'],
   ];
   return (
-    <div style={{ border: `2px solid ${BORDO_PASTO}`, borderRadius: 8, background: '#fff', color: '#1c1c1c', marginBottom: 6, overflow: 'hidden', contentVisibility: 'auto' }}>
+    <div style={{ border: `2px solid ${BORDO_PASTO}`, borderRadius: 8, background: 'rgba(255,255,255,.55)', marginBottom: 6, overflow: 'hidden', contentVisibility: 'auto' }}>
       <button
         type="button"
         onClick={() => onToggle(a.nome)}

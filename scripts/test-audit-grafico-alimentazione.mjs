@@ -49,7 +49,7 @@ assert.ok(ui.includes('aria-expanded={aperto}'), 'A12 tendina aria-expanded');
 // A13: lettere KCPG bordeaux 800 solo totali, box radius 8, scarto #888.
 assert.ok(ui.includes('const lettera = { color: BORDEAUX, fontWeight: 800 }'), 'A13 lettere totali bordeaux 800');
 assert.ok(giornate.includes('<ValoriKCPG valori={giornata.totali}'), 'A13 Giornate totali KCPG');
-assert.ok(generatore.includes("color: '#555', fontSize: 11, marginTop: 6") && generatore.includes('Scarto: K'), 'scarto grigio chiaro su bordeaux in AUTOMATICO');
+assert.ok(generatore.includes("color: '#D8D8D8', fontSize: 11, marginTop: 6") && generatore.includes('Scarto: K'), 'scarto grigio chiaro su bordeaux in AUTOMATICO');
 assert.ok(ui.includes('borderRadius: 8,\n  padding: 9,'), 'A13 box totali radius 8');
 
 // A14: RigaMacro pillola radius unico, bordo 1px sempre, inset 5px,
@@ -75,8 +75,8 @@ assert.ok(giornate.includes('useSwipeMese(cambiaMese)') && calcolatrice.includes
 assert.ok(ui.includes("height: 44,\n  borderRadius: 'var(--radius-tasto)',\n  padding: '10px 4px',\n  fontSize: 12,"), 'A17 btn-azione unico');
 assert.ok(calcolatrice.includes("borderRadius: 'var(--radius-tasto)', padding: '2px 8px'"), 'A17 REPORT basso pillola');
 assert.ok(database.includes('variante="argento"'), 'A17 DATABASE ALIMENTI btn-azione');
-assert.ok(ui.includes("argento: { background: GRADIENTE_BORDEAUX"), 'A17 DATABASE ALIMENTI bordeaux su bordeaux invertito');
-assert.ok(!ui.includes("argento: { background: GRADIENTE_ARGENTO"), 'A17 vecchio contorno bianco DATABASE ALIMENTI eliminato');
+assert.ok(ui.includes('argento: { background: GRADIENTE_ARGENTO, color: BORDEAUX, border: `1px solid ${BORDO_PASTO}` }'), 'A17 DATABASE ALIMENTI contorno grigio di sistema #b4b4b4');
+assert.ok(!ui.includes("argento: { background: GRADIENTE_ARGENTO, color: BORDEAUX, border: '1px solid #fff' }"), 'A17 vecchio contorno bianco DATABASE ALIMENTI eliminato');
 assert.equal(calcolatrice.split('variante="grigio"').length - 1, 2, 'Punto 11 pasto/crea alimento grigi');
 assert.ok(tastoAggiungi.includes('height: 30,\n  minHeight: 30,'), 'Punto 11 aggiungi h30 non h44');
 assert.ok(!ui.includes('stileBtnAggiungi'), 'vecchio token aggiungi eliminato');
@@ -104,7 +104,7 @@ assert.ok(database.includes('...stileFondoAlimento') && calcolatrice.includes('.
 assert.ok(ui.includes("backgroundOrigin: 'border-box'") && ui.includes("backgroundClip: 'border-box'") && ui.includes("backgroundSize: '100% 100%'") && ui.includes("backgroundRepeat: 'no-repeat'"), 'fondo alimento senza ripetizione: niente frammento striscia a destra');
 assert.ok(calcolatrice.includes('data-bounce="1" onClick={() => setReportAperto(true)}'), 'bounce REPORT');
 assert.ok(calcolatrice.includes('useEffettoLayout(() => {') && calcolatrice.includes('niente flash Colazione'), 'stato Calcolatrice prima del paint, niente flash');
-assert.ok(calcolatrice.includes('background: GRADIENTE,'), 'mini-barra totale bordeaux su argento');
+assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#D8D8D8 0%,#fff 100%)'"), 'mini-barra totale grigio chiaro sfuma bianco su bordeaux');
 assert.ok(calcolatrice.includes('-1px 0 0 #888') && calcolatrice.includes('+{Math.round(eccesso)}'), 'oltre limite numero scontornato #888 e pillola eccesso');
 assert.ok(!calcolatrice.includes('function BarraTarget'), 'vecchia barra target orizzontale eliminata');
 

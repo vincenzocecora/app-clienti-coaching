@@ -80,7 +80,7 @@ assert.ok(!consigli.includes('style={titolo}') && !consigli.includes('style={riq
 // A6 radius e rientri.
 assert.ok(!home.includes('borderRadius: 5'), 'niente radius 5 HOME (invia chat unico in ChatUnica)');
 assert.ok(timer.includes("borderRadius: 'var(--radius-tasto)', width: 30"), 'timer pillola');
-assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-argento); color: var(--bordeaux); border-radius: 6px; }'), 'settimana attiva radius 6');
+assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; border-radius: 6px; }'), 'settimana attiva radius 6');
 assert.ok(alimentazione.includes("borderRadius: 'var(--radius-tasto)',") && alimentazione.includes("margin: '0 14px 14px'"), 'tasti Alimentazione HOME pillola, rientro contenuto 14');
 assert.ok(schedaView.includes('className="separatore-programmi"') && css.includes('.separatore-programmi { height: 10px;'), 'separatore programmi classe, non sborda');
 assert.ok(note.includes("borderRadius: (aperto || noteCoach.length > 0) ? '6px 6px 0 0' : 6"), 'NoteGenerali angoli concentrici');
@@ -114,11 +114,11 @@ assert.ok(!home.includes('width="42" height="42"'), 'icona Chat 40 non 42');
 assert.equal((home.match(/filter: 'drop-shadow\(2px 3px 2px rgba\(0,0,0,\.45\)\)'/g) || []).length, 3, 'icone HOME ombra singola (solo svg)');
 
 // A16 scocca argento pop-up centrali, tasti invariati.
-assert.ok(css.includes('.popup-centrale-riquadro { background-color: #4d0000; background-image: var(--gradiente-bordeaux);'), 'scocca argento centrale');
-assert.ok(css.includes('.popup-centrale-annulla { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }'), 'Annulla bianco/bordo sottile/nero');
-assert.ok(css.includes('.popup-centrale-conferma { background: var(--gradiente-argento); color: var(--bordeaux);'), 'Conferma gradiente bordeaux bianco');
+assert.ok(css.includes('.popup-centrale-riquadro { background-color: #fff; background-image: var(--gradiente-argento);'), 'scocca argento centrale');
+assert.ok(css.includes('.popup-centrale-annulla { background: #fff; color: #000; border: 1px solid #4d0000; }'), 'Annulla bianco/bordo sottile/nero');
+assert.ok(css.includes('.popup-centrale-conferma { background: var(--gradiente-bordeaux); color: #fff;'), 'Conferma gradiente bordeaux bianco');
 assert.ok(css.includes('.popup-centrale-annulla, .popup-centrale-conferma { flex: 1; min-width: 0; border-radius: var(--radius-tasto); padding: 11px 8px; font-size: 15px;'), 'tasti centrali pillola font 15');
-assert.ok(conferma.includes('scocca bordeaux orizzontale') && !conferma.includes('Salvare nel diario" (regola'), 'commento ConfermaCentrale riscritto');
+assert.ok(conferma.includes('scocca argento orizzontale') && !conferma.includes('Salvare nel diario" (regola'), 'commento ConfermaCentrale riscritto');
 
 // B1 contesto coach opt-in, default invariato.
 assert.ok(popup.includes("contesto === 'coach' ? 'popup-sul-posto-contesto-coach'"), 'PopupSulPosto contesto coach opt-in');

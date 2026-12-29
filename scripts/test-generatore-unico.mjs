@@ -62,7 +62,7 @@ assert.ok(componente.includes("gridTemplateColumns: 'repeat(4, minmax(0, 1fr))'"
 assert.ok(componente.includes('principale = false') && componente.includes('target={target.kcal} principale'), 'KCAL colonna principale');
 assert.ok(componente.includes('fontSize: principale ? 22 : 20') && componente.includes('fontSize: principale ? 11 : 15') && componente.includes('fontSize: principale ? 10.5 : 9.5'), 'macro leggermente più piccoli di KCAL');
 assert.ok(componente.includes("{!principale && <span aria-hidden=\"true\"") && componente.includes("left: -4, top: 0, bottom: 0, width: 1, background: '#888'"), 'barretta verticale grigia tra KCAL e ogni macro');
-assert.ok(componente.includes('background: GRADIENTE_ARGENTO,') && componente.includes("color: BORDEAUX, border: `1px solid ${BORDEAUX}`"), 'sfondo bordeaux e REPORT bianco');
+assert.ok(componente.includes('background: GRADIENTE,') && componente.includes("color: '#fff', border: '1px solid #fff'"), 'sfondo bordeaux e REPORT bianco');
 assert.ok(componente.includes('-2px 0 0 #888') && componente.includes('2px 2px 0 #888') && componente.includes('+{Math.round(eccesso)}'), 'oltre limite: numero scontornato spesso 2px grigio medio #888 e pillola eccesso');
 assert.ok(componente.includes('etichetta="C"') && componente.includes('etichetta="P"') && componente.includes('etichetta="G"') && !componente.includes('etichetta="CARBOIDRATI"') && !componente.includes('etichetta="PROTEINE"') && !componente.includes('etichetta="GRASSI"'), 'etichette C P G, vecchie scritte eliminate');
 assert.ok(componente.indexOf('{etichetta}</strong>') < componente.indexOf('+{Math.round(eccesso)}') && !componente.includes('height: 15'), 'numerino eccesso a destra etichetta, nessuno spazio riservato sotto');

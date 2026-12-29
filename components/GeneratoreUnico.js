@@ -54,7 +54,6 @@ import {
   FrecciaNavigazione,
   stileFondoAlimento,
   GRADIENTE_BORDEAUX as GRADIENTE,
-  GRADIENTE_ARGENTO,
   GRIGIO_FONDO,
   GRIGIO_MEDIO,
   GRIGIO_SCURO,
@@ -116,9 +115,9 @@ function ColonnaTarget({ etichetta, valore, target, principale = false }) {
     <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0, minWidth: 0 }}>
       {!principale && <span aria-hidden="true" style={{ position: 'absolute', left: -4, top: 0, bottom: 0, width: 1, background: '#888' }} />}
       <span style={{ height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, maxWidth: '100%' }}>
-        <strong style={{ fontSize: principale ? 11 : 15, lineHeight: 1.2, color: BORDEAUX, whiteSpace: 'nowrap', letterSpacing: 0.2 }}>{etichetta}</strong>
+        <strong style={{ fontSize: principale ? 11 : 15, lineHeight: 1.2, color: '#D8D8D8', whiteSpace: 'nowrap', letterSpacing: 0.2 }}>{etichetta}</strong>
         {oltre && (
-          <span style={{ background: GRADIENTE, color: '#fff', borderRadius: 999, padding: '1px 5px', fontSize: principale ? 9 : 8.5, fontWeight: 800, lineHeight: 1.2, whiteSpace: 'nowrap' }}>+{Math.round(eccesso)}</span>
+          <span style={{ background: '#fff', color: BORDEAUX, borderRadius: 999, padding: '1px 5px', fontSize: principale ? 9 : 8.5, fontWeight: 800, lineHeight: 1.2, whiteSpace: 'nowrap' }}>+{Math.round(eccesso)}</span>
         )}
       </span>
       <span
@@ -129,23 +128,23 @@ function ColonnaTarget({ etichetta, valore, target, principale = false }) {
           height: 22,
           display: 'flex',
           alignItems: 'center',
-          color: BORDEAUX,
+          color: '#fff',
           textShadow: oltre ? '-2px 0 0 #888, 2px 0 0 #888, 0 -2px 0 #888, 0 2px 0 #888, -2px -2px 0 #888, 2px -2px 0 #888, -2px 2px 0 #888, 2px 2px 0 #888, -1px 0 0 #888, 1px 0 0 #888, 0 -1px 0 #888, 0 1px 0 #888, -1px -1px 0 #888, 1px -1px 0 #888, -1px 1px 0 #888, 1px 1px 0 #888, -2px -1px 0 #888, 2px -1px 0 #888, -2px 1px 0 #888, 2px 1px 0 #888, -1px -2px 0 #888, 1px -2px 0 #888, -1px 2px 0 #888, 1px 2px 0 #888' : 'none',
         }}
       >
         {Math.round(valore)}
       </span>
-      <span style={{ fontSize: principale ? 10.5 : 9.5, lineHeight: 1.2, height: 13, display: 'flex', alignItems: 'center', color: '#555', whiteSpace: 'nowrap' }}>su {target > 0 ? Math.round(target) : '—'}</span>
+      <span style={{ fontSize: principale ? 10.5 : 9.5, lineHeight: 1.2, height: 13, display: 'flex', alignItems: 'center', color: '#D8D8D8', whiteSpace: 'nowrap' }}>su {target > 0 ? Math.round(target) : '—'}</span>
       <div
         role="progressbar"
         aria-label={`${etichetta} ${Math.round(valore)} su target ${target > 0 ? Math.round(target) : 'non impostato'}`}
         aria-valuemin={0}
         aria-valuemax={target > 0 ? Math.round(target) : undefined}
         aria-valuenow={Math.round(valore)}
-        style={{ width: '100%', height: 5, borderRadius: 999, padding: 1, background: oltre ? BORDEAUX : '#D8D8D8', boxSizing: 'border-box', marginTop: 2 }}
+        style={{ width: '100%', height: 5, borderRadius: 999, padding: 1, background: oltre ? '#fff' : '#D8D8D8', boxSizing: 'border-box', marginTop: 2 }}
       >
         <div style={{ position: 'relative', height: '100%', borderRadius: 999, background: GRIGIO_SCURO, overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', left: 0, top: 0, width: `${percentuale}%`, height: '100%', borderRadius: 999, background: GRADIENTE }} />
+          <div style={{ position: 'absolute', left: 0, top: 0, width: `${percentuale}%`, height: '100%', borderRadius: 999, background: 'linear-gradient(90deg,#D8D8D8 0%,#fff 100%)' }} />
         </div>
       </div>
     </div>
@@ -1090,16 +1089,16 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       <BoxTotali
         style={{
           marginBottom: 0,
-          background: GRADIENTE_ARGENTO,
-          color: BORDEAUX,
+          background: GRADIENTE,
+          color: '#fff',
           borderRadius: 'var(--radius-tasto)',
           padding: '9px 24px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <strong style={{ color: BORDEAUX, fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
-          <button type="button" data-bounce="1" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ pointerEvents: sessionePopup ? 'none' : 'auto', flex: '0 0 auto', width: 'auto', background: 'transparent', color: BORDEAUX, border: `1px solid ${BORDEAUX}`, borderRadius: 'var(--radius-tasto)', padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
-          <span style={{ marginLeft: 'auto', color: '#555', fontSize: 10.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
+          <strong style={{ color: '#fff', fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
+          <button type="button" data-bounce="1" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ pointerEvents: sessionePopup ? 'none' : 'auto', flex: '0 0 auto', width: 'auto', background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 'var(--radius-tasto)', padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
+          <span style={{ marginLeft: 'auto', color: '#D8D8D8', fontSize: 10.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
             <strong>Na</strong>: {fmtValore(totaleGiornata.sodioMg, 0)}mg - <strong>K</strong>: {fmtValore(totaleGiornata.potassioMg, 0)}mg
           </span>
         </div>
@@ -1112,7 +1111,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
               <ColonnaTarget etichetta="G" valore={totaleGiornata.g} target={target.g} />
             </div>
             {modalita === 'automatico' && (
-              <div style={{ color: '#555', fontSize: 11, marginTop: 6, textAlign: 'center' }}>
+              <div style={{ color: '#D8D8D8', fontSize: 11, marginTop: 6, textAlign: 'center' }}>
                 Scarto: K{formattaScartoPreciso(totaleGiornata.kcal - target.kcal)}{'  '}C{formattaScartoPreciso(totaleGiornata.c - target.c)}{'  '}P{formattaScartoPreciso(totaleGiornata.p - target.p)}{'  '}G{formattaScartoPreciso(totaleGiornata.g - target.g)}
               </div>
             )}
@@ -1136,8 +1135,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                   minHeight: 34,
                   borderRadius: 'var(--radius-tasto)',
                   border: `2px solid ${BORDEAUX}`,
-                  background: modalita === valore ? GRADIENTE_ARGENTO : GRADIENTE,
-                  color: modalita === valore ? BORDEAUX : '#fff',
+                  background: modalita === valore ? GRADIENTE : '#fff',
+                  color: modalita === valore ? '#fff' : BORDEAUX,
                   fontWeight: 800,
                   fontSize: 12,
                   cursor: 'pointer',
@@ -1183,11 +1182,11 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
               disabled={dataSelezionata === oggi}
               onClick={() => { cambiaGiorno(oggi); setMeseCalendario(oggi); setDataCalendario(oggi); setDataProntaCalendario(null); }}
               style={{
-                background: dataSelezionata === oggi ? '#fff' : GRADIENTE_ARGENTO,
+                background: dataSelezionata === oggi ? '#fff' : GRADIENTE,
                 border: dataSelezionata === oggi ? `1px solid ${GRIGIO_MEDIO}` : '1px solid transparent',
                 borderRadius: 'var(--radius-tasto)',
-                color: dataSelezionata === oggi ? GRIGIO_MEDIO : BORDEAUX,
-                WebkitTextFillColor: dataSelezionata === oggi ? GRIGIO_MEDIO : BORDEAUX,
+                color: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
+                WebkitTextFillColor: dataSelezionata === oggi ? GRIGIO_MEDIO : '#fff',
                 opacity: 1,
                 fontWeight: 700,
                 fontSize: 10.5,

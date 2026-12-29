@@ -24,7 +24,7 @@ assert.ok(
 );
 assert.equal(pagina.split(invertito).length - 1, 3, 'stato aperto bianco solo sui tre tasti');
 assert.ok(
-  css.includes('.pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: var(--gradiente-argento); color: var(--bordeaux); border: 1px solid var(--bordeaux); }'),
+  css.includes('.pannello-coach .btn.secondario, .barra-editor .btn.secondario, .scheda-editor .btn.secondario, .btn.btn-invertito-coach.secondario { background: var(--gradiente-bordeaux); color: #fff; border: 1px solid #fff; }'),
   'alla chiusura i tasti tornano bordeaux/bianchi',
 );
 assert.ok(pagina.includes('<Tendina aperto={calendarioAperto} className="tendina-barra-coach-fissa">'), 'calendario fissato sotto barra COACH');

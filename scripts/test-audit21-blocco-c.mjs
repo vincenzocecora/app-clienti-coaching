@@ -66,7 +66,7 @@ assert.ok(leggi('components/PopupSulPosto.js').includes('data-popup-sul-posto'),
 // --- 16: stampa bianca, strato argento nascosto, contenuto invariato ---
 const css = leggi('app/globals.css');
 assert.equal((css.match(/@media print/g) || []).length, 1, 'unico blocco print');
-assert.ok(css.includes('html, body { background-color: #fff !important; background-image: none !important; color: var(--testo) !important; }'), 'bianco garantito in stampa');
+assert.ok(css.includes('html, body { background-color: #fff !important; background-image: none !important; }'), 'bianco garantito in stampa');
 assert.ok(css.includes('body::before, body:has(.menu-cliente)::after { display: none !important; }'), 'strato argento nascosto');
 assert.ok(css.includes('.no-stampa { display: none !important; }'), 'no-stampa invariato');
 assert.ok(css.includes('.riga-range, .riga-range *'), 'contenuto range invariato in PDF');

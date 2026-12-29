@@ -380,7 +380,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   // programmazione).
   if (sezione !== 'consigli' && senzaProgrammazioneCliente(schede)) {
     return (
-      <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', color: '#fff' }}>
+      <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
         <FiligranaLogo />
         <div className="no-stampa" data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
@@ -388,8 +388,8 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
           <PulsanteRefresh variante="barra" />
         </div>
         <div style={{ maxWidth: 420, margin: '0 auto', padding: '36px 18px 24px', position: 'relative', textAlign: 'center' }}>
-          <h1 style={{ color: '#fff', fontSize: 24, lineHeight: 1.2, margin: '0 0 18px' }}>NESSUNA<br />PROGRAMMAZIONE</h1>
-          <p style={{ fontSize: 16, lineHeight: 1.55, color: '#D8D8D8', margin: 0 }}>
+          <h1 style={{ color: '#4d0000', fontSize: 24, lineHeight: 1.2, margin: '0 0 18px' }}>NESSUNA<br />PROGRAMMAZIONE</h1>
+          <p style={{ fontSize: 16, lineHeight: 1.55, color: '#1c1c1c', margin: 0 }}>
             {gestioneCoach ? 'Crea prima una programmazione dal pannello coach.' : 'Il Generatore sarà disponibile quando il coach ti preparerà la programmazione.'}
           </p>
         </div>
@@ -398,7 +398,7 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   }
 
   return (
-    <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', color: '#fff' }}>
+    <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
       <FiligranaLogo />
       <div className="no-stampa" data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />

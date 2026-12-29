@@ -40,9 +40,9 @@ assert.match(css, /main\.container \{ padding-top: calc\(9px \+ env\(safe-area-i
 // striscia ::after era bloccata tre volte: pseudo-elemento,
 // pointer-events:none e altezza pari alla safe-area, che con
 // statusBarStyle default può valere 0.
-assert.match(css, /html\{background-color:#4d0000!important;background-image: var\(--gradiente-bordeaux-verticale\)!important;/);
-assert.match(css, /body\{background-color:#4d0000!important;background-image: var\(--gradiente-bordeaux-verticale\)!important;/);
-assert.match(css, /body::before\{content:"";position:fixed;inset:0;z-index:-1;background-color:#4d0000;background-image: var\(--gradiente-bordeaux-verticale\)\}/);
+assert.match(css, /html\{background-color:#fff!important;background-image: var\(--gradiente-argento\)!important;/);
+assert.match(css, /body\{background-color:#fff!important;background-image: var\(--gradiente-argento\)!important;/);
+assert.match(css, /body::before\{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;background-image: var\(--gradiente-argento\)\}/);
 assert.equal(css.includes('body::after'), false, 'vecchia striscia pseudo-elemento rimossa');
 assert.match(layout, /<div className="striscia-superiore no-stampa" aria-hidden="true" \/>/);
 assert.match(css, /\.striscia-superiore\{position:fixed;top:0;left:0;right:0;height:max\(12px,env\(safe-area-inset-top\)\);z-index:40;background-color:#4d0000;background-image:none\}/);
