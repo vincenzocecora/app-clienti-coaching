@@ -503,7 +503,7 @@ export default function Cliente() {
   // Pagina Andamento peso (pagina nuova a tutto schermo).
   if (vista === 'peso') {
     return (
-      <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
+      <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', color: '#fff' }}>
         <FiligranaLogo />
         <div data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
@@ -511,9 +511,9 @@ export default function Cliente() {
           <PulsanteRefresh variante="barra" />
         </div>
         <div style={{ maxWidth: 400, margin: '0 auto', padding: '12px 12px 24px', position: 'relative', zIndex: 1 }}>
-          {nomeGrezzo && !nomeGrezzo.includes('@') && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000', marginBottom: 2 }}>{nomeGrezzo}</div>}
-          <div style={{ fontSize: 17, fontWeight: 800, color: '#4d0000', margin: '6px 0 10px' }}>Andamento peso</div>
-          <div className="card" style={{ padding: 8, background: 'rgba(255,255,255,.55)' }}>
+          {nomeGrezzo && !nomeGrezzo.includes('@') && <div style={{ fontSize: 19, fontWeight: 800, color: '#fff', marginBottom: 2 }}>{nomeGrezzo}</div>}
+          <div style={{ fontSize: 17, fontWeight: 800, color: '#fff', margin: '6px 0 10px' }}>Andamento peso</div>
+          <div className="card" style={{ padding: 8, background: '#fff', color: '#1c1c1c' }}>
             <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Aggiornamento peso</h2>
             <div style={{ fontSize: 12, color: '#555', textAlign: 'center', margin: '4px 0 10px' }}>Tieni premuto e scrolla per selezionare il peso</div>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'center' }}>
@@ -522,8 +522,8 @@ export default function Cliente() {
               <Rotella opzioni={grammiOpzioni} valore={pesoGr} onChange={setPesoGr} ariaLabel="Grammi" />
               <div style={{ fontSize: 15, fontWeight: 700, color: '#555' }}>kg</div>
             </div>
-            <div style={{ textAlign: 'center', fontSize: 15, fontWeight: 800, color: '#4d0000', margin: '12px 0' }}>Peso selezionato: {pesoKg || '70'},{pesoGr} kg</div>
-            <button type="button" onClick={inviaPeso} disabled={invioPesoInCorso} style={{ display: 'flex', margin: '0 auto', alignItems: 'center', gap: 8, background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: 'var(--radius-tasto)', minHeight: 44, padding: '10px 22px', fontWeight: 700, fontSize: 15, cursor: invioPesoInCorso ? 'default' : 'pointer' }}>{testoTastoInAzione(invioPesoInCorso, 'Invio peso…', 'Invia peso')} {!invioPesoInCorso && <Spunta />}</button>
+            <div style={{ textAlign: 'center', fontSize: 15, fontWeight: 800, color: '#fff', margin: '12px 0' }}>Peso selezionato: {pesoKg || '70'},{pesoGr} kg</div>
+            <button type="button" onClick={inviaPeso} disabled={invioPesoInCorso} style={{ display: 'flex', margin: '0 auto', alignItems: 'center', gap: 8, background: 'var(--gradiente-argento)', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 'var(--radius-tasto)', minHeight: 44, padding: '10px 22px', fontWeight: 700, fontSize: 15, cursor: invioPesoInCorso ? 'default' : 'pointer' }}>{testoTastoInAzione(invioPesoInCorso, 'Invio peso…', 'Invia peso')} {!invioPesoInCorso && <Spunta />}</button>
           </div>
           <ContenutoAndamentoPeso pesi={pesi} messaggioVuoto={modalitaCoach ? 'Nessun peso registrato ancora.' : 'Nessun peso registrato ancora. Invia il primo peso qui sopra.'} />
         </div>
@@ -568,7 +568,7 @@ export default function Cliente() {
                 {schedeOrdinate.map((s) => (
                   <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: schedeOrdinate.length > 1 ? 8 : 0 }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--testo)' }}>Programma {formattaData(s.dati?.dataScheda)}</span>
-                    <Link href={modalitaCoach ? percorsoSchedaClienteCoach(s.id, userId) : `/cliente/scheda/${s.id}`} data-bounce="1" aria-label="Apri la scheda" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: GRADIENTE_BORDEAUX, color: '#fff', borderRadius: 'var(--radius-tasto)', padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}><svg aria-hidden="true" width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h5l2 2.5H20.5A1.5 1.5 0 0 1 22 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 14.5v-10Z" /></svg>Apri</Link>
+                    <Link href={modalitaCoach ? percorsoSchedaClienteCoach(s.id, userId) : `/cliente/scheda/${s.id}`} data-bounce="1" aria-label="Apri la scheda" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--gradiente-argento)', color: '#4d0000', border: '1px solid #4d0000', borderRadius: 'var(--radius-tasto)', padding: '6px 12px', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}><svg aria-hidden="true" width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h5l2 2.5H20.5A1.5 1.5 0 0 1 22 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 14.5v-10Z" /></svg>Apri</Link>
                   </div>
                 ))}
               </div>

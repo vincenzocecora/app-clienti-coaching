@@ -25,7 +25,7 @@ import { direzioneSwipeMese, spostaDataMesi } from '../lib/swipe-mese-calendario
 // Orario del prossimo check: stessi orari 07:00-21:00 ogni 30 minuti
 // del calendario COACH, definizione unica in lib/calendario-coach.
 import { ORARI_MEZZORA } from '../lib/calendario-coach';
-import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { GRADIENTE_ARGENTO, GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { programmiPrecedentiPerTastoP } from '../lib/programma-precedente';
 import { SEGNO_CAMPO_DA_COMPILARE, formattaNumero, numeroConVirgola } from '../lib/numeri-non-negativi';
 
@@ -507,7 +507,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                   return (
                     <span key={lettera} style={{ display: 'contents' }}>
                       <button type="button" className="btn no-stampa" data-no-pull-refresh="1" aria-label={`Tieni premuto e scorri a sinistra per vedere il Programma ${lettera} precedente`}
-                        style={{ flex: '0 0 auto', marginTop: 14, width: 38, height: 30, minWidth: 38, minHeight: 30, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 2, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(aperto ? { background: '#fff', color: '#4d0000', border: '2px solid #4d0000' } : { background: GRADIENTE_BORDEAUX, color: '#fff', border: '2px solid #4d0000' }) }}
+                        style={{ flex: '0 0 auto', marginTop: 14, width: 38, height: 30, minWidth: 38, minHeight: 30, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 2, fontSize: 12, fontWeight: 800, lineHeight: 1, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', ...(aperto ? { background: GRADIENTE_BORDEAUX, color: '#fff', border: '2px solid #4d0000' } : { background: GRADIENTE_ARGENTO, color: '#4d0000', border: '2px solid #4d0000' }) }}
                         onPointerDown={apri} onPointerMove={scorri} onPointerUp={chiudi} onPointerCancel={chiudi} onContextMenu={(ev) => ev.preventDefault()}
                       ><span aria-hidden="true">P</span><span aria-hidden="true" style={{ fontSize: 9 }}>{lettera}</span></button>
                       {aperto && (
@@ -548,7 +548,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           data-popup-sul-posto
           stile={{ ...STILE_MENU_SELEZIONE, width: 92, borderRadius: 12, display: 'flex', flexDirection: 'column', gap: 4 }}
         >
-          <button type="button" className="btn" style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 'var(--radius-tasto)', background: GRADIENTE_BORDEAUX, color: '#fff', fontWeight: 700 }} onClick={() => {
+          <button type="button" className="btn" style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 'var(--radius-tasto)', background: GRADIENTE_ARGENTO, color: '#4d0000', fontWeight: 700 }} onClick={() => {
             const esercizio = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei] || {};
             const { nome, kg, repChiuse, settimane, ...resto } = esercizio;
             const copia = JSON.parse(JSON.stringify(resto));
@@ -556,7 +556,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
             try { window.localStorage.setItem('app-clienti-coaching-riga-esercizio-copiata', JSON.stringify(copia)); } catch { /* spazio non disponibile */ }
             chiudiPopUpPennello();
           }}>Copia</button>
-          <button type="button" className="btn btn-invertito-coach" style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 'var(--radius-tasto)', background: '#fff', color: '#4d0000', fontWeight: 700 }} disabled={!rigaCopiata} onClick={() => {
+          <button type="button" className="btn btn-invertito-coach" style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 'var(--radius-tasto)', background: GRADIENTE_BORDEAUX, color: '#fff', fontWeight: 700 }} disabled={!rigaCopiata} onClick={() => {
             if (!rigaCopiata) return;
             const nomeAttuale = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei]?.nome || '';
             const incollata = JSON.parse(JSON.stringify(rigaCopiata));

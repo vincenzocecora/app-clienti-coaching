@@ -39,7 +39,7 @@ assert.ok(!css.includes('.btn.pericolo { background: #8a1a1a; }'), '.btn.pericol
 assert.ok(css.includes('.pannello-coach .btn.pericolo'), 'pericolo coach/editor invariato');
 assert.equal((css.match(/\.scheda-intestazione \{/g) || []).length, 1, 'scheda-intestazione: una sola regola');
 assert.equal((css.match(/\.scheda-intestazione img \{/g) || []).length, 1, 'scheda-intestazione img: una sola regola');
-assert.ok(css.includes('.scheda-intestazione { background: #fff; border-bottom: 3px solid var(--bordeaux); padding: 9px 0;'), 'intestazione valori a schermo invariati');
+assert.ok(css.includes('.scheda-intestazione { background: #fff; color: var(--testo); border-bottom: 3px solid var(--bordeaux); padding: 9px 0;'), 'intestazione valori a schermo invariati');
 assert.equal((css.match(/\.risultato-jp strong \{/g) || []).length, 1, 'risultato-jp strong: una sola regola');
 assert.ok(css.includes('.risultato-jp strong { font-size: 15px; }'), 'risultato-jp strong unico editor/cliente');
 assert.ok(css.includes('.messaggio, .messaggio-info { background: rgba(190,190,190,.55); border: 1px solid #bebebe;'), 'messaggio grigio come a schermo');

@@ -494,14 +494,14 @@ export default function EditorScheda() {
       <div style={{ marginTop: 16, position: 'relative' }}>
         <FiligranaLogo />
         <div className="no-stampa" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
-          <h3 style={{ margin: 0, color: '#4d0000', fontSize: 13 }}>ANTEPRIMA CLIENTE</h3>
+          <h3 style={{ margin: 0, color: '#fff', fontSize: 13 }}>ANTEPRIMA CLIENTE</h3>
           <button type="button" className="btn btn-invertito-coach" style={{ height: 32, minHeight: 32, padding: '0 8px', fontSize: 12 }} aria-expanded={anteprimaClienteVisibile} aria-controls="anteprima-cliente-editor" onClick={() => setAnteprimaClienteVisibile((v) => !v)}>{anteprimaClienteVisibile ? 'Nascondi' : 'Mostra'}</button>
         </div>
         <div id="anteprima-cliente-editor" className={anteprimaClienteVisibile ? undefined : 'anteprima-cliente-nascosta'}>
           <div style={{ position: 'relative', zIndex: 1 }}>
             <div style={{ marginBottom: 12 }}>
-              {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#4d0000' }}>{dati.clienteNome}</div>}
-              {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#555', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
+              {dati.clienteNome && <div style={{ fontSize: 19, fontWeight: 800, color: '#fff' }}>{dati.clienteNome}</div>}
+              {dati.dataScheda && <div style={{ fontSize: 12.5, color: '#D8D8D8', marginTop: 1 }}>Programmazione del {formattaData(dati.dataScheda)}</div>}
             </div>
             <SchedaView dati={dati} senzaIntestazione visualizzazioneCliente settimaneSelezionate={settimaneSelezionate} onSettimaneSelezionateChange={setSettimaneSelezionate} />
           </div>
@@ -511,7 +511,7 @@ export default function EditorScheda() {
         <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0, height: 32, minHeight: 32, padding: '0 8px', fontSize: 12 }} onClick={copiaProgrammi} aria-label="Copia programma" title="Copia programma">Copia</button>
         <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0, height: 32, minHeight: 32, padding: '0 8px', fontSize: 12 }} onClick={incollaProgrammi} disabled={!programmiCopiati} aria-label="Incolla programma" title={programmiCopiati ? `Incolla i programmi ${(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')}` : 'Prima copia un programma da un\'altra scheda'}>Incolla</button>
         <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0, height: 32, minHeight: 32, padding: '0 8px', fontSize: 12, whiteSpace: 'nowrap' }} onClick={() => window.print()} aria-label="Esporta PDF" title="Esporta PDF">Esporta PDF</button>
-        <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0, height: 32, minHeight: 32, padding: '0 8px', fontSize: 12 }} onClick={apriPopUpInvia} disabled={popUpInvia?.fase === 'invio'} aria-label="Invia notifica nuova programmazione al cliente" title="Invia notifica nuova programmazione al cliente">Invia</button>
+        <button type="button" className="btn btn-invertito-coach" style={{ flex: '1 1 0', minWidth: 0, height: 32, minHeight: 32, padding: '0 8px', fontSize: 12, background: 'var(--gradiente-argento)', color: '#4d0000', border: '1px solid #4d0000' }} onClick={apriPopUpInvia} disabled={popUpInvia?.fase === 'invio'} aria-label="Invia notifica nuova programmazione al cliente"  title="Invia notifica nuova programmazione al cliente">Invia</button>
         {programmiCopiati && <span className="etichetta" style={{ flexBasis: '100%' }}>Programma copiato: {(programmiCopiati.programmi || []).map((p) => p.nome).join(', ')} ({(programmiCopiati.programmi || []).reduce((n, p) => n + (p.esercizi || []).length, 0)} esercizi)</span>}
       </div>
       {confermaEliminaProgrammazione && (

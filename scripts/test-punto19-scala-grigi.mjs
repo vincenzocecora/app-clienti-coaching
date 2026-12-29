@@ -57,7 +57,7 @@ assert.ok(css.includes('linear-gradient(90deg,#888 0%,#fff 30%,#fff 70%,#888 100
 assert.ok(css.includes('linear-gradient(90deg,#888 0%,#bebebe 50%,#888 100%)'), 'fascio INFO: lati #888, centro argento');
 assert.ok(!css.includes('didascalia-alimentazione') && leggi('components/DidascaliaHome.js').includes("colore = '#fff'"), 'didascalie HOME bianche nel componente unico, vecchia regola CSS eliminata');
 assert.ok(!css.includes('calendario-giorno'), 'vecchie classi calendario Calcolatrice eliminate');
-assert.ok(css.includes('.home-trasparente .richiesta-notifiche-no { background: #F2F2F2;'), 'tasto NO #F2F2F2');
+assert.ok(css.includes('.home-trasparente .richiesta-notifiche-no { background: var(--gradiente-bordeaux);'), 'tasto NO #F2F2F2');
 const schedaCliente = leggi('app/cliente/scheda/[id]/page.js');
 assert.ok(schedaCliente.includes("linear-gradient(90deg,#D8D8D8 0%,#ffffff 50%,#D8D8D8 100%)"), 'separatore MENÙ #D8D8D8');
 const home = leggi('app/cliente/page.js');

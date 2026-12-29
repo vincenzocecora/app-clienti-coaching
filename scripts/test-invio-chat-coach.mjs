@@ -20,7 +20,7 @@ assert.match(pannello, /correnti\[clienteId\] === bozza/);
 assert.equal(pannello.includes("setMessaggio(`Errore: ${dati.errore"), false);
 // X elimina messaggio sempre a destra della data, anche bolla cliente.
 assert.match(pannello, /aria-label="Elimina messaggio"[^>]*order: 2/);
-assert.match(chatUnica, /fontSize: 10, color: proprio \? '#D8D8D8' : '#555', order: 1/); // meta chat unica: grigi di sistema
+assert.match(chatUnica, /fontSize: 10, color: proprio \? '#555' : '#D8D8D8', order: 1/); // meta chat unica: grigi di sistema
 assert.equal(pannello.includes("order: msg.lato === 'coach'"), false);
 
 // getSession appesa (lock altra scheda): timeout, errore visibile,

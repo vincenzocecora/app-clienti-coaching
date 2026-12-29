@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import Tendina from './Tendina';
 import StatoVuoto from './StatoVuoto';
-import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { GRADIENTE_ARGENTO, GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { formattaData } from '../lib/date-orari';
 import { formattaNumero } from '../lib/numeri-non-negativi';
 
@@ -30,14 +30,14 @@ export function GraficoPeso({ punti }) {
       {[max, mid, min].map((v) => (
         <g key={v}>
           <line x1={PL} y1={y(v)} x2={W - PR} y2={y(v)} stroke="#D8D8D8" strokeWidth="1" />
-          <text x={4} y={y(v) + 3} fontSize="9" fill="#555">{fmtNum(v)}</text>
+          <text x={4} y={y(v) + 3} fontSize="9" fill="#D8D8D8">{fmtNum(v)}</text>
         </g>
       ))}
-      <polyline points={linea} fill="none" stroke="#4d0000" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-      {punti.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.peso)} r="3.5" fill="#4d0000" />)}
-      <text x={x(0)} y={H - 8} fontSize="9" fill="#555" textAnchor="start">{formattaData(punti[0].data)}</text>
-      {punti.length >= 5 && <text x={x(Math.floor((punti.length - 1) / 2))} y={H - 8} fontSize="9" fill="#555" textAnchor="middle">{formattaData(punti[Math.floor((punti.length - 1) / 2)].data)}</text>}
-      <text x={x(punti.length - 1)} y={H - 8} fontSize="9" fill="#555" textAnchor="end">{formattaData(punti[punti.length - 1].data)}</text>
+      <polyline points={linea} fill="none" stroke="#fff" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+      {punti.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.peso)} r="3.5" fill="#fff" />)}
+      <text x={x(0)} y={H - 8} fontSize="9" fill="#D8D8D8" textAnchor="start">{formattaData(punti[0].data)}</text>
+      {punti.length >= 5 && <text x={x(Math.floor((punti.length - 1) / 2))} y={H - 8} fontSize="9" fill="#D8D8D8" textAnchor="middle">{formattaData(punti[Math.floor((punti.length - 1) / 2)].data)}</text>}
+      <text x={x(punti.length - 1)} y={H - 8} fontSize="9" fill="#D8D8D8" textAnchor="end">{formattaData(punti[punti.length - 1].data)}</text>
     </svg>
   );
 }
@@ -60,7 +60,7 @@ export function ContenutoAndamentoPeso({ pesi, messaggioVuoto }) {
       )}
       {elenco.length === 1 && <div style={{ fontSize: 13 }}>Peso attuale: <strong>{formattaNumero(attuale, 1)} kg</strong></div>}
       {elenco.length > 0 && (
-        <div className="card" style={{ padding: 8, marginTop: 10, background: 'rgba(255,255,255,.55)' }}>
+        <div className="card" style={{ padding: 8, marginTop: 10, background: '#fff', color: '#1c1c1c' }}>
           <h2 style={{ fontSize: 12, margin: '0 0 4px' }}>Storico</h2>
           {elenco.slice().reverse().map((p, i) => (
             <div key={i} style={{ fontSize: 12, marginBottom: 3 }}>{formattaData(p.data)} — <strong>{formattaNumero(p.peso, 1)} kg</strong></div>
@@ -77,11 +77,11 @@ export function TendinaAndamentoPeso({ pesi }) {
   const [aperto, setAperto] = useState(false);
   return (
     <div className="no-stampa" style={{ marginTop: 14, marginBottom: 16, border: '2px solid #4d0000', borderRadius: 8, overflow: 'hidden' }}>
-      <button type="button" aria-expanded={aperto} onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', borderRadius: aperto ? '6px 6px 0 0' : 6, padding: '5px 10px', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+      <button type="button" aria-expanded={aperto} onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: GRADIENTE_ARGENTO, color: '#4d0000', border: 'none', borderRadius: aperto ? '6px 6px 0 0' : 6, padding: '5px 10px', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
         {aperto ? '▾' : '▸'} Andamento peso
       </button>
       <Tendina aperto={aperto}>
-        <div style={{ borderTop: 'none', borderRadius: '0 0 6px 6px', padding: 7, background: 'transparent' }}>
+        <div style={{ borderTop: 'none', borderRadius: '0 0 6px 6px', padding: 7, background: 'transparent', color: '#fff' }}>
           <ContenutoAndamentoPeso pesi={pesi} messaggioVuoto="Nessun peso registrato ancora." />
         </div>
       </Tendina>

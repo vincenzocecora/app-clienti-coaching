@@ -11,7 +11,7 @@ export default function ConsigliDatabase({ dati, chiaveCondivisa, onAlimentiPers
   return (
     <div>
       <DatabaseAlimenti dati={dati} chiaveCondivisa={chiaveCondivisa} onAlimentiPersonalizzati={onAlimentiPersonalizzati} />
-      <section className="sezione" style={{ background: 'rgba(255,255,255,.55)' }}>
+      <section className="sezione" style={{ background: '#fff', color: '#1c1c1c' }}>
         <h2>NOTE GENERALI E CONSIGLI</h2>
         <div className="corpo">
         <div style={voce}>CONTEGGIO / SELEZIONE / COTTURA / CONDIMENTO DEGLI ALIMENTI</div>
@@ -29,7 +29,7 @@ export default function ConsigliDatabase({ dati, chiaveCondivisa, onAlimentiPers
         </div>
         </div>
       </section>
-      <section className="sezione" style={{ background: 'rgba(255,255,255,.55)' }}>
+      <section className="sezione" style={{ background: '#fff', color: '#1c1c1c' }}>
         <h2>MIGLIORI ALIMENTI CONSIGLIATI PER IL RAGGIUNGIMENTO DEI MACRO E DELLE KCAL</h2>
         <div className="corpo">
         <div style={voce}>FARINACEI / CEREALI / ORTAGGI / LEGUMI</div>

@@ -545,12 +545,12 @@ export default function SchedaCliente() {
     return (
       <div data-schermata-scaduta="1" style={{ textAlign: 'center', padding: '36px 18px 24px', position: 'relative', zIndex: 1 }}>
         <FiligranaLogo />
-        <h1 style={{ color: '#4d0000', fontSize: 24, lineHeight: 1.2, margin: '0 0 18px' }}>PROGRAMMAZIONE<br />SCADUTA</h1>
-        <p style={{ fontSize: 16, lineHeight: 1.55, color: 'var(--grigio-testo-secondario)', maxWidth: 420, margin: '0 auto 26px' }}>
+        <h1 style={{ color: '#fff', fontSize: 24, lineHeight: 1.2, margin: '0 0 18px' }}>PROGRAMMAZIONE<br />SCADUTA</h1>
+        <p style={{ fontSize: 16, lineHeight: 1.55, color: '#D8D8D8', maxWidth: 420, margin: '0 auto 26px' }}>
           Sono passati più di 10 giorni dalla data del tuo check.<br />
           Contatta il coach per fissare il nuovo check e riattivare la tua programmazione.
         </p>
-        <a href={LINK_WHATSAPP_COACH} style={{ display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: GRADIENTE_BORDEAUX, color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: 15, minHeight: 44, boxSizing: 'border-box', borderRadius: 'var(--radius-tasto)', padding: '12px 22px', marginBottom: 18 }}>WhatsApp {TELEFONO_COACH}</a>
+        <a href={LINK_WHATSAPP_COACH} style={{ display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', background: 'var(--gradiente-argento)', color: '#4d0000', textDecoration: 'none', fontWeight: 700, fontSize: 15, minHeight: 44, boxSizing: 'border-box', borderRadius: 'var(--radius-tasto)', padding: '12px 22px', marginBottom: 18 }}>WhatsApp {TELEFONO_COACH}</a>
         <div style={{ marginBottom: 'calc(-9px - env(safe-area-inset-bottom))' }}><Contatti centro senzaWhatsApp /></div>
         <div style={{ marginTop: 26 }}>
           <button type="button" className="btn secondario" onClick={esci}>Esci</button>
@@ -563,7 +563,7 @@ export default function SchedaCliente() {
   if (sezione) {
     const numeri = { dati: [1], macro: [2, 3], allenamento: [4, 5, 6, 7] };
     return (
-      <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
+      <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', color: '#fff' }}>
         <FiligranaLogo />
         <div className="no-stampa" data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
@@ -604,7 +604,7 @@ export default function SchedaCliente() {
   ];
   const tastoMenu = ({ sezione: nomeSezione, testo, icona }) => (
     <div key={nomeSezione} style={{ width: '42%', minWidth: 0, aspectRatio: '1 / 1', position: 'relative', flexShrink: 0 }}>
-      <button type="button" className="tasto-cerchio-menu" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', minWidth: 0, minHeight: 0, background: GRADIENTE_BORDEAUX, color: '#fff', border: 'none', boxShadow: '0 3px 8px rgba(0,0,0,.28)', borderRadius: '50%', padding: '13% 7% 10%', fontWeight: 700, fontSize: 'clamp(11px, 3.6vw, 15px)', lineHeight: 1.12, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5%' }}>
+      <button type="button" className="tasto-cerchio-menu" data-bounce="1" onClick={() => apriSezione(nomeSezione)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', minWidth: 0, minHeight: 0, background: 'var(--gradiente-argento)', color: '#4d0000', border: 'none', boxShadow: '0 3px 8px rgba(0,0,0,.28)', borderRadius: '50%', padding: '13% 7% 10%', fontWeight: 700, fontSize: 'clamp(11px, 3.6vw, 15px)', lineHeight: 1.12, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5%' }}>
         <span aria-hidden="true" style={{ width: '58%', flex: '0 1 40%', minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', filter: 'drop-shadow(1.5px 2px 1px rgba(0,0,0,.55))' }}>{icona}</span>
         <span style={{ flex: '0 0 auto' }}>{testo}</span>
       </button>
@@ -616,14 +616,14 @@ export default function SchedaCliente() {
       <div className="no-stampa" style={{ position: 'relative', zIndex: 1, paddingTop: 46 }}>
         <div className="barra-menu" data-barra-superiore="1" style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
           <TastoIndietro variante="menu" onClick={tornaHome} />
-          <img src="/logo-black.png" alt="" aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 34, height: 30, objectFit: 'contain', pointerEvents: 'none' }} />
+          <img src="/logo-black.png" alt="" aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 34, height: 30, objectFit: 'contain', pointerEvents: 'none', background: 'var(--gradiente-argento)', borderRadius: 'var(--radius-tasto)', padding: 2, boxSizing: 'border-box' }} />
           <PulsanteRefresh variante="menu" />
         </div>
         {separatoreMenu}
-        <div className="fascia-menu" style={{ background: GRADIENTE_BORDEAUX, padding: '14px 12px 12px', boxSizing: 'border-box' }}>
+        <div className="fascia-menu" style={{ background: 'var(--gradiente-argento)', padding: '14px 12px 12px', boxSizing: 'border-box' }}>
           <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.replace('/info')} style={{ width: '100%', textAlign: 'center', lineHeight: 1.08, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}>
-            <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: 0.5, ...testoBiancoSfumato }}>VINCENZO CECORA</div>
-            <div className="ruolo-app-coaching-menu" style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, ...testoBiancoSfumato }}>APP COACHING</div>
+            <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: 0.5, color: '#4d0000' }}>VINCENZO CECORA</div>
+            <div className="ruolo-app-coaching-menu" style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, color: '#4d0000' }}>APP COACHING</div>
           </button>
         </div>
         {separatoreMenu}
@@ -657,18 +657,18 @@ export default function SchedaCliente() {
 
 function IconaGrafico() {
   return (
-    <svg viewBox="0 0 64 48" width="100%" height="100%" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 64 48" width="100%" height="100%" fill="none" stroke="#4d0000" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M6 4v38h52" />
       <path d="M15 42V29M28 42V21M41 42V25M54 42V13" strokeWidth="7" />
       <path d="m14 28 13-9 13 5 14-14" />
-      <circle cx="14" cy="28" r="3" fill="#fff" stroke="none" /><circle cx="27" cy="19" r="3" fill="#fff" stroke="none" /><circle cx="40" cy="24" r="3" fill="#fff" stroke="none" /><circle cx="54" cy="10" r="3" fill="#fff" stroke="none" />
+      <circle cx="14" cy="28" r="3" fill="#4d0000" stroke="none" /><circle cx="27" cy="19" r="3" fill="#4d0000" stroke="none" /><circle cx="40" cy="24" r="3" fill="#4d0000" stroke="none" /><circle cx="54" cy="10" r="3" fill="#4d0000" stroke="none" />
     </svg>
   );
 }
 
 function IconaPiatto() {
   return (
-    <svg viewBox="0 0 72 48" width="100%" height="100%" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 72 48" width="100%" height="100%" fill="none" stroke="#4d0000" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M7 5v12M13 5v12M7 11h6M10 17v26" />
       <circle cx="36" cy="24" r="19" /><circle cx="36" cy="24" r="11" />
       <path d="M63 5c5 7 5 15 0 20v18M63 5v38" />
@@ -678,7 +678,7 @@ function IconaPiatto() {
 
 function IconaBilanciere() {
   return (
-    <svg viewBox="0 0 72 48" width="100%" height="100%" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" aria-hidden="true">
+    <svg viewBox="0 0 72 48" width="100%" height="100%" fill="none" stroke="#4d0000" strokeWidth="5" strokeLinecap="round" aria-hidden="true">
       <path d="M4 24h64" />
       <path d="M13 14v20M21 8v32M51 8v32M59 14v20" strokeWidth="7" />
     </svg>
@@ -714,7 +714,7 @@ function NomeClienteMenu({ nome }) {
     return () => osservatore.disconnect();
   }, [nome]);
   return (
-    <div ref={contenitoreRef} style={{ width: '100%', fontSize: dimensione, fontWeight: 800, color: '#4d0000', textTransform: 'uppercase', whiteSpace: 'nowrap', textAlign: 'center' }}>{nome}</div>
+    <div ref={contenitoreRef} style={{ width: '100%', fontSize: dimensione, fontWeight: 800, color: '#fff', textTransform: 'uppercase', whiteSpace: 'nowrap', textAlign: 'center' }}>{nome}</div>
   );
 }
 
@@ -724,7 +724,7 @@ function NomeData({ dati, destra, centro }) {
   return (
     <div style={{ marginBottom: 12, textAlign: 'center' }}>
       {dati.clienteNome && <NomeClienteMenu nome={dati.clienteNome} />}
-      {dati.dataScheda && <div style={{ fontSize: 14, color: 'var(--grigio-testo-secondario)', marginTop: 1, fontWeight: 700 }}>{formattaData(dati.dataScheda)}</div>}
+      {dati.dataScheda && <div style={{ fontSize: 14, color: '#D8D8D8', marginTop: 1, fontWeight: 700 }}>{formattaData(dati.dataScheda)}</div>}
       {destra}
     </div>
   );

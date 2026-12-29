@@ -77,7 +77,7 @@ assert.ok(css.includes('.campo-ricerca:focus-visible { outline: 2px solid var(--
 const contatti = leggi('components/Contatti.js');
 assert.ok(contatti.includes("paddingBottom: 'calc(9px + env(safe-area-inset-bottom))'"));
 assert.ok(leggi('components/FooterContatti.js').includes('container footer-contatti no-stampa'));
-assert.ok(css.includes('.footer-contatti{padding-bottom:0}'));
+assert.ok(css.includes('.footer-contatti{padding-bottom:0;color:#D8D8D8}'));
 assert.ok(css.includes('.contatti-propri{margin-bottom:-9px}'));
 for (const f of ['app/cliente/page.js', 'app/info/page.js', 'app/login/page.js', 'app/privacy/page.js', 'app/registrati/page.js']) {
   assert.ok(leggi(f).includes('className="contatti-propri"'), f);

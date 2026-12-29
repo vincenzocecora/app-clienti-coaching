@@ -81,7 +81,7 @@ assert.ok(css.includes('.riga-range, .riga-range * { white-space: normal !import
 assert.ok(dati.includes('25,0–29,9 sovrappeso · 30,0–34,9 obesità I'));
 assert.ok(!css.includes('.bmi-range') && !dati.includes('bmi-range'), 'vecchia classe bmi-range eliminata');
 assert.ok(css.includes('.riga-range, .riga-range * { font-size: 8px;'), 'righe range piccole, anche testo interno anteprima');
-assert.ok(css.includes('.riga-range-bordeaux, .riga-range-bordeaux * { color: var(--bordo); }'), 'BMI-RANGE #D8D8D8 su bordeaux');
+assert.ok(css.includes('.riga-range-bordeaux, .riga-range-bordeaux * { color: var(--grigio-testo-secondario); }'), 'BMI-RANGE #D8D8D8 su bordeaux');
 assert.ok(css.includes('.riga-range-bia, .riga-range-bia * { color: var(--grigio-testo-secondario); }'), 'MASSAGRASSA-RANGE #555 su fondo chiaro BIA');
 assert.ok(css.includes('-webkit-text-size-adjust: none; text-size-adjust: none; }'), 'righe range carattere bloccato uguale editor/cliente, niente ingrandimento automatico');
 assert.ok(dati.includes('Massa grassa: <strong className="numero-massa-grassa-percentuale">') && !dati.includes('Massa grassa %:') && !dati.includes('Massa magra %'), 'Massa grassa in alto nel riquadro, % solo unità');

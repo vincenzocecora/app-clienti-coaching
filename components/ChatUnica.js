@@ -1,7 +1,7 @@
 import TestoMessaggioChat from './TestoMessaggioChat';
 import ContatoreMessaggioChat from './ContatoreMessaggioChat';
 import { messaggioChatTroppoLungo } from '../lib/limite-messaggio-chat';
-import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
+import { GRADIENTE_ARGENTO, GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import StatoVuoto from './StatoVuoto';
 import { testoTastoInAzione } from './Caricamento';
 import { formattaDataOra } from '../lib/date-orari';
@@ -23,17 +23,17 @@ export function BollaChat({ proprio, testo, data, azioneElimina = null }) {
       style={{
         alignSelf: proprio ? 'flex-end' : 'flex-start',
         maxWidth: '85%',
-        background: proprio ? GRADIENTE_BORDEAUX : '#D8D8D8',
-        color: proprio ? '#fff' : '#000',
+        background: proprio ? GRADIENTE_ARGENTO : GRADIENTE_BORDEAUX,
+        color: proprio ? '#4d0000' : '#fff',
         borderRadius: 10,
         padding: '6px 9px',
         fontSize: 12,
         lineHeight: 1.25,
       }}
     >
-      <div><TestoMessaggioChat testo={testo} coloreEvidenziazione={proprio ? '#fff' : '#4d0000'} /></div>
+      <div><TestoMessaggioChat testo={testo} coloreEvidenziazione={proprio ? '#4d0000' : '#fff'} /></div>
       <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end', marginTop: 2, lineHeight: 1 }}>
-        <span style={{ fontSize: 10, color: proprio ? '#D8D8D8' : '#555', order: 1 }}>
+        <span style={{ fontSize: 10, color: proprio ? '#555' : '#D8D8D8', order: 1 }}>
           {formattaDataOra(data)}
         </span>
         {azioneElimina}
@@ -75,9 +75,9 @@ export function CampoInvioChat({ valore, onChange, onInvia, invioInCorso = false
           padding: '3px 10px',
           fontSize: 12,
           fontWeight: 700,
-          background: GRADIENTE_BORDEAUX,
-          color: '#fff',
-          border: 'none',
+          background: GRADIENTE_ARGENTO,
+          color: '#4d0000',
+          border: '1px solid #4d0000',
           borderRadius: 'var(--radius-tasto)',
           cursor: invioInCorso || troppoLungo ? 'not-allowed' : 'pointer',
           flexShrink: 0,

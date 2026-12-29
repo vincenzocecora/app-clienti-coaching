@@ -43,8 +43,8 @@ for (const testo of [calendario, promemoria]) {
   assert.ok(testo.includes('<ConfermaEliminaRiga'), 'eliminazione riga Elimina/Annulla');
 }
 // Pennello: Copia primario gradiente, Incolla bianco, 32.
-assert.ok(editor.includes("background: GRADIENTE_BORDEAUX, color: '#fff', fontWeight: 700 }} onClick"), 'Copia pennello gradiente');
-assert.ok(editor.includes("background: '#fff', color: '#4d0000', fontWeight: 700 }} disabled={!rigaCopiata}"), 'Incolla pennello bianco');
+assert.ok(editor.includes("background: GRADIENTE_ARGENTO, color: '#4d0000', fontWeight: 700 }} onClick"), 'Copia pennello gradiente');
+assert.ok(editor.includes("background: GRADIENTE_BORDEAUX, color: '#fff', fontWeight: 700 }} disabled={!rigaCopiata}"), 'Incolla pennello bianco');
 assert.ok(editor.includes('borderRadius: 12'), 'eccezione pennello radius 12 dichiarata');
 
 // B3: niente grigi fuori ruolo / rosati nei file coach
