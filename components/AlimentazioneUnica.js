@@ -130,7 +130,7 @@ export function CardAlimentazioneHome({ schede, onApri, gestioneCoach = false })
               ))}
             </div>
             {senzaProgrammazione
-              ? <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>{gestioneCoach ? 'Nessuna programmazione: crea prima una programmazione dal pannello coach.' : 'Nessuna programmazione: il Generatore sarà disponibile quando il coach ti preparerà la programmazione.'}</StatoVuoto>
+              ? <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>{gestioneCoach ? 'Nessuna programmazione: crea prima una programmazione dal pannello coach.' : 'La tua programmazione sarà disponibile appena il coach la inserirà.'}</StatoVuoto>
               : righe.length === 0 && <StatoVuoto suScuro style={{ position: 'relative', zIndex: 1 }}>{gestioneCoach ? 'Nessuna riga macro nella programmazione.' : 'Nessuna riga macro: chiedi al coach di inserirla.'}</StatoVuoto>}
             {scaduta && (
               <div className="avviso-target-alimentazione" style={{ fontSize: 12, fontWeight: 700, marginTop: 6, position: 'relative', zIndex: 1 }}>

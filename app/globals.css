@@ -842,7 +842,8 @@ body:has(.menu-cliente)>footer svg{fill:#D8D8D8!important}
 .home-trasparente .richiesta-notifiche-si { background: var(--gradiente-bordeaux); color: #fff; border: none; }
 .home-trasparente .richiesta-notifiche-no { background: #F2F2F2; color: #4d0000; border: 1px solid #4d0000; }
 
-/* Punto 13: stati vuoti unico componente StatoVuoto (font 12, #555, margine 4px; suScuro bianco solo TARGET bordeaux); vecchia regola nessuna-scheda-nera nera 10px eliminata. */
+/* Punto 13: stati vuoti unico componente StatoVuoto (font 12, #555, margine 4px; suScuro bianco solo TARGET bordeaux); vecchia regola nessuna-scheda-nera nera 10px eliminata. In HOME il bianco globale non deve coprire gli stati vuoti su fondo chiaro (Programmazioni/Chat argento): unica eccezione .stato-vuoto non scuro, TARGET .stato-vuoto-scuro resta bianco su bordeaux. */
+.home-trasparente .stato-vuoto:not(.stato-vuoto-scuro){color:#555!important}
 
 /* Pop-up centrali e calendari cliente, regola ufficiale audit
    grafico 2026-12-22 (sostituisce la scocca bianca "Salvare nel

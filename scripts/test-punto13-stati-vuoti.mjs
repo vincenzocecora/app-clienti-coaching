@@ -27,6 +27,12 @@ for (const regola of [
   assert.ok(componente.includes(regola), `regola unica: ${regola}`);
 }
 assert.ok(!css.includes('span.nessuna-scheda-nera{'), 'vecchia regola nera HOME eliminata');
+// Classe unica: in HOME gli stati vuoti su chiaro (Programmazioni/
+// Chat argento) restano #555 nonostante il bianco globale; TARGET
+// suScuro resta bianco su bordeaux.
+assert.ok(componente.includes("suScuro ? 'stato-vuoto stato-vuoto-scuro' : 'stato-vuoto'"), 'classe unica stato-vuoto/suScuro');
+assert.ok(css.includes('.home-trasparente .stato-vuoto:not(.stato-vuoto-scuro){color:#555!important}'), 'HOME stato vuoto chiaro #555, niente bianco su argento');
+assert.equal(css.split('.home-trasparente .stato-vuoto:not(.stato-vuoto-scuro)').length - 1, 1, 'una sola regola stato vuoto HOME');
 
 // Occorrenze reali dal componente unico, formule uniche.
 const attesi = {
@@ -57,7 +63,8 @@ const attesi = {
   ],
   'components/AlimentazioneUnica.js': [
     '<StatoVuoto suScuro',
-    'Nessuna programmazione: il Generatore sarà disponibile quando il coach ti preparerà la programmazione.',
+    'La tua programmazione sarà disponibile appena il coach la inserirà.',
+    'Nessuna programmazione: crea prima una programmazione dal pannello coach.',
     'Nessuna riga macro: chiedi al coach di inserirla.',
   ],
   'components/SchedaView.js': [

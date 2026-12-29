@@ -19,7 +19,7 @@ export const stileStatoVuoto = {
 
 export default function StatoVuoto({ suScuro = false, style, children }) {
   return (
-    <p style={{ ...stileStatoVuoto, ...(suScuro ? { color: '#fff' } : null), ...style }}>
+    <p className={suScuro ? 'stato-vuoto stato-vuoto-scuro' : 'stato-vuoto'} style={{ ...stileStatoVuoto, ...(suScuro ? { color: '#fff' } : null), ...style }}>
       {children}
     </p>
   );
