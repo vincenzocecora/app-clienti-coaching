@@ -544,7 +544,6 @@ export default function SchedaCliente() {
   if (bloccoScaduto) {
     return (
       <div data-schermata-scaduta="1" style={{ textAlign: 'center', padding: '36px 18px 24px', position: 'relative', zIndex: 1 }}>
-        <FiligranaLogo />
         <h1 style={{ color: '#4d0000', fontSize: 24, lineHeight: 1.2, margin: '0 0 18px' }}>PROGRAMMAZIONE<br />SCADUTA</h1>
         <p style={{ fontSize: 16, lineHeight: 1.55, color: 'var(--grigio-testo-secondario)', maxWidth: 420, margin: '0 auto 26px' }}>
           Sono passati più di 10 giorni dalla data del tuo check.<br />
@@ -564,7 +563,6 @@ export default function SchedaCliente() {
     const numeri = { dati: [1], macro: [2, 3], allenamento: [4, 5, 6, 7] };
     return (
       <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
-        <FiligranaLogo />
         <div className="no-stampa" data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
           <TastoIndietro variante="barra" onClick={() => apriSezione(null)} />

@@ -29,7 +29,6 @@ import {
 } from '../lib/alimentazione-unica';
 import GeneratoreUnico from './GeneratoreUnico';
 import ConsigliDatabase from './ConsigliDatabase';
-import FiligranaLogo from './FiligranaLogo';
 import PulsanteRefresh from './PulsanteRefresh';
 import LampadinaIstruzioni from './LampadinaIstruzioni';
 import TastoIndietro from './TastoIndietro';
@@ -106,13 +105,6 @@ export function CardAlimentazioneHome({ schede, onApri, gestioneCoach = false })
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={scaduta} onClick={() => onApri('consigli')} style={tastoConsigli}><span className="testo-tasto-alimentazione">CONSIGLI E<br />DATABASE</span></button>
           </div>
           <div className="target-alimentazione" style={{ marginTop: 10, borderRadius: 8, padding: '10px 12px', position: 'relative', overflow: 'hidden', textAlign: 'center' }}>
-            <div aria-hidden="true" className="filigrana-loghi-target-alimentazione">
-              <img src="/logo-target-motore.png" alt="" draggable={false} className="logo-target-motore" />
-              <img src="/logo-target-calendario.png" alt="" draggable={false} className="logo-target-calendario" />
-              <img src="/logo-target-calcolatrice.png" alt="" draggable={false} className="logo-target-calcolatrice" />
-              <img src="/logo-target-fogli.png" alt="" draggable={false} className="logo-target-fogli" />
-              <img src="/logo-target-monitor.png" alt="" draggable={false} className="logo-target-monitor" />
-            </div>
             <div className="griglia-target-alimentazione">
               <span className="intestazione-target-alimentazione">{unicoSenzaNome ? '' : 'TARGET'}</span>
               <span className="intestazione-target-alimentazione">KCAL</span>
@@ -381,7 +373,6 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
   if (sezione !== 'consigli' && senzaProgrammazioneCliente(schede)) {
     return (
       <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
-        <FiligranaLogo />
         <div className="no-stampa" data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
           <TastoIndietro variante="barra" onClick={onChiudi} />
@@ -399,7 +390,6 @@ export default function AlimentazioneUnica({ sezione, userId, schede, onChiudi, 
 
   return (
     <div className="contenitore-spazio-barra" style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', backgroundImage: 'var(--gradiente-argento)', backgroundColor: '#fff' }}>
-      <FiligranaLogo />
       <div className="no-stampa" data-barra-superiore="1" style={{ backgroundImage: 'var(--gradiente-bordeaux-verticale)', backgroundColor: '#4d0000', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span className="barra-bordeaux-scroll no-stampa" aria-hidden="true" />
         <TastoIndietro variante="barra" onClick={chiudi} />

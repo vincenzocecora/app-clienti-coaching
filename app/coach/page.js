@@ -20,7 +20,6 @@ import CalendarioCoach from '../../components/CalendarioCoach';
 import PromemoriaPesoCoach from '../../components/PromemoriaPesoCoach';
 import { ConfermaEliminaCentrale, ConfermaEliminaRiga } from '../../components/ConfermaEliminazione';
 import ConfermaCentrale from '../../components/ConfermaCentrale';
-import FiligranaLogo from '../../components/FiligranaLogo';
 import PulsanteRefresh from '../../components/PulsanteRefresh';
 import TastoAggiungi from '../../components/TastoAggiungi';
 import TastoX from '../../components/TastoX';
@@ -1854,7 +1853,6 @@ export default function Coach() {
 
   return (
     <div className="pannello-coach">
-      <FiligranaLogo />
       <div className="barra-pannello barra-coach-audit21" data-barra-superiore="1">
         <div className="gruppo-barra-coach-sinistra">
           <button type="button" className="btn secondario" onClick={() => alternaTendinaBarra('calendario')} title="Calendario appuntamenti" aria-label="Calendario appuntamenti" aria-expanded={calendarioAperto} style={{ width: 34, height: 34, minWidth: 34, minHeight: 34, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(calendarioAperto ? { background: '#fff', color: '#4d0000', border: '1px solid #4d0000' } : {}) }}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg></button>
