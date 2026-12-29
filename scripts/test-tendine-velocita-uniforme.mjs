@@ -55,7 +55,7 @@ for (const regola of [
   // Programmazioni: il div:last-child e la .tendina-griglia, la
   // transition include altezza e radius insieme (regressione
   // 2026-12-26: solo border-radius = nessuna animazione).
-  '.home-trasparente .riquadro-home:first-child>div:last-child{background-image:var(--gradiente-argento);border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:grid-template-rows var(--durata-tendina) ease,border-radius var(--durata-tendina) ease}',
+  '.home-trasparente .riquadro-programmazioni-home>.tendina-griglia:last-child{background-image:var(--gradiente-argento);border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:grid-template-rows var(--durata-tendina) ease,border-radius var(--durata-tendina) ease}',
 ]) {
   assert.ok(css.includes(regola), `durata dinamica sincronizzata: ${regola.slice(0, 60)}`);
 }
@@ -69,7 +69,7 @@ for (const blocco of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   const selettore = blocco[1].trim();
   const corpo = blocco[2];
   const colpisceGriglia = selettore.includes('.tendina-griglia')
-    || selettore.includes('.riquadro-home:first-child>div:last-child');
+    || selettore.includes('.riquadro-programmazioni-home>.tendina-griglia');
   if (!colpisceGriglia || !corpo.includes('transition')) continue;
   assert.ok(
     corpo.includes('grid-template-rows var(--durata-tendina)'),

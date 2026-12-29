@@ -17,7 +17,7 @@ const css = leggi('app/globals.css');
 assert.ok(css.includes('.tendina-pillola-riquadro { --radius-tendina-chiusa: var(--radius-tasto); --radius-tendina-aperta: 8px; border-radius: var(--radius-tendina-chiusa); transition: border-radius var(--durata-tendina) ease; }'), 'sistema unico morph stessa durata tendina');
 assert.ok(css.includes('.tendina-griglia { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--durata-tendina) ease; }'), 'altezza tendina stessa durata/easing');
 assert.ok(css.includes('--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px'), 'Programmazioni/Alimentazione chiuse pillola, aperte card 18');
-assert.ok(css.includes('.home-trasparente .riquadro-home:has(textarea){--radius-tendina-chiusa:52px;--radius-tendina-aperta:18px'), 'Chat chiusa pillola, aperta card 18 non ovale');
+assert.ok(css.includes('.riquadro-home-bordeaux.riquadro-chat-home{--radius-tendina-chiusa:52px;--radius-tendina-aperta:18px}'), 'Chat chiusa pillola, aperta card 18 non ovale');
 assert.ok(css.includes('.tendina-pillola-riquadro:has(> .tendina-griglia.aperta) { border-radius: var(--radius-tendina-aperta); }'), 'aperta riquadro, regola unica per HOME/coach/Generatore');
 assert.ok(css.includes('border-radius:var(--radius-tendina-chiusa)!important;transition:border-radius var(--durata-tendina) ease!important'), 'anello bordo Programmazioni/Alimentazione morph sincronizzato');
 assert.ok(css.includes('border-radius:0 0 var(--radius-tendina-chiusa) var(--radius-tendina-chiusa);transition:grid-template-rows var(--durata-tendina) ease,border-radius var(--durata-tendina) ease'), 'fondo argento Programmazioni: altezza e morph sincronizzati (div:last-child e la griglia tendina)');
@@ -28,9 +28,9 @@ assert.ok(!css.includes('.card-cliente-coach { border-radius: var(--radius-tasto
 assert.ok(!css.includes('.home-trasparente .riquadro-home:has(.tendina-griglia.aperta){border-radius:18px}'), 'vecchia regola radius HOME eliminata');
 
 const cliente = leggi('app/cliente/page.js');
-assert.equal((cliente.match(/riquadro-home tendina-pillola-riquadro/g) || []).length, 2, 'HOME Programmazioni e Chat nel sistema unico');
-assert.ok(cliente.includes('<button className="riquadro-home" type="button" onClick={() => apriVista(\'peso\')}'), 'Andamento peso navigazione resta pillola senza morph');
-assert.ok(leggi('components/AlimentazioneUnica.js').includes('riquadro-home riquadro-alimentazione tendina-pillola-riquadro'), 'Alimentazione nel sistema unico');
+assert.equal((cliente.match(/tendina-pillola-riquadro/g) || []).length, 2, 'HOME Programmazioni e Chat nel sistema unico');
+assert.ok(cliente.includes('<button className="riquadro-home riquadro-home-bordeaux riquadro-andamento-home" type="button" onClick={() => apriVista(\'peso\')}'), 'Andamento peso navigazione resta pillola senza morph');
+assert.ok(leggi('components/AlimentazioneUnica.js').includes('riquadro-home riquadro-home-bordeaux riquadro-alimentazione tendina-pillola-riquadro'), 'Alimentazione nel sistema unico');
 assert.ok(leggi('app/coach/page.js').includes('card card-cliente-coach tendina-pillola-riquadro'), 'riga cliente coach nel sistema unico');
 const generatore = leggi('components/GeneratoreUnico.js');
 const giornate = leggi('components/GiornateSalvate.js');

@@ -98,7 +98,7 @@ assert.ok(!componente.includes('didascalia-alimentazione'), 'vecchio sottotitolo
 assert.ok(didascaliaHome.includes('fontSize: 12') && didascaliaHome.includes("colore = '#fff'") && didascaliaHome.includes('color: colore') && didascaliaHome.includes('marginRight: 48') && didascaliaHome.includes("WebkitTextSizeAdjust: 'none'"), 'didascalie carattere piccolo 12 diretto, bianco di base, spazio icona');
 assert.ok(home.includes('Invio del peso corporeo, raccolta dello storico in ordine cronologico e grafico di andamento temporale.'), 'didascalia Andamento peso esatta');
 assert.ok(home.includes('Chat, promemoria e avvisi. I nuovi messaggi saranno mostrati anche a chat chiusa. Visualizzali aprendo e richiudendo la tendina per archiviarli.'), 'didascalia Chat esatta');
-assert.equal((home.match(/<DidascaliaHome colore="#555">/g) || []).length, 2, 'Andamento peso e Chat stesso formato, colore #555 card argento');
+assert.equal((home.match(/<DidascaliaHome>/g) || []).length, 3, 'didascalie Programmazioni Andamento Chat bianche su bordeaux');
 assert.ok(!home.includes("Storico dei pesi e grafico dell'andamento") && !home.includes('>Chat, promemoria e avvisi</div>') && !home.includes('Visualizza il messaggio in chat'), 'vecchie didascalie peso e chat eliminate');
 assert.ok(testoScorrevole.includes("fontSize: 'inherit'") && testoScorrevole.includes("WebkitTextSizeAdjust: 'none'"), 'testo interno eredita 12 senza ingrandimento iOS');
 assert.ok(!componente.includes('Generatore e Calcolatrice unici, fuori dalle programmazioni'), 'vecchia didascalia Alimentazione rimossa');
@@ -149,11 +149,15 @@ assert.ok(css.includes('.testo-tasto-alimentazione{color:#000!important}'), 'scr
 assert.ok(!componente.includes('logo-tasto-alimentazione') && !css.includes('logo-tasto-alimentazione'), 'nessun logo sopra i tre tasti Alimentazione');
 assert.ok(css.includes('button.tasto-alimentazione{background-image:var(--gradiente-argento);color:#000!important'), 'testo tasti Alimentazione nero da regola unica');
 assert.ok(componente.includes("onApri('consigli')"), 'tasto Consigli e Database apre la sezione unica');
-assert.ok(css.includes('.riquadro-alimentazione{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px;position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;'), 'Alimentazione sfondo radiale come gli altri bordeaux');
-assert.ok(css.includes('.home-trasparente .riquadro-home:first-child{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px;position:relative;background:var(--gradiente-bordeaux);'), 'Programmazioni sfondo radiale come gli altri bordeaux');
+assert.ok(css.includes('.home-trasparente .riquadro-home-bordeaux{--radius-tendina-chiusa:35px;--radius-tendina-aperta:18px;position:relative;background:var(--gradiente-bordeaux);border:2px solid transparent;overflow:visible}'), 'regola colore unica quattro card HOME bordeaux');
+assert.ok(!css.includes('.riquadro-home:first-child{') && !css.includes('button.riquadro-home{background-image:var(--gradiente-argento)') && !css.includes('.riquadro-home:has(textarea){'), 'vecchie regole argento/separate HOME eliminate');
+assert.equal((home.match(/riquadro-home-bordeaux/g) || []).length, 3, 'Programmazioni Andamento Chat nella regola unica');
+assert.ok(componente.includes('riquadro-home riquadro-home-bordeaux riquadro-alimentazione'), 'Alimentazione nella regola unica');
+assert.ok(css.includes('.contenuto-chat-home{background-image:var(--gradiente-argento)'), 'Chat testata bordeaux zona sotto argento');
+assert.ok(!home.includes('DidascaliaHome colore='), 'didascalie HOME tutte bianche su bordeaux');
 assert.ok(css.includes('.home-trasparente::before{') && css.includes('background-image: var(--gradiente-bordeaux-verticale)!important'), 'sfondo pagina HOME solo basso scuro verso alto barra');
 assert.ok(home.includes('className="home-trasparente"') && !home.includes("overflowY: 'auto', background: 'radial-gradient"), 'vecchio radiale sfondo pagina HOME eliminato');
-assert.ok(css.includes('.riquadro-home:first-child::before,.home-trasparente .riquadro-home.riquadro-alimentazione::before') && css.includes('background-image: var(--gradiente-testo)!important') && css.includes('mask-composite:exclude!important'), 'bordi Programmazioni e Alimentazione grigio lati bianco centro');
+assert.ok(css.includes('.home-trasparente .riquadro-home-bordeaux::before{') && css.includes('background-image: var(--gradiente-testo)!important') && css.includes('mask-composite:exclude!important'), 'anello unico quattro card grigio lati bianco centro');
 assert.ok(!css.includes('.riquadro-home:first-child{border:2px solid #fff!important') && !css.includes('.riquadro-alimentazione{background:transparent!important;border:2px solid #fff!important'), 'vecchio bordo bianco Programmazioni e Alimentazione eliminato');
 assert.ok(!css.includes('button.testata-alimentazione{'), 'testata Alimentazione: regola morta rimossa, inline background none');
 assert.ok(css.includes('card HOME senza regole inline morte' && !css.includes('.home-trasparente .riquadro-home button,.home-trasparente .riquadro-home textarea{')), 'Programmazioni stesso colore barra Alimentazione: testata trasparente su fondo bordeaux');
