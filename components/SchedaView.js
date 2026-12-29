@@ -192,9 +192,9 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
                 {righe.map((r, i) => (
                   <tr key={i}>
                     <td><TestoScorrevole className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{r.tipo === 'cardio' ? (r.attrezzo || '—') : r.nome}</TestoScorrevole></td>
-                    <td><span className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</span></td>
-                    <td><span className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.penRes ? (String(r.penRes).startsWith('P') ? r.penRes : `P${r.penRes}`) : '—') : r.rep || '—'}</span></td>
-                    <td><span className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.velocita ? (String(r.velocita).startsWith('V') ? r.velocita : `V${r.velocita}`) : '—') : r.rec || '—'}</span></td>
+                    <td><TestoScorrevole className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</TestoScorrevole></td>
+                    <td><TestoScorrevole className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.penRes ? (String(r.penRes).startsWith('P') ? r.penRes : `P${r.penRes}`) : '—') : r.rep || '—'}</TestoScorrevole></td>
+                    <td><TestoScorrevole className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.velocita ? (String(r.velocita).startsWith('V') ? r.velocita : `V${r.velocita}`) : '—') : r.rec || '—'}</TestoScorrevole></td>
                     <td><TestoScorrevole className="tecnica-scorrevole">{r.nota || ''}</TestoScorrevole></td>
                   </tr>
                 ))}
@@ -227,7 +227,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
                   <thead><tr style={{ whiteSpace: 'nowrap' }}><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Kg</th><th>Rep chiuse</th><th>Tecnica</th></tr></thead>
                   <tbody>
                     {pr.esercizi.map((e, i) => (
-                      <tr key={i}><td><TestoScorrevole className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{maiuscolaIniziale(e.nome)}</TestoScorrevole></td><td><span className="tecnica-scorrevole">{e.set || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rep || '—'}</span></td><td><span className="tecnica-scorrevole">{e.rec || '—'}</span></td><td>{onKgChange ? (
+                      <tr key={i}><td><TestoScorrevole className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{maiuscolaIniziale(e.nome)}</TestoScorrevole></td><td><TestoScorrevole className="tecnica-scorrevole">{e.set || '—'}</TestoScorrevole></td><td><TestoScorrevole className="tecnica-scorrevole">{e.rep || '—'}</TestoScorrevole></td><td><TestoScorrevole className="tecnica-scorrevole">{e.rec || '—'}</TestoScorrevole></td><td>{onKgChange ? (
                         <CampoMultiriga scorrevole className="input-kg-rep" value={valoreCaricoSettimana(e, 'kg', settimanaAssoluta) || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value, settimanaAssoluta)} placeholder={suggerimentoCaricoSettimana(e, 'kg', settimanaAssoluta) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Kg ${e.nome || ''}`} />
                       ) : (<span className="tecnica-scorrevole">{valoreCaricoSettimana(e, 'kg', settimanaAssoluta) || '—'}</span>)}</td><td>{onRepChiuseChange ? (
                         <CampoMultiriga scorrevole className="input-kg-rep" value={valoreCaricoSettimana(e, 'repChiuse', settimanaAssoluta) || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value, settimanaAssoluta)} placeholder={suggerimentoCaricoSettimana(e, 'repChiuse', settimanaAssoluta) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Rep chiuse ${e.nome || ''}`} />

@@ -10,6 +10,7 @@ const radice = new URL('../', import.meta.url);
 const leggi = (p) => readFileSync(new URL(p, radice), 'utf8');
 const testo = leggi('components/TestoScorrevole.js');
 const scheda = leggi('components/SchedaView.js');
+const css = leggi('app/globals.css');
 
 const segmento = (sorgente, inizio, fine) => {
   const da = sorgente.indexOf(inizio);
@@ -114,6 +115,12 @@ assert.ok(
   scheda.includes("<colgroup><col style={{ width: '28%' }} /><col style={{ width: '12%' }} /><col style={{ width: '12%' }} /><col style={{ width: '10%' }} /><col style={{ width: '38%' }} /></colgroup>"),
   'larghezze colonne Attivazione/Defaticamento invariate',
 );
-assert.equal((scheda.match(/<TestoScorrevole/g) || []).length, 3, 'tre usi TestoScorrevole in SchedaView');
+for (const campo of ['r.set', 'r.rep', 'r.rec', 'e.set', 'e.rep', 'e.rec']) {
+  assert.ok(scheda.includes(`<TestoScorrevole className="tecnica-scorrevole">{`) && scheda.includes(campo), `SET/REP/REC scorrevole: ${campo}`);
+}
+assert.ok(!scheda.includes('<span className="tecnica-scorrevole">{e.set'), 'niente span statico SET programma');
+assert.ok(!scheda.includes('<span className="tecnica-scorrevole">{r.tipo'), 'niente span statico SET/REP/REC attivazione/defaticamento');
+assert.equal((scheda.match(/<TestoScorrevole/g) || []).length, 9, 'nove usi TestoScorrevole in SchedaView');
+assert.ok(css.includes('.tecnica-scorrevole, .tecnica-scorrevole * { white-space: normal !important; overflow: visible !important; transform: none !important; }'), 'stampa/PDF: testo intero, niente posizione intermedia');
 
 console.log('test-scorrimento-testo: ok');
