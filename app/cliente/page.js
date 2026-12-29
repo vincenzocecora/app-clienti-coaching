@@ -561,23 +561,21 @@ export default function Cliente() {
             </button>
           )}
           <img src="/logo-black.png" alt="Natural Bodybuilding & Fitness" style={{ width: 170, maxWidth: '65%', height: 'auto', display: 'block', margin: '0 auto 8px' }} />
-          <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ fontWeight: 800, letterSpacing: '2px', fontSize: 15, marginTop: 2 }}>VINCENZO CECORA</div>
-          <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ fontWeight: 700, letterSpacing: '2.5px', fontSize: 11, marginTop: 2, whiteSpace: 'nowrap' }}>NATURAL BODYBUILDING &amp; FITNESS</div>
         </div>
         <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ textAlign: 'center', fontSize: 21, fontWeight: 800, margin: '18px auto 2px' }}>{modalitaCoach ? (nomeGrezzo && !nomeGrezzo.includes('@') ? nomeGrezzo : 'HOME cliente') : <>Ciao{nomeCliente ? `, ${nomeCliente}` : '!'}</>}</div>
         <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ textAlign: 'center', fontSize: 13 }}>
           {formattaData(prossimo?.data) ? `Prossimo check: ${formattaData(prossimo.data)}${oraValida(prossimo.ora) ? ` ore ${prossimo.ora}` : ''}` : (primaScheda ? '' : 'Nessuna scheda ancora')}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: chatAperta || nuoviCoach.length > 0 ? 14 : 32, marginTop: 22, transition: 'gap var(--durata-tendina) ease' }}>
           <div className="riquadro-home riquadro-home-bordeaux riquadro-programmazioni-home tendina-pillola-riquadro">
             <button type="button" aria-expanded={progAperto} onClick={() => setProgAperto(!progAperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
               <span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{progAperto ? '▾' : '▸'} Programmazioni</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><path d="M16 6h24l10 10v42H16z" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><path d="M40 6v10h10" fill="#F2F2F2" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><line x1="24" y1="28" x2="42" y2="28" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="38" x2="42" y2="38" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="48" x2="36" y2="48" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/></svg></span>
               <DidascaliaHome>
-                Tutte le programmazioni, in ordine cronologico. Comprende: raccolta dati, assegnazione kcal-macronutrienti ed allenamento.
+                Tutte le programmazioni, in ordine cronologico.
               </DidascaliaHome>
             </button>
             <Tendina aperto={progAperto}>
-              <div style={{ borderTop: '1px solid var(--bordo)', padding: '10px 14px 14px' }}>
+              <div className="contenuto-home-interno">
                 {schedeOrdinate.length === 0 && <StatoVuoto>{modalitaCoach ? 'Nessuna scheda ancora.' : 'Nessuna scheda ancora: il coach la preparerà per te.'}</StatoVuoto>}
                 {schedeOrdinate.map((s) => (
                   <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: schedeOrdinate.length > 1 ? 8 : 0 }}>
@@ -592,23 +590,24 @@ export default function Cliente() {
           <button className="riquadro-home riquadro-home-bordeaux riquadro-andamento-home" type="button" onClick={() => apriVista('peso')} style={{ padding: 12, textAlign: 'left', cursor: 'pointer' }}>
             <div><span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>Andamento peso</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="10" width="48" height="44" rx="10" fill="#D8D8D8" stroke="#4d0000" strokeWidth="3"/><path d="M18 34a14 14 0 0 1 28 0" fill="#f2f2f2" stroke="#4d0000" strokeWidth="3"/><line x1="32" y1="34" x2="42" y2="22" stroke="#4d0000" strokeWidth="4" strokeLinecap="round"/><circle cx="32" cy="34" r="4" fill="#4d0000"/></svg></span></div>
             <DidascaliaHome>
-              Invio del peso corporeo, raccolta dello storico in ordine cronologico e grafico di andamento temporale.
+              Storico, grafico ed andamento peso.
             </DidascaliaHome>
           </button>
           <div className="riquadro-home riquadro-home-bordeaux riquadro-chat-home tendina-pillola-riquadro" style={{ padding: 12 }}>
             <button type="button" aria-expanded={chatAperta} onClick={() => setChatAperta(!chatAperta)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
-              <div><span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{chatAperta ? '▾' : '▸'} Chat</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="12" width="48" height="34" rx="12" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 46 L22 58 L36 46" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><circle cx="22" cy="29" r="4" fill="#4d0000"/><circle cx="32" cy="29" r="4" fill="#4d0000"/><circle cx="42" cy="29" r="4" fill="#4d0000"/></svg></span></div><DidascaliaHome>Chat, promemoria e avvisi. I nuovi messaggi saranno mostrati anche a chat chiusa. Visualizzali aprendo e richiudendo la tendina per archiviarli.</DidascaliaHome>
+              <div><span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{chatAperta ? '▾' : '▸'} Chat</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="12" width="48" height="34" rx="12" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 46 L22 58 L36 46" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><circle cx="22" cy="29" r="4" fill="#4d0000"/><circle cx="32" cy="29" r="4" fill="#4d0000"/><circle cx="42" cy="29" r="4" fill="#4d0000"/></svg></span></div><DidascaliaHome>Messaggi, promemoria e avvisi.</DidascaliaHome>
             </button>
-            <div className="contenuto-chat-home">
+            {(chatAperta || nuoviCoach.length > 0) && (
+            <div className="contenuto-home-interno">
             {!chatAperta && nuoviCoach.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {nuoviCoach.map((m) => (
                   <BollaChat key={m.id} proprio={false} testo={m.testo} data={m.created_at} />
                 ))}
               </div>
             )}
             <Tendina aperto={chatAperta}>
-              <div style={{ marginTop: 8 }}>
+              <div>
                 {thread.length === 0 && <StatoVuotoChat />}
                 {thread.length > 0 && (
                   <div ref={threadRef} className="thread-chat" style={{ display: 'flex', flexDirection: 'column', gap: 5, maxHeight: 260, overflowY: 'auto', padding: 8 }}>
@@ -619,11 +618,12 @@ export default function Cliente() {
                 )}
               </div>
             </Tendina>
-            <CampoInvioChat valore={feedback} onChange={setFeedback} onInvia={inviaFeedback} invioInCorso={invioFeedbackInCorso} style={{ marginTop: 8 }} />
+            {chatAperta && <CampoInvioChat valore={feedback} onChange={setFeedback} onInvia={inviaFeedback} invioInCorso={invioFeedbackInCorso} style={{ marginTop: 8 }} />}
             </div>
+            )}
           </div>
         </div>
-        <div className="contatti-propri" style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
+        <div className="contatti-propri" style={{ marginTop: 30 }}><Contatti chiaro centro /></div>
       </div>
     </div>
   );

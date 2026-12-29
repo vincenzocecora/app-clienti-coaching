@@ -79,7 +79,7 @@ assert.ok(calendario.includes('formattaData(dataCalendario)'));
 assert.ok(calcolatrice.includes('Kcal calcolate in automatico') && !calcolatrice.includes("background: '#e6e6e6'"));
 // Totale pasto invariato; TOTALE GIORNATA stesso BoxTotali.
 assert.ok(calcolatrice.includes('<strong style={{ color: BORDEAUX, fontSize: 12.5 }}>Totale pasto</strong>'));
-assert.ok(calcolatrice.includes('className="totale-giornata-fisso"') && calcolatrice.includes("borderRadius: 'var(--radius-tasto)',"), 'TOTALE GIORNATA pillola sempre ancorata');
+assert.ok(calcolatrice.includes('className="totale-giornata-fisso"') && calcolatrice.includes('borderRadius: 0,'), 'TOTALE GIORNATA fascia sempre ancorata');
 assert.equal(calcolatrice.includes('data-elemento-fisso'),false,'TOTALE GIORNATA ancorato via classe unica, nessun marcatore tastiera');
 assert.equal(calcolatrice.includes("border: '2px solid transparent'"), false);
 

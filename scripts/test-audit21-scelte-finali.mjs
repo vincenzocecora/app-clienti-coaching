@@ -38,8 +38,8 @@ assert.ok(css.includes('@media (max-width:339px)'));
 assert.ok(css.includes('button:not(.tasto-esci-coach){width:30px!important;height:30px!important'));
 assert.ok(pannello.includes('altezza={34} contornoPieno'), 'campanella normale invariata');
 
-// --- TOTALE GIORNATA distacco 8px, ancoraggio/tastiera invariati.
-assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(var(--spazio-barra-superiore) + 8px);'));
+// --- TOTALE GIORNATA fascia attaccata zero stacco.
+assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: var(--spazio-barra-superiore); left: 0; right: 0;'));
 assert.ok(!css.includes('+ 62px)'), 'vecchio ancoraggio 62 eliminato');
 
 // --- DATA/ORA pillole uguali 72px, valori centrati; ON/OFF invariati.
@@ -86,7 +86,7 @@ assert.ok(leggi('components/VisualizzatorePdf.js').includes("padding: '2px 0 0'"
 
 // --- Angoli scelti; eccezioni checkbox 3 / pennello 12; pesi 600 fermi.
 assert.ok(leggi('components/GeneratoreUnico.js').includes('borderRadius: 8, zIndex: 1'), 'striscia giorni 8');
-assert.ok(leggi('components/AlimentazioneUnica.js').includes("contenuto-alimentazione\" style={{ margin: '0 14px 14px', borderRadius: 8"), 'contenuto Alimentazione 8');
+assert.ok(leggi('components/AlimentazioneUnica.js').includes('className="contenuto-home-interno"') && css.includes('.contenuto-home-interno{background-image:var(--gradiente-argento);margin:0 14px 14px;border-radius:8px;padding:10px}'), 'cornice interna unica Alimentazione Programmazioni Chat 14/8/10');
 const ui = leggi('components/alimentazione-ui.js');
 assert.ok(ui.includes('raggio={6}') && ui.includes('borderRadius: 6,'), 'chip alimento 6');
 assert.ok(!ui.includes('chip ? 12 : 6'), 'vecchio chip 12 eliminato');

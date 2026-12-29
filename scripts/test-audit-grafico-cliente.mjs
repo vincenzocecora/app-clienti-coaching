@@ -81,7 +81,7 @@ assert.ok(!consigli.includes('style={titolo}') && !consigli.includes('style={riq
 assert.ok(!home.includes('borderRadius: 5'), 'niente radius 5 HOME (invia chat unico in ChatUnica)');
 assert.ok(timer.includes("borderRadius: 'var(--radius-tasto)', width: 30"), 'timer pillola');
 assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; border-radius: 6px; }'), 'settimana attiva radius 6');
-assert.ok(alimentazione.includes("borderRadius: 'var(--radius-tasto)',") && alimentazione.includes("margin: '0 14px 14px'"), 'tasti Alimentazione HOME pillola, rientro contenuto 14');
+assert.ok(alimentazione.includes("borderRadius: 'var(--radius-tasto)',") && alimentazione.includes('className="contenuto-home-interno"') && css.includes('.contenuto-home-interno{background-image:var(--gradiente-argento);margin:0 14px 14px;border-radius:8px;padding:10px}'), 'tasti Alimentazione HOME pillola, cornice interna unica rientro 14');
 assert.ok(schedaView.includes('className="separatore-programmi"') && css.includes('.separatore-programmi { height: 10px;'), 'separatore programmi classe, non sborda');
 assert.ok(note.includes("borderRadius: (aperto || noteCoach.length > 0) ? '6px 6px 0 0' : 6"), 'NoteGenerali angoli concentrici');
 

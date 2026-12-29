@@ -620,7 +620,7 @@ export default function SchedaCliente() {
         {separatoreMenu}
         <div className="fascia-menu" style={{ background: GRADIENTE_BORDEAUX, padding: '14px 12px 12px', boxSizing: 'border-box' }}>
           <button type="button" data-bounce="1" aria-label="Vai a INFO" onClick={() => router.replace('/info')} style={{ width: '100%', textAlign: 'center', lineHeight: 1.08, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}>
-            <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: 0.5, ...testoBiancoSfumato }}>VINCENZO CECORA</div>
+            <div style={{ fontSize: 'clamp(13px, 4.1vw, 16px)', fontWeight: 800, letterSpacing: 0.5, whiteSpace: 'nowrap', ...testoBiancoSfumato }}>NATURAL BODYBUILDING &amp; FITNESS</div>
             <div className="ruolo-app-coaching-menu" style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.5, marginTop: 3, ...testoBiancoSfumato }}>APP COACHING</div>
           </button>
         </div>

@@ -28,11 +28,11 @@ assert.ok(!scheda.includes('IconaSpiaMotore') && !scheda.includes('IconaCalcolat
 assert.ok(!scheda.includes('cosciotta') && !scheda.includes('mela'), 'niente mela o cosciotta');
 assert.equal((scheda.match(/data-bounce="1"/g) || []).length, 2, 'bounce tondi e titolo INFO');
 
-assert.ok(scheda.indexOf('VINCENZO CECORA') < scheda.indexOf('<NomeData dati={dati} centro />'), 'titolo sopra nome cliente');
+assert.ok(scheda.includes('NATURAL BODYBUILDING &amp; FITNESS</div>') && !scheda.includes('>VINCENZO CECORA</div>') && scheda.indexOf('NATURAL BODYBUILDING') < scheda.indexOf('<NomeData dati={dati} centro />'), 'fascia MENÙ NATURAL BODYBUILDING & FITNESS sopra nome cliente, nome coach non ripetuto');
 assert.ok((scheda.match(/\{separatoreMenu\}/g) || []).length === 3, 'separatori uguali titolo e prossimo check');
 // Scritte sfumate MENÙ, unica regola: lati grigio #7f7f7f che
 // sfumano nel bianco centrale allargato (bianco pieno 30%-70%,
-// 40% della larghezza) su VINCENZO CECORA, APP COACHING e
+// 40% della larghezza) su NATURAL BODYBUILDING & FITNESS, APP COACHING e
 // PROSSIMO CHECK, stessa tonalità per tutte. Etichette DATA/ORA
 // in pillole argento come ON/OFF HOME Alimentazione, valori bianchi invariati.
 assert.ok(scheda.includes("const testoBiancoSfumato = { display: 'block', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', backgroundImage: 'var(--gradiente-testo)'"), 'sfumatura ristretta alla larghezza della scritta, lati grigi visibili, bianco centrale 30%-70%');

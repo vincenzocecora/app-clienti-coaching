@@ -13,7 +13,7 @@ const css = leggi('app/globals.css');
 
 // Nessuno sticky: barre, calendario/promemoria e TOTALE fixed immobili.
 assert.equal((css.match(/position: ?sticky/g) || []).length, 0, 'nessuno sticky residuo');
-assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: calc(var(--spazio-barra-superiore) + 8px);'), 'TOTALE GIORNATA fixed immobile sotto la barra');
+assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: var(--spazio-barra-superiore); left: 0; right: 0;'), 'TOTALE GIORNATA fascia fixed attaccata sotto la barra');
 assert.ok(css.includes('[data-barra-superiore="1"] { position: fixed; top: var(--safe-area-superiore); left: 0; right: 0; z-index: 60; }'), 'barre fixed immobili sotto safe-area');
 assert.ok(css.includes('.tendina-barra-coach-fissa{position:fixed;top:calc(env(safe-area-inset-top) + 50px);'), 'calendario/promemoria sotto la barra COACH ancorata');
 assert.ok(css.includes('.tendina-barra-coach-contenuto{max-height:calc(100dvh - env(safe-area-inset-top) - 50px);overflow-y:auto;'), 'scorrimento interno riquadro fissato');

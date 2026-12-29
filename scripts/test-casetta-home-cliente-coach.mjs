@@ -79,7 +79,7 @@ assert.ok(scheda.includes('senzaNotificaFeedback: modalitaCoach'));
 
 // Alimentazione: scadenza bypassata solo in gestione coach, senza
 // programmazione resta bloccata.
-assert.ok(alimentazione.includes('const scaduta = !gestioneCoach && programmazioneScadutaCliente(schede, oggi);'));
+assert.ok(alimentazione.includes("bloccoSezioneAlimentazione(sezione, schede, oggi, gestioneCoach)"), 'regola unica blocco: casetta bypassa la scadenza');
 assert.ok(alimentazione.includes('gestioneCoach = false'));
 assert.ok(home.includes('gestioneCoach={modalitaCoach}'));
 assert.ok(alimentazione.includes('gestioneCoach={gestioneCoach}'));

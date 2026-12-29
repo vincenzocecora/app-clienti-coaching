@@ -109,7 +109,8 @@ assert.match(css, /\.barra-editor::before,\.barra-editor::after\{content:\"\";po
 assert.match(css, /\.barra-editor::before\{right:100%\}/);
 assert.match(css, /\.barra-editor::after\{left:100%\}/);
 // Niente più regola PC anti-righino sotto la vecchia barra logo.
-assert.equal(css.includes('102px'), false);
+assert.equal((css.match(/102px/g) || []).length, 1, '102px solo segnaposto fascia TOTALE, niente regola PC anti-righino');
+assert.ok(css.includes('.segnaposto-totale-giornata { height: 102px; }'));
 // Blocco ricerca cliente + numero in attesa di approvazione:
 // scorre con la pagina come tutte le barre, separato di 8px di
 // sistema senza righino sul bordo superiore della ricerca;

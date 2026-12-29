@@ -61,7 +61,25 @@ assert.ok(
 // Attivazione/Defaticamento: nota modificabile in colonna NOTE sempre
 // presente, niente + Nota/textarea sotto esercizio, niente testo nero.
 assert.ok(!editor.includes('haNote'), 'colonna NOTE sempre presente');
-assert.ok(editor.includes('<th>Rec</th><th>Note</th>'), 'intestazione Note');
+assert.ok(editor.includes('<th>{colonne[2]}</th><th>Note</th>'), 'intestazione Note dopo colonna dinamica');
+// Cardio Attivazione/Defaticamento: Tempo/P/R/V, valori soli numeri,
+// esercizi Set/Rep/Rec, intestazione ripetuta a ogni cambio tipo
+// senza raggruppare/riordinare; stessa regola cliente/editor/PDF.
+const libScheda = readFileSync(new URL('lib/scheda.js', radice), 'utf8');
+assert.ok(libScheda.includes("return tipo === 'cardio' ? ['Tempo', 'P/R', 'V'] : ['Set', 'Rep', 'Rec'];"), 'colonne cardio Tempo P/R V, esercizi Set Rep Rec');
+for (const [nome, sorgente] of [['cliente/PDF', cliente], ['editor', editor]]) {
+  assert.ok(sorgente.includes("const cambiaTipo = i === 0 || (r.tipo === 'cardio') !== (righe[i - 1].tipo === 'cardio');"), `${nome}: intestazione a ogni cambio tipo, ordine invariato`);
+  assert.ok(sorgente.includes('colonneAttivazioneDefaticamento(r.tipo)'), `${nome}: regola colonne unica`);
+  assert.ok(!sorgente.includes('etichetta: `P${v}`') && !sorgente.includes('`P${r.penRes}`'), `${nome}: niente P davanti ai numeri cardio`);
+  assert.ok(!sorgente.includes('etichetta: `V${v}`') && !sorgente.includes('`V${r.velocita}`'), `${nome}: niente V davanti ai numeri cardio`);
+}
+assert.ok(cliente.includes("valoreCardioSenzaPrefisso(r.penRes, 'P')"), 'cliente: vecchio P5 mostrato 5');
+assert.ok(cliente.includes("valoreCardioSenzaPrefisso(r.velocita, 'V')"), 'cliente: vecchio V6 mostrato 6');
+assert.ok(editor.includes('etichettaVuota="P/R -"') && editor.includes('etichetta: v'), 'editor: select P/R valori numerici');
+assert.ok(editor.includes('etichettaVuota="V -"'), 'editor: select V valori numerici');
+// Larghezze invariate: cliente 32/10/10/10/38, editor 28+44/10/10/10/22/4.
+assert.ok(cliente.includes("<colgroup><col style={{ width: '32%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '38%' }} /></colgroup>"), 'larghezze cliente invariate, P/R in colonna 44px a tabella 440');
+assert.ok(editor.includes("<colgroup><col style={{ width: 28 }} /><col style={{ width: '44%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '4%' }} /></colgroup>"), 'larghezze editor invariate');
 assert.ok(!editor.includes('nota-btn'), 'niente tasto + Nota sotto esercizio');
 assert.ok(!editor.includes('<td>{r.nota'), 'niente scritta nera non modificabile');
 assert.ok(
