@@ -647,7 +647,7 @@ export default function Cliente() {
             </Tendina>
           </div>
           <CardAlimentazioneHome schede={schedeTutte} aperto={alimentazioneAperta} onToggle={() => alternaTendinaHome('alimentazione')} onChiusuraCompleta={() => chiusuraTendinaHomeCompleta('alimentazione')} onApri={(nome) => { chiudiTutteTendineHome(); apriVista(nome); }} gestioneCoach={modalitaCoach} />
-          <button className="riquadro-home riquadro-home-bordeaux riquadro-andamento-home" type="button" onClick={() => { chiudiTutteTendineHome(); apriVista('peso'); }} style={{ padding: 12, textAlign: 'left', cursor: 'pointer' }}>
+          <button className="riquadro-home riquadro-home-bordeaux riquadro-andamento-home" type="button" data-bounce="1" onClick={() => { chiudiTutteTendineHome(); apriVista('peso'); }} style={{ padding: 12, textAlign: 'left', cursor: 'pointer' }}>
             <div><span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>• Andamento peso</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="10" width="48" height="44" rx="10" fill="#D8D8D8" stroke="#4d0000" strokeWidth="3"/><path d="M18 34a14 14 0 0 1 28 0" fill="#f2f2f2" stroke="#4d0000" strokeWidth="3"/><line x1="32" y1="34" x2="42" y2="22" stroke="#4d0000" strokeWidth="4" strokeLinecap="round"/><circle cx="32" cy="34" r="4" fill="#4d0000"/></svg></span></div>
             <DidascaliaHome>
               Storico, grafico ed andamento peso.

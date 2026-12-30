@@ -25,6 +25,10 @@ assert.ok(
   'cartella Apri con bounce comune',
 );
 assert.ok(home.includes('</svg>Apri</Link>'), 'dicitura cartella Apri invariata');
+// HOME Andamento peso: bounce dal data-bounce, non dalla dicitura
+// (il testo inizia col •, la voce TESTI era morta e va eliminata).
+assert.ok(home.includes('riquadro-andamento-home" type="button" data-bounce="1" onClick={() => { chiudiTutteTendineHome(); apriVista(\'peso\'); }}'), 'Andamento peso HOME bounce comune');
+assert.ok(!transizione.includes("'andamento peso'"), 'voce morta andamento peso eliminata da TESTI');
 
 // Scheda: i tre tondi usano un unico template con data-bounce.
 // Generatore, Calcolatrice e Consigli e Database sono unici in

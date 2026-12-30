@@ -70,9 +70,9 @@ assert.ok(css.includes('.titolo-programma-lettera { display: flex; align-items: 
 assert.ok(editor.includes('aria-label={`Inverti programma ${pr.nome}`}') && editor.includes('setPopUpInverti(popUpInverti === pi ? null : pi)'), 'editor inverti programmi invariato');
 
 // --- Punto 9: settimana selezionata pillola in rilievo ---
-assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); background-clip: padding-box; border-left: 2px solid transparent; border-right: 2px solid transparent; color: #fff; border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.35); }'), 'pillola bordeaux rilievo rientrata 2px');
+assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; box-shadow: inset 0 0 0 1px #330000, inset 0 2px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.35); }'), 'pillola bordeaux rilievo rientrata 2px');
 assert.ok(!css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; border-radius: 6px; }'), 'vecchio rettangolo radius 6 eliminato');
-assert.ok(css.includes('.selezione-settimana-numero { flex: 0 0 15.8%; min-width: 28px; height: 30px;'), 'altri numeri e misure invariati');
-assert.ok(css.includes('.selezione-settimana-numero + .selezione-settimana-numero { border-left: 1px solid var(--bordo); }'), 'separatori invariati');
+assert.ok(css.includes('.selezione-settimana-numero { flex: 0 0 15.8%; min-width: 28px; height: 30px; min-height: 30px; padding: 0; border: none; border-left: 2px solid transparent; border-right: 2px solid transparent; background: var(--gradiente-argento); background-clip: padding-box; color: var(--testo); font-size: 12.5px; font-weight: 700; line-height: 1; border-radius: 999px; box-shadow: inset 0 0 0 1px #bebebe, inset 0 2px 0 rgba(255,255,255,.55), inset 0 -2px 3px rgba(0,0,0,.18);'), 'tutte pillole argento, misure invariati');
+assert.ok(!css.includes('.selezione-settimana-numero + .selezione-settimana-numero'), 'separatore eliminato');
 
 console.log('unico ordine 2026-12-30 punti 6-9 ok');
