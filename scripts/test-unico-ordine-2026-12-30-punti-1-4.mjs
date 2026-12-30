@@ -34,7 +34,7 @@ assert.equal(minutiCardio(''), '');
 assert.equal(valoreCardioSenzaPrefisso('P5', 'P'), '5');
 assert.equal(valoreCardioSenzaPrefisso('V6', 'V'), '6');
 assert.equal(STILE_INTESTAZIONE_INC_RES.fontSize, 10, 'INC/RES carattere 10');
-assert.equal(STILE_INTESTAZIONE_INC_RES.fontWeight, 400, 'INC/RES carattere normale');
+assert.equal(STILE_INTESTAZIONE_INC_RES.fontWeight, 700, 'INC/RES carattere grassetto');
 assert.equal(STILE_INTESTAZIONE_INC_RES.transform, 'translateX(-6px)', 'INC/RES spostata sinistra 6px');
 assert.equal(attivazionePrecompilata()[0].tempo, '5', 'precompilata attivazione minuti numerici');
 assert.equal(defaticamentoPrecompilato()[1].tempo, '15', 'precompilata defaticamento minuti numerici');

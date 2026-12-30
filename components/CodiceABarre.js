@@ -8,13 +8,14 @@ import { CaricamentoRicerca } from './Caricamento';
 import { GRIGIO_SCURO, PannelloEsterno } from './alimentazione-ui';
 
 // Icona scanner unica. Nel pasto Generatore sta nello slot
-// sinistro ex tasto + (Vincenzo 2026-12-30): stesso riquadro
-// tratteggiato bordeaux 36x31 del vecchio +, stessa funzione
-// scanner; dentro la barra ricerca ora c'e la lente.
+// sinistro ex tasto + (Vincenzo 2026-12-30): solo le barre
+// bordeaux, senza cerchio tratteggiato; area cliccabile
+// invariata 36x31 e stessa funzione scanner. Dentro la barra
+// ricerca ora c'e la lente.
 export function IconaCodiceABarre({ onClick, label, ariaExpanded, slotSinistro = false }) {
   return (
     <button type="button" onClick={onClick} aria-label={label || 'Codice a barre'} aria-expanded={ariaExpanded} title="Codice a barre" style={slotSinistro
-      ? { width: 36, height: 31, minHeight: 31, flex: '0 0 36px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: '2px dashed #4d0000', borderRadius: 'var(--radius-tasto)', boxSizing: 'border-box', cursor: 'pointer', padding: '2px 4px' }
+      ? { width: 36, height: 31, minHeight: 31, flex: '0 0 36px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', boxSizing: 'border-box', cursor: 'pointer', padding: '2px 4px' }
       : { position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)', width: 34, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}>
       <svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><g fill="#4d0000"><rect x="0" width="2" height="20"/><rect x="4" width="1" height="20"/><rect x="7" width="3" height="20"/><rect x="12" width="1" height="20"/><rect x="15" width="2" height="20"/><rect x="19" width="4" height="20"/><rect x="24" width="2" height="20"/></g></svg>
     </button>

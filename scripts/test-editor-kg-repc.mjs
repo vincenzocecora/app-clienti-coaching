@@ -70,7 +70,7 @@ const libScheda = readFileSync(new URL('lib/scheda.js', radice), 'utf8');
 assert.ok(libScheda.includes("return tipo === 'cardio' ? ['CARDIO', 'MIN', 'INC/RES', 'VEL'] : ['Esercizio', 'Set', 'Rep', 'Rec'];"), 'colonne cardio CARDIO MIN INC/RES VEL, esercizi Esercizio Set Rep Rec');
 assert.ok(libScheda.includes("export const TEMPI_CARDIO = ['', '5', '10', '15', '20', '25', '30', '45', '60'];"), 'tempi cardio 5..30,45,60 senza 35, soli numeri');
 assert.ok(!libScheda.includes("'35'") && !libScheda.includes('"35'), 'niente tempo 35');
-assert.ok(libScheda.includes("transform: 'translateX(-6px)'") && libScheda.includes('fontWeight: 400') && libScheda.includes('fontSize: 10'), 'INC/RES normale 10 spostata sinistra 6px');
+assert.ok(libScheda.includes("transform: 'translateX(-6px)'") && libScheda.includes('fontWeight: 700') && libScheda.includes('fontSize: 10'), 'INC/RES grassetto 10 spostata sinistra 6px');
 for (const [nome, sorgente] of [['cliente/PDF', cliente], ['editor', editor]]) {
   assert.ok(sorgente.includes("const cambiaTipo = i === 0 || (r.tipo === 'cardio') !== (righe[i - 1].tipo === 'cardio');"), `${nome}: intestazione a ogni cambio tipo, ordine invariato`);
   assert.ok(sorgente.includes('colonneAttivazioneDefaticamento(r.tipo)'), `${nome}: regola colonne unica`);

@@ -36,7 +36,7 @@ for (const [file, atteso] of [
 // x eliminazione, cerchi, card/sezioni/contenuti, testate integrate.
 assert.ok(css.includes('input, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 6px;'), 'campi radius 6');
 assert.ok(leggi('components/CampoRicerca.js').includes('borderRadius: 6,'), 'ricerca radius 6');
-assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); background-clip: padding-box; border-left: 2px solid transparent; border-right: 2px solid transparent; color: #fff; border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.35); }'), 'settimana selezionata pillola');
+assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; box-shadow: inset 0 0 0 1px #330000, inset 0 2px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.35); }'), 'settimana selezionata pillola');
 assert.ok(leggi('components/alimentazione-ui.js').includes('borderRadius: 8,\n                    cursor:'), 'giorno calendario radius 8');
 assert.ok(leggi('app/coach/page.js').includes('borderRadius: 3,'), 'checkbox radius 3');
 assert.ok(leggi('components/PromemoriaPesoCoach.js').includes('borderRadius: 6, cursor: salvataggio'), 'x eliminazione invariata');

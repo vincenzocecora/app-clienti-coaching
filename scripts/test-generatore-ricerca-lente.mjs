@@ -56,7 +56,8 @@ assert.ok(rigaPasto.indexOf('<IconaCodiceABarre') < rigaPasto.indexOf('<CampoRic
 assert.ok(rigaPasto.includes('slotSinistro'), 'slot sinistro barcode');
 assert.ok(rigaPasto.includes('setCodiceAperto(codiceAperto[indicePasto] ? {} : { [indicePasto]: true })'), 'stessa funzione scanner di prima');
 assert.ok(codice.includes('width: 36, height: 31, minHeight: 31, flex: \'0 0 36px\''), 'slot barcode 36x31 come ex +');
-assert.ok(codice.includes("border: '2px dashed #4d0000'"), 'riquadro tratteggiato bordeaux ex +');
+assert.ok(codice.includes("background: 'transparent', border: 'none'") && !codice.includes('dashed'), 'barcode solo barre, niente cerchio tratteggiato');
+assert.ok(codice.includes('<svg width="26" height="20"'), 'barre barcode 26x20 invariate');
 assert.ok(generatore.includes('<CodiceABarre aperto={!!codiceAperto[indicePasto]}'), 'pannello scanner invariato sotto la riga');
 assert.equal((generatore.match(/usaAlimentoEsterno\(indicePasto, alimento, salva\)/g) || []).length, 2, 'web/barcode percorso invariato');
 

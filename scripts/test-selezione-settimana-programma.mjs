@@ -1,7 +1,8 @@
 // Scheda cliente ed editor: sola lettera grande centrata nella
 // larghezza ex PROGRAMMA sulla stessa riga di SELEZIONA SETTIMANA,
 // numeri
-// scorrevoli oltre la 6, separatori tra i numeri, niente bordi
+// scorrevoli oltre la 6, tutti in pillola argento (1 compresa),
+// niente separatori ne bordi
 // esterni e niente dicitura "Settimana n" visibile. Resto invariato.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -44,8 +45,8 @@ assert.ok(barra.includes('data-no-pull-refresh'), 'niente conflitto pull-refresh
 assert.ok(!barra.includes('Settimana {valore}'), 'niente dicitura Settimana n visibile');
 
 // Grafica: stessa riga, titolo centrato in alto alla barra nello
-// stesso grigio delle intestazioni, scorrevole, separatori tra i
-// numeri, nessun bordo esterno, attiva bordeaux.
+// stesso grigio delle intestazioni, scorrevole, tutte le settimane
+// in pillola argento, nessun separatore/bordo esterno, attiva bordeaux.
 assert.ok(css.includes('.tabella th { font-size: 10px; text-transform: uppercase; color: var(--grigio-testo-secondario); }'), 'grigio intestazioni riferimento');
 assert.ok(css.includes('.riga-programma-settimana { display: flex; align-items: flex-end; gap: 10px; min-width: 0; }'), 'programma e barra stessa riga');
 assert.ok(css.includes('.selezione-settimana-titolo { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--grigio-testo-secondario); text-align: center;'), 'SELEZIONA SETTIMANA grigia centrata come intestazioni');
@@ -53,8 +54,9 @@ assert.ok(css.includes('.riga-programma-settimana .titolo-programma { flex: 0 0 
 assert.ok(!css.includes('.titolo-programma-parola'), 'regola parola PROGRAMMA eliminata');
 assert.ok(css.includes('.titolo-programma-lettera { display: flex; align-items: center; justify-content: center; height: 42px; font-size: 34px; font-weight: 800; line-height: 1; color: var(--bordeaux); }'), 'lettera box 42 font 34, stessa altezza totale di prima, niente cerchio');
 assert.ok(css.includes('.selezione-settimana-barra { position: relative; display: flex; overflow-x: auto; overflow-y: hidden; border: none; background: transparent;'), 'barra scorrevole senza bordi esterni');
-assert.ok(css.includes('.selezione-settimana-numero + .selezione-settimana-numero { border-left: 1px solid var(--bordo); }'), 'separatori solo tra i numeri');
-assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); background-clip: padding-box; border-left: 2px solid transparent; border-right: 2px solid transparent; color: #fff; border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.35); }'), 'settimana attiva pillola bordeaux in rilievo rientrata 2px');
+assert.ok(css.includes('.selezione-settimana-numero { flex: 0 0 15.8%; min-width: 28px; height: 30px; min-height: 30px; padding: 0; border: none; border-left: 2px solid transparent; border-right: 2px solid transparent; background: var(--gradiente-argento); background-clip: padding-box; color: var(--testo); font-size: 12.5px; font-weight: 700; line-height: 1; border-radius: 999px; box-shadow: inset 0 0 0 1px #bebebe, inset 0 2px 0 rgba(255,255,255,.55), inset 0 -2px 3px rgba(0,0,0,.18);'), 'tutte le settimane pillola argento rientrata 2px, 1 compresa');
+assert.ok(!css.includes('.selezione-settimana-numero + .selezione-settimana-numero'), 'regola separatore tra numeri eliminata');
+assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; box-shadow: inset 0 0 0 1px #330000, inset 0 2px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.35); }'), 'settimana attiva pillola bordeaux in rilievo rientrata 2px');
 assert.ok(css.includes('flex: 0 0 15.8%; min-width: 28px;'), 'circa sei numeri visibili, oltre scorrono');
 
 console.log('test-selezione-settimana-programma: ok');
