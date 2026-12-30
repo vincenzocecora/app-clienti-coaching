@@ -119,17 +119,17 @@ function PopupSalvaDiario({ giornata, onChiudi, onSalvaDiario, dataIniziale }) {
 
 // Tasto unico CARICA nelle giornate salvate: freccia upload
 // con CARICA sotto, a destra sulla riga del titolo al posto di
-// MOD e prima della X, stesse misure (34px, icona 20, testo
-// 8.5 per stare nei 34px); il tocco apre il calendario per
-// caricare la giornata nel diario della data scelta, anche
-// quella attualmente aperta.
+// MOD e prima della X, stessa dimensione del tasto SALVA
+// (icona 17, testo 8, larghezza 34px); il tocco apre il
+// calendario per caricare la giornata nel diario della data
+// scelta, anche quella attualmente aperta.
 function TastoUploadCarica({ onClick }) {
   return (
     <TastoFrecciaGiornata
       direzione="upload"
       etichetta="CARICA"
-      dimensioneIcona={20}
-      dimensioneTesto={8.5}
+      dimensioneIcona={17}
+      dimensioneTesto={8}
       data-bounce="1"
       aria-label="Carica giornata nel diario su data"
       onClick={onClick}

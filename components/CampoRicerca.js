@@ -12,7 +12,9 @@
 // tocco seleziona tutto il testo già scritto, × per svuotare e
 // rimostrare tutto; nessun tasto cerca e nessun Invio da premere.
 // Nel pasto Generatore il barcode sta nello slot sinistro fuori
-// dalla barra e dentro a destra c'e la lente con +: con
+// dalla barra, dentro a sinistra c'e il timer effimero dei
+// recenti (`conIconaSinistra`: solo padding sinistro, barra
+// stessa misura) e dentro a destra la lente con +: con
 // `conIconaDestra` la × sta a sinistra della lente.
 // La × e' il componente unico TastoX variante svuota (Punto 20):
 // 15 grigia perche' svuota, non elimina.
@@ -40,6 +42,7 @@ export default function CampoRicerca({
   placeholder,
   ariaLabel,
   conIconaDestra = false,
+  conIconaSinistra = false,
   disabilitato = false,
   style,
   children,
@@ -70,6 +73,7 @@ export default function CampoRicerca({
         style={{
           ...stileCampoRicerca,
           paddingRight: conIconaDestra ? 66 : 30,
+          paddingLeft: conIconaSinistra ? 32 : 8,
         }}
       />
       {valore ? (

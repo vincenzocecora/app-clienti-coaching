@@ -33,7 +33,7 @@ assert.ok(lampadina.includes('FIX — ALIMENTI FISSATI') && lampadina.includes('
 assert.ok(lampadina.includes('useChiusuraClickFuori'), 'chiusura toccando fuori');
 assert.ok(!lampadina.includes('il tasto +'), 'istruzioni Generatore senza tasto + eliminato');
 assert.ok(lampadina.includes('la lente a destra nella barra per vedere tutti i risultati'), 'istruzioni Generatore: lente tutti i risultati');
-assert.ok(lampadina.includes('A sinistra della barra trovi il codice a barre'), 'istruzioni Generatore: barcode a sinistra');
+assert.ok(lampadina.includes('timer effimero a sinistra nella barra, accanto al codice a barre'), 'istruzioni Generatore: timer accanto barcode a sinistra');
 assert.ok(lampadina.includes('aria-expanded={aperto}'), 'stato tasto dichiarato');
 assert.ok(lampadina.includes('freccia download SALVA conserva la giornata in GIORNATE SALVATE') && lampadina.includes('freccia upload CARICA la carica nel giorno scelto'), 'lampadina download SALVA e upload CARICA');
 assert.ok(!lampadina.includes('SALVA IN DATA') && !lampadina.includes('SALVA IN GIORNATE'), 'lampadina senza vecchi tasti');

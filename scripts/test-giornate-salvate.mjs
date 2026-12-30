@@ -234,7 +234,7 @@ assert.ok(giornateSalvate.includes('key={`${pasto.pasto}-${indicePasto}`}'), 'ch
 // Tasto CARICA su data: freccia upload e CARICA sotto al posto
 // del floppy salva, unico tocco; vecchia voce OGGI eliminata.
 assert.ok(giornateSalvate.includes('function TastoUploadCarica({ onClick })'), 'tasto unico upload CARICA');
-assert.ok(giornateSalvate.includes('direzione="upload"') && giornateSalvate.includes('etichetta="CARICA"') && giornateSalvate.includes('dimensioneIcona={20}') && giornateSalvate.includes('dimensioneTesto={8.5}'), 'upload CARICA stesse misure, testo stampatello');
+assert.ok(giornateSalvate.includes('direzione="upload"') && giornateSalvate.includes('etichetta="CARICA"') && giornateSalvate.includes('dimensioneIcona={17}') && giornateSalvate.includes('dimensioneTesto={8}'), 'upload CARICA stessa dimensione SALVA (icona 17, testo 8), testo stampatello');
 assert.ok(!giornateSalvate.includes('>DATA</text>') && !giornateSalvate.includes('>salva</span>') && !giornateSalvate.includes('TastoSalvaData'), 'floppy salva eliminato');
 assert.ok(!giornateSalvate.includes("'OGGI'") && !giornateSalvate.includes('IconaDiario'), 'vecchia voce OGGI eliminata');
 // MOD eliminato: CARICA a destra al suo posto prima della X,

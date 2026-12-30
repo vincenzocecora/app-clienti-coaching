@@ -1,5 +1,7 @@
 // Alimenti recenti per pasto (Vincenzo 2026-12-30): ogni pasto
-// i suoi recenti dal diario, max 8 a barra vuota, badge sola
+// i suoi recenti dal diario, nascosti dietro timer effimero
+// 8 punti 13px accanto al barcode (secondo tocco chiude),
+// max 8, badge sola
 // grammatura (mai "Ultima"), ricerca normale e lente con la
 // stessa ultima grammatura, MANUALE selezionata, AUTOMATICO
 // parte dall'ultima e ricalcola senza FIX, dose integratori
@@ -78,7 +80,20 @@ assert.equal(grammiInserimentoAlimento({ nome: 'Nuovo' }, undefined), 100, 'mai 
 assert.equal(grammiInserimentoAlimento({ nome: 'Creatina', classeDose: 'DOSE_FIX', doseGrammi: 5 }, 30), 5, 'dose integratore invariata anche con storico diverso');
 assert.equal(grammiInserimentoAlimento({ nome: 'Avena' }, '12,5'), 12.5, 'decimali esatti conservati');
 
-// UI: lista recenti a barra vuota, header e scroll interno.
+// UI: recenti nascosti, solo timer effimero li apre/chiude.
+assert.ok(generatore.includes('const [recentiAperti, setRecentiAperti] = useState({});'), 'recenti nascosti di partenza');
+assert.ok(generatore.includes('const recentiVisibili = recentiApertoPasto ? recentiDisponibili : [];'), 'lista solo se timer aperto');
+assert.ok(generatore.includes('[indicePasto]: !recentiAperti[indicePasto]'), 'secondo tocco timer chiude');
+assert.ok(generatore.includes('conIconaSinistra'), 'timer dentro barra a sinistra');
+assert.ok(popup.includes('export function TastoTimerRecenti'), 'tasto timer effimero');
+assert.ok(popup.includes('width="13" height="13"'), 'timer 13px come lente');
+assert.equal((popup.match(/\[12, 3\]/g) || []).length, 1, 'punti timer definiti una volta');
+assert.ok(popup.includes('[18.4, 5.6]') && popup.includes('[5.6, 18.4]'), '8 punti intorno alle lancette');
+assert.ok(!popup.includes('[21, 5]'), 'niente 12 punti');
+const campo = leggi('components/CampoRicerca.js');
+assert.ok(campo.includes('paddingLeft: conIconaSinistra ? 32 : 8'), 'testo ricerca spostato, barra stessa misura');
+assert.ok(campo.includes('height: 31'), 'barra ricerca 31px invariata');
+// UI: header e scroll interno.
 assert.ok(generatore.includes('RECENTI · {pasto.nome}'), 'header RECENTI per pasto');
 assert.ok(generatore.includes('ultimo uso ↓'), 'ordine dichiarato ultimo uso');
 assert.ok(generatore.includes('data-recenti-pasto={pasto.nome}'), 'lista recenti identificata per pasto');
@@ -109,7 +124,9 @@ assert.ok(scegli.includes('flushSync(() => aggiungiAlimento(indicePasto, aliment
 assert.ok(scegli.includes('campo.focus();') && scegli.includes('campo.select();'), 'MANUALE grammatura selezionata');
 
 // Lampadina aggiornata, niente vecchia regola 100 g.
-assert.ok(lampadina.includes('RECENTI di quel pasto'), 'lampadina: recenti per pasto');
+assert.ok(lampadina.includes('RECENTI di quel pasto sono nascosti'), 'lampadina: recenti nascosti');
+assert.ok(lampadina.includes('timer effimero a sinistra nella barra, accanto al codice a barre'), 'lampadina: timer accanto barcode');
+assert.ok(!lampadina.includes('A barra vuota trovi i RECENTI'), 'lampadina senza vecchia regola barra vuota');
 assert.ok(lampadina.includes('grammatura usata l’ultima volta in quel pasto'), 'lampadina: ultima grammatura');
 assert.ok(!lampadina.includes('entrano a 100 g'), 'lampadina senza vecchia regola');
 

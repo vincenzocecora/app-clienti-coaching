@@ -88,7 +88,10 @@ assert.ok(note.includes("borderRadius: (aperto || noteCoach.length > 0) ? '6px 6
 // A7/A8 altezze e font ruolo.
 assert.ok(css.includes('.sezione .corpo { padding: 8px; }'), 'padding sezione 8');
 assert.ok(home.includes('minHeight: 44') && home.includes('fontSize: 15'), 'principale pagina 44/15');
-assert.ok(note.includes('minHeight: compatta ? undefined : 37'), 'sezione cliente 37, editor compatto invariato');
+assert.ok(note.includes('minHeight: compatta || feedbackCliente ? undefined : 37'), 'Note generali cliente 37, editor compatto invariato');
+assert.ok(note.includes("const feedbackCliente = conFame && !compatta;") && note.includes("className={feedbackCliente ? 'titolo-feedback-macro' : undefined}"), 'Feedback cliente usa regola titoli sezione');
+assert.ok(css.includes('.sezione > h2, .titolo-feedback-macro { margin: 0; background: var(--gradiente-bordeaux); color: #fff; padding: 8px 11px; font-size: 13.5px; }'), 'Feedback stessa altezza/font titoli sezione');
+assert.ok(css.includes('.sezione > h2, .titolo-feedback-macro { font-size: 12.5px; padding: 7px 8px; }'), 'Feedback stessa altezza/font titoli su telefono');
 assert.ok(alimentazione.includes('minHeight: 45'), 'nav HOME 45/11/800');
 assert.ok(info.includes('className="login-dettagli testo-sfumato-info"') && !info.includes('opacity'), 'Dott. INFO 11 senza opacity');
 assert.ok(scheda.includes('className="ruolo-app-coaching-menu"'), 'APP COACHING MENÙ ruolo dichiarato');
