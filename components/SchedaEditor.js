@@ -644,14 +644,14 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
           <colgroup><col style={{ width: 28 }} /><col style={{ width: '44%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '4%' }} /></colgroup>
           <tbody>
             {righe.length === 0 && (
-              <tr><th /><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th><th /></tr>
+              <tr><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th><th /></tr>
             )}
             {righe.flatMap((r, i) => {
               const cambiaTipo = i === 0 || (r.tipo === 'cardio') !== (righe[i - 1].tipo === 'cardio');
               const colonne = colonneAttivazioneDefaticamento(r.tipo);
               return [
                 ...(cambiaTipo ? [(
-                  <tr key={`intestazione-${i}`}><th /><th /><th>{colonne[0]}</th><th>{colonne[1]}</th><th>{r.tipo === 'cardio' ? <span style={STILE_INTESTAZIONE_INC_RES}>{colonne[2]}</span> : colonne[2]}</th><th>{colonne[3]}</th><th>Note</th><th /></tr>
+                  <tr key={`intestazione-${i}`}><th /><th>{colonne[0]}</th><th>{colonne[1]}</th><th>{r.tipo === 'cardio' ? <span style={STILE_INTESTAZIONE_INC_RES}>{colonne[2]}</span> : colonne[2]}</th><th>{colonne[3]}</th><th>Note</th><th /></tr>
                 )] : []),
                 (
               <tr key={i} style={trascinata && trascinata.i === i ? { background: '#F2F2F2' } : undefined}>

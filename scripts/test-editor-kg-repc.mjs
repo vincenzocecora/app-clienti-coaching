@@ -62,6 +62,21 @@ assert.ok(
 // presente, niente + Nota/textarea sotto esercizio, niente testo nero.
 assert.ok(!editor.includes('haNote'), 'colonna NOTE sempre presente');
 assert.ok(editor.includes('<th>{colonne[3]}</th><th>Note</th>'), 'intestazione Note dopo colonna dinamica');
+// Intestazioni Attivazione/Defaticamento: 7 celle come le 7 colonne
+// (trascinamento, esercizio, Set, Rep, Rec, Note, x). Una sola cella
+// vuota iniziale: con due, ogni dicitura slitta di una colonna a destra.
+assert.ok(
+  editor.includes('<tr><th /><th>Esercizio</th><th>Set</th><th>Rep</th><th>Rec</th><th>Note</th><th /></tr>'),
+  'intestazione sezione vuota allineata alle colonne',
+);
+assert.ok(
+  editor.includes('<tr key={`intestazione-${i}`}><th /><th>{colonne[0]}</th>'),
+  'intestazione cambio tipo allineata alle colonne',
+);
+// Nel Programma le due vuote restano giuste (trascinamento + pennello):
+// il controllo vale solo dentro AttivazioneBlocco.
+const bloccoAttivazione = editor.slice(editor.indexOf('function AttivazioneBlocco'));
+assert.ok(!bloccoAttivazione.includes('<th /><th />'), 'niente cella vuota in piu in Attivazione/Defaticamento');
 // Cardio Attivazione/Defaticamento: CARDIO/MIN/INC/RES/VEL, valori
 // soli numeri, esercizi Esercizio/Set/Rep/Rec, intestazione ripetuta
 // a ogni cambio tipo senza raggruppare/riordinare; stessa regola
