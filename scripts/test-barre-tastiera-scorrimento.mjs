@@ -54,7 +54,8 @@ assert.ok(generatore.indexOf('<NomeDataProgrammazione dati={dati} />') < generat
 assert.ok(css.includes('.segnaposto-totale-giornata { height: 102px; }'), 'segnaposto TOTALE altezza fascia iniziale');
 assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: var(--spazio-barra-superiore);'), 'TOTALE due sole posizioni: safe+46 chiusa, safe+0 solo tastiera aperta');
 assert.ok(css.includes('z-index: 61; pointer-events: none;'), 'TOTALE z-index 61, tocchi passano fuori da REPORT');
-assert.ok(generatore.includes("pointerEvents: sessionePopup ? 'none' : 'auto'"), 'REPORT cliccabile, bloccato solo a pop-up + aperto con TOTALE sopra il velo');
+assert.ok(generatore.includes("pointerEvents: 'auto', flex: '0 0 auto'"), 'REPORT sempre cliccabile sulla fascia TOTALE');
+assert.ok(!generatore.includes('sessionePopup'), 'nessuna sessione pop-up + sulla fascia TOTALE');
 assert.ok(generatore.includes('window.visualViewport'), 'TOTALE compensa viewport visiva iOS');
 assert.ok(generatore.includes('const spostamento = (viewportVisiva?.offsetTop || 0) - (tastieraAperta ? 46 : 0);'), 'TOTALE transform idempotente offsetTop meno 46 binari solo tastiera aperta');
 assert.ok(generatore.includes('const riduzione = window.innerHeight - viewportVisiva.height;') && generatore.includes('riduzione > 120 || rapportoSchermo < 0.72') && generatore.includes('riduzione < 40 && rapportoSchermo > 0.8'), 'TOTALE stato tastiera binario assoluto con isteresi, refresh incluso');

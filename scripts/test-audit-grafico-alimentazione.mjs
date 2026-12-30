@@ -84,7 +84,7 @@ assert.ok(!ui.includes('stileBtnAggiungi'), 'vecchio token aggiungi eliminato');
 // A18: campo unico h31 font13 padding 2x8 bordo #b4b4b4 radius 6.
 assert.ok(ui.includes("height: 31,\n  fontSize: 13,\n  padding: '2px 8px',"), 'A18 campo unico');
 assert.ok(ui.includes('border: `1px solid ${BORDO_PASTO}`'), 'A18 bordo campo #b4b4b4');
-assert.ok(campoRicerca.includes('paddingRight: conCodiceABarre ? 66 : 30') && generatore.includes('conCodiceABarre') && calcolatrice.includes('conCodiceABarre'), 'Punto 12: padding destro × + barcode nel campo unico');
+assert.ok(campoRicerca.includes('paddingRight: conIconaDestra ? 66 : 30') && generatore.includes('conIconaDestra') && calcolatrice.includes('conIconaDestra'), 'Punto 12/5: padding destro x + lente nel campo unico');
 assert.ok(!calcolatrice.includes('ricercaData') && !ui.includes('ricerca data'), 'A18 ricerca data eliminata anche dai commenti');
 
 // A19/A23: RigaAlimento/Suggerimento unici, barra bordeaux tutti,

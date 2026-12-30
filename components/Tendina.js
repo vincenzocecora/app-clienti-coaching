@@ -23,11 +23,13 @@ const useEffettoLayout = typeof window !== 'undefined' ? useLayoutEffect : useEf
 // contenuto e stato; lo stato che vive fuori dalla tendina
 // (ricerca/grammi Generatore unico, bozze chat, note) resta quello di
 // sempre perché sta nei componenti genitori.
-export default function Tendina({ aperto, children, style, className }) {
+export default function Tendina({ aperto, children, style, className, onChiusuraCompleta }) {
   const [montato, setMontato] = useState(aperto);
   const [classeAperta, setClasseAperta] = useState(aperto);
   const ref = useRef(null);
   const refInterno = useRef(null);
+  const onChiusuraCompletaRef = useRef(onChiusuraCompleta);
+  useEffect(() => { onChiusuraCompletaRef.current = onChiusuraCompleta; });
 
   // Montaggio sincrono all'apertura: contenuto e ref (es. thread
   // chat da scorrere in fondo) esistono nello stesso commit in cui
@@ -56,11 +58,11 @@ export default function Tendina({ aperto, children, style, className }) {
   };
 
   useEffect(() => {
-    if (aperto) return undefined;
+    if (aperto || !montato) return undefined;
     const durata = impostaDurata();
     if (ref.current) void ref.current.offsetHeight;
     setClasseAperta(false);
-    const timer = setTimeout(() => setMontato(false), durata + 10);
+    const timer = setTimeout(() => { setMontato(false); onChiusuraCompletaRef.current?.(); }, durata + 10);
     return () => clearTimeout(timer);
     // impostaDurata legge solo ref: stessa misura a ogni chiusura.
     // eslint-disable-next-line react-hooks/exhaustive-deps

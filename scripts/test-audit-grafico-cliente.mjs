@@ -80,7 +80,7 @@ assert.ok(!consigli.includes('style={titolo}') && !consigli.includes('style={riq
 // A6 radius e rientri.
 assert.ok(!home.includes('borderRadius: 5'), 'niente radius 5 HOME (invia chat unico in ChatUnica)');
 assert.ok(timer.includes("borderRadius: 'var(--radius-tasto)', width: 30"), 'timer pillola');
-assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; border-radius: 6px; }'), 'settimana attiva radius 6');
+assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); background-clip: padding-box; border-left: 2px solid transparent; border-right: 2px solid transparent; color: #fff; border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.35); }'), 'settimana attiva pillola bordeaux in rilievo');
 assert.ok(alimentazione.includes("borderRadius: 'var(--radius-tasto)',") && alimentazione.includes('className="contenuto-home-interno"') && css.includes('.contenuto-home-interno{background-image:var(--gradiente-argento);margin:0 14px 14px;border-radius:8px;padding:10px}'), 'tasti Alimentazione HOME pillola, cornice interna unica rientro 14');
 assert.ok(schedaView.includes('className="separatore-programmi"') && css.includes('.separatore-programmi { height: 10px;'), 'separatore programmi classe, non sborda');
 assert.ok(note.includes("borderRadius: (aperto || noteCoach.length > 0) ? '6px 6px 0 0' : 6"), 'NoteGenerali angoli concentrici');

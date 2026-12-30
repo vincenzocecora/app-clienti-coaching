@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { formattaData, kcalDaMacro } from '../lib/scheda';
 import { RITARDO_AUTOSAVE_MS } from '../lib/salvataggio-automatico';
@@ -18,8 +18,8 @@ import {
   unisciDatabaseAlimenti,
 } from '../lib/alimenti';
 import CercaSulWeb from './CercaSulWeb';
-import PopupAggiungiAlimento from './PopupAggiungiAlimento';
-import TastoAggiungi, { stileTastoAggiungiPiu } from './TastoAggiungi';
+import PopupRisultatiRicerca, { TastoLenteRicerca } from './PopupRisultatiRicerca';
+import TastoAggiungi from './TastoAggiungi';
 import CampoRicerca from './CampoRicerca';
 import StatoVuoto from './StatoVuoto';
 import { erroreNomeAlimentoCreato } from '../lib/alimenti-personalizzati';
@@ -151,6 +151,7 @@ function ColonnaTarget({ etichetta, valore, target, principale = false }) {
   );
 }
 
+
 export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati, onSalvaGiornata, onEliminaGiornata, onSalvaDiario, onRinominaGiornata, gestioneCoach = false }) {
   const oggi = isoData(new Date());
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
@@ -161,15 +162,13 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const aperti = apertiPerGiorno[dataSelezionata] || {};
   const setAperti = (nuovi) => setApertiPerGiorno((prec) => ({ ...prec, [dataSelezionata]: nuovi }));
   const [ricerca, setRicerca] = useState({});
-  // Sessione pop-up +: bozza completa (pasti, personalizzati,
-  // temporanei) dall'apertura. Niente onChange/autosave definitivo
-  // finche' Vincenzo non preme Fatto - Chiudi; la X in alto annulla
-  // tutta la sessione e ripristina lo stato all'apertura.
-  const [sessionePopup, setSessionePopup] = useState(null);
-  // Alimento selezionato nel pop-up con grammatura in corso di
-  // modifica (prima di OK): entra solo nel TOTALE GIORNATA
-  // live, mai nella bozza finche' Vincenzo non conferma.
-  const [anteprimaPopup, setAnteprimaPopup] = useState(null);
+  // Elenco completo risultati (lente nella barra): indice del
+  // pasto aperto o null. Nessuna bozza: scegliere inserisce
+  // subito come un suggerimento normale, x/fuori chiude senza
+  // inserire e senza svuotare la ricerca.
+  const [ricercaCompletaAperta, setRicercaCompletaAperta] = useState(null);
+  const barreRicercaRef = useRef({});
+  const chiudiRicercaCompleta = useCallback(() => setRicercaCompletaAperta(null), []);
   const [codiceAperto, setCodiceAperto] = useState({});
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [meseCalendario, setMeseCalendario] = useState(oggi);
@@ -408,23 +407,9 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
   // Stesso calcolo del Report generale: KCPG dallo snapshot del diario,
   // sodio/potassio dagli extra salvati o dal database aggiornato.
-  // A pop-up + aperto il TOTALE e' live sulla bozza (Vincenzo
-  // 2026-12-28): modifiche/inserimenti/eliminazioni in sessione
-  // e grammatura selezionata in corso prima di OK aggiornano
-  // subito K/C/P/G, Na/K e scarto in background; X annulla e
-  // il totale torna ai pasti veri, Fatto conferma la bozza.
-  // Nessuna scrittura definitiva prima di Fatto.
-  const risolviBozzaPopup = useMemo(() => (sessionePopup
-    ? risolutoreAlimenti(unisciDatabaseAlimenti(
-      sessionePopup.alimentiPersonalizzati || [], sessionePopup.temporanei || [],
-    ))
-    : null), [sessionePopup?.alimentiPersonalizzati, sessionePopup?.temporanei]);
   const totaleGiornata = calcolaReport(
-    [
-      ...(sessionePopup ? sessionePopup.pasti : pasti).flatMap((pasto) => pasto.alimenti || []),
-      ...(sessionePopup && anteprimaPopup ? [anteprimaPopup] : []),
-    ],
-    risolviBozzaPopup || risolviAlimento,
+    pasti.flatMap((pasto) => pasto.alimenti || []),
+    risolviAlimento,
   );
 
   // Giornata corrente unica per SALVA IN GIORNATE e SALVA IN DATA: stesso schema del Generatore, nessuna costruzione doppia.
@@ -437,11 +422,10 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
 
   useEffect(() => {
     // Le tendine non si resettano cambiando giornata: ogni giornata
-    // ritrova le sue aperte/chiuse come lasciate. Cambio giorno con
-    // pop-up aperto = sessione annullata, nessuna modifica salvata.
+    // ritrova le sue aperte/chiuse come lasciate. Cambio giorno:
+    // ricerche svuotate ed elenco completo chiuso.
     setRicerca({});
-    setSessionePopup(null);
-    setAnteprimaPopup(null);
+    setRicercaCompletaAperta(null);
   }, [dataSelezionata]);
 
   const salvaGiorno = (nuoviPasti, rigaNome = riga.nome || '', opzioni) => {
@@ -485,9 +469,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // nessuna generazione e grammature mantenute. I FIX restano
   // visibili e attivi in entrambe le modalità e in entrambe le
   // direzioni MANUALE <-> AUTOMATICO.
-  // Generazione AUTOMATICO su una lista pasti data (giornata vera
-  // o bozza pop-up): stessa regola unica, ritorna i nuovi pasti o
-  // null se non c'e' nulla da ricalcolare.
+  // Generazione AUTOMATICO sulla lista pasti della giornata:
+  // ritorna i nuovi pasti o null se non c'e' nulla da ricalcolare.
   const generaPastiAutomatici = (pastiInput) => {
     if (!pastiInput.some((pasto) => (pasto.alimenti || []).length)) return null;
     if (grammiInModifica(pastiInput)) return null;
@@ -646,16 +629,17 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     setAperti(riallinea(aperti, true));
     setRicerca(riallinea(ricerca));
     setCodiceAperto(riallinea(codiceAperto));
+    setRicercaCompletaAperta(null);
     salvaGiorno(pasti.filter((_, i) => i !== indice));
     programmaGenerazione();
   };
 
-  // Inserimento unico (ricerca nel pasto, pop-up +, web,
-  // barcode). Ricerca e AUTOMATICO entrano a 100 g e in
-  // AUTOMATICO ricalcola tutto dopo 500 ms; MANUALE da ricerca
-  // seleziona subito il riquadro grammi qui sotto, MANUALE da
-  // pop-up + entra con la grammatura confermata con OK.
-  const aggiungiAlimento = (indicePasto, alimentoDiretto, grammi = 100, opzioni = {}) => {
+  // Inserimento unico (suggerimento ricerca, elenco completo
+  // lente, web, barcode): entra a 100 g (dose etichetta per gli
+  // integratori DOSE_FIX) e in AUTOMATICO ricalcola tutto dopo
+  // 500 ms. Ogni inserimento svuota la ricerca del pasto (lente
+  // di nuovo pallida) e chiude l'elenco completo se era aperto.
+  const aggiungiAlimento = (indicePasto, alimentoDiretto, grammi = 100) => {
     const alimento = alimentoDiretto
       || tuttiAlimenti.find((a) => a.nome.toLowerCase() === (ricerca[indicePasto] || '').trim().toLowerCase());
     if (!alimento) return;
@@ -669,7 +653,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       : pasto);
     salvaGiorno(nuoviPasti);
     programmaGenerazione();
-    if (!opzioni.daPopupPiu) setRicerca({ ...ricerca, [indicePasto]: '' });
+    setRicerca({ ...ricerca, [indicePasto]: '' });
+    setRicercaCompletaAperta((aperto) => (aperto === indicePasto ? null : aperto));
   };
 
   const scegliRisultatoRicerca = (indicePasto, nome) => {
@@ -684,7 +669,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     // gesto di tocco sul riquadro grammi della riga inserita (o
     // del duplicato unito), con valore selezionato e tastiera
     // numerica pronta. Digitando, aggiornaGrammi aggiorna subito
-    // pasti e TOTALE GIORNATA live. Nessun pop-up.
+    // pasti e TOTALE GIORNATA live. Stessa regola da suggerimento
+    // normale e da elenco completo lente.
     const idAlimento = idStabileAlimento(alimento);
     flushSync(() => aggiungiAlimento(indicePasto, alimento));
     const selezionaCampoInserito = () => {
@@ -753,153 +739,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     } else setTemporanei(aggiornaElencoAlimenti(temporanei, pronto));
     aggiungiAlimento(indicePasto, pronto);
     return '';
-  };
-
-  // --- Sessione pop-up + (bozza, X annulla / Fatto conferma) ---
-  const copiaProfonda = (valore) => JSON.parse(JSON.stringify(valore ?? null));
-  const apriPopupPiu = (indicePasto) => {
-    // Una generazione AUTOMATICO in attesa da prima dell'apertura
-    // non deve salvare sotto la sessione: si ferma e, se la X
-    // annulla, riparte sullo stato originale; con Fatto la bozza
-    // e' gia' generata sincronicamente.
-    const generazioneInAttesa = !!timerGenerazioneRef.current;
-    if (timerGenerazioneRef.current) {
-      clearTimeout(timerGenerazioneRef.current);
-      timerGenerazioneRef.current = null;
-    }
-    setAnteprimaPopup(null);
-    setSessionePopup({
-      indicePasto,
-      pasti: copiaProfonda(pasti),
-      alimentiPersonalizzati: copiaProfonda(alimentiPersonalizzati),
-      temporanei: copiaProfonda(temporanei),
-      generazioneInAttesa,
-    });
-  };
-  const normalizzaBozza = (sessione, nuoviPasti, opzioni) => {
-    const risolviBozza = risolutoreAlimenti(
-      unisciDatabaseAlimenti(sessione.alimentiPersonalizzati || [], sessione.temporanei || []),
-    );
-    let pastiBozza = normalizzaPastiDiario(nuoviPasti, risolviBozza, opzioni);
-    if (modalitaRef.current === 'automatico' && targetMacroCompleto(targetRef.current)) {
-      // Grammi svuotati/in modifica: generaPastiAutomatici
-      // ritorna null e nessun altro alimento si ricalcola
-      // (mai uno 0 non digitato, regola PR736).
-      pastiBozza = generaPastiAutomatici(pastiBozza) || pastiBozza;
-      pastiBozza = normalizzaPastiDiario(pastiBozza, risolviBozza, opzioni);
-    }
-    return pastiBozza;
-  };
-  const aggiornaSessionePasti = (trasforma, opzioni) => {
-    setSessionePopup((sessione) => {
-      if (!sessione) return sessione;
-      const nuoviPasti = trasforma(sessione);
-      if (!nuoviPasti) return sessione;
-      return { ...sessione, pasti: normalizzaBozza(sessione, nuoviPasti, opzioni) };
-    });
-  };
-  const aggiungiInSessione = (alimento, grammi = 100) => {
-    // Anteprima azzerata nello stesso gesto dell'inserimento:
-    // TOTALE conta l'alimento una volta sola, dalla bozza.
-    setAnteprimaPopup(null);
-    aggiornaSessionePasti((sessione) => sessione.pasti.map((pasto, i) => (
-      i === sessione.indicePasto
-        ? { ...pasto, alimenti: [...(pasto.alimenti || []), { ...alimento, grammi }] }
-        : pasto
-    )));
-  };
-  const eliminaInSessione = (idAlimento) => {
-    aggiornaSessionePasti((sessione) => applicaAdAlimento(
-      sessione.pasti, sessione.pasti[sessione.indicePasto]?.nome, idAlimento, () => null,
-    ));
-  };
-  const commutaFixInSessione = (idAlimento) => {
-    aggiornaSessionePasti((sessione) => applicaAdAlimento(
-      sessione.pasti, sessione.pasti[sessione.indicePasto]?.nome, idAlimento, (alimento) => {
-        if (alimento.fissato) return { ...alimento, fissato: false, grammiFissati: null };
-        const grammiCorrenti = parseFloat(String(alimento.grammi ?? '').replace(',', '.'));
-        if (!Number.isFinite(grammiCorrenti) || grammiCorrenti < 0) return alimento;
-        return { ...alimento, fissato: true, grammiFissati: grammiCorrenti };
-      },
-    ));
-  };
-  // Grammature Aggiunti modificabili dentro il pop-up
-  // (Vincenzo 2026-12-28), stessa regola della riga pasto
-  // fuori: MANUALE cambia solo quei grammi (FIX gia presente
-  // segue), AUTOMATICO modificare fissa l'alimento e gli
-  // altri liberi ricalcolano sincroni sulla bozza con TOTALE
-  // e scarto live. Campo svuotato/invalido: resta il testo
-  // scritto e il ricalcolo si blocca, mai 0 non digitato.
-  // Duplicati non uniti mentre si scrive, come fuori.
-  const modificaGrammiInSessione = (idAlimento, valore) => {
-    aggiornaSessionePasti((sessione) => applicaAdAlimento(
-      sessione.pasti, sessione.pasti[sessione.indicePasto]?.nome, idAlimento, (alimento) => {
-        const numeroGrammi = parseFloat(String(valore).replace(',', '.'));
-        const valido = Number.isFinite(numeroGrammi) && numeroGrammi >= 0;
-        if (!valido) return { ...alimento, grammi: valore };
-        if (modalitaRef.current === 'automatico') {
-          return { ...alimento, grammi: valore, fissato: true, grammiFissati: numeroGrammi };
-        }
-        return alimento.fissato
-          ? { ...alimento, grammi: valore, grammiFissati: numeroGrammi }
-          : { ...alimento, grammi: valore };
-      },
-    ), { unisciDuplicati: false });
-  };
-  // Web/barcode dentro il pop-up: stessa validazione della barra
-  // normale, ma salvataggio personalizzato/temporaneo solo in
-  // bozza. Ritorna l'alimento pronto (il pop-up decide grammatura
-  // MANUALE o inserimento AUTOMATICO) oppure la stringa errore.
-  const usaEsternoInSessione = (alimento, salva) => {
-    const { alimento: valido, errori } = validaAlimento(alimento, {
-      origine: alimento.origineEsterna === 'barcode' ? 'barcode' : 'web',
-      basi: NOMI_ALIMENTI_BASE,
-    });
-    if (errori.length) return errori.join(' ');
-    const pronto = arricchisciAlimento(valido);
-    if (!sessionePopup) return 'Pop-up chiuso.';
-    if (salva) {
-      const errore = erroreNomeAlimentoCreato(pronto.nome, sessionePopup.alimentiPersonalizzati || []);
-      if (errore) return errore;
-      setSessionePopup((sessione) => (sessione
-        ? { ...sessione, alimentiPersonalizzati: aggiornaElencoAlimenti(sessione.alimentiPersonalizzati || [], pronto) }
-        : sessione));
-    } else {
-      setSessionePopup((sessione) => (sessione
-        ? { ...sessione, temporanei: aggiornaElencoAlimenti(sessione.temporanei || [], pronto) }
-        : sessione));
-    }
-    return pronto;
-  };
-  const annullaSessionePopup = () => {
-    const generazioneInAttesa = sessionePopup?.generazioneInAttesa;
-    setSessionePopup(null);
-    setAnteprimaPopup(null);
-    // Solo la generazione gia' in attesa prima dell'apertura
-    // riparte sullo stato originale; la X non ricalcola altro.
-    if (generazioneInAttesa) programmaGenerazione();
-  };
-  const confermaSessionePopup = () => {
-    if (!sessionePopup) return;
-    const sessione = sessionePopup;
-    setSessionePopup(null);
-    setAnteprimaPopup(null);
-    const invariata = JSON.stringify(sessione.pasti) === JSON.stringify(pasti)
-      && JSON.stringify(sessione.alimentiPersonalizzati) === JSON.stringify(alimentiPersonalizzati)
-      && JSON.stringify(sessione.temporanei) === JSON.stringify(temporanei);
-    if (invariata) {
-      if (sessione.generazioneInAttesa) programmaGenerazione();
-      return;
-    }
-    if (JSON.stringify(sessione.alimentiPersonalizzati) !== JSON.stringify(alimentiPersonalizzati)
-      && onAlimentiPersonalizzati) {
-      onAlimentiPersonalizzati(sessione.alimentiPersonalizzati);
-    }
-    if (JSON.stringify(sessione.temporanei) !== JSON.stringify(temporanei)) {
-      setTemporanei(sessione.temporanei);
-    }
-    salvaGiorno(sessione.pasti);
-    programmaGenerazione();
   };
 
   const salvaAlimentoCreato = () => {
@@ -1078,14 +917,21 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const totaleDataCalendario = calcolaTotaliAlimenti((diario[dataCalendario]?.pasti || []).flatMap((pasto) => pasto.alimenti || []));
   const meseCalendarioTesto = formattaMeseAnno(meseCalendarioData);
 
+  // Elenco completo lente: TUTTI i risultati di cercaAlimenti
+  // per le lettere digitate, senza il limite 8 dei suggerimenti
+  // normali (firma cercaAlimenti(ricerca, alimenti, limite=8):
+  // limite = dimensione database, come Database alimenti).
+  const pastoRicercaCompleta = ricercaCompletaAperta !== null ? pasti[ricercaCompletaAperta] : null;
+  const testoRicercaCompleta = pastoRicercaCompleta ? (ricerca[ricercaCompletaAperta] || '').trim() : '';
+  const risultatiRicercaCompleta = testoRicercaCompleta
+    ? cercaAlimenti(testoRicercaCompleta, tuttiAlimenti, tuttiAlimenti.length)
+    : [];
+
 
   return (
     <div>
       <div aria-hidden="true" className="segnaposto-totale-giornata" style={{ height: altezzaTotale }} />
-      {/* A pop-up + aperto TOTALE resta sopra il velo, visibile
-          nell'area sopra il riquadro centrato; REPORT non
-          cliccabile finche la sessione pop-up e aperta. */}
-      <div ref={totaleRef} className="totale-giornata-fisso" style={sessionePopup ? { zIndex: 301 } : undefined}>
+      <div ref={totaleRef} className="totale-giornata-fisso">
       <BoxTotali
         style={{
           marginBottom: 0,
@@ -1098,7 +944,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <strong style={{ color: '#fff', fontSize: 12.5, whiteSpace: 'nowrap' }}>TOTALE GIORNATA</strong>
-          <button type="button" data-bounce="1" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ pointerEvents: sessionePopup ? 'none' : 'auto', flex: '0 0 auto', width: 'auto', background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 'var(--radius-tasto)', padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
+          <button type="button" data-bounce="1" onClick={() => setReportAperto(true)} aria-expanded={reportAperto} style={{ pointerEvents: 'auto', flex: '0 0 auto', width: 'auto', background: 'transparent', color: '#fff', border: '1px solid #fff', borderRadius: 'var(--radius-tasto)', padding: '2px 8px', fontWeight: 700, fontSize: 10.5, lineHeight: 1, cursor: 'pointer' }}>REPORT</button>
           <span style={{ marginLeft: 'auto', color: '#D8D8D8', fontSize: 10.5, fontWeight: 400, whiteSpace: 'nowrap' }}>
             <strong>Na</strong>: {fmtValore(totaleGiornata.sodioMg, 0)}mg - <strong>K</strong>: {fmtValore(totaleGiornata.potassioMg, 0)}mg
           </span>
@@ -1254,7 +1100,10 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
             <IntestazionePasto
               titolo={pasto.nome}
               aperto={aperto}
-              onToggle={() => setAperti({ ...aperti, [indicePasto]: !aperto })}
+              onToggle={() => {
+                if (aperto && ricercaCompletaAperta === indicePasto) setRicercaCompletaAperta(null);
+                setAperti({ ...aperti, [indicePasto]: !aperto });
+              }}
               totale={!aperto ? <span style={{ color: '#000', fontSize: 10.5, whiteSpace: 'nowrap' }}><ValoriKCPG valori={totalePasto} /></span> : null}
               azioneExtra={eSpuntinoExtra(pasto.nome) ? (confermaEliminaPasto === indicePasto ? (
                 <ConfermaEliminaRiga onElimina={() => { setConfermaEliminaPasto(null); eliminaPasto(indicePasto); }} onAnnulla={() => setConfermaEliminaPasto(null)} />
@@ -1296,17 +1145,49 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                   />
                 ))}
 
+                {/* Barcode nello slot sinistro ex tasto + (stessa
+                    funzione scanner), lente piccola con + a destra
+                    dentro la barra: pallida a barra vuota, bordeaux
+                    piena digitando, apre tutti i risultati. */}
                 <div style={{ display: 'flex', gap: 5, marginTop: (pasto.alimenti || []).length ? 7 : 0 }}>
-                  <TastoAggiungi onClick={() => apriPopupPiu(indicePasto)} aria-label={`Aggiungi alimento ${pasto.nome}`} aria-haspopup="dialog" aria-expanded={sessionePopup?.indicePasto === indicePasto} style={stileTastoAggiungiPiu}>+</TastoAggiungi>
-                  <CampoRicerca
-                    conCodiceABarre
-                    placeholder="Cerca alimento…"
-                    valore={ricerca[indicePasto] || ''}
-                    onCambia={(testo) => setRicerca({ ...ricerca, [indicePasto]: testo })}
-                    ariaLabel={`Cerca alimento ${pasto.nome}`}
+                  <IconaCodiceABarre
+                    slotSinistro
+                    label={`Codice a barre ${pasto.nome}`}
+                    ariaExpanded={!!codiceAperto[indicePasto]}
+                    onClick={() => {
+                      setRicercaCompletaAperta(null);
+                      setCodiceAperto(codiceAperto[indicePasto] ? {} : { [indicePasto]: true });
+                    }}
+                  />
+                  <div
+                    ref={(elemento) => {
+                      if (elemento) barreRicercaRef.current[indicePasto] = elemento;
+                      else delete barreRicercaRef.current[indicePasto];
+                    }}
+                    data-ricerca-completa={indicePasto}
+                    style={{ flex: 1, minWidth: 0, display: 'flex' }}
                   >
-                    <IconaCodiceABarre label={`Codice a barre ${pasto.nome}`} ariaExpanded={!!codiceAperto[indicePasto]} onClick={() => setCodiceAperto(codiceAperto[indicePasto] ? {} : { [indicePasto]: true })} />
-                  </CampoRicerca>
+                    <CampoRicerca
+                      conIconaDestra
+                      placeholder="Cerca alimento…"
+                      valore={ricerca[indicePasto] || ''}
+                      onCambia={(testo) => {
+                        setRicerca({ ...ricerca, [indicePasto]: testo });
+                        if (!testo.trim() && ricercaCompletaAperta === indicePasto) setRicercaCompletaAperta(null);
+                      }}
+                      ariaLabel={`Cerca alimento ${pasto.nome}`}
+                    >
+                      <TastoLenteRicerca
+                        attiva={!!testoRicerca}
+                        aperta={ricercaCompletaAperta === indicePasto}
+                        nomePasto={pasto.nome}
+                        onClick={() => {
+                          if (!testoRicerca) return;
+                          setRicercaCompletaAperta(ricercaCompletaAperta === indicePasto ? null : indicePasto);
+                        }}
+                      />
+                    </CampoRicerca>
+                  </div>
                 </div>
 
                 <CodiceABarre aperto={!!codiceAperto[indicePasto]} setAperto={(v) => setCodiceAperto({ ...codiceAperto, [indicePasto]: v })} onUsa={(alimento, salva) => usaAlimentoEsterno(indicePasto, alimento, salva)} />
@@ -1334,6 +1215,18 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
           </div>
         );
       })}
+
+      {pastoRicercaCompleta && testoRicercaCompleta && (
+        <PopupRisultatiRicerca
+          indicePasto={ricercaCompletaAperta}
+          nomePasto={pastoRicercaCompleta.nome}
+          testo={testoRicercaCompleta}
+          risultati={risultatiRicercaCompleta}
+          barreRicercaRef={barreRicercaRef}
+          onScegli={(nome) => scegliRisultatoRicerca(ricercaCompletaAperta, nome)}
+          onChiudi={chiudiRicercaCompleta}
+        />
+      )}
 
       <div style={{ display: 'flex', gap: 8 }}>
         <TastoAggiungi variante="grigio" onClick={aggiungiPasto} style={{ flex: 1, minWidth: 0 }}>
@@ -1374,23 +1267,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
             if (data === dataSelezionata) impostaManuale();
             onSalvaDiario(giornata, data);
           }}
-        />
-      )}
-
-      {sessionePopup && sessionePopup.pasti[sessionePopup.indicePasto] && (
-        <PopupAggiungiAlimento
-          nomePasto={sessionePopup.pasti[sessionePopup.indicePasto].nome}
-          modalita={modalita}
-          tuttiAlimenti={unisciDatabaseAlimenti(sessionePopup.alimentiPersonalizzati || [], sessionePopup.temporanei || [])}
-          alimentiPasto={sessionePopup.pasti[sessionePopup.indicePasto].alimenti || []}
-          onAggiungi={aggiungiInSessione}
-          onElimina={eliminaInSessione}
-          onCommutaFix={commutaFixInSessione}
-          onModificaGrammi={modificaGrammiInSessione}
-          onAnteprima={setAnteprimaPopup}
-          onUsaEsterno={usaEsternoInSessione}
-          onAnnulla={annullaSessionePopup}
-          onConferma={confermaSessionePopup}
         />
       )}
 

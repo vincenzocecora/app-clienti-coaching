@@ -1,11 +1,11 @@
 // Punto 11 (audit 2026-12-23, approvato da Vincenzo): aggiunte con
 // una sola regola in TastoAggiungi. Scritta: fondo trasparente,
 // tratteggio 2px, angoli 8, altezza 30, font 12, grassetto.
-// Bordeaux #4d0000 per + Nuova, editor e tasto "+" alimento;
-// "+ Aggiungi pasto" e "+ Crea alimento" restano grigi di sistema
-// (testo #555, tratteggio #888) come chiesto da Vincenzo. Tasto
-// "+" alimento alto 31 come il campo ricerca a fianco. Nomi e
-// funzioni invariati, vecchie regole eliminate.
+// Bordeaux #4d0000 per + Nuova ed editor; "+ Aggiungi pasto" e
+// "+ Crea alimento" restano grigi di sistema (testo #555,
+// tratteggio #888) come chiesto da Vincenzo. Il tasto "+"
+// alimento del pasto e eliminato (2026-12-30): slot sinistro al
+// barcode 36x31, lente nella barra. Vecchie regole eliminate.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -30,9 +30,6 @@ for (const regola of [
   'fontWeight: 700,',
   "color: '#555'",
   "border: '2px dashed #888'",
-  'height: 31,',
-  'minHeight: 31,',
-  'width: 36,',
 ]) {
   assert.ok(tasto.includes(regola), `regola unica: ${regola}`);
 }
@@ -46,8 +43,9 @@ for (const nome of ['+ Aggiungi riga', '+ Aggiungi esercizio', '+ Aggiungi progr
 }
 assert.equal(calcolatrice.split('variante="grigio"').length - 1, 2, 'pasto/crea alimento grigi');
 assert.ok(calcolatrice.includes('+ Aggiungi pasto') && calcolatrice.includes('+ Crea alimento'), 'nomi Calcolatrice invariati');
-assert.ok(calcolatrice.includes('style={stileTastoAggiungiPiu}'), 'Calcolatrice: + alimento bordeaux h31');
-assert.ok(generatore.includes('style={stileTastoAggiungiPiu}'), 'Generatore: + alimento bordeaux h31');
+assert.ok(!tasto.includes('stileTastoAggiungiPiu') && !generatore.includes('stileTastoAggiungiPiu'), 'stile tasto + alimento morto eliminato');
+const codiceBarre = leggi('components/CodiceABarre.js');
+assert.ok(generatore.includes('slotSinistro') && codiceBarre.includes('width: 36, height: 31'), 'slot ex + al barcode 36x31');
 
 // Vecchie definizioni eliminate ovunque in app/components.
 function* fileSorgente(dir) {

@@ -126,8 +126,68 @@ export default function Cliente() {
       window.removeEventListener('popstate', sincronizzaVista);
     };
   }, []);
-  const [progAperto, setProgAperto] = useState(false);
-  const [chatAperta, setChatAperta] = useState(false);
+  // HOME: una sola tendina alla volta. Aprendo una nuova sezione,
+  // quella aperta si chiude completamente e solo dal callback di
+  // chiusura finita parte la nuova (mai aperture/chiusure insieme,
+  // come nel pannello coach). Tocchi rapidi: vince l'ultimo, la
+  // coda precedente viene sostituita. Andamento peso apre subito
+  // la sua pagina e al ritorno in HOME sono tutte chiuse.
+  const [tendinaAperta, setTendinaAperta] = useState(null);
+  const tendinaApertaRef = useRef(null);
+  const tendinaInChiusuraRef = useRef(null);
+  const prossimaTendinaRef = useRef(null);
+  const impostaTendinaAperta = (nome) => {
+    tendinaApertaRef.current = nome;
+    setTendinaAperta(nome);
+  };
+  const impostaTendinaInChiusura = (nome) => {
+    tendinaInChiusuraRef.current = nome;
+  };
+  const progAperto = tendinaAperta === 'programmazioni';
+  const alimentazioneAperta = tendinaAperta === 'alimentazione';
+  const chatAperta = tendinaAperta === 'chat';
+  const apriTendinaHome = (nome) => {
+    if (tendinaApertaRef.current === nome) {
+      prossimaTendinaRef.current = null;
+      return;
+    }
+    if (tendinaApertaRef.current) {
+      prossimaTendinaRef.current = nome;
+      impostaTendinaInChiusura(tendinaApertaRef.current);
+      impostaTendinaAperta(null);
+      return;
+    }
+    if (tendinaInChiusuraRef.current) {
+      prossimaTendinaRef.current = nome;
+      return;
+    }
+    impostaTendinaAperta(nome);
+  };
+  const alternaTendinaHome = (nome) => {
+    if (tendinaApertaRef.current === nome) {
+      prossimaTendinaRef.current = null;
+      impostaTendinaInChiusura(nome);
+      impostaTendinaAperta(null);
+      return;
+    }
+    if (prossimaTendinaRef.current === nome) {
+      prossimaTendinaRef.current = null;
+      return;
+    }
+    apriTendinaHome(nome);
+  };
+  const chiusuraTendinaHomeCompleta = (nome) => {
+    if (tendinaInChiusuraRef.current !== nome) return;
+    impostaTendinaInChiusura(null);
+    const prossima = prossimaTendinaRef.current;
+    prossimaTendinaRef.current = null;
+    if (prossima) impostaTendinaAperta(prossima);
+  };
+  const chiudiTutteTendineHome = () => {
+    prossimaTendinaRef.current = null;
+    impostaTendinaInChiusura(null);
+    impostaTendinaAperta(null);
+  };
   const [nuoviVisti, setNuoviVisti] = useState([]);
   const threadRef = useRef(null);
   const invioPesoRef = useRef(false);
@@ -418,7 +478,7 @@ export default function Cliente() {
       setMessaggi(nuovi);
       const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, messaggi: nuovi });
       if (inCoda) { setMessaggio(TESTO_OFFLINE_MESSAGGIO_TELEFONO, 'info'); setFeedback(''); }
-      setChatAperta(true);
+      apriTendinaHome('chat');
       return;
     }
     let error = null;
@@ -442,7 +502,7 @@ export default function Cliente() {
         const cache = leggiCache(`cliente:${userId}`); if (cache) salvaCache(`cliente:${userId}`, { ...cache, messaggi: nuovi });
         idFeedbackRef.current = null;
         if (inCoda) { setMessaggio(TESTO_OFFLINE_MESSAGGIO_TELEFONO, 'info'); setFeedback(''); }
-        setChatAperta(true);
+        apriTendinaHome('chat');
         return;
       }
     } else {
@@ -456,7 +516,7 @@ export default function Cliente() {
       idFeedbackRef.current = null;
       setMessaggio(modalitaCoach ? 'Messaggio inviato al cliente.' : 'Messaggio inviato al coach.');
       setFeedback('');
-      setChatAperta(true);
+      apriTendinaHome('chat');
       ricaricaChat();
     }
       } finally {
@@ -553,7 +613,7 @@ export default function Cliente() {
             </Link>
           )}
           {primaScheda && (
-            <button type="button" onClick={() => apriVista('generatore')} data-bounce="1" aria-label="Mangia: apri direttamente il Generatore" style={{ position: 'absolute', right: 0, top: 44, width: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+            <button type="button" onClick={() => { chiudiTutteTendineHome(); apriVista('generatore'); }} data-bounce="1" aria-label="Mangia: apri direttamente il Generatore" style={{ position: 'absolute', right: 0, top: 44, width: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
               <span style={{ width: 64, height: 64, borderRadius: '50%', backgroundImage: 'var(--gradiente-argento)', boxShadow: '0 3px 8px rgba(0,0,0,.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>
                 <span aria-hidden="true" style={{ width: 42, height: 29, backgroundColor: '#4d0000', WebkitMaskImage: 'url(/logo-target-motore.png)', maskImage: 'url(/logo-target-motore.png)', WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center' }} />
               </span>
@@ -566,15 +626,15 @@ export default function Cliente() {
         <div className="testo-sfumato-home testo-sfumato-home-centrato" style={{ textAlign: 'center', fontSize: 13 }}>
           {formattaData(prossimo?.data) ? `Prossimo check: ${formattaData(prossimo.data)}${oraValida(prossimo.ora) ? ` ore ${prossimo.ora}` : ''}` : (primaScheda ? '' : 'Nessuna scheda ancora')}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: chatAperta || nuoviCoach.length > 0 ? 14 : 32, marginTop: 22, transition: 'gap var(--durata-tendina) ease' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 22 }}>
           <div className="riquadro-home riquadro-home-bordeaux riquadro-programmazioni-home tendina-pillola-riquadro">
-            <button type="button" aria-expanded={progAperto} onClick={() => setProgAperto(!progAperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
+            <button type="button" aria-expanded={progAperto} onClick={() => alternaTendinaHome('programmazioni')} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
               <span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{progAperto ? '▾' : '▸'} Programmazioni</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><path d="M16 6h24l10 10v42H16z" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><path d="M40 6v10h10" fill="#F2F2F2" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><line x1="24" y1="28" x2="42" y2="28" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="38" x2="42" y2="38" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/><line x1="24" y1="48" x2="36" y2="48" stroke="#4d0000" strokeWidth="3" strokeLinecap="round"/></svg></span>
               <DidascaliaHome>
                 Tutte le programmazioni, in ordine cronologico.
               </DidascaliaHome>
             </button>
-            <Tendina aperto={progAperto}>
+            <Tendina aperto={progAperto} onChiusuraCompleta={() => chiusuraTendinaHomeCompleta('programmazioni')}>
               <div className="contenuto-home-interno">
                 {schedeOrdinate.length === 0 && <StatoVuoto>{modalitaCoach ? 'Nessuna scheda ancora.' : 'Nessuna scheda ancora: il coach la preparerà per te.'}</StatoVuoto>}
                 {schedeOrdinate.map((s) => (
@@ -586,28 +646,38 @@ export default function Cliente() {
               </div>
             </Tendina>
           </div>
-          <CardAlimentazioneHome schede={schedeTutte} onApri={apriVista} gestioneCoach={modalitaCoach} />
-          <button className="riquadro-home riquadro-home-bordeaux riquadro-andamento-home" type="button" onClick={() => apriVista('peso')} style={{ padding: 12, textAlign: 'left', cursor: 'pointer' }}>
-            <div><span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>Andamento peso</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="10" width="48" height="44" rx="10" fill="#D8D8D8" stroke="#4d0000" strokeWidth="3"/><path d="M18 34a14 14 0 0 1 28 0" fill="#f2f2f2" stroke="#4d0000" strokeWidth="3"/><line x1="32" y1="34" x2="42" y2="22" stroke="#4d0000" strokeWidth="4" strokeLinecap="round"/><circle cx="32" cy="34" r="4" fill="#4d0000"/></svg></span></div>
+          <CardAlimentazioneHome schede={schedeTutte} aperto={alimentazioneAperta} onToggle={() => alternaTendinaHome('alimentazione')} onChiusuraCompleta={() => chiusuraTendinaHomeCompleta('alimentazione')} onApri={(nome) => { chiudiTutteTendineHome(); apriVista(nome); }} gestioneCoach={modalitaCoach} />
+          <button className="riquadro-home riquadro-home-bordeaux riquadro-andamento-home" type="button" onClick={() => { chiudiTutteTendineHome(); apriVista('peso'); }} style={{ padding: 12, textAlign: 'left', cursor: 'pointer' }}>
+            <div><span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>• Andamento peso</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="10" width="48" height="44" rx="10" fill="#D8D8D8" stroke="#4d0000" strokeWidth="3"/><path d="M18 34a14 14 0 0 1 28 0" fill="#f2f2f2" stroke="#4d0000" strokeWidth="3"/><line x1="32" y1="34" x2="42" y2="22" stroke="#4d0000" strokeWidth="4" strokeLinecap="round"/><circle cx="32" cy="34" r="4" fill="#4d0000"/></svg></span></div>
             <DidascaliaHome>
               Storico, grafico ed andamento peso.
             </DidascaliaHome>
           </button>
           <div className="riquadro-home riquadro-home-bordeaux riquadro-chat-home tendina-pillola-riquadro" style={{ padding: 12 }}>
-            <button type="button" aria-expanded={chatAperta} onClick={() => setChatAperta(!chatAperta)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
+            <button type="button" aria-expanded={chatAperta} onClick={() => alternaTendinaHome('chat')} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block', textAlign: 'left', width: '100%' }}>
               <div><span className="testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{chatAperta ? '▾' : '▸'} Chat</span><span aria-hidden="true" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><rect x="8" y="12" width="48" height="34" rx="12" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 46 L22 58 L36 46" fill="#fff" stroke="#b4b4b4" strokeWidth="3" strokeLinejoin="round"/><circle cx="22" cy="29" r="4" fill="#4d0000"/><circle cx="32" cy="29" r="4" fill="#4d0000"/><circle cx="42" cy="29" r="4" fill="#4d0000"/></svg></span></div><DidascaliaHome>Messaggi, promemoria e avvisi.</DidascaliaHome>
             </button>
-            {(chatAperta || nuoviCoach.length > 0) && (
-            <div className="contenuto-home-interno">
+            {/* Come Programmazioni/Alimentazione: Tendina figlia
+                diretta della card e sempre montata, cosi durata,
+                morph pillola-riquadro e anello si muovono insieme;
+                contenuto argento dentro la tendina. I nuovi
+                messaggi restano fuori e visibili a chat chiusa
+                (sole bolle); campo e Invia stanno dentro la
+                tendina, quindi esistono solo a chat aperta (in
+                chiusura si ritirano con l'animazione, poi la
+                tendina smonta e rende inerte il contenuto).
+                Lettura, archiviazione e numerino invariati. */}
             {!chatAperta && nuoviCoach.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {nuoviCoach.map((m) => (
-                  <BollaChat key={m.id} proprio={false} testo={m.testo} data={m.created_at} />
-                ))}
+              <div className="contenuto-home-interno">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {nuoviCoach.map((m) => (
+                    <BollaChat key={m.id} proprio={false} testo={m.testo} data={m.created_at} />
+                  ))}
+                </div>
               </div>
             )}
-            <Tendina aperto={chatAperta}>
-              <div>
+            <Tendina aperto={chatAperta} onChiusuraCompleta={() => chiusuraTendinaHomeCompleta('chat')}>
+              <div className="contenuto-home-interno">
                 {thread.length === 0 && <StatoVuotoChat />}
                 {thread.length > 0 && (
                   <div ref={threadRef} className="thread-chat" style={{ display: 'flex', flexDirection: 'column', gap: 5, maxHeight: 260, overflowY: 'auto', padding: 8 }}>
@@ -616,14 +686,12 @@ export default function Cliente() {
                     ))}
                   </div>
                 )}
+                <CampoInvioChat valore={feedback} onChange={setFeedback} onInvia={inviaFeedback} invioInCorso={invioFeedbackInCorso} style={{ marginTop: 8 }} />
               </div>
             </Tendina>
-            {chatAperta && <CampoInvioChat valore={feedback} onChange={setFeedback} onInvia={inviaFeedback} invioInCorso={invioFeedbackInCorso} style={{ marginTop: 8 }} />}
-            </div>
-            )}
           </div>
         </div>
-        <div className="contatti-propri" style={{ marginTop: 30 }}><Contatti chiaro centro /></div>
+        <div className="contatti-propri" style={{ marginTop: 18 }}><Contatti chiaro centro /></div>
       </div>
     </div>
   );

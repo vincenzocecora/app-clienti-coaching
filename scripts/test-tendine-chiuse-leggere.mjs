@@ -19,7 +19,7 @@ const calcolatrice = leggi('components/GeneratoreUnico.js');
 // sull'altezza reale + 10 ms).
 assert.ok(tendina.includes('{montato ? children : null}'));
 assert.ok(tendina.includes('const [montato, setMontato] = useState(aperto);'));
-assert.ok(tendina.includes('setTimeout(() => setMontato(false), durata + 10)'));
+assert.ok(tendina.includes('setTimeout(() => { setMontato(false); onChiusuraCompletaRef.current?.(); }, durata + 10)'));
 assert.ok(css.includes('.tendina-griglia { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--durata-tendina) ease; }'));
 assert.ok(css.includes('.tendina-griglia.aperta { grid-template-rows: 1fr; }'));
 // Apertura animata da 0fr: classe aperta dopo il primo layout.
@@ -28,10 +28,11 @@ assert.ok(tendina.includes('setClasseAperta(true);'));
 // Non focusabile da chiusa/in chiusura.
 assert.ok(tendina.includes('ref.current.inert = !aperto;'));
 assert.ok(tendina.includes('aria-hidden={!aperto}'));
-// Generatore: contenuto pasto dentro la tendina; il + apre il
-// pop-up ricerca, nessuna lista lunga di option montata.
+// Generatore: contenuto pasto dentro la tendina; la lente apre
+// l'elenco completo sul posto, nessuna lista lunga montata e
+// nessun pop-up centrale Aggiungi (eliminato 2026-12-30).
 assert.ok(calcolatrice.includes('<Tendina aperto={aperto}>'));
-assert.ok(calcolatrice.includes('PopupAggiungiAlimento'));
+assert.ok(calcolatrice.includes('PopupRisultatiRicerca') && !calcolatrice.includes('PopupAggiungiAlimento'));
 assert.ok(!calcolatrice.includes('alimentiOrdinati'));
 // Stato identico alla riapertura: calendario e promemoria tengono
 // vista/selezione in memoria di modulo allo smontaggio.

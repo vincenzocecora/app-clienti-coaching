@@ -21,7 +21,7 @@ const ISTRUZIONI = {
       ['MANUALE / AUTOMATICO', 'Si apre sempre in MANUALE: decidi tutto tu, gli alimenti entrano a 100 g e ON/OFF cambia solo il target. In AUTOMATICO le grammature libere si ricalcolano istantaneamente sul target.'],
       ['FIX — ALIMENTI FISSATI', 'Scorri un alimento verso destra per fissarlo (FIX) o sbloccarlo, in entrambe le modalità. In AUTOMATICO fissa anche il cambio grammi; in MANUALE il cambio grammi non fissa. Il FIX resta cambiando modalità.'],
       ['ELIMINARE UN ALIMENTO', 'Scorri verso sinistra e tocca Elimina, oppure scorri completamente la barra verso sinistra per eliminarlo subito.'],
-      ['AGGIUNGERE ALIMENTI', 'Usa “Cerca alimento…”, il tasto +, il codice a barre o la ricerca sul web. Sotto la ricerca trovi il Totale pasto; in alto il TOTALE GIORNATA con REPORT.'],
+      ['AGGIUNGERE ALIMENTI', 'Scrivi in “Cerca alimento…” e tocca un suggerimento, oppure la lente a destra nella barra per vedere tutti i risultati. A sinistra della barra trovi il codice a barre; sotto, la ricerca sul web. In alto il TOTALE GIORNATA con REPORT.'],
       ['CALENDARIO E SALVATAGGI', 'Primo tocco su un giorno: vedi i dati. Secondo tocco sullo stesso giorno: lo selezioni. La giornata si salva istantaneamente da sola. SALVA IN GIORNATE conserva la giornata; SALVA IN DATA la salva nel giorno scelto.'],
     ],
   },

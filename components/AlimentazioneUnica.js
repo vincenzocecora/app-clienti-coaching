@@ -49,8 +49,7 @@ const isoOggi = () => {
 // e target macro della programmazione
 // attiva oggi. A tendina chiusa resta solo la
 // testata bordeaux, come Programmazioni.
-export function CardAlimentazioneHome({ schede, onApri, gestioneCoach = false }) {
-  const [aperto, setAperto] = useState(false);
+export function CardAlimentazioneHome({ schede, aperto, onToggle, onChiusuraCompleta, onApri, gestioneCoach = false }) {
   const oggi = isoOggi();
   const { dati } = useMemo(() => datiAlimentazioneUnica(schede, oggi), [schede, oggi]);
   // Regola unica di blocco (lib/alimentazione-unica), stessa per
@@ -91,13 +90,13 @@ export function CardAlimentazioneHome({ schede, onApri, gestioneCoach = false })
   };
   return (
     <div className="riquadro-home riquadro-home-bordeaux riquadro-alimentazione tendina-pillola-riquadro">
-      <button type="button" className="testata-alimentazione" aria-expanded={aperto} onClick={() => setAperto(!aperto)} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
+      <button type="button" className="testata-alimentazione" aria-expanded={aperto} onClick={onToggle} style={{ background: 'none', border: 'none', padding: 14, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
         <span className="titolo-alimentazione testo-sfumato-home-sinistra-destra" style={{ fontSize: 16, fontWeight: 700 }}>{aperto ? '▾' : '▸'} Alimentazione</span><span aria-hidden="true" className="logo-alimentazione-rilievo" style={{ float: 'right', fontSize: 34, lineHeight: 1 }}><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}><circle cx="32" cy="32" r="27" fill="#fff" stroke="#b4b4b4" strokeWidth="3"/><path d="M22 14v12M17 14v8a5 5 0 0 0 10 0v-8M22 26v24" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M42 14c4 5 4 12 0 17v19M42 14v36" fill="none" stroke="#4d0000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
         <DidascaliaHome>
-          Generatore manuale/automatico, diario e database.
+          Generatore, diario e database.
         </DidascaliaHome>
       </button>
-      <Tendina aperto={aperto}>
+      <Tendina aperto={aperto} onChiusuraCompleta={onChiusuraCompleta}>
         <div className="contenuto-home-interno">
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" data-bounce="1" className="tasto-alimentazione" disabled={bloccatiMacro} onClick={() => onApri('generatore')} style={tastoMacro}><span className="testo-tasto-alimentazione">GENERATORE<br />MACRO</span></button>
