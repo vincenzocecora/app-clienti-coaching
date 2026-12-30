@@ -71,14 +71,13 @@ assert.equal((css.match(/\.tasto-bounce\s*\{/g) || []).length, 1, 'nessuna veloc
 // submit Registrati passano dal gestore unico.
 assert.ok(!alimentazione.includes('generatore-reset'), 'Reset vecchio Generatore eliminato');
 assert.ok(scheda.includes('data-bounce="1" aria-label="Vai a INFO" onClick={() => router.replace(\'/info\')}'), 'titolo INFO bounce comune con router');
-assert.ok(calcolatrice.includes('<BtnAzione data-bounce="1" onClick={() => onSalvaGiornata(giornataCorrente())}'), 'SALVA IN GIORNATE Calcolatrice bounce comune');
-assert.ok(calcolatrice.includes('>SALVA IN DATA</BtnAzione>'), 'SALVA IN DATA bounce comune');
+assert.ok(calcolatrice.includes('direzione="download"') && calcolatrice.includes('data-bounce="1"') && calcolatrice.includes('aria-label="Salva in giornate"'), 'download SALVA bounce comune');
+assert.ok(!calcolatrice.includes('SALVA IN DATA'), 'SALVA IN DATA eliminato');
 assert.ok(!calcolatrice.includes('TRASFERISCI'), 'trasferimento eliminato, sezione unica');
-assert.ok(generatore.includes('>SALVA IN GIORNATE</BtnAzione>'), 'SALVA IN GIORNATE bounce comune');
 assert.ok(!generatore.includes('SALVA DIARIO'), 'giornata corrente autosalvata, niente Salva diario su oggi');
-assert.equal((generatore.match(/data-bounce="1"/g) || []).length, 4, 'modalità+REPORT+Salva bounce singolo');
-assert.ok(giornateSalvate.includes('<button type="button" data-bounce="1" aria-label="Salva diario su data"'), 'tasto DATA floppy salva giornate salvate bounce comune');
-assert.equal((giornateSalvate.match(/data-bounce="1"/g) || []).length, 1, 'unico tasto TastoSalvaData nelle giornate salvate');
+assert.equal((generatore.match(/data-bounce="1"/g) || []).length, 3, 'modalità+REPORT+download SALVA bounce singolo, SALVA IN DATA eliminato');
+assert.ok(giornateSalvate.includes('direzione="upload"') && giornateSalvate.includes('data-bounce="1"') && giornateSalvate.includes('aria-label="Carica giornata nel diario su data"'), 'upload CARICA giornate salvate bounce comune');
+assert.equal((giornateSalvate.match(/data-bounce="1"/g) || []).length, 1, 'unico tasto TastoUploadCarica nelle giornate salvate');
 assert.ok(registrati.includes('<button type="submit" data-bounce="1" className="btn" disabled={caricamento}>'), 'submit Registrati bounce comune');
 assert.ok(login.includes('<button type="submit" data-bounce="1" className="btn" disabled={caricamento}>') && login.includes('<Link href="/info" data-bounce="1" className="btn tasto-info-login"'), 'Accedi e INFO login bounce comune');
 for (const [nome, sorgente] of [['scheda', scheda], ['calcolatrice', calcolatrice], ['generatore', generatore], ['giornate salvate', giornateSalvate], ['registrati', registrati]]) {

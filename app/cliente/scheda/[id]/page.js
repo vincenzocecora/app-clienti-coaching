@@ -577,7 +577,7 @@ export default function SchedaCliente() {
           <>
             {sezione === 'allenamento' && (
               <>
-                <p className="messaggio messaggio-info no-stampa">
+                <p className="messaggio suggerimenti-allenamento no-stampa">
                   • Segna i carichi e le ripetizioni chiuse (Kg; Rep chiuse) nella settimana di riferimento tramite la barra selettrice (Seleziona settimana).<hr style={{ border: 'none', borderTop: '1px solid var(--bordo)', margin: '10px -9px' }} />
                   • Usa la sezione "Note generali" per appuntare tutto ciò che ti interessa; ogni nota verrà salvata con un riferimento alla settimana in corso.<hr style={{ border: 'none', borderTop: '1px solid var(--bordo)', margin: '10px -9px' }} />
                   • Per vedere il resto dei testi, scorri col dito sui riquadri.<hr style={{ border: 'none', borderTop: '1px solid var(--bordo)', margin: '10px -9px' }} />

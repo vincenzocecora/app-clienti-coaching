@@ -87,7 +87,7 @@ assert.ok(!calendario.includes('inizioTocco'), 'vecchia regola tocco coach sosti
 assert.ok(giornate.includes('useSwipeMese(cambiaMese)'), 'salva diario hook swipe unico');
 assert.ok(giornate.includes('swipeMese.clickBloccato()'), 'click giorno dopo swipe ignorato salva diario');
 assert.ok(!giornate.includes('dataset.x'), 'vecchia regola dataset salva diario sostituita');
-assert.ok(generatore.includes('PopupSalvaDiario'), 'generatore usa popup salva diario unico');
+assert.ok(!generatore.includes('PopupSalvaDiario') && giornate.includes('function PopupSalvaDiario'), 'popup CARICA solo nelle giornate salvate, SALVA IN DATA eliminato');
 // A15/A16: CalendarioCliente unico, scocca argento orizzontale
 // (radiale grigio sostituito), Salva DATA e Calcolatrice varianti;
 // calendario COACH escluso.

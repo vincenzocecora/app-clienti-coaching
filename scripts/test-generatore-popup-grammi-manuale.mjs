@@ -1,5 +1,5 @@
 // Inserimento ricerca MANUALE senza pop-up (Vincenzo
-// 2026-12-27, sostituisce PR #732): clic inserisce subito 100 g,
+// 2026-12-27, sostituisce PR #732): clic inserisce subito con ultima grammatura del pasto,
 // riquadro grammi della riga inserita/duplicato unito in focus
 // con valore selezionato e tastiera numerica; digitando,
 // TOTALE GIORNATA si aggiorna live. AUTOMATICO, elenco lente,
@@ -20,11 +20,12 @@ assert.equal(idStabileAlimento(uova), idStabileAlimento({ ...uova, grammi: 100 }
 
 assert.ok(!componente.includes('PopupGrammiManuale'), 'componente pop-up grammi eliminato');
 assert.ok(!componente.includes('inserimentoManuale'), 'stato pop-up grammi eliminato');
-assert.ok(!componente.includes("from './ConfermaCentrale'"), 'Generatore senza vecchio pop-up centrale grammi');
+assert.equal((componente.match(/<ConfermaCentrale/g) || []).length, 1, 'ConfermaCentrale solo pop-up duplicato, niente pop-up grammi');
+assert.ok(componente.includes('titolo="Giornata già salvata"'), 'unico ConfermaCentrale e il duplicato');
 assert.ok(!conferma.includes('disabilitatoConferma'), 'prop morta del pop-up grammi eliminata');
 assert.ok(componente.includes("if (modalitaRef.current !== 'manuale')"), 'focus/selezione solo MANUALE');
 assert.ok(componente.includes('flushSync(() => aggiungiAlimento(indicePasto, alimento));'), 'MANUALE inserisce subito nel gesto di tocco');
-assert.ok(componente.includes('const aggiungiAlimento = (indicePasto, alimentoDiretto, grammi = 100) => {'), 'inserimento diretto a 100 g');
+assert.ok(componente.includes('const aggiungiAlimento = (indicePasto, alimentoDiretto) => {') && componente.includes('grammiInserimentoAlimento(alimento, grammiRecenti)'), 'inserimento diretto ultima grammatura pasto (100 g se mai usato)');
 assert.ok(componente.includes('data-indice-pasto={indicePasto}'), 'pasto identificato per focus');
 assert.ok(componente.includes('data-campo-grammi="1"') && componente.includes('data-id-alimento={alimento.id'), 'riquadro grammi identificato');
 assert.ok(componente.includes('campo.focus();') && componente.includes('campo.select();'), 'focus e grammatura selezionata');

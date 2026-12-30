@@ -18,20 +18,20 @@ const ISTRUZIONI = {
   generatore: {
     sottotitolo: 'GENERATORE MACRO',
     sezioni: [
-      ['MANUALE / AUTOMATICO', 'Si apre sempre in MANUALE: decidi tutto tu, gli alimenti entrano a 100 g e ON/OFF cambia solo il target. In AUTOMATICO le grammature libere si ricalcolano istantaneamente sul target.'],
+      ['MANUALE / AUTOMATICO', 'Sullo stesso giorno resta la modalità lasciata, anche dopo refresh; cambiando giorno torna MANUALE. In MANUALE decidi tutto tu e ON/OFF cambia solo il target. In AUTOMATICO le grammature libere si ricalcolano istantaneamente sul target.'],
       ['FIX — ALIMENTI FISSATI', 'Scorri un alimento verso destra per fissarlo (FIX) o sbloccarlo, in entrambe le modalità. In AUTOMATICO fissa anche il cambio grammi; in MANUALE il cambio grammi non fissa. Il FIX resta cambiando modalità.'],
       ['ELIMINARE UN ALIMENTO', 'Scorri verso sinistra e tocca Elimina, oppure scorri completamente la barra verso sinistra per eliminarlo subito.'],
-      ['AGGIUNGERE ALIMENTI', 'Scrivi in “Cerca alimento…” e tocca un suggerimento, oppure la lente a destra nella barra per vedere tutti i risultati. A sinistra della barra trovi il codice a barre; sotto, la ricerca sul web. In alto il TOTALE GIORNATA con REPORT.'],
-      ['CALENDARIO E SALVATAGGI', 'Primo tocco su un giorno: vedi i dati. Secondo tocco sullo stesso giorno: lo selezioni. La giornata si salva istantaneamente da sola. SALVA IN GIORNATE conserva la giornata; SALVA IN DATA la salva nel giorno scelto.'],
+      ['AGGIUNGERE ALIMENTI', 'A barra vuota trovi i RECENTI di quel pasto; scrivi in “Cerca alimento…” e tocca un suggerimento, oppure la lente a destra nella barra per vedere tutti i risultati. L’alimento entra con la grammatura usata l’ultima volta in quel pasto (100 g se mai usato, dose etichetta integratori). A sinistra della barra trovi il codice a barre; sotto, la ricerca sul web.'],
+      ['CALENDARIO E SALVATAGGI', 'Primo tocco su un giorno: vedi i dati. Secondo tocco sullo stesso giorno: lo selezioni. La giornata si salva istantaneamente da sola. La freccia download SALVA conserva la giornata in GIORNATE SALVATE; dentro, la freccia upload CARICA la carica nel giorno scelto dal calendario.'],
     ],
   },
   allenamento: {
     sottotitolo: 'ALLENAMENTO',
     sezioni: [
-      ['SETTIMANA E PROGRAMMA', 'Con SELEZIONA SETTIMANA scegli la settimana. Sotto trovi PROGRAMMA A, B, C… con Attivazione e Defaticamento quando presenti.'],
+      ['SETTIMANA E PROGRAMMA', 'Con SELEZIONA SETTIMANA scorri i numeri col dito o toccane uno: la settimana scelta si ferma nella pillola bordeaux al centro. Sotto trovi PROGRAMMA A, B, C… con Attivazione e Defaticamento quando presenti.'],
       ['COME LEGGERE LA TABELLA', 'Esercizio · Set · Rep · Rec · Kg · Rep chiuse · Tecnica. Set, Rep, Rec e Tecnica sono le indicazioni del coach; Kg e Rep chiuse li segni tu per la settimana selezionata.'],
       ['SEGNARE CARICHI E REP', 'Tocca Kg o Rep chiuse e scrivi il valore. Il numero grigio chiaro è il suggerimento della settimana precedente. Tutto si salva istantaneamente da solo.'],
-      ['TIMER RECUPERO', 'Nella barra in alto imposta minuti e secondi con le rotelle, premi play per partire, pausa per fermare e reset per azzerare. A fine recupero suona l’avviso.'],
+      ['TIMER RECUPERO', 'Nella barra in alto imposta minuti e secondi con le rotelle (secondi solo 00, 15, 30 o 45), premi play per partire, pausa per fermare e reset per azzerare. A fine recupero suona l’avviso.'],
       ['NOTE E PROGRAMMA PRECEDENTE', 'In Note generali appunti ciò che vuoi, con riferimento alla settimana. La P si trova solo sulla prima settimana del nuovo programma: tienila premuta per vedere i programmi precedenti; rilascia per chiudere. I testi lunghi si scorrono col dito.'],
     ],
   },

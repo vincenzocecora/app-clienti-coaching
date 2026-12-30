@@ -10,6 +10,7 @@ import {
   BtnAzione,
   CampoAlimentazione,
   stileFondoAlimento,
+  GRADIENTE_ARGENTO,
   GRIGIO_MEDIO,
   GRIGIO_SCURO,
   OverlayPagina,
@@ -58,20 +59,18 @@ const ValoriDatabase = memo(function ValoriDatabase({ alimento, creato, aperto, 
       : '—'],
   ];
   return (
-    <div style={{ border: `2px solid ${BORDO_PASTO}`, borderRadius: 8, background: 'rgba(255,255,255,.55)', marginBottom: 6, overflow: 'hidden', contentVisibility: 'auto' }}>
+    <div style={{ border: `2px solid ${BORDO_PASTO}`, borderRadius: 8, background: GRADIENTE_ARGENTO, marginBottom: 6, overflow: 'hidden', contentVisibility: 'auto' }}>
       <button
         type="button"
         onClick={() => onToggle(a.nome)}
         aria-expanded={aperto}
-        style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', ...stileFondoAlimento, color: '#000', padding: '7px 10px', border: 'none', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box' }}
+        style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', ...stileFondoAlimento, color: '#000', padding: '7px 10px', border: 'none', borderRadius: aperto ? '6px 6px 0 0' : 6, cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box' }}
       >
         <span aria-hidden="true" style={{ color: BORDEAUX, fontWeight: 800, flexShrink: 0 }}>{aperto ? '▾' : '▸'}</span>
-        {/* Nome oltre 18 caratteri: scorre da solo nella sua riga
-            (componente unico TestoScorrevole, solo con overflow
-            reale); fino a 18 resta fermo. Niente puntini. */}
-        {a.nome.length > 18
-          ? <TestoScorrevole attivo style={{ fontSize: 15, fontWeight: 700, minWidth: 0, flex: 1 }}>{a.nome}</TestoScorrevole>
-          : <span style={{ fontSize: 15, fontWeight: 700, minWidth: 0, flex: 1 }}>{a.nome}</span>}
+        {/* Nome: parte dall'inizio e scorre da solo nella sua zona
+            solo con overflow reale (componente unico
+            TestoScorrevole); se entra resta fermo. Niente puntini. */}
+        <TestoScorrevole attivo style={{ fontSize: 15, fontWeight: 700, minWidth: 0, flex: 1 }}>{a.nome}</TestoScorrevole>
         {creato && <BadgeEtichetta>CREATO</BadgeEtichetta>}
         <span style={{ marginLeft: 'auto', flexShrink: 0, whiteSpace: 'nowrap', fontSize: 12 }}>
           {a.macroNonDichiarati

@@ -50,7 +50,7 @@ assert.equal(generatore.includes('totaleFisso'), false, 'TOTALE nessuna ancora d
 assert.equal(generatore.includes('totaleSegnapostoRef'), false, 'vecchio segnaposto a soglia eliminato');
 assert.ok(generatore.includes('className="segnaposto-totale-giornata" style={{ height: altezzaTotale }}'), 'TOTALE spazio riservato misurato');
 assert.ok(generatore.indexOf('segnaposto-totale-giornata') < generatore.indexOf('<NomeDataProgrammazione dati={dati} />'), 'spazio TOTALE prima di nome/data');
-assert.ok(generatore.indexOf('<NomeDataProgrammazione dati={dati} />') < generatore.indexOf('<SezioneAlimentazione'), 'nome/data e target sotto spazio TOTALE');
+assert.ok(generatore.indexOf('<NomeDataProgrammazione dati={dati} />') < generatore.indexOf('aria-label="Modalità Generatore"'), 'nome/data e campi sotto spazio TOTALE');
 assert.ok(css.includes('.segnaposto-totale-giornata { height: 102px; }'), 'segnaposto TOTALE altezza fascia iniziale');
 assert.ok(css.includes('.totale-giornata-fisso { position: fixed; top: var(--spazio-barra-superiore);'), 'TOTALE due sole posizioni: safe+46 chiusa, safe+0 solo tastiera aperta');
 assert.ok(css.includes('z-index: 61; pointer-events: none;'), 'TOTALE z-index 61, tocchi passano fuori da REPORT');

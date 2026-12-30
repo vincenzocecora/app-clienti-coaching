@@ -11,6 +11,7 @@ import {
   minutiSecondiTimer,
   posizionePopupDaSwipe,
   resettaTimer,
+  SECONDI_TIMER,
   segnaNormaleVisibile,
 } from '../lib/timer-allenamento';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
@@ -28,22 +29,46 @@ function useTimer() {
 
 function RotellaTimer({ valore, valori, onChange, etichetta, bloccata = false }) {
   const ref = useRef(null);
+  const allineamento = useRef(null);
+  // Valore mostrato in grande: quello esatto, o il più vicino
+  // quando il valore non è tra le fermate (pausa a metà countdown
+  // sulla rotella secondi a quarti: resta il tempo rimasto vero,
+  // la rotella si posiziona sul quarto vicino senza cambiarlo).
+  const evidenziato = valori.reduce((vicino, n) => (Math.abs(n - valore) < Math.abs(vicino - valore) ? n : vicino), valori[0]);
   // Allinea la rotella solo se il valore è cambiato da fuori
-  // (ripristino salvato): mentre l'utente scorre, posizione e
-  // valore coincidono già e non si combatte col dito.
+  // (ripristino salvato, inizio/fine countdown, pausa): mentre
+  // l'utente scorre, posizione e valore coincidono già e non si
+  // combatte col dito. L'allineamento da codice non deve far
+  // scattare onChange, altrimenti la pausa si azzererebbe.
   useEffect(() => {
     if (!ref.current) return;
     const idx = Math.round(ref.current.scrollTop / 24);
-    if (valori[idx] !== valore) ref.current.scrollTop = Math.max(0, valori.indexOf(valore)) * 24;
+    if (valori[idx] !== evidenziato) {
+      const destinazione = valori.indexOf(evidenziato) * 24;
+      if (ref.current.scrollTop !== destinazione) {
+        allineamento.current = destinazione;
+        ref.current.scrollTop = destinazione;
+      }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [valore]);
+  }, [valore, valori.length]);
   return (
     <span data-rotella-timer="1" ref={ref} aria-label={etichetta}
-      onScroll={(e) => { if (bloccata) return; const idx = Math.max(0, Math.min(valori.length - 1, Math.round(e.currentTarget.scrollTop / 24))); const v = valori[idx]; if (v !== valore) onChange(v); }}
+      onScroll={(e) => {
+        if (allineamento.current != null) {
+          const destinazione = allineamento.current;
+          allineamento.current = null;
+          if (e.currentTarget.scrollTop === destinazione) return;
+        }
+        if (bloccata) return;
+        const idx = Math.max(0, Math.min(valori.length - 1, Math.round(e.currentTarget.scrollTop / 24)));
+        const v = valori[idx];
+        if (v !== valore) onChange(v);
+      }}
       style={{ display: 'inline-block', width: 42, height: 34, overflowY: bloccata ? 'hidden' : 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain', touchAction: bloccata ? 'none' : 'pan-y', background: '#F2F2F2', borderRadius: 6, scrollbarWidth: 'none', verticalAlign: 'middle' }}>
       <span style={{ display: 'block', height: 5 }} />
       {valori.map((n) => (
-        <span key={n} style={{ display: 'block', height: 24, lineHeight: '24px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: n === valore ? 18 : 9.5, fontWeight: 800, color: n === valore ? '#4d0000' : '#c9c9c9' }}>{String(n).padStart(2, '0')}</span>
+        <span key={n} style={{ display: 'block', height: 24, lineHeight: '24px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: n === evidenziato ? 18 : 9.5, fontWeight: 800, color: n === evidenziato ? '#4d0000' : '#c9c9c9' }}>{String(n).padStart(2, '0')}</span>
       ))}
       <span style={{ display: 'block', height: 5 }} />
     </span>
@@ -100,7 +125,10 @@ export default function TimerAllenamento() {
     <span className={finito ? 'timer-allenamento-finito' : undefined} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 42, margin: '-10px 0', borderRadius: 6, padding: '0 2px', background: finito ? undefined : 'transparent' }}>
       <RotellaTimer valore={minuti} valori={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} etichetta="Minuti timer" bloccata={bloccate} onChange={(v) => impostaTimer(v, secondi)} />
       <span style={{ color: '#fff', fontWeight: 800, fontSize: 16, lineHeight: 1, width: 8, textAlign: 'center' }}>:</span>
-      <RotellaTimer valore={secondi} valori={Array.from({ length: 60 }, (_, n) => n)} etichetta="Secondi timer" bloccata={bloccate} onChange={(v) => impostaTimer(minuti, v)} />
+      {/* Secondi selezionabili solo 00-15-30-45; in corso/finito
+          la rotella è bloccata e mostra il countdown secondo per
+          secondo, quindi lì i valori sono tutti e 60. */}
+      <RotellaTimer valore={secondi} valori={bloccate ? Array.from({ length: 60 }, (_, n) => n) : SECONDI_TIMER} etichetta="Secondi timer" bloccata={bloccate} onChange={(v) => impostaTimer(minuti, v)} />
       <TastoPlayPausa stato={timer.stato} altezza={34} dimensioneIcona={20} stile={{ ...btnBarra, marginLeft: 12 }} coloreIcona="#fff" />
       <button type="button" data-bounce="0" onClick={resettaTimer} style={{ ...btnBarra, height: 34, fontSize: 20 }} aria-label="Reset timer">↺</button>
     </span>

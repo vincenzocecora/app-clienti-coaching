@@ -1,5 +1,6 @@
 // Generatore unico AUTOMATICO/MANUALE (2026-12-23): Calcolatrice
-// eliminata come sezione, apertura MANUALE, generazione dopo
+// eliminata come sezione, modalità conservata refresh stesso
+// giorno, generazione dopo
 // 500 ms, FIX in MANUALE e AUTOMATICO, restano in entrambe le direzioni, calendario unico,
 // totale giornata REPORT, tasti in basso approvati.
 // Regola Vincenzo 2026-12-25: ogni cambio giorno parte MANUALE,
@@ -22,7 +23,9 @@ assert.ok(!home.includes('CALCOLATRICE<br />MACRO/DIARIO'), 'HOME senza tasto Ca
 assert.ok(home.includes('GENERATORE<br />MACRO') && home.includes('CONSIGLI E<br />DATABASE'), 'HOME due tasti');
 assert.ok(cliente.includes("vistaUrl === 'calcolatrice' ? 'generatore'"), 'vecchio link -> Generatore unico');
 
-assert.ok(componente.includes("useState('manuale')"), 'apertura sempre MANUALE');
+assert.ok(componente.includes("useState('manuale')"), 'partenza MANUALE senza stato salvato');
+assert.ok(componente.includes("salvato.modalita === 'automatico'"), 'refresh stesso giorno: modalità salvata ripristinata');
+assert.ok(componente.includes('JSON.stringify({ dataSelezionata, modalita, temporanei, apertiPerGiorno })'), 'modalità salvata con la giornata selezionata');
 assert.ok(componente.includes('const impostaManuale = () => {'), 'unico reset MANUALE');
 assert.ok(componente.includes("modalitaRef.current = 'manuale';\n    setModalita('manuale');\n    setAvvisoTarget('');\n    if (timerGenerazioneRef.current)"), 'reset MANUALE sincrono, avviso target azzerato e timer automatico annullato');
 assert.ok(componente.includes('const cambiaGiorno = (nuovaData) => {\n    impostaManuale();\n    setDataSelezionata(nuovaData);\n  };'), 'cambio giorno: MANUALE prima della nuova data');
@@ -34,17 +37,20 @@ assert.ok(componente.includes('cambiaGiorno(iso);\n    chiudiCalendario();'), 'c
 assert.ok(componente.includes("cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, -7)))"), 'settimana precedente: cambio giorno MANUALE');
 assert.ok(componente.includes("cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, 7)))"), 'settimana successiva: cambio giorno MANUALE');
 assert.ok(componente.includes('cambiaGiorno(oggi); setMeseCalendario(oggi);'), 'Torna ad oggi: cambio giorno MANUALE');
-assert.equal((componente.match(/setDataSelezionata\(/g) || []).length, 2, 'data visualizzata cambia solo da cambiaGiorno o ripristino apertura MANUALE');
-assert.ok(componente.indexOf('impostaManuale();\n    try {') < componente.indexOf('setDataSelezionata(salvato.dataSelezionata)'), 'ripristino giornata: MANUALE prima della data salvata');
-assert.ok(componente.includes("cambiaModalita('manuale');\n    salvaGiorno(nuoviPasti, rigaSalvata);"), 'MOD giornata salvata resta MANUALE');
+assert.equal((componente.match(/setDataSelezionata\(/g) || []).length, 2, 'data visualizzata cambia solo da cambiaGiorno o ripristino stesso giorno');
+assert.ok(componente.indexOf('impostaManuale();\n    try {') < componente.indexOf('setDataSelezionata(salvato.dataSelezionata)'), 'ripristino giornata: MANUALE prima di data/modalità salvate');
+assert.ok(!componente.includes('apriInModifica') && !componente.includes('onModifica='), 'MOD giornata salvata eliminato, resta solo CARICA');
+assert.ok(componente.includes('if (data === dataSelezionata) impostaManuale();'), 'CARICA su data aperta resta MANUALE');
 assert.ok(componente.includes('RITARDO_AUTOSAVE_MS'), 'generazione/autosave 500 ms');
 assert.ok(!componente.includes('Genera giornata'), 'tasto Genera eliminato');
 assert.ok(!componente.includes('TRASFERISCI'), 'trasferimento eliminato');
 assert.ok(componente.includes("[['manuale', 'MANUALE'], ['automatico', 'AUTOMATICO']]"), 'selettore MANUALE sinistra, AUTOMATICO destra');
-assert.ok(componente.indexOf('aria-label="Modalità Generatore"') < componente.indexOf('MACRO DA SEGUIRE'), 'selettore sopra MACRO');
-assert.ok(componente.indexOf('MACRO DA SEGUIRE') < componente.indexOf('aria-label="Apri calendario completo"'), 'MACRO sopra calendario');
+assert.ok(!componente.includes('MACRO DA SEGUIRE') && !componente.includes('titolo="GENERATORE MACRO"'), 'variante A: niente titoli Generatore/Macro');
+assert.ok(componente.indexOf('aria-label="Modalità Generatore"') < componente.indexOf('<RigaMacro'), 'selettore sopra righe macro');
+assert.ok(componente.indexOf('<RigaMacro') < componente.indexOf('aria-label="Apri calendario completo"'), 'righe macro sopra calendario');
+assert.ok(componente.includes('className="separatore-generatore"'), 'barra separazione sotto calendario');
 assert.ok(componente.indexOf('aria-label="Apri calendario completo"') < componente.indexOf('Torna ad oggi'), 'data a sinistra, Torna ad oggi a destra sulla riga data');
-assert.ok(componente.indexOf('Torna ad oggi') > componente.indexOf('MACRO DA SEGUIRE'), 'Torna ad oggi non più accanto a MACRO');
+assert.ok(componente.indexOf('Torna ad oggi') > componente.indexOf('<RigaMacro'), 'Torna ad oggi sulla riga calendario');
 assert.ok(componente.includes('fissato={!!alimento.fissato}'), 'FIX visibili in MANUALE e AUTOMATICO');
 assert.ok(!componente.includes("modalita === 'automatico' && !!alimento.fissato"), 'nessuna regola FIX solo AUTOMATICO');
 assert.ok(componente.includes('sottoNome={alimento.fissato ?'), 'badge FIX in entrambe le modalità');
@@ -74,13 +80,16 @@ assert.ok(!componente.includes('progressoTastiera') && !componente.includes('alt
 assert.ok(!componente.includes('requestAnimationFrame'), 'TOTALE compensazione senza ritardo frame');
 assert.ok(componente.indexOf('placeholder="Cerca alimento…"') < componente.indexOf('>Totale pasto</strong>'), 'totale pasto sotto ricerca');
 const basso = componente.slice(componente.indexOf('+ Aggiungi pasto'));
-assert.ok(basso.indexOf('+ Aggiungi pasto') < basso.indexOf('SALVA IN GIORNATE'), 'aggiungi/crea sopra Salva');
-assert.ok(basso.indexOf('SALVA IN GIORNATE') < basso.indexOf('SALVA IN DATA'), 'Salva affiancati sinistra/destra');
-assert.ok(basso.indexOf('SALVA IN DATA') < basso.indexOf('<GiornateSalvate'), 'Giornate salvate sotto Salva');
+assert.ok(basso.indexOf('+ Aggiungi pasto') < basso.indexOf('+ Crea alimento'), 'aggiungi poi crea');
+assert.ok(basso.indexOf('+ Crea alimento') < basso.indexOf('aria-label="Salva in giornate"'), 'download SALVA a destra nella stessa riga');
+assert.ok(basso.indexOf('aria-label="Salva in giornate"') < basso.indexOf('<GiornateSalvate'), 'Giornate salvate sotto la riga');
+assert.ok(componente.includes('direzione="download"') && componente.includes('etichetta="SALVA"') && componente.includes('dimensioneIcona={17}') && componente.includes('dimensioneTesto={8}'), 'download SALVA piccolo stampatello');
+assert.ok(componente.includes("height: 30") && componente.includes("width: 44, height: 44, marginTop: -7, marginBottom: -7"), 'riga visiva 30px intatta, tocco 44x44 invisibile');
+assert.ok(!componente.includes('SALVA IN DATA') && !componente.includes('diarioCorrenteAperto') && !componente.includes('PopupSalvaDiario'), 'SALVA IN DATA funzione e tasto eliminati');
 assert.ok(!componente.includes('SALVA DIARIO'), 'giornata corrente autosalvata');
 assert.ok(!componente.includes('placeholder="g"'), 'campo grammi accanto alla ricerca eliminato');
 assert.ok(!componente.includes('const [grammi, setGrammi]'), 'stato grammi ricerca eliminato');
-assert.ok(componente.includes('grammi = 100') && componente.includes('{ ...alimento, grammi }'), 'inserimento diretto a 100 g, MANUALE senza pop-up');
+assert.ok(componente.includes('grammiInserimentoAlimento(alimento, grammiRecenti)') && componente.includes('grammi: grammiFinali'), 'inserimento diretto ultima grammatura pasto, MANUALE senza pop-up');
 assert.ok(componente.includes('programmaGenerazione();'), 'AUTOMATICO: ricalcolo dopo inserimento');
 
 // FIX conservato nella normalizzazione diario: resta visibile e

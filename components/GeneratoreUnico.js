@@ -30,18 +30,22 @@ import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
 import { eSpuntinoExtra, nomeSpuntinoExtra, righeMacroSnapshot, snapshotTargetMacro, snapshotTargetValido } from '../lib/diario-condiviso';
-import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';
+import GiornateSalvate from './GiornateSalvate';
+import ConfermaCentrale from './ConfermaCentrale';
 import { ConfermaEliminaCentrale, ConfermaEliminaRiga } from './ConfermaEliminazione';
 import { useBloccoScrollPopupCentrale } from '../lib/blocco-scroll-popup-centrale';
 import {
   applicaAdAlimento,
   calcolaTotaliAlimenti,
-  convertiPastiDiario,
+  copiaGiornataSalvata,
+  giornataGiaSalvata,
   normalizzaGiornataSalvata,
   normalizzaPastiDiario,
   formattaScartoPreciso,
   idStabileAlimento,
+  chiaveNomeAlimento,
 } from '../lib/giornate-salvate';
+import { alimentiRecentiPasto, grammiInserimentoAlimento, MAX_RECENTI_PASTO } from '../lib/alimenti-recenti';
 import {
   BORDO,
   BORDO_PASTO,
@@ -63,6 +67,7 @@ import {
   RigaMacro,
   SezioneAlimentazione,
   SuggerimentoAlimento,
+  TastoFrecciaGiornata,
   ValoriKCPG,
 } from './alimentazione-ui';
 import { BadgeEtichetta } from './Badge';
@@ -180,8 +185,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   useBloccoScrollPopupCentrale(calendarioAperto);
   const [creaAperto, setCreaAperto] = useState(false);
   const [reportAperto, setReportAperto] = useState(false);
-  const [diarioCorrenteAperto, setDiarioCorrenteAperto] = useState(false);
-  // Apertura sempre MANUALE: l'automatico parte solo dal tasto.
+  // Modalità della giornata selezionata: refresh sullo stesso
+  // giorno la conserva; solo il cambio giorno torna MANUALE.
   const [modalita, setModalita] = useState('manuale');
   // TOTALE GIORNATA a fascia, due sole posizioni esatte
   // (Vincenzo 2026-12-29): tastiera chiusa attaccata proprio
@@ -273,6 +278,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     }
   };
   const [confermaEliminaCreati, setConfermaEliminaCreati] = useState(false);
+  const [giornataDuplicata, setGiornataDuplicata] = useState(null);
   const [alimentoCreatoDaEliminare, setAlimentoCreatoDaEliminare] = useState(null);
   const [confermaEliminaPasto, setConfermaEliminaPasto] = useState(null);
   const [temporanei, setTemporanei] = useState([]);
@@ -294,8 +300,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [statoCaricato, setStatoCaricato] = useState(false);
   // Stato locale prima del paint: niente flash Colazione/giornata.
   useEffettoLayout(() => {
-    // Apertura o cambio cliente/programmazione: la giornata
-    // ripristinata parte sempre MANUALE, mai AUTOMATICO ereditato.
+    // Ripristino: prima MANUALE, poi la modalità salvata solo
+    // per la stessa giornata selezionata (refresh stesso giorno).
     impostaManuale();
     try {
       const chiaveVecchia = `calcolatrice-stato:${window.location.pathname}`;
@@ -306,7 +312,13 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         window.localStorage.removeItem(chiaveVecchia);
       }
       if (salvato && typeof salvato === 'object') {
-        if (dataIsoValida(salvato.dataSelezionata)) setDataSelezionata(salvato.dataSelezionata);
+        if (dataIsoValida(salvato.dataSelezionata)) {
+          setDataSelezionata(salvato.dataSelezionata);
+          if (salvato.modalita === 'automatico' || salvato.modalita === 'manuale') {
+            modalitaRef.current = salvato.modalita;
+            setModalita(salvato.modalita);
+          }
+        }
         if (Array.isArray(salvato.temporanei)) setTemporanei(salvato.temporanei.filter((a) => a && a.nome));
         if (salvato.apertiPerGiorno && typeof salvato.apertiPerGiorno === 'object') {
           const puliti = {};
@@ -353,10 +365,10 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     try {
       window.localStorage.setItem(
         `generatore-unico-stato:${chiaveStato}`,
-        JSON.stringify({ dataSelezionata, temporanei, apertiPerGiorno }),
+        JSON.stringify({ dataSelezionata, modalita, temporanei, apertiPerGiorno }),
       );
     } catch { /* spazio locale pieno o non disponibile: i dati restano in pagina */ }
-  }, [statoCaricato, chiaveStato, dataSelezionata, temporanei, apertiPerGiorno]);
+  }, [statoCaricato, chiaveStato, dataSelezionata, modalita, temporanei, apertiPerGiorno]);
 
   const diario = dati.diarioAlimentare || {};
   const alimentiPersonalizzati = dati.alimentiPersonalizzati || [];
@@ -368,6 +380,22 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const risolviAlimento = useMemo(() => risolutoreAlimenti(tuttiAlimenti), [tuttiAlimenti]);
   const giorno = diario[dataSelezionata] || {};
   const pasti = giorno.pasti?.length ? giorno.pasti : pastiVuoti();
+  // Recenti separati per pasto dal diario (ultimo uso in alto,
+  // ultima grammatura per alimento): lista max 8 a barra vuota
+  // e mappa grammature per badge/inserimento da ricerca normale.
+  const nomiPasti = pasti.map((pasto) => pasto.nome).join('|');
+  const recentiPerPasto = useMemo(() => {
+    const perPasto = {};
+    nomiPasti.split('|').forEach((nomePasto) => {
+      if (!nomePasto || perPasto[nomePasto]) return;
+      const recenti = alimentiRecentiPasto(diario, nomePasto);
+      perPasto[nomePasto] = {
+        recenti,
+        grammi: new Map(recenti.map((recente) => [chiaveNomeAlimento(recente.nome), recente.grammi])),
+      };
+    });
+    return perPasto;
+  }, [diario, nomiPasti]);
   // Snapshot obiettivo storico della giornata; se manca o appartiene
   // a un altro periodo, righe della programmazione attiva nella data
   // selezionata. Senza elenco schede (fallback) si usano le righe
@@ -412,13 +440,29 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     risolviAlimento,
   );
 
-  // Giornata corrente unica per SALVA IN GIORNATE e SALVA IN DATA: stesso schema del Generatore, nessuna costruzione doppia.
+  // Giornata corrente per la freccia download SALVA: stesso schema del Generatore, nessuna costruzione doppia.
   const giornataCorrente = () => normalizzaGiornataSalvata({
     titolo: nomeRigaGiorno,
     riga: nomeRigaGiorno,
     target,
     pasti: pasti.map((pasto) => ({ pasto: pasto.nome, alimenti: pasto.alimenti || [] })),
   }, risolviAlimento);
+  // SALVA grigio e disattivato con giornata vuota (zero alimenti
+  // in tutti i pasti): torna bordeaux appena c'e' un alimento.
+  const giornataVuota = !pasti.some((pasto) => (pasto.alimenti || []).length);
+  // Duplicato identico gia in GIORNATE SALVATE: pop-up centrale
+  // Annulla / Salva copia, niente salvataggio silenzioso scartato
+  // dalla deduplica. Salva copia aggiunge copiaId unico e bypassa
+  // la deduplica; un grammo diverso non e duplicato e salva subito.
+  const salvaInGiornate = () => {
+    if (giornataVuota || !onSalvaGiornata) return;
+    const giornata = giornataCorrente();
+    if (giornataGiaSalvata(dati.giornateAlimentari || [], giornata, risolviAlimento)) {
+      setGiornataDuplicata(giornata);
+      return;
+    }
+    onSalvaGiornata(giornata);
+  };
 
   useEffect(() => {
     // Le tendine non si resettano cambiando giornata: ogni giornata
@@ -634,20 +678,24 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     programmaGenerazione();
   };
 
-  // Inserimento unico (suggerimento ricerca, elenco completo
-  // lente, web, barcode): entra a 100 g (dose etichetta per gli
-  // integratori DOSE_FIX) e in AUTOMATICO ricalcola tutto dopo
-  // 500 ms. Ogni inserimento svuota la ricerca del pasto (lente
-  // di nuovo pallida) e chiude l'elenco completo se era aperto.
-  const aggiungiAlimento = (indicePasto, alimentoDiretto, grammi = 100) => {
+  // Inserimento unico (recenti, suggerimento ricerca, elenco
+  // completo lente, web, barcode): entra con l'ultima
+  // grammatura usata in quel pasto (100 g se mai usato, dose
+  // etichetta invariata per gli integratori DOSE_FIX) e in
+  // AUTOMATICO parte da quella grammatura e ricalcola tutto
+  // dopo 500 ms, senza FIX automatico (FIX solo dose etichetta
+  // o swipe). Ogni inserimento svuota la ricerca del pasto
+  // (lente di nuovo pallida) e chiude l'elenco completo.
+  const aggiungiAlimento = (indicePasto, alimentoDiretto) => {
     const alimento = alimentoDiretto
       || tuttiAlimenti.find((a) => a.nome.toLowerCase() === (ricerca[indicePasto] || '').trim().toLowerCase());
     if (!alimento) return;
     const doseFix = alimento.classeDose === 'DOSE_FIX' && Number(alimento.doseGrammi) > 0;
-    const grammiFinali = doseFix && grammi === 100 ? Number(alimento.doseGrammi) : grammi;
+    const grammiRecenti = recentiPerPasto[pasti[indicePasto]?.nome]?.grammi.get(chiaveNomeAlimento(alimento.nome));
+    const grammiFinali = grammiInserimentoAlimento(alimento, grammiRecenti);
     const voce = doseFix
       ? { ...alimento, grammi: grammiFinali, fissato: true, grammiFissati: Number(grammiFinali) }
-      : { ...alimento, grammi };
+      : { ...alimento, grammi: grammiFinali, fissato: false, grammiFissati: null };
     const nuoviPasti = pasti.map((pasto, i) => i === indicePasto
       ? { ...pasto, alimenti: [...(pasto.alimenti || []), voce] }
       : pasto);
@@ -657,20 +705,19 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     setRicercaCompletaAperta((aperto) => (aperto === indicePasto ? null : aperto));
   };
 
-  const scegliRisultatoRicerca = (indicePasto, nome) => {
-    if (!nome) return;
-    const alimento = tuttiAlimenti.find((a) => a.nome.toLowerCase() === nome.toLowerCase());
+  const scegliAlimento = (indicePasto, alimento) => {
     if (!alimento) return;
     if (modalitaRef.current !== 'manuale') {
       aggiungiAlimento(indicePasto, alimento);
       return;
     }
-    // MANUALE: inserimento diretto a 100 g e focus sincrono nel
-    // gesto di tocco sul riquadro grammi della riga inserita (o
-    // del duplicato unito), con valore selezionato e tastiera
+    // MANUALE: inserimento diretto con l'ultima grammatura del
+    // pasto (100 g se mai usato) e focus sincrono nel gesto di
+    // tocco sul riquadro grammi della riga inserita (o del
+    // duplicato unito), con valore selezionato e tastiera
     // numerica pronta. Digitando, aggiornaGrammi aggiorna subito
-    // pasti e TOTALE GIORNATA live. Stessa regola da suggerimento
-    // normale e da elenco completo lente.
+    // pasti e TOTALE GIORNATA live. Stessa regola da recenti,
+    // suggerimento normale e elenco completo lente.
     const idAlimento = idStabileAlimento(alimento);
     flushSync(() => aggiungiAlimento(indicePasto, alimento));
     const selezionaCampoInserito = () => {
@@ -684,6 +731,11 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       return true;
     };
     selezionaCampoInserito();
+  };
+
+  const scegliRisultatoRicerca = (indicePasto, nome) => {
+    if (!nome) return;
+    scegliAlimento(indicePasto, tuttiAlimenti.find((a) => a.nome.toLowerCase() === nome.toLowerCase()));
   };
 
   const eliminaAlimento = (data, nomePasto, idAlimento) => {
@@ -756,21 +808,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   };
 
   const eliminaTuttiAlimentiCreati = () => setConfermaEliminaCreati(true);
-
-  // MOD su una giornata salvata: la carica in modifica nel
-  // Generatore unico (MANUALE, grammature salvate intatte), sovrascrivendo la giornata selezionata nel
-  // diario. Snapshot esatti della giornata salvata (mai sostituiti
-  // dai valori correnti del database), extra conservati col loro
-  // nome.
-  const apriInModifica = (giornata) => {
-    const nuoviPasti = convertiPastiDiario(giornata, risolviAlimento)
-      .map((pasto) => ({ nome: pasto.nome, alimenti: pasto.alimenti.map((a) => arricchisciAlimento(a)) }));
-    // Riga macro collegata (non il titolo rinominato).
-    const rigaSalvata = righe.some((r) => r.nome && r.nome === giornata.riga) ? giornata.riga : (riga.nome || '');
-    cambiaModalita('manuale');
-    salvaGiorno(nuoviPasti, rigaSalvata);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
 
   const dataCorrente = dataDaIso(dataSelezionata);
   // Striscia giorni a scalare: bordeaux fisso al centro sopra i quadratini
@@ -921,10 +958,19 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // per le lettere digitate, senza il limite 8 dei suggerimenti
   // normali (firma cercaAlimenti(ricerca, alimenti, limite=8):
   // limite = dimensione database, come Database alimenti).
+  // Badge sola grammatura solo se l'alimento e gia stato usato
+  // in quel pasto (dose etichetta per DOSE_FIX); valori della
+  // riga calcolati su quella grammatura, come in anteprima.
+  const grammiBadgePasto = (nomePasto, alimento) => {
+    const grammiRecenti = recentiPerPasto[nomePasto]?.grammi.get(chiaveNomeAlimento(alimento.nome));
+    return grammiRecenti === undefined ? undefined : grammiInserimentoAlimento(alimento, grammiRecenti);
+  };
+  const valoriConGrammi = (alimento, grammi) => testoValori(calcolaTotaliAlimenti([{ ...alimento, grammi }]));
   const pastoRicercaCompleta = ricercaCompletaAperta !== null ? pasti[ricercaCompletaAperta] : null;
   const testoRicercaCompleta = pastoRicercaCompleta ? (ricerca[ricercaCompletaAperta] || '').trim() : '';
   const risultatiRicercaCompleta = testoRicercaCompleta
     ? cercaAlimenti(testoRicercaCompleta, tuttiAlimenti, tuttiAlimenti.length)
+      .map((risultato) => ({ ...risultato, grammiBadge: grammiBadgePasto(pastoRicercaCompleta.nome, risultato.alimento) }))
     : [];
 
 
@@ -968,7 +1014,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       </div>
 
       <NomeDataProgrammazione dati={dati} />
-      <SezioneAlimentazione titolo="GENERATORE MACRO">
+      {/* Variante A: campi liberi, niente riquadro né titoli. */}
+      <div>
           <div role="group" aria-label="Modalità Generatore" style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
             {[['manuale', 'MANUALE'], ['automatico', 'AUTOMATICO']].map(([valore, etichetta]) => (
               <button
@@ -996,7 +1043,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
           {avvisoTarget && (
             <div role="alert" style={{ border: `1px solid ${BORDEAUX}`, background: GRIGIO_FONDO, color: BORDEAUX, borderRadius: 8, padding: '8px 10px', fontSize: 12, fontWeight: 700, marginBottom: 10 }}>{avvisoTarget}</div>
           )}
-          <div style={{ fontWeight: 700, fontSize: 13, margin: '0 0 6px' }}>MACRO DA SEGUIRE</div>
           {righe.length ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
               {righe.map((r, i) => (
@@ -1086,7 +1132,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
             })}
           </div>
 
-      </SezioneAlimentazione>
+        <div aria-hidden="true" className="separatore-generatore" />
+      </div>
 
       {pasti.map((pasto, indicePasto) => {
         const aperto = !!aperti[indicePasto];
@@ -1095,6 +1142,12 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         const suggerimenti = testoRicerca
           ? cercaAlimenti(testoRicerca, tuttiAlimenti, 8)
           : [];
+        // Recenti del pasto a barra vuota: max 8, esclusi quelli
+        // gia presenti in questo pasto.
+        const presenti = new Set((pasto.alimenti || []).map((a) => chiaveNomeAlimento(a.nome)));
+        const recentiVisibili = testoRicerca ? [] : (recentiPerPasto[pasto.nome]?.recenti || [])
+          .filter((recente) => !presenti.has(chiaveNomeAlimento(recente.nome)))
+          .slice(0, MAX_RECENTI_PASTO);
         return (
           <div key={`${pasto.nome}-${indicePasto}`} data-indice-pasto={indicePasto} className="pasto-generatore tendina-pillola-riquadro">
             <IntestazionePasto
@@ -1191,17 +1244,47 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                 </div>
 
                 <CodiceABarre aperto={!!codiceAperto[indicePasto]} setAperto={(v) => setCodiceAperto({ ...codiceAperto, [indicePasto]: v })} onUsa={(alimento, salva) => usaAlimentoEsterno(indicePasto, alimento, salva)} />
+                {!testoRicerca && recentiVisibili.length > 0 && (
+                  <div style={{ marginTop: 7 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 5 }}>
+                      <strong style={{ color: BORDEAUX, fontSize: 11.5, letterSpacing: 0.3 }}>RECENTI · {pasto.nome}</strong>
+                      <span style={{ color: GRIGIO_SCURO, fontSize: 10.5 }}>ultimo uso ↓</span>
+                    </div>
+                    <div
+                      data-recenti-pasto={pasto.nome}
+                      style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 224, overflowY: 'auto', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch', paddingRight: 2, boxSizing: 'border-box' }}
+                    >
+                      {recentiVisibili.map((recente) => {
+                        const alimento = tuttiAlimenti.find((a) => chiaveNomeAlimento(a.nome) === chiaveNomeAlimento(recente.nome)) || recente.alimento;
+                        const grammiBadge = grammiInserimentoAlimento(alimento, recente.grammi);
+                        return (
+                          <SuggerimentoAlimento
+                            key={recente.nome}
+                            nome={alimento.nome}
+                            valori={valoriConGrammi(alimento, grammiBadge)}
+                            grammiBadge={grammiBadge}
+                            onClick={() => scegliAlimento(indicePasto, alimento)}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
                 {testoRicerca && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 5 }}>
-                    {suggerimenti.map(({ alimento: a, motivo }) => (
-                      <SuggerimentoAlimento
-                        key={a.nome}
-                        nome={a.nome}
-                        motivo={motivo}
-                        valori={testoValoriAlimento(a)}
-                        onClick={() => scegliRisultatoRicerca(indicePasto, a.nome)}
-                      />
-                    ))}
+                    {suggerimenti.map(({ alimento: a, motivo }) => {
+                      const grammiBadge = grammiBadgePasto(pasto.nome, a);
+                      return (
+                        <SuggerimentoAlimento
+                          key={a.nome}
+                          nome={a.nome}
+                          motivo={motivo}
+                          valori={grammiBadge === undefined ? testoValoriAlimento(a) : valoriConGrammi(a, grammiBadge)}
+                          grammiBadge={grammiBadge}
+                          onClick={() => scegliRisultatoRicerca(indicePasto, a.nome)}
+                        />
+                      );
+                    })}
                     <CercaSulWeb ricerca={testoRicerca} onUsa={(alimento, salva) => usaAlimentoEsterno(indicePasto, alimento, salva)} />
                   </div>
                 )}
@@ -1228,7 +1311,11 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         />
       )}
 
-      <div style={{ display: 'flex', gap: 8 }}>
+      {/* Riga intatta a 30px: Aggiungi/Crea si restringono e a
+          destra la freccia download SALVA (icona 17, SALVA 8)
+          sta nei 30px visivi; area tocco 44x44 con margini
+          verticali negativi, senza inspessire la riga. */}
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', height: 30 }}>
         <TastoAggiungi variante="grigio" onClick={aggiungiPasto} style={{ flex: 1, minWidth: 0 }}>
           + Aggiungi pasto
         </TastoAggiungi>
@@ -1240,33 +1327,42 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         >
           + Crea alimento
         </TastoAggiungi>
-      </div>
-
-      <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-        {onSalvaGiornata && <BtnAzione data-bounce="1" onClick={() => onSalvaGiornata(giornataCorrente())} style={{ flex: 1, minWidth: 0 }}>SALVA IN GIORNATE</BtnAzione>}
-        {onSalvaDiario && <BtnAzione variante="secondario" data-bounce="1" style={{ flex: 1, minWidth: 0 }} onClick={() => setDiarioCorrenteAperto(true)}>SALVA IN DATA</BtnAzione>}
+        {onSalvaGiornata && (
+          <TastoFrecciaGiornata
+            direzione="download"
+            etichetta="SALVA"
+            dimensioneIcona={17}
+            dimensioneTesto={8}
+            disabilitato={giornataVuota}
+            data-bounce="1"
+            aria-label="Salva in giornate"
+            onClick={salvaInGiornate}
+            style={{ flex: '0 0 44px', width: 44, height: 44, marginTop: -7, marginBottom: -7 }}
+          />
+        )}
       </div>
       <GiornateSalvate
         giornate={dati.giornateAlimentari || []}
         risolviAlimento={risolviAlimento}
-        onModifica={apriInModifica}
         onElimina={onEliminaGiornata}
         onRinomina={onRinominaGiornata}
-        onSalvaDiario={onSalvaDiario}
+        onSalvaDiario={onSalvaDiario ? (giornata, data) => {
+          // CARICA sulla stessa data del diario aperto: resta
+          // MANUALE, grammature/FIX intatti, nessuna rigenerazione.
+          if (data === dataSelezionata) impostaManuale();
+          onSalvaDiario(giornata, data);
+        } : undefined}
         dataIniziale={dataSelezionata}
         style={{ marginTop: 8 }}
       />
-      {diarioCorrenteAperto && (
-        <PopupSalvaDiario
-          giornata={giornataCorrente()}
-          dataIniziale={dataSelezionata}
-          onChiudi={() => setDiarioCorrenteAperto(false)}
-          onSalvaDiario={(giornata, data) => {
-            // Stessa data del diario aperto: resta MANUALE,
-            // grammature/FIX intatti, nessuna rigenerazione.
-            if (data === dataSelezionata) impostaManuale();
-            onSalvaDiario(giornata, data);
-          }}
+
+      {giornataDuplicata && (
+        <ConfermaCentrale
+          titolo="Giornata già salvata"
+          sottotitolo="Questa giornata è già in GIORNATE SALVATE. Vuoi salvarne un’altra copia?"
+          testoConferma="Salva copia"
+          onAnnulla={() => setGiornataDuplicata(null)}
+          onConferma={() => { const giornata = giornataDuplicata; setGiornataDuplicata(null); onSalvaGiornata(copiaGiornataSalvata(giornata)); }}
         />
       )}
 

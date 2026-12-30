@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  convertiPastiDiario,
+  copiaGiornataSalvata,
   formattaGrammiEsatti,
+  giornataGiaSalvata,
   giornataPerDiario,
   giornataRinominata,
   idStabileAlimento,
   nomePastoMostrato,
   normalizzaGiornataSalvata,
+  normalizzaGiornateSalvate,
   normalizzaPastiDiario,
   unisciAlimentiDuplicati,
 } from '../lib/giornate-salvate.js';
@@ -49,7 +51,7 @@ assert.equal(giornata.titolo, 'ON');
 assert.equal(giornata.riga, 'ON');
 
 // Rinomina: cambia solo il titolo, la giornata resta collegata
-// alla riga macro per MOD Generatore unico e diario.
+// alla riga macro per CARICA Generatore unico e diario.
 const rinominata = normalizzaGiornataSalvata(
   giornataRinominata(giornata, '  Petto e riso  '),
   risolvi,
@@ -151,7 +153,7 @@ assert.equal(senzaUnione[0].alimenti.length, 2);
 
 // Più SPUNTINO EXTRA stessa giornata: occorrenze separate nel
 // diario (anche vuote), nella giornata salvata, nel ritorno al
-// diario storico e in MOD Calcolatrice; alimenti e totali propri,
+// diario storico e in CARICA; alimenti e totali propri,
 // eliminazione di uno senza toccare gli altri.
 const pastiMultiExtra = normalizzaPastiDiario([
   { nome: 'COLAZIONE', alimenti: [{ ...avena, grammi: 50 }] },
@@ -190,7 +192,7 @@ assert.deepEqual(
   diarioMultiExtra.pasti.map((p) => p.nome),
   ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO', 'SPUNTINO EXTRA +', 'SPUNTINO EXTRA ++'],
 );
-assert.equal(convertiPastiDiario(giornataMultiExtra, risolvi)
+assert.equal(giornataPerDiario(giornataMultiExtra, risolvi).pasti
   .filter((p) => p.nome.startsWith('SPUNTINO EXTRA')).length, 2);
 // Report giornata: tutti gli extra entrano nel totale.
 const reportMultiExtra = calcolaReport(
@@ -198,11 +200,11 @@ const reportMultiExtra = calcolaReport(
   (nome) => [avena, pollo].find((a) => a.nome === nome),
 );
 assert.equal(Math.round(reportMultiExtra.kcal), Math.round(367 * 0.9 + 106));
-// MOD Generatore unico: snapshot salvato vince sul database corrente.
-const perCalcolatrice = convertiPastiDiario({
+// CARICA Generatore unico: snapshot salvato vince sul database corrente.
+const perCalcolatrice = giornataPerDiario({
   riga: 'ON',
   pasti: [{ pasto: 'COLAZIONE', alimenti: [{ ...avena, kcal: 111, grammi: 50 }] }],
-}, risolvi);
+}, risolvi).pasti;
 assert.equal(perCalcolatrice[0].alimenti[0].kcal, 111);
 
 // Helper alimenti condivisi: database unito senza doppioni,
@@ -229,10 +231,46 @@ assert.ok(calcolatrice.includes('setRicerca(riallinea(ricerca));'));
 assert.ok(!calcolatrice.includes('setGrammi'), 'nessun campo grammi ricerca da riallineare');
 const giornateSalvate = readFileSync(new URL('../components/GiornateSalvate.js', import.meta.url), 'utf8');
 assert.ok(giornateSalvate.includes('key={`${pasto.pasto}-${indicePasto}`}'), 'chiavi React distinte per extra omonimi');
-// Tasto salva su data: floppy e scritto salva sotto al posto del
-// calendario DATA eliminato, unico tocco; vecchia voce OGGI eliminata.
-assert.ok(giornateSalvate.includes('function TastoSalvaData({ onClick })'), 'tasto unico salva su data');
-assert.ok(!giornateSalvate.includes('>DATA</text>') && giornateSalvate.includes('>salva</span>'), 'calendario DATA eliminato, salva sotto il floppy');
+// Tasto CARICA su data: freccia upload e CARICA sotto al posto
+// del floppy salva, unico tocco; vecchia voce OGGI eliminata.
+assert.ok(giornateSalvate.includes('function TastoUploadCarica({ onClick })'), 'tasto unico upload CARICA');
+assert.ok(giornateSalvate.includes('direzione="upload"') && giornateSalvate.includes('etichetta="CARICA"') && giornateSalvate.includes('dimensioneIcona={20}') && giornateSalvate.includes('dimensioneTesto={8.5}'), 'upload CARICA stesse misure, testo stampatello');
+assert.ok(!giornateSalvate.includes('>DATA</text>') && !giornateSalvate.includes('>salva</span>') && !giornateSalvate.includes('TastoSalvaData'), 'floppy salva eliminato');
 assert.ok(!giornateSalvate.includes("'OGGI'") && !giornateSalvate.includes('IconaDiario'), 'vecchia voce OGGI eliminata');
+// MOD eliminato: CARICA a destra al suo posto prima della X,
+// matita subito dopo il titolo, riga centrata senza marginTop.
+assert.ok(!giornateSalvate.includes('<TastoMod') && !giornateSalvate.includes('onModifica') && !giornateSalvate.includes('daModificare'), 'MOD eliminato dalle giornate salvate');
+assert.ok(giornateSalvate.indexOf('<TastoMatita') < giornateSalvate.indexOf('<TastoUploadCarica') && giornateSalvate.indexOf('<TastoUploadCarica') < giornateSalvate.indexOf('<TastoX'), 'ordine riga: matita, CARICA, X');
+assert.ok(giornateSalvate.includes("alignItems: 'center', lineHeight: 1"), 'riga titolo centrata verticalmente');
+
+// Duplicato identico: riconosciuto; un grammo diverso no.
+// Salva copia: copiaId unico, sopravvive alla deduplica elenco,
+// resta duplicato per il controllo successivo (copia di copia).
+assert.equal(giornataGiaSalvata([giornata], giornata, risolvi), true, 'duplicato identico riconosciuto');
+const unGrammoDiverso = normalizzaGiornataSalvata({
+  ...giornata,
+  pasti: giornata.pasti.map((p, i) => (i === 0
+    ? { ...p, alimenti: p.alimenti.map((a, j) => (j === 0 ? { ...a, grammi: a.grammi + 1 } : a)) }
+    : p)),
+}, risolvi);
+assert.equal(giornataGiaSalvata([giornata], unGrammoDiverso, risolvi), false, 'un grammo diverso non e duplicato');
+const copia1 = copiaGiornataSalvata(giornata);
+const copia2 = copiaGiornataSalvata(giornata);
+assert.ok(copia1.copiaId && copia2.copiaId && copia1.copiaId !== copia2.copiaId, 'copiaId unico a ogni copia');
+assert.equal(normalizzaGiornateSalvate([giornata, copia1, copia2], risolvi).length, 3, 'copie volute bypassano la deduplica');
+assert.equal(normalizzaGiornateSalvate([giornata, giornata], risolvi).length, 1, 'identiche senza copiaId deduplicate come prima');
+assert.equal(giornataGiaSalvata([copia1], giornata, risolvi), true, 'copia resta stessa giornata per il controllo');
+assert.equal(normalizzaGiornataSalvata(giornataRinominata(copia1, 'Copia ON'), risolvi).copiaId, copia1.copiaId, 'rinomina conserva copiaId');
+
+// SALVA grigio disattivato vuoto + pop-up duplicato nel Generatore.
+assert.ok(calcolatrice.includes('const giornataVuota = !pasti.some((pasto) => (pasto.alimenti || []).length)'), 'giornata vuota zero alimenti');
+assert.ok(calcolatrice.includes('disabilitato={giornataVuota}') && calcolatrice.includes('onClick={salvaInGiornate}'), 'SALVA disabilitato se vuoto');
+assert.ok(calcolatrice.includes('titolo="Giornata già salvata"') && calcolatrice.includes('testoConferma="Salva copia"'), 'pop-up duplicato Annulla/Salva copia');
+assert.ok(calcolatrice.includes('onSalvaGiornata(copiaGiornataSalvata(giornata))'), 'Salva copia bypass dedup');
+const ui = readFileSync(new URL('../components/alimentazione-ui.js', import.meta.url), 'utf8');
+assert.ok(ui.includes('disabilitato = false') && ui.includes('disabled={disabilitato}') && ui.includes('disabilitato ? GRIGIO_MEDIO : BORDEAUX'), 'freccia disabilitata grigia di sistema');
+// Titolo zona tetto fisso, overflow reale, matita/CARICA fissi.
+assert.ok(giornateSalvate.includes("maxWidth: 'calc(100% - 92px)'"), 'zona titolo tetto fisso');
+assert.ok(!giornateSalvate.includes('nome.length > 25'), 'niente soglia 25 caratteri, solo overflow reale');
 
 console.log('test-giornate-salvate: OK');

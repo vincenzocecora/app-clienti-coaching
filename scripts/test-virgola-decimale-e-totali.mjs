@@ -95,8 +95,8 @@ assert.equal(selezione.includes("border: '2px solid #4d0000', borderRadius: 10")
 
 // Tabelle pasti Calcolatrice: intestazione colore Generatore, bordi grigi,
 // tasti trasparenti contorno/testo grigi, KCPG grassetto bordeaux.
-// A11: sezione Calcolatrice bordeaux 2px; pasti contorno grigio 2px.
-assert.ok(calcolatrice.includes('<SezioneAlimentazione titolo="GENERATORE MACRO">'));
+// Generatore variante A senza riquadro; pasti contorno grigio 2px.
+assert.ok(!calcolatrice.includes('titolo="GENERATORE MACRO"') && calcolatrice.includes('<SezioneAlimentazione titolo="CREA ALIMENTO">'), 'Generatore senza riquadro/titolo, Crea invariato');
 assert.ok(alimentazioneUi.includes("border: `2px solid ${BORDEAUX}`,\n  borderRadius: 8,"), 'riquadro sezione bordeaux 2px');
 assert.ok(calcolatrice.includes('<IntestazionePasto'), 'intestazione pasto unica Calcolatrice');
 // Punto 11: +Aggiungi pasto/+Crea alimento grigi, h30, non h44.
@@ -106,16 +106,15 @@ assert.ok(!alimentazioneUi.includes('stileBtnAggiungi'), 'vecchio token aggiungi
 assert.ok(alimentazioneUi.includes("const lettera = { color: BORDEAUX, fontWeight: 800 }"), 'lettere KCPG bordeaux 800 uniche');
 assert.equal(calcolatrice.split('<ValoriKCPG valori={totalePasto} />').length - 1, 2);
 
-// Calcolatrice: al posto del vecchio REPORT GENERALE in basso c'è
-// SALVA DIARIO SU DATA identico al Generatore (stesso tasto e stesso
-// PopupSalvaDiario unico); REPORT solo, basso e adattato al contenuto,
-// nel TOTALE GIORNATA tra titolo e Na/K, stessa funzione report.
-assert.ok(calcolatrice.includes('>SALVA IN DATA</BtnAzione>'));
+// Generatore: SALVA IN DATA eliminato; resta download SALVA
+// nella riga Aggiungi/Crea. REPORT solo, basso e adattato al
+// contenuto, nel TOTALE GIORNATA tra titolo e Na/K.
+assert.ok(!calcolatrice.includes('SALVA IN DATA'));
 assert.ok(!calcolatrice.includes('SALVA DIARIO'));
 assert.equal(calcolatrice.includes('>REPORT GENERALE</button>'), false);
-assert.ok(calcolatrice.includes("import GiornateSalvate, { PopupSalvaDiario } from './GiornateSalvate';"));
-assert.ok(calcolatrice.includes('<PopupSalvaDiario\n          giornata={giornataCorrente()}'));
-assert.equal(calcolatrice.split('giornataCorrente()').length - 1, 2, 'giornata corrente unica: giornate salvate e diario su data');
+assert.ok(calcolatrice.includes("import GiornateSalvate from './GiornateSalvate';"));
+assert.ok(!calcolatrice.includes('PopupSalvaDiario'));
+assert.equal(calcolatrice.split('giornataCorrente()').length - 1, 1, 'giornata corrente solo per download SALVA');
 const titoloTotale = calcolatrice.indexOf('>TOTALE GIORNATA</strong>');
 const tastoReport = calcolatrice.indexOf('>REPORT</button>');
 const sodioPotassio = calcolatrice.indexOf('<strong>Na</strong>');

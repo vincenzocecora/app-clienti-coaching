@@ -108,12 +108,25 @@ assert.ok(calcolatrice.includes("background: 'linear-gradient(90deg,#D8D8D8 0%,#
 assert.ok(calcolatrice.includes('-1px 0 0 #888') && calcolatrice.includes('+{Math.round(eccesso)}'), 'oltre limite numero scontornato #888 e pillola eccesso');
 assert.ok(!calcolatrice.includes('function BarraTarget'), 'vecchia barra target orizzontale eliminata');
 
-// A20: token ×/MOD/matita. Punto 20: la × vive nel componente
+// A20: token ×/matita. Punto 20: la × vive nel componente
 // unico TastoX (riga 15, chiusura calendario 20 dichiarata).
+// TastoMod resta solo per gli alimenti creati nel Database:
+// nelle Giornate salvate MOD e eliminato, CARICA sta a destra
+// al suo posto prima della X.
 const tastoX = readFileSync(new URL('../components/TastoX.js', import.meta.url), 'utf8');
 assert.ok(tastoX.includes('riga: 15') && tastoX.includes('chiusura: 20'), 'A20/Punto 20 × riga 15 chiusura 20');
-assert.ok(ui.includes('export function TastoMod') && ui.includes('export function TastoMatita'), 'A20 MOD/matita unici');
-assert.ok(giornate.includes('<TastoMatita') && giornate.includes('<TastoMod') && giornate.includes('<TastoX'), 'A20 token Giornate');
+assert.ok(ui.includes('export function TastoMod') && ui.includes('export function TastoMatita'), 'A20 MOD Database/matita unici');
+assert.ok(giornate.includes('<TastoMatita') && !giornate.includes('<TastoMod') && giornate.includes('<TastoX'), 'Giornate: niente MOD, matita e X');
+assert.ok(giornate.indexOf('<TastoMatita') < giornate.indexOf('<TastoUploadCarica') && giornate.indexOf('<TastoUploadCarica') < giornate.indexOf('<TastoX'), 'riga titolo: matita, CARICA a destra, X');
+assert.ok(giornate.includes("style={{ marginLeft: 'auto', width: 34 }}"), 'CARICA spinto a destra al posto di MOD');
+// Matita 20px grigia #555, box 1em centrato: in linea al
+// centro della riga, mai spostata verso il basso.
+const matita = ui.slice(ui.indexOf('export function TastoMatita'));
+assert.ok(matita.includes('color: GRIGIO_SCURO') && ui.includes("export const GRIGIO_SCURO = '#555'"), 'matita grigia #555');
+assert.ok(matita.includes('fontSize: 20') && matita.includes("width: '1em'") && matita.includes("height: '1em'"), 'matita 20px box 1em');
+assert.ok(matita.includes("display: 'inline-flex'") && matita.includes("alignItems: 'center'") && matita.includes("justifyContent: 'center'"), 'matita glifo centrato nel box');
+const rigaTitolo = giornate.slice(giornate.indexOf('Riga titolo:'), giornate.indexOf('lineHeight: 1.15'));
+assert.ok(rigaTitolo.includes("alignItems: 'center', lineHeight: 1") && !/marginTop: \d/.test(rigaTitolo), 'riga titolo centrata, nessun marginTop che sposta in basso');
 
 // A21: OverlayPagina unico argento anche Crea, aria-expanded trigger.
 assert.ok(ui.includes('export function OverlayPagina'), 'A21 overlay unico');
