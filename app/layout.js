@@ -12,7 +12,7 @@ export const metadata = {
   description: 'Programmazioni, check e schede dei clienti di Vincenzo Cecora.',
   manifest: '/manifest.webmanifest',
   icons: { icon: [{ url: '/favicon.ico', sizes: 'any' }, { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' }, { url: '/favicon-16.png', sizes: '16x16', type: 'image/png' }, { url: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { url: '/icon-512.png', sizes: '512x512', type: 'image/png' }], apple: '/apple-touch-icon.png', shortcut: '/favicon.ico' },
-  appleWebApp: { capable: true, title: 'VINCENZO CECORA APP COACHING', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'VINCENZO CECORA APP COACHING', statusBarStyle: 'default' },
   // Niente rilevamento automatico iOS: data/ora in chat (promemoria
   // check) restano testo bordeaux, mai link blu. I link espliciti
   // dei contatti non sono toccati.

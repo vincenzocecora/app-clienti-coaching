@@ -683,15 +683,19 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
 /* Fondo pagina unico: gradiente chiaro fisso su html/body e strato
    ::before. Barra di stato del telefono bordeaux solida come
    prima (#4d0000, nessuna sfumatura) con orario/icone bianchi
-   (statusBarStyle black-translucent, theme-color e manifest
-   bordeaux): la striscia superiore è un elemento reale nel
-   layout, tutta larghezza, così le icone bianche restano
-   leggibili anche sulle pagine chiare, in tutta l'app.
-   Altezza max(12px, safe-area), mai zero; sta sotto le schermate
-   a tutto schermo e le barre bordeaux in cima alle sezioni, che hanno il
-   proprio colore pieno. iOS memorizza lo
-   stile icone all'aggiunta alla Home: dopo questa modifica
-   l'icona va eliminata e riaggiunta, ricontrollando le notifiche. */
+   (statusBarStyle default, theme-color e manifest bordeaux):
+   la striscia superiore è un elemento reale nel layout, tutta
+   larghezza, così le icone restano leggibili anche sulle pagine
+   chiare, in tutta l'app. Altezza max(12px, safe-area).
+   In standalone sulle schermate bordeaux a tutto schermo
+   (login/HOME/INFO/caricamento) la striscia sale sopra di loro:
+   con le nuove icone (default, safe-area 0) è una banda opaca
+   bordeaux di 12px che impedisce la sfumatura/blur iOS sul
+   logo; con le vecchie icone (safe-area piena) vale 0 e il
+   comportamento resta quello attuale finché l'icona non viene
+   eliminata e riaggiunta. iOS memorizza lo stile barra di
+   stato all'aggiunta alla Home: dopo questa modifica l'icona
+   va eliminata e riaggiunta, ricontrollando le notifiche. */
 html{background-color:#fff!important;background-image: var(--gradiente-argento)!important;background-attachment:fixed!important}
 body{background-color:#fff!important;background-image: var(--gradiente-argento)!important;background-attachment:fixed!important;min-height:100dvh}
 /* Solo rotella indietro: ogni elemento dichiara pan-y, così il
@@ -719,6 +723,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background-color:#fff;
    non copre né taglia la barra superiore ancorata. Telefono in
    verticale invariato. */
 @media (min-width:601px){.striscia-superiore{height:env(safe-area-inset-top)}}
+@media (display-mode:standalone){body:has(.pagina-login,.home-trasparente,.caricamento-pagina,[data-slide-info="1"]) .striscia-superiore{height:max(0px,calc(12px - env(safe-area-inset-top)));z-index:210}}
 /* Tutte le pagine dell'app: abbassando la pagina scrollando,
    sopra continua il bordeaux colore barra (#4d0000, uguale a
    barra di stato), niente zona bianca sotto la barra di stato.
