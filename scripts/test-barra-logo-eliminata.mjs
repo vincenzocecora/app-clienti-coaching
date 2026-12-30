@@ -26,9 +26,10 @@ assert.equal(css.includes('.menu-scheda'), false, 'niente regola menu-scheda');
 // Contenuto sotto la safe-area anche in caricamento.
 assert.match(css, /main\.container \{ padding-top: calc\(12px \+ env\(safe-area-inset-top\)\); \}/);
 assert.match(css, /main\.container \{ padding-top: calc\(9px \+ env\(safe-area-inset-top\)\); \}/);
-// Barra di stato bordeaux solida come prima (#4d0000, nessuna
-// sfumatura), orario/icone bianchi (statusBarStyle
-// black-translucent, theme-color e manifest bordeaux): striscia
+// Barra di stato bordeaux solida (#4d0000, nessuna sfumatura)
+// con statusBarStyle default (black-translucent faceva stendere
+// a iOS la sfumatura/blur sul logo in standalone), theme-color
+// e manifest bordeaux: striscia
 // superiore reale a colore pieno, icone leggibili anche su
 // pagine chiare, in tutta l'app.
 // Colore bianco pieno sotto il gradiente su html/body/::before.
@@ -65,8 +66,13 @@ for (const f of ['app/cliente/scheda/[id]/page.js', 'app/cliente/page.js', 'comp
   assert.equal(codice.includes("position: 'sticky'"), false, `${f}: ancora solo dalla regola unica CSS`);
 }
 assert.match(layout, /themeColor: '#4d0000'/);
-assert.match(layout, /statusBarStyle: 'black-translucent'/);
-assert.equal(layout.includes("statusBarStyle: 'default'"), false, 'vecchie icone nere eliminate');
+assert.match(layout, /statusBarStyle: 'default'/);
+assert.equal(layout.includes('black-translucent'), false, 'vecchio stile traslucido eliminato');
+// Standalone schermate bordeaux a tutto schermo: banda opaca
+// 12px con safe-area 0 (nuove icone), 0 con safe-area piena
+// (vecchie icone, comportamento attuale finché non riaggiunte),
+// sopra login/HOME/INFO/caricamento.
+assert.ok(css.includes('@media (display-mode:standalone){body:has(.pagina-login,.home-trasparente,.caricamento-pagina,[data-slide-info="1"]) .striscia-superiore{height:max(0px,calc(12px - env(safe-area-inset-top)));z-index:210}}'), 'striscia standalone sopra schermate bordeaux');
 assert.match(leggi('public/manifest.webmanifest'), /"theme_color": "#4d0000"/);
 assert.match(leggi('public/manifest.webmanifest'), /"background_color": "#4d0000"/);
 // Barre ancorate alla barra di stato ovunque, calendario e

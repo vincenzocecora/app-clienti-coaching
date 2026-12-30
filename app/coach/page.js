@@ -49,6 +49,7 @@ import {
 } from '../../lib/pannello-coach-riepilogo';
 import { GRADIENTE_BORDEAUX } from '../../lib/gradiente-bordeaux';
 import { BadgeConteggio, PallinoStato } from '../../components/Badge';
+import { vociFeedbackMacro, macroNonVisti, unisciMacroVisti } from '../../lib/macro-feedback-visti';
 import { ORDINAMENTI_CLIENTI, ordinaClienti } from '../../lib/ordinamento-clienti';
 import { percorsoHomeClienteCoach } from '../../lib/home-cliente-coach';
 import {
@@ -192,8 +193,8 @@ export default function Coach() {
     try { const oSalvato=window.localStorage.getItem('ordinamento-clienti'); if(ORDINAMENTI_CLIENTI.some((o) => o.valore === oSalvato)) setOrdinamento(oSalvato); } catch (e) {}
     try { setNovitaViste(JSON.parse(window.localStorage.getItem('novita-clienti-viste') || '{}')); } catch (e) {}
     try { setMacroVisti(JSON.parse(window.localStorage.getItem('macro-feedback-visti') || '{}')); } catch (e) {}
-    setMacroVistiCaricati(true);
     try { setMacroAnteprimaVisti(JSON.parse(window.localStorage.getItem('macro-anteprima-visti') || '{}')); } catch (e) {}
+    setMacroVistiCaricati(true);
   }, []);
   const [confermaEliminaMsg, setConfermaEliminaMsg] = useState(null);
   const [confermaEliminaPesata, setConfermaEliminaPesata] = useState(null);
@@ -427,18 +428,35 @@ export default function Coach() {
     });
   };
 
-  // Feedback macro visti per ID, non per conteggio: eliminazione o
-  // cestino scheda non devono nascondere feedback successivi.
-  // Compatibilità: vecchi valori numerici = primi N in ordine
-  // cronologico scheda/indice; alla prossima apertura diventano ID.
-  const chiaveMacro = (scheda, feedback, idx) => `${scheda.id}:${feedback?.id || idx}`;
-  // Date reali (punto 15): stesso ordinamento unico delle schede
-  // (data programmazione esistente, poi creazione, poi id), qui dal
-  // più vecchio al più recente. Mai confronto stringa sulla data.
-  const macroCronologici = (schedeCliente) => [...ordinaSchedePerDataProgrammazione(schedeCliente)].reverse()
-    .flatMap((sch) => (sch.dati?.feedbackMacro || []).map((f, idx) => ({
-      ...f, scheda: sch, idx, chiave: chiaveMacro(sch, f, idx),
-    })));
+  // Feedback macro visti: chiave stabile e registro monotono in
+  // lib/macro-feedback-visti (mai indice array, mai sostituzione
+  // dell'elenco visti). Date reali (punto 15): stesso ordinamento
+  // unico delle schede, qui dal più vecchio al più recente.
+  const macroCronologici = (schedeCliente) => vociFeedbackMacro(
+    [...ordinaSchedePerDataProgrammazione(schedeCliente)].reverse(),
+  );
+  // Unica marcatura visti macro (badge/top + anteprima): unisce alle
+  // chiavi già presenti in stato E in localStorage riletto al momento
+  // della scrittura, così uno stato non ancora riallineato non
+  // cancella i visti di altri clienti e il contenuto già visualizzato
+  // non ricompare a refresh/rientro. Solo questo percorso: campanella
+  // e altre notifiche non sono toccate.
+  const segnaMacroVisti = (clienteId, vociCronologiche) => {
+    const chiavi = (vociCronologiche || []).map((f) => f.chiave);
+    if (!clienteId || chiavi.length === 0) return;
+    const aggiorna = (chiaveStorage, setStato) => {
+      setStato((attuali) => unisciMacroVisti(attuali, clienteId, chiavi, vociCronologiche));
+      try {
+        const salvati = JSON.parse(window.localStorage.getItem(chiaveStorage) || '{}');
+        window.localStorage.setItem(
+          chiaveStorage,
+          JSON.stringify(unisciMacroVisti(salvati, clienteId, chiavi, vociCronologiche)),
+        );
+      } catch (e) {}
+    };
+    aggiorna('macro-feedback-visti', setMacroVisti);
+    aggiorna('macro-anteprima-visti', setMacroAnteprimaVisti);
+  };
   // Pannello coach, Macro feedback compatto: s{n} attaccato a F,
   // macro neri con K/C/P/G in grassetto. Con più schemi nella scheda
   // mostra la media dei valori e (M) subito a destra.
@@ -465,14 +483,6 @@ export default function Coach() {
     return corrispondenza
       ? { fame: corrispondenza[1], commento: (corrispondenza[2] || '').trim() }
       : { fame: null, commento: String(testo || '').trim() };
-  };
-  const macroNonVisti = (voci, visto) => {
-    if (Array.isArray(visto)) {
-      const visti = new Set(visto);
-      return voci.filter((f) => !visti.has(f.chiave));
-    }
-    const conteggio = Number(visto || 0);
-    return Number.isFinite(conteggio) && conteggio > 0 ? voci.slice(conteggio) : voci;
   };
 
   // Dettaglio completo di un solo cliente: programmazioni intere,
@@ -739,6 +749,25 @@ export default function Coach() {
     }, 60 * 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // Tendina cliente già aperta (ripristino dopo refresh) o feedback
+  // arrivato mentre è aperta: il contenuto è già visualizzato, va
+  // segnato visto anche senza un nuovo click di apertura/chiusura,
+  // altrimenti ricompare come nuovo alla chiusura/navigazione.
+  // Stessa regola dell'apertura manuale (aprire il cliente segna
+  // visti i macro), solo percorso macro.
+  useEffect(() => {
+    if (!macroVistiCaricati || caricamento) return;
+    const aperto = clienteApertoId(sezioniAperte);
+    if (!aperto) return;
+    const voci = macroCronologici(schede.filter((sch) => sch.cliente_id === aperto && !sch.dati?.cestinata));
+    if (macroNonVisti(voci, macroVisti[aperto]).length > 0
+      || macroNonVisti(voci, macroAnteprimaVisti[aperto]).length > 0) {
+      segnaMacroVisti(aperto, voci);
+    }
+    // macroCronologici/segnaMacroVisti ricreate a ogni render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [macroVistiCaricati, caricamento, sezioniAperte, schede, macroVisti, macroAnteprimaVisti]);
 
   // Numerino coach: riallinea l'icona a ogni aggiornamento del
   // pannello (messaggi + pesi + feedback macro + pending).
@@ -1358,7 +1387,6 @@ export default function Coach() {
       }
     }
     const vociMacro = macroCronologici(schede.filter((sch) => sch.cliente_id === cliente.id && !sch.dati?.cestinata));
-    const idsMacro = vociMacro.map((f) => f.chiave);
     // Icona della notifica prima di segnare letti: chat/pesi/note
     // non letti o feedback macro nuovo in anteprima.
     const haNotifica = messaggi.some((msg) => msg.cliente_id === cliente.id && msg.autore === 'cliente' && !msg.letto)
@@ -1366,8 +1394,7 @@ export default function Coach() {
       || macroNonVisti(vociMacro, macroAnteprimaVisti[cliente.id]).length > 0;
     const segnaVisti = () => {
       const viste = { ...novitaViste, [cliente.id]: new Date().toISOString() }; setNovitaViste(viste); try { window.localStorage.setItem('novita-clienti-viste', JSON.stringify(viste)); } catch (e) {}
-      const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: idsMacro }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {}
-      const macroVistiNuovi = { ...macroVisti, [cliente.id]: idsMacro }; setMacroVisti(macroVistiNuovi); try { window.localStorage.setItem('macro-feedback-visti', JSON.stringify(macroVistiNuovi)); } catch (e) {}
+      segnaMacroVisti(cliente.id, vociMacro);
     };
     if (timerSezioneRef.current) clearTimeout(timerSezioneRef.current);
     if (aprendo) {
@@ -1678,7 +1705,7 @@ export default function Coach() {
       ...mieiMessaggi.map((m) => ({ id: `m-${m.id}`, lato: m.autore, testo: m.testo, data: m.created_at })),
     ].sort((a, b) => new Date(a.data) - new Date(b.data));
     const mieiPesi = montato ? mieiCheck.filter((k) => k.peso != null) : [];
-    const mieiMacro = montato ? mieSchede.flatMap((sch) => (sch.dati?.feedbackMacro || []).map((f, idx) => ({ ...f, scheda: sch, idx, chiave: chiaveMacro(sch, f, idx) }))) : [];
+    const mieiMacro = montato ? vociFeedbackMacro(mieSchede) : [];
     const mieiMacroCronologici = macroCronologici(mieSchede);
     const nuoviMacro = montato ? macroNonVisti(mieiMacroCronologici, macroVisti[cliente.id]).length : 0;
     const macroAnteprimaNuovi = macroNonVisti(mieiMacroCronologici, macroAnteprimaVisti[cliente.id]);
@@ -1817,7 +1844,7 @@ export default function Coach() {
               </div>
             ))}
             </Tendina>
-            <button type="button" onClick={() => { const aprendo = !macroAperti[cliente.id]; setMacroAperti({ ...macroAperti, [cliente.id]: aprendo }); if (aprendo) { const visti = { ...macroVisti, [cliente.id]: mieiMacro.map((f) => f.chiave) }; setMacroVisti(visti); try { window.localStorage.setItem('macro-feedback-visti', JSON.stringify(visti)); } catch (e) {} const anteprimaVisti = { ...macroAnteprimaVisti, [cliente.id]: mieiMacro.map((f) => f.chiave) }; setMacroAnteprimaVisti(anteprimaVisti); try { window.localStorage.setItem('macro-anteprima-visti', JSON.stringify(anteprimaVisti)); } catch (e) {} } }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
+            <button type="button" onClick={() => { const aprendo = !macroAperti[cliente.id]; setMacroAperti({ ...macroAperti, [cliente.id]: aprendo }); if (aprendo) segnaMacroVisti(cliente.id, mieiMacroCronologici); }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, margin: '10px 0 4px', color: '#4d0000' }}>
               <span style={{ fontSize: 13, fontWeight: 700 }}>{macroAperti[cliente.id] ? '▾' : '▸'} Macro feedback<BadgeConteggio numero={nuoviMacro} /></span>
             </button>
             <Tendina aperto={!!macroAperti[cliente.id]}>

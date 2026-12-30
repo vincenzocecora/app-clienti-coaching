@@ -63,14 +63,14 @@ assert.ok(coach.includes("await supabase.from('messaggi').update({ letto: true }
 assert.ok(!coach.includes("from('messaggi').update({ letto: true }).eq('cliente_id'"));
 assert.ok(!coach.includes("from('checks').update({ letto: true }).eq('cliente_id'"));
 assert.ok(coach.includes('salvaLettiDispositivo({ messaggi: idsMsg, checks: idsCheck })'));
-assert.ok(coach.includes("window.localStorage.setItem('macro-feedback-visti'"));
-assert.ok(coach.includes("window.localStorage.setItem('macro-anteprima-visti'"));
+assert.ok(coach.includes("aggiorna('macro-feedback-visti', setMacroVisti)"));
+assert.ok(coach.includes("aggiorna('macro-anteprima-visti', setMacroAnteprimaVisti)"));
 assert.ok(coach.includes("window.localStorage.setItem('novita-clienti-viste'"));
 assert.ok(coach.includes('if (!aprendo) segnaVisti();'), 'chiusura aggiorna i visti macro/novità');
 
 // Macro visti per ID (non conteggio) e anteprima cronologica.
-assert.ok(coach.includes('const macroNonVisti ='));
-assert.ok(coach.includes('[cliente.id]: idsMacro'));
+assert.ok(coach.includes('const segnaMacroVisti ='));
+assert.ok(!coach.includes('[cliente.id]: idsMacro'), 'registro visti macro monotono, mai sostituito');
 assert.ok(coach.includes('macroAnteprimaNuovi.map'));
 assert.ok(!coach.includes('mieiMacro.slice(-nuoviMacroAnteprima)'));
 // Carica sovrapposte: solo la più recente aggiorna stato/avvisi.
