@@ -111,6 +111,6 @@ assert.ok(generatore.includes('<CercaSulWeb ricerca={testoRicerca}'), 'ricerca w
 // Lampadina aggiornata: via tasto +/pop-up, lente + barcode sinistra.
 assert.ok(!lampadina.includes('il tasto +'), 'lampadina senza tasto +');
 assert.ok(lampadina.includes('la lente a destra nella barra per vedere tutti i risultati'), 'lampadina: lente tutti i risultati');
-assert.ok(lampadina.includes('A sinistra della barra trovi il codice a barre'), 'lampadina: barcode a sinistra');
+assert.ok(lampadina.includes('timer effimero a sinistra nella barra, accanto al codice a barre'), 'lampadina: timer accanto barcode a sinistra');
 
 console.log('test-generatore-ricerca-lente ok');

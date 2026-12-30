@@ -18,7 +18,7 @@ import {
   unisciDatabaseAlimenti,
 } from '../lib/alimenti';
 import CercaSulWeb from './CercaSulWeb';
-import PopupRisultatiRicerca, { TastoLenteRicerca } from './PopupRisultatiRicerca';
+import PopupRisultatiRicerca, { TastoLenteRicerca, TastoTimerRecenti } from './PopupRisultatiRicerca';
 import TastoAggiungi from './TastoAggiungi';
 import CampoRicerca from './CampoRicerca';
 import StatoVuoto from './StatoVuoto';
@@ -175,6 +175,9 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const barreRicercaRef = useRef({});
   const chiudiRicercaCompleta = useCallback(() => setRicercaCompletaAperta(null), []);
   const [codiceAperto, setCodiceAperto] = useState({});
+  // Recenti nascosti: si aprono solo col timer effimero accanto
+  // al barcode, per pasto; secondo tocco chiude.
+  const [recentiAperti, setRecentiAperti] = useState({});
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [meseCalendario, setMeseCalendario] = useState(oggi);
   const [dataCalendario, setDataCalendario] = useState(oggi);
@@ -470,6 +473,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     // ricerche svuotate ed elenco completo chiuso.
     setRicerca({});
     setRicercaCompletaAperta(null);
+    setRecentiAperti({});
   }, [dataSelezionata]);
 
   const salvaGiorno = (nuoviPasti, rigaNome = riga.nome || '', opzioni) => {
@@ -673,6 +677,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     setAperti(riallinea(aperti, true));
     setRicerca(riallinea(ricerca));
     setCodiceAperto(riallinea(codiceAperto));
+    setRecentiAperti(riallinea(recentiAperti));
     setRicercaCompletaAperta(null);
     salvaGiorno(pasti.filter((_, i) => i !== indice));
     programmaGenerazione();
@@ -1142,12 +1147,15 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         const suggerimenti = testoRicerca
           ? cercaAlimenti(testoRicerca, tuttiAlimenti, 8)
           : [];
-        // Recenti del pasto a barra vuota: max 8, esclusi quelli
-        // gia presenti in questo pasto.
+        // Recenti del pasto nascosti: compaiono solo col timer
+        // effimero accanto al barcode (secondo tocco chiude),
+        // max 8, esclusi quelli gia presenti in questo pasto.
         const presenti = new Set((pasto.alimenti || []).map((a) => chiaveNomeAlimento(a.nome)));
-        const recentiVisibili = testoRicerca ? [] : (recentiPerPasto[pasto.nome]?.recenti || [])
+        const recentiDisponibili = (recentiPerPasto[pasto.nome]?.recenti || [])
           .filter((recente) => !presenti.has(chiaveNomeAlimento(recente.nome)))
           .slice(0, MAX_RECENTI_PASTO);
+        const recentiApertoPasto = !!recentiAperti[indicePasto] && !testoRicerca;
+        const recentiVisibili = recentiApertoPasto ? recentiDisponibili : [];
         return (
           <div key={`${pasto.nome}-${indicePasto}`} data-indice-pasto={indicePasto} className="pasto-generatore tendina-pillola-riquadro">
             <IntestazionePasto
@@ -1155,6 +1163,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
               aperto={aperto}
               onToggle={() => {
                 if (aperto && ricercaCompletaAperta === indicePasto) setRicercaCompletaAperta(null);
+                if (aperto) setRecentiAperti({ ...recentiAperti, [indicePasto]: false });
                 setAperti({ ...aperti, [indicePasto]: !aperto });
               }}
               totale={!aperto ? <span style={{ color: '#000', fontSize: 10.5, whiteSpace: 'nowrap' }}><ValoriKCPG valori={totalePasto} /></span> : null}
@@ -1199,9 +1208,12 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                 ))}
 
                 {/* Barcode nello slot sinistro ex tasto + (stessa
-                    funzione scanner), lente piccola con + a destra
-                    dentro la barra: pallida a barra vuota, bordeaux
-                    piena digitando, apre tutti i risultati. */}
+                    funzione scanner), timer effimero 13px dentro la
+                    barra a sinistra accanto al barcode (recenti
+                    nascosti, secondo tocco chiude), lente piccola
+                    con + a destra dentro la barra: pallida a barra
+                    vuota, bordeaux piena digitando, apre tutti i
+                    risultati. Barra stessa misura. */}
                 <div style={{ display: 'flex', gap: 5, marginTop: (pasto.alimenti || []).length ? 7 : 0 }}>
                   <IconaCodiceABarre
                     slotSinistro
@@ -1222,14 +1234,22 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                   >
                     <CampoRicerca
                       conIconaDestra
+                      conIconaSinistra
                       placeholder="Cerca alimento…"
                       valore={ricerca[indicePasto] || ''}
                       onCambia={(testo) => {
                         setRicerca({ ...ricerca, [indicePasto]: testo });
+                        if (testo.trim()) setRecentiAperti({ ...recentiAperti, [indicePasto]: false });
                         if (!testo.trim() && ricercaCompletaAperta === indicePasto) setRicercaCompletaAperta(null);
                       }}
                       ariaLabel={`Cerca alimento ${pasto.nome}`}
                     >
+                      <TastoTimerRecenti
+                        attiva={!testoRicerca && recentiDisponibili.length > 0}
+                        aperta={recentiApertoPasto}
+                        nomePasto={pasto.nome}
+                        onClick={() => setRecentiAperti({ ...recentiAperti, [indicePasto]: !recentiAperti[indicePasto] })}
+                      />
                       <TastoLenteRicerca
                         attiva={!!testoRicerca}
                         aperta={ricercaCompletaAperta === indicePasto}
@@ -1244,7 +1264,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                 </div>
 
                 <CodiceABarre aperto={!!codiceAperto[indicePasto]} setAperto={(v) => setCodiceAperto({ ...codiceAperto, [indicePasto]: v })} onUsa={(alimento, salva) => usaAlimentoEsterno(indicePasto, alimento, salva)} />
-                {!testoRicerca && recentiVisibili.length > 0 && (
+                {recentiVisibili.length > 0 && (
                   <div style={{ marginTop: 7 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 5 }}>
                       <strong style={{ color: BORDEAUX, fontSize: 11.5, letterSpacing: 0.3 }}>RECENTI · {pasto.nome}</strong>

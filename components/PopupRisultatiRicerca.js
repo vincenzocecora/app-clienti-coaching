@@ -43,6 +43,42 @@ export function TastoLenteRicerca({ attiva, aperta, nomePasto, onClick }) {
   );
 }
 
+// Timer effimero recenti (Vincenzo 2026-12-30): i recenti del
+// pasto restano nascosti e compaiono solo da questo tasto dentro
+// la barra, a sinistra accanto al barcode; secondo tocco chiude.
+// Logo come timer effimero WhatsApp: 8 punti intorno alle
+// lancette, diametro 13px come il cerchio della lente. Chiuso
+// punti+lancette bordeaux su trasparente; aperto disco bordeaux
+// pieno con punti+lancette bianchi. Senza recenti o digitando
+// la ricerca e pallido e non cliccabile, come la lente vuota.
+export function TastoTimerRecenti({ attiva, aperta, nomePasto, onClick }) {
+  const punti = [[12, 3], [18.4, 5.6], [21, 12], [18.4, 18.4], [12, 21], [5.6, 18.4], [3, 12], [5.6, 5.6]];
+  const colore = aperta ? '#fff' : (attiva ? BORDEAUX : '#b4b4b4');
+  return (
+    <button
+      type="button"
+      disabled={!attiva}
+      aria-label={`${aperta ? 'Chiudi' : 'Mostra'} alimenti recenti ${nomePasto}`}
+      aria-expanded={aperta}
+      onPointerDown={(e) => e.preventDefault()}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+      style={{
+        position: 'absolute', left: 2, top: '50%', transform: 'translateY(-50%)',
+        width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: 'transparent', border: 'none', padding: 0,
+        cursor: attiva ? 'pointer' : 'default', opacity: attiva ? 1 : 0.45,
+      }}
+    >
+      <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+        {aperta && <circle cx="12" cy="12" r="11.5" fill={BORDEAUX} />}
+        {punti.map(([cx, cy]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.9" fill={colore} />)}
+        <path d="M12 7.5V12l3.5 2" fill="none" stroke={colore} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+}
+
 // Elenco completo dei risultati della ricerca del pasto, pop-up
 // sul posto sotto la barra (mai centrale): ancorato alla barra
 // del pasto, scroll interno, sopra la tastiera e sempre sotto

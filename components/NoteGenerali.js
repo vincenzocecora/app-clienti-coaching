@@ -51,10 +51,15 @@ export default function NoteGenerali({ note, settimana, senzaProssimoCheck, onIn
     </div>
   );
   const invia = () => { const t = testo.trim(); if (!onInvia) return; if (!conFame && !t) return; onInvia(conFame ? `Fame ${fame}/10${t ? ` — ${t}` : ''}` : t, settimana); setTesto(''); };
+  // Feedback macro cliente: stessa altezza e stesso font dei
+  // titoli sezione (regola unica .titolo-feedback-macro in
+  // globals.css, condivisa con .sezione > h2). Editor compatto
+  // e Note generali invariati.
+  const feedbackCliente = conFame && !compatta;
   return (
     <>
     <div style={{ marginTop: 14, marginBottom: 16, border: conFame ? '2px solid #4d0000' : 'none', borderRadius: 8, overflow: 'hidden' }}>
-      <button type="button" aria-expanded={aperto} onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: coachInAlto ? 'transparent' : GRADIENTE_BORDEAUX, color: coachInAlto ? '#4d0000' : '#fff', border: coachInAlto ? '2px solid #4d0000' : 'none', borderRadius: (aperto || noteCoach.length > 0) ? '6px 6px 0 0' : 6, minHeight: compatta ? undefined : 37, padding: coachInAlto ? '3px 10px' : '5px 10px', fontSize: compatta && coachInAlto ? 13 : 14, fontWeight: 700, cursor: 'pointer' }}>
+      <button type="button" className={feedbackCliente ? 'titolo-feedback-macro' : undefined} aria-expanded={aperto} onClick={() => setAperto((v) => !v)} style={{ width: '100%', textAlign: 'left', background: coachInAlto ? 'transparent' : feedbackCliente ? undefined : GRADIENTE_BORDEAUX, color: coachInAlto ? '#4d0000' : feedbackCliente ? undefined : '#fff', border: coachInAlto ? '2px solid #4d0000' : 'none', borderRadius: (aperto || noteCoach.length > 0) ? '6px 6px 0 0' : 6, minHeight: compatta || feedbackCliente ? undefined : 37, padding: coachInAlto ? '3px 10px' : feedbackCliente ? undefined : '5px 10px', fontSize: compatta && coachInAlto ? 13 : feedbackCliente ? undefined : 14, fontWeight: 700, cursor: 'pointer' }}>
         {aperto ? '▾' : '▸'} {titolo || 'Note generali'}
       </button>
       {noteCoach.length > 0 && (

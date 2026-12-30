@@ -316,7 +316,9 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    chiusa pillola (21 = meta altezza chiusa), aperta card 8. */
 .card-cliente-coach { --radius-tendina-chiusa: 21px; --radius-tendina-aperta: 8px; }
 .sezione { border: 2px solid var(--bordeaux); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
-.sezione > h2 { margin: 0; background: var(--gradiente-bordeaux); color: #fff; padding: 8px 11px; font-size: 13.5px; }
+/* Titoli sezione e tasto Feedback macro cliente: stessa regola,
+   stessa altezza e stesso font (Kcal/Note/Integrazione/Feedback). */
+.sezione > h2, .titolo-feedback-macro { margin: 0; background: var(--gradiente-bordeaux); color: #fff; padding: 8px 11px; font-size: 13.5px; }
 .sezione .corpo { padding: 8px; }
 .griglia2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .tabella { width: 100%; border-collapse: collapse; }
@@ -329,7 +331,7 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
   main.container { padding-top: calc(9px + env(safe-area-inset-top)); }
   .scheda-titolo { font-size: 14px; }
   .card { padding: 9px; }
-  .sezione > h2 { font-size: 12.5px; padding: 7px 8px; }
+  .sezione > h2, .titolo-feedback-macro { font-size: 12.5px; padding: 7px 8px; }
   .btn { min-height: 44px; padding: 8px 11px; }
   input, textarea { font-size: 13px; min-height: 31px; padding: 3px 8px; }
   .pagina-login input, .pagina-login textarea { font-size: 16px; min-height: 44px; padding: 8px; }
@@ -358,9 +360,9 @@ button:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] { opa
    della variante errore (usato in editor); */
 .messaggio, .errore { padding: 9px; border-radius: 6px; margin-bottom: 12px; }
 .messaggio, .messaggio-info { background: rgba(190,190,190,.55); border: 1px solid #bebebe; }
-/* Solo riquadro suggerimenti Allenamento: velo più trasparente
-   sul gradiente argento, senza logo/filigrana sotto. */
-.messaggio.suggerimenti-allenamento { background: rgba(190,190,190,.30); }
+/* Solo riquadro suggerimenti Allenamento: fondo totalmente
+   trasparente sul gradiente argento, senza logo/filigrana sotto. */
+.messaggio.suggerimenti-allenamento { background: transparent; }
 .messaggio-errore, .errore { background: #fde8e8; border: 1px solid #b91c1c; }
 .messaggio-ok { background: #e6f4ea; border: 1px solid #2e7d32; }
 /* Avvisi fissi in pila sotto la barra superiore: overlay, non

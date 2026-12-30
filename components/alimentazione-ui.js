@@ -293,9 +293,9 @@ export function TastoMod({ suBordeaux = false, style, ...props }) {
 
 // Freccia download SALVA / upload CARICA: unico disegno
 // speculare con vaschetta, etichetta stampatello sotto.
-// Le misure le passa la superficie: riga Aggiungi/Crea icona
-// 17 + SALVA 8 dentro 30px visivi; giornate salvate icona 20
-// + CARICA 8.5 nella stessa altezza di prima. Disabilitato
+// Stessa dimensione per entrambi: icona 17 + testo 8
+// (SALVA dentro 30px visivi nella riga Aggiungi/Crea,
+// CARICA nelle giornate salvate). Disabilitato
 // (giornata vuota): tutto grigio di sistema #888, niente tocco.
 export function TastoFrecciaGiornata({ direzione, etichetta, dimensioneIcona, dimensioneTesto, disabilitato = false, style, ...props }) {
   const download = direzione === 'download';
