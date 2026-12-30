@@ -9,7 +9,7 @@
 // risultati cercaAlimenti senza limite 8, sopra la tastiera e
 // sotto TOTALE GIORNATA visibile; x/fuori chiude senza
 // inserire, click risultato inserisce come ricerca normale
-// (MANUALE 100 g selezionato, AUTOMATICO immediato) e svuota
+// (MANUALE ultima grammatura selezionata, AUTOMATICO immediato) e svuota
 // la ricerca (lente di nuovo pallida). Suggerimenti normali
 // (limite 8), web, barcode e fascia TOTALE invariati.
 import assert from 'node:assert/strict';
@@ -96,11 +96,11 @@ assert.ok(rigaPasto.includes('data-ricerca-completa={indicePasto}'), 'barra marc
 assert.ok(popup.includes("if (e.key === 'Escape') onChiudi()"), 'Escape chiude come x');
 assert.ok(!popup.includes('setRicerca'), 'chiusura x/fuori non svuota la ricerca ne inserisce');
 
-// Scelta risultato = ricerca normale: MANUALE 100 g selezionato,
+// Scelta risultato = ricerca normale: MANUALE ultima grammatura selezionata,
 // AUTOMATICO immediato; dopo inserimento ricerca vuota/lente pallida.
 assert.ok(generatore.includes('onScegli={(nome) => scegliRisultatoRicerca(ricercaCompletaAperta, nome)}'), 'click risultato: stesso percorso dei suggerimenti');
 assert.ok(generatore.includes("if (modalitaRef.current !== 'manuale')"), 'AUTOMATICO inserisce immediato');
-assert.ok(generatore.includes('flushSync(() => aggiungiAlimento(indicePasto, alimento));'), 'MANUALE inserisce 100 g nel gesto');
+assert.ok(generatore.includes('flushSync(() => aggiungiAlimento(indicePasto, alimento));'), 'MANUALE inserisce nel gesto con ultima grammatura');
 assert.ok(generatore.includes('campo.focus();') && generatore.includes('campo.select();'), 'MANUALE grammi selezionati');
 const aggiungi = generatore.slice(generatore.indexOf('const aggiungiAlimento ='), generatore.indexOf('const scegliRisultatoRicerca'));
 assert.ok(aggiungi.includes("setRicerca({ ...ricerca, [indicePasto]: '' });"), 'dopo inserimento ricerca svuotata, lente pallida');

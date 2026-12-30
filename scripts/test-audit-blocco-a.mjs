@@ -110,9 +110,9 @@ assert.equal(limitiAlimento({ nome: 'Granola noci cioccolato · Marca', alimento
 assert.equal(limitiAlimento({ nome: 'Miele · Marca', alimentoBase: 'Miele', c: 80, p: 0, g: 0, kcal: 324 }).categoria, 'dolcificanti');
 assert.ok(ALIMENTI.every((a) => limitiAlimento(a).categoria !== 'altro'));
 
-// Punto 11: SALVA IN DATA stessa data, MANUALE, chiusura affidabile.
+// Punto 11: CARICA stessa data, MANUALE, chiusura affidabile.
 const giornate = readFileSync(new URL('../components/GiornateSalvate.js', import.meta.url), 'utf8');
-assert.match(giornate, /dataSelezionata/);
+assert.match(giornate, /dataIniziale/);
 assert.match(giornate, /try \{ onSalvaDiario\(giornata, data\); \} finally \{ onChiudi\(\); \}/);
 assert.match(generatore, /if \(data === dataSelezionata\) impostaManuale\(\);/);
 assert.match(generatore, /dataIniziale=\{dataSelezionata\}/);

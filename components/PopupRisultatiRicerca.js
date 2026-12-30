@@ -3,7 +3,8 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import TastoX from './TastoX';
 import { BORDEAUX, GRIGIO_FONDO, GRIGIO_SCURO, SuggerimentoAlimento } from './alimentazione-ui';
-import { testoValoriAlimento } from '../lib/numeri-non-negativi';
+import { formattaIntero, testoValoriAlimento } from '../lib/numeri-non-negativi';
+import { calcolaTotaliAlimenti } from '../lib/giornate-salvate';
 
 const useEffettoLayout = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -171,15 +172,26 @@ export default function PopupRisultatiRicerca({ indicePasto, nomePasto, testo, r
           boxSizing: 'border-box',
         }}
       >
-        {risultati.length ? risultati.map(({ alimento: a, motivo }) => (
-          <SuggerimentoAlimento
-            key={a.nome}
-            nome={a.nome}
-            motivo={motivo}
-            valori={testoValoriAlimento(a)}
-            onClick={() => onScegli(a.nome)}
-          />
-        )) : (
+        {risultati.length ? risultati.map(({ alimento: a, motivo, grammiBadge }) => {
+          // Gia usato in questo pasto: badge sola grammatura e
+          // valori calcolati su quella grammatura, come ricerca.
+          const valori = grammiBadge === undefined
+            ? testoValoriAlimento(a)
+            : (() => {
+              const totali = calcolaTotaliAlimenti([{ ...a, grammi: grammiBadge }]);
+              return `K${formattaIntero(totali.kcal)}  C${formattaIntero(totali.c)}  P${formattaIntero(totali.p)}  G${formattaIntero(totali.g)}`;
+            })();
+          return (
+            <SuggerimentoAlimento
+              key={a.nome}
+              nome={a.nome}
+              motivo={motivo}
+              valori={valori}
+              grammiBadge={grammiBadge}
+              onClick={() => onScegli(a.nome)}
+            />
+          );
+        }) : (
           <div style={{ fontSize: 12, color: GRIGIO_SCURO, textAlign: 'center', padding: '6px 8px' }}>
             Nessun alimento trovato per “{testo}”.
           </div>

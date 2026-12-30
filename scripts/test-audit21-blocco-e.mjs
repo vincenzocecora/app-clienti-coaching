@@ -2,7 +2,7 @@
 // dalla ricerca con fonte sesso coerente, compleanno dalla scheda
 // recente/corretta, quota SPUNTINO EXTRA, striscia giorni tocchi
 // rapidi/annullati, ON/OFF non ereditato dalla programmazione
-// precedente, SALVA IN DATA sul mese visualizzato.
+// precedente, CARICA sul mese visualizzato.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -123,11 +123,11 @@ assert.ok(!generatore.includes('onPointerCancel={fineScorrimentoGiorni}'));
   assert.equal(arricchito['2026-09-10'].rigaNome, 'OFF', 'stessa programmazione: scelta conservata');
 }
 
-// --- SALVA IN DATA: mese visualizzato, non mese di oggi.
+// --- CARICA: mese visualizzato, non mese di oggi.
 assert.equal(meseDaDataIso('2026-09-15').getMonth(), 8);
 assert.equal(meseDaDataIso('2026-09-15').getDate(), 1);
 assert.equal(meseDaDataIso('2026-02-31', new Date(2026, 11, 25)).getMonth(), 11, 'data inesistente: mese corrente');
-assert.ok(generatore.includes('dataIniziale={dataSelezionata}'), 'SALVA IN DATA passa il giorno visualizzato');
+assert.ok(generatore.includes('dataIniziale={dataSelezionata}'), 'CARICA passa il giorno visualizzato');
 assert.ok(leggi('components/GiornateSalvate.js').includes('meseDaDataIso(dataIniziale)'));
 
 console.log('test-audit21-blocco-e: ok');

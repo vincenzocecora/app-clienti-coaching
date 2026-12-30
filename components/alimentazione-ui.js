@@ -20,6 +20,7 @@ import TastoX from './TastoX';
 import { BadgeEtichetta } from './Badge';
 import { COLORE_BORDEAUX, GRADIENTE_ARGENTO, GRADIENTE_BORDEAUX, GRADIENTE_BORDEAUX_VERTICALE } from '../lib/gradiente-bordeaux';
 import { formattaData } from '../lib/scheda';
+import { formattaNumeroEsatto } from '../lib/numeri-non-negativi';
 
 export const BORDEAUX = COLORE_BORDEAUX;
 export const GRIGIO_SCURO = '#555';
@@ -290,6 +291,49 @@ export function TastoMod({ suBordeaux = false, style, ...props }) {
   );
 }
 
+// Freccia download SALVA / upload CARICA: unico disegno
+// speculare con vaschetta, etichetta stampatello sotto.
+// Le misure le passa la superficie: riga Aggiungi/Crea icona
+// 17 + SALVA 8 dentro 30px visivi; giornate salvate icona 20
+// + CARICA 8.5 nella stessa altezza di prima. Disabilitato
+// (giornata vuota): tutto grigio di sistema #888, niente tocco.
+export function TastoFrecciaGiornata({ direzione, etichetta, dimensioneIcona, dimensioneTesto, disabilitato = false, style, ...props }) {
+  const download = direzione === 'download';
+  const colore = disabilitato ? GRIGIO_MEDIO : BORDEAUX;
+  return (
+    <button
+      type="button"
+      disabled={disabilitato}
+      style={{
+        background: 'none',
+        border: 'none',
+        color: colore,
+        padding: 0,
+        cursor: disabilitato ? 'default' : 'pointer',
+        flexShrink: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 1,
+        boxSizing: 'border-box',
+        ...style,
+      }}
+      {...props}
+    >
+      <svg width={dimensioneIcona} height={dimensioneIcona} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {download ? <path d="M12 3v10M7 9l5 5 5-5" /> : <path d="M12 13V3M7 7l5-5 5 5" />}
+        <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+      </svg>
+      <span style={{ color: colore, fontSize: dimensioneTesto, fontWeight: 700, lineHeight: 1.1 }}>{etichetta}</span>
+    </button>
+  );
+}
+
+// Matita rinomina giornata: 20px grigia di sistema #555,
+// box 1em centrato (inline-flex center) cosi il glifo sta
+// perfettamente in linea al centro della riga, mai spostato
+// verso il basso da baseline o marginTop.
 export function TastoMatita({ style, ...props }) {
   return (
     <button
@@ -297,12 +341,18 @@ export function TastoMatita({ style, ...props }) {
       style={{
         background: 'none',
         border: 'none',
-        color: BORDEAUX,
-        fontSize: 16,
+        color: GRIGIO_SCURO,
+        fontSize: 20,
         lineHeight: 1,
         cursor: 'pointer',
         padding: 0,
         flexShrink: 0,
+        width: '1em',
+        height: '1em',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        verticalAlign: 'middle',
         ...style,
       }}
       {...props}
@@ -382,14 +432,19 @@ export function RigaAlimento({
 
 // A19 — suggerimento alimento unico (ricerca Generatore e
 // Generatore unico, risultati web): bianco, ellipsis sul nome, valori
-// grigio unico #888.
-export function SuggerimentoAlimento({ nome, motivo, valori, nota, onClick }) {
+// grigio unico #888. Con `grammiBadge` (recenti per pasto e
+// ricerca normale) a destra la pillola bordeaux con la sola
+// grammatura d'ingresso, es. "60 g".
+export function SuggerimentoAlimento({ nome, motivo, valori, nota, grammiBadge, onClick }) {
+  const badge = Number(grammiBadge) > 0 ? `${formattaNumeroEsatto(grammiBadge)} g` : null;
   return (
     <button
       type="button"
       onClick={onClick}
       style={{
-        display: 'block',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
         width: '100%',
         textAlign: 'left',
         background: '#fff',
@@ -402,12 +457,19 @@ export function SuggerimentoAlimento({ nome, motivo, valori, nota, onClick }) {
         boxSizing: 'border-box',
       }}
     >
-      <strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {nome}
-      </strong>
-      {motivo && <span style={{ display: 'block', fontSize: 10, color: GRIGIO_SCURO }}>{motivo}</span>}
-      {valori && <span style={{ fontSize: 9, color: GRIGIO_MEDIO }}>{valori}</span>}
-      {nota && <span style={{ display: 'block', fontSize: 10, color: BORDEAUX }}>{nota}</span>}
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {nome}
+        </strong>
+        {motivo && <span style={{ display: 'block', fontSize: 10, color: GRIGIO_SCURO }}>{motivo}</span>}
+        {valori && <span style={{ display: 'block', fontSize: 9, color: GRIGIO_MEDIO }}>{valori}</span>}
+        {nota && <span style={{ display: 'block', fontSize: 10, color: BORDEAUX }}>{nota}</span>}
+      </span>
+      {badge && (
+        <span style={{ flexShrink: 0, background: BORDEAUX, color: '#fff', borderRadius: 999, padding: '3px 9px', fontSize: 12, fontWeight: 800, lineHeight: 1.2, whiteSpace: 'nowrap' }}>
+          {badge}
+        </span>
+      )}
     </button>
   );
 }

@@ -47,7 +47,8 @@ assert.ok(!css.includes('.messaggio-neutro') && !css.includes('.messaggio-su-scu
 assert.ok(!css.includes('#fff3cd') && !css.includes('#d9a400'), 'messaggio vecchio giallo rimosso');
 assert.ok(css.includes('.messaggio,.messaggio *{color:#000!important}'), 'messaggio testo nero come a schermo');
 const schedaCliente = leggi('app/cliente/scheda/[id]/page.js');
-assert.ok(schedaCliente.includes('<p className="messaggio messaggio-info no-stampa">\n'), 'avviso Allenamento senza inline radiale morto');
+assert.ok(schedaCliente.includes('<p className="messaggio suggerimenti-allenamento no-stampa">\n'), 'suggerimenti Allenamento classe dedicata, senza inline radiale morto');
+assert.ok(css.includes('.messaggio.suggerimenti-allenamento { background: rgba(190,190,190,.30); }'), 'suggerimenti Allenamento semitrasparenti .30, solo quel riquadro');
 
 // Orari 07-21/30min: definizione unica calendario-coach, editor la usa.
 assert.equal(ORARI_MEZZORA.length, 29);

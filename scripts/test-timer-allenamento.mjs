@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { avviaTimer, formattaTimer, fotoTimer, impostaPosizionePopupTimer, minutiSecondiTimer, normalizzaTimerSalvato, posizionePopupDaSwipe, secondiRimasti } from '../lib/timer-allenamento.js';
+import { avviaTimer, formattaTimer, fotoTimer, impostaPosizionePopupTimer, impostaTimer, minutiSecondiTimer, normalizzaSecondiTimer, normalizzaTimerSalvato, posizionePopupDaSwipe, SECONDI_TIMER, secondiRimasti } from '../lib/timer-allenamento.js';
 
 const adesso = 1_700_000_000_000;
 // Conteggio reale da scadenza: background/sospensione non allungano.
@@ -17,7 +17,18 @@ assert.deepEqual(minutiSecondiTimer({ stato: 'fermo', minuti: 1, secondi: 30, ri
 assert.deepEqual(minutiSecondiTimer({ stato: 'in-corso', minuti: 1, secondi: 30, rimasti: 89 }), { minuti: 1, secondi: 29 });
 assert.deepEqual(minutiSecondiTimer({ stato: 'pausa', minuti: 1, secondi: 30, rimasti: 85 }), { minuti: 1, secondi: 25 });
 assert.deepEqual(minutiSecondiTimer({ stato: 'finito', minuti: 1, secondi: 30, rimasti: 0 }), { minuti: 0, secondi: 0 });
-assert.equal(normalizzaTimerSalvato({ minuti: 1, secondi: 25 }, adesso).secondi, 25);
+// Secondi selezionabili solo 00-15-30-45 (minuti invariati):
+// valori fuori dai quarti riportati al quarto più vicino, anche
+// da salvato vecchio e da impostazione diretta.
+assert.deepEqual(SECONDI_TIMER, [0, 15, 30, 45]);
+assert.equal(normalizzaSecondiTimer(0), 0);
+assert.equal(normalizzaSecondiTimer(7), 0);
+assert.equal(normalizzaSecondiTimer(8), 15);
+assert.equal(normalizzaSecondiTimer(25), 30);
+assert.equal(normalizzaSecondiTimer(50), 45);
+assert.equal(normalizzaSecondiTimer(59), 45);
+assert.equal(normalizzaTimerSalvato({ minuti: 1, secondi: 25 }, adesso).secondi, 30);
+assert.equal(normalizzaTimerSalvato({ minuti: 1, secondi: 45 }, adesso).secondi, 45);
 // Scaduto ad app chiusa: resta finito, non si perde né riparte.
 assert.deepEqual(
   normalizzaTimerSalvato({ minuti: 2, secondi: 30, stato: 'in-corso', scadenza: adesso - 1 }, adesso),
@@ -41,6 +52,11 @@ assert.equal(posizionePopupDaSwipe(80), 'basso');
 assert.equal(posizionePopupDaSwipe(-80), 'alto');
 assert.equal(posizionePopupDaSwipe(10), null);
 assert.equal(posizionePopupDaSwipe(-10), null);
+// Impostazione diretta: secondi sempre su un quarto, minuti liberi.
+impostaTimer(2, 50);
+assert.deepEqual({ minuti: fotoTimer().minuti, secondi: fotoTimer().secondi, stato: fotoTimer().stato }, { minuti: 2, secondi: 45, stato: 'fermo' });
+impostaTimer(10, 15);
+assert.deepEqual({ minuti: fotoTimer().minuti, secondi: fotoTimer().secondi }, { minuti: 10, secondi: 15 });
 
 // Cablaggio: pop-up globale nel layout, normale in Allenamento,
 // pop-up ai bordi dell'app senza riferimento a barre, sopra ogni cosa.
@@ -76,11 +92,17 @@ assert.equal((componente.match(/<TastoPlayPausa/g) || []).length, 2);
 // contorno e simboli bianchi; pop-up invariato (tasto 28,
 // icona 15 di default).
 assert.match(componente, /width: 42, height: 34, overflowY: bloccata \? 'hidden' : 'auto'/);
-assert.match(componente, /height: 24, lineHeight: '24px'[^}]*fontSize: n === valore \? 18 : 9\.5/);
+assert.match(componente, /height: 24, lineHeight: '24px'[^}]*fontSize: n === evidenziato \? 18 : 9\.5/);
 assert.match(componente, /scrollTop \/ 24/);
 assert.match(componente, /height: 42, margin: '-10px 0'/);
 assert.match(componente, /const \{ minuti, secondi \} = minutiSecondiTimer\(timer\)/);
-assert.match(componente, /valori=\{Array\.from\(\{ length: 60 \}/);
+// Rotella secondi: quarti 00-15-30-45 in impostazione, tutti i
+// 60 solo da bloccata per il countdown secondo per secondo;
+// minuti invariati 0-10. Allineamento da codice senza onChange:
+// la pausa a metà countdown non si azzera.
+assert.match(componente, /valori=\{bloccate \? Array\.from\(\{ length: 60 \}, \(_, n\) => n\) : SECONDI_TIMER\}/);
+assert.match(componente, /valori=\{\[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\]\} etichetta="Minuti timer"/);
+assert.match(componente, /allineamento\.current = destinazione/);
 assert.match(componente, /bloccata=\{bloccate\}/);
 assert.doesNotMatch(componente, /minWidth: 42[^}]*formattaTimer\(timer\.rimasti\)/);
 assert.equal((componente.match(/formattaTimer\(timer\.rimasti\)/g) || []).length, 2);
@@ -94,6 +116,8 @@ assert.match(componente, /timer\.stato === 'in-corso' \|\| timer\.stato === 'pau
 const pullRefresh = fs.readFileSync(new URL('../components/PullRefresh.js', import.meta.url), 'utf8');
 assert.match(pullRefresh, /\[data-no-pull-refresh\]/);
 const lib = fs.readFileSync(new URL('../lib/timer-allenamento.js', import.meta.url), 'utf8');
+assert.match(lib, /export const SECONDI_TIMER = \[0, 15, 30, 45\]/);
+assert.match(lib, /secondi: normalizzaSecondiTimer\(secondi\)/);
 assert.match(lib, /export function alternaTimer/);
 assert.match(lib, /export function pausaTimer/);
 assert.match(lib, /export function impostaPosizionePopupTimer/);

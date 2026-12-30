@@ -69,10 +69,10 @@ assert.ok(css.includes('.riga-programma-settimana .titolo-programma { flex: 0 0 
 assert.ok(css.includes('.titolo-programma-lettera { display: flex; align-items: center; justify-content: center; height: 42px; font-size: 34px; font-weight: 800; line-height: 1; color: var(--bordeaux); }'), 'box 42 font 34 bordeaux, niente cerchio/fondo');
 assert.ok(editor.includes('aria-label={`Inverti programma ${pr.nome}`}') && editor.includes('setPopUpInverti(popUpInverti === pi ? null : pi)'), 'editor inverti programmi invariato');
 
-// --- Punto 9: settimana selezionata pillola in rilievo ---
-assert.ok(css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; box-shadow: inset 0 0 0 1px #330000, inset 0 2px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.35); }'), 'pillola bordeaux rilievo rientrata 2px');
+// --- Punto 9: ruota settimana, pillola bordeaux ferma al centro ---
+assert.ok(css.includes('.selezione-settimana-pillola-ferma { position: absolute; left: 50%; top: 50%; z-index: 2; width: 54px; height: 30px; transform: translate(-50%, -50%); border-radius: 999px; background: var(--gradiente-bordeaux); box-shadow: inset 0 0 0 1px #330000, inset 0 2px 0 rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.35); pointer-events: none; }'), 'pillola bordeaux ferma al centro in rilievo');
 assert.ok(!css.includes('.selezione-settimana-numero.attiva { background: var(--gradiente-bordeaux); color: #fff; border-radius: 6px; }'), 'vecchio rettangolo radius 6 eliminato');
-assert.ok(css.includes('.selezione-settimana-numero { flex: 0 0 15.8%; min-width: 28px; height: 30px; min-height: 30px; padding: 0; border: none; border-left: 2px solid transparent; border-right: 2px solid transparent; background: var(--gradiente-argento); background-clip: padding-box; color: var(--testo); font-size: 12.5px; font-weight: 700; line-height: 1; border-radius: 999px; box-shadow: inset 0 0 0 1px #bebebe, inset 0 2px 0 rgba(255,255,255,.55), inset 0 -2px 3px rgba(0,0,0,.18);'), 'tutte pillole argento, misure invariati');
+assert.ok(css.includes('.selezione-settimana-numero { flex: 0 0 42px; width: 42px; height: 30px; min-height: 30px; padding: 0; border: none; background: transparent; color: var(--testo); font-size: 17px; font-weight: 800; line-height: 1; border-radius: 999px; display: flex; align-items: center; justify-content: center; scroll-snap-align: center;'), 'fuori dalla pillola solo numero nudo, passo 42');
 assert.ok(!css.includes('.selezione-settimana-numero + .selezione-settimana-numero'), 'separatore eliminato');
 
 console.log('unico ordine 2026-12-30 punti 6-9 ok');

@@ -51,6 +51,9 @@ assert.ok(generatore.includes("border: 'none',\n          borderRadius: 0,\n    
 assert.ok(leggi('components/alimentazione-ui.js').includes('borderRadius: 6,'), 'campi/righe radius 6 invariati');
 assert.ok(leggi('components/AndamentoPeso.js').includes("borderRadius: aperto ? '6px 6px 0 0' : 6"), 'Andamento peso editor invariato');
 assert.ok(leggi('components/NoteGenerali.js').includes("borderRadius: (aperto || noteCoach.length > 0) ? '6px 6px 0 0' : 6"), 'Note generali invariata');
-assert.ok(leggi('components/DatabaseAlimenti.js').includes('borderRadius: 8, background:'), 'riga database invariata');
+const databaseAlimenti = leggi('components/DatabaseAlimenti.js');
+assert.ok(databaseAlimenti.includes('borderRadius: 8, background: GRADIENTE_ARGENTO'), 'riga database riquadro unico argento, niente bianco angoli');
+assert.ok(databaseAlimenti.includes("borderRadius: aperto ? '6px 6px 0 0' : 6"), 'testata database raggio concentrico, niente pillola interna');
+assert.ok(!databaseAlimenti.includes("background: 'rgba(255,255,255,.55)'"), 'vecchio fondo bianco database eliminato');
 
 console.log('tendine pillola-riquadro ok');

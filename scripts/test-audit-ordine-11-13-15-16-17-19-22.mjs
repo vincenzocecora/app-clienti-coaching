@@ -78,7 +78,8 @@ assert.notEqual(grammi(on, 'Riso'), grammi(off, 'Riso'), 'cambio riga ricalcola 
 assert.equal(grammi(on, 'Pollo'), 150);
 const generatore = leggi('components/GeneratoreUnico.js');
 assert.ok(generatore.includes('onClick={() => selezionaRiga(i)}'));
-assert.ok(generatore.includes("useState('manuale')"), 'apertura sempre MANUALE');
+assert.ok(generatore.includes("useState('manuale')"), 'partenza MANUALE senza stato salvato');
+assert.ok(generatore.includes("salvato.modalita === 'automatico'"), 'refresh stesso giorno conserva AUTOMATICO');
 assert.ok(generatore.includes('programmaGenerazione()'), 'cambio riga automatico programma generazione');
 
 // --- 22: P multiple ultimo programma e pop-up ancorato al tasto.
