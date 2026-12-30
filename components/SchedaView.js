@@ -4,7 +4,7 @@ import {
   TECNICHE_SPIEGAZIONE,
   calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
   settimanaAssolutaDaSelezionata, settimanaProgrammaSelezionata, selezioniConSettimanaProgramma, valoreCaricoSettimana,
-  colonneAttivazioneDefaticamento, valoreCardioSenzaPrefisso,
+  colonneAttivazioneDefaticamento, valoreCardioSenzaPrefisso, minutiCardio, STILE_INTESTAZIONE_INC_RES,
 } from '../lib/scheda';
 import DatiSchedaCliente, { datiClienteVuoti } from './DatiScheda';
 import { oraValidaOvuota } from '../lib/date-orari';
@@ -194,12 +194,12 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
                   const colonne = colonneAttivazioneDefaticamento(r.tipo);
                   return [
                     ...(cambiaTipo ? [(
-                      <tr key={`intestazione-${i}`}><th>Esercizio</th><th>{colonne[0]}</th><th>{colonne[1]}</th><th>{colonne[2]}</th><th>Note</th></tr>
+                      <tr key={`intestazione-${i}`}><th>{colonne[0]}</th><th>{colonne[1]}</th><th>{r.tipo === 'cardio' ? <span style={STILE_INTESTAZIONE_INC_RES}>{colonne[2]}</span> : colonne[2]}</th><th>{colonne[3]}</th><th>Note</th></tr>
                     )] : []),
                     (
                       <tr key={i}>
                         <td><TestoScorrevole className="tecnica-scorrevole" style={{ fontWeight: 700 }}>{r.tipo === 'cardio' ? (r.attrezzo || '—') : r.nome}</TestoScorrevole></td>
-                        <td><TestoScorrevole className="tecnica-scorrevole">{r.tipo === 'cardio' ? (r.tempo || '—') : r.set || '—'}</TestoScorrevole></td>
+                        <td><TestoScorrevole className="tecnica-scorrevole">{r.tipo === 'cardio' ? (minutiCardio(r.tempo) || '—') : r.set || '—'}</TestoScorrevole></td>
                         <td><TestoScorrevole className="tecnica-scorrevole">{r.tipo === 'cardio' ? (valoreCardioSenzaPrefisso(r.penRes, 'P') || '—') : r.rep || '—'}</TestoScorrevole></td>
                         <td><TestoScorrevole className="tecnica-scorrevole">{r.tipo === 'cardio' ? (valoreCardioSenzaPrefisso(r.velocita, 'V') || '—') : r.rec || '—'}</TestoScorrevole></td>
                         <td><TestoScorrevole className="tecnica-scorrevole">{r.nota || ''}</TestoScorrevole></td>
@@ -228,7 +228,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
               <div key={pi} style={{ marginBottom: 16 }}>
                 {pi > primoVisibile && <div aria-hidden="true" className="separatore-programmi" />}
                 <div className="riga-programma-settimana">
-                  <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span className="titolo-programma-lettera">{pr.nome}</span></h3>
+                  <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-lettera">{pr.nome}</span></h3>
                   <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimanaVista} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane(selezioniConSettimanaProgramma(settimane, pr, pi, settimana, numeroSettimane))} />
                 </div>
                 <div className="tabella-scroll"><table className="tabella centrata-verticale" style={{ tableLayout: 'fixed', minWidth: 403 + tecnicaPx }}>

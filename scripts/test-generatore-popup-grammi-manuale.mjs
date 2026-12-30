@@ -2,7 +2,7 @@
 // 2026-12-27, sostituisce PR #732): clic inserisce subito 100 g,
 // riquadro grammi della riga inserita/duplicato unito in focus
 // con valore selezionato e tastiera numerica; digitando,
-// TOTALE GIORNATA si aggiorna live. AUTOMATICO, elenco +,
+// TOTALE GIORNATA si aggiorna live. AUTOMATICO, elenco lente,
 // web/barcode, FIX ed Elimina swipe restano invariati.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -24,14 +24,14 @@ assert.ok(!componente.includes("from './ConfermaCentrale'"), 'Generatore senza v
 assert.ok(!conferma.includes('disabilitatoConferma'), 'prop morta del pop-up grammi eliminata');
 assert.ok(componente.includes("if (modalitaRef.current !== 'manuale')"), 'focus/selezione solo MANUALE');
 assert.ok(componente.includes('flushSync(() => aggiungiAlimento(indicePasto, alimento));'), 'MANUALE inserisce subito nel gesto di tocco');
-assert.ok(componente.includes('const aggiungiAlimento = (indicePasto, alimentoDiretto, grammi = 100, opzioni = {})'), 'inserimento diretto a 100 g');
+assert.ok(componente.includes('const aggiungiAlimento = (indicePasto, alimentoDiretto, grammi = 100) => {'), 'inserimento diretto a 100 g');
 assert.ok(componente.includes('data-indice-pasto={indicePasto}'), 'pasto identificato per focus');
 assert.ok(componente.includes('data-campo-grammi="1"') && componente.includes('data-id-alimento={alimento.id'), 'riquadro grammi identificato');
 assert.ok(componente.includes('campo.focus();') && componente.includes('campo.select();'), 'focus e grammatura selezionata');
 assert.ok(componente.includes('campo.setSelectionRange(0, campo.value.length)'), 'selezione completa pronta a digitare');
 assert.ok(componente.includes('inputMode="decimal"'), 'tastiera numerica');
 assert.ok(componente.includes('onClick={() => scegliRisultatoRicerca(indicePasto, a.nome)}'), 'solo risultato ricerca seleziona grammi MANUALE');
-assert.ok(componente.includes('onClick={() => apriPopupPiu(indicePasto)}'), 'tasto + apre nuovo pop-up ricerca');
+assert.ok(!componente.includes('apriPopupPiu') && componente.includes('onScegli={(nome) => scegliRisultatoRicerca(ricercaCompletaAperta, nome)}'), 'tasto + eliminato: elenco lente stesso inserimento');
 assert.ok(!componente.includes('MenuSelezione'), 'vecchio elenco lungo + eliminato');
 assert.equal((componente.match(/usaAlimentoEsterno\(indicePasto, alimento, salva\)/g) || []).length, 2, 'web/barcode percorso invariato');
 assert.ok(componente.includes('onChange={(e) => aggiornaGrammi(indicePasto, indiceAlimento, pulisciNumeroNonNegativo(e.target.value))}'), 'grammi inline mentre si digita');

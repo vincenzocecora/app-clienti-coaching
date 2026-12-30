@@ -86,15 +86,15 @@ assert.ok(tendina.includes('refInterno.current.scrollHeight'), 'altezza reale de
 assert.ok(tendina.includes("genitore.classList.contains('tendina-pillola-riquadro') ? genitore : griglia"), 'variabile su contenitore pillola o griglia');
 assert.ok(tendina.includes("bersaglio.style.setProperty('--durata-tendina', `${durata}ms`)"), 'durata impostata prima del cambio classe');
 assert.equal((tendina.match(/impostaDurata\(\)/g) || []).length, 2, 'misura in apertura e in chiusura');
-assert.ok(tendina.includes('setTimeout(() => setMontato(false), durata + 10)'), 'smontaggio dopo durata misurata');
+assert.ok(tendina.includes('setTimeout(() => { setMontato(false); onChiusuraCompletaRef.current?.(); }, durata + 10)'), 'smontaggio dopo durata misurata');
 assert.ok(tendina.includes('{montato ? children : null}'), 'contenuto chiuso fuori dal DOM invariato');
 assert.ok(tendina.includes('ref.current.inert = !aperto;'), 'inert invariato');
 
 // Superfici equivalenti tutte sullo stesso componente/sistema.
 const cliente = leggi('app/cliente/page.js');
-assert.ok(cliente.includes('<Tendina aperto={progAperto}>'), 'HOME Programmazioni');
-assert.ok(cliente.includes('<Tendina aperto={chatAperta}>'), 'HOME Chat');
-assert.ok(leggi('components/AlimentazioneUnica.js').includes('<Tendina aperto={aperto}>'), 'HOME Alimentazione');
+assert.ok(cliente.includes("<Tendina aperto={progAperto} onChiusuraCompleta={() => chiusuraTendinaHomeCompleta('programmazioni')}>") , 'HOME Programmazioni');
+assert.ok(cliente.includes("<Tendina aperto={chatAperta} onChiusuraCompleta={() => chiusuraTendinaHomeCompleta('chat')}>") , 'HOME Chat');
+assert.ok(leggi('components/AlimentazioneUnica.js').includes('<Tendina aperto={aperto} onChiusuraCompleta={onChiusuraCompleta}>'), 'HOME Alimentazione');
 const coach = leggi('app/coach/page.js');
 assert.ok(coach.includes('<Tendina aperto={aperta}>'), 'riga cliente coach');
 assert.ok(coach.includes('card card-cliente-coach tendina-pillola-riquadro'), 'coach morph sincronizzato');

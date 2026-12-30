@@ -11,8 +11,9 @@
 // risultati mentre si scrive (gestiti da chi usa il campo), al
 // tocco seleziona tutto il testo già scritto, × per svuotare e
 // rimostrare tutto; nessun tasto cerca e nessun Invio da premere.
-// Barcode e tasto "+" del pasto invariati: con `conCodiceABarre`
-// la × sta a sinistra dell'icona codice a barre, che resta dov'era.
+// Nel pasto Generatore il barcode sta nello slot sinistro fuori
+// dalla barra e dentro a destra c'e la lente con +: con
+// `conIconaDestra` la × sta a sinistra della lente.
 // La × e' il componente unico TastoX variante svuota (Punto 20):
 // 15 grigia perche' svuota, non elimina.
 import TastoX from './TastoX';
@@ -38,7 +39,7 @@ export default function CampoRicerca({
   onCambia,
   placeholder,
   ariaLabel,
-  conCodiceABarre = false,
+  conIconaDestra = false,
   disabilitato = false,
   style,
   children,
@@ -68,7 +69,7 @@ export default function CampoRicerca({
         disabled={disabilitato}
         style={{
           ...stileCampoRicerca,
-          paddingRight: conCodiceABarre ? 66 : 30,
+          paddingRight: conIconaDestra ? 66 : 30,
         }}
       />
       {valore ? (
@@ -80,7 +81,7 @@ export default function CampoRicerca({
           onClick={() => onCambia('')}
           style={{
             position: 'absolute',
-            right: conCodiceABarre ? 38 : 4,
+            right: conIconaDestra ? 38 : 4,
             top: '50%',
             transform: 'translateY(-50%)',
             width: 24,

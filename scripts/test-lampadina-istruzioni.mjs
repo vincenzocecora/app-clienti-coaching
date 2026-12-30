@@ -31,6 +31,9 @@ assert.ok(lampadina.includes('scorri completamente la barra verso sinistra'), 'e
 assert.ok(lampadina.includes('La P si trova solo sulla prima settimana del nuovo programma'), 'P solo prima settimana');
 assert.ok(lampadina.includes('FIX — ALIMENTI FISSATI') && lampadina.includes('ELIMINARE UN ALIMENTO'), 'Generatore: FIX ed eliminazione');
 assert.ok(lampadina.includes('useChiusuraClickFuori'), 'chiusura toccando fuori');
+assert.ok(!lampadina.includes('il tasto +'), 'istruzioni Generatore senza tasto + eliminato');
+assert.ok(lampadina.includes('la lente a destra nella barra per vedere tutti i risultati'), 'istruzioni Generatore: lente tutti i risultati');
+assert.ok(lampadina.includes('A sinistra della barra trovi il codice a barre'), 'istruzioni Generatore: barcode a sinistra');
 assert.ok(lampadina.includes('aria-expanded={aperto}'), 'stato tasto dichiarato');
 
 console.log('test-lampadina-istruzioni ok');

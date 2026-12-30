@@ -5,7 +5,7 @@ import {
   INTEGRATORI, PEN_RES, PLICHE, PLICHE_LABEL, TECNICHE, TECNICHE_SPIEGAZIONE,
   TEMPI_CARDIO, VELOCITA, calcolaBMI, calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, massaMagraBIA, tecnicheSelezionate,
   settimanaAssolutaDaSelezionata, settimanaProgrammaSelezionata, selezioniConSettimanaProgramma, valoreCaricoSettimana, esercizioConCaricoSettimana,
-  colonneAttivazioneDefaticamento, valoreCardioSenzaPrefisso,
+  colonneAttivazioneDefaticamento, valoreCardioSenzaPrefisso, minutiCardio, STILE_INTESTAZIONE_INC_RES,
 } from '../lib/scheda';
 import { RigaMassaGrassaRange, RiquadroPlicometria, RiquadroPlicometriaSenzaSesso, valoreDatiPulito } from './DatiScheda';
 import CampoMultiriga from './CampoMultiriga';
@@ -431,7 +431,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
               {/* Separatore tra programmi h10: eccezione forte dichiarata, non il divisore h4. */}
               {pi > 0 && <div aria-hidden="true" style={{ height: 10, background: GRADIENTE_BORDEAUX, margin: '4px -11px 16px' }} />}
               <div className="riga-programma-settimana">
-                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span className="titolo-programma-parola">PROGRAMMA</span><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={(e) => { setAncoraInverti(e.currentTarget); setPopUpInverti(popUpInverti === pi ? null : pi); }} className="titolo-programma-lettera" aria-expanded={popUpInverti === pi} style={{ background: popUpInverti === pi ? '#fff' : 'transparent', color: '#4d0000', border: 'none', borderRadius: 'var(--radius-tasto)', boxShadow: popUpInverti === pi ? 'inset 0 0 0 1px #4d0000' : 'none', padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<PopupSulPosto contesto="coach" ancora={ancoraInverti} scarto={4} stile={{ ...STILE_MENU_SELEZIONE, display: 'flex', flexDirection: 'column', gap: 4 }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, minHeight: 32, padding: '0 8px', border: '1px solid #D8D8D8', borderRadius: 'var(--radius-tasto)', background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</PopupSulPosto>)}</span></h3>
+                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={(e) => { setAncoraInverti(e.currentTarget); setPopUpInverti(popUpInverti === pi ? null : pi); }} className="titolo-programma-lettera" aria-expanded={popUpInverti === pi} style={{ background: popUpInverti === pi ? '#fff' : 'transparent', color: '#4d0000', border: 'none', borderRadius: 'var(--radius-tasto)', boxShadow: popUpInverti === pi ? 'inset 0 0 0 1px #4d0000' : 'none', padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<PopupSulPosto contesto="coach" ancora={ancoraInverti} scarto={4} stile={{ ...STILE_MENU_SELEZIONE, display: 'flex', flexDirection: 'column', gap: 4 }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, minHeight: 32, padding: '0 8px', border: '1px solid #D8D8D8', borderRadius: 'var(--radius-tasto)', background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</PopupSulPosto>)}</span></h3>
                 <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimanaVista} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane(selezioniConSettimanaProgramma(settimane, pr, pi, settimana, numeroSettimane))} />
                 {dati.programmi.length > 1 && (
                   <TastoX variante="compatta" aria-label={`Elimina programma ${pr.nome}`} onClick={() => setProgrammaDaEliminare(pi)} style={{ marginLeft: 'auto', marginBottom: 9 }} />
@@ -651,7 +651,7 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
               const colonne = colonneAttivazioneDefaticamento(r.tipo);
               return [
                 ...(cambiaTipo ? [(
-                  <tr key={`intestazione-${i}`}><th /><th /><th>Esercizio</th><th>{colonne[0]}</th><th>{colonne[1]}</th><th>{colonne[2]}</th><th>Note</th><th /></tr>
+                  <tr key={`intestazione-${i}`}><th /><th /><th>{colonne[0]}</th><th>{colonne[1]}</th><th>{r.tipo === 'cardio' ? <span style={STILE_INTESTAZIONE_INC_RES}>{colonne[2]}</span> : colonne[2]}</th><th>{colonne[3]}</th><th>Note</th><th /></tr>
                 )] : []),
                 (
               <tr key={i} style={trascinata && trascinata.i === i ? { background: '#F2F2F2' } : undefined}>
@@ -670,9 +670,9 @@ function AttivazioneBlocco({ titolo, sezione, righe, aggiornaRiga, aggiungiRiga,
                 </td>
                 {r.tipo === 'cardio' ? (
                   <>
-                    <td><MenuSelezione contesto="coach" valore={r.tempo || ''} opzioneVuota etichettaVuota="Tempo -" opzioni={TEMPI_CARDIO.filter(Boolean).map((v) => ({ valore: v, etichetta: `${v}` }))} onScegli={(v) => aggiornaRiga(sezione, i, { tempo: v })} ariaLabel="Tempo" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
-                    <td><MenuSelezione contesto="coach" valore={valoreCardioSenzaPrefisso(r.penRes, 'P')} opzioneVuota etichettaVuota="P/R -" opzioni={PEN_RES.filter(Boolean).map((v) => ({ valore: v, etichetta: v }))} onScegli={(v) => aggiornaRiga(sezione, i, { penRes: v })} ariaLabel="P/R" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
-                    <td><MenuSelezione contesto="coach" valore={valoreCardioSenzaPrefisso(r.velocita, 'V')} opzioneVuota etichettaVuota="V -" opzioni={VELOCITA.filter(Boolean).map((v) => ({ valore: v, etichetta: v }))} onScegli={(v) => aggiornaRiga(sezione, i, { velocita: v })} ariaLabel="V" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
+                    <td><MenuSelezione contesto="coach" valore={minutiCardio(r.tempo)} opzioneVuota etichettaVuota="MIN -" opzioni={TEMPI_CARDIO.filter(Boolean).map((v) => ({ valore: v, etichetta: v }))} onScegli={(v) => aggiornaRiga(sezione, i, { tempo: v })} ariaLabel="MIN" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
+                    <td><MenuSelezione contesto="coach" valore={valoreCardioSenzaPrefisso(r.penRes, 'P')} opzioneVuota etichettaVuota="INC/RES -" opzioni={PEN_RES.filter(Boolean).map((v) => ({ valore: v, etichetta: v }))} onScegli={(v) => aggiornaRiga(sezione, i, { penRes: v })} ariaLabel="INC/RES" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
+                    <td><MenuSelezione contesto="coach" valore={valoreCardioSenzaPrefisso(r.velocita, 'V')} opzioneVuota etichettaVuota="VEL -" opzioni={VELOCITA.filter(Boolean).map((v) => ({ valore: v, etichetta: v }))} onScegli={(v) => aggiornaRiga(sezione, i, { velocita: v })} ariaLabel="VEL" larghezzaMenu={120} stile={{ width: '100%' }} /></td>
                   </>
                 ) : (
                   <>

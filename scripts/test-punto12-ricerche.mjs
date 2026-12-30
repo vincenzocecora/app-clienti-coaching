@@ -5,8 +5,9 @@
 // etichetta separata. Misura unica h31, font 13, bordo #b4b4b4,
 // placeholder grigio #888 senza grassetto. Comportamento unico:
 // risultati mentre si scrive, al tocco seleziona tutto, × svuota
-// e rimostra tutto, nessun tasto cerca/Invio. Barcode e tasto "+"
-// del pasto invariati. Vecchie formule/definizioni eliminate.
+// e rimostra tutto, nessun tasto cerca/Invio. Nel pasto barcode
+// nello slot sinistro ex + e lente con + a destra nella barra
+// (2026-12-30). Vecchie formule/definizioni eliminate.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -43,8 +44,8 @@ assert.ok(campo.includes('onFocus={selezionaTutto}') && campo.includes('onClick=
 assert.ok(campo.includes('campo.setSelectionRange(0, campo.value.length)'), 'selezione intero testo');
 assert.ok(campo.includes('aria-label="Svuota ricerca"') && campo.includes("onClick={() => onCambia('')}"), '× svuota e rimostra tutto');
 assert.ok(campo.includes("if (e.key === 'Enter') e.preventDefault()"), 'nessun Invio da premere');
-assert.ok(campo.includes('paddingRight: conCodiceABarre ? 66 : 30'), 'spazio per × e barcode');
-assert.ok(campo.includes('right: conCodiceABarre ? 38 : 4'), '× a sinistra del barcode, barcode invariato');
+assert.ok(campo.includes('paddingRight: conIconaDestra ? 66 : 30'), 'spazio per x e lente');
+assert.ok(campo.includes('right: conIconaDestra ? 38 : 4'), 'x a sinistra della lente');
 
 // Occorrenze reali dal componente unico, formule uniche.
 assert.ok(pannello.includes('<CampoRicerca valore={ricerca} onCambia={setRicerca} placeholder="Cerca cliente…"'), 'pannello: Cerca cliente…');
@@ -53,10 +54,10 @@ assert.equal(calendario.split('<CampoRicerca').length - 1, 2, 'calendario: aggiu
 assert.ok(calendario.includes('placeholder="Cerca o scrivi nome…"'), 'calendario: nome manuale resta possibile');
 assert.ok(calendario.includes('placeholder="Cerca cliente da associare…"'), 'calendario: associazione formula unica');
 assert.ok(database.includes('placeholder="Cerca alimento…"'), 'database: Cerca alimento… identico al pasto');
-assert.ok(generatore.includes('placeholder="Cerca alimento…"') && generatore.includes('conCodiceABarre'), 'Generatore unico: campo unico con barcode');
-assert.ok(calcolatrice.includes('placeholder="Cerca alimento…"') && calcolatrice.includes('conCodiceABarre'), 'Calcolatrice: campo unico con barcode');
-assert.ok(generatore.includes('<IconaCodiceABarre') && calcolatrice.includes('<IconaCodiceABarre'), 'barcode invariato');
-assert.ok(generatore.includes('style={stileTastoAggiungiPiu}') && calcolatrice.includes('style={stileTastoAggiungiPiu}'), 'tasto + pasto invariato');
+assert.ok(generatore.includes('placeholder="Cerca alimento…"') && generatore.includes('conIconaDestra'), 'Generatore unico: campo unico con lente a destra');
+assert.ok(calcolatrice.includes('placeholder="Cerca alimento…"') && calcolatrice.includes('conIconaDestra'), 'Calcolatrice: campo unico con lente a destra');
+assert.ok(generatore.includes('<IconaCodiceABarre') && generatore.includes('slotSinistro'), 'barcode slot sinistro ex +, stessa funzione');
+assert.ok(!generatore.includes('stileTastoAggiungiPiu') && !campo.includes('conCodiceABarre'), 'tasto + e vecchia prop barcode eliminati');
 
 // Svuotare rimostra tutto: la × passa dallo stesso onCambia di
 // chi usa il campo (filtro/suggerimenti tornano completi) e nel

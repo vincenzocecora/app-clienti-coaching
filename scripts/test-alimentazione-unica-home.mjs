@@ -78,7 +78,7 @@ assert.equal(programmazioneScadutaCliente(schede, '2027-01-26'), true, 'oltre 10
 
 // HOME: card Alimentazione tra Programmazioni e Andamento peso,
 // stessi colori Programmazioni, vista unica Generatore/Calcolatrice.
-assert.ok(home.includes('<CardAlimentazioneHome schede={schedeTutte} onApri={apriVista} gestioneCoach={modalitaCoach} />'), 'card Alimentazione in HOME');
+assert.ok(home.includes('<CardAlimentazioneHome schede={schedeTutte} aperto={alimentazioneAperta}'), 'card Alimentazione in HOME controllata dallo stato unico tendine');
 assert.ok(
   home.indexOf('Programmazioni') < home.indexOf('<CardAlimentazioneHome')
   && home.indexOf('<CardAlimentazioneHome') < home.indexOf("apriVista('peso')"),
@@ -87,7 +87,8 @@ assert.ok(
 assert.ok(home.includes("vista === 'generatore' || vista === 'consigli'"), 'vista unica Alimentazione');
 assert.ok(home.includes("vistaUrl === 'calcolatrice' ? 'generatore'"), 'vecchio link Calcolatrice -> Generatore unico');
 assert.ok(home.includes("['peso', 'generatore', 'consigli']"), 'vista Consigli e Database nell\'indirizzo');
-assert.ok(componente.includes('Generatore manuale/automatico, diario e database.'), 'didascalia Alimentazione esatta di Vincenzo');
+assert.ok(componente.includes('Generatore, diario e database.'), 'didascalia Alimentazione esatta di Vincenzo');
+assert.ok(!componente.includes('Generatore manuale/automatico, diario e database.'), 'vecchia didascalia Alimentazione eliminata');
 assert.ok(home.includes('Tutte le programmazioni, in ordine cronologico.'), 'didascalia Programmazioni esatta di Vincenzo');
 assert.ok(home.includes("import DidascaliaHome from '../../components/DidascaliaHome';"), 'didascalia Programmazioni: componente unico importato');
 assert.ok(home.includes('<DidascaliaHome>'), 'didascalia Programmazioni componente unico');
@@ -100,10 +101,27 @@ assert.ok(home.includes('Storico, grafico ed andamento peso.'), 'didascalia Anda
 assert.ok(home.includes('<DidascaliaHome>Messaggi, promemoria e avvisi.</DidascaliaHome>'), 'didascalia Chat esatta di Vincenzo');
 assert.ok(!didascaliaHome.includes('TestoScorrevole') && didascaliaHome.includes("whiteSpace: 'nowrap'"), 'didascalie corte ferme, niente scorrimento');
 assert.ok(!home.includes('Comprende: raccolta dati') && !componente.includes('Generatore manuale-automatico per lo sviluppo') && !home.includes('Invio del peso corporeo') && !home.includes('I nuovi messaggi saranno mostrati'), 'vecchie didascalie lunghe eliminate');
-assert.ok(home.includes('{(chatAperta || nuoviCoach.length > 0) && ('), 'Chat chiusa pulita: zona argento solo aperta o nuovi messaggi');
-assert.ok(home.includes('{chatAperta && <CampoInvioChat'), 'campo e Invia solo a Chat aperta, vecchia regola sempre visibile eliminata');
+// Chat come Programmazioni/Alimentazione: Tendina figlia diretta
+// della card, sempre montata (niente wrapper condizionale attorno),
+// contenuto argento dentro la tendina, campo dentro la tendina
+// (esiste solo a chat aperta), nuovi messaggi fuori e visibili a
+// chat chiusa.
+assert.ok(!home.includes('{(chatAperta || nuoviCoach.length > 0) && ('), 'vecchio wrapper condizionale Chat eliminato');
+assert.ok(!home.includes('{chatAperta && <CampoInvioChat'), 'campo non piu montato/smontato di scatto fuori tendina');
 assert.ok(home.includes('{!chatAperta && nuoviCoach.length > 0 && ('), 'nuovi messaggi visibili a Chat chiusa');
-assert.ok(home.includes('gap: chatAperta || nuoviCoach.length > 0 ? 14 : 32'), 'spazio Chat chiusa distribuito tra le card, contatti fermi');
+{
+  const inizioChat = home.indexOf('riquadro-chat-home');
+  const bloccoChat = home.slice(inizioChat, home.indexOf('contatti-propri', inizioChat));
+  const iNuovi = bloccoChat.indexOf('{!chatAperta && nuoviCoach.length > 0 && (');
+  const iTendina = bloccoChat.indexOf("<Tendina aperto={chatAperta} onChiusuraCompleta={() => chiusuraTendinaHomeCompleta('chat')}>");
+  const iContenuto = bloccoChat.indexOf('<div className="contenuto-home-interno">', iTendina);
+  const iCampo = bloccoChat.indexOf('<CampoInvioChat');
+  const iFineTendina = bloccoChat.indexOf('</Tendina>');
+  assert.ok(iNuovi > -1 && iNuovi < iTendina, 'nuovi messaggi fuori dalla tendina, prima di essa');
+  assert.ok(iTendina > -1 && iContenuto > iTendina && iCampo > iContenuto && iCampo < iFineTendina, 'contenuto interno e campo dentro la tendina Chat');
+  assert.equal((bloccoChat.match(/<Tendina aperto=\{chatAperta\} onChiusuraCompleta=/g) || []).length, 1, 'una sola Tendina Chat sempre montata');
+}
+assert.ok(home.includes('gap: 10, marginTop: 22') && home.includes('contatti-propri" style={{ marginTop: 18 }}'), 'gap HOME unico 10 invariato, sopra 22, contatti 18');
 assert.equal((home.match(/<DidascaliaHome>/g) || []).length, 3, 'didascalie Programmazioni Andamento Chat bianche su bordeaux');
 assert.ok(!home.includes("Storico dei pesi e grafico dell'andamento") && !home.includes('>Chat, promemoria e avvisi</div>') && !home.includes('Visualizza il messaggio in chat'), 'vecchie didascalie peso e chat eliminate');
 assert.ok(testoScorrevole.includes("fontSize: 'inherit'") && testoScorrevole.includes("WebkitTextSizeAdjust: 'none'"), 'testo interno eredita 12 senza ingrandimento iOS');
@@ -160,7 +178,7 @@ assert.ok(!css.includes('.riquadro-home:first-child{') && !css.includes('button.
 assert.equal((home.match(/riquadro-home-bordeaux/g) || []).length, 3, 'Programmazioni Andamento Chat nella regola unica');
 assert.ok(componente.includes('riquadro-home riquadro-home-bordeaux riquadro-alimentazione'), 'Alimentazione nella regola unica');
 assert.ok(css.includes('.home-trasparente .contenuto-home-interno{background-image:var(--gradiente-argento);margin:0 14px 14px;border-radius:8px;padding:10px}') && css.includes('.home-trasparente .riquadro-chat-home .contenuto-home-interno{margin:14px 2px 2px}'), 'cornice interna unica Programmazioni Alimentazione Chat margini 14 radius 8 padding 10');
-assert.equal((home.match(/contenuto-home-interno/g) || []).length, 2, 'cornice interna Programmazioni e Chat');
+assert.equal((home.match(/contenuto-home-interno/g) || []).length, 3, 'cornice interna Programmazioni, anteprima nuovi Chat e contenuto tendina Chat');
 assert.ok(!css.includes('contenuto-chat-home') && !css.includes('contenuto-alimentazione') && !home.includes('contenuto-chat-home') && !componente.includes('contenuto-alimentazione'), 'vecchie regole argento a filo eliminate');
 assert.ok(!home.includes('DidascaliaHome colore='), 'didascalie HOME tutte bianche su bordeaux');
 assert.ok(css.includes('.home-trasparente::before{') && css.includes('background-image: var(--gradiente-bordeaux-verticale)!important'), 'sfondo pagina HOME solo basso scuro verso alto barra');
@@ -173,9 +191,9 @@ assert.ok(!css.includes('.home-trasparente .riquadro-home button,.home-trasparen
 assert.ok(componente.includes('className="contenuto-home-interno"'), 'Alimentazione stessa cornice interna unica');
 assert.ok(css.includes('button.tasto-alimentazione'), 'tasti argento bordeaux');
 assert.ok(componente.includes("import Tendina from './Tendina';"), 'menu tendina Alimentazione');
-assert.ok(componente.includes('const [aperto, setAperto] = useState(false);'), 'tendina chiusa in partenza come Programmazioni');
+assert.ok(componente.includes('export function CardAlimentazioneHome({ schede, aperto, onToggle, onChiusuraCompleta, onApri, gestioneCoach = false })'), 'Alimentazione controllata: chiusa in partenza dallo stato unico HOME');
 assert.ok(componente.includes("{aperto ? '▾' : '▸'} Alimentazione"), 'freccia tendina Alimentazione');
-assert.ok(componente.includes('<Tendina aperto={aperto}>'), 'contenuto Alimentazione in tendina');
+assert.ok(componente.includes('<Tendina aperto={aperto} onChiusuraCompleta={onChiusuraCompleta}>'), 'contenuto Alimentazione in tendina con callback chiusura');
 assert.ok(componente.includes('className="logo-alimentazione-rilievo"') && componente.includes("float: 'right'") && componente.includes("filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))'"), 'logo Alimentazione in rilievo a destra');
 
 // Componente unico: stessi handler condivisi per entrambe le

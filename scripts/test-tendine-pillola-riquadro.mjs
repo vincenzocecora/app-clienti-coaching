@@ -29,7 +29,7 @@ assert.ok(!css.includes('.home-trasparente .riquadro-home:has(.tendina-griglia.a
 
 const cliente = leggi('app/cliente/page.js');
 assert.equal((cliente.match(/tendina-pillola-riquadro/g) || []).length, 2, 'HOME Programmazioni e Chat nel sistema unico');
-assert.ok(cliente.includes('<button className="riquadro-home riquadro-home-bordeaux riquadro-andamento-home" type="button" onClick={() => apriVista(\'peso\')}'), 'Andamento peso navigazione resta pillola senza morph');
+assert.ok(cliente.includes('<button className="riquadro-home riquadro-home-bordeaux riquadro-andamento-home" type="button" onClick={() => { chiudiTutteTendineHome(); apriVista(\'peso\'); }}'), 'Andamento peso navigazione resta pillola senza morph');
 assert.ok(leggi('components/AlimentazioneUnica.js').includes('riquadro-home riquadro-home-bordeaux riquadro-alimentazione tendina-pillola-riquadro'), 'Alimentazione nel sistema unico');
 assert.ok(leggi('app/coach/page.js').includes('card card-cliente-coach tendina-pillola-riquadro'), 'riga cliente coach nel sistema unico');
 const generatore = leggi('components/GeneratoreUnico.js');
