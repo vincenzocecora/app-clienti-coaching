@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { avviaTimer, formattaTimer, fotoTimer, impostaPosizionePopupTimer, impostaTimer, minutiSecondiTimer, normalizzaSecondiTimer, normalizzaTimerSalvato, posizionePopupDaSwipe, SECONDI_TIMER, secondiRimasti } from '../lib/timer-allenamento.js';
+import { avviaTimer, formattaTimer, fotoTimer, impostaMinutiPausaTimer, impostaPosizionePopupTimer, impostaTimer, minutiSecondiTimer, normalizzaSecondiTimer, normalizzaTimerSalvato, pausaTimer, posizionePopupDaSwipe, SECONDI_TIMER, secondiRimasti, valoriSecondiRotellaTimer } from '../lib/timer-allenamento.js';
 
 const adesso = 1_700_000_000_000;
 // Conteggio reale da scadenza: background/sospensione non allungano.
@@ -29,6 +29,17 @@ assert.equal(normalizzaSecondiTimer(50), 45);
 assert.equal(normalizzaSecondiTimer(59), 45);
 assert.equal(normalizzaTimerSalvato({ minuti: 1, secondi: 25 }, adesso).secondi, 30);
 assert.equal(normalizzaTimerSalvato({ minuti: 1, secondi: 45 }, adesso).secondi, 45);
+// Pausa esatta (video Vincenzo): pausa a 58 resta 58 e a 42
+// resta 42, niente snap a 45; la rotella in pausa include il
+// secondo preciso tra i quarti, da fermo solo quarti, in corso
+// tutti i 60. Ripresa dal restante esatto.
+assert.deepEqual(valoriSecondiRotellaTimer('pausa', 58), [0, 15, 30, 45, 58]);
+assert.deepEqual(valoriSecondiRotellaTimer('pausa', 42), [0, 15, 30, 42, 45]);
+assert.deepEqual(valoriSecondiRotellaTimer('pausa', 45), [0, 15, 30, 45]);
+assert.deepEqual(valoriSecondiRotellaTimer('fermo', 58), [0, 15, 30, 45]);
+assert.equal(valoriSecondiRotellaTimer('in-corso', 58).length, 60);
+assert.deepEqual(minutiSecondiTimer({ stato: 'pausa', minuti: 1, secondi: 0, rimasti: 58 }), { minuti: 0, secondi: 58 });
+assert.deepEqual(minutiSecondiTimer({ stato: 'pausa', minuti: 2, secondi: 45, rimasti: 162 }), { minuti: 2, secondi: 42 });
 // Scaduto ad app chiusa: resta finito, non si perde né riparte.
 assert.deepEqual(
   normalizzaTimerSalvato({ minuti: 2, secondi: 30, stato: 'in-corso', scadenza: adesso - 1 }, adesso),
@@ -57,6 +68,22 @@ impostaTimer(2, 50);
 assert.deepEqual({ minuti: fotoTimer().minuti, secondi: fotoTimer().secondi, stato: fotoTimer().stato }, { minuti: 2, secondi: 45, stato: 'fermo' });
 impostaTimer(10, 15);
 assert.deepEqual({ minuti: fotoTimer().minuti, secondi: fotoTimer().secondi }, { minuti: 10, secondi: 15 });
+// Pausa/ripresa esatte sul restante vero: 58 resta 58 e riparte
+// da 58; 2:42 resta 42 e riparte da 2:42. Rotella minuti in
+// pausa conserva il secondo preciso.
+impostaTimer(1, 0);
+avviaTimer();
+pausaTimer();
+impostaMinutiPausaTimer(0, 58);
+assert.deepEqual({ stato: fotoTimer().stato, rimasti: fotoTimer().rimasti }, { stato: 'pausa', rimasti: 58 });
+avviaTimer();
+assert.equal(fotoTimer().rimasti, 58);
+pausaTimer();
+impostaMinutiPausaTimer(2, 42);
+assert.deepEqual({ stato: fotoTimer().stato, rimasti: fotoTimer().rimasti }, { stato: 'pausa', rimasti: 162 });
+avviaTimer();
+assert.equal(fotoTimer().rimasti, 162);
+pausaTimer();
 
 // Cablaggio: pop-up globale nel layout, normale in Allenamento,
 // pop-up ai bordi dell'app senza riferimento a barre, sopra ogni cosa.
@@ -97,10 +124,15 @@ assert.match(componente, /scrollTop \/ 24/);
 assert.match(componente, /height: 42, margin: '-10px 0'/);
 assert.match(componente, /const \{ minuti, secondi \} = minutiSecondiTimer\(timer\)/);
 // Rotella secondi: quarti 00-15-30-45 in impostazione, tutti i
-// 60 solo da bloccata per il countdown secondo per secondo;
-// minuti invariati 0-10. Allineamento da codice senza onChange:
-// la pausa a metà countdown non si azzera.
-assert.match(componente, /valori=\{bloccate \? Array\.from\(\{ length: 60 \}, \(_, n\) => n\) : SECONDI_TIMER\}/);
+// 60 da bloccata per il countdown, in pausa quarti più secondo
+// esatto rimasto (58/42 restano, niente snap a 45); reimposta
+// solo scorrendo fino a un quarto. Minuti invariati 0-10, in
+// pausa conservano il secondo preciso. Allineamento da codice
+// ignora gli scroll intermedi: non reimposta il tempo in pausa.
+assert.match(componente, /valori=\{valoriSecondiRotellaTimer\(timer\.stato, secondi\)\}/);
+assert.match(componente, /if \(SECONDI_TIMER\.includes\(v\)\) impostaTimer\(minuti, v\)/);
+assert.match(componente, /impostaMinutiPausaTimer\(v, secondi\)/);
+assert.match(componente, /if \(e\.currentTarget\.scrollTop === allineamento\.current\) allineamento\.current = null;\s+return;/);
 assert.match(componente, /valori=\{\[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\]\} etichetta="Minuti timer"/);
 assert.match(componente, /allineamento\.current = destinazione/);
 assert.match(componente, /bloccata=\{bloccate\}/);

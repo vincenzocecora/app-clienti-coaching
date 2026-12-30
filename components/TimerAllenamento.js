@@ -5,6 +5,7 @@ import {
   caricaTimer,
   formattaTimer,
   fotoTimer,
+  impostaMinutiPausaTimer,
   impostaPosizionePopupTimer,
   impostaTimer,
   iscriviTimer,
@@ -13,6 +14,7 @@ import {
   resettaTimer,
   SECONDI_TIMER,
   segnaNormaleVisibile,
+  valoriSecondiRotellaTimer,
 } from '../lib/timer-allenamento';
 import { GRADIENTE_BORDEAUX } from '../lib/gradiente-bordeaux';
 import { avviaSincronizzazioneNotificaTimer } from '../lib/notifica-timer-allenamento-client';
@@ -30,11 +32,10 @@ function useTimer() {
 function RotellaTimer({ valore, valori, onChange, etichetta, bloccata = false }) {
   const ref = useRef(null);
   const allineamento = useRef(null);
-  // Valore mostrato in grande: quello esatto, o il più vicino
-  // quando il valore non è tra le fermate (pausa a metà countdown
-  // sulla rotella secondi a quarti: resta il tempo rimasto vero,
-  // la rotella si posiziona sul quarto vicino senza cambiarlo).
-  const evidenziato = valori.reduce((vicino, n) => (Math.abs(n - valore) < Math.abs(vicino - valore) ? n : vicino), valori[0]);
+  // Valore mostrato in grande: quello esatto, sempre tra le
+  // fermate (in pausa la rotella secondi include il secondo
+  // rimasto preciso, niente snap al quarto vicino).
+  const evidenziato = valori.includes(valore) ? valore : valori[0];
   // Allinea la rotella solo se il valore è cambiato da fuori
   // (ripristino salvato, inizio/fine countdown, pausa): mentre
   // l'utente scorre, posizione e valore coincidono già e non si
@@ -55,10 +56,13 @@ function RotellaTimer({ valore, valori, onChange, etichetta, bloccata = false })
   return (
     <span data-rotella-timer="1" ref={ref} aria-label={etichetta}
       onScroll={(e) => {
+        // Allineamento da codice in corso: ignora ogni evento
+        // intermedio finché la rotella non è a destinazione,
+        // altrimenti uno scroll a metà strada farebbe scattare
+        // onChange e reimposterebbe il tempo (pausa a 58 -> 45).
         if (allineamento.current != null) {
-          const destinazione = allineamento.current;
-          allineamento.current = null;
-          if (e.currentTarget.scrollTop === destinazione) return;
+          if (e.currentTarget.scrollTop === allineamento.current) allineamento.current = null;
+          return;
         }
         if (bloccata) return;
         const idx = Math.max(0, Math.min(valori.length - 1, Math.round(e.currentTarget.scrollTop / 24)));
@@ -123,12 +127,14 @@ export default function TimerAllenamento() {
   const bloccate = timer.stato === 'in-corso' || finito;
   return (
     <span className={finito ? 'timer-allenamento-finito' : undefined} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 42, margin: '-10px 0', borderRadius: 6, padding: '0 2px', background: finito ? undefined : 'transparent' }}>
-      <RotellaTimer valore={minuti} valori={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} etichetta="Minuti timer" bloccata={bloccate} onChange={(v) => impostaTimer(v, secondi)} />
+      <RotellaTimer valore={minuti} valori={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} etichetta="Minuti timer" bloccata={bloccate} onChange={(v) => (timer.stato === 'pausa' ? impostaMinutiPausaTimer(v, secondi) : impostaTimer(v, secondi))} />
       <span style={{ color: '#fff', fontWeight: 800, fontSize: 16, lineHeight: 1, width: 8, textAlign: 'center' }}>:</span>
       {/* Secondi selezionabili solo 00-15-30-45; in corso/finito
           la rotella è bloccata e mostra il countdown secondo per
-          secondo, quindi lì i valori sono tutti e 60. */}
-      <RotellaTimer valore={secondi} valori={bloccate ? Array.from({ length: 60 }, (_, n) => n) : SECONDI_TIMER} etichetta="Secondi timer" bloccata={bloccate} onChange={(v) => impostaTimer(minuti, v)} />
+          secondo (tutti e 60). In pausa mostra il secondo esatto
+          rimasto tra i quarti e lo conserva: reimposta solo se
+          l'utente scorre fino a un quarto. */}
+      <RotellaTimer valore={secondi} valori={valoriSecondiRotellaTimer(timer.stato, secondi)} etichetta="Secondi timer" bloccata={bloccate} onChange={(v) => { if (SECONDI_TIMER.includes(v)) impostaTimer(minuti, v); }} />
       <TastoPlayPausa stato={timer.stato} altezza={34} dimensioneIcona={20} stile={{ ...btnBarra, marginLeft: 12 }} coloreIcona="#fff" />
       <button type="button" data-bounce="0" onClick={resettaTimer} style={{ ...btnBarra, height: 34, fontSize: 20 }} aria-label="Reset timer">↺</button>
     </span>
