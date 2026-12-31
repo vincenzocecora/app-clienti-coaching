@@ -43,7 +43,7 @@ assert.ok(!calcolatrice.includes("border: '2px solid #b4b4b4'"), 'A11 vecchio ri
 
 // A12: IntestazionePasto unica argento 14/800, integrata nel contenitore pillola-riquadro.
 assert.ok(ui.includes('background: GRADIENTE_ARGENTO') && ui.includes("textTransform: 'uppercase'"), 'A12 intestazione argento stampatello');
-assert.ok(calcolatrice.includes('totale={!aperto'), 'A12 variante Calcolatrice tendina+totale');
+assert.ok(calcolatrice.includes('totale={<span') && !calcolatrice.includes('totale={!aperto'), 'A12 totale a fianco nome aperto e chiuso');
 assert.ok(ui.includes('aria-expanded={aperto}'), 'A12 tendina aria-expanded');
 
 // A13: lettere KCPG bordeaux 800 solo totali, box radius 8, scarto #888.
@@ -160,6 +160,6 @@ for (const codice of area) {
 assert.ok(barcode.includes('qrbox: { width: 240, height: 110 }'), 'barcode box piccolo intatto');
 assert.ok(generatore.includes('value={testoCampoNumero(alimento.grammi)}'), 'precisione Generatore grammi esatti');
 assert.ok(calcolatrice.includes('nomeSpuntinoExtra'), 'spuntini extra intatti');
-assert.ok(calcolatrice.includes('>Totale pasto</strong>'), 'Totale pasto resta');
+assert.ok(!calcolatrice.includes('>Totale pasto</strong>') && calcolatrice.includes('<ValoriKCPG valori={totalePasto} />'), 'Totale pasto solo a fianco nome, riga sotto eliminata');
 
 console.log('test-audit-grafico-alimentazione ok');

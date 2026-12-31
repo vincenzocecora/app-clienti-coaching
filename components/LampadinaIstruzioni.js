@@ -18,7 +18,7 @@ const ISTRUZIONI = {
   generatore: {
     sottotitolo: 'GENERATORE MACRO',
     sezioni: [
-      ['MANUALE / AUTOMATICO', 'Sullo stesso giorno resta la modalità lasciata, anche dopo refresh; cambiando giorno torna MANUALE. In MANUALE decidi tutto tu e ON/OFF cambia solo il target. In AUTOMATICO le grammature libere si ricalcolano istantaneamente sul target.'],
+      ['MANUALE / AUTOMATICO', 'Il diario si apre sempre sul giorno attuale e a mezzanotte passa al nuovo giorno; navigando puoi vedere le altre date finché resti in pagina. Sullo stesso giorno resta la modalità lasciata, anche dopo refresh; cambiando giorno torna MANUALE. In MANUALE decidi tutto tu e ON/OFF cambia solo il target. In AUTOMATICO le grammature libere si ricalcolano istantaneamente sul target.'],
       ['FIX — ALIMENTI FISSATI', 'Scorri un alimento verso destra per fissarlo (FIX) o sbloccarlo, in entrambe le modalità. In AUTOMATICO fissa anche il cambio grammi; in MANUALE il cambio grammi non fissa. Il FIX resta cambiando modalità.'],
       ['ELIMINARE UN ALIMENTO', 'Scorri verso sinistra e tocca Elimina, oppure scorri completamente la barra verso sinistra per eliminarlo subito.'],
       ['AGGIUNGERE ALIMENTI', 'I RECENTI di quel pasto sono nascosti: tocca il timer effimero a sinistra nella barra, accanto al codice a barre, per mostrarli; toccalo di nuovo per chiuderli. Scrivi in “Cerca alimento…” e tocca un suggerimento, oppure la lente a destra nella barra per vedere tutti i risultati. L’alimento entra con la grammatura usata l’ultima volta in quel pasto (100 g se mai usato, dose etichetta integratori). Sotto, la ricerca sul web.'],

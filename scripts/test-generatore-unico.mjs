@@ -37,8 +37,12 @@ assert.ok(componente.includes('cambiaGiorno(iso);\n    chiudiCalendario();'), 'c
 assert.ok(componente.includes("cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, -7)))"), 'settimana precedente: cambio giorno MANUALE');
 assert.ok(componente.includes("cambiaGiorno(isoData(aggiungiGiorni(dataCorrente, 7)))"), 'settimana successiva: cambio giorno MANUALE');
 assert.ok(componente.includes('cambiaGiorno(oggi); setMeseCalendario(oggi);'), 'Torna ad oggi: cambio giorno MANUALE');
-assert.equal((componente.match(/setDataSelezionata\(/g) || []).length, 2, 'data visualizzata cambia solo da cambiaGiorno o ripristino stesso giorno');
-assert.ok(componente.indexOf('impostaManuale();\n    try {') < componente.indexOf('setDataSelezionata(salvato.dataSelezionata)'), 'ripristino giornata: MANUALE prima di data/modalità salvate');
+assert.equal((componente.match(/setDataSelezionata\(/g) || []).length, 1, 'data visualizzata cambia solo da cambiaGiorno (apertura sempre su oggi, mezzanotte inclusa)');
+assert.ok(!componente.includes('setDataSelezionata(salvato.dataSelezionata)'), 'data salvata mai riaperta: apertura sempre sul giorno attuale');
+assert.ok(componente.includes('const [oggi, setOggi] = useState(() => dataCivileRomaIso());'), 'oggi Europe/Rome allo stato, aggiornato a mezzanotte');
+assert.ok(componente.includes('salvato.dataSelezionata === oggi'), 'modalità salvata ripristinata solo se lasciata oggi (refresh stesso giorno conserva AUTOMATICO)');
+assert.ok(componente.includes('cambiaGiorno(nuovoOggi);'), 'mezzanotte/rientro: passa al nuovo giorno attuale MANUALE');
+assert.ok(componente.includes("document.addEventListener('visibilitychange', controllaGiornoAttuale)"), 'rientro in primo piano dopo mezzanotte controllato');
 assert.ok(!componente.includes('apriInModifica') && !componente.includes('onModifica='), 'MOD giornata salvata eliminato, resta solo CARICA');
 assert.ok(componente.includes('if (data === dataSelezionata) impostaManuale();'), 'CARICA su data aperta resta MANUALE');
 assert.ok(componente.includes('RITARDO_AUTOSAVE_MS'), 'generazione/autosave 500 ms');
@@ -78,7 +82,7 @@ assert.ok(!componente.includes("position: 'sticky'") && !componente.includes('to
 assert.ok(componente.includes('window.visualViewport') && componente.includes('viewportVisiva?.offsetTop') && componente.includes('totale.style.transform') && !componente.includes('getBoundingClientRect().top'), 'TOTALE compensazione offsetTop idempotente iOS solo sul proprio elemento, nessun feedback rettangolo');
 assert.ok(!componente.includes('progressoTastiera') && !componente.includes('altezzaMassima'), 'TOTALE due stati binari, nessun progresso tastiera ne baseline mount');
 assert.ok(!componente.includes('requestAnimationFrame'), 'TOTALE compensazione senza ritardo frame');
-assert.ok(componente.indexOf('placeholder="Cerca alimento…"') < componente.indexOf('>Totale pasto</strong>'), 'totale pasto sotto ricerca');
+assert.ok(componente.includes("totale={<span style={{ color: '#000', fontSize: 10.5, whiteSpace: 'nowrap' }}><ValoriKCPG valori={totalePasto} /></span>}") && !componente.includes('>Totale pasto</strong>'), 'totale pasto solo a fianco nome in testata, aperto e chiuso, riga sotto eliminata');
 const basso = componente.slice(componente.indexOf('+ Aggiungi pasto'));
 assert.ok(basso.indexOf('+ Aggiungi pasto') < basso.indexOf('+ Crea alimento'), 'aggiungi poi crea');
 assert.ok(basso.indexOf('+ Crea alimento') < basso.indexOf('aria-label="Salva in giornate"'), 'download SALVA a destra nella stessa riga');

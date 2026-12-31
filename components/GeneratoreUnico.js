@@ -25,7 +25,7 @@ import StatoVuoto from './StatoVuoto';
 import { erroreNomeAlimentoCreato } from '../lib/alimenti-personalizzati';
 import { targetMacroCompleto, validaAlimento } from '../lib/regole-alimenti';
 import { formattaIntero, formattaValoreOMancante, numeroNonNegativo, primoValorePresente, pulisciNumeroNonNegativo, testoCampoNumero, testoValoriAlimento } from '../lib/numeri-non-negativi';
-import { GIORNI_SETTIMANA_BREVI as GIORNI, dataIsoValida, formattaMeseAnno, giorniNelMese as giorniRealiNelMese } from '../lib/date-orari';
+import { GIORNI_SETTIMANA_BREVI as GIORNI, dataCivileRomaIso, dataIsoValida, formattaMeseAnno, giorniNelMese as giorniRealiNelMese } from '../lib/date-orari';
 import CodiceABarre, { IconaCodiceABarre } from './CodiceABarre';
 import { arricchisciAlimento, calcolaReport, formattaValoreNutriente as fmtValore } from '../lib/nutrienti';
 import ReportGenerale from './ReportGenerale';
@@ -158,7 +158,12 @@ function ColonnaTarget({ etichetta, valore, target, principale = false }) {
 
 
 export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, onChange, onAlimentiPersonalizzati, onSalvaGiornata, onEliminaGiornata, onSalvaDiario, onRinominaGiornata, gestioneCoach = false }) {
-  const oggi = isoData(new Date());
+  // Regola unica data (Vincenzo 2026-12-31): il diario si apre
+  // sempre sul giorno attuale Europe/Rome, anche se l'ultima
+  // data vista era passata o futura. La navigazione manuale
+  // sulle altre date resta possibile finché si resta in pagina;
+  // a mezzanotte (o rientrando dopo) passa al nuovo giorno.
+  const [oggi, setOggi] = useState(() => dataCivileRomaIso());
   const [dataSelezionata, setDataSelezionata] = useState(oggi);
   // Tendine pasti aperte/chiuse per giornata: restano come lasciate
   // anche dopo refresh (salvate in locale, vedi stato sotto). Senza
@@ -291,11 +296,13 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   const [erroreCreazione, setErroreCreazione] = useState('');
 
   // I dati del Generatore unico restano sempre: il diario è unico per
-  // cliente e condiviso tra tutte le programmazioni; giornata
-  // selezionata e alimenti temporanei (web/barcode usati senza
-  // salvare) restano in locale sul dispositivo con chiave del
-  // cliente, così cambiando programmazione si ritrova la stessa
-  // giornata e né refresh né Indietro li cancellano. Gli alimenti
+  // cliente e condiviso tra tutte le programmazioni; alimenti
+  // temporanei (web/barcode usati senza salvare) e modalità
+  // restano in locale sul dispositivo con chiave del cliente.
+  // La data salvata non viene mai riaperta: serve solo a sapere
+  // se la modalità salvata era di oggi (refresh stesso giorno
+  // conserva AUTOMATICO; apertura su un altro giorno = cambio
+  // giorno, quindi MANUALE). Gli alimenti
   // sono condivisi, ma il target macro è quello del periodo della
   // data selezionata: settembre mostra i macro di settembre anche
   // aprendo il diario dalla programmazione di dicembre.
@@ -304,7 +311,8 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
   // Stato locale prima del paint: niente flash Colazione/giornata.
   useEffettoLayout(() => {
     // Ripristino: prima MANUALE, poi la modalità salvata solo
-    // per la stessa giornata selezionata (refresh stesso giorno).
+    // se era stata lasciata oggi (refresh stesso giorno). La
+    // data si apre sempre su oggi, mai su quella salvata.
     impostaManuale();
     try {
       const chiaveVecchia = `calcolatrice-stato:${window.location.pathname}`;
@@ -315,12 +323,10 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         window.localStorage.removeItem(chiaveVecchia);
       }
       if (salvato && typeof salvato === 'object') {
-        if (dataIsoValida(salvato.dataSelezionata)) {
-          setDataSelezionata(salvato.dataSelezionata);
-          if (salvato.modalita === 'automatico' || salvato.modalita === 'manuale') {
-            modalitaRef.current = salvato.modalita;
-            setModalita(salvato.modalita);
-          }
+        if (salvato.dataSelezionata === oggi
+          && (salvato.modalita === 'automatico' || salvato.modalita === 'manuale')) {
+          modalitaRef.current = salvato.modalita;
+          setModalita(salvato.modalita);
         }
         if (Array.isArray(salvato.temporanei)) setTemporanei(salvato.temporanei.filter((a) => a && a.nome));
         if (salvato.apertiPerGiorno && typeof salvato.apertiPerGiorno === 'object') {
@@ -545,6 +551,12 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
       }),
     }));
   };
+  const eseguiGenerazione = () => {
+    if (modalitaRef.current !== 'automatico') return;
+    if (!targetMacroCompleto(targetRef.current)) { impostaManuale(); return; }
+    const nuoviPasti = generaPastiAutomatici(pastiRef.current);
+    if (nuoviPasti) salvaGiornoRef.current(nuoviPasti, rigaNomeRef.current);
+  };
   const programmaGenerazione = () => {
     if (modalitaRef.current !== 'automatico') return;
     if (!targetMacroCompleto(targetRef.current)) {
@@ -555,10 +567,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     if (timerGenerazioneRef.current) clearTimeout(timerGenerazioneRef.current);
     timerGenerazioneRef.current = setTimeout(() => {
       timerGenerazioneRef.current = null;
-      if (modalitaRef.current !== 'automatico') return;
-      if (!targetMacroCompleto(targetRef.current)) { impostaManuale(); return; }
-      const nuoviPasti = generaPastiAutomatici(pastiRef.current);
-      if (nuoviPasti) salvaGiornoRef.current(nuoviPasti, rigaNomeRef.current);
+      eseguiGenerazione();
     }, RITARDO_AUTOSAVE_MS);
   };
   useEffect(() => () => {
@@ -597,6 +606,46 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     impostaManuale();
     setDataSelezionata(nuovaData);
   };
+  // Mezzanotte Europe/Rome con Generatore aperto (o rientro in
+  // primo piano dopo): passa al nuovo giorno attuale, MANUALE
+  // come ogni cambio giorno. Prima completa un'eventuale
+  // generazione AUTOMATICO in attesa sulla giornata vecchia;
+  // le modifiche al diario sono già in stato/cache e l'autosave
+  // in corso continua (il componente resta montato), quindi non
+  // si perde nulla. Se si sta scrivendo in un campo o il
+  // calendario è aperto, il salto aspetta il controllo dopo.
+  const calendarioApertoRef = useRef(calendarioAperto);
+  calendarioApertoRef.current = calendarioAperto;
+  useEffect(() => {
+    const controllaGiornoAttuale = () => {
+      const nuovoOggi = dataCivileRomaIso();
+      if (!nuovoOggi || nuovoOggi === oggi) return;
+      const attivo = document.activeElement;
+      const staScrivendo = attivo && (attivo.tagName === 'INPUT' || attivo.tagName === 'TEXTAREA' || attivo.tagName === 'SELECT' || attivo.isContentEditable);
+      if (staScrivendo || calendarioApertoRef.current) return;
+      if (timerGenerazioneRef.current) {
+        clearTimeout(timerGenerazioneRef.current);
+        timerGenerazioneRef.current = null;
+        eseguiGenerazione();
+      }
+      setOggi(nuovoOggi);
+      setMeseCalendario(nuovoOggi);
+      setDataCalendario(nuovoOggi);
+      setDataProntaCalendario(null);
+      cambiaGiorno(nuovoOggi);
+    };
+    const intervallo = setInterval(controllaGiornoAttuale, 20000);
+    document.addEventListener('visibilitychange', controllaGiornoAttuale);
+    window.addEventListener('pageshow', controllaGiornoAttuale);
+    window.addEventListener('focus', controllaGiornoAttuale);
+    return () => {
+      clearInterval(intervallo);
+      document.removeEventListener('visibilitychange', controllaGiornoAttuale);
+      window.removeEventListener('pageshow', controllaGiornoAttuale);
+      window.removeEventListener('focus', controllaGiornoAttuale);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [oggi]);
   // Azioni swipe (Elimina, FIX) su identità stabile, mai su
   // indice: il gesto cattura data + nome pasto + id stabile
   // dell'alimento e la conferma arriva dopo il ritardo del
@@ -1166,7 +1215,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                 if (aperto) setRecentiAperti({ ...recentiAperti, [indicePasto]: false });
                 setAperti({ ...aperti, [indicePasto]: !aperto });
               }}
-              totale={!aperto ? <span style={{ color: '#000', fontSize: 10.5, whiteSpace: 'nowrap' }}><ValoriKCPG valori={totalePasto} /></span> : null}
+              totale={<span style={{ color: '#000', fontSize: 10.5, whiteSpace: 'nowrap' }}><ValoriKCPG valori={totalePasto} /></span>}
               azioneExtra={eSpuntinoExtra(pasto.nome) ? (confermaEliminaPasto === indicePasto ? (
                 <ConfermaEliminaRiga onElimina={() => { setConfermaEliminaPasto(null); eliminaPasto(indicePasto); }} onAnnulla={() => setConfermaEliminaPasto(null)} />
               ) : (
@@ -1308,11 +1357,6 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
                     <CercaSulWeb ricerca={testoRicerca} onUsa={(alimento, salva) => usaAlimentoEsterno(indicePasto, alimento, salva)} />
                   </div>
                 )}
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, borderTop: `1px solid ${BORDO}`, marginTop: 8, paddingTop: 6 }}>
-                  <strong style={{ color: BORDEAUX, fontSize: 12.5 }}>Totale pasto</strong>
-                  <span style={{ color: '#000', fontSize: 13, whiteSpace: 'nowrap' }}><ValoriKCPG valori={totalePasto} /></span>
-                </div>
               </div>
             </Tendina>
           </div>
