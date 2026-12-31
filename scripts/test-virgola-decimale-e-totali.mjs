@@ -77,8 +77,8 @@ assert.ok(calcolatrice.includes('<ValoriKCPG valori={totaleDataCalendario} />'),
 assert.ok(calendario.includes('formattaData(dataCalendario)'));
 // Box "Kcal calcolate" Crea: stesso BoxTotali argento.
 assert.ok(calcolatrice.includes('Kcal calcolate in automatico') && !calcolatrice.includes("background: '#e6e6e6'"));
-// Totale pasto invariato; TOTALE GIORNATA stesso BoxTotali.
-assert.ok(calcolatrice.includes('<strong style={{ color: BORDEAUX, fontSize: 12.5 }}>Totale pasto</strong>'));
+// Totale pasto solo a fianco nome; TOTALE GIORNATA stesso BoxTotali.
+assert.ok(!calcolatrice.includes('>Totale pasto</strong>') && calcolatrice.includes('<ValoriKCPG valori={totalePasto} />'));
 assert.ok(calcolatrice.includes('className="totale-giornata-fisso"') && calcolatrice.includes('borderRadius: 0,'), 'TOTALE GIORNATA fascia sempre ancorata');
 assert.equal(calcolatrice.includes('data-elemento-fisso'),false,'TOTALE GIORNATA ancorato via classe unica, nessun marcatore tastiera');
 assert.equal(calcolatrice.includes("border: '2px solid transparent'"), false);
@@ -104,7 +104,7 @@ assert.equal(calcolatrice.split('variante="grigio"').length - 1, 2);
 assert.ok(tastoAggiungi.includes("border: '2px dashed #888'"), 'dashed grigio di sistema');
 assert.ok(!alimentazioneUi.includes('stileBtnAggiungi'), 'vecchio token aggiungi eliminato');
 assert.ok(alimentazioneUi.includes("const lettera = { color: BORDEAUX, fontWeight: 800 }"), 'lettere KCPG bordeaux 800 uniche');
-assert.equal(calcolatrice.split('<ValoriKCPG valori={totalePasto} />').length - 1, 2);
+assert.equal(calcolatrice.split('<ValoriKCPG valori={totalePasto} />').length - 1, 1);
 
 // Generatore: SALVA IN DATA eliminato; resta download SALVA
 // nella riga Aggiungi/Crea. REPORT solo, basso e adattato al
