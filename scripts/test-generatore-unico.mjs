@@ -27,7 +27,7 @@ assert.ok(componente.includes("useState('manuale')"), 'partenza MANUALE senza st
 assert.ok(componente.includes("salvato.modalita === 'automatico'"), 'refresh stesso giorno: modalità salvata ripristinata');
 assert.ok(componente.includes('JSON.stringify({ dataSelezionata, modalita, temporanei, apertiPerGiorno })'), 'modalità salvata con la giornata selezionata');
 assert.ok(componente.includes('const impostaManuale = () => {'), 'unico reset MANUALE');
-assert.ok(componente.includes("modalitaRef.current = 'manuale';\n    setModalita('manuale');\n    setAvvisoTarget('');\n    if (timerGenerazioneRef.current)"), 'reset MANUALE sincrono, avviso target azzerato e timer automatico annullato');
+assert.ok(componente.includes("modalitaRef.current = 'manuale';\n    setModalita('manuale');\n    setAvvisoTarget('');\n    setAvvisoGeneratore('');\n    if (timerGenerazioneRef.current)"), 'reset MANUALE sincrono, avvisi azzerati e timer automatico annullato');
 assert.ok(componente.includes('const cambiaGiorno = (nuovaData) => {\n    impostaManuale();\n    setDataSelezionata(nuovaData);\n  };'), 'cambio giorno: MANUALE prima della nuova data');
 assert.ok(!componente.includes('Cambio data in AUTOMATICO: stessa modalità'), 'vecchia regola cambio data in AUTOMATICO eliminata');
 assert.ok(!componente.includes('if (statoCaricato) programmaGenerazione();'), 'nessuna generazione automatica al cambio data');

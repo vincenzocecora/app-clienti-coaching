@@ -40,7 +40,7 @@ assert.equal(grammiInModifica([]), false);
 assert.ok(generatore.includes('if (grammiInModifica(pastiInput)) return null;'), 'ricalcolo bloccato con grammi vuoti');
 assert.ok(
   generatore.indexOf('if (grammiInModifica(pastiInput)) return null;')
-    < generatore.indexOf('const generati = generaGiornata(perPasto, targetRef.current);'),
+    < generatore.indexOf('generaGiornataConAvvisi(perPasto, targetRef.current)'),
   'blocco prima della generazione: nessun 0 g confermato',
 );
 // Swipe FIX su grammi vuoti non fissa uno zero mai digitato.
