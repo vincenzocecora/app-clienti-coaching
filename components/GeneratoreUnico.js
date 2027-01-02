@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { flushSync } from 'react-dom';
 import { formattaData, kcalDaMacro } from '../lib/scheda';
 import { RITARDO_AUTOSAVE_MS } from '../lib/salvataggio-automatico';
-import { generaGiornata, grammiInModifica } from '../lib/generatore-giornata';
+import { generaGiornataConAvvisi, grammiInModifica } from '../lib/generatore-giornata';
 import { MOVIMENTO_RITORNO_MS } from '../lib/movimenti';
 import { creaNavigatoreStrisciaGiorni } from '../lib/striscia-giorni';
 import Tendina from './Tendina';
@@ -268,6 +268,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     };
   }, []);
   const [avvisoTarget, setAvvisoTarget] = useState('');
+  const [avvisoGeneratore, setAvvisoGeneratore] = useState('');
   const modalitaRef = useRef('manuale');
   const timerGenerazioneRef = useRef(null);
   // Unico reset MANUALE: selezione, riferimento sincrono,
@@ -280,6 +281,7 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
     modalitaRef.current = 'manuale';
     setModalita('manuale');
     setAvvisoTarget('');
+    setAvvisoGeneratore('');
     if (timerGenerazioneRef.current) {
       clearTimeout(timerGenerazioneRef.current);
       timerGenerazioneRef.current = null;
@@ -537,9 +539,9 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
         grammiFissati: alimento.fissato ? Math.max(0, parseFloat(String(alimento.grammi).replace(',', '.')) || 0) : null,
       }));
     });
-    const generati = generaGiornata(perPasto, targetRef.current);
+    const { alimenti: generati, avvisi } = generaGiornataConAvvisi(perPasto, targetRef.current);
     const contatori = {};
-    return pastiInput.map((pasto) => ({
+    const nuoviPasti = pastiInput.map((pasto) => ({
       ...pasto,
       alimenti: (pasto.alimenti || []).map((alimento) => {
         const indice = contatori[pasto.nome] || 0;
@@ -550,12 +552,16 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
           : alimento;
       }),
     }));
+    return { pasti: nuoviPasti, avvisi };
   };
   const eseguiGenerazione = () => {
     if (modalitaRef.current !== 'automatico') return;
     if (!targetMacroCompleto(targetRef.current)) { impostaManuale(); return; }
-    const nuoviPasti = generaPastiAutomatici(pastiRef.current);
-    if (nuoviPasti) salvaGiornoRef.current(nuoviPasti, rigaNomeRef.current);
+    const risultato = generaPastiAutomatici(pastiRef.current);
+    if (risultato) {
+      setAvvisoGeneratore(risultato.avvisi.join(' '));
+      salvaGiornoRef.current(risultato.pasti, rigaNomeRef.current);
+    }
   };
   const programmaGenerazione = () => {
     if (modalitaRef.current !== 'automatico') return;
@@ -1096,6 +1102,9 @@ export default function GeneratoreUnico({ dati, schedeCliente, chiaveCondivisa, 
           </div>
           {avvisoTarget && (
             <div role="alert" style={{ border: `1px solid ${BORDEAUX}`, background: GRIGIO_FONDO, color: BORDEAUX, borderRadius: 8, padding: '8px 10px', fontSize: 12, fontWeight: 700, marginBottom: 10 }}>{avvisoTarget}</div>
+          )}
+          {modalita === 'automatico' && avvisoGeneratore && (
+            <div role="alert" style={{ border: `1px solid ${BORDEAUX}`, background: GRIGIO_FONDO, color: BORDEAUX, borderRadius: 8, padding: '8px 10px', fontSize: 12, fontWeight: 700, marginBottom: 10 }}>{avvisoGeneratore}</div>
           )}
           {righe.length ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
