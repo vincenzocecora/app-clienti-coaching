@@ -4,14 +4,15 @@ import { TECNICHE, TECNICHE_SPIEGAZIONE, nomeTecnica, tecnicheSelezionate } from
 import { indiceOpzionePerPrefisso, normalizzaRicercaMenu } from '../lib/menu-selezione-tastiera.js';
 
 assert.deepEqual(TECNICHE, [
-  'Rep-Range', 'RM', 'Series-Add', 'Baseline', 'FERMO', 'Back-Off',
+  'Rep-Range', 'RM', 'Series-Add', 'Baseline', 'Fermo', 'Back-Off',
   'Drop-Set', 'Cluster-Set', 'Rest-Pause', 'Iso-Rest', 'Iso-Hold',
   'Time-Contrast', 'Slow-Negative', 'Super-Set', 'Tri-Set', 'Giant-Set',
 ]);
-assert.equal(nomeTecnica('Pause-Rep'), 'FERMO');
-assert.equal(nomeTecnica('PAUSE-REP'), 'FERMO');
-assert.ok(TECNICHE_SPIEGAZIONE.FERMO);
-assert.deepEqual(tecnicheSelezionate({ programmi: [{ esercizi: [{ tecnica: 'Pause-Rep' }, { tecnica: 'FERMO' }] }] }), ['FERMO']);
+assert.equal(nomeTecnica('Pause-Rep'), 'Fermo');
+assert.equal(nomeTecnica('PAUSE-REP'), 'Fermo');
+assert.equal(nomeTecnica('FERMO'), 'Fermo');
+assert.ok(TECNICHE_SPIEGAZIONE.Fermo);
+assert.deepEqual(tecnicheSelezionate({ programmi: [{ esercizi: [{ tecnica: 'Pause-Rep' }, { tecnica: 'FERMO' }, { tecnica: 'Fermo' }] }] }), ['Fermo']);
 
 const opzioni = TECNICHE.map((t) => ({ valore: t, etichetta: t }));
 assert.equal(opzioni[indiceOpzionePerPrefisso(opzioni, 'S')].etichetta, 'Series-Add');
