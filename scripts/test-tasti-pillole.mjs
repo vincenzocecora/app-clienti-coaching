@@ -20,7 +20,7 @@ for (const [file, atteso] of [
   ['components/alimentazione-ui.js', "borderRadius: 'var(--radius-tasto)',\n        padding: '6px 9px',\n        minHeight: 38,"],
   ['components/alimentazione-ui.js', "height: 44,\n  borderRadius: 'var(--radius-tasto)',"],
   ['components/TastoAggiungi.js', "borderRadius: 'var(--radius-tasto)',"],
-  ['components/MenuSelezione.js', "border: selezionata ? '1px solid #4d0000' : '1px solid #D8D8D8', borderRadius: 'var(--radius-tasto)',"],
+  ['components/MenuSelezione.js', "border: selezionata || evidenziata ? '1px solid #4d0000' : '1px solid #D8D8D8', borderRadius: 'var(--radius-tasto)',"],
   ['components/MenuSelezione.js', "height: 32, minHeight: 32, minWidth: 44, padding: '0 10px', borderRadius: 'var(--radius-tasto)',"],
   ['components/AlimentazioneUnica.js', "borderRadius: 'var(--radius-tasto)',"],
   ['components/ChatUnica.js', "borderRadius: 'var(--radius-tasto)',"],

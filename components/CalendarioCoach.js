@@ -8,7 +8,7 @@ import {
 } from '../lib/calendario-coach';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 import PopupSulPosto from './PopupSulPosto';
-import { STILE_MENU_SELEZIONE, stileOpzioneMenuSelezione } from './MenuSelezione';
+import { STILE_MENU_SELEZIONE, stileOpzioneMenuSelezione, useTastieraOpzioni } from './MenuSelezione';
 import { ConfermaEliminaRiga } from './ConfermaEliminazione';
 import CampoRicerca from './CampoRicerca';
 import StatoVuoto from './StatoVuoto';
@@ -176,7 +176,7 @@ export default function CalendarioCoach({
   const [confermaEliminaId, setConfermaEliminaId] = useState(null);
   const [confermaEliminaOmbraId, setConfermaEliminaOmbraId] = useState(null);
   const [oraLocale, setOraLocale] = useState({}); // orario fissato scelto dal pop-up
-  const [popupOra, setPopupOra] = useState(null); // { id, elemento } pop-up orario sul posto ancorato al tasto ora
+  const [popupOra, setPopupOra] = useState(null); // { id, elemento, appuntamento } pop-up orario sul posto ancorato al tasto ora
   const [spostamento, setSpostamento] = useState(null); // { appuntamento, dataPronta } modalità sul calendario base, nessun pop-up
   const [associa, setAssocia] = useState(null); // { id, testo, confermaId } nome manuale -> cliente elenco
   const [aggiunta, setAggiunta] = useState(() => vistaCalendarioInMemoria?.aggiunta || { clienteId: '', nomeManuale: '', testo: '', ora: '09:00' });
@@ -395,6 +395,13 @@ export default function CalendarioCoach({
     eseguiSalvaOra(id);
     setConfermaEliminaId(null); setErrore('');
   };
+  const tastieraOra = useTastieraOpzioni({
+    aperto: Boolean(popupOra),
+    opzioni: ORARI_MEZZORA.map((ora) => ({ valore: ora, etichetta: ora })),
+    indiceIniziale: popupOra ? ORARI_MEZZORA.indexOf(oraLocale[popupOra.id] || popupOra.appuntamento?.ora) : -1,
+    onChiudi: () => setPopupOra(null),
+    onScegli: (o) => { const a = popupOra?.appuntamento; setPopupOra(null); if (a) cambiaOraFissata(a, o.valore); },
+  });
   const annullaOraInAttesa = (id) => {
     clearTimeout(oraTimerRef.current.get(id));
     oraTimerRef.current.delete(id);
@@ -670,18 +677,18 @@ export default function CalendarioCoach({
                 disabled={salvataggio}
                 onClick={(e) => {
                   if (popupOra?.id === a.cliente.id) { setPopupOra(null); return; }
-                  setPopupOra({ id: a.cliente.id, elemento: e.currentTarget });
+                  setPopupOra({ id: a.cliente.id, elemento: e.currentTarget, appuntamento: a });
                   setConfermaEliminaId(null); setErrore('');
                 }}
                 style={{ ...stileRiquadroRiga, borderRadius: 'var(--radius-tasto)', background: popupOra?.id === a.cliente.id ? '#fff' : '#F2F2F2', border: popupOra?.id === a.cliente.id ? '1px solid #4d0000' : '1px solid #D8D8D8', boxShadow: popupOra?.id === a.cliente.id ? 'inset 0 0 0 1px #4d0000' : 'none', padding: '0 6px', width: 58, minWidth: 58, maxWidth: 58, color: '#4d0000', fontSize: 13, fontWeight: 800, cursor: salvataggio ? 'default' : 'pointer' }}
               >{oraLocale[a.cliente.id] || a.ora || '--:--'}</button>
               {popupOra?.id === a.cliente.id && (
                 <PopupSulPosto contesto="coach" ancora={popupOra.elemento} stile={{ ...STILE_MENU_SELEZIONE, width: 92, maxHeight: 220, overflowY: 'auto' }}>
-                  {ORARI_MEZZORA.map((ora) => {
+                  {ORARI_MEZZORA.map((ora, indice) => {
                     const scelta = (oraLocale[a.cliente.id] || a.ora) === ora;
                     return (
-                      <button key={ora} type="button" aria-pressed={scelta} onClick={() => { setPopupOra(null); cambiaOraFissata(a, ora); }}
-                        style={{ ...stileOpzioneMenuSelezione(scelta), fontSize: 13 }}>{ora}</button>
+                      <button key={ora} ref={tastieraOra.registraOpzione(indice)} type="button" aria-pressed={scelta} data-evidenziata={tastieraOra.evidenziata === indice || undefined} onMouseEnter={() => tastieraOra.setEvidenziata(indice)} onClick={() => { setPopupOra(null); cambiaOraFissata(a, ora); }}
+                        style={{ ...stileOpzioneMenuSelezione(scelta, tastieraOra.evidenziata === indice), fontSize: 13 }}>{ora}</button>
                     );
                   })}
                 </PopupSulPosto>

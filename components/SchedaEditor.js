@@ -3,7 +3,7 @@
 import {
   ATTREZZI_CARDIO, BIA_CAMPI, BIA_LABEL, BIA_UNITA, CIRCONFERENZE, CIRCONFERENZE_LABEL,
   INTEGRATORI, PEN_RES, PLICHE, PLICHE_LABEL, TECNICHE, TECNICHE_SPIEGAZIONE,
-  TEMPI_CARDIO, VELOCITA, calcolaBMI, calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, massaMagraBIA, tecnicheSelezionate,
+  TEMPI_CARDIO, VELOCITA, calcolaBMI, calcolaEta, calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, jacksonPollock, kcalDaMacro, maiuscolaIniziale, massaMagraBIA, tecnicheSelezionate, nomeTecnica,
   settimanaAssolutaDaSelezionata, settimanaProgrammaSelezionata, selezioniConSettimanaProgramma, valoreCaricoSettimana, esercizioConCaricoSettimana,
   colonneAttivazioneDefaticamento, valoreCardioSenzaPrefisso, minutiCardio, STILE_INTESTAZIONE_INC_RES,
 } from '../lib/scheda';
@@ -16,7 +16,7 @@ import SelezioneSettimana from './SelezioneSettimana';
 import { useEffect, useRef, useState } from 'react';
 import { useChiusuraClickFuori } from '../lib/chiusura-click-fuori';
 import PopupSulPosto from './PopupSulPosto';
-import MenuSelezione, { STILE_MENU_SELEZIONE } from './MenuSelezione';
+import MenuSelezione, { STILE_MENU_SELEZIONE, useTastieraOpzioni } from './MenuSelezione';
 import TastoAggiungi from './TastoAggiungi';
 import TastoX from './TastoX';
 import StatoVuoto from './StatoVuoto';
@@ -172,6 +172,46 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
     );
     set({ programmi });
   };
+  const copiaRigaPennello = () => {
+    const esercizio = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei] || {};
+    const { nome, kg, repChiuse, settimane, ...resto } = esercizio;
+    const copia = JSON.parse(JSON.stringify(resto));
+    setRigaCopiata(copia);
+    try { window.localStorage.setItem('app-clienti-coaching-riga-esercizio-copiata', JSON.stringify(copia)); } catch { /* spazio non disponibile */ }
+    chiudiPopUpPennello();
+  };
+  const incollaRigaPennello = () => {
+    if (!rigaCopiata) return;
+    const nomeAttuale = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei]?.nome || '';
+    const incollata = JSON.parse(JSON.stringify(rigaCopiata));
+    const { nome, kg, repChiuse, settimane, ...valoriRiga } = incollata;
+    aggiornaEsercizio(popUpPennello.pi, popUpPennello.ei, { set: '', rep: '', rec: '', tecnica: '', ...valoriRiga, nome: nomeAttuale });
+    chiudiPopUpPennello();
+  };
+  const tastieraPennello = useTastieraOpzioni({
+    aperto: Boolean(popUpPennello),
+    opzioni: [{ valore: 'copia', etichetta: 'Copia' }, { valore: 'incolla', etichetta: 'Incolla', disabilitata: !rigaCopiata }],
+    indiceIniziale: 0,
+    onChiudi: chiudiPopUpPennello,
+    onScegli: (o) => (o.valore === 'copia' ? copiaRigaPennello() : incollaRigaPennello()),
+  });
+  const opzioniInverti = (dati.programmi || []).map((altro, ai) => ({ valore: ai, etichetta: altro.nome })).filter((o) => o.valore !== popUpInverti);
+  const invertiProgramma = (ai) => {
+    const pi = popUpInverti;
+    const programmi = dati.programmi.map((p) => ({ ...p }));
+    const tmp = { ...programmi[pi], nome: programmi[ai].nome };
+    programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome };
+    programmi[ai] = tmp;
+    set({ programmi });
+    setPopUpInverti(null);
+  };
+  const tastieraInverti = useTastieraOpzioni({
+    aperto: popUpInverti != null && (dati.programmi || []).length > 1,
+    opzioni: opzioniInverti,
+    indiceIniziale: 0,
+    onChiudi: () => setPopUpInverti(null),
+    onScegli: (o) => invertiProgramma(o.valore),
+  });
 
   const [trascinata, setTrascinata] = useState(null);
   const spostaRiga = (pi, da, a) => {
@@ -431,7 +471,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
               {/* Separatore tra programmi h10: eccezione forte dichiarata, non il divisore h4. */}
               {pi > 0 && <div aria-hidden="true" style={{ height: 10, background: GRADIENTE_BORDEAUX, margin: '4px -11px 16px' }} />}
               <div className="riga-programma-settimana">
-                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={(e) => { setAncoraInverti(e.currentTarget); setPopUpInverti(popUpInverti === pi ? null : pi); }} className="titolo-programma-lettera" aria-expanded={popUpInverti === pi} style={{ background: popUpInverti === pi ? '#fff' : 'transparent', color: '#4d0000', border: 'none', borderRadius: 'var(--radius-tasto)', boxShadow: popUpInverti === pi ? 'inset 0 0 0 1px #4d0000' : 'none', padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<PopupSulPosto contesto="coach" ancora={ancoraInverti} scarto={4} stile={{ ...STILE_MENU_SELEZIONE, display: 'flex', flexDirection: 'column', gap: 4 }}>{dati.programmi.map((altro, ai) => ai === pi ? null : (<button key={ai} type="button" onClick={() => { const programmi = dati.programmi.map((p) => ({ ...p })); const tmp = { ...programmi[pi], nome: programmi[ai].nome }; programmi[pi] = { ...programmi[ai], nome: programmi[pi].nome }; programmi[ai] = tmp; set({ programmi }); setPopUpInverti(null); }} style={{ width: 44, height: 32, minHeight: 32, padding: '0 8px', border: '1px solid #D8D8D8', borderRadius: 'var(--radius-tasto)', background: '#fff', color: '#4d0000', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{altro.nome}</button>))}</PopupSulPosto>)}</span></h3>
+                <h3 className="titolo-programma" aria-label={`Programma ${pr.nome}`}><span data-popup-sul-posto style={{ position: 'relative' }}><button type="button" aria-label={`Inverti programma ${pr.nome}`} onClick={(e) => { setAncoraInverti(e.currentTarget); setPopUpInverti(popUpInverti === pi ? null : pi); }} className="titolo-programma-lettera" aria-expanded={popUpInverti === pi} style={{ background: popUpInverti === pi ? '#fff' : 'transparent', color: '#4d0000', border: 'none', borderRadius: 'var(--radius-tasto)', boxShadow: popUpInverti === pi ? 'inset 0 0 0 1px #4d0000' : 'none', padding: '0 8px', cursor: 'pointer' }}>{pr.nome}</button>{popUpInverti === pi && dati.programmi.length > 1 && (<PopupSulPosto contesto="coach" ancora={ancoraInverti} scarto={4} stile={{ ...STILE_MENU_SELEZIONE, display: 'flex', flexDirection: 'column', gap: 4 }}>{opzioniInverti.map((opzione, indice) => (<button key={opzione.valore} ref={tastieraInverti.registraOpzione(indice)} type="button" data-evidenziata={tastieraInverti.evidenziata === indice || undefined} onMouseEnter={() => tastieraInverti.setEvidenziata(indice)} onClick={() => invertiProgramma(opzione.valore)} style={{ width: 44, height: 32, minHeight: 32, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 'var(--radius-tasto)', background: tastieraInverti.evidenziata === indice ? 'var(--gradiente-argento)' : '#fff', color: '#4d0000', boxShadow: tastieraInverti.evidenziata === indice ? 'inset 0 0 0 1px #4d0000' : 'none', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>{opzione.etichetta}</button>))}</PopupSulPosto>)}</span></h3>
                 <SelezioneSettimana numeroSettimane={numeroSettimane} valore={settimanaVista} nomeProgramma={pr.nome} onChange={(settimana) => setSettimane(selezioniConSettimanaProgramma(settimane, pr, pi, settimana, numeroSettimane))} />
                 {dati.programmi.length > 1 && (
                   <TastoX variante="compatta" aria-label={`Elimina programma ${pr.nome}`} onClick={() => setProgrammaDaEliminare(pi)} style={{ marginLeft: 'auto', marginBottom: 9 }} />
@@ -478,7 +518,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                       <td><CampoMultiriga scorrevole className="input-kg-rep" value={valoreCaricoSettimana(e, 'kg', settimanaAssoluta) || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, esercizioConCaricoSettimana(e, 'kg', ev.target.value, settimanaAssoluta))} placeholder={suggerimentoCaricoSettimana(e, 'kg', settimanaAssoluta) || SEGNO_CAMPO_DA_COMPILARE} /></td>
                       <td><CampoMultiriga scorrevole className="input-kg-rep" value={valoreCaricoSettimana(e, 'repChiuse', settimanaAssoluta) || ''} onChange={(ev) => aggiornaEsercizio(pi, ei, esercizioConCaricoSettimana(e, 'repChiuse', ev.target.value, settimanaAssoluta))} placeholder={suggerimentoCaricoSettimana(e, 'repChiuse', settimanaAssoluta) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Rep chiuse ${e.nome || ''}`} /></td>
                       <td>
-                        <MenuSelezione contesto="coach" valore={e.tecnica || ''} opzioneVuota opzioni={TECNICHE.map((t) => ({ valore: t, etichetta: t }))} onScegli={(v) => aggiornaEsercizio(pi, ei, { tecnica: v })} ariaLabel="Tecnica" larghezzaMenu={240} stile={{ width: '100%' }} />
+                        <MenuSelezione contesto="coach" valore={nomeTecnica(e.tecnica)} opzioneVuota opzioni={TECNICHE.map((t) => ({ valore: t, etichetta: t }))} onScegli={(v) => aggiornaEsercizio(pi, ei, { tecnica: v })} ariaLabel="Tecnica" larghezzaMenu={240} stile={{ width: '100%' }} />
                       </td>
                       <td style={{ whiteSpace: 'nowrap' }}>{confermaEliminaRiga === `esercizio-${pi}-${ei}` ? (
                         <ConfermaEliminaRiga onElimina={() => { setConfermaEliminaRiga(null); set({ programmi: dati.programmi.map((p, k) => (k === pi ? { ...p, esercizi: p.esercizi.filter((_, j) => j !== ei) } : p)) }); }} onAnnulla={() => setConfermaEliminaRiga(null)} />
@@ -498,7 +538,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                   const vista = programmaPrecedenteUltimaSettimana(precedente);
                   const righe = Math.max(1, vista.esercizi.length);
                   const baseCarattere = righe <= 6 ? 12 : righe <= 8 ? 11 : righe <= 10 ? 10 : righe <= 13 ? 9 : 8;
-                  const lunghezzaMax = Math.max(34, ...vista.esercizi.map((e) => String(e.nome || '').length + String(e.tecnica || '').length * 0.8));
+                  const lunghezzaMax = Math.max(34, ...vista.esercizi.map((e) => String(e.nome || '').length + nomeTecnica(e.tecnica).length * 0.8));
                   const carattere = Math.max(6, Math.floor(baseCarattere * (34 / lunghezzaMax) * 10) / 10);
                   const cella = { padding: '1px 2px', borderBottom: '1px solid #D8D8D8', whiteSpace: 'nowrap', lineHeight: 1.05, verticalAlign: 'middle' };
                   const aperto = precedenteAperto?.pi === pi && precedenteAperto?.lettera === lettera;
@@ -518,7 +558,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
                             <colgroup><col style={{ width: '27%' }} /><col style={{ width: '7%' }} /><col style={{ width: '8%' }} /><col style={{ width: '8%' }} /><col style={{ width: '10%' }} /><col style={{ width: '22%' }} /><col style={{ width: '18%' }} /></colgroup>
                             <thead><tr>{['Esercizio', 'Set', 'Rep', 'Rec', 'Kg', 'Rep chiuse', 'Tecnica'].map((h, i) => <th key={h} style={{ ...cella, textAlign: i === 0 ? 'left' : 'center', color: '#555' }}>{h}</th>)}</tr></thead>
                             <tbody>{vista.esercizi.map((e, ei) => (
-                              <tr key={ei}><td style={{ ...cella, fontWeight: 700 }}>{e.nome || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.set || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.rep || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.rec || '—'}</td><td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.kg.precedente ? '#888' : '#000' }}>{e.kg.valore || '—'}</td><td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.repChiuse.precedente ? '#888' : '#000' }}>{e.repChiuse.valore || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.tecnica || '—'}</td></tr>
+                              <tr key={ei}><td style={{ ...cella, fontWeight: 700 }}>{e.nome || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.set || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.rep || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.rec || '—'}</td><td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.kg.precedente ? '#888' : '#000' }}>{e.kg.valore || '—'}</td><td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.repChiuse.precedente ? '#888' : '#000' }}>{e.repChiuse.valore || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{nomeTecnica(e.tecnica) || '—'}</td></tr>
                             ))}</tbody>
                           </table>
                           <div style={{ fontSize: Math.max(9, carattere - 1), color: '#555', padding: '5px 10px 7px', lineHeight: 1.25, overflowWrap: 'anywhere' }}>{(vista.noteGenerali || []).length > 0 && <> Note generali {lettera}: {vista.noteGenerali.map((n) => n.testo).filter(Boolean).join(' · ')}</>}</div>
@@ -549,26 +589,8 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
           data-popup-sul-posto
           stile={{ ...STILE_MENU_SELEZIONE, width: 92, borderRadius: 12, display: 'flex', flexDirection: 'column', gap: 4 }}
         >
-          <button type="button" className="btn" style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 'var(--radius-tasto)', background: GRADIENTE_BORDEAUX, color: '#fff', fontWeight: 700 }} onClick={() => {
-            const esercizio = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei] || {};
-            const { nome, kg, repChiuse, settimane, ...resto } = esercizio;
-            const copia = JSON.parse(JSON.stringify(resto));
-            setRigaCopiata(copia);
-            try { window.localStorage.setItem('app-clienti-coaching-riga-esercizio-copiata', JSON.stringify(copia)); } catch { /* spazio non disponibile */ }
-            chiudiPopUpPennello();
-          }}>Copia</button>
-          <button type="button" className="btn btn-invertito-coach" style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 'var(--radius-tasto)', background: '#fff', color: '#4d0000', fontWeight: 700 }} disabled={!rigaCopiata} onClick={() => {
-            if (!rigaCopiata) return;
-            const nomeAttuale = dati.programmi?.[popUpPennello.pi]?.esercizi?.[popUpPennello.ei]?.nome || '';
-            const incollata = JSON.parse(JSON.stringify(rigaCopiata));
-            const { nome, kg, repChiuse, settimane, ...valoriRiga } = incollata;
-            aggiornaEsercizio(popUpPennello.pi, popUpPennello.ei, {
-              set: '', rep: '', rec: '', tecnica: '',
-              ...valoriRiga,
-              nome: nomeAttuale,
-            });
-            chiudiPopUpPennello();
-          }}>Incolla</button>
+          <button ref={tastieraPennello.registraOpzione(0)} type="button" className="btn" data-evidenziata={tastieraPennello.evidenziata === 0 || undefined} onMouseEnter={() => tastieraPennello.setEvidenziata(0)} style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 'var(--radius-tasto)', background: GRADIENTE_BORDEAUX, color: '#fff', boxShadow: tastieraPennello.evidenziata === 0 ? 'inset 0 0 0 1px #fff' : 'none', fontWeight: 700 }} onClick={copiaRigaPennello}>Copia</button>
+          <button ref={tastieraPennello.registraOpzione(1)} type="button" className="btn btn-invertito-coach" data-evidenziata={tastieraPennello.evidenziata === 1 || undefined} onMouseEnter={() => tastieraPennello.setEvidenziata(1)} style={{ width: '100%', height: 32, minHeight: 32, fontSize: 12, padding: '0 8px', border: '1px solid #4d0000', borderRadius: 'var(--radius-tasto)', background: tastieraPennello.evidenziata === 1 ? 'var(--gradiente-argento)' : '#fff', color: '#4d0000', boxShadow: tastieraPennello.evidenziata === 1 ? 'inset 0 0 0 1px #4d0000' : 'none', fontWeight: 700 }} disabled={!rigaCopiata} onClick={incollaRigaPennello}>Incolla</button>
         </PopupSulPosto>
       )}
 
@@ -629,7 +651,7 @@ export default function SchedaEditor({ dati, onChange, programmiCopiati, program
 // del programma; le altre colonne restano fisse. Senza tecnica
 // selezionata resta la larghezza di prima.
 function larghezzaTecnica(pr) {
-  const piuLunga = (pr.esercizi || []).reduce((max, e) => Math.max(max, (e.tecnica || '').length), 0);
+  const piuLunga = (pr.esercizi || []).reduce((max, e) => Math.max(max, nomeTecnica(e.tecnica).length), 0);
   return Math.max(48, Math.ceil(piuLunga * 7.2) + 36);
 }
 

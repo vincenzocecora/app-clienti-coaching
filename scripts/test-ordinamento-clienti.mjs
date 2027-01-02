@@ -99,7 +99,7 @@ assert.ok(pagina.includes('inAlto: clienteInAltoId'), 'in alto ripristinato con 
 assert.ok(pagina.includes('{ notificati: clientiConNotifica, inAltoId: clienteInAltoId }'), 'priorita passata alla regola unica');
 assert.ok(pagina.includes("ORDINAMENTI_CLIENTI.some((o) => o.valore === oSalvato)"), 'scelta salvata include programmazione');
 assert.ok(pagina.includes('ordinaClienti(clientiFiltrati.filter'), 'regola unica usata dal pannello');
-assert.ok(pagina.includes('{ORDINAMENTI_CLIENTI.map((opzione) =>'), 'nuova voce nel menu esistente');
+assert.ok(pagina.includes('{ORDINAMENTI_CLIENTI.map((opzione, indice) =>'), 'nuova voce nel menu esistente');
 assert.ok(!pagina.includes("if (ordinamento === 'check') { const diff = prossimoCheckCliente"), 'vecchia regola inline rimossa');
 
 console.log('ordinamento clienti: ok');

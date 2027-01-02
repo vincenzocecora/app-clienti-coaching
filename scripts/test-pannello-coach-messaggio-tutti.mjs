@@ -30,7 +30,7 @@ assert.ok((pannello.match(/LARGHEZZA_COLONNA_DESTRA/g) || []).length >= 5);
 assert.ok(pannello.includes('function TastoSessoCoach'));
 assert.ok(pannello.includes("background: 'transparent'"));
 assert.ok(pannello.includes("border: '1px solid #D8D8D8'"));
-assert.ok(pannello.includes("background: '#555', color: '#fff'"));
+assert.ok(pannello.includes("'var(--gradiente-argento)' : '#555'"));
 assert.ok(pannello.includes('scarto={2}'));
 assert.ok(!pannello.includes('<SceltaDue'), 'vecchi due tasti M/F pannello eliminati');
 assert.ok(pannello.includes('const [sessoPopupId, setSessoPopupId] = useState(null);'));

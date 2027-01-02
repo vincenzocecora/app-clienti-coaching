@@ -38,7 +38,7 @@ assert.ok(
 );
 assert.ok(editor.includes('minWidth: 571 + larghezzaTecnica(pr)'), 'tabella si allunga verso destra');
 assert.ok(editor.includes('return Math.max(48, Math.ceil(piuLunga * 7.2) + 36);'), 'Tecnica si dilata col nome selezionato');
-// La tecnica piu lunga (Time-Constrast, 14) deve dare spazio al nome intero.
+// La tecnica piu lunga (Time-Contrast, 13) deve dare spazio al nome intero.
 assert.ok(Math.max(48, Math.ceil(14 * 7.2) + 36) >= 130, 'nome tecnica intero leggibile');
 assert.ok(Math.max(48, Math.ceil(0 * 7.2) + 36) === 48, 'senza tecnica larghezza di prima');
 
