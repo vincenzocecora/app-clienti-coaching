@@ -2,7 +2,7 @@
 // o Note generali; pulizia sia in copia sia in incolla.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { programmiSenzaCarichi } from '../lib/scheda.js';
+import { programmiSenzaCarichi, TECNICHE, TECNICHE_SPIEGAZIONE, nomeTecnica, tecnicheSelezionate, pulisciScheda } from '../lib/scheda.js';
 
 const radice = new URL('../', import.meta.url);
 const pagina = readFileSync(new URL('app/coach/scheda/[id]/page.js', radice), 'utf8');
@@ -37,5 +37,14 @@ assert.equal('settimane' in puliti[0].esercizi[0], false);
 // Originale intatto: la pulizia riguarda solo la copia.
 assert.equal(originali[0].esercizi[0].kg, '80');
 assert.equal(originali[0].esercizi[0].settimane[2].repChiuse, '8,8,8,7');
+
+// Time-Contrast: nome corretto ovunque, vecchia etichetta salvata riconosciuta.
+assert.ok(TECNICHE.includes('Time-Contrast'));
+assert.ok(!TECNICHE.some((t) => t.toLowerCase().includes('constrast')));
+assert.ok(TECNICHE_SPIEGAZIONE['Time-Contrast']);
+assert.equal(nomeTecnica('Time-Constrast'), 'Time-Contrast');
+assert.deepEqual(tecnicheSelezionate({ programmi: [{ esercizi: [{ tecnica: 'Time-Constrast' }, { tecnica: 'Time-Contrast' }] }] }), ['Time-Contrast']);
+assert.equal(programmiSenzaCarichi([{ nome: 'A', esercizi: [{ tecnica: 'Time-Constrast' }] }])[0].esercizi[0].tecnica, 'Time-Contrast');
+assert.equal(pulisciScheda({ programmi: [{ esercizi: [{ nome: 'squat', tecnica: 'Time-Constrast' }] }] }).programmi[0].esercizi[0].tecnica, 'Time-Contrast');
 
 console.log('test-copia-programmazione-pulita: ok');

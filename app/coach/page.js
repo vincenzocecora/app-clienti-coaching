@@ -12,7 +12,7 @@ import { alimentiPersonalizzatiCanonici } from '../../lib/alimenti-personalizzat
 import { giornateSalvateCanoniche } from '../../lib/giornate-salvate';
 import Tendina from '../../components/Tendina';
 import PopupSulPosto from '../../components/PopupSulPosto';
-import MenuSelezione, { STILE_MENU_SELEZIONE, stileOpzioneMenuSelezione } from '../../components/MenuSelezione';
+import MenuSelezione, { STILE_MENU_SELEZIONE, stileOpzioneMenuSelezione, useTastieraOpzioni } from '../../components/MenuSelezione';
 import { BollaChat, CampoInvioChat, StatoVuotoChat } from '../../components/ChatUnica';
 import { ERRORE_MESSAGGIO_CHAT_TROPPO_LUNGO, messaggioChatTroppoLungo } from '../../lib/limite-messaggio-chat';
 import CampanellaNotifiche from '../../components/CampanellaNotifiche';
@@ -99,6 +99,7 @@ function TastoSessoCoach({ valore, aperto, onAlterna, onScegli }) {
   const opzioni = corrente === '—'
     ? [{ valore: 'Uomo', etichetta: 'M' }, { valore: 'Donna', etichetta: 'F' }]
     : [corrente === 'F' ? { valore: 'Uomo', etichetta: 'M' } : { valore: 'Donna', etichetta: 'F' }];
+  const { evidenziata, setEvidenziata, registraOpzione } = useTastieraOpzioni({ aperto, opzioni, indiceIniziale: 0, onChiudi: onAlterna, onScegli: (o) => onScegli(o.valore) });
   return (
     <span data-popup-sul-posto style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
       <button
@@ -123,6 +124,9 @@ function TastoSessoCoach({ valore, aperto, onAlterna, onScegli }) {
           {opzioni.map((opzione, indice) => (
             <button
               key={opzione.valore}
+              ref={registraOpzione(indice)}
+              data-evidenziata={evidenziata === indice || undefined}
+              onMouseEnter={() => setEvidenziata(indice)}
               type="button"
               role="option"
               aria-selected={false}
@@ -132,7 +136,7 @@ function TastoSessoCoach({ valore, aperto, onAlterna, onScegli }) {
                 display: 'block', width: LARGHEZZA_COLONNA_DESTRA, height: 26, minHeight: 26,
                 marginTop: indice ? 2 : 0,
                 padding: '0 6px', borderRadius: 'var(--radius-tasto)', border: '1px solid #555',
-                background: '#555', color: '#fff', fontSize: 12, fontWeight: 800,
+                background: evidenziata === indice ? 'var(--gradiente-argento)' : '#555', color: evidenziata === indice ? '#4d0000' : '#fff', boxShadow: evidenziata === indice ? 'inset 0 0 0 1px #4d0000' : 'none', fontSize: 12, fontWeight: 800,
                 cursor: 'pointer', textAlign: 'center',
               }}
             >{opzione.etichetta}</button>
@@ -224,6 +228,8 @@ export default function Coach() {
   const [ordinamento, setOrdinamento] = useState('iscrizione');
   const [menuOrdina, setMenuOrdina] = useState(false);
   const tastoOrdinaRef = useRef(null);
+  const scegliOrdinamento = (opzione) => { setOrdinamento(opzione.valore); try { window.localStorage.setItem('ordinamento-clienti', opzione.valore); } catch (e) {} setMenuOrdina(false); };
+  const tastieraOrdina = useTastieraOpzioni({ aperto: menuOrdina, opzioni: ORDINAMENTI_CLIENTI, indiceIniziale: ORDINAMENTI_CLIENTI.findIndex((o) => o.valore === ordinamento), onChiudi: () => setMenuOrdina(false), onScegli: scegliOrdinamento });
   const [calendarioAperto, setCalendarioAperto] = useState(false);
   const [promemoriaPesoAperto, setPromemoriaPesoAperto] = useState(false);
   // Calendario e promemoria peso si montano/caricano solo alla
@@ -1898,8 +1904,8 @@ export default function Coach() {
       {menuOrdina && <PopupSulPosto contesto="coach" ancora={tastoOrdinaRef} allineamento="destra" scarto={4} stile={{ ...STILE_MENU_SELEZIONE, width: 260 }}>
         <strong style={{ fontSize: 13, color: '#4d0000' }}>Ordina clienti</strong>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
-          {ORDINAMENTI_CLIENTI.map((opzione) => (
-            <button key={opzione.valore} type="button" aria-pressed={ordinamento === opzione.valore} style={{ ...stileOpzioneMenuSelezione(ordinamento === opzione.valore) }} onClick={() => { setOrdinamento(opzione.valore); try { window.localStorage.setItem('ordinamento-clienti', opzione.valore); } catch (e) {} setMenuOrdina(false); }}>{opzione.etichetta}</button>
+          {ORDINAMENTI_CLIENTI.map((opzione, indice) => (
+            <button key={opzione.valore} ref={tastieraOrdina.registraOpzione(indice)} type="button" aria-pressed={ordinamento === opzione.valore} data-evidenziata={tastieraOrdina.evidenziata === indice || undefined} style={{ ...stileOpzioneMenuSelezione(ordinamento === opzione.valore, tastieraOrdina.evidenziata === indice) }} onMouseEnter={() => tastieraOrdina.setEvidenziata(indice)} onClick={() => scegliOrdinamento(opzione)}>{opzione.etichetta}</button>
           ))}
         </div>
       </PopupSulPosto>}

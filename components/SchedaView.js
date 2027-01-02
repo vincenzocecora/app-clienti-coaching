@@ -2,7 +2,7 @@
 
 import {
   TECNICHE_SPIEGAZIONE,
-  calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, formattaData,
+  calcoloSettimane, suggerimentoCaricoSettimana, programmaPrecedenteUltimaSettimana, kcalDaMacro, maiuscolaIniziale, tecnicheSelezionate, nomeTecnica, formattaData,
   settimanaAssolutaDaSelezionata, settimanaProgrammaSelezionata, selezioniConSettimanaProgramma, valoreCaricoSettimana,
   colonneAttivazioneDefaticamento, valoreCardioSenzaPrefisso, minutiCardio, STILE_INTESTAZIONE_INC_RES,
 } from '../lib/scheda';
@@ -223,7 +223,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
               const settimanaVista = settimanaProgrammaSelezionata(settimane, pr, pi, numeroSettimane, settimanaCorrente);
               const settimanaAssoluta = settimanaAssolutaDaSelezionata(settimanaVista, calcolo);
               // Colonna Tecnica allungata in base ai caratteri: testo sempre completo.
-              const tecnicaPx = Math.max(64, ...pr.esercizi.map((e) => Math.ceil(((e.tecnica || '—').length) * 7.6) + 18));
+              const tecnicaPx = Math.max(64, ...pr.esercizi.map((e) => Math.ceil(((nomeTecnica(e.tecnica) || '—').length) * 7.6) + 18));
               return (
               <div key={pi} style={{ marginBottom: 16 }}>
                 {pi > primoVisibile && <div aria-hidden="true" className="separatore-programmi" />}
@@ -240,7 +240,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
                         <CampoMultiriga scorrevole className="input-kg-rep" value={valoreCaricoSettimana(e, 'kg', settimanaAssoluta) || ''} onChange={(ev) => onKgChange(pi, i, ev.target.value, settimanaAssoluta)} placeholder={suggerimentoCaricoSettimana(e, 'kg', settimanaAssoluta) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Kg ${e.nome || ''}`} />
                       ) : (<span className="tecnica-scorrevole">{valoreCaricoSettimana(e, 'kg', settimanaAssoluta) || '—'}</span>)}</td><td>{onRepChiuseChange ? (
                         <CampoMultiriga scorrevole className="input-kg-rep" value={valoreCaricoSettimana(e, 'repChiuse', settimanaAssoluta) || ''} onChange={(ev) => onRepChiuseChange(pi, i, ev.target.value, settimanaAssoluta)} placeholder={suggerimentoCaricoSettimana(e, 'repChiuse', settimanaAssoluta) || SEGNO_CAMPO_DA_COMPILARE} ariaLabel={`Rep chiuse ${e.nome || ''}`} />
-                      ) : (<span className="tecnica-scorrevole">{valoreCaricoSettimana(e, 'repChiuse', settimanaAssoluta) || '—'}</span>)}</td><td><span className="tecnica-scorrevole">{e.tecnica || '—'}</span></td></tr>
+                      ) : (<span className="tecnica-scorrevole">{valoreCaricoSettimana(e, 'repChiuse', settimanaAssoluta) || '—'}</span>)}</td><td><span className="tecnica-scorrevole">{nomeTecnica(e.tecnica) || '—'}</span></td></tr>
                     ))}
                   </tbody>
                 </table></div>
@@ -252,7 +252,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
                     const vista = programmaPrecedenteUltimaSettimana(precedente);
                     const righe = Math.max(1, vista.esercizi.length);
                     const baseCarattere = righe <= 6 ? 12 : righe <= 8 ? 11 : righe <= 10 ? 10 : righe <= 13 ? 9 : 8;
-                    const lunghezzaMax = Math.max(34, ...vista.esercizi.map((e) => String(e.nome || '').length + String(e.tecnica || '').length * 0.8));
+                    const lunghezzaMax = Math.max(34, ...vista.esercizi.map((e) => String(e.nome || '').length + nomeTecnica(e.tecnica).length * 0.8));
                     const carattere = Math.max(6, Math.floor(baseCarattere * (34 / lunghezzaMax) * 10) / 10);
                     const cella = { padding: '1px 2px', borderBottom: '1px solid var(--bordo)', whiteSpace: 'nowrap', lineHeight: 1.05, verticalAlign: 'middle' };
                     const aperto = precedenteAperto?.pi === pi && precedenteAperto?.lettera === lettera;
@@ -271,7 +271,7 @@ export default function SchedaView({ dati, programmiPrecedenti, datiPrecedenti, 
                             <table style={{ width: 'max-content', minWidth: '100%', borderCollapse: 'collapse', tableLayout: 'auto', fontSize: carattere, whiteSpace: 'nowrap' }}>
                               <thead><tr>{['Esercizio', 'Set', 'Rep', 'Rec', 'Kg', 'Rep chiuse', 'Tecnica'].map((h, i) => <th key={h} style={{ ...cella, textAlign: i === 0 ? 'left' : 'center', color: 'var(--grigio-testo-secondario)' }}>{h}</th>)}</tr></thead>
                               <tbody>{vista.esercizi.map((e, ei) => (
-                                <tr key={ei}><td style={{ ...cella, fontWeight: 700 }}>{e.nome || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.set || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.rep || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.rec || '—'}</td><td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.kg.precedente ? 'var(--grigio-attenuato)' : '#000' }}>{e.kg.valore || '—'}</td><td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.repChiuse.precedente ? 'var(--grigio-attenuato)' : '#000' }}>{e.repChiuse.valore || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.tecnica || '—'}</td></tr>
+                                <tr key={ei}><td style={{ ...cella, fontWeight: 700 }}>{e.nome || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.set || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.rep || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{e.rec || '—'}</td><td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.kg.precedente ? 'var(--grigio-attenuato)' : '#000' }}>{e.kg.valore || '—'}</td><td style={{ ...cella, textAlign: 'center', fontWeight: 700, color: e.repChiuse.precedente ? 'var(--grigio-attenuato)' : '#000' }}>{e.repChiuse.valore || '—'}</td><td style={{ ...cella, textAlign: 'center' }}>{nomeTecnica(e.tecnica) || '—'}</td></tr>
                               ))}</tbody>
                             </table>
                             <div style={{ fontSize: Math.max(9, carattere - 1), color: '#555', padding: '5px 10px 7px', lineHeight: 1.25, overflowWrap: 'anywhere' }}>{(vista.noteGenerali || []).length > 0 && <> Note generali {lettera}: {vista.noteGenerali.map((n) => n.testo).filter(Boolean).join(' · ')}</>}</div>
